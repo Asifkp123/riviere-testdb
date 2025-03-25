@@ -10,6 +10,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../Branch Controller/branchProvider.dart';
 import 'activity_screen.dart';
 
@@ -1162,12 +1163,13 @@ void alertmarkvacation(
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      border: Border.all(
-                        color: blue2C3F,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(50)),
+                    color: whiteFFFF,
+                    border: Border.all(
+                      color: blue2C3F,
+                      width: 1.0,
+                    ),
+                    borderRadius: BorderRadius.circular(50),
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1183,28 +1185,51 @@ void alertmarkvacation(
               ),
             ),
             sizedBoxWT5,
-            Expanded(
-              child: TextButton(
-                onPressed: () {
-                  back(context);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                      color: blue2C3F, borderRadius: BorderRadius.circular(50)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: "Submit",
-                        fontSize: 14,
-                        fontweight: FontWeight.w600,
-                        color: whiteFFFF,
+
+            // Submit Button with Selector
+            Selector<CustomerCareWebMainProvider, bool>(
+              selector: (_, provider) => provider.vacationFromDate != null && provider.vacationToDate != null,
+              builder: (context, isEnabled, child) {
+                return Expanded(
+                  child: TextButton(
+                    onPressed: isEnabled ? () async {
+                      print("asdfsfvssdadfsdf");
+                      // final provider = context.read<CustomerCareWebMainProvider>();
+                      // final success = await provider.markCustomerVacation(customer);
+                      // Navigator.pop(context);
+                      //
+                      // ScaffoldMessenger.of(context).showSnackBar(
+                      //   SnackBar(
+                      //     content: Text(success
+                      //         ? 'Vacation marked successfully'
+                      //         : 'Failed to mark vacation'),
+                      //     backgroundColor: success ? Colors.green : Colors.red,
+                      //     duration: Duration(seconds: 2),
+                      //   ),
+                      // );
+                    }
+                        : null, // Disable button when dates are not selected
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: isEnabled ? blue2C3F : Colors.grey, // Change color based on enabled state
+                        borderRadius: BorderRadius.circular(50),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Submit",
+                            fontSize: 14,
+                            fontweight: FontWeight.w600,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
         ),

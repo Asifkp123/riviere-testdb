@@ -23,6 +23,8 @@ import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
@@ -60,8 +62,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
-import 'Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -69,8 +69,6 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
-import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -134,7 +132,7 @@ void main() async {
       create: (context) => SalesmenHomescreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
+      create: (context) => ServiceAgreementProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
       create: (context) => SaleReportScreenProvider(),
@@ -215,6 +213,9 @@ void main() async {
       create: (context) => AdminProviderTwo(),
     ),
     ChangeNotifierProvider(
+      create: (context) => HomeScreenProviderForCC(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => HomeScreenProvider(),
     ),
     ChangeNotifierProvider(
@@ -224,7 +225,7 @@ void main() async {
       create: (context) => InventoryProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
+      create: (context) => ServiceAgreementProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
       create: (context) => DashboardScreenProviderForBM(),
@@ -340,6 +341,10 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => CustomerCareWebMainProvider(),
     ),
+    //copy of customer care web main provider
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebProvider(),
+    ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerMainProvider(),
     ),
@@ -383,7 +388,7 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-             // home: LoginScreen(),
+            // home: LoginScreen(),
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),

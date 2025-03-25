@@ -2158,6 +2158,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
+
   Future<void> getAllProducts() async {
     try {
       // Clear existing lists
@@ -2682,7 +2683,7 @@ class AdminProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> complaint = element.data();
             complaintCategoryList.add(ComplaintModel(
-                element.id, complaint["COMPLAINT"].toString() ?? ""));
+                element.id, complaint["COMPLAINT"].toString() ?? "",false));
           }
           notifyListeners();
         }
@@ -4091,43 +4092,37 @@ class AdminProvider with ChangeNotifier {
 
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
-          _customersList.add(CustomerDetails(
-            customerId: doc.id, addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+            _customersList.add(CustomerDetails(
+            customerId: doc.id,
             customerName: data['NAME'] ?? '',
             region: data['REGION'] ?? '',
-            routeNumber: data['ROUTE'] ?? '', // Changed from ROUTE_NUMBER
+            routeNumber: data['ROUTE'] ?? '',
             location: data['LOCATION'] ?? '',
             streetName: data['STREET_NAME'] ?? '',
             mainRoad: data['MAIN_ROAD'] ?? '',
-            mobileNumber: data['PHONE'] ?? '', // Changed from MOBILE_NUMBER
+            mobileNumber: data['PHONE'] ?? '',
             whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
             buildingName: data['BUILDING_NAME'] ?? '',
             buildingNumber: data['BUILDING_NUMBER'] ?? '',
             floor: data['FLOOR'] ?? '',
             roomNumber: data['ROOM_NUMBER'] ?? '',
-            email: data['EMAIL_ID'] ?? '', // Changed from EMAIL
+            email: data['EMAIL_ID'] ?? '',
             currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-            weeklyConsumption: data['REQUIRED_BOTTLES'] ??
-                0, // Changed from WEEKLY_CONSUMPTION
+            weeklyConsumption: data['REQUIRED_BOTTLES'] ?? 0,
             currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
-            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0)
-                .toDouble(), // Changed from BOTTLE_PRICE
-            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ??
-                0, // Changed from NUMBER_OF_DISPENSERS
-            landMark: data['LAND_MARK'] ?? '', // Changed from LANDMARK
-            remark: data['REMARKS'] ?? '', // Changed from REMARK
-            isBachelor: data['BACHELOR'] == 'YES', // Changed from IS_BACHELOR
-            isExistingCustomer: data['EXISTING_CUSTOMER'] ==
-                'YES', // Changed from IS_EXISTING_CUSTOMER
-            doNotDisturb:
-                data['DND_STATUS'] == 'YES', // Changed from DO_NOT_DISTURB
-            addedDate:
-                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(), 
+            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
+            landMark: data['LAND_MARK'] ?? '',
+            remark: data['REMARKS'] ?? '',
+            isBachelor: data['BACHELOR'] == 'YES',
+            isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
+            doNotDisturb: data['DND_STATUS'] == 'YES',
+            addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
             buildingLocation: data['BUILDING_LOCATION'] ?? '',
-            customerType:
-                data['CUSTOMER_CATEGORY'] ?? '', // Changed from CUSTOMER_TYPE
+            customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
-          ));
+            addedAdminType: data['ADDED_ADMIN_TYPE'] ?? ''
+            ));
         }
         _filterCustomers();
         print('Fetched ${_customersList.length} customers');

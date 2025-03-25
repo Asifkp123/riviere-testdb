@@ -15,7 +15,7 @@ class SubserviceScreenTabbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementProvider>(
+    return Consumer<ServiceAgreementProviderForSalesMan>(
       builder: (context, provider, child) {
         return Container(
           height: 45,
@@ -45,7 +45,7 @@ class SubserviceScreenTabbar extends StatelessWidget {
     );
   }
 
-  Widget buildTab(String category, ServiceAgreementProvider provider) {
+  Widget buildTab(String category, ServiceAgreementProviderForSalesMan provider) {
     return InkWell(
       onTap: () {
         provider.onCategorySelected(category);

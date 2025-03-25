@@ -385,6 +385,7 @@ List<ProductModel>productsList=[];
       petBottleList.clear();
       productsList.clear();
       accessoriesList.clear();
+      extraAgreementAccessoriesList.clear();
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var document in snapshot.docs) {
@@ -2111,6 +2112,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
       ),
     );
   }
+
 double totalSalesAmount=0;
 double totalSalesByCardAmount=0;
 int totalCountByCard=0;
@@ -2226,15 +2228,22 @@ int totalCountByCard=0;
     return NumberFormat('#,##,###.##').format(totalCollection);
   }
 
-  List<SalesReportModelForSe>salesReportListForSe=[];
-  List<SalesReportModelForSe>filterSalesReportListForSe=[];
-bool isLoadSalesReport=false;
 
+   TextEditingController dateController = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  void resetToToday() {
+    dateController =  TextEditingController(
+      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+    notifyListeners();
+  }
 loadSalesReport(bool value){
   isLoadSalesReport=value;
   notifyListeners();
 }
-
+  List<SalesReportModelForSe>salesReportListForSe=[];
+  List<SalesReportModelForSe>filterSalesReportListForSe=[];
+  bool isLoadSalesReport=false;
   fetchSalesReportForSe(String userId,var startDate,var endDate) {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
@@ -2301,7 +2310,7 @@ loadSalesReport(bool value){
     notifyListeners();
   }
   salesReportListExpand(int index){
-    salesReportListForSe[index].isExpandedList=!salesReportListForSe[index].isExpandedList;
+    filterSalesReportListForSe[index].isExpandedList=!filterSalesReportListForSe[index].isExpandedList;
     notifyListeners();
   }
 

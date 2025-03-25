@@ -17,10 +17,12 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Shif
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../Customer Care (Web)/Widgets/raise_a_ticket_for_customer.dart';
 import '../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomerManager extends StatelessWidget {
-  const ExistingCustomerManager({super.key});
+String cusID;
+   ExistingCustomerManager({super.key,required this.cusID});
 
   @override
   Widget build(BuildContext context) {
@@ -486,10 +488,12 @@ class ExistingCustomerManager extends StatelessWidget {
                                 /****** remove sizedbox********/
                                 InkWell(
                                   onTap: () {
+                                    print("33333");
+
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return MarkVacation_showDialog();
+                                        return MarkVacation_showDialog(customer: cusID,);
                                       },
                                     );
                                   },
@@ -554,7 +558,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return raise_a_ticket();
+                                        return RaiseATicketForCustomer(cusId: cusID,);
                                       },
                                     );
                                   },

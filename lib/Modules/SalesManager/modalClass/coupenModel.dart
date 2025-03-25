@@ -23,14 +23,14 @@ class CouponModel {
 
   factory CouponModel.fromJson(Map<String, dynamic> json) {
     return CouponModel(
-      couponId: json['COUPON_ID'],
-      name: json['NAME'],
+      couponId: json['COUPON_ID']??"-",
+      name: json['NAME']??"-",
       price: (json['PRICE']??0).toDouble(),
-      symbol: json['SYMBOL'],
+      symbol: json['SYMBOL']??"-",
       offerPrice: (json['OFFER_PRICE']??0).toDouble(),
-      offer: json['OFFER'],
-      region: json['REGION'],
-      offerPercentage: json['OFFER_PERCENTAGE'],
+      offer: json['OFFER']??"-",
+      region: json['REGION']??"-",
+      offerPercentage: json['OFFER_PERCENTAGE']??"-",
 
     );
   }

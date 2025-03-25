@@ -32,7 +32,7 @@ class ServiceAgreenemtSM extends StatelessWidget {
           children: [
             SizedBox(
               height: MediaQuery.of(context).size.height, // Ensures a fixed height
-              child: ServiceAgrimetScreen(),
+              child: ServiceAgreementScreenForSalesMan(userName: '', route: '', userId: '', userPhone: '',),
             ),
           ],
         ),

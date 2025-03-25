@@ -45,7 +45,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
             if(loginUserType=="SALES_EXECUTIVE"){
               pushAndRemoveUntil(BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
             }else{
-              pushAndRemoveUntil(NavBarScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+              pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
             }
           },
         ),
@@ -213,7 +213,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                     if(loginUserType=="SALES_EXECUTIVE"){
                       pushAndRemoveUntil(BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                     }else{
-                      pushAndRemoveUntil(NavBarScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
 
                     }
                   },

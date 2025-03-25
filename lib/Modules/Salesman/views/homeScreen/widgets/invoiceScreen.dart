@@ -23,7 +23,7 @@ class InvoiceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementProvider>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSalesMan>(context);
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -113,7 +113,7 @@ class InvoiceScreen extends StatelessWidget {
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',),
+                      builder: (context) => NavBarScreenForSaleMan(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',),
                     ),
                     (Route<dynamic> route) => false,
                   );
@@ -657,7 +657,7 @@ class CustomIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementProvider>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSalesMan>(context);
     final selectedIndex = provider.selectedIndex;
     final isSelected = selectedIndex == index;
     return GestureDetector(

@@ -1,7 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../Sales Executive/models/salesReportModelForSe.dart';
+import '../models/salesDetailsModel.dart';
 
 class SaleReportScreenProvider with ChangeNotifier {
   String _selectedCategory = "Dashboard"; // Default value
+  final FirebaseFirestore db = FirebaseFirestore.instance;
 
   String get selectedCategory => _selectedCategory;
 
@@ -24,4 +30,389 @@ class SaleReportScreenProvider with ChangeNotifier {
     _isExpandedList[index] = !_isExpandedList[index];
     notifyListeners();
   }
+
+  TextEditingController dateController = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  void resetToToday() {
+    dateController =  TextEditingController(
+      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+    notifyListeners();
+  }
+  double totalSalesAmount=0;
+  double totalSalesByCardAmount=0;
+  int totalCountByCard=0;
+  double totalSalesByCashAmount=0;
+  int totalCountByCash=0;
+  double totalCouponBookSaleAmount=0;
+  int totalCouponBookSaleCount=0;
+
+  bool isFetchingSalesReport = false;
+
+  Future<void> fetchDashboardReportForSalesman(String userId,var startDate,var endDate) async {
+    // Prevent multiple simultaneous executions
+    if (isFetchingSalesReport) {
+      return;
+    }
+    try {
+      isFetchingSalesReport = true;
+      // Initialize variables
+      totalSalesAmount = 0;
+      totalSalesByCardAmount = 0;
+      totalSalesByCashAmount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCountByCard = 0;
+      totalCountByCash = 0;
+      totalCouponBookSaleCount = 0;
+
+      // Use Future.wait to run queries in parallel
+      final results = await Future.wait([
+        // Get total sales amount
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "ACTIVE")
+            .where("ADDED_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('TOTAL_AMOUNT'))
+            .get(),
+
+        // Get total sales by card
+        db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("PAYMENT_TYPE", isEqualTo: "Card")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('TOTAL_AMOUNT'))
+            .get(),
+
+        // Get count of card payments
+        db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("PAYMENT_TYPE", isEqualTo: "Card")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .count()
+            .get(),
+
+        // Get total sales by cash
+        db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("PAYMENT_TYPE", isEqualTo: "Cash")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('TOTAL_AMOUNT'))
+            .get(),
+
+        // Get count of cash payments
+        db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("PAYMENT_TYPE", isEqualTo: "Cash")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .count()
+            .get(),
+
+        // Get coupon book sales amount
+        db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('COUPON_AMOUNT'))
+            .get(),
+
+        // Get coupon book count
+        db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('COUPON_COUNT'))
+            .get(),
+      ]);
+
+      // Process results
+      totalSalesAmount = results[0].getSum('TOTAL_AMOUNT') ?? 0;
+      totalSalesByCardAmount = results[1].getSum('TOTAL_AMOUNT') ?? 0;
+      totalCountByCard = results[2].count ?? 0;
+      totalSalesByCashAmount = results[3].getSum('TOTAL_AMOUNT') ?? 0;
+      totalCountByCash = results[4].count ?? 0;
+      totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
+
+      notifyListeners();
+    } finally {
+      isFetchingSalesReport = false;
+    }
+  }
+  loadSalesReport(bool value){
+    isLoadSalesReport=value;
+    notifyListeners();
+  }
+  List<SalesReportModelForSe>salesReportListForSalesman=[];
+  List<SalesReportModelForSe>filterSalesReportListForSalesman=[];
+  bool isLoadSalesReport=false;
+  fetchSalesReportForSalesman(String userId,var startDate,var endDate) {
+    loadSalesReport(true);
+    if (!isLoadSalesReport) {
+      return;
+    }
+    filterSalesReportListForSalesman.clear();
+    salesReportListForSalesman.clear();
+    db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("STATUS", isEqualTo: "ACTIVE").where("ADDED_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_DATE',descending: true)
+        .get().then((value) {
+      if (value.docs.isNotEmpty) {
+        filterSalesReportListForSalesman.clear();
+        salesReportListForSalesman.clear();
+        for (var element in value.docs) {
+          Map<dynamic, dynamic> map = element.data();
+          DateTime saleDate = DateTime.now();
+          if (map['ADDED_DATE'] != null) {
+            Timestamp timestamp = map['ADDED_DATE'];
+            saleDate = timestamp.toDate();
+          }
+
+          salesReportListForSalesman.add(SalesReportModelForSe(
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["INVOICE_NUMBER"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["FLOOR"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["DSR_BOTTLES"] ?? 0,
+              map["PAYMENT_TYPE"] ?? "",
+              saleDate,
+              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
+              0,
+              false,[]
+          ));
+        }
+        filterSalesReportListForSalesman=salesReportListForSalesman;
+        loadSalesReport(false);
+        notifyListeners();
+      }
+      else{
+        loadSalesReport(false);
+      }
+    });
+  }
+  searchSaleReport(String query){
+    filterSalesReportListForSalesman = salesReportListForSalesman.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+  salesReportListExpand(int index){
+    filterSalesReportListForSalesman[index].isExpandedList=!filterSalesReportListForSalesman[index].isExpandedList;
+    notifyListeners();
+  }
+
+  bool isLoadCreditSalesReport=false;
+  loadCreditSalesReport(bool value){
+    isLoadCreditSalesReport=value;
+    notifyListeners();
+  }
+
+  List<SalesReportModelForSe>salesCreditReportListForSalesman=[];
+  List<SalesReportModelForSe>filterSalesCreditReportListForSalesman=[];
+
+  Future<void> fetchCreditReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
+    if (!isLoadCreditSalesReport) {
+      return;
+    }
+    loadCreditSalesReport(true);
+    salesCreditReportListForSalesman.clear();
+    filterSalesCreditReportListForSalesman.clear();
+    try {
+      QuerySnapshot value = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("PAYMENT_TYPE", isEqualTo: "Credit")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_DATE", descending: true)  // Ensure index exists
+          .get();
+
+      if (value.docs.isNotEmpty) {
+        salesCreditReportListForSalesman.clear();
+        filterSalesCreditReportListForSalesman.clear();
+
+        for (var element in value.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          DateTime saleDate = DateTime.now();
+          if (map['ADDED_DATE'] != null) {
+            saleDate = (map['ADDED_DATE'] as Timestamp).toDate();
+          }
+
+          salesCreditReportListForSalesman.add(SalesReportModelForSe(
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["INVOICE_NUMBER"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["FLOOR"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["DSR_BOTTLES"] ?? 0,
+              map["PAYMENT_TYPE"] ?? "",
+              saleDate,
+              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
+              0,
+              false,
+              []
+          ));
+        }
+        filterSalesCreditReportListForSalesman = List.from(salesCreditReportListForSalesman);
+      }
+    } catch (e) {
+      print("Error fetching credit report: $e");
+    } finally {
+      loadCreditSalesReport(false);
+      notifyListeners();
+    }
+  }
+
+  num fiveGallonBottleCount = 0;
+  List<ProductDetail> productReportPetBottles = [];
+  List<ProductDetail> productReportAccessories = [];
+  bool productReportIsLoading = false;
+  String? errorMessage;
+
+  Future<void> fetchProductCounts({
+    required String userId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      productReportIsLoading = true;
+      productReportPetBottles.clear();
+      productReportAccessories.clear();
+      fiveGallonBottleCount = 0;
+      notifyListeners();
+
+      // Fetch all products first
+      QuerySnapshot productCategories = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .get();
+
+      Map<String, List<Map<String, dynamic>>> productsByCategory = {
+        'Pet Bottles': [],
+        'Accessories': []
+      };
+
+      // Initialize maps with all products set to count 0
+      Map<String, ProductDetail> petBottlesMap = {};
+      Map<String, ProductDetail> accessoriesMap = {};
+
+      // Populate products with initial count of 0
+      for (var doc in productCategories.docs) {
+        String categoryName = doc['PRODUCT_CATEGORY_NAME'];
+        var productDetail = ProductDetail(
+          productName: doc['PRODUCT_NAME'],
+          productId: doc['PRODUCT_ID'],
+          imageUrl: doc['PRODUCT_IMAGE'] ?? '',
+          count: 0,
+        );
+
+        if (categoryName == 'Pet Bottles') {
+          petBottlesMap[doc['PRODUCT_ID']] = productDetail;
+        } else if (categoryName == 'Accessories') {
+          accessoriesMap[doc['PRODUCT_ID']] = productDetail;
+        }
+
+        productsByCategory[categoryName]?.add({
+          'productName': doc['PRODUCT_NAME'],
+          'productId': doc['PRODUCT_ID'],
+          'imageUrl': doc['PRODUCT_IMAGE'] ?? '',
+        });
+      }
+
+      // Fetch bills
+      QuerySnapshot billSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      // Process bills if they exist
+      if (billSnapshot.docs.isNotEmpty) {
+        for (var billDoc in billSnapshot.docs) {
+          Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
+
+          if (billData.containsKey("FIVE_GALLON_BOTTLE")) {
+            fiveGallonBottleCount += (billData["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0).toInt();
+          }
+
+          if (billData.containsKey("PRODUCTS")) {
+            Map<String, dynamic> productsData = billData["PRODUCTS"];
+
+            // Update Pet Bottles counts
+            for (var product in productsByCategory['Pet Bottles']!) {
+              final productName = product['productName'];
+              final productCount = productsData.containsKey(productName)
+                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
+                  : 0;
+
+              if (productCount > 0) {
+                final existing = petBottlesMap[product['productId']]!;
+                petBottlesMap[product['productId']] = ProductDetail(
+                  productName: productName,
+                  productId: product['productId'],
+                  imageUrl: product['imageUrl'],
+                  count: (existing.count + productCount).toInt(),
+                );
+              }
+            }
+
+            // Update Accessories counts
+            for (var product in productsByCategory['Accessories']!) {
+              final productName = product['productName'];
+              final productCount = productsData.containsKey(productName)
+                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
+                  : 0;
+
+              if (productCount > 0) {
+                final existing = accessoriesMap[product['productId']]!;
+                accessoriesMap[product['productId']] = ProductDetail(
+                  productName: productName,
+                  productId: product['productId'],
+                  imageUrl: product['imageUrl'],
+                  count: (existing.count + productCount).toInt(),
+                );
+              }
+            }
+          }
+        }
+      }
+
+      // Add all products to the result lists, even those with zero counts
+      productReportPetBottles.addAll(petBottlesMap.values);
+      productReportAccessories.addAll(accessoriesMap.values);
+
+      productReportIsLoading = false;
+      errorMessage = null;
+      notifyListeners();
+    } catch (e) {
+      productReportIsLoading = false;
+      errorMessage = "Error fetching product counts: ${e.toString()}";
+      notifyListeners();
+    }
+  }
+
 }

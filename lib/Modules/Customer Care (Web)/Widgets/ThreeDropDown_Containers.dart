@@ -1,10 +1,13 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../Controllers/CustomerCareWebMainProvider.dart';
 
 class ThreeDropDown_Containers extends StatefulWidget {
   const ThreeDropDown_Containers({super.key});
@@ -272,34 +275,26 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
                   ],
                 ),
                 if (_isDropdownVisible1)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    child: CarouselSlider(
-                      options: CarouselOptions(
-                        autoPlay: true,
-                        aspectRatio: 3,
-                        enlargeCenterPage: true,
-                        viewportFraction: .4,
-                      ),
-                      items: [
-                        Image.asset(
-                          'assets/offers_10Gallon.png',
-                          scale: 5,
+                  Consumer<CustomerCareWebMainProvider>(
+                    builder: (context, provider, child) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        child: CarouselSlider(
+                          options: CarouselOptions(
+                            autoPlay: true,
+                            aspectRatio: 3,
+                            enlargeCenterPage: true,
+                            viewportFraction: 0.4,
+                          ),
+                          items: provider.offerslList.map((offer) {
+                            return Image.network(
+                              offer.offerImage,
+                              scale: 5,
+                            );
+                          }).toList(),
                         ),
-                        Image.asset(
-                          'assets/offers_8Gallon.png',
-                          scale: 5,
-                        ),
-                        Image.asset(
-                          'assets/offers_5Gallon.png',
-                          scale: 5,
-                        ),
-                        Image.asset(
-                          'assets/offers_1Gallon.png',
-                          scale: 5,
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
 
                 ///addd som/////////////

@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Providers/MainProvider.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ActiveCustomersScreen extends StatelessWidget {
-  ActiveCustomersScreen({super.key});
   final selectedRouteNotifier = ValueNotifier<String?>(null);
+
   ScrollController verticalScrollCT = ScrollController();
 
   @override
   Widget build(BuildContext context) {
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false)
+        .getCustomerData();
+    final provider = Provider.of<CustomerCareWebMainProvider>(context);
+    print(provider.customerList.length);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;
@@ -478,768 +484,137 @@ class ActiveCustomersScreen extends StatelessWidget {
             sizedBoxHT20,
             Flexible(
               fit: FlexFit.tight,
-              child: Container(
-                height: height / 1.2,
-                // width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: Colors.white,
-                ),
-                child: Column(
-                  children: [
-                    Flexible(
-                      fit: FlexFit.tight,
-                      child: Consumer<MainProvider>(
-                          builder: (context, val, child) {
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                    color: tableblue,
-                                    borderRadius: BorderRadius.circular(8)),
-                                height: 54,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 19,
-                                      child: Text(
-                                        "SL.No",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 8,
-                                      child: Text(
-                                        "Region",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Route",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width / 120,
-                                          ),
-                                          "Customer Name"),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text(
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width / 120,
-                                          ),
-                                          "Customer ID"),
-                                    ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text(
-                                        "Joined Date",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Mobile Number",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Service Day",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9.5,
-                                      child: Text(
-                                        "DSR Bottles",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9.5,
-                                      child: Text(
-                                        "Address",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Building Name",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 8,
-                                      child: Text(
-                                        "Floor Number",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Room Number",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text(
-                                        "Date Of Enquiry",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Follow Up Date",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 8.5,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            "Customer Status",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: 8,
-                                          ),
-                                          Image.asset(
-                                            "assets/images/sort icon.png",
-                                            scale: height / 125,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                    Scrollbar(
-                                      controller: verticalScrollCT,
-                                      scrollbarOrientation:
-                                          ScrollbarOrientation.right,
-                                      thumbVisibility: true,
-                                      thickness: 8,
-                                      child: SingleChildScrollView(
-                                        controller: verticalScrollCT,
-                                        physics: const BouncingScrollPhysics(),
-                                        padding: const EdgeInsets.only(left: 8),
-                                        scrollDirection: Axis.vertical,
-                                        child: child,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Flexible(
-                                fit: FlexFit.tight,
-                                child: SingleChildScrollView(
-                                    scrollDirection: Axis.vertical,
-                                    child: Consumer<MainProvider>(
-                                        builder: (context, val, _) {
-                                      return Table(
-                                        columnWidths: {
-                                          0: FixedColumnWidth(width / 19),
-                                          1: FixedColumnWidth(width / 8),
-                                          2: FixedColumnWidth(width / 9),
-                                          3: FixedColumnWidth(width / 9),
-                                          4: FixedColumnWidth(width / 7),
-                                          5: FixedColumnWidth(width / 10),
-                                          6: FixedColumnWidth(width / 9),
-                                          7: FixedColumnWidth(width / 9),
-                                          8: FixedColumnWidth(width / 9.5),
-                                          9: FixedColumnWidth(width / 9.5),
-                                          10: FixedColumnWidth(width / 9),
-                                          11: FixedColumnWidth(width / 8),
-                                          12: FixedColumnWidth(width / 9),
-                                          13: FixedColumnWidth(width / 7),
-                                          14: FixedColumnWidth(width / 9),
-                                          15: FixedColumnWidth(width / 8.5),
-                                        },
-                                        children: List.generate(10, (index) {
-                                          Color colorRow = index.isEven
-                                              ? Colors.white
-                                              : whiteF4F4;
-                                          return TableRow(
-                                            decoration: BoxDecoration(
-                                              color: colorRow,
-                                            ),
-                                            children: [
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 20,
-                                                  child: Text(
-                                                    "1",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "Dubai",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "106",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "Aflah Shadil",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "10265",
-                                                    // DateFormat('dd-MM-yyyy hh:mm a').format("f"),
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "10/12/2018",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "+91345-67584",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment: Alignment.center,
-                                                  height: height / 15,
-                                                  child: Align(
-                                                    alignment:
-                                                        Alignment.centerLeft,
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              right: 10),
-                                                      child: Text(
-                                                        "Monday",
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "1",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "26 Al Nahda St",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "Shadiya STC",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "12",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "52",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "12/10/2024",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    "12/10/2024",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: width / 135,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Container(
-                                                    width: width / 18,
-                                                    height: height / 26,
-                                                    decoration: BoxDecoration(
-                                                      color: webFC7,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
-                                                    ),
-                                                    child: Center(
-                                                        child: Text_Widget(
-                                                      text: "Active",
-                                                      fontSize: width / 135,
-                                                      color: Colors.black87,
-                                                      fontweight:
-                                                          FontWeight.w500,
-                                                    )),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Container(
-                                                    width: width / 18,
-                                                    height: height / 26,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.blueAccent,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              8),
-                                                    ),
-                                                    child: Center(
-                                                        child: Text_Widget(
-                                                      text: "Call",
-                                                      fontSize: width / 135,
-                                                      color: Colors.white,
-                                                    )),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        }),
-                                      );
-                                    })),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ),
-                    Consumer<MainProvider>(builder: (context, val, child) {
-                      return Container(
-                        height: height / 12,
-                        padding: EdgeInsets.only(left: height / 97),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                val.previousPage();
-                              },
-                              child: Icon(
-                                Icons.arrow_back_ios_rounded,
-                                size: 15,
-                              ),
-                            ),
-                            SizedBox(width: 20),
-                            Row(
-                              children: [
-                                if (val.currentPage > 1)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      '1',
-                                      style: TextStyle(
-                                        fontWeight: 1 == val.currentPage
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: 1 == val.currentPage
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                if (val.currentPage > 2)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      '2',
-                                      style: TextStyle(
-                                        fontWeight: 2 == val.currentPage
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: 2 == val.currentPage
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                if (val.currentPage > 3 && val.totalPages > 5)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text("..."),
-                                  ),
-                                if (val.currentPage > 3)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      (val.currentPage - 2).toString(),
-                                      style: TextStyle(
-                                        fontWeight: (val.currentPage - 2) ==
-                                                val.currentPage
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: (val.currentPage - 2) ==
-                                                val.currentPage
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                if (val.currentPage > 2)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      (val.currentPage - 1).toString(),
-                                      style: TextStyle(
-                                        fontWeight: (val.currentPage - 1) ==
-                                                val.currentPage
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: (val.currentPage - 1) ==
-                                                val.currentPage
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    val.currentPage.toString(),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xffEE2724),
-                                    ),
-                                  ),
-                                ),
-                                if (val.currentPage < val.totalPages)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      (val.currentPage + 1).toString(),
-                                      style: TextStyle(
-                                        fontWeight: (val.currentPage + 1) ==
-                                                val.currentPage
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: (val.currentPage + 1) ==
-                                                val.currentPage
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                if (val.currentPage < val.totalPages - 1)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      (val.currentPage + 2).toString(),
-                                      style: TextStyle(
-                                        fontWeight: (val.currentPage + 2) ==
-                                                val.currentPage
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: (val.currentPage + 2) ==
-                                                val.currentPage
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                if (val.currentPage < val.totalPages - 3)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text("..."),
-                                  ),
-                                if (val.totalPages > 5)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 4.0),
-                                    child: Text(
-                                      val.totalPages.toString(),
-                                      style: TextStyle(
-                                        fontWeight:
-                                            val.currentPage == val.totalPages
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                        color: val.currentPage == val.totalPages
-                                            ? Color(0xffEE2724)
-                                            : Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            SizedBox(width: 20),
-                            InkWell(
-                              onTap: () {
-                                val.nextPage();
-                              },
-                              child: Icon(
-                                Icons.arrow_forward_ios_outlined,
-                                size: 15,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    })
-                  ],
-                ),
-              ),
+              child: provider.customerList.isEmpty
+                  ? const Center(child: Text("No customers found"))
+                  : _buildAgreementsTable(context),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  // Update the Consumer<MainProvider> part in the table:
+  Widget _buildAgreementsTable(BuildContext context) {
+    final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
+    final customers = extraProvider.customerList;
+
+    final headings = [
+      "SL.No",
+      "Region",
+      "Route",
+      "Customer Name",
+      "Customer ID",
+      "Joined Date",
+      "Mobile Number",
+      "Service Day",
+      "DSR Bottles",
+      "Address",
+      "Building Name",
+      "Floor Number",
+      "Room Number",
+      "Date Of Enquiry",
+      "Follow Up Date",
+      "Customer Status",
+    ];
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.vertical,
+              child: Table(
+                border: const TableBorder.symmetric(
+                  borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(10),
+                      topRight: Radius.circular(10)),
+                  inside: BorderSide(color: Colors.transparent, width: 1),
+                ),
+                columnWidths: {
+                  for (int i = 0; i < headings.length; i++)
+                    i: const FixedColumnWidth(150),
+                },
+                children: [
+                  _buildTableRow(headings, isHeading: true),
+                  ...List.generate(customers.length, (index) {
+                    final customer = customers[index];
+
+                    final formattedJoinedDate = customer.addedDate != null
+                        ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+                            "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+                            "${customer.addedDate!.year}"
+                        : "";
+
+                    final List<String> rowData = [
+                      (index + 1).toString(),
+                      customer.region,
+                      customer.routeNumber,
+                      customer.customerName,
+                      customer.customerId,
+                      formattedJoinedDate,
+                      customer.mobileNumber,
+                      "Monday",
+                      customer.weeklyConsumption.toString(),
+                      "${customer.streetName}, ${customer.mainRoad}",
+                      customer.buildingName,
+                      customer.floor,
+                      customer.roomNumber,
+                      formattedJoinedDate,
+                      formattedJoinedDate,
+                      customer.status,
+                    ];
+
+                    return _buildTableRow(rowData,
+                        isHeading: false,
+                        isOddRow: index % 2 == 1,
+                        customer: customer);
+                  }),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  TableRow _buildTableRow(
+    List<String> cells, {
+    required bool isHeading,
+    bool isOddRow = false,
+    CustomerDetails? customer,
+  }) {
+    return TableRow(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.only(
+            topLeft: isHeading ? Radius.circular(10) : Radius.circular(0),
+            topRight: isHeading ? Radius.circular(10) : Radius.circular(0)),
+        color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
+      ),
+      children: cells.map((cell) {
+        Widget content = Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+          child: Text(
+            cell,
+            textAlign: TextAlign.center,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              fontWeight: wt500,
+              fontSize: font12,
+              color: black1111,
+            ),
+          ),
+        );
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: content,
+        );
+      }).toList(),
     );
   }
 }

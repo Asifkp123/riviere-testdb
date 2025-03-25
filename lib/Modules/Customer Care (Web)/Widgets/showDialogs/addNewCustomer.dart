@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -12,7 +13,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Constants/my_functions.dart';
+import '../../../../GoogleMapLocation/locationPicker.dart';
 
 class AddNewCustomerScreen extends StatefulWidget {
   const AddNewCustomerScreen({super.key});
@@ -59,7 +64,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   // Region selection row
   Widget _buildRegionSelector() {
-    final regions = ['Dubai', 'Abu Dhabi', 'Al Ain', 'Sharjah', 'Ajman'];
+
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,12 +87,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   final isSelected = region.regionName == rValue.regionName;
 
                   return InkWell(
-                    onTap: () {
+                    onTap: () async {
+
                         rValue.toggleRegion(region.regionName);
-                      rValue.fetchBuildings(region.regionName);
-                      print("Regions: ${region.regionName}");
+
+                      List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                      print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                      rValue.fetchCoupons(region.regionName);
                     },
-                    // onTap: () => setState(() => _selectedRegion = region),
+
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -912,61 +920,47 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 keyboardType: TextInputType.emailAddress,
                               ),
 
-                                 // Consumer<CustomerCareWebMainProvider>(
-                                 //   builder: (context,routeValue,child) {
-                                 //
-                                 //     final availableRoutes = routeValue.buildings
-                                 //         .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
-                                 //         .map((e) => e["route"].toString())
-                                 //         .toSet()
-                                 //         .toList();
-                                 //     return KeyboardAutocompleteTextField(
-                                 //        width: MediaQuery.of(context).size.width / 3,
-                                 //
-                                 //       options: availableRoutes,
-                                 //        title: 'Route',
-                                 //        hintText: 'Select Routes',
-                                 //
-                                 //        dropdownHeight: 250,
-                                 //        focusNode: _customerFormData.routeFocus,
-                                 //        nextFocusNode: _customerFormData.locationFocus,
-                                 //        autofocus: true, // First field gets autofocus
-                                 //        onOptionSelected: (String selection) {
-                                 //          print("Available routes: $availableRoutes");
-                                 //          print("Selected route before update: $routeValue.selectedRoutes");
-                                 //          log.updateSelectedRoutes(selection);
-                                 //          print("Selected route:$selection");
-                                 //          print("Selected route after update: $routeValue.selectedRoutes}");
-                                 //
-                                 //        },
-                                 //      );
-                                 //   }
-                                 // )
-
-                              ///2
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
-                                    final availableRoutes = routeValue.buildings
-                                        .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
-                                        .map((e) => e["route"].toString())
-                                        .toSet()
-                                        .toList();
-                                    return KeyboardAutocompleteTextField(
-                                      width: MediaQuery.of(context).size.width / 3,
-                                      options: availableRoutes,
-                                      title: 'Route',
-                                      hintText: 'Select Routes',
-                                      dropdownHeight: 250,
-                                      focusNode: _customerFormData.routeFocus,
-                                      nextFocusNode: _customerFormData.locationFocus,
-                                      autofocus: true, // First field gets autofocus
-                                      controller: routeValue.routeController, // Add this required parameter
-                                      onOptionSelected: (String selection) {
-                                        routeValue.setRouteSelection(selection);
+                                    // final availableRoutes = routeValue.buildings
+                                    //     .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
+                                    //     .map((e) => e["route"].toString())
+                                    //     .toSet()
+                                    //     .toList();
+                                    final selectedRegion = routeValue.regionName;
 
-                                        // Your debug prints
-                                        print("Selected route: $selection");
-                                      },
+
+                                    return FutureBuilder<List<String>>(
+                                      future: routeValue.getRoutesByRegionCC(context, selectedRegion),
+
+                                      builder: (context,snapshot) {
+                                        List<String> availableRoutes=[];
+                                        // When data is available, use it
+                                        if (snapshot.hasData) {
+                                          availableRoutes = snapshot.data!;
+                                        }
+                                        return KeyboardAutocompleteTextField(
+                                          width: MediaQuery.of(context).size.width / 3,
+                                          options: availableRoutes,
+                                          title: 'Route',
+                                          hintText: 'Select Routes',
+                                          dropdownHeight: 250,
+                                          focusNode: _customerFormData.routeFocus,
+                                          nextFocusNode: _customerFormData.locationFocus,
+                                          autofocus: true, // First field gets autofocus
+                                          controller: routeValue.routeController, // Add this required parameter
+                                          onOptionSelected: (String selection) async {
+
+                                            routeValue.setroute(selection);
+                                            routeValue.setRouteSelection(selection);
+
+                                            // Your debug prints
+                                            print("Selected route: $selection");
+                                            List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection);
+                                            print("Selected route: ${selection}, Available Locations: $routesLocation");
+                                          },
+                                        );
+                                      }
                                     );
                                   }
                               )
@@ -979,26 +973,44 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             children: [
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context,locValue,child) {
-                                  final availableLoc=locValue.buildings
-                                    .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
-                                    .map((e) => e["location"].toString(),)
-                                    .toSet()
-                                    .toList();
-                                  return KeyboardAutocompleteTextField(
-                                    width: MediaQuery.of(context).size.width / 3,
-                                    options:availableLoc,
-                                    title: 'Location',
-                                    hintText: 'Select Location',
+                                  // final availableLoc=locValue.buildings
+                                  //   .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
+                                  //   .map((e) => e["location"].toString(),)
+                                  //   .toSet()
+                                  //   .toList();
+                                  final selectedRoute = locValue.routeNo;
+                                  print("selectedRoute11111111111:$selectedRoute");
+                                  return FutureBuilder<List<String>>(
+                                    future: locValue.getLocationByRoutesCC(context, selectedRoute),
+                                    builder: (context,snapshot) {
+                                      print("Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                                      List<String> availableLoc=[];
+                                      // When data is available, use it
+                                      if (snapshot.hasData&&snapshot.data!=null) {
+                                        availableLoc = snapshot.data!;
+                                      }
+                                      print("Locations for dropdown: $availableLoc");
+                                      return KeyboardAutocompleteTextField(
+                                        width: MediaQuery.of(context).size.width / 3,
+                                        options:availableLoc,
+                                        title: 'Location',
+                                        hintText: 'Select Location',
 
-                                    dropdownHeight: 250,
-                                    focusNode: _customerFormData.locationFocus,
-                                    nextFocusNode:
-                                        _customerFormData.buildingLocationFocus,
-                                    autofocus: true,
-                                    controller: locValue.locationController,
-                                    onOptionSelected: (String selection) {
-
-                                    },
+                                        dropdownHeight: 250,
+                                        focusNode: _customerFormData.locationFocus,
+                                        nextFocusNode:
+                                            _customerFormData.buildingLocationFocus,
+                                        autofocus: true,
+                                        controller: locValue.locationController,
+                                        onOptionSelected: (String selection) async {
+                                          locValue.setBuildingNAme(selection);
+                                          locValue.setLocationSelection(selection);
+                                          print("Selected location-----: $selection");
+                                          List<String> locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
+                                          print("Selected location--: ${selection}, Available Buidings: $locationBuildingNAme");
+                                        },
+                                      );
+                                    }
                                   );
                                 }
                               ),
@@ -1014,6 +1026,28 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.streetNameFocus,
                                 isRequired: true,
                               ),
+                              // Consumer<CustomerCareWebMainProvider>(
+                              //     builder: (context12,provider,child) {
+                              //       return   LocationTextfield_Widget(
+                              //         controller: provider.buildingLocationController,
+                              //         readOnly: true,
+                              //         onPressed:() {
+                              //           callNext(  DetailedMapScreen (
+                              //             onLocationPicked: (LatLng location, String address) {
+                              //               provider.pickLocationLatAndLongForCC(location,address);
+                              //               Navigator.pop(context);
+                              //             },
+                              //           ), context);
+                              //
+                              //         }, validator: (value) {
+                              //         if (value == null || value.isEmpty) {
+                              //           return 'Please select Building Location';
+                              //         }
+                              //         return null;
+                              //       },
+                              //       );
+                              //     }
+                              // ),
                               _buildFormField(
                                 controller:log.streetNameController,
                                     // _customerFormData.streetNameController,
@@ -1040,27 +1074,40 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.landmarkFocus,
                                 nextFocus: _customerFormData.buildingNameFocus,
                               ),
-                              KeyboardAutocompleteTextField(
-                                width: MediaQuery.of(context).size.width / 3,
-                                options: [
-                                  'Building 1',
-                                  'Building 2',
-                                  'Building 3',
-                                  'Building 4',
-                                  'Building 5'
-                                ],
-                                title: 'Building Name',
-                                hintText: 'Enter Building Name',
+                              Consumer<CustomerCareWebMainProvider>(
+                                builder: (context,nValue,child) {
+                                  final selectedBuildingNAme = nValue.buildingName;
+                                  return FutureBuilder<List<String>>(
+                                    future: nValue.getBuldingNameByLocationCC(context, selectedBuildingNAme),
+                                    builder: (context,snapshot) {
+                                      print("buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                                      List<String> availablenames=[];
+                                      // When data is available, use it
+                                      if (snapshot.hasData&&snapshot.data!=null) {
+                                        availablenames = snapshot.data!;
+                                      }
+                                      print("Locations for dropdown: $availablenames");
+                                      return KeyboardAutocompleteTextField(
+                                        width: MediaQuery.of(context).size.width / 3,
+                                        options: availablenames,
+                                        title: 'Building Name',
+                                        hintText: 'Enter Building Name',
 
-                                dropdownHeight: 250,
-                                focusNode: _customerFormData.buildingNameFocus,
-                                nextFocusNode:
-                                    _customerFormData.buildingNumberFocus,
-                                autofocus: true, // First field gets autofocus
-                                onOptionSelected: (String selection) {
-                                  // databaseProvider
-                                  //     .updateRouteForAddCustomer(selection);
-                                },
+                                        dropdownHeight: 250,
+                                        focusNode: _customerFormData.buildingNameFocus,
+                                        nextFocusNode:
+                                            _customerFormData.buildingNumberFocus,
+                                        autofocus: true,
+                                        controller: nValue.buildingNameController,
+                                        onOptionSelected: (String selection) {
+                                                  nValue.setBuildingNAme(selection);
+                                                  nValue.setBuildingNameSelection(selection);
+                                                  print("Selected buildingname-----: $selection");
+                                        },
+                                      );
+                                    }
+                                  );
+                                }
                               ),
                             ],
                           ),
@@ -1571,6 +1618,150 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       );
                                     },
                                   )
+                            // ListView.builder(
+                            //   shrinkWrap: true,
+                            //   itemCount: value.selectedProducts.length,
+                            //   itemBuilder: (context, index) {
+                            //     final product =
+                            //     value.selectedProducts[index];
+                            //     return Stack(
+                            //       children: [
+                            //         Container(
+                            //           padding: EdgeInsets.symmetric(
+                            //               vertical: 4),
+                            //           margin: EdgeInsets.symmetric(
+                            //               vertical: 4, horizontal: 2),
+                            //           decoration: BoxDecoration(
+                            //             color: whiteFFFF,
+                            //             boxShadow: [
+                            //               BoxShadow(
+                            //                 color: Colors.black
+                            //                     .withOpacity(0.04),
+                            //                 blurRadius: 8,
+                            //                 offset: const Offset(0, 2),
+                            //               ),
+                            //             ],
+                            //             borderRadius:
+                            //             BorderRadius.circular(12),
+                            //           ),
+                            //           child: Padding(
+                            //             padding:
+                            //             const EdgeInsets.symmetric(
+                            //                 horizontal: 10,
+                            //                 vertical: 12),
+                            //             child: Column(
+                            //               children: [
+                            //                 Row(
+                            //                   mainAxisAlignment:
+                            //                   MainAxisAlignment
+                            //                       .spaceBetween,
+                            //                   children: [
+                            //                     Text_Widget(
+                            //                       text:
+                            //                       product.productName,
+                            //                       fontSize: font12,
+                            //                       fontweight: wt400,
+                            //                       color: blue3F9D,
+                            //                     ),
+                            //                     Text_Widget(
+                            //                       text: product
+                            //                           .displayPrice,
+                            //                       fontSize: font12,
+                            //                       fontweight: wt400,
+                            //                       color: blue3F9D,
+                            //                     ),
+                            //                   ],
+                            //                 ),
+                            //                 sizedBoxHT15,
+                            //                 Row(
+                            //                   mainAxisAlignment:
+                            //                   MainAxisAlignment
+                            //                       .spaceBetween,
+                            //                   children: [
+                            //                     Row(
+                            //                       children: [
+                            //                         Icon(
+                            //                             Icons
+                            //                                 .sell_outlined,
+                            //                             size: 17),
+                            //                         sizedBoxWT10,
+                            //                         Text_Widget(
+                            //                           text: "Sales",
+                            //                           fontSize: font12,
+                            //                           fontweight: wt600,
+                            //                           color: black1111,
+                            //                         ),
+                            //                       ],
+                            //                     ),
+                            //                     Row(
+                            //                       children: [
+                            //                         GestureDetector(
+                            //                           onTap: () {
+                            //                             value.decrement(
+                            //                                 index);
+                            //                           },
+                            //                           child: CircleAvatar(
+                            //                             backgroundColor:
+                            //                             blueF3FF,
+                            //                             radius: 12,
+                            //                             child: Icon(
+                            //                               Icons.remove,
+                            //                               color: blue3F9D,
+                            //                               size: 15,
+                            //                             ),
+                            //                           ),
+                            //                         ),
+                            //                         sizedBoxWT10,
+                            //                         Text_Widget(
+                            //                           text:
+                            //                           "${value.getCount(index)}",
+                            //                           fontSize: font14,
+                            //                           fontweight: wt500,
+                            //                           color: black1111,
+                            //                         ),
+                            //                         sizedBoxWT10,
+                            //                         GestureDetector(
+                            //                           onTap: () {
+                            //                             value.increment(
+                            //                                 index);
+                            //                           },
+                            //                           child: CircleAvatar(
+                            //                             radius: 12,
+                            //                             backgroundColor:
+                            //                             blueF3FF,
+                            //                             child: Icon(
+                            //                               Icons.add,
+                            //                               color: blue3F9D,
+                            //                               size: 15,
+                            //                             ),
+                            //                           ),
+                            //                         ),
+                            //                       ],
+                            //                     ),
+                            //                   ],
+                            //                 ),
+                            //               ],
+                            //             ),
+                            //           ),
+                            //         ),
+                            //         Positioned(
+                            //           top: -5,
+                            //           right: -5,
+                            //           child: IconButton(
+                            //             icon: Icon(
+                            //               Icons.close,
+                            //               size: 16,
+                            //               color: black0000,
+                            //             ),
+                            //             onPressed: () {
+                            //               value.removeProduct(index);
+                            //             },
+                            //           ),
+                            //         )
+                            //       ],
+                            //     );
+                            //   },
+                            // )
                                 : Text("No Products"),
 
                             sizedBoxHT10,

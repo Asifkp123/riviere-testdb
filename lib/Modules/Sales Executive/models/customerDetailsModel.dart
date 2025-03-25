@@ -54,7 +54,7 @@ class CustomerDetailsModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
-  final FiveGallonBottleModel? fiveGallonBottle;
+  final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
   final Map<String, dynamic> coupons;
   double totalAmount;
@@ -113,7 +113,7 @@ class CustomerDetailsModel {
     this.createdAt,
     this.updatedAt,
     required this.followUpHistoryList,
-    this.fiveGallonBottle,
+    required this.fiveGallonBottle,
     this.products = const {},
     this.coupons = const {},
     this.totalAmount = 0,
@@ -337,7 +337,6 @@ class CustomerDetailsModel {
 
   // Method to create a deep clone of CustomerDetailsModel
   CustomerDetailsModel clone() {
-    // Create a deep copy of followUpHistoryList
     final List<FollowUpHistoryModel> clonedFollowUpHistory =
     followUpHistoryList.map((history) =>
         FollowUpHistoryModel(
@@ -347,18 +346,14 @@ class CustomerDetailsModel {
         )
     ).toList();
 
-    // Deep copy of fiveGallonBottle if not null
-    FiveGallonBottleModel? clonedFiveGallonBottle;
-    if (fiveGallonBottle != null) {
-      clonedFiveGallonBottle = FiveGallonBottleModel(
-        deposit: fiveGallonBottle!.deposit,
-        facility: fiveGallonBottle!.facility,
-        totalPrice: fiveGallonBottle!.totalPrice,
-        totalCount: fiveGallonBottle!.totalCount,
-        depositPrice: fiveGallonBottle!.depositPrice,
-        facilityPrice: fiveGallonBottle!.facilityPrice,
-      );
-    }
+    FiveGallonBottleModel clonedFiveGallonBottle = FiveGallonBottleModel(
+      deposit: fiveGallonBottle.deposit,
+      facility: fiveGallonBottle.facility,
+      totalPrice: fiveGallonBottle.totalPrice,
+      totalCount: fiveGallonBottle.totalCount,
+      depositPrice: fiveGallonBottle.depositPrice,
+      facilityPrice: fiveGallonBottle.facilityPrice,
+    );
 
     // Deep copy of products
     final Map<String, dynamic> clonedProducts = {};
@@ -467,7 +462,11 @@ class CustomerDetailsModel {
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
-    List<FollowUpHistoryModel>? followUpHistory;
+    List<FollowUpHistoryModel> followUpHistory=[FollowUpHistoryModel(
+      'Initial contact made. Customer interested in our service',
+      DateTime.now(),
+      DateTime.now(),
+    )];
     if (map['FOLLOWUP_HISTORY'] != null) {
       try {
         followUpHistory =
@@ -486,7 +485,14 @@ class CustomerDetailsModel {
       }
     }
     // Parse FiveGallonBottleModel
-    FiveGallonBottleModel? fiveGallonBottle;
+    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+      deposit: 0,
+      facility: 0,
+      totalPrice: 0,
+      totalCount: 0,
+      depositPrice: 0,
+      facilityPrice: 0,
+    );
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
         fiveGallonBottle = FiveGallonBottleModel.fromMap(
@@ -495,7 +501,6 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
-
     Map<String, ProductsModel> products = {};
     if (map['PRODUCTS'] != null) {
       try {
@@ -523,7 +528,7 @@ class CustomerDetailsModel {
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID']?? '',
       name: map['CUSTOMER_NAME'] ?? '',
-      phone: map['CUSTOMER_PHONE'] ?? id,
+      phone: map['CUSTOMER_PHONE'] ??"",
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
@@ -646,7 +651,7 @@ class CustomerDetailsModel {
           ? Timestamp.fromDate(updatedAt!)
           : FieldValue.serverTimestamp(),
       'FOLLOWUP_HISTORY': followUpHistoryList,
-      'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
@@ -712,8 +717,8 @@ class ProductsModel {
   final double price;
   int quantity;
   String plans;
-  String category;
-  int saleCount;
+  String productCategory;
+  int salesCount;
 
   ProductsModel({
     required this.productId,
@@ -721,8 +726,8 @@ class ProductsModel {
     required this.price,
     this.quantity = 0,
     this.plans = '',
-    this.category = '',
-    this.saleCount = 0,
+    this.productCategory = '',
+    this.salesCount = 0,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -732,8 +737,8 @@ class ProductsModel {
       price: (map['PRICE'] ?? 0).toDouble(),
       quantity: (map['QUANTITY'] ?? 1).toInt(),
       plans: map['PLAN'] ?? '',
-      category: map['CATEGORY'] ?? '',
-      saleCount: 0,
+      productCategory: map['CATEGORY'] ?? '',
+      salesCount: 0,
     );
   }
 
@@ -745,8 +750,8 @@ class ProductsModel {
       'PRICE': price,
       'QUANTITY': quantity,
       'PLAN': plans,
-      'CATEGORY': category,
-      'SALE_COUNT': saleCount,
+      'CATEGORY': productCategory,
+      'SALE_COUNT': salesCount,
     };
   }
 
@@ -766,8 +771,8 @@ class ProductsModel {
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
       plans: plans ?? this.plans,
-      category: category ?? this.category,
-      saleCount: saleCount ?? this.saleCount,
+      productCategory: category ?? this.productCategory,
+      salesCount: saleCount ?? this.salesCount,
     );
   }
 }

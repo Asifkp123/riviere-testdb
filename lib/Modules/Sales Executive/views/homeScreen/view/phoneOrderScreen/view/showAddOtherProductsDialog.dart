@@ -275,12 +275,12 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                           var item =salesExPro.extraAgreementAccessoriesList[index];
                           return InkWell(
                             onTap: () {
-                              salesmanPro.extraGrandTotal();
                               if(item.isSelected){
                                 salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }else{
                                 salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }
+                              salesmanPro.extraGrandTotal();
                             },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(

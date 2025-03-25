@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // For date formatting
+import 'package:intl/intl.dart';
+
+import '../../../Constants/myColors.dart'; // For date formatting
 
 class CalenderBoxWithDateSalesReport extends StatelessWidget {
   final Color? iconColor;
@@ -21,6 +23,16 @@ class CalenderBoxWithDateSalesReport extends StatelessWidget {
         lastDate: DateTime.now(),
         firstDate: DateTime(2015),
         initialDate: DateTime.now(),
+        builder: (context, child) {
+          return Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: iconColor != null
+                  ? const ColorScheme.light(primary: blue3F9D)
+                  : Theme.of(context).colorScheme,
+            ),
+            child: child!,
+          );
+        },
       );
 
       if (pickedDate != null) {
@@ -33,43 +45,43 @@ class CalenderBoxWithDateSalesReport extends StatelessWidget {
       }
     }
 
-    return Container(
-      height: 49,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: Colors.white,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            constraints: const BoxConstraints(
-              minWidth: 80,
-              maxWidth: 83,
-            ),
-            child: TextField(
-              onTap: () => onTapFunction(context),
-              controller: controller, // Use the passed controller
-              readOnly: true,
-              style: const TextStyle(
-                fontSize: 14,
-                fontFamily: 'Poppins',
-                package: 'google_fonts',
+    return InkWell(
+      onTap: () => onTapFunction(context),
+      child: Container(
+        height: 49,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: Colors.white,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              constraints: const BoxConstraints(
+                minWidth: 80,
+                maxWidth: 83,
               ),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.only(left: 8),
+              child: TextField(
+                onTap: () => onTapFunction(context),
+                controller: controller,
+                readOnly: true,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Poppins',
+                  package: 'google_fonts',
+                ),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.only(left: 8),
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: InkWell(
-              onTap: () => onTapFunction(context),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Icon(Icons.calendar_month_outlined, color: iconColor),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

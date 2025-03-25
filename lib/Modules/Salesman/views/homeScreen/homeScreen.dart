@@ -19,11 +19,9 @@ import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManProvider.dart';
 
-class HomeScreen extends StatelessWidget {
-  String userName,route;
-  String addedById;
-  String addedByPhone;
-   HomeScreen({super.key,required this.userName,required this.route,required this.addedById,required this.addedByPhone});
+class HomeScreenForSalesMan extends StatelessWidget {
+  String userName,route,userId,userPhone;
+   HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
   @override
   Widget build(BuildContext context) {
     int phoneOrderCount = 1;
@@ -71,7 +69,6 @@ class HomeScreen extends StatelessWidget {
 
                                         }
                                         if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                                          print("list data is not empty ");
                                           salesManPro.expandAllBuildings();
                                         }
                                       },
@@ -103,31 +100,40 @@ class HomeScreen extends StatelessWidget {
                             width: 10,
                           ),
                           Expanded(
-                            child: InkWell(
-                              onTap: () => callNext( PhoneOrderScreen(addedByName: userName,addedById: addedById,addedByPhone: addedByPhone,), context),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: blue8ED0,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      'assets/icons/order.png',
-                                      scale: 1.5,
+                            child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                              builder: (context32,salesManPro,salesHomePro,child) {
+                                return InkWell(
+                                  onTap: () {
+
+                                     salesHomePro.selectCategoryPhoneOrder('Pending');
+                                    salesManPro.fetchPhoneOrdersForSalesMan(userId);
+                                    callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,), context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: blue8ED0,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text: "Phone Orders",
-                                      fontSize: 14,
-                                      fontweight: wt400,
-                                      color: whiteFFFF,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          'assets/icons/order.png',
+                                          scale: 1.5,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text_Widget(
+                                          text: "Phone Orders",
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                );
+                              }
                             ),
                           ),
                         ],
@@ -189,7 +195,7 @@ class HomeScreen extends StatelessWidget {
                         padding: EdgeInsets.only(left: 8.0),
                         child: PhoneordersheadersectionWidgets(),
                       ),
-                      getContentForSelectedCategory(salesHomePro,salesManPro,addedById,userName,addedByPhone,),
+                      getContentForSelectedCategory(salesHomePro,salesManPro,userId,userName,userPhone,),
                     ],
                   ),
                 ),

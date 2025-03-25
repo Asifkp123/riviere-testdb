@@ -230,7 +230,8 @@ class LocationsModel {
 class ComplaintModel {
   String complaintId;
   String complaintName;
-  ComplaintModel(this.complaintId, this.complaintName);
+  bool selected;
+  ComplaintModel(this.complaintId, this.complaintName,this.selected);
 }
 
 class OfferModel {
@@ -300,8 +301,6 @@ class CustomerDetails {
   final String addedAdminType; // Add this property
 
   CustomerDetails({
-    required this.customerType,
-    required this.status,
     required this.customerId,
     required this.customerName,
     required this.region,
@@ -328,6 +327,8 @@ class CustomerDetails {
     required this.doNotDisturb,
     required this.addedDate,
     required this.buildingLocation,
+    required this.customerType,
+    required this.status,
     required this.addedAdminType,
   });
 }

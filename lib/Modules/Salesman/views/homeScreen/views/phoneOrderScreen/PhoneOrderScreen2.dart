@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
+import '../../../navBarScreen/navBarScreen.dart';
 // import 'provider/phone_order_provider.dart';
 
 class PhoneOrderScreen2 extends StatelessWidget {
@@ -62,6 +63,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                            lastDate: DateTime(2100),
                            firstDate: DateTime.now(),
                            initialDate: DateTime.now(),
+                            iconColor: blue3F9D,
                            onDateSelected: (DateTime selectedDate) {
                              salesManPro.phoneOrderSelectDatetime=selectedDate;
                              String dateFormat= DateFormat('dd-MM-yyyy').format(selectedDate);
@@ -179,7 +181,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                         color: blue3F9D,
                       ),
                       Text_Widget(
-                        text: '${customerData.fiveGallonBottle!.facilityPrice} AED / Bottle',
+                        text: '${customerData.customerPrice} AED / Bottle',
                         fontSize: font16,
                         fontweight: FontWeight.w500,
                         color: blue3F9D,
@@ -213,7 +215,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 InkWell(
-                                  onTap: salesmanPro.decrementSale,
+                                  onTap: salesmanPro.decrementPhoneOrderSale,
                                   child: const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blueF3FF,
@@ -225,12 +227,12 @@ class PhoneOrderScreen2 extends StatelessWidget {
                                   ),
                                 ),
                                 Text_Widget(
-                                  text: '${salesmanPro.dsrSaleCount}',
+                                  text: '${salesmanPro.phoneOrderDsrSaleCount}',
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
                                 InkWell(
-                                  onTap: salesmanPro.incrementSale,
+                                  onTap: salesmanPro.incrementPhoneOrderSale,
                                   child: const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blueF3FF,
@@ -315,7 +317,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                     onPressed: () {
                       if (salesManPro.phoneOrderSelectDatetime != null) {
                         if (salesManPro.selectedDeliveryTime.isNotEmpty) {
-                          if (salesManPro.dsrSaleCount > 0) {
+                          if (salesManPro.phoneOrderDsrSaleCount > 0) {
                             salesManPro.createPhoneOrderBySalesMan(
                               customerData,
                               authPro.staffId,
@@ -375,12 +377,16 @@ void showConfirmationDialog(BuildContext context,String addedById,String addedBy
               ),
               const SizedBox(height: 10),
 
-              PrimaryButton_Widget(
-                text: "Continue",
-                onPressed: () {
-                  // callNext(PhoneOrderScreen(), context);
-                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                },
+              Consumer<SalesManProvider>(
+                builder: (context23,salesManPro,child) {
+                  return PrimaryButton_Widget(
+                    text: "Continue",
+                    onPressed: () async {
+                      final userData = await salesManPro.getUserData();
+                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                    },
+                  );
+                }
               ),
             ],
           ),

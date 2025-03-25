@@ -192,11 +192,12 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
     String gifImage = getGifForCategory(category);
 
     showModalBottomSheet(
+      backgroundColor: Colors.white,
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      isDismissible: false,
+      isDismissible: true,
       builder: (BuildContext bottomSheetContext) {
         return WillPopScope(
           onWillPop: () async => false,
