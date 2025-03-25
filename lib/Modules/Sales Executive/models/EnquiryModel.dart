@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../Salesman/models/SalesManPhoneOrderModel.dart';
+
 class EnquiryModel {
   String enquiryId;
   String customerCategory;
@@ -67,7 +69,29 @@ class EnquiryModel {
       DateTime.now().add(const Duration(days: 7)),
     );
   }
-
+  factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
+    return EnquiryModel(
+      order.phoneOrderId,           // enquiryId
+      order.customerCategory,       // customerCategory
+      order.buildingName,           // buildingName
+      order.customerName,           // customerName
+      order.customerPhone,          // customerPhone
+      order.customerId,             // customerId
+      order.route,                  // route
+      order.buildingNumber,         // buildingNumber
+      order.dndStatus,              // dndStatus
+      "NO",                         // recentlyAdded (default)
+      order.customerStatus,                         // vacationStatus (default)
+      "",                      // enquiryStatus (default)
+      "",                 // followUpStatus (default)
+      order.roomNumber,             // roomNumber
+      order.floor,                  // floor
+      order.fiveGallonBottle,       // requiredBottles
+      order.customerPrice,                          // customerPrice (default, adjust if needed)
+      order.orderByDate,            // enquiryDate
+      order.orderByDate.add(const Duration(days: 7)), // followUpDate
+    );
+  }
   // Factory Constructor to create an object from a Map
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     return EnquiryModel(
