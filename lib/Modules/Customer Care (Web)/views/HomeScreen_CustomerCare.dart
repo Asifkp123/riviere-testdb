@@ -163,9 +163,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
-                                                  await carePro.fetchCustomerDetails(carePro.searchController.text);
+                                              String? cusID =   await carePro.fetchCustomerDetails(carePro.searchController.text);
                                                   if(carePro.customerDetails!=null){
-                                                    pushAndRemoveUntil(ExistingCustomer_Details(),
+                                                    pushAndRemoveUntil(ExistingCustomer_Details(customer: cusID!,),
                                                         context);
                                                   }
                                                 }

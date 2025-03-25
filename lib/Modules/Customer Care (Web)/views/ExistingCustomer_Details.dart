@@ -21,11 +21,15 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Spli
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Widgets/raise_a_ticket_for_customer.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
-  const ExistingCustomer_Details({super.key});
+
+  String customer;
+   ExistingCustomer_Details({super.key,required this.customer});
 
   @override
   Widget build(BuildContext context) {
@@ -416,10 +420,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     /****** remove sizedbox********/
                                     InkWell(
                                       onTap: () {
+                                        print("222222");
+
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return MarkVacation_showDialog();
+                                            return MarkVacation_showDialog(customer: customer,);
                                           },
                                         );
                                       },
@@ -484,7 +490,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return raise_a_ticket();
+                                            return RaiseATicketForCustomer(cusId: customer,);
                                           },
                                         );
                                       },
