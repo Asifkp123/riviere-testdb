@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -12,7 +13,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Constants/my_functions.dart';
+import '../../../../GoogleMapLocation/locationPicker.dart';
 
 class AddNewCustomerScreen extends StatefulWidget {
   const AddNewCustomerScreen({super.key});
@@ -59,7 +64,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   // Region selection row
   Widget _buildRegionSelector() {
-    final regions = ['Dubai', 'Abu Dhabi', 'Al Ain', 'Sharjah', 'Ajman'];
+
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,14 +88,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                   return InkWell(
                     onTap: () async {
-                      // rValue.getRoutesByRegionCC(context,region.regionName);
-                      // print("Routes---");
+
                         rValue.toggleRegion(region.regionName);
-                      print("Regions: ${region.regionName}");
+
                       List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
                       print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                      rValue.fetchCoupons(region.regionName);
                     },
-                    // onTap: () => setState(() => _selectedRegion = region),
+
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1021,6 +1026,28 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.streetNameFocus,
                                 isRequired: true,
                               ),
+                              // Consumer<CustomerCareWebMainProvider>(
+                              //     builder: (context12,provider,child) {
+                              //       return   LocationTextfield_Widget(
+                              //         controller: provider.buildingLocationController,
+                              //         readOnly: true,
+                              //         onPressed:() {
+                              //           callNext(  DetailedMapScreen (
+                              //             onLocationPicked: (LatLng location, String address) {
+                              //               provider.pickLocationLatAndLongForCC(location,address);
+                              //               Navigator.pop(context);
+                              //             },
+                              //           ), context);
+                              //
+                              //         }, validator: (value) {
+                              //         if (value == null || value.isEmpty) {
+                              //           return 'Please select Building Location';
+                              //         }
+                              //         return null;
+                              //       },
+                              //       );
+                              //     }
+                              // ),
                               _buildFormField(
                                 controller:log.streetNameController,
                                     // _customerFormData.streetNameController,
@@ -1591,6 +1618,150 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       );
                                     },
                                   )
+                            // ListView.builder(
+                            //   shrinkWrap: true,
+                            //   itemCount: value.selectedProducts.length,
+                            //   itemBuilder: (context, index) {
+                            //     final product =
+                            //     value.selectedProducts[index];
+                            //     return Stack(
+                            //       children: [
+                            //         Container(
+                            //           padding: EdgeInsets.symmetric(
+                            //               vertical: 4),
+                            //           margin: EdgeInsets.symmetric(
+                            //               vertical: 4, horizontal: 2),
+                            //           decoration: BoxDecoration(
+                            //             color: whiteFFFF,
+                            //             boxShadow: [
+                            //               BoxShadow(
+                            //                 color: Colors.black
+                            //                     .withOpacity(0.04),
+                            //                 blurRadius: 8,
+                            //                 offset: const Offset(0, 2),
+                            //               ),
+                            //             ],
+                            //             borderRadius:
+                            //             BorderRadius.circular(12),
+                            //           ),
+                            //           child: Padding(
+                            //             padding:
+                            //             const EdgeInsets.symmetric(
+                            //                 horizontal: 10,
+                            //                 vertical: 12),
+                            //             child: Column(
+                            //               children: [
+                            //                 Row(
+                            //                   mainAxisAlignment:
+                            //                   MainAxisAlignment
+                            //                       .spaceBetween,
+                            //                   children: [
+                            //                     Text_Widget(
+                            //                       text:
+                            //                       product.productName,
+                            //                       fontSize: font12,
+                            //                       fontweight: wt400,
+                            //                       color: blue3F9D,
+                            //                     ),
+                            //                     Text_Widget(
+                            //                       text: product
+                            //                           .displayPrice,
+                            //                       fontSize: font12,
+                            //                       fontweight: wt400,
+                            //                       color: blue3F9D,
+                            //                     ),
+                            //                   ],
+                            //                 ),
+                            //                 sizedBoxHT15,
+                            //                 Row(
+                            //                   mainAxisAlignment:
+                            //                   MainAxisAlignment
+                            //                       .spaceBetween,
+                            //                   children: [
+                            //                     Row(
+                            //                       children: [
+                            //                         Icon(
+                            //                             Icons
+                            //                                 .sell_outlined,
+                            //                             size: 17),
+                            //                         sizedBoxWT10,
+                            //                         Text_Widget(
+                            //                           text: "Sales",
+                            //                           fontSize: font12,
+                            //                           fontweight: wt600,
+                            //                           color: black1111,
+                            //                         ),
+                            //                       ],
+                            //                     ),
+                            //                     Row(
+                            //                       children: [
+                            //                         GestureDetector(
+                            //                           onTap: () {
+                            //                             value.decrement(
+                            //                                 index);
+                            //                           },
+                            //                           child: CircleAvatar(
+                            //                             backgroundColor:
+                            //                             blueF3FF,
+                            //                             radius: 12,
+                            //                             child: Icon(
+                            //                               Icons.remove,
+                            //                               color: blue3F9D,
+                            //                               size: 15,
+                            //                             ),
+                            //                           ),
+                            //                         ),
+                            //                         sizedBoxWT10,
+                            //                         Text_Widget(
+                            //                           text:
+                            //                           "${value.getCount(index)}",
+                            //                           fontSize: font14,
+                            //                           fontweight: wt500,
+                            //                           color: black1111,
+                            //                         ),
+                            //                         sizedBoxWT10,
+                            //                         GestureDetector(
+                            //                           onTap: () {
+                            //                             value.increment(
+                            //                                 index);
+                            //                           },
+                            //                           child: CircleAvatar(
+                            //                             radius: 12,
+                            //                             backgroundColor:
+                            //                             blueF3FF,
+                            //                             child: Icon(
+                            //                               Icons.add,
+                            //                               color: blue3F9D,
+                            //                               size: 15,
+                            //                             ),
+                            //                           ),
+                            //                         ),
+                            //                       ],
+                            //                     ),
+                            //                   ],
+                            //                 ),
+                            //               ],
+                            //             ),
+                            //           ),
+                            //         ),
+                            //         Positioned(
+                            //           top: -5,
+                            //           right: -5,
+                            //           child: IconButton(
+                            //             icon: Icon(
+                            //               Icons.close,
+                            //               size: 16,
+                            //               color: black0000,
+                            //             ),
+                            //             onPressed: () {
+                            //               value.removeProduct(index);
+                            //             },
+                            //           ),
+                            //         )
+                            //       ],
+                            //     );
+                            //   },
+                            // )
                                 : Text("No Products"),
 
                             sizedBoxHT10,

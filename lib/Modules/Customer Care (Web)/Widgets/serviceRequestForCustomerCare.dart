@@ -1,0 +1,230 @@
+// New ServiceRequestForSMDialog class
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Constants/myColors.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Admin(web)/models/adminModels.dart';
+import '../Controllers/CustomerCareWebMainProvider.dart';
+import 'AssignCheckBoxForCustomer.dart';
+
+class ServiceRequestForCustomerCare extends StatelessWidget {
+  const ServiceRequestForCustomerCare({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+      backgroundColor: whiteF7F7,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20.0),
+      ),
+      child: Container(
+        width: 800,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text_Widget(
+                text: 'Service',
+                fontSize: font13,
+                fontweight: wt600,
+                color: black1111,
+              ),
+              sizedBoxHT20,
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 16,
+                  ),
+                  Text_Widget(
+                    text: 'Complaint',
+                    fontSize: font11,
+                    color: grey5454,
+                    fontweight: wt400,
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 2,
+              ),
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context, value199, child) {
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: DropDownButton_Widget(
+                  label: 'Select Complaint',
+
+                  onTaped: () {
+
+                  },
+
+                  items: value199.complaintCategoryList
+                      .map((ComplaintModel item) => item.complaintName)
+                      .toList(), // Ensure items is a List<String>
+                  onChanged: (String? selectedItem) {
+
+                    // Handle dropdown selection
+                  },
+                ),
+              );
+            },
+          ),
+
+
+
+          sizedBoxHT10,
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 16,
+                  ),
+                  Text_Widget(
+                    text: 'Brief the Complaint',
+                    fontSize: font13,
+                    color: grey5454,
+                    fontweight: wt400,
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 2,
+              ),
+              Container(
+                height: height / 15,
+                width: width / 1.1,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: TextFormField(
+                  keyboardType: TextInputType.name,
+                  decoration: InputDecoration(
+                    hintText: 'Remarks',
+                    hintStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: grey9B9B,
+                        fontSize: font12,
+                        fontWeight: wt400,
+                      ),
+                    ),
+                    labelStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: font14,
+                        color: black0000,
+                      ),
+                    ),
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+
+              const SizedBox(
+                height: 2,
+              ),
+              Container(
+                height: height / 15,
+                width: width / 1.1,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: TextFormField(
+                  keyboardType: TextInputType.name,
+                  decoration: InputDecoration(
+                    hintText: 'Customer Message',
+                    hintStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: grey9B9B,
+                        fontSize: font12,
+                        fontWeight: wt400,
+                      ),
+                    ),
+                    labelStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: font14,
+                        color: black0000,
+                      ),
+                    ),
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+
+              Row(
+                children: [
+                  Text_Widget(
+                    text: "Assign to",
+                    fontSize: font10,
+                    fontweight: wt400,
+                    color: grey9B9B,
+                  ),
+                ],
+              ),
+               Assigncheckboxforcustomer(),
+              sizedBoxHT10,
+              sizedBoxHT20,
+            Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: SecondaryButton_Widget(
+                      text: 'Cancel',
+                      fontSize: font12,
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 5,
+                  ),
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      text: 'Submit',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

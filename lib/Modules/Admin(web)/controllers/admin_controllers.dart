@@ -2158,6 +2158,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
+
   Future<void> getAllProducts() async {
     try {
       // Clear existing lists
@@ -2682,7 +2683,7 @@ class AdminProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> complaint = element.data();
             complaintCategoryList.add(ComplaintModel(
-                element.id, complaint["COMPLAINT"].toString() ?? ""));
+                element.id, complaint["COMPLAINT"].toString() ?? "",false));
           }
           notifyListeners();
         }

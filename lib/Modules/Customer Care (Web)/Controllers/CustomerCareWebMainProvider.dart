@@ -6,22 +6,28 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../modalClass/Ticket.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
     getCustomerPhoneOrder();
      fetchData();
-
+    getOffersForCC();
+    getComplaintCategory();
+    // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 // customer message controller...........
@@ -667,6 +673,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print("Error fetching buildings: $e");
   //   }
   // }
+
+  List<CouponModel> coupons = [];
+
+  Future<void> fetchCoupons(String region) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
+          .get();
+
+      List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+        return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      coupons = couponList;
+      notifyListeners(); // Notify UI of changes
+
+      // Print selected region and coupon names
+      print("Coupons available in $region:");
+      for (var coupon in coupons) {
+        print(" - ${coupon.name}");
+      }
+      // for (var coupon in couponList) {
+      //   print("Coupon Name: ${coupon.name}");
+      // }
+    } catch (e) {
+      print("Error fetching coupons: $e");
+    }
+  }
+
+
+
+
+  // void fetchProducts(){
+  //   try{
+  //     db.collection("PRODUCTS").where("field")
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch products for customercare");
+  //   }
+  // }
   Future<void> addNewCustomerForCC() async {
     try{
       print("Started");
@@ -674,10 +721,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String ?userName= prefs.getString('user_name');
+      String ?type= prefs.getString('Designation');
 
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
+      map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
+      map["CUSTOMER_STATUS"]="ACTIVE";
+      // map["ADDED_ADMIN_TYPE"]=type;
       map["CUSTOMER_MESSAGE"]=customerMsgController.text;
       map["CUSTOMER_CATEGORY"]=selectedCustomerType;
       map["NAME"]=customerNameController.text;
@@ -731,38 +782,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
-  // Future<void> fetchCustomerDetails(String id) async {
-  //   try{
-  //     print("Fetchingg");
-  //     print(searchController);
-  //     errorMessage = '';
-  //     notifyListeners();
-  //    var querySnapshot=await db.collection("CUSTOMERS").where("PHONE",isEqualTo: id).get();
-  //
-  //
-  //    if(querySnapshot.docs.isNotEmpty){
-  //      Map<String,dynamic>data=querySnapshot.docs.first.data() as Map<String,dynamic>;
-  //      customerDetails=data;
-  //      print(customerDetails!["CUSTOMER_ID"]);
-  //      print("datassssss");
-  //      print("datass:${data}");
-  //      notifyListeners();
-  //
-  //    }
-  //    else{
-  //      customerDetails=null;
-  //      errorMessage="Customer not found.";
-  //      notifyListeners();
-  //    }
-  //
-  //
-  //   }
-  //       catch(e){
-  //     errorMessage="Unable to fetch customer details.";
-  //     print("Unable to fetch the customerDetails");
-  //     notifyListeners();
-  //       }
-  // }
+ 
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -776,7 +796,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-        print("datassssss");
+        
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -793,6 +813,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null; // Return null on error
     }
   }
+
   String getCustomerValue(String key, String defaultValue) {
     if (customerDetails == null) {
       return "no customer found";
@@ -801,6 +822,49 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
       String value = customerDetails![key].toString();
       return value.trim().isNotEmpty ? value : defaultValue;
+    }
+
+    return defaultValue;
+  }
+  String getFormattedDate(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      var value = customerDetails![key];
+
+      // If value is a Firestore Timestamp
+      if (value is Timestamp) {
+        DateTime dateTime = value.toDate();
+        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
+      }
+
+      // If value is already a string
+      String stringValue = value.toString();
+      return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
+    }
+
+    return defaultValue;
+  }
+
+  String getServiceDay(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      var value = customerDetails![key];
+
+      // If value is a Firestore Timestamp
+      if (value is Timestamp) {
+        DateTime dateTime = value.toDate();
+        return DateFormat("EEEE").format(dateTime); // Format: "Monday"
+      }
+
+      // If value is already a string
+      String stringValue = value.toString();
+      return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
     }
 
     return defaultValue;
@@ -861,7 +925,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then((value) {
-      print("Fetched ${value.docs.length} offers from Firestore");
+      print("Fetched ${value.docs.length} offers from Firestore222222");
       offerslList.clear();
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
@@ -870,7 +934,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           offerslList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
               offer["OFFER_IMAGE"] ?? ""));
         }
-        print("Processed ${offerslList.length} offers");
+        print("Processedeeeeeeeeeeeeeeee ${offerslList.length} offers");
       }
       notifyListeners();
     }).catchError((error) {
@@ -879,7 +943,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   TextEditingController titleController=TextEditingController();
   TextEditingController subtitleController=TextEditingController();
-  Future<void> addInformation() async {
+  Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     String ?userName= prefs.getString('user_name');
@@ -897,9 +961,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     map["ADDED_BY_DATE"]=DateTime.now();
     map["INFORMATION_FOR"]="";
     db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
+    showGreenSnackbar(context, "Successfully added new information");
     print("Added info: $map");
+    titleController.clear();
+    subtitleController.clear();
     notifyListeners();
   }
+
+  /// pick Location lat long
+  double buildingLocationLatitude=0;
+    double buildingLocationLongitude=0;
+  pickLocationLatAndLongForCC(LatLng location,String address){
+    buildingLocationLatitude=location.latitude;
+    buildingLocationLongitude=location.longitude;
+    buildingLocationController.text=address;
+    notifyListeners();
+
+  }
+  List<ServiceAgreementModel>allserviceAgreementList=[];
+  void fetchAllServiceAgreement(){
+    try{
+      db.collection("SERVICE_AGREEMENTS").get().then((value) {
+        if(value.docs.isNotEmpty){
+          allserviceAgreementList.clear();
+          for(var element in value.docs){
+            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+            allserviceAgreementList.add(ServiceAgreementModel(
+
+                agreementId: map["AGREEMENT_ID"]??"-",
+                agreementType: map["AGREEMENT_TYPE"]??"",
+                customerId: map["CUSTOMER_ID"]??"",
+                customerName: map["CUSTOMER_NAME"]??"-",
+                customerPhone: map["CUSTOMER_PHONE"]??"-",
+                customerType: map["CUSTOMER_TYPE"]??"-",
+                route: map["ROUTE_NUMBER"]??"-",
+                region: map["REGION"]??"-",
+                buildingName: map["BUILDING_NAME"]??"-",
+                buildingNumber: map["BUILDING_NUMBER"]??"-",
+                addedById:map["ADDED_BY_ID"]??"-",
+                addedByName: map["ADDED_BY_NAME"]??"-",
+                totalPrice: (map["TOTAL_PRICE"]??0).toDouble(),
+                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
+                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
+                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
+              dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
+              requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
+              addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
+            )
+
+            );
+            print(map);
+            print("length:${allserviceAgreementList.length}");
+            print("----------------");
+        notifyListeners();
+          }
+        notifyListeners();
+        }
+      },);
+    }
+    catch(e){
+      print("Unable to fetch the service agreement $e");
+    }
+  }
+  
 ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {
@@ -1338,10 +1463,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Uint8List? selectedTicetImage;
+  Uint8List? selectedOtherCallImage;
   String? ticketImageUrl;
   Uint8List? compressedImage;
 
-  Future<void> pickTicketImage(BuildContext context) async {
+
+
+  void clearRaisaTicketFormData() {
+    // Reset ticket options
+
+    customerMessageController.clear();
+    briefForTicketsController.clear();
+    for (var option in _ticketOptions) {
+      option['isSelected'] = false;
+    }
+    selectedTicetImage=null;
+
+    // Clear compressed image
+    compressedImage = null;
+
+    // Optionally clear roles if needed
+    for (var role in roles) {
+      role['selected'] = false;
+    }
+
+    print("Form data cleared");
+    notifyListeners();
+  }
+  void clearCallOtherFormData() {
+    // Reset ticket options
+
+    remarkForCallOtherCT.clear();
+    customerMessageForCallOtherCT.clear();
+
+    selectedTicetImage=null;
+
+    // Clear compressed image
+    compressedImage = null;
+
+    // Optionally clear roles if needed
+    for (var role in roles) {
+      role['selected'] = false;
+    }
+
+    print("Form data cleared");
+    notifyListeners();
+  }
+  Future<void> pickTicketImage(BuildContext context,String from) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -1353,12 +1521,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String? extension = result.files.first.extension?.toLowerCase();
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-          selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
-
-          if(selectedTicetImage !=null){
-            compressedImage= await compressImage(selectedTicetImage!);
-
+          if(from=="ticket"){
+            selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedTicetImage!);
+          }else if(from=="othercall"){
+            selectedOtherCallImage = Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedOtherCallImage!);
           }
+
+
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -1371,50 +1542,148 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController customerMessageForTicketsController = TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();
 
+  Uint8List? imageBytes;
+  String? _errorMessage;
+  // Future<void> fetchTicketImage() async {
+  //
+  //   print("asdfasfsdfsd");
+  //         _isLoading = true;
+  //     _errorMessage = null;
+  //
+  //     DocumentSnapshot doc = await FirebaseFirestore.instance
+  //         .collection("TICKETS")
+  //         .doc("1742868890365000")
+  //         .get();
+  //
+  //     if (doc.exists && doc.data() != null) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       if (data['image'] != null) {
+  //         imageBytes = (data['image'] as Blob).bytes; // Use .bytes instead of toUint8List()        } else {
+  //
+  //         print(imageBytes);
+  //         print("_imageBytes");
+  //         _errorMessage = 'No image found for this ticket';
+  //       }
+  //     } else {
+  //         _errorMessage = 'Ticket not found';
+  //
+  //     }
+  //
+  // }
 
-
-
-  Future<bool> addTicketToFirestore({
+  Future<TicketResult> addTicketToFirestore({
     required String customerId,
     String? complaintBrief,
     String? customerMessage,
   }) async {
     print("1111111");
 
-    final selectedValue = this.selectedValue;
-    if (selectedValue == null) {
+    final selectedOption = _ticketOptions.firstWhere(
+          (option) => option['isSelected'] == true,
+      orElse: () => {'text': null, 'value': null},
+    );
+
+    if (selectedOption['value'] == null) {
       print("No option selected");
-      return false;
+      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
     }
 
-
-    // Get selected role
-    final selectedRole = roles.firstWhere((role) => role['selected'] == true, orElse: () => {'label': 'No Role'})['label'];
+    final selectedRole = roles.firstWhere(
+            (role) => role['selected'] == true,
+        orElse: () => {'label': 'No Role'}
+    )['label'];
 
     print("Selected Role: $selectedRole");
     print("222222222");
-String key=DateTime.now().microsecondsSinceEpoch.toString();
-    // Prepare ticket data
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
     final ticketData = {
       'customerId': customerId,
-      'ticketType': selectedValue,
-      'role': selectedRole, // Store selected role in Firestore
+      'ticketType': selectedOption['value'],
+      'issue': selectedOption['text'],
+      'role': selectedRole,
       'complaintBrief': complaintBrief ?? '',
       'customerMessage': customerMessage ?? '',
       'createdAt': FieldValue.serverTimestamp(),
     };
 
-    // Compress image before uploading
     if (compressedImage != null) {
-      ticketData['image'] = await uploadImageToStorage(compressedImage!);
+      ticketData['image'] = Blob(compressedImage!);
+      print("Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
     }
 
     print("3333333333");
 
-    db.collection("TICKETS").doc(key).set(ticketData,SetOptions(merge: true));
+    try {
+      await db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
+      print("Ticket added successfully");
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      print("Error adding ticket to Firestore: $e");
+      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
+    }
+  }
 
-    print("Ticket added successfully");
-    return true;
+
+
+  TextEditingController remarkForCallOtherCT=TextEditingController();
+  TextEditingController customerMessageForCallOtherCT=TextEditingController();
+
+  bool isOtherCallLoad=false;
+  void otherCallLoading(){
+    isOtherCallLoad=true;
+    notifyListeners();
+  }
+
+  void otherCallLoaded(){
+    isOtherCallLoad=false;
+    notifyListeners();
+  }
+
+  Future<TicketResult> addOtherCallToFirestore({
+    required String customerId,
+    String? remark,
+    String? customerMessage,
+  }) async {
+    print("1111111");
+
+    otherCallLoading();
+    final selectedRole = roles.firstWhere(
+            (role) => role['selected'] == true,
+        orElse: () => {'label': 'No Role'}
+    )['label'];
+
+    print("Selected Role: $selectedRole");
+    print("222222222");
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    final ticketData = {
+      'customerId': customerId,
+
+      'role': selectedRole,
+      'remark': remark ?? '',
+      'customerMessage': customerMessage ?? '',
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    if (compressedImage != null) {
+      ticketData['image'] = Blob(compressedImage!);
+      print("Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
+    }
+
+    print("3333333333");
+
+    try {
+      await db.collection("OTHERCALL").doc(key).set(ticketData, SetOptions(merge: true));
+      print("OTHERCALL added successfully");
+      return TicketResult(success: true, message: 'OTHERCALL  successfully');
+    } catch (e) {
+      print("Error adding OTHERCALL to Firestore: $e");
+      return TicketResult(success: false, message: 'Failed to OTHERCALL : $e');
+    }
+    finally {
+      otherCallLoaded();
+    }
   }
   Future<String> uploadImageToStorage(Uint8List imageBytes) async {
     try {
@@ -1455,6 +1724,30 @@ String key=DateTime.now().microsecondsSinceEpoch.toString();
     }
     notifyListeners(); // Notify UI to update
   }
+  ///fetch Complaint
+
+  List<ComplaintModel> complaintCategoryList = [];
+
+  Future<void> getComplaintCategory() async {
+    db
+        .collection("COMPLAINT_CATEGORY")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          complaintCategoryList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> complaint = element.data();
+            complaintCategoryList.add(ComplaintModel(
+                element.id, complaint["COMPLAINT"].toString() ?? "",false));
+          }
+          notifyListeners();
+        }
+      },
+    );
+  }
+
 }
 
 

@@ -117,6 +117,8 @@ class DropDownButton_Widget extends StatefulWidget {
   final Color? borderColor;
   final double? borderRadius;
   final double? height;
+  final Function()? onTaped;
+
 
   const DropDownButton_Widget(
       {super.key,
@@ -134,7 +136,7 @@ class DropDownButton_Widget extends StatefulWidget {
       this.width,
       this.borderColor,
       this.borderRadius,
-      this.height});
+      this.height,this.onTaped});
 
   @override
   State<DropDownButton_Widget> createState() => _DropDownButton_WidgetState();
@@ -232,6 +234,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
             },
             items: widget.items.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
+                onTap: widget.onTaped,
                 value: value,
                 child: Text(
                   value,

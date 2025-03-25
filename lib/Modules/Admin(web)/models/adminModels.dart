@@ -230,7 +230,8 @@ class LocationsModel {
 class ComplaintModel {
   String complaintId;
   String complaintName;
-  ComplaintModel(this.complaintId, this.complaintName);
+  bool selected;
+  ComplaintModel(this.complaintId, this.complaintName,this.selected);
 }
 
 class OfferModel {
