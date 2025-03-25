@@ -1,4 +1,4 @@
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
@@ -310,16 +310,16 @@ class AgreementPdfExport {
       ),
     );
 
-    final bytes = await pdf.save();
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement()
-      ..href = url
-      ..download = 'agreement_${agreement.agreementId}.pdf';
-    html.document.body?.append(anchor);
-    anchor.click();
-    anchor.remove();
-    html.Url.revokeObjectUrl(url);
+    // final bytes = await pdf.save();
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement()
+    //   ..href = url
+    //   ..download = 'agreement_${agreement.agreementId}.pdf';
+    // html.document.body?.append(anchor);
+    // anchor.click();
+    // anchor.remove();
+    // html.Url.revokeObjectUrl(url);
   }
 
   static pw.Widget _buildItemsTable(ServiceAgreementModel agreement) {

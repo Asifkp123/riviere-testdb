@@ -2,6 +2,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -17,7 +18,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getRoutes();
     getAllProducts();
     getAllStaffDetails();
-    fetchPendingTransfers();
+    getPendingData();
     getAllProductsNameForReport();
     // getTransferReport();
     // getNotification();
@@ -466,7 +467,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       db.collection("STOCK_TRANSFER").doc(unloadedDocId).set(unloadedData);
     }
-
+    getPendingData();
     // Clear controllers
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
@@ -475,6 +476,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    notifyListeners();
   }
 
 
@@ -2209,100 +2211,77 @@ class DbProviderForStoreOperator with ChangeNotifier {
   /// Transfer Log Pending AND Aproved ...........
 
   // get the Pending list .........
+  List<TransferModel> loadedOnlyPendingList = [];
+  List<TransferModel> unloadedOnlyPendingList = [];
+  List<TransferModel> loadedAndUnloadedList = [];
 
-  List<StockTransferClass> pendingLoadedOnlyList = [];
-  List<StockTransferClass> pendingUnloadedOnlyList = [];
-  List<StockTransferClass> pendingLoadedAndUnloadedList = [];
+  Future<void> getPendingData() async {
+    // Clear previous data
+    loadedOnlyPendingList.clear();
+    unloadedOnlyPendingList.clear();
+    loadedAndUnloadedList.clear();
 
-  Future<void> fetchPendingTransfers() async {
-    try {
-      pendingLoadedOnlyList.clear();
-      pendingUnloadedOnlyList.clear();
-      pendingLoadedAndUnloadedList.clear();
+    // Temporary maps to help identify pairs
+    Map<String, TransferModel> loadedItems = {};
+    Map<String, TransferModel> unloadedItems = {};
 
-      final QuerySnapshot transferSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Pending')
-          .get();
+    // Get all transfer documents
+    QuerySnapshot snapshot = await FirebaseFirestore.instance.
+    collection('STOCK_TRANSFER').where(
+        "TRANSFER_STATUS", isEqualTo: "Pending"
+    ).get();
 
-      for (var doc in transferSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
+    for (var doc in snapshot.docs) {
+      TransferModel transfer = TransferModel.fromJson(
+          doc.data() as Map<String, dynamic>);
 
-        // Store the actual DateTime object
-        DateTime? parsedDate;
-        if (data['ADDED_DATE'] is Timestamp) {
-          parsedDate = (data['ADDED_DATE'] as Timestamp).toDate();
-        } else if (data['ADDED_DATE'] is String) {
-          try {
-            parsedDate = DateTime.parse(data['ADDED_DATE'] as String);
-          } catch (e) {
-            print('Error parsing date: $e');
-            // Provide a default date if parsing fails
-            parsedDate = DateTime.now();
-          }
+      if (transfer.transferType == "LOADED") {
+        if (unloadedItems.containsKey(transfer.transferId)) {
+          loadedAndUnloadedList.add(transfer);
+          loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
+
+
+          unloadedItems.remove(transfer.transferId);
+        } else {
+          loadedItems[transfer.transferId!] = transfer;
         }
+      } else if (transfer.transferType == "UNLOADED") {
+        if (loadedItems.containsKey(transfer.transferId)) {
+          loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
+          loadedAndUnloadedList.add(transfer);
 
-        Map<String, dynamic> otherProducts = {'loaded': [], 'unloaded': []};
-
-        if (data['OTHER_PRODUCTS'] != null) {
-          List<dynamic> products = data['OTHER_PRODUCTS'];
-          for (var product in products) {
-            String type = product['transferType'] ?? '';
-
-            if (type == 'LOADED') {
-              otherProducts['loaded'].add(product);
-            } else if (type == 'UNLOADED') {
-              otherProducts['unloaded'].add(product);
-            }
-          }
-        }
-
-        // Modified your class to handle DateTime directly
-        // You'll need to modify your StockTransferClass to have addedDate as DateTime?
-        StockTransferClass transfer = StockTransferClass(
-          id: data['ID'],
-          transferId: data['TRANSFER_ID'],
-          routeNumber: data['ROUTE_NUMBER'],
-          executiveName: data['SALES_EXECUTIVE_NAME'],
-          regionName: data['REGION_NAME'],
-          regionId: data['REGION_ID'],
-          transferType: data['TRANSFER_TYPE'],
-          fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'],
-          emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
-          transferTo: data['TRANSFER_TO'],
-          transferStatus: data['TRANSFER_STATUS'],
-          addedBy: data['ADDED_BY'],
-          addedByType: data['ADDED_BY_TYPE'],
-          addedDate: parsedDate?.toString(),
-          // Keep passing as string if that's what your model expects
-          approvedBy: data['APPROVED_BY'],
-          approvedDate: data['APPROVED_DATE']?.toString(),
-          approvedUserType: data['APPROVED_USER_TYPE'],
-          unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
-          unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ??
-              0,
-          otherProducts: otherProducts,
-        );
-
-        if (data['TRANSFER_TYPE'] == 'LOADED' &&
-            otherProducts['loaded'].isNotEmpty &&
-            otherProducts['unloaded'].isEmpty) {
-          pendingLoadedOnlyList.add(transfer);
-        } else if (data['TRANSFER_TYPE'] == 'UNLOADED' &&
-            otherProducts['unloaded'].isNotEmpty &&
-            otherProducts['loaded'].isEmpty) {
-          pendingUnloadedOnlyList.add(transfer);
-        } else if (otherProducts['loaded'].isNotEmpty &&
-            otherProducts['unloaded'].isNotEmpty) {
-          pendingLoadedAndUnloadedList.add(transfer);
+          loadedItems.remove(transfer.transferId);
+        } else {
+          unloadedItems[transfer.transferId!] = transfer;
         }
       }
-
-      notifyListeners();
-    } catch (e) {
-      print('Error fetching transfers: $e');
     }
+
+    loadedOnlyPendingList.addAll(loadedItems.values);
+
+
+    unloadedOnlyPendingList.addAll(unloadedItems.values);
+
+    notifyListeners();
   }
+
+
+  String formatDate(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
+  }
+
+  String formatTime(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
 
 
 // controllers ........

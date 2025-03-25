@@ -188,20 +188,20 @@ class TransferModel2 {
   String? transferType;
   String? transferStatus;
   String? transferTo;
-  List<dynamic>? routeNumber;
-  List<dynamic>? participants;
+  List? routeNumber;
+  List? participants;
   String? executiveName;
   String? addedBy;
   String? addedByType;
-  Timestamp? addedDate;
+  DateTime? addedDate;
   String? approvedBy;
-  String? approvedDate;
+  DateTime? approvedDate;
   String? approvedUserType;
   String? regionId;
   String? regionName;
   int? fiveGallonBottle;
   int? emptyFiveGallonBottle;
-  List<dynamic>? otherProducts;
+  List? otherProducts;
 
   TransferModel2({
     this.id,
@@ -225,7 +225,7 @@ class TransferModel2 {
     this.otherProducts,
   });
 
-  factory TransferModel2.fromJson(Map<String, dynamic> data) {
+  factory TransferModel2.fromJson(Map data) {
     return TransferModel2(
       id: data['ID'] ?? '',
       transferId: data['TRANSFER_ID'] ?? '',
@@ -233,12 +233,21 @@ class TransferModel2 {
       transferStatus: data['TRANSFER_STATUS'] ?? '',
       transferTo: data['TRANSFER_TO'] ?? '',
       routeNumber: data['ROUTE_NUMBER'] ?? '',
+      participants: data['PARTICIPANTS'] ?? [],
       executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
       addedBy: data['ADDED_BY'] ?? '',
       addedByType: data['ADDED_BY_TYPE'] ?? '',
-      addedDate: data['ADDED_DATE'] != null ? data['ADDED_DATE'] as Timestamp : null,
+      addedDate: data['ADDED_DATE'] != null
+          ? (data['ADDED_DATE'] is Timestamp
+          ? data['ADDED_DATE'].toDate()
+          : DateTime.tryParse(data['ADDED_DATE']))
+          : null,
       approvedBy: data['APPROVED_BY'] ?? '',
-      approvedDate: data['APPROVED_DATE'] ?? '',
+      approvedDate:data['APPROVED_BY'] != null
+          ? (data['APPROVED_BY'] is Timestamp
+          ? data['APPROVED_BY'].toDate()
+          : DateTime.tryParse(data['APPROVED_BY']))
+          : null,
       approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
       regionId: data['REGION_ID'] ?? '',
       regionName: data['REGION_NAME'] ?? '',
@@ -248,7 +257,7 @@ class TransferModel2 {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map toJson() {
     return {
       'ID': id,
       'TRANSFER_ID': transferId,
@@ -256,6 +265,7 @@ class TransferModel2 {
       'TRANSFER_STATUS': transferStatus,
       'TRANSFER_TO': transferTo,
       'ROUTE_NUMBER': routeNumber,
+      'PARTICIPANTS': participants,
       'SALES_EXECUTIVE_NAME': executiveName,
       'ADDED_BY': addedBy,
       'ADDED_BY_TYPE': addedByType,

@@ -741,7 +741,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'SalesExecutive') "SALES_EXECUTIVE_NAME": selectedExecutive,
       });
     }
-    await Future.delayed(Duration(seconds: 1));
+
     if (unloadedProductsWithQuantity.isNotEmpty) {
       db.collection("STOCK_TRANSFER_STORE_MANAGER").doc(UdocumentId).set({
         "ROUTE_NUMBER": currentRoute,
@@ -768,6 +768,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'SalesExecutive') "SALES_EXECUTIVE_NAME": selectedExecutive,
       });
     }
+    notifyListeners();
   }
 
 
@@ -1162,150 +1163,172 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 // add StcockTranfer WareHouse.....
 
-  void addStockTranferStoreManagerWareHouse() async {
-    bool staffLoaded = await loadCurrentStaffDetails();
+  Future<void> addStockTranferStoreManagerWareHouse() async {
+    try {
+      // Load staff details
+      bool staffLoaded = await loadCurrentStaffDetails();
 
-    if (!staffLoaded) {
-      print("Could not load staff details. Aborting stock transfer.");
-      return;
-    }
-    String LdocumentId =  DateTime.now().add(Duration(milliseconds: 5)).millisecondsSinceEpoch.toString();
-    String UdocumentId = DateTime.now().millisecondsSinceEpoch.toString();
-
-
-    String loadedTransferIdWareHouse = DateTime
-        .now()
-        .add(Duration(milliseconds: 1))
-        .millisecondsSinceEpoch
-        .toString();
-    String unloadedTransferIdWareHouse = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
-    String commonIdWareHouse = DateTime
-        .now()
-        .add(Duration(milliseconds: 3))
-        .millisecondsSinceEpoch
-        .toString();
-
-    // Initialize OTHER PRODUCTS array
-    List<Map<String, dynamic>> loadedProductsWareHouse = [];
-    List<Map<String, dynamic>> unloadedProductsWareHouse = [];
-
-    String selectedRegionId = regionData
-        .firstWhere((region) => region["REGION_NAME"] == selectedRegion,
-        orElse: () => {"REGION_ID": ""})["REGION_ID"];
-
-    List<dynamic> participantsArray = [
-      currentStaffDetails?.staffRegionId ?? '',
-      selectedRegionId
-    ];
-
-    // Check loaded products
-    List<LoadedClassStoreManager> loadedProductsWithQuantity = warehouseLoadedList
-        .where((product) =>
-    product.controller.text.isNotEmpty &&
-        int.parse(product.controller.text) > 0)
-        .toList();
-
-    // Check unloaded products
-    List<UnloadedClassStoreManager> unloadedProductsWithQuantity = warehouseUnloadedList
-        .where((product) =>
-    product.controller.text.isNotEmpty &&
-        int.parse(product.controller.text) > 0)
-        .toList();
-
-
-    String transferId = (loadedProductsWithQuantity.isNotEmpty && unloadedProductsWithQuantity.isNotEmpty)
-        ? commonIdWareHouse
-        : (loadedProductsWithQuantity.isNotEmpty
-        ? loadedTransferIdWareHouse
-        : unloadedTransferIdWareHouse);
-
-    // Add loaded products
-    if (loadedProductsWithQuantity.isNotEmpty) {
-      for (var product in loadedProductsWithQuantity) {
-        loadedProductsWareHouse.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': int.parse(product.controller.text),
-          'transferType': 'LOADED',
-          'transferId': transferId,
-        });
-      }
-      clearSelection();
-      notifyListeners();
-    }
-
-    // Add unloaded products
-    if (unloadedProductsWithQuantity.isNotEmpty) {
-      for (var product in unloadedProductsWithQuantity) {
-        unloadedProductsWareHouse.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': int.parse(product.controller.text),
-          'transferType': 'UNLOADED',
-          'transferId': transferId,
-        });
+      if (!staffLoaded) {
+        print("Could not load staff details. Aborting stock transfer.");
+        return;
       }
 
+      // Generate document and transfer IDs
+      String loadedDocumentId = DateTime.now().add(Duration(milliseconds: 5)).millisecondsSinceEpoch.toString();
+      String unloadedDocumentId = DateTime.now().add(Duration(milliseconds: 6)).millisecondsSinceEpoch.toString();
+
+      String loadedTransferIdWareHouse = DateTime
+          .now()
+          .add(Duration(milliseconds: 1))
+          .millisecondsSinceEpoch
+          .toString();
+      String unloadedTransferIdWareHouse = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
+      String commonIdWareHouse = DateTime
+          .now()
+          .add(Duration(milliseconds: 3))
+          .millisecondsSinceEpoch
+          .toString();
+
+      // Initialize product arrays
+      List<Map<String, dynamic>> loadedProductsWareHouse = [];
+      List<Map<String, dynamic>> unloadedProductsWareHouse = [];
+
+      // Get selected region ID
+      String selectedRegionId = regionData
+          .firstWhere((region) => region["REGION_NAME"] == selectedRegion,
+          orElse: () => {"REGION_ID": ""})["REGION_ID"];
+
+      // Prepare participants array
+      List<dynamic> participantsArray = [
+        currentStaffDetails?.staffRegionId ?? '',
+        selectedRegionId
+      ];
+
+      // Check loaded products
+      List<LoadedClassStoreManager> loadedProductsWithQuantity = warehouseLoadedList
+          .where((product) =>
+      product.controller.text.isNotEmpty &&
+          int.parse(product.controller.text) > 0)
+          .toList();
+
+      // Check unloaded products
+      List<UnloadedClassStoreManager> unloadedProductsWithQuantity = warehouseUnloadedList
+          .where((product) =>
+      product.controller.text.isNotEmpty &&
+          int.parse(product.controller.text) > 0)
+          .toList();
+
+      // Determine transfer ID based on product types
+      String transferId = (loadedProductsWithQuantity.isNotEmpty && unloadedProductsWithQuantity.isNotEmpty)
+          ? commonIdWareHouse
+          : (loadedProductsWithQuantity.isNotEmpty
+          ? loadedTransferIdWareHouse
+          : unloadedTransferIdWareHouse);
+
+      // Add loaded products
+      if (loadedProductsWithQuantity.isNotEmpty) {
+        for (var product in loadedProductsWithQuantity) {
+          loadedProductsWareHouse.add({
+            'productName': product.productName,
+            'productCategory': product.productCategory,
+            'productId': product.productId,
+            'quantity': int.parse(product.controller.text),
+            'transferType': 'LOADED',
+            'transferId': transferId,
+          });
+        }
+      }
+
+      // Add unloaded products
+      if (unloadedProductsWithQuantity.isNotEmpty) {
+        for (var product in unloadedProductsWithQuantity) {
+          unloadedProductsWareHouse.add({
+            'productName': product.productName,
+            'productCategory': product.productCategory,
+            'productId': product.productId,
+            'quantity': int.parse(product.controller.text),
+            'transferType': 'UNLOADED',
+            'transferId': transferId,
+          });
+        }
+      }
+
+
+      WriteBatch batch = db.batch();
+
+      // Add loaded products document
+      if (loadedProductsWithQuantity.isNotEmpty) {
+        DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(loadedDocumentId);
+        batch.set(loadedDocRef, {
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
+          "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
+          "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
+          "TRANSFER_TYPE": "LOADED",
+          "TRANSFER_ID": transferId,
+          "ID": loadedDocumentId,
+          "LOADED_FIVE_GALLON_BOTTLE":
+          int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+          int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
+          "OTHER_PRODUCTS": loadedProductsWareHouse,
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "ADDED_DATE": DateTime.now(),
+          "TRANSFER_TO": selectedRegion,
+          "TRANSFER_STATUS": "Pending",
+          "APPROVED_DATE": '',
+          "APPROVED_BY": '',
+          "APPROVED_USER_TYPE": '',
+          "PARTICIPANTS": participantsArray,
+        });
+      }
+
+      // Add unloaded products document
+      if (unloadedProductsWithQuantity.isNotEmpty) {
+        DocumentReference unloadedDocRef = db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(unloadedDocumentId);
+        batch.set(unloadedDocRef, {
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
+          "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
+          "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
+          "TRANSFER_TYPE": "LOADED",
+          "TRANSFER_ID": transferId,
+          "ID": unloadedDocumentId,
+          "LOADED_FIVE_GALLON_BOTTLE":
+          int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+          int.tryParse(unloadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
+          "OTHER_PRODUCTS": unloadedProductsWareHouse,
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "ADDED_DATE": DateTime.now(),
+          "TRANSFER_TO": selectedRegion,
+          "TRANSFER_STATUS": "Pending",
+          "APPROVED_DATE": '',
+          "APPROVED_BY": '',
+          "APPROVED_USER_TYPE": '',
+          "PARTICIPANTS": participantsArray,
+        });
+      }
+
+      // Commit the batch write
+      try {
+        await batch.commit();
+
+        // Clear selections and refresh data
+        clearSelection();
+        getWarehousePending();
+        notifyListeners();
+
+        // Optional: Show success message
+        print("Stock transfer initiated successfully");
+      } catch (e) {
+        print("Error in batch write: $e");
+        // Handle error (e.g., show an error message to the user)
+      }
+    } catch (e) {
+      print("Unexpected error in stock transfer: $e");
+      // Handle unexpected errors
     }
-
-    // Add loaded products document
-    if (loadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(LdocumentId).set({
-        "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
-        "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
-        "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
-        "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": transferId,
-        "ID": LdocumentId,
-        "LOADED_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
-        "OTHER_PRODUCTS": loadedProductsWareHouse,
-        "ADDED_BY": currentStaffDetails?.staffId,
-        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": selectedRegion,
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        "PARTICIPANTS": participantsArray,
-      });
-    }
-
-
-    // Add unloaded products document
-    if (unloadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(UdocumentId).set({
-        "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
-        "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
-        "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
-        "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": transferId,
-        "ID": UdocumentId,
-        "LOADED_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
-        "OTHER_PRODUCTS": unloadedProductsWareHouse,
-        "ADDED_BY": currentStaffDetails?.staffId,
-        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": selectedRegion,
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        "PARTICIPANTS": participantsArray,
-      });
-    }
-
-    clearSelection();
-    getWarehousePending();
-    notifyListeners();
   }
 
 
@@ -1382,17 +1405,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getWarehouseApproved() async {
     try {
-      // Ensure staff details are loaded
       await loadCurrentStaffDetails();
-
-      // Critical debugging log
-      print('🔍 Current Staff Details:');
-      print('- Staff Region ID: ${currentStaffDetails?.staffRegionId}');
-      print('- Staff Name: ${currentStaffDetails?.staffName}');
-
       // Validate staff details
       if (currentStaffDetails?.staffRegionId == null) {
-        print('❌ ERROR: Staff Region ID is NULL');
+        print(' ERROR: Staff Region ID is NULL');
         return;
       }
 
@@ -1418,18 +1434,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("PARTICIPANTS", arrayContainsAny: regionIds)
           .get();
 
-      // Debugging: Print total documents found
-      print('📋 Total Approved Transfer Documents: ${snapshot.docs.length}');
 
       // Process each document
       for (var doc in snapshot.docs) {
         try {
-          // Convert document to map
+
           Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
 
           // Validate document data
           if (docData.isEmpty) {
-            print('⚠️ WARNING: Empty document data');
+            print(' Empty document data');
             continue;
           }
 
@@ -1439,13 +1453,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           // Create transfer model from document
           TransferModel2 transferForInventory = TransferModel2.fromJson(docData);
 
-          // Detailed logging for each transfer
-          print('🚚 Transfer Details:');
-          print('- Transfer ID: ${transferForInventory.transferId}');
-          print('- Transfer Type: ${transferForInventory.transferType}');
-          print('- Transfer To: ${transferForInventory.transferTo}');
-          print('- Five Gallon Bottles: ${transferForInventory.fiveGallonBottle}');
-          print('- Empty Five Gallon Bottles: ${transferForInventory.emptyFiveGallonBottle}');
 
           // Process based on transfer type
           if (transferForInventory.transferType == "LOADED") {
@@ -1473,11 +1480,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               unloadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
             }
           } else {
-            print('❓ Unknown Transfer Type: ${transferForInventory.transferType}');
+            print(' Unknown Transfer Type: ${transferForInventory.transferType}');
           }
         } catch (e, stackTrace) {
-          print('❌ Error processing individual document: $e');
-          print('📍 Detailed Error: ${stackTrace.toString()}');
+          print('Error processing individual document: $e');
+          print(' Detailed Error: ${stackTrace.toString()}');
         }
       }
 
@@ -1485,18 +1492,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       loadedOnlyApprovedListForInventory.addAll(loadedItemsForInventory.values);
       unloadedOnlyApprovedListForInventory.addAll(unloadedItemsForInventory.values);
 
-      // Final debugging logs
-      print('📊 Final List Lengths:');
-      print('- Loaded Only List: ${loadedOnlyApprovedListForInventory.length}');
-      print('- Unloaded Only List: ${unloadedOnlyApprovedListForInventory.length}');
-      print('- Loaded and Unloaded List: ${loadedAndUnloadedApprovedListForInventory.length}');
 
     } catch (e, stackTrace) {
-      print('🆘 Critical Error in getWarehouseApproved:');
+      print(' Critical Error in getWarehouseApproved:');
       print('Error: $e');
       print('Detailed Trace: ${stackTrace.toString()}');
     } finally {
-      // Always notify listeners, even if there was an error
+
       notifyListeners();
     }
   }

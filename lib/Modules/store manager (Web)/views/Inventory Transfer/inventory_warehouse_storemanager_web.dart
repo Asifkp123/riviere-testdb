@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 
@@ -590,7 +591,16 @@ class inventoryPending extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
+          String formatDate(DateTime? date) {
+            if (date == null) return 'No Date';
+            return DateFormat('dd/MM/yyyy').format(date);
+          }
 
+          // Format time
+          String formatTime(DateTime? date) {
+            if (date == null) return 'No Time';
+            return DateFormat('h:mm a').format(date);
+          }
           return Column(
             children: [
               sizedBoxHT20,
@@ -627,14 +637,14 @@ class inventoryPending extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                    Text_Widget(
-                                      text: "Inventory From: ${transfer.transferTo}",
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                    ),
+                                  Text_Widget(
+                                    text: "Inventory From: ${transfer.transferTo}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    text: formatDate(transfer.addedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -652,7 +662,7 @@ class inventoryPending extends StatelessWidget {
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    text: formatTime(transfer.addedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -781,13 +791,14 @@ class inventoryPending extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                    Text_Widget(
-                                      text: "Inventory From: ${loadedTransfer.transferTo}",
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                    ),
                                   Text_Widget(
-                                    text: value.formatDate(loadedTransfer.addedDate?? 'no Date'),
+                                    text: "Inventory From: ${loadedTransfer.transferTo}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+
+                                  Text_Widget(
+                                    text: formatDate(loadedTransfer.addedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -805,7 +816,7 @@ class inventoryPending extends StatelessWidget {
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(loadedTransfer.addedDate?? 'no Time'),
+                                    text: formatTime(loadedTransfer.addedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -959,14 +970,14 @@ class inventoryPending extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                    Text_Widget(
-                                      text: "Inventory From: ${transfer.transferTo}",
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                    ),
+                                  Text_Widget(
+                                    text: "Inventory From: ${transfer.transferTo}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate?? 'no Date'),
+                                    text: formatDate(transfer.addedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -984,7 +995,7 @@ class inventoryPending extends StatelessWidget {
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate?? 'no Time'),
+                                    text: formatTime(transfer.addedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -1051,9 +1062,18 @@ class inventoryApproved extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
-          print("Loaded Approved List Length: ${value.loadedOnlyApprovedListForInventory.length}");
-          print("Unloaded Approved List Length: ${value.unloadedOnlyApprovedListForInventory.length}");
-          print("Loaded and Unloaded List Length: ${value.loadedAndUnloadedApprovedListForInventory.length}");
+
+          String formatDate(DateTime? date) {
+            if (date == null) return 'No Date';
+            return DateFormat('dd/MM/yyyy').format(date);
+          }
+
+          // Format time
+          String formatTime(DateTime? date) {
+            if (date == null) return 'No Time';
+            return DateFormat('h:mm a').format(date);
+          }
+
           return Column(
             children: [
               sizedBoxHT20,
@@ -1097,7 +1117,7 @@ class inventoryApproved extends StatelessWidget {
                                   ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    text: formatDate(transfer.approvedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -1115,7 +1135,7 @@ class inventoryApproved extends StatelessWidget {
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    text: formatTime(transfer.approvedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -1213,8 +1233,9 @@ class inventoryApproved extends StatelessWidget {
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),
+
                                   Text_Widget(
-                                    text: value.formatDate(loadedTransfer.addedDate?? 'no Date'),
+                                    text: formatDate(loadedTransfer.approvedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -1232,7 +1253,7 @@ class inventoryApproved extends StatelessWidget {
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(loadedTransfer.addedDate?? 'no Time'),
+                                    text: formatTime(loadedTransfer.approvedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -1393,7 +1414,7 @@ class inventoryApproved extends StatelessWidget {
                                   ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate?? 'no Date'),
+                                    text: formatDate(transfer.approvedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -1411,7 +1432,7 @@ class inventoryApproved extends StatelessWidget {
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate?? 'no Time'),
+                                    text: formatTime(transfer.approvedDate ?? DateTime.now()),
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
