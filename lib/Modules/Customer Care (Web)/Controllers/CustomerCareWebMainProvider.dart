@@ -15,13 +15,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../modalClass/Ticket.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
     getCustomerPhoneOrder();
      fetchData();
-
+    getOffersForCC();
+    getComplaintCategory();
+    // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 // customer message controller...........
@@ -861,7 +864,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then((value) {
-      print("Fetched ${value.docs.length} offers from Firestore");
+      print("Fetched ${value.docs.length} offers from Firestore222222");
       offerslList.clear();
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
@@ -870,7 +873,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           offerslList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
               offer["OFFER_IMAGE"] ?? ""));
         }
-        print("Processed ${offerslList.length} offers");
+        print("Processedeeeeeeeeeeeeeeee ${offerslList.length} offers");
       }
       notifyListeners();
     }).catchError((error) {
@@ -1338,10 +1341,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Uint8List? selectedTicetImage;
+  Uint8List? selectedOtherCallImage;
   String? ticketImageUrl;
   Uint8List? compressedImage;
 
-  Future<void> pickTicketImage(BuildContext context) async {
+
+
+  void clearRaisaTicketFormData() {
+    // Reset ticket options
+
+    customerMessageController.clear();
+    briefForTicketsController.clear();
+    for (var option in _ticketOptions) {
+      option['isSelected'] = false;
+    }
+    selectedTicetImage=null;
+
+    // Clear compressed image
+    compressedImage = null;
+
+    // Optionally clear roles if needed
+    for (var role in roles) {
+      role['selected'] = false;
+    }
+
+    print("Form data cleared");
+    notifyListeners();
+  }
+  void clearCallOtherFormData() {
+    // Reset ticket options
+
+    remarkForCallOtherCT.clear();
+    customerMessageForCallOtherCT.clear();
+
+    selectedTicetImage=null;
+
+    // Clear compressed image
+    compressedImage = null;
+
+    // Optionally clear roles if needed
+    for (var role in roles) {
+      role['selected'] = false;
+    }
+
+    print("Form data cleared");
+    notifyListeners();
+  }
+  Future<void> pickTicketImage(BuildContext context,String from) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -1353,12 +1399,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String? extension = result.files.first.extension?.toLowerCase();
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-          selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
-
-          if(selectedTicetImage !=null){
-            compressedImage= await compressImage(selectedTicetImage!);
-
+          if(from=="ticket"){
+            selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedTicetImage!);
+          }else if(from=="othercall"){
+            selectedOtherCallImage = Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedOtherCallImage!);
           }
+
+
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -1371,50 +1420,148 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController customerMessageForTicketsController = TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();
 
+  Uint8List? imageBytes;
+  String? _errorMessage;
+  // Future<void> fetchTicketImage() async {
+  //
+  //   print("asdfasfsdfsd");
+  //         _isLoading = true;
+  //     _errorMessage = null;
+  //
+  //     DocumentSnapshot doc = await FirebaseFirestore.instance
+  //         .collection("TICKETS")
+  //         .doc("1742868890365000")
+  //         .get();
+  //
+  //     if (doc.exists && doc.data() != null) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       if (data['image'] != null) {
+  //         imageBytes = (data['image'] as Blob).bytes; // Use .bytes instead of toUint8List()        } else {
+  //
+  //         print(imageBytes);
+  //         print("_imageBytes");
+  //         _errorMessage = 'No image found for this ticket';
+  //       }
+  //     } else {
+  //         _errorMessage = 'Ticket not found';
+  //
+  //     }
+  //
+  // }
 
-
-
-  Future<bool> addTicketToFirestore({
+  Future<TicketResult> addTicketToFirestore({
     required String customerId,
     String? complaintBrief,
     String? customerMessage,
   }) async {
     print("1111111");
 
-    final selectedValue = this.selectedValue;
-    if (selectedValue == null) {
+    final selectedOption = _ticketOptions.firstWhere(
+          (option) => option['isSelected'] == true,
+      orElse: () => {'text': null, 'value': null},
+    );
+
+    if (selectedOption['value'] == null) {
       print("No option selected");
-      return false;
+      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
     }
 
-
-    // Get selected role
-    final selectedRole = roles.firstWhere((role) => role['selected'] == true, orElse: () => {'label': 'No Role'})['label'];
+    final selectedRole = roles.firstWhere(
+            (role) => role['selected'] == true,
+        orElse: () => {'label': 'No Role'}
+    )['label'];
 
     print("Selected Role: $selectedRole");
     print("222222222");
-String key=DateTime.now().microsecondsSinceEpoch.toString();
-    // Prepare ticket data
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
     final ticketData = {
       'customerId': customerId,
-      'ticketType': selectedValue,
-      'role': selectedRole, // Store selected role in Firestore
+      'ticketType': selectedOption['value'],
+      'issue': selectedOption['text'],
+      'role': selectedRole,
       'complaintBrief': complaintBrief ?? '',
       'customerMessage': customerMessage ?? '',
       'createdAt': FieldValue.serverTimestamp(),
     };
 
-    // Compress image before uploading
     if (compressedImage != null) {
-      ticketData['image'] = await uploadImageToStorage(compressedImage!);
+      ticketData['image'] = Blob(compressedImage!);
+      print("Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
     }
 
     print("3333333333");
 
-    db.collection("TICKETS").doc(key).set(ticketData,SetOptions(merge: true));
+    try {
+      await db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
+      print("Ticket added successfully");
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      print("Error adding ticket to Firestore: $e");
+      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
+    }
+  }
 
-    print("Ticket added successfully");
-    return true;
+
+
+  TextEditingController remarkForCallOtherCT=TextEditingController();
+  TextEditingController customerMessageForCallOtherCT=TextEditingController();
+
+  bool isOtherCallLoad=false;
+  void otherCallLoading(){
+    isOtherCallLoad=true;
+    notifyListeners();
+  }
+
+  void otherCallLoaded(){
+    isOtherCallLoad=false;
+    notifyListeners();
+  }
+
+  Future<TicketResult> addOtherCallToFirestore({
+    required String customerId,
+    String? remark,
+    String? customerMessage,
+  }) async {
+    print("1111111");
+
+    otherCallLoading();
+    final selectedRole = roles.firstWhere(
+            (role) => role['selected'] == true,
+        orElse: () => {'label': 'No Role'}
+    )['label'];
+
+    print("Selected Role: $selectedRole");
+    print("222222222");
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    final ticketData = {
+      'customerId': customerId,
+
+      'role': selectedRole,
+      'remark': remark ?? '',
+      'customerMessage': customerMessage ?? '',
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    if (compressedImage != null) {
+      ticketData['image'] = Blob(compressedImage!);
+      print("Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
+    }
+
+    print("3333333333");
+
+    try {
+      await db.collection("OTHERCALL").doc(key).set(ticketData, SetOptions(merge: true));
+      print("OTHERCALL added successfully");
+      return TicketResult(success: true, message: 'OTHERCALL  successfully');
+    } catch (e) {
+      print("Error adding OTHERCALL to Firestore: $e");
+      return TicketResult(success: false, message: 'Failed to OTHERCALL : $e');
+    }
+    finally {
+      otherCallLoaded();
+    }
   }
   Future<String> uploadImageToStorage(Uint8List imageBytes) async {
     try {
@@ -1455,6 +1602,30 @@ String key=DateTime.now().microsecondsSinceEpoch.toString();
     }
     notifyListeners(); // Notify UI to update
   }
+  ///fetch Complaint
+
+  List<ComplaintModel> complaintCategoryList = [];
+
+  Future<void> getComplaintCategory() async {
+    db
+        .collection("COMPLAINT_CATEGORY")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          complaintCategoryList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> complaint = element.data();
+            complaintCategoryList.add(ComplaintModel(
+                element.id, complaint["COMPLAINT"].toString() ?? "",false));
+          }
+          notifyListeners();
+        }
+      },
+    );
+  }
+
 }
 
 

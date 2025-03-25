@@ -44,7 +44,7 @@ import 'AssignCheckBoxForCustomer.dart';
                       ?
                   GestureDetector(
                   onTap: () {
-                    value12.pickTicketImage(context);
+                    value12.pickTicketImage(context,"ticket");
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -59,7 +59,7 @@ import 'AssignCheckBoxForCustomer.dart';
                       fit: BoxFit.contain,
                     ))):InkWell(
                     onTap: () {
-                      value12.pickTicketImage(context);
+                      value12.pickTicketImage(context,"ticket");
 
                     },
                       child: Container(
@@ -177,34 +177,36 @@ import 'AssignCheckBoxForCustomer.dart';
                     ),
                   ),
                 ),
-                Container(
-                  height: height / 23,
-                  width: width / 5.2,
-                  decoration: BoxDecoration(
-                    color: blue3F9D,
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  child: GestureDetector(
+                 GestureDetector(
                     onTap: () async {
                       final provider = context.read<CustomerCareWebMainProvider>();
-                      final success = await provider.addTicketToFirestore(customerId: cusId,
-                      complaintBrief: provider.briefForTicketsController.text,
-                        customerMessage:provider. customerMessageController.text
+                      final result = await provider.addTicketToFirestore(
+                        customerId: cusId,
+                        complaintBrief: provider.briefForTicketsController.text,
+                        customerMessage: provider.customerMessageController.text,
                       );
+
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(success
-                              ? 'Ticket raised successfully'
-                              : 'Failed to raise ticket'),
-                          backgroundColor: success ? Colors.green : Colors.red,
+                          content: Text(result.message),
+                          backgroundColor: result.success ? Colors.green : Colors.red,
                           duration: const Duration(seconds: 2),
                         ),
                       );
                     },
-                    child: Center(
+
+                    child:
+                    Container(
+                      height: height / 23,
+                      width: width / 5.2,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child:Center(
                       child: Text_Widget(
-                        text: "Submitssssssss",
+                        text: "Submit",
                         fontSize: font11,
                         fontweight: wt600,
                         color: whiteFFFF,

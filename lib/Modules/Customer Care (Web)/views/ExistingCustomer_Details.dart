@@ -23,7 +23,9 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/rais
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
+import '../Widgets/serviceRequestForCustomerCare.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
@@ -487,6 +489,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
+                                        value.clearRaisaTicketFormData();
                                         showDialog(
                                           context: context,
                                           builder: (context) {
@@ -547,7 +550,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return OtherCall_showDialog();
+                                            return OtherCallForCustomerCare(cusId: customer,);
                                           },
                                         );
                                       },
@@ -597,13 +600,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+
                                   ],
                                 ),
                                 sizedBoxHT20,
                                 //4th Row
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 265),
-                                  child: InkWell(
+                                Row(
+                                  children: [
+                                  InkWell(
                                     onTap: () {
                                       callNext(AddNewCustomerScreen(), context);
                                     },
@@ -618,14 +622,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             horizontal: 10),
                                         child: Row(
                                           mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                           children: [
                                             Row(
                                               children: [
                                                 CircleAvatar(
                                                   radius: 18,
                                                   backgroundColor:
-                                                      pink1fF9F.withAlpha(10),
+                                                  pink1fF9F.withAlpha(10),
                                                   child: Center(
                                                     child: Image.asset(
                                                       "assets/icons/NewConnection.png",
@@ -652,7 +656,64 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                ),
+                                  sizedBoxWT25,
+
+                                    InkWell(
+                                      onTap: () {
+    showDialog(
+    context: context,
+    builder: (BuildContext context) {
+    return const ServiceRequestForCustomerCare();
+    },
+    );
+                                      },
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                    pink1fF9F.withAlpha(10),
+                                                    child: Center(
+                                                      child: Image.asset(
+                                                        "assets/icons/power-service.png",
+                                                        scale: 5,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Service Request",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
+                                              ),
+                                              Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                               ] )
+
                               ],
                             ),
                           ),

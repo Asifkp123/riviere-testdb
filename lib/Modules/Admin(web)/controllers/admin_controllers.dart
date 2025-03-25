@@ -2682,7 +2682,7 @@ class AdminProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> complaint = element.data();
             complaintCategoryList.add(ComplaintModel(
-                element.id, complaint["COMPLAINT"].toString() ?? ""));
+                element.id, complaint["COMPLAINT"].toString() ?? "",false));
           }
           notifyListeners();
         }
