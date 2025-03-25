@@ -202,7 +202,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: black1111,
                                 ),
                                 Text_Widget(
-                                  text: "Active",
+                                  text:value.getCustomerValue("CUSTOMER_STATUS", "-"),
                                   fontSize: font12,
                                   fontweight: wt700,
                                   color: greenCB00,
@@ -306,7 +306,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "Rainbow Water LLC",
+                                  // text: "Rainbow Water LLC",
+                                  text:value.getCustomerValue("CURRENT_SUPPLIER", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -362,7 +363,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "Monday",
+                                  // text: "Monday",
+                                  text:value.getServiceDay("DELIVARY_DATE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -444,7 +446,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "6.5AED",
+                                  // text: "6.5AED",
+                                  text:"${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                                  // text:value.getCustomerValue("BOTTLE_PRIZE", "-"),
                                   fontSize: font12,
                                   fontweight: wt700,
                                   color: blue3F9D,
@@ -470,7 +474,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "12-02-2022",
+                                  // text: "12-02-2022",
+                                  text:value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -483,7 +488,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "10-12-2024",
+                                  text:value.getFormattedDate("DELIVARY_DATE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -747,7 +752,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: black1111,
                                 ),
                                 Text_Widget(
-                                  text: "Active",
+                                   text:value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                  // text: "Active","CUSTOMER_STATUS"
                                   fontSize: font12,
                                   fontweight: wt700,
                                   color: greenCB00,
@@ -922,7 +928,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "6.5AED",
+                                  // text: "6.5AED",
+                                  text:"${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
                                   fontSize: font12,
                                   fontweight: wt700,
                                   color: blue3F9D,
@@ -950,7 +957,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text: "Monday",
+                                  text:value.getServiceDay("DELIVARY_DATE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,

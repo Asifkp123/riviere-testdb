@@ -2158,6 +2158,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
+
   Future<void> getAllProducts() async {
     try {
       // Clear existing lists

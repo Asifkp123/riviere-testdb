@@ -6,14 +6,17 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
 
@@ -670,6 +673,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print("Error fetching buildings: $e");
   //   }
   // }
+
+  List<CouponModel> coupons = [];
+
+  Future<void> fetchCoupons(String region) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
+          .get();
+
+      List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+        return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      coupons = couponList;
+      notifyListeners(); // Notify UI of changes
+
+      // Print selected region and coupon names
+      print("Coupons available in $region:");
+      for (var coupon in coupons) {
+        print(" - ${coupon.name}");
+      }
+      // for (var coupon in couponList) {
+      //   print("Coupon Name: ${coupon.name}");
+      // }
+    } catch (e) {
+      print("Error fetching coupons: $e");
+    }
+  }
+
+
+
+
+  // void fetchProducts(){
+  //   try{
+  //     db.collection("PRODUCTS").where("field")
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch products for customercare");
+  //   }
+  // }
   Future<void> addNewCustomerForCC() async {
     try{
       print("Started");
@@ -677,10 +721,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String ?userName= prefs.getString('user_name');
+      String ?type= prefs.getString('Designation');
 
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
+      map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
+      map["CUSTOMER_STATUS"]="ACTIVE";
+      // map["ADDED_ADMIN_TYPE"]=type;
       map["CUSTOMER_MESSAGE"]=customerMsgController.text;
       map["CUSTOMER_CATEGORY"]=selectedCustomerType;
       map["NAME"]=customerNameController.text;
@@ -734,38 +782,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
-  // Future<void> fetchCustomerDetails(String id) async {
-  //   try{
-  //     print("Fetchingg");
-  //     print(searchController);
-  //     errorMessage = '';
-  //     notifyListeners();
-  //    var querySnapshot=await db.collection("CUSTOMERS").where("PHONE",isEqualTo: id).get();
-  //
-  //
-  //    if(querySnapshot.docs.isNotEmpty){
-  //      Map<String,dynamic>data=querySnapshot.docs.first.data() as Map<String,dynamic>;
-  //      customerDetails=data;
-  //      print(customerDetails!["CUSTOMER_ID"]);
-  //      print("datassssss");
-  //      print("datass:${data}");
-  //      notifyListeners();
-  //
-  //    }
-  //    else{
-  //      customerDetails=null;
-  //      errorMessage="Customer not found.";
-  //      notifyListeners();
-  //    }
-  //
-  //
-  //   }
-  //       catch(e){
-  //     errorMessage="Unable to fetch customer details.";
-  //     print("Unable to fetch the customerDetails");
-  //     notifyListeners();
-  //       }
-  // }
+ 
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -779,7 +796,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-        print("datassssss");
+        
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -796,6 +813,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null; // Return null on error
     }
   }
+
   String getCustomerValue(String key, String defaultValue) {
     if (customerDetails == null) {
       return "no customer found";
@@ -804,6 +822,49 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
       String value = customerDetails![key].toString();
       return value.trim().isNotEmpty ? value : defaultValue;
+    }
+
+    return defaultValue;
+  }
+  String getFormattedDate(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      var value = customerDetails![key];
+
+      // If value is a Firestore Timestamp
+      if (value is Timestamp) {
+        DateTime dateTime = value.toDate();
+        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
+      }
+
+      // If value is already a string
+      String stringValue = value.toString();
+      return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
+    }
+
+    return defaultValue;
+  }
+
+  String getServiceDay(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      var value = customerDetails![key];
+
+      // If value is a Firestore Timestamp
+      if (value is Timestamp) {
+        DateTime dateTime = value.toDate();
+        return DateFormat("EEEE").format(dateTime); // Format: "Monday"
+      }
+
+      // If value is already a string
+      String stringValue = value.toString();
+      return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
     }
 
     return defaultValue;
@@ -882,7 +943,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   TextEditingController titleController=TextEditingController();
   TextEditingController subtitleController=TextEditingController();
-  Future<void> addInformation() async {
+  Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     String ?userName= prefs.getString('user_name');
@@ -900,9 +961,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     map["ADDED_BY_DATE"]=DateTime.now();
     map["INFORMATION_FOR"]="";
     db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
+    showGreenSnackbar(context, "Successfully added new information");
     print("Added info: $map");
+    titleController.clear();
+    subtitleController.clear();
     notifyListeners();
   }
+
+  /// pick Location lat long
+  double buildingLocationLatitude=0;
+    double buildingLocationLongitude=0;
+  pickLocationLatAndLongForCC(LatLng location,String address){
+    buildingLocationLatitude=location.latitude;
+    buildingLocationLongitude=location.longitude;
+    buildingLocationController.text=address;
+    notifyListeners();
+
+  }
+  List<ServiceAgreementModel>allserviceAgreementList=[];
+  void fetchAllServiceAgreement(){
+    try{
+      db.collection("SERVICE_AGREEMENTS").get().then((value) {
+        if(value.docs.isNotEmpty){
+          allserviceAgreementList.clear();
+          for(var element in value.docs){
+            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+            allserviceAgreementList.add(ServiceAgreementModel(
+
+                agreementId: map["AGREEMENT_ID"]??"-",
+                agreementType: map["AGREEMENT_TYPE"]??"",
+                customerId: map["CUSTOMER_ID"]??"",
+                customerName: map["CUSTOMER_NAME"]??"-",
+                customerPhone: map["CUSTOMER_PHONE"]??"-",
+                customerType: map["CUSTOMER_TYPE"]??"-",
+                route: map["ROUTE_NUMBER"]??"-",
+                region: map["REGION"]??"-",
+                buildingName: map["BUILDING_NAME"]??"-",
+                buildingNumber: map["BUILDING_NUMBER"]??"-",
+                addedById:map["ADDED_BY_ID"]??"-",
+                addedByName: map["ADDED_BY_NAME"]??"-",
+                totalPrice: (map["TOTAL_PRICE"]??0).toDouble(),
+                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
+                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
+                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
+              dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
+              requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
+              addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
+            )
+
+            );
+            print(map);
+            print("length:${allserviceAgreementList.length}");
+            print("----------------");
+        notifyListeners();
+          }
+        notifyListeners();
+        }
+      },);
+    }
+    catch(e){
+      print("Unable to fetch the service agreement $e");
+    }
+  }
+  
 ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {

@@ -587,6 +587,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
+                                          carePro.fetchAllServiceAgreement();
                                           callNext(ServiceAgremenScreen(), context);
                                         },
                                         child: Container(
