@@ -1,6 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
@@ -660,6 +662,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print("Error fetching buildings: $e");
   //   }
   // }
+
+  List<CouponModel> coupons = [];
+
+  Future<void> fetchCoupons(String region) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
+          .get();
+
+      List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+        return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      coupons = couponList;
+      notifyListeners(); // Notify UI of changes
+
+      // Print selected region and coupon names
+      print("Coupons available in $region:");
+      for (var coupon in coupons) {
+        print(" - ${coupon.name}");
+      }
+      // for (var coupon in couponList) {
+      //   print("Coupon Name: ${coupon.name}");
+      // }
+    } catch (e) {
+      print("Error fetching coupons: $e");
+    }
+  }
+
+
+
+
+  // void fetchProducts(){
+  //   try{
+  //     db.collection("PRODUCTS").where("field")
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch products for customercare");
+  //   }
+  // }
   Future<void> addNewCustomerForCC() async {
     try{
       print("Started");
@@ -861,6 +904,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
     print("Added info: $map");
     notifyListeners();
+  }
+
+  /// pick Location lat long
+  double buildingLocationLatitude=0;
+    double buildingLocationLongitude=0;
+  pickLocationLatAndLongForCC(LatLng location,String address){
+    buildingLocationLatitude=location.latitude;
+    buildingLocationLongitude=location.longitude;
+    buildingLocationController.text=address;
+    notifyListeners();
+
   }
 ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
