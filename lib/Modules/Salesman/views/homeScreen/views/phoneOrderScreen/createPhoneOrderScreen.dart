@@ -18,14 +18,6 @@ class CreatePhoneOrderScreen extends StatelessWidget {
   String addedByPhone;
   CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
-  final List<String> customerTypes = [
-    'Residence Customer',
-    'Corporate Customer',
-    'Shop',
-    'Watchman'
-  ];
-  final int index = 0; // or any default value you want to use
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,11 +124,11 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                               AdvancedCreatePhoneOrderScreen(),
                         ));
                   },
-                  child: Container(
+                  child: SizedBox(
                     width: 200,
                     child: Column(
                       children: [
-                         Text(
+                         const Text(
                           "Advanced Search",
                           style: TextStyle(
                             fontSize: 14,

@@ -528,7 +528,7 @@ class CustomerDetailsModel {
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID']?? '',
       name: map['CUSTOMER_NAME'] ?? '',
-      phone: map['CUSTOMER_PHONE'] ?? id,
+      phone: map['CUSTOMER_PHONE'] ??"",
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',

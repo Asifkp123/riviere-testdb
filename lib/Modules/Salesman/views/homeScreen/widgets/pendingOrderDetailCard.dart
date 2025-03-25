@@ -16,6 +16,7 @@ import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
+import '../../../models/SalesManPhoneOrderModel.dart';
 import '../../../widgets/completedSalesDetails.dart';
 
 class PendingOrderDetailCard extends StatelessWidget {
@@ -213,12 +214,13 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  SalesManPhoneOrderModel customerData;
    PendingOrderDetailCard_PhoneOrder(
       {super.key,
         this.ordersCount,
         this.customerName,
         this.isFromSalesmanRoute = false,
-        required this.addedById,required this.addedByName,required this.addedByPhone
+        required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData
       });
   final List<String>? ordersCount;
   final String? customerName;
@@ -256,7 +258,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         CupertinoIcons.person,
                         color: blue3F9D,
                         size: 13,
@@ -265,7 +267,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         padding:
                         const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Residence Customer',
+                          text: customerData.customerCategory,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -273,30 +275,31 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
+                 Expanded(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Stack(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Icon(
-                              Icons.circle,
-                              size: 14,
-                              color: greenCF08,
+                      if (customerData.dndStatus == "YES")
+                        const Icon(
+                          Icons.remove_circle,
+                          size: 13.5,
+                          color: red30000,
+                        ),
+
+                      if (customerData.customerStatus == "VACATION")
+                        CircleAvatar(
+                          radius: 6,
+                          backgroundColor: yellowD200,
+                          child: Center(
+                            child: Image.asset(
+                              'assets/icons/markVacation_Img.png',
+                              color: whiteFFFF,
+                              fit: BoxFit.cover,
+                              scale: 6,
                             ),
                           ),
-                          Positioned(
-                            right: 0,
-                            child: Icon(
-                              Icons.remove_circle,
-                              size: 14,
-                              color: red30000,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+
                     ],
                   ),
                 ),
@@ -345,7 +348,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: Text_Widget(
-                        text: 'Demo Building Name',
+                        text: customerData.buildingName,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -356,6 +359,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               ],
             ),
             CustomerCardWidget(
+              items: EnquiryModel.fromSalesManPhoneOrder(customerData),
               // customereName: customerName,
             )
           ],

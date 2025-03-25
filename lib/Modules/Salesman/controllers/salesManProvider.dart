@@ -405,7 +405,6 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     }
     notifyListeners();
   }
-
   void decrementSale() {
     if (dsrSaleCount > 0) {
       dsrSaleCount--;
@@ -413,6 +412,17 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     }
   }
 
+   int phoneOrderDsrSaleCount=0;
+   void incrementPhoneOrderSale() {
+     phoneOrderDsrSaleCount++;
+     notifyListeners();
+   }
+   void decrementPhoneOrderSale() {
+     if (phoneOrderDsrSaleCount > 0) {
+       phoneOrderDsrSaleCount--;
+       notifyListeners();
+     }
+   }
   deliveryTimeSelection(String time){
     selectedDeliveryTime=time;
     notifyListeners();
@@ -439,11 +449,12 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   }
   clearPhoneOrderControllers(){
     phoneOrderSelectDate="";
+    selectedDeliveryTime="";
     phoneOrderSelectDatetime=null;
     phoneOrderRemarkCt.clear();
     searchController.clear();
     isExpandedCustomerDetails =false;
-    dsrSaleCount=0;
+    phoneOrderDsrSaleCount=0;
     notifyListeners();
   }
   phoneDateSelected(String pickedDate){
@@ -582,8 +593,9 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
-   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
 
+
+   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
   phoneMap["PHONE_ORDER_ID"]=key;
@@ -592,6 +604,7 @@ bool customerDetailsLoading=false;
   phoneMap["CUSTOMER_NAME"]=customerData.name;
   phoneMap["CUSTOMER_PHONE"]=customerData.phone;
   phoneMap["CUSTOMER_ID"]=customerData.customerId;
+  phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
   phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
   phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
   phoneMap["BUILDING_NAME"]=customerData.buildingName;
@@ -599,6 +612,7 @@ bool customerDetailsLoading=false;
   phoneMap["FLOOR_NUMBER"]=customerData.floor;
   phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
   phoneMap["REGION"]=customerData.region;
+  phoneMap["REGION_ID"]=customerData.regionId;
   phoneMap["ROUTE"]=customerData.route;
   phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
   phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
@@ -607,17 +621,18 @@ bool customerDetailsLoading=false;
   phoneMap["ORDER_BY_ID"]=addedById;
   phoneMap["ORDER_BY_PHONE"]=addedByPhone;
   phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
-  phoneMap["FIVE_GALLON_BOTTLE"]=dsrSaleCount;
+  phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
   phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
   phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
+  phoneMap["DND_STATUS"]=customerData.dndStatus;
+  phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
 
 db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
 notifyListeners();
 }
-
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
-fetchPhoneOrders(String addedById){
+fetchPhoneOrdersForSalesMan(String addedById){
   saleManPhoneOrdersList.clear();
     db.collection("PHONE_ORDERS").where("ORDER_BY_ID",isEqualTo:addedById).get().then((value){
       if(value.docs.isNotEmpty){
@@ -633,15 +648,22 @@ fetchPhoneOrders(String addedById){
               map["PHONE_ORDER_ID"]??"",
               map["CUSTOMER_ID"]??"",
               map["CUSTOMER_NAME"]??"",
+              map["CUSTOMER_CATEGORY"]??"",
               map["CUSTOMER_PHONE"]??"",
               map["PHONE_ORDER_STATUS"]??"",
               map["REGION"]??"",
+              map["REGION_ID"]??"",
+              map["BUILDING_NAME"]??"",
+              map["BUILDING_NUMBER"]??"",
               map["ROOM_NUMBER"]??"",
               map["ROUTE_NUMBER"]??"",
               map["FLOOR_NUMBER"]??"",
               map["DELIVERY_TIME"]??"",
+              map["CUSTOMER_STATUS"]??"",
+              map["DND_STATUS"]??"",
             orderDate,
               map["FIVE_GALLON_BOTTLE"]??0,
+            map["CUSTOMER_PRICE"]??0,
           ));
           notifyListeners();
 
@@ -653,7 +675,6 @@ fetchPhoneOrders(String addedById){
     
 }
 /// fetch service agreements
-   
    fetchServiceAgreements(String customerId){
   db.collection("SERVICE_AGREEMENTS").where("CUSTOMER_ID",isEqualTo:customerId).get().then((value){
     if(value.docs.isNotEmpty){
