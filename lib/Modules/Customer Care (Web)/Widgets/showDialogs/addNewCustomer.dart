@@ -71,24 +71,24 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         const SizedBox(height: 5),
         SizedBox(
           height: 36,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: regions.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final region = regions[index];
-              final isSelected = region == _selectedRegion;
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context,rValue,child) {
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: rValue.regionList.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final region = rValue.regionList[index];
+                  final isSelected = region.regionName == rValue.regionName;
 
-              return Consumer<CustomerCareWebMainProvider>(
-                builder: (context,val,child) {
                   return InkWell(
-                    onTap: () {
-
-                      setState(() {
-                        _selectedRegion = region;
-                      });
-                      val.fetchBuildings(region);
-                      print("Regions: $region");
+                    onTap: () async {
+                      // rValue.getRoutesByRegionCC(context,region.regionName);
+                      // print("Routes---");
+                        rValue.toggleRegion(region.regionName);
+                      print("Regions: ${region.regionName}");
+                      List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                      print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                     },
                     // onTap: () => setState(() => _selectedRegion = region),
                     borderRadius: BorderRadius.circular(18),
@@ -117,7 +117,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            region,
+                            region.regionName,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w400,
@@ -130,9 +130,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       ),
                     ),
                   );
-                }
+                },
               );
-            },
+            }
           ),
         ),
       ],
@@ -915,61 +915,47 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 keyboardType: TextInputType.emailAddress,
                               ),
 
-                                 // Consumer<CustomerCareWebMainProvider>(
-                                 //   builder: (context,routeValue,child) {
-                                 //
-                                 //     final availableRoutes = routeValue.buildings
-                                 //         .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
-                                 //         .map((e) => e["route"].toString())
-                                 //         .toSet()
-                                 //         .toList();
-                                 //     return KeyboardAutocompleteTextField(
-                                 //        width: MediaQuery.of(context).size.width / 3,
-                                 //
-                                 //       options: availableRoutes,
-                                 //        title: 'Route',
-                                 //        hintText: 'Select Routes',
-                                 //
-                                 //        dropdownHeight: 250,
-                                 //        focusNode: _customerFormData.routeFocus,
-                                 //        nextFocusNode: _customerFormData.locationFocus,
-                                 //        autofocus: true, // First field gets autofocus
-                                 //        onOptionSelected: (String selection) {
-                                 //          print("Available routes: $availableRoutes");
-                                 //          print("Selected route before update: $routeValue.selectedRoutes");
-                                 //          log.updateSelectedRoutes(selection);
-                                 //          print("Selected route:$selection");
-                                 //          print("Selected route after update: $routeValue.selectedRoutes}");
-                                 //
-                                 //        },
-                                 //      );
-                                 //   }
-                                 // )
-
-                              ///2
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
-                                    final availableRoutes = routeValue.buildings
-                                        .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
-                                        .map((e) => e["route"].toString())
-                                        .toSet()
-                                        .toList();
-                                    return KeyboardAutocompleteTextField(
-                                      width: MediaQuery.of(context).size.width / 3,
-                                      options: availableRoutes,
-                                      title: 'Route',
-                                      hintText: 'Select Routes',
-                                      dropdownHeight: 250,
-                                      focusNode: _customerFormData.routeFocus,
-                                      nextFocusNode: _customerFormData.locationFocus,
-                                      autofocus: true, // First field gets autofocus
-                                      controller: routeValue.routeController, // Add this required parameter
-                                      onOptionSelected: (String selection) {
-                                        routeValue.setRouteSelection(selection);
+                                    // final availableRoutes = routeValue.buildings
+                                    //     .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
+                                    //     .map((e) => e["route"].toString())
+                                    //     .toSet()
+                                    //     .toList();
+                                    final selectedRegion = routeValue.regionName;
 
-                                        // Your debug prints
-                                        print("Selected route: $selection");
-                                      },
+
+                                    return FutureBuilder<List<String>>(
+                                      future: routeValue.getRoutesByRegionCC(context, selectedRegion),
+
+                                      builder: (context,snapshot) {
+                                        List<String> availableRoutes=[];
+                                        // When data is available, use it
+                                        if (snapshot.hasData) {
+                                          availableRoutes = snapshot.data!;
+                                        }
+                                        return KeyboardAutocompleteTextField(
+                                          width: MediaQuery.of(context).size.width / 3,
+                                          options: availableRoutes,
+                                          title: 'Route',
+                                          hintText: 'Select Routes',
+                                          dropdownHeight: 250,
+                                          focusNode: _customerFormData.routeFocus,
+                                          nextFocusNode: _customerFormData.locationFocus,
+                                          autofocus: true, // First field gets autofocus
+                                          controller: routeValue.routeController, // Add this required parameter
+                                          onOptionSelected: (String selection) async {
+
+                                            routeValue.setroute(selection);
+                                            routeValue.setRouteSelection(selection);
+
+                                            // Your debug prints
+                                            print("Selected route: $selection");
+                                            List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection);
+                                            print("Selected route: ${selection}, Available Locations: $routesLocation");
+                                          },
+                                        );
+                                      }
                                     );
                                   }
                               )
@@ -982,26 +968,44 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             children: [
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context,locValue,child) {
-                                  final availableLoc=locValue.buildings
-                                    .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
-                                    .map((e) => e["location"].toString(),)
-                                    .toSet()
-                                    .toList();
-                                  return KeyboardAutocompleteTextField(
-                                    width: MediaQuery.of(context).size.width / 3,
-                                    options:availableLoc,
-                                    title: 'Location',
-                                    hintText: 'Select Location',
+                                  // final availableLoc=locValue.buildings
+                                  //   .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
+                                  //   .map((e) => e["location"].toString(),)
+                                  //   .toSet()
+                                  //   .toList();
+                                  final selectedRoute = locValue.routeNo;
+                                  print("selectedRoute11111111111:$selectedRoute");
+                                  return FutureBuilder<List<String>>(
+                                    future: locValue.getLocationByRoutesCC(context, selectedRoute),
+                                    builder: (context,snapshot) {
+                                      print("Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                                      List<String> availableLoc=[];
+                                      // When data is available, use it
+                                      if (snapshot.hasData&&snapshot.data!=null) {
+                                        availableLoc = snapshot.data!;
+                                      }
+                                      print("Locations for dropdown: $availableLoc");
+                                      return KeyboardAutocompleteTextField(
+                                        width: MediaQuery.of(context).size.width / 3,
+                                        options:availableLoc,
+                                        title: 'Location',
+                                        hintText: 'Select Location',
 
-                                    dropdownHeight: 250,
-                                    focusNode: _customerFormData.locationFocus,
-                                    nextFocusNode:
-                                        _customerFormData.buildingLocationFocus,
-                                    autofocus: true,
-                                    controller: locValue.locationController,
-                                    onOptionSelected: (String selection) {
-
-                                    },
+                                        dropdownHeight: 250,
+                                        focusNode: _customerFormData.locationFocus,
+                                        nextFocusNode:
+                                            _customerFormData.buildingLocationFocus,
+                                        autofocus: true,
+                                        controller: locValue.locationController,
+                                        onOptionSelected: (String selection) async {
+                                          locValue.setBuildingNAme(selection);
+                                          locValue.setLocationSelection(selection);
+                                          print("Selected location-----: $selection");
+                                          List<String> locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
+                                          print("Selected location--: ${selection}, Available Buidings: $locationBuildingNAme");
+                                        },
+                                      );
+                                    }
                                   );
                                 }
                               ),
@@ -1043,27 +1047,40 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.landmarkFocus,
                                 nextFocus: _customerFormData.buildingNameFocus,
                               ),
-                              KeyboardAutocompleteTextField(
-                                width: MediaQuery.of(context).size.width / 3,
-                                options: [
-                                  'Building 1',
-                                  'Building 2',
-                                  'Building 3',
-                                  'Building 4',
-                                  'Building 5'
-                                ],
-                                title: 'Building Name',
-                                hintText: 'Enter Building Name',
+                              Consumer<CustomerCareWebMainProvider>(
+                                builder: (context,nValue,child) {
+                                  final selectedBuildingNAme = nValue.buildingName;
+                                  return FutureBuilder<List<String>>(
+                                    future: nValue.getBuldingNameByLocationCC(context, selectedBuildingNAme),
+                                    builder: (context,snapshot) {
+                                      print("buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                                      List<String> availablenames=[];
+                                      // When data is available, use it
+                                      if (snapshot.hasData&&snapshot.data!=null) {
+                                        availablenames = snapshot.data!;
+                                      }
+                                      print("Locations for dropdown: $availablenames");
+                                      return KeyboardAutocompleteTextField(
+                                        width: MediaQuery.of(context).size.width / 3,
+                                        options: availablenames,
+                                        title: 'Building Name',
+                                        hintText: 'Enter Building Name',
 
-                                dropdownHeight: 250,
-                                focusNode: _customerFormData.buildingNameFocus,
-                                nextFocusNode:
-                                    _customerFormData.buildingNumberFocus,
-                                autofocus: true, // First field gets autofocus
-                                onOptionSelected: (String selection) {
-                                  // databaseProvider
-                                  //     .updateRouteForAddCustomer(selection);
-                                },
+                                        dropdownHeight: 250,
+                                        focusNode: _customerFormData.buildingNameFocus,
+                                        nextFocusNode:
+                                            _customerFormData.buildingNumberFocus,
+                                        autofocus: true,
+                                        controller: nValue.buildingNameController,
+                                        onOptionSelected: (String selection) {
+                                                  nValue.setBuildingNAme(selection);
+                                                  nValue.setBuildingNameSelection(selection);
+                                                  print("Selected buildingname-----: $selection");
+                                        },
+                                      );
+                                    }
+                                  );
+                                }
                               ),
                             ],
                           ),

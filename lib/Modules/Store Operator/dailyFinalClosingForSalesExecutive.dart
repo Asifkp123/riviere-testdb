@@ -66,7 +66,10 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                   fiveGallonLoadingListt = value.fiveGallonLoadingListt;
                   fiveGallonUnloadingListt = value.fiveGallonUnloadingListt;
 
-
+                  print("Closing screen - Five Gallon Loading: ${fiveGallonLoadingListt.length}");
+                  print("Closing screen - Five Gallon Unloading: ${fiveGallonUnloadingListt.length}");
+                  print("Closing screen - PET Bottles Loading: ${value.petBottlesLoadingListt.length}");
+                  print("Closing screen - PET Bottles Unloading: ${value.petBottlesUnloadingListt.length}");
                   List<String> allTransferIds = value.getAllTransferIds();
 
                   List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
@@ -94,7 +97,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                       value.accessoriesLoadingListt,
                       value.accessoriesUnloadingListt
                   );
-
 
                 return Scaffold(
                     backgroundColor: whiteF7F7,

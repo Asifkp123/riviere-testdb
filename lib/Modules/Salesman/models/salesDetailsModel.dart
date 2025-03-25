@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../Sales Executive/models/customerDetailsModel.dart';
+
 class CancelledModel {
   final String cancelReason;
   final String cancelType;
@@ -22,3 +24,87 @@ class CancelledModel {
     );
   }
 }
+
+
+class SummaryDetailsModel {
+  String agreementType;
+  int dsrBottles;
+  int returnBottles;
+  double grandTotal;
+  double customerPrice;
+  final FiveGallonBottleModel fiveGallonBottle;
+  final Map<String, dynamic> products;
+
+  SummaryDetailsModel({
+    required this.agreementType,
+    required this.dsrBottles,
+    required this.returnBottles,
+    required this.grandTotal,
+    required this.customerPrice,
+    FiveGallonBottleModel? fiveGallonBottle,
+    required this.products,
+  }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
+    deposit: 0,
+    facility: 0,
+    totalPrice: 0,
+    totalCount: 0,
+    depositPrice: 0,
+    facilityPrice: 0,
+  ); // Default value assigned
+
+  factory SummaryDetailsModel.fromMap(Map<String, dynamic> map, String id) {
+    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+      deposit: 0,
+      facility: 0,
+      totalPrice: 0,
+      totalCount: 0,
+      depositPrice: 0,
+      facilityPrice: 0,
+    );
+    if (map['FIVE_GALLON_BOTTLE'] != null) {
+      try {
+        fiveGallonBottle = FiveGallonBottleModel.fromMap(
+            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+      } catch (e) {
+        print('Error parsing FIVE_GALLON_BOTTLE: $e');
+      }
+    }
+    Map<String, ProductsModel> products = {};
+    if (map['PRODUCTS'] != null) {
+      try {
+        final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+        productsMap.forEach((key, value) {
+          products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PRODUCTS: $e');
+      }
+    }
+    return SummaryDetailsModel(
+      agreementType: map['AGREEMENT_TYPE'] ?? '',
+      dsrBottles: map['DSR_BOTTLES'] ?? 0,
+      returnBottles: map['RETURN_BOTTLES'] ?? 0,
+      grandTotal: (map['GRAND_TOTAL'] is String)
+          ? double.tryParse(map['GRAND_TOTAL'] ?? '0') ?? 0.0
+          : (map['GRAND_TOTAL'] ?? 0.0),
+      customerPrice: (map['CUSTOMER_PRICE'] is String)
+          ? double.tryParse(map['CUSTOMER_PRICE'] ?? '0') ?? 0.0
+          : (map['CUSTOMER_PRICE'] ?? 0.0),
+      fiveGallonBottle:fiveGallonBottle,
+      products:products, // Default empty map
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'AGREEMENT_TYPE': agreementType,
+      'DSR_BOTTLES': dsrBottles,
+      'RETURN_BOTTLES': returnBottles,
+      'GRAND_TOTAL': grandTotal,
+      'CUSTOMER_PRICE': customerPrice,
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(), // No null check needed
+      'PRODUCTS': products,
+    };
+  }
+}
+

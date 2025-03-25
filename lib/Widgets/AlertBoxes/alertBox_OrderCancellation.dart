@@ -102,7 +102,7 @@ class OrderCancellationConfirmation extends StatelessWidget {
                     onPressed: () async {
                       salesmanPro.cancelCustomerOrder(customerData);
                       final userData = await salesmanPro.getUserData();
-                      pushAndRemoveUntil(NavBarScreen(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
 
                       // showDialog(
                       //   barrierDismissible:true,

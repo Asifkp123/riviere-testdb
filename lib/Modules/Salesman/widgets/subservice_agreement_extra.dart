@@ -60,7 +60,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesmenHomescreenProvider>(
         builder: (context, salesDetailsProvider, child) {
-      return Consumer<ServiceAgreementProvider>(
+      return Consumer<ServiceAgreementProviderForSalesMan>(
           builder: (context1, value1, child) {
         return Column(
           children: [

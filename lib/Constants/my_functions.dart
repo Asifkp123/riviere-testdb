@@ -57,3 +57,10 @@ var outputDateFormat = DateFormat('dd-MM-yyyy');
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 var outputDateTimeInvoiceFormat = DateFormat("MMM d, y 'at' h:mm a");
 var outputTimeFormat = DateFormat("h:mm a");
+String capitalizeFirstLetter(String text) {
+  if (text.isEmpty) return ''; // Handle empty string
+  return text[0].toUpperCase() + text.substring(1).toLowerCase();
+}
+String amountFormat(double totalCollection) {
+  return NumberFormat('#,##,###.##').format(totalCollection);
+}

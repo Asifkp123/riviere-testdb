@@ -18,7 +18,7 @@ class SubserviceAgreementLost extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     bool? isChecked = false;
-    return Consumer<ServiceAgreementProvider>(
+    return Consumer<ServiceAgreementProviderForSalesMan>(
         builder: (context1, value1, child) {
       return Column(
         children: [

@@ -1,10 +1,14 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class ServiceAgreementProvider with ChangeNotifier {
+import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/serviceAgreement_model.dart';
+
+class ServiceAgreementProviderForSalesMan with ChangeNotifier {
+
   String _selectedCategory = "New";
-
-  String get selectedCategory => _selectedCategory;
-
+  String get selectedServiceCategory => _selectedCategory;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedCategory(String category) {
     _selectedCategory = category;
     notifyListeners(); // Notify listeners to rebuild the UI
@@ -262,4 +266,51 @@ class ServiceAgreementProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+
+  List<ServiceAgreementModelForSm>serviceAgreementsBySalesMan=[];
+  fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
+    serviceAgreementsBySalesMan.clear();
+    final billQuerySnapshot = await db.collection("BILLS")
+        .where("ADDED_BY_ID",isEqualTo: userId)
+        .where("AGREEMENT_TYPE",isEqualTo: agreementType)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      serviceAgreementsBySalesMan.clear();
+     for(var element in billQuerySnapshot.docs){
+       Map<dynamic,dynamic>map=element.data();
+       Map<String, ProductsModel> products = {};
+       if (map['PRODUCTS'] != null) {
+         try {
+           final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+           productsMap.forEach((key, value) {
+             products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+           });
+         } catch (e) {
+           print('Error parsing PRODUCTS: $e');
+         }
+       }
+       serviceAgreementsBySalesMan.add(ServiceAgreementModelForSm(
+           billId: map["BILL_ID"]??'',
+           customerId: map["CUSTOMER_ID"]??'',
+           customerName: map["CUSTOMER_NAME"]??'',
+           customerPhone:map["CUSTOMER_PHONE"]??'',
+           agreementType:map["AGREEMENT_TYPE"]??'',
+           buildingName: map["BUILDING_NAME"]??'',
+           buildingNumber:map["BUILDING_NUMBER"]??'',
+           region:map["REGION"]??'',
+           roomNumber: map["ROOM_NUMBER"]??'',
+           route: map["ROUTE_NUMBER"]??'',
+           floor: map["FLOOR"]??'',
+           addedDate: map["ADDED_BY_DATE"].toDate(),
+           products: products));
+
+
+
+     }
+     notifyListeners();
+    }
+  }
+
+
 }

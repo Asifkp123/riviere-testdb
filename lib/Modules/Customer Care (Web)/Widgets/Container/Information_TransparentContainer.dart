@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class Information_TransparentContainer extends StatelessWidget {
@@ -262,20 +264,122 @@ class Information_TransparentContainer extends StatelessWidget {
             ],
           ),
           sizedBoxHT27,
-          Container(
-            height: height / 18,
-            width: width / 5.8,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(25),
-            ),
-            child: Center(
-                child: Text_Widget(
-              text: "Load More",
-              fontSize: font11,
-              fontweight: wt600,
-              color: blue3F9D,
-            )),
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context,value,child) {
+              return Row(mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    height: height / 18,
+                    width: width / 5.8,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    child: Center(
+                        child: Text_Widget(
+                      text: "Load More",
+                      fontSize: font11,
+                      fontweight: wt600,
+                      color: blue3F9D,
+                    )),
+                  ),
+                  SizedBox(width: 10,),
+                  Container(
+                    height: height / 18,
+                    width: width / 5.8,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    child: InkWell(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            String title = "";
+                            String subtitle = "";
+
+                            return AlertDialog(
+                              title: Text("Add Information"),
+                              content: Container(
+                                height: height / 4,
+                                child: Column(
+                                  children: [
+                                    TextFormField(
+                                      controller: value.titleController,
+                                      decoration: InputDecoration(
+                                        labelText: "Title",
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      onChanged: (value) {
+                                        title = value;
+                                      },
+                                    ),
+                                    SizedBox(height: 15),
+                                    TextFormField(
+                                      controller: value.subtitleController,
+                                      decoration: InputDecoration(
+                                        labelText: "Subtitle Description",
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      maxLines: 3,
+                                      onChanged: (value) {
+                                        subtitle = value;
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Text("Cancel", style: TextStyle(color: Colors.red)),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+
+                                    // Save logic here
+                                    // You can use the title and subtitle variables
+                                    value.addInformation();
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Text("Save", style: TextStyle(color: blue3F9D)),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Add Information",
+                          fontSize: font11,
+                          fontweight: wt600,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ),
+                  )
+                  // Container(
+                  //   height: height / 18,
+                  //   width: width / 5.8,
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF,
+                  //     borderRadius: BorderRadius.circular(25),
+                  //   ),
+                  //   child: Center(
+                  //       child: Text_Widget(
+                  //     text: "Add Information",
+                  //     fontSize: font11,
+                  //     fontweight: wt600,
+                  //     color: blue3F9D,
+                  //   )),
+                  // ),
+                ],
+              );
+            }
           ),
         ],
       ),

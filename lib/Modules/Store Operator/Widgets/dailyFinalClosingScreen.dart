@@ -18,12 +18,12 @@ import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
 import '../views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 
 
-class Dailyfinalclosingscreen extends StatelessWidget {
+class DailyfinalclosingscreenForRoute extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
   final String? routeName;
-   Dailyfinalclosingscreen({
+   DailyfinalclosingscreenForRoute({
     super.key,
     this.routeName,
     required this.addedByPhone,

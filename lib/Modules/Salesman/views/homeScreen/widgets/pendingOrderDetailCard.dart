@@ -78,35 +78,10 @@ class PendingOrderDetailCard extends StatelessWidget {
                   break;
 
                 case "Completed":
-                  var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
-                  if (customerDetailsModel != null) {
-                    DateTime firstDate = DateTime(
-                      salesmanPro.salesManHomeDateTime.year,
-                      salesmanPro.salesManHomeDateTime.month,
-                      salesmanPro.salesManHomeDateTime.day,
-                    );
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                    callNext(
-                      CompletedSalesDetailsScreen(
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName,
-                        customerData: customerDetailsModel,
-                      ),
-                      context,
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Customer details not found')),
-                    );
-                  }
+                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                   break;
-
                 default:
-                  await salesmanPro.fetchCustomerAndCancelledDetails(
-                    context, items.customerId, addedByPhone, addedById, addedByName,
-                  );
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                   break;
               }
             } catch (error) {

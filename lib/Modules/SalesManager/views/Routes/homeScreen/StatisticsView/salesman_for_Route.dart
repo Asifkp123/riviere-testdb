@@ -428,8 +428,8 @@ class SalesManForRoute extends StatelessWidget {
                         InkWell(
                           onTap: () {
                             callNext(
-                                const SalesReportScreen(
-                                  showAppBar: true,
+                                 SalesReportScreen(
+                                  showAppBar: true, userId: '',
                                 ),
                                 context);
                           },

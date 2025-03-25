@@ -14,8 +14,9 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'creditorsScreen.dart';
 
-class salesReport_creditReportScreen extends StatelessWidget {
-  const salesReport_creditReportScreen({super.key});
+class CreditReportScreenForSalesMan extends StatelessWidget {
+  const CreditReportScreenForSalesMan({super.key});
+
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
         Provider.of<SalesmenHomescreenProvider>(context, listen: false);
