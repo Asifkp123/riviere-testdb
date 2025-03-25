@@ -33,8 +33,9 @@ class PhoneOrderDetailsClass{
       this.orderTime,
       );
 }
-
 class ServiceAgreementModel {
+  final String? roomNumber;
+  final String? floorNumber;
   final String agreementId;
   final String agreementType;
   final String customerId;
@@ -72,6 +73,8 @@ class ServiceAgreementModel {
   }
 
   ServiceAgreementModel({
+    this.floorNumber,
+    this.roomNumber,
     required this.agreementId,
     required this.agreementType,
     required this.customerId,
@@ -96,4 +99,5 @@ class ServiceAgreementModel {
   String toString() {
     return 'ServiceAgreementModel(customerId: $customerId, customerName: $customerName, customerPhone: $customerPhone, addedByDateMillis: $addedByDateMillis, totalPrice: $totalPrice, region: $region, route: $route)';
   }
+
 }

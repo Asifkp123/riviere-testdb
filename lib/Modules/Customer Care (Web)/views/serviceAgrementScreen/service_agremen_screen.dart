@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/extra_service_agreement_screen.dart';
@@ -48,7 +48,7 @@ class ServiceAgremenScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT16,
-            Consumer<CustomerCareWebMainProvider>(
+            Consumer<CustomerCareWebProvider>(
               builder: (context,extraProvider,child) {
                 return ServiceAgreementScreenTabBar(
                   tabNames: const ["New", "Extra", "Return", "Lost", "Cancel"],
@@ -103,54 +103,39 @@ class ServiceAgremenScreen extends StatelessWidget {
       //     style: TextStyle(fontSize: 24),
       //   ),
       // ),
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.symmetric(vertical: 8.0),
-        color: Colors.blueGrey[50],
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // First Page Button
-            // ElevatedButton(
-            //   onPressed: paginationProvider.currentPage > 1
-            //       ? () => paginationProvider.firstPage()
-            //       : null,
-            //   child: Text("First"),
-            // ),
+      // bottomNavigationBar: Container(
+      //   padding: EdgeInsets.symmetric(vertical: 8.0),
+      //   color: Colors.blueGrey[50],
+      //   child: Row(
+      //     mainAxisAlignment: MainAxisAlignment.center,
+      //     children: [
+          
+      //       IconButton(
+      //         onPressed: paginationProvider.currentPage > 1
+      //             ? () => paginationProvider.previousPage()
+      //             : null,
+      //         icon: Icon(Icons.keyboard_arrow_left),
+      //       ),
 
-            // Previous Page Button
-            IconButton(
-              onPressed: paginationProvider.currentPage > 1
-                  ? () => paginationProvider.previousPage()
-                  : null,
-              icon: Icon(Icons.keyboard_arrow_left),
-            ),
+      //       // Current Page Indicator
+      //       Text(
+      //         "Page ${paginationProvider.currentPage} / ${paginationProvider.totalPages}",
+      //         style: TextStyle(fontSize: 16),
+      //       ),
 
-            // Current Page Indicator
-            Text(
-              "Page ${paginationProvider.currentPage} / ${paginationProvider.totalPages}",
-              style: TextStyle(fontSize: 16),
-            ),
+      //       // Next Page Button
+      //       IconButton(
+      //         onPressed:
+      //             paginationProvider.currentPage < paginationProvider.totalPages
+      //                 ? () => paginationProvider.nextPage()
+      //                 : null,
+      //         icon: Icon(Icons.keyboard_arrow_right),
+      //       ),
 
-            // Next Page Button
-            IconButton(
-              onPressed:
-                  paginationProvider.currentPage < paginationProvider.totalPages
-                      ? () => paginationProvider.nextPage()
-                      : null,
-              icon: Icon(Icons.keyboard_arrow_right),
-            ),
-
-            // Last Page Button
-            // ElevatedButton(
-            //   onPressed:
-            //       paginationProvider.currentPage < paginationProvider.totalPages
-            //           ? () => paginationProvider.lastPage()
-            //           : null,
-            //   child: Text("Last"),
-            // ),
-          ],
-        ),
-      ),
+          
+      //     ],
+      //   ),
+      // ),
     );
   }
 }
