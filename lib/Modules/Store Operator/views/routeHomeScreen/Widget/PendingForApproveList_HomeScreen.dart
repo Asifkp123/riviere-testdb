@@ -20,7 +20,7 @@ Widget PendingForApproveList(String addedById,
         padding: const EdgeInsets.only(bottom: 10),
         child: InkWell(
           onTap: () {
-            callNext(RouteScreen_StoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+            callNext(RoutePendingScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
           },
           child: Container(
             height: 48,

@@ -981,12 +981,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     this.accessoriesLoadingListt = List<Map<String, dynamic>>.from(accessoriesLoadingList);
     this.accessoriesUnloadingListt = List<Map<String, dynamic>>.from(accessoriesUnloadingList);
 
-    print("Updated fiveGallonLoadingListt: ${this.fiveGallonLoadingListt}");
-    print("Updated fiveGallonUnloadingListt: ${this.fiveGallonUnloadingListt}");
-    print("Updated petBottlesLoadingListt: ${this.petBottlesLoadingListt}");  // Debug to see if data is received
-    print("Updated petBottlesUnloadingListt: ${this.petBottlesUnloadingListt}");
-    print("Updated accessoriesLoadingListt: ${this.accessoriesLoadingListt}");
-    print("Updated accessoriesUnloadingListt: ${this.accessoriesUnloadingListt}");
+    // print("Updated fiveGallonLoadingListt: ${this.fiveGallonLoadingListt}");
+    // print("Updated fiveGallonUnloadingListt: ${this.fiveGallonUnloadingListt}");
+    // print("Updated petBottlesLoadingListt: ${this.petBottlesLoadingListt}");  // Debug to see if data is received
+    // print("Updated petBottlesUnloadingListt: ${this.petBottlesUnloadingListt}");
+    // print("Updated accessoriesLoadingListt: ${this.accessoriesLoadingListt}");
+    // print("Updated accessoriesUnloadingListt: ${this.accessoriesUnloadingListt}");
 
     // Store original data for reference - FIXED to ensure we're using the local copies
     _originalLoadedData = {
@@ -1523,28 +1523,28 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Set<String> transferIds = {};
 
     // Collect all transfer IDs from all lists
-    for (var item in petBottlesLoadingList) {
+    for (var item in petBottlesLoadingListForRoute) {
       if (item.containsKey("transferId") && item["transferId"] != null &&
           item["transferId"] != "") {
         transferIds.add(item["transferId"]);
       }
     }
 
-    for (var item in petBottlesUnloadingList) {
+    for (var item in petBottlesUnloadingListForRoute) {
       if (item.containsKey("transferId") && item["transferId"] != null &&
           item["transferId"] != "") {
         transferIds.add(item["transferId"]);
       }
     }
 
-    for (var item in accessoriesLoadingList) {
+    for (var item in accessoriesLoadingListForRoute) {
       if (item.containsKey("transferId") && item["transferId"] != null &&
           item["transferId"] != "") {
         transferIds.add(item["transferId"]);
       }
     }
 
-    for (var item in accessoriesUnloadingList) {
+    for (var item in accessoriesUnloadingListForRoute) {
       if (item.containsKey("transferId") && item["transferId"] != null &&
           item["transferId"] != "") {
         transferIds.add(item["transferId"]);

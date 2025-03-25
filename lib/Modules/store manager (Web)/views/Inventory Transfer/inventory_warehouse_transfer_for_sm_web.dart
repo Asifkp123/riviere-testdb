@@ -172,10 +172,10 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                         height: 0,
                                       ),
                                     ),
-                                    value: provider.regionNames.contains(provider.selected) ? provider.selected : null,
+                                    value: provider.regionNames.contains(provider.selectedRegion) ? provider.selectedRegion : null,
                                     onChanged: (String? newValue) {
                                       if (newValue != null) {
-                                        provider.selectType(newValue);
+                                        provider.selectTypee(newValue);
                                       }
                                     },
                                     items: provider.regionNames
@@ -208,7 +208,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                       sizedBoxHT20,
 
                       // staff selection..............
-                      if (value1.selectedRoute  != '') ...[
+                      if (value1.selectedRegion.isNotEmpty) ...[
 
                         // Main Content..........
                         Column(
@@ -515,6 +515,19 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                               child: PrimaryButton_Widget(
                                 text: 'Continue',
                                 onPressed: () {
+                                  final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+
+                                  if (provider.selectedRegion.isEmpty || routeController.text.trim().isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Please fill all required fields before continuing."),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                    return;
+                                  }
+
                                   showDialog(
                                     context: context,
                                     builder: (BuildContext context) {
@@ -527,7 +540,8 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                         stockTransferScreenForStoreManagerWeb: false,
                                         stockInventoryTransferScreenForStoreManagerWeb: true,
                                         onConfirm: () {
-                                          Provider.of<StoreManagerWebProvider>(context, listen: false).addStockTranferStoreManagerWareHouse();
+                                          provider.addStockTranferStoreManagerWareHouse();
+                                          provider.getWarehousePending();
                                           callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
                                         },
                                         onCancel: () {
@@ -537,6 +551,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                     },
                                   );
                                 },
+
                                 width: width,
 
                               ),
