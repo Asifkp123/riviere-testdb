@@ -732,6 +732,7 @@ fetchPhoneOrdersForSalesMan(String addedById){
 
    double salesDetailsGrandTotal=0;
 clearSaleDetailsControllers(){
+  selectedPaymentTypes = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
   salesDetailsGrandTotal=0;

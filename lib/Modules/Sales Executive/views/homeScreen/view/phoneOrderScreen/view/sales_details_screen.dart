@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -24,6 +25,7 @@ import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
@@ -659,7 +661,7 @@ class SalesDetailsScreen extends StatelessWidget {
               ),
               sizedBoxHT16,
               Consumer<SalesManProvider>(
-                builder: (context, salesmanPro, child) {
+                builder: (context56, salesmanPro, child) {
                   return Padding(
                     padding: const EdgeInsets.only(left: 8.0),
                     child: Column(
@@ -671,10 +673,10 @@ class SalesDetailsScreen extends StatelessWidget {
                           childAspectRatio: 3.5,
                           physics: const NeverScrollableScrollPhysics(),
                           children: [
-                            buildPaymentCheckbox(context, salesmanPro, 'Cash'),
-                            buildPaymentCheckbox(context, salesmanPro, 'Card'),
-                            buildPaymentCheckbox(context, salesmanPro, 'Credit'),
-                            buildPaymentCheckbox(context, salesmanPro, 'Coupon'),
+                            buildPaymentCheckbox(context, 'Cash'),
+                            buildPaymentCheckbox(context, 'Card'),
+                            buildPaymentCheckbox(context, 'Credit'),
+                            buildPaymentCheckbox(context, 'Coupon'),
                           ],
                         ),
 
@@ -683,14 +685,48 @@ class SalesDetailsScreen extends StatelessWidget {
                           Column(
                             children: salesmanPro.selectedPaymentTypes.map((payment) {
                               return Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: TextFormField(
-                                  controller: salesmanPro.paymentControllers[payment],
-                                  decoration: InputDecoration(
-                                    labelText: "$payment Amount",
-                                    border: OutlineInputBorder(),
+                                padding: const EdgeInsets.only(top:10),
+                                child:  DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14.0),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.grey.withOpacity(0.1),
+                                        spreadRadius: 1,
+                                        blurRadius: 2,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
-                                  keyboardType: TextInputType.number,
+                                  child: TextFormField(
+                                    controller: salesmanPro.paymentControllers[payment],
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                      hintText:  "$payment Amount",
+                                      hintStyle: TextStyle(
+                                          fontSize: font13, fontWeight: wt400, color: grey9B9B),
+                                      // hintText: hintText,
+                                      labelStyle: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                          fontSize: font14,
+                                          color: black0000,
+                                        ),
+                                      ),
+                                      floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                                      border: const OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                      ),
+                                    ),
+                                    keyboardType: TextInputType.number,
+                                    validator: (String? value ) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter Amount';
+                                      }
+                                      return null;
+                                  },
+                                  ),
                                 ),
                               );
                             }).toList(),
@@ -1294,22 +1330,26 @@ class SalesDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget buildPaymentCheckbox(BuildContext context, SalesManProvider provider, String paymentType) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Transform.scale(
-          scale: 1.2,
-          child: Checkbox(
-            value: provider.selectedPaymentTypes.contains(paymentType),
-            activeColor: Colors.blue,
-            onChanged: (bool? value) {
-              provider.togglePaymentSelection(paymentType);
-            },
-          ),
-        ),
-        Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-      ],
+  Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
+    return Consumer<SalesManProvider>(
+      builder: (context32,provider,child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.scale(
+              scale: 1.2,
+              child: Checkbox(
+                value: provider.selectedPaymentTypes.contains(paymentType),
+                activeColor: Colors.blue,
+                onChanged: (bool? value) {
+                  provider.togglePaymentSelection(paymentType);
+                },
+              ),
+            ),
+            Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          ],
+        );
+      }
     );
   }
   void showConfirmationDialog(BuildContext context) {
