@@ -779,38 +779,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
-  // Future<void> fetchCustomerDetails(String id) async {
-  //   try{
-  //     print("Fetchingg");
-  //     print(searchController);
-  //     errorMessage = '';
-  //     notifyListeners();
-  //    var querySnapshot=await db.collection("CUSTOMERS").where("PHONE",isEqualTo: id).get();
-  //
-  //
-  //    if(querySnapshot.docs.isNotEmpty){
-  //      Map<String,dynamic>data=querySnapshot.docs.first.data() as Map<String,dynamic>;
-  //      customerDetails=data;
-  //      print(customerDetails!["CUSTOMER_ID"]);
-  //      print("datassssss");
-  //      print("datass:${data}");
-  //      notifyListeners();
-  //
-  //    }
-  //    else{
-  //      customerDetails=null;
-  //      errorMessage="Customer not found.";
-  //      notifyListeners();
-  //    }
-  //
-  //
-  //   }
-  //       catch(e){
-  //     errorMessage="Unable to fetch customer details.";
-  //     print("Unable to fetch the customerDetails");
-  //     notifyListeners();
-  //       }
-  // }
+ 
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -824,7 +793,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-        print("datassssss");
+        
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -841,32 +810,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null; // Return null on error
     }
   }
-  // String getCustomerValue(String key, String defaultValue) {
-  //   if (customerDetails == null) {
-  //     return "no customer found";
-  //   }
-  //
-  //   // if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
-  //   //   String value = customerDetails![key].toString();
-  //   //   return value.trim().isNotEmpty ? value : defaultValue;
-  //   // }
-  //
-  //   if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
-  //     var value = customerDetails![key];
-  //
-  //     // Check if value is a Firestore Timestamp
-  //     if (value is Timestamp) {
-  //       DateTime dateTime = value.toDate();
-  //       return DateFormat("dd-MM-yyyy").format(dateTime);
-  //     }
-  //
-  //     // If value is a string, return as it is
-  //     String stringValue = value.toString();
-  //     return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
-  //   }
-  //
-  //   return defaultValue;
-  // }
+
   String getCustomerValue(String key, String defaultValue) {
     if (customerDetails == null) {
       return "no customer found";
@@ -1031,6 +975,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
   }
+  List<ServiceAgreementModel>allserviceAgreementList=[];
+  void fetchAllServiceAgreement(){
+    try{
+      db.collection("SERVICE_AGREEMENTS").get().then((value) {
+        if(value.docs.isNotEmpty){
+          allserviceAgreementList.clear();
+          for(var element in value.docs){
+            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+            allserviceAgreementList.add(ServiceAgreementModel(
+
+                agreementId: map["AGREEMENT_ID"]??"-",
+                agreementType: map["AGREEMENT_TYPE"]??"",
+                customerId: map["CUSTOMER_ID"]??"",
+                customerName: map["CUSTOMER_NAME"]??"-",
+                customerPhone: map["CUSTOMER_PHONE"]??"-",
+                customerType: map["CUSTOMER_TYPE"]??"-",
+                route: map["ROUTE_NUMBER"]??"-",
+                region: map["REGION"]??"-",
+                buildingName: map["BUILDING_NAME"]??"-",
+                buildingNumber: map["BUILDING_NUMBER"]??"-",
+                addedById:map["ADDED_BY_ID"]??"-",
+                addedByName: map["ADDED_BY_NAME"]??"-",
+                totalPrice: (map["TOTAL_PRICE"]??0).toDouble(),
+                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
+                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
+                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
+              dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
+              requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
+              addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
+            )
+
+            );
+            print(map);
+            print("length:${allserviceAgreementList.length}");
+            print("----------------");
+        notifyListeners();
+          }
+        notifyListeners();
+        }
+      },);
+    }
+    catch(e){
+      print("Unable to fetch the service agreement $e");
+    }
+  }
+  
 ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {
