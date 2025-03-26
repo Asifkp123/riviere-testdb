@@ -1794,64 +1794,78 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     print("1111111");
 
-
     if (selectedComplaint == "") {
       print("No option selected");
-      return TicketResult(
-          success: false,
-          message: 'Failed to raise ticket: No option selected');
+      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
     }
 
-    final selectedRole = jobRollsList.firstWhere(
+    final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
 
-    print("Selected Role: $selectedRole");
-    print("222222222");
+    String selectedRole = selectedJobRoll.jobRollName;  // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID;  // Selected Role ID
+
+
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    final ticketData = {
-      'customerId': customerId,
-      'issue': selectedComplaint,
-      'role': selectedRole,
-      'complaintBrief': complaintBrief ?? '',
-      'customerMessage': customerMessage ?? '',
-      'createdAt': FieldValue.serverTimestamp(),
-    };
-
-    // Handle image upload to Firebase Storage
-    if (compressedImage != null) {
-      try {
-        final storageRef = FirebaseStorage.instance
-            .ref()
-            .child('ticket_images')
-            .child('$key.jpg');
-        await storageRef.putData(compressedImage!);
-        final imageUrl = await storageRef.getDownloadURL();
-        ticketData['imageUrl'] = imageUrl;
-        print(
-          "Image uploaded successfully: $imageUrl");
-      } catch (e) {
-        print("Error uploading image: $e");
-        return TicketResult(success: false, message: 'Failed to upload image: $e');
-      }
-    }
-
-    print("3333333333");
-
     try {
-      await db
-          .collection("TICKETS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      print("Ticket added successfully");
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_REGION': customerData['REGION'] ?? '',
+        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'CUSTOMER_NAME': customerData['NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ISSUE': selectedComplaint,
+        'ROLE': selectedRole,
+        'COMPLAINT_BRIEF': complaintBrief ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "TICKET",
+      };
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+
+      }
+
+
+       db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
+       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       if(designationID==selectedJobRollID){
+
+       }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
-      print("Error adding ticket to Firestore: $e");
-      return TicketResult(
-          success: false, message: 'Failed to raise ticket: $e');
+      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
     }
   }
+
+
 
   TextEditingController remarkForCallOtherCT = TextEditingController();
   TextEditingController customerMessageForCallOtherCT = TextEditingController();
@@ -1877,7 +1891,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     otherCallLoading();
     final selectedRole = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1996,7 +2010,7 @@ String selectedComplaint="";
 
     final selectedRole = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
+      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),
     ).jobRollName;
 
     if (briefTheComplaintCT.text.isEmpty) {
@@ -2060,6 +2074,7 @@ List<JobRolls> jobRollsList=[];
             // Create JobRolls object and add it to the list
             JobRolls jobRoll = JobRolls(
               isJobRollSelected: false,
+              jobRollID: data['JOBROLL_ID'].toString(),
               jobRollName: data['JOBROLL_TITLE'].toString(),
             );
             jobRollsList.add(jobRoll);
