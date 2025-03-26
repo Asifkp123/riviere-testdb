@@ -665,6 +665,7 @@ class RouteListManager extends StatelessWidget {
     final TextEditingController searchController = TextEditingController();
     final ValueNotifier<List<StockTransferClass>> filteredListNotifier =
     ValueNotifier<List<StockTransferClass>>([]);
+
     return Consumer<DashboardScreenProviderForStoreManager>(
       builder: (context2,value2,child) {
         return Consumer<StoreManagerWebProvider>(
@@ -1679,6 +1680,7 @@ class ExecutiveListManager extends StatelessWidget {
                             child: InkWell(
                               onTap: () {
                                 value3.getStoreManagerApprovalPendingRoute();
+                                value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedRouteee(item);
 
                                 if (status == "Closed") {

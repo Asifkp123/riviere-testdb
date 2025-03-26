@@ -182,6 +182,107 @@ class TransferModel {
   }
 }
 
+class TransferModel2 {
+  String? id;
+  String? transferId;
+  String? transferType;
+  String? transferStatus;
+  String? transferTo;
+  List? routeNumber;
+  List? participants;
+  String? executiveName;
+  String? addedBy;
+  String? addedByType;
+  DateTime? addedDate;
+  String? approvedBy;
+  DateTime? approvedDate;
+  String? approvedUserType;
+  String? regionId;
+  String? regionName;
+  int? fiveGallonBottle;
+  int? emptyFiveGallonBottle;
+  List? otherProducts;
+
+  TransferModel2({
+    this.id,
+    this.transferId,
+    this.transferType,
+    this.transferStatus,
+    this.transferTo,
+    this.routeNumber,
+    this.participants,
+    this.executiveName,
+    this.addedBy,
+    this.addedByType,
+    this.addedDate,
+    this.approvedBy,
+    this.approvedDate,
+    this.approvedUserType,
+    this.regionId,
+    this.regionName,
+    this.fiveGallonBottle,
+    this.emptyFiveGallonBottle,
+    this.otherProducts,
+  });
+
+  factory TransferModel2.fromJson(Map data) {
+    return TransferModel2(
+      id: data['ID'] ?? '',
+      transferId: data['TRANSFER_ID'] ?? '',
+      transferType: data['TRANSFER_TYPE'] ?? '',
+      transferStatus: data['TRANSFER_STATUS'] ?? '',
+      transferTo: data['TRANSFER_TO'] ?? '',
+      routeNumber: data['ROUTE_NUMBER'] ?? '',
+      participants: data['PARTICIPANTS'] ?? [],
+      executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
+      addedBy: data['ADDED_BY'] ?? '',
+      addedByType: data['ADDED_BY_TYPE'] ?? '',
+      addedDate: data['ADDED_DATE'] != null
+          ? (data['ADDED_DATE'] is Timestamp
+          ? data['ADDED_DATE'].toDate()
+          : DateTime.tryParse(data['ADDED_DATE']))
+          : null,
+      approvedBy: data['APPROVED_BY'] ?? '',
+      approvedDate:data['APPROVED_BY'] != null
+          ? (data['APPROVED_BY'] is Timestamp
+          ? data['APPROVED_BY'].toDate()
+          : DateTime.tryParse(data['APPROVED_BY']))
+          : null,
+      approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
+      regionId: data['REGION_ID'] ?? '',
+      regionName: data['REGION_NAME'] ?? '',
+      fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+      emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+      otherProducts: data['OTHER_PRODUCTS'] ?? [],
+    );
+  }
+
+  Map toJson() {
+    return {
+      'ID': id,
+      'TRANSFER_ID': transferId,
+      'TRANSFER_TYPE': transferType,
+      'TRANSFER_STATUS': transferStatus,
+      'TRANSFER_TO': transferTo,
+      'ROUTE_NUMBER': routeNumber,
+      'PARTICIPANTS': participants,
+      'SALES_EXECUTIVE_NAME': executiveName,
+      'ADDED_BY': addedBy,
+      'ADDED_BY_TYPE': addedByType,
+      'ADDED_DATE': addedDate,
+      'APPROVED_BY': approvedBy,
+      'APPROVED_DATE': approvedDate,
+      'APPROVED_USER_TYPE': approvedUserType,
+      'REGION_ID': regionId,
+      'REGION_NAME': regionName,
+      'LOADED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
+      'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
+      'OTHER_PRODUCTS': otherProducts,
+    };
+  }
+}
+
+
 
 class NotificationModel {
   String? id;

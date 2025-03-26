@@ -464,6 +464,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 // get alll products......
+
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
@@ -593,11 +594,10 @@ class DriverProvider with ChangeNotifier {
 
       for (StaffDetailsClass staff in loginStoreDriverList) {
         if (staff.staffPhoneNumber == enteredPhoneNumber && staff.staffJobRole == "Driver") {
-          currentStaffDetails = staff; // currentStaffDetails സെറ്റ് ചെയ്യുന്നു
+          currentStaffDetails = staff;
           isExists = true;
           notifyListeners();
 
-          // SharedPreferences-ൽ ഡാറ്റ സംരക്ഷിക്കുക
           final prefs = await SharedPreferences.getInstance();
           prefs.setString('staffName', staff.staffName);
           prefs.setString('staffPhoneNumber', staff.staffPhoneNumber);
@@ -855,13 +855,13 @@ class DriverProvider with ChangeNotifier {
           emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
           otherProducts: otherProductsMap,
           addedBy: data['ADDED_BY'],
-          addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',  // Handle both formats
+          addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
           addedDate: getStringValue(data['ADDED_DATE']),
           transferTo: data['TRANSFER_TO'],
           transferStatus: data['TRANSFER_STATUS'],
           approvedDate: data['APPROVED_DATE'],
           approvedBy: data['APPROVED_BY'],
-          approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',  // Handle both formats
+          approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
           unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'],
           unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'],
         );
@@ -1105,6 +1105,7 @@ class DriverProvider with ChangeNotifier {
 
 
 // save priffremce......
+
   Future<void> loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
     String? staffName = prefs.getString('staffName');

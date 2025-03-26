@@ -100,31 +100,40 @@ class HomeScreenForSalesMan extends StatelessWidget {
                             width: 10,
                           ),
                           Expanded(
-                            child: InkWell(
-                              onTap: () => callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,), context),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: blue8ED0,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      'assets/icons/order.png',
-                                      scale: 1.5,
+                            child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                              builder: (context32,salesManPro,salesHomePro,child) {
+                                return InkWell(
+                                  onTap: () {
+
+                                     salesHomePro.selectCategoryPhoneOrder('Pending');
+                                    salesManPro.fetchPhoneOrdersForSalesMan(userId);
+                                    callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,), context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: blue8ED0,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text: "Phone Orders",
-                                      fontSize: 14,
-                                      fontweight: wt400,
-                                      color: whiteFFFF,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          'assets/icons/order.png',
+                                          scale: 1.5,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text_Widget(
+                                          text: "Phone Orders",
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                );
+                              }
                             ),
                           ),
                         ],

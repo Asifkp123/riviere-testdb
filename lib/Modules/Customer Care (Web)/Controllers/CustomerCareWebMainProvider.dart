@@ -1,7 +1,6 @@
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
-
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
@@ -24,8 +23,9 @@ import '../modalClass/jobRoles.dart';
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
+    getCustomerData();
     getCustomerPhoneOrder();
-     fetchData();
+    fetchData();
     getOffersForCC();
     getComplaintCategory();
     fetchJobRoles();
@@ -353,13 +353,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  String _selectedRoute= '';
+
+  String _selectedRoute = '';
   // String get selectedRoute => _selectedRoute;
   void updateRoute(String route) {
     _selectedRoute = route;
     notifyListeners();
   }
-
 
   // Future<void> getRoutes() async {
   //   try {
@@ -392,30 +392,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  TextEditingController customerMsgController=TextEditingController();
-  TextEditingController customerTypeController=TextEditingController();
-  TextEditingController buildingNumberController=TextEditingController();
-  TextEditingController floorController=TextEditingController();
-  TextEditingController roomController=TextEditingController();
-  TextEditingController customerNameController=TextEditingController();
-  TextEditingController buildingLocationController=TextEditingController();
-  TextEditingController currentSupplierController=TextEditingController();
-  TextEditingController mobileNumberController=TextEditingController();
-  TextEditingController whatsAppNumberController=TextEditingController();
-  TextEditingController streetNameController=TextEditingController();
-  TextEditingController currentWeeklyConsumptionAmountController=TextEditingController();
-  TextEditingController mainRoadController=TextEditingController();
-  TextEditingController weeklyConsumptionController=TextEditingController();
-  TextEditingController bottlePriceController=TextEditingController();
-  TextEditingController landMarkController=TextEditingController();
-  TextEditingController noOfDispenserController=TextEditingController();
-  TextEditingController emailController=TextEditingController();
-  TextEditingController remarkController=TextEditingController();
+  TextEditingController customerMsgController = TextEditingController();
+  TextEditingController customerTypeController = TextEditingController();
+  TextEditingController buildingNumberController = TextEditingController();
+  TextEditingController floorController = TextEditingController();
+  TextEditingController roomController = TextEditingController();
+  TextEditingController customerNameController = TextEditingController();
+  TextEditingController buildingLocationController = TextEditingController();
+  TextEditingController currentSupplierController = TextEditingController();
+  TextEditingController mobileNumberController = TextEditingController();
+  TextEditingController whatsAppNumberController = TextEditingController();
+  TextEditingController streetNameController = TextEditingController();
+  TextEditingController currentWeeklyConsumptionAmountController =
+      TextEditingController();
+  TextEditingController mainRoadController = TextEditingController();
+  TextEditingController weeklyConsumptionController = TextEditingController();
+  TextEditingController bottlePriceController = TextEditingController();
+  TextEditingController landMarkController = TextEditingController();
+  TextEditingController noOfDispenserController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController remarkController = TextEditingController();
 
-  bool _isDoNotDistrub=false;
-  bool get isDoNotDistrub=>_isDoNotDistrub;
-  void toggleDND(bool value){
-    _isDoNotDistrub=value;
+  bool _isDoNotDistrub = false;
+  bool get isDoNotDistrub => _isDoNotDistrub;
+  void toggleDND(bool value) {
+    _isDoNotDistrub = value;
     notifyListeners();
   }
 
@@ -454,10 +455,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionName = method;
     notifyListeners();
   }
+
   List<RegionModel> regionList = [];
   void getRegionsForAddNewCustomer() {
     db.collection("REGIONS").get().then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           regionList.clear();
           for (var element in value.docs) {
@@ -471,14 +473,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
-  Future<List<String>> getRoutesByRegionCC(BuildContext context, String region) async {
+  Future<List<String>> getRoutesByRegionCC(
+      BuildContext context, String region) async {
     if (region.isEmpty) {
       print("No region selected, no routes to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("ROUTES")
+        final querySnapshot = await db
+            .collection("ROUTES")
             .where("REGION_NAME", isEqualTo: region)
             .get();
 
@@ -499,21 +503,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-  String  _routeNo = "";
+
+  String _routeNo = "";
   String get routeNo => _routeNo;
 
-  void setroute(String route){
-    _routeNo=route;
+  void setroute(String route) {
+    _routeNo = route;
     notifyListeners();
   }
-  Future<List<String>> getLocationByRoutesCC(BuildContext context, String route) async {
+
+  Future<List<String>> getLocationByRoutesCC(
+      BuildContext context, String route) async {
     if (route.isEmpty) {
       print("No Routes selected, no Location to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("LOCATIONS")
+        final querySnapshot = await db
+            .collection("LOCATIONS")
             .where("LOCATION_ROUTE", isEqualTo: route)
             .get();
 
@@ -522,7 +530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String location = doc.data()["LOCATION_NAME"]??"-";
+          String location = doc.data()["LOCATION_NAME"] ?? "-";
           locationList.add(location);
         }
 
@@ -534,21 +542,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-  String  _buildingName = "";
+
+  String _buildingName = "";
   String get buildingName => _buildingName;
 
-  void setBuildingNAme(String building){
-    _buildingName=building;
+  void setBuildingNAme(String building) {
+    _buildingName = building;
     notifyListeners();
   }
-  Future<List<String>> getBuldingNameByLocationCC(BuildContext context, String loc) async {
+
+  Future<List<String>> getBuldingNameByLocationCC(
+      BuildContext context, String loc) async {
     if (loc.isEmpty) {
       print("No Locations selected, no Buldingname to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("BUILDINGS")
+        final querySnapshot = await db
+            .collection("BUILDINGS")
             .where("LOCATION", isEqualTo: loc)
             .get();
 
@@ -558,10 +570,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String building = doc.data()["BUILDING_NAME"]??"NA";
+          String building = doc.data()["BUILDING_NAME"] ?? "NA";
           buldingNameList.add(building);
         }
-
 
         print("building for Location $loc: $buldingNameList");
         return buldingNameList;
@@ -586,25 +597,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedRoutes => _selectedRoutes;
 
   void setRouteSelection(String selection) {
-
     routeController.text = selection;
     notifyListeners();
 
     updateSelectedRoutes(selection);
     print("Set route selection:$selection");
   }
+
   String? _selectedLocations; // Store selected route
 
   String? get selectedLocations => _selectedLocations;
-  void setLocationSelection(String selection){
-    locationController.text=selection;
-    _selectedLocations=selection;
+  void setLocationSelection(String selection) {
+    locationController.text = selection;
+    _selectedLocations = selection;
     notifyListeners();
     updateSelectedLocations(selection);
     print("Set location selection:$selection");
   }
-  void updateSelectedLocations(String selection) {
 
+  void updateSelectedLocations(String selection) {
     _selectedLocations = selection;
 
     if (locationController.text != selection) {
@@ -614,8 +625,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set location selection: $selection");
   }
-  void updateSelectedRoutes(String selection) {
 
+  void updateSelectedRoutes(String selection) {
     _selectedRoutes = selection;
 
     if (routeController.text != selection) {
@@ -625,18 +636,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set route selection: $selection");
   }
+
   ///3
   String? _selectedBuildingName;
   String? get selectedBuildingName => _selectedBuildingName;
-  void setBuildingNameSelection(String selection){
-    buildingNameController.text=selection;
-    _selectedBuildingName=selection;
+  void setBuildingNameSelection(String selection) {
+    buildingNameController.text = selection;
+    _selectedBuildingName = selection;
     notifyListeners();
     updateSelectedBuildingName(selection);
     print("Set Building name selection:$selection");
   }
-  void updateSelectedBuildingName(String selection) {
 
+  void updateSelectedBuildingName(String selection) {
     _selectedBuildingName = selection;
 
     if (buildingNameController.text != selection) {
@@ -705,9 +717,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-
-
-
   // void fetchProducts(){
   //   try{
   //     db.collection("PRODUCTS").where("field")
@@ -717,74 +726,66 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
   Future<void> addNewCustomerForCC() async {
-    try{
+    try {
       print("Started");
-      String id="CCE"+DateTime.now().microsecondsSinceEpoch.toString();
+      String id = "CCE" + DateTime.now().microsecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String ?userName= prefs.getString('user_name');
-      String ?type= prefs.getString('Designation');
+      String? userName = prefs.getString('user_name');
+      String? type = prefs.getString('Designation');
 
-
-      Map<String,dynamic>map=Map();
-      map["CUSTOMER_ID"]=id;
-      map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
-      map["CUSTOMER_STATUS"]="ACTIVE";
+      Map<String, dynamic> map = Map();
+      map["CUSTOMER_ID"] = id;
+      map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
+      map["CUSTOMER_STATUS"] = "ACTIVE";
       // map["ADDED_ADMIN_TYPE"]=type;
-      map["CUSTOMER_MESSAGE"]=customerMsgController.text;
-      map["CUSTOMER_CATEGORY"]=selectedCustomerType;
-      map["NAME"]=customerNameController.text;
-      map["CURRENT_SUPPLIER"]=currentSupplierController.text;
-      map["PHONE"]=mobileNumberController.text;
-      map["WHATSAPP_NUMBER"]=whatsAppNumberController.text;
+      map["CUSTOMER_MESSAGE"] = customerMsgController.text;
+      map["CUSTOMER_CATEGORY"] = selectedCustomerType;
+      map["NAME"] = customerNameController.text;
+      map["CURRENT_SUPPLIER"] = currentSupplierController.text;
+      map["PHONE"] = mobileNumberController.text;
+      map["WHATSAPP_NUMBER"] = whatsAppNumberController.text;
 
-      map["CURRENT_WEEKLY_CONSUMPTION"]=currentWeeklyConsumptionAmountController.text;
-      map["WEEKLY_CONSUMPTION"]=weeklyConsumptionController.text;
-      map["BOTTLE_PRIZE"]=bottlePriceController.text;
+      map["CURRENT_WEEKLY_CONSUMPTION"] =
+          currentWeeklyConsumptionAmountController.text;
+      map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+      map["BOTTLE_PRIZE"] = bottlePriceController.text;
 
-      map["NUMBER_OF_DISPENSER"]=noOfDispenserController.text;
-      map["EMAIL_ID"]=emailController.text;
-      map["REMARKS"]=remarkController.text;
-      map["ADDED_BY_NAME"]=userName;
-      map["REGION"]=regionName;
-      map["ROUTE"]=_selectedRoutes;
-      map["LOCATION"]=_selectedLocations;
-      map["BUILDING_LOCATION"]=buildingLocationController.text;
-      map["STREET_NAME"]=streetNameController.text;
-      map["MAIN_ROAD"]=mainRoadController.text;
-      map["LAND_MARK"]=landMarkController.text;
-      map["BUILDING_NAME"]=_selectedBuildingName;
-      map["BUILDING_NUMBER"]=buildingNumberController.text;
-      map["FLOOR"]=floorController.text;
-      map["ROOM_NUMBER"]=roomController.text;
+      map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
+      map["EMAIL_ID"] = emailController.text;
+      map["REMARKS"] = remarkController.text;
+      map["ADDED_BY_NAME"] = userName;
+      map["REGION"] = regionName;
+      map["ROUTE"] = _selectedRoutes;
+      map["LOCATION"] = _selectedLocations;
+      map["BUILDING_LOCATION"] = buildingLocationController.text;
+      map["STREET_NAME"] = streetNameController.text;
+      map["MAIN_ROAD"] = mainRoadController.text;
+      map["LAND_MARK"] = landMarkController.text;
+      map["BUILDING_NAME"] = _selectedBuildingName;
+      map["BUILDING_NUMBER"] = buildingNumberController.text;
+      map["FLOOR"] = floorController.text;
+      map["ROOM_NUMBER"] = roomController.text;
 
-
-      map["DND_STATUS"]=isDoNotDistrub;
-      map["URGENT_ORDER"]=isUrgent;
-      map["PAYMENT_METHOD"]=selectedPaymentMethod;
-      map["ASSIGNED_TO"]=assignedTo;
-      map["DELIVARY_DATE"]=selectedDeliveryDate;
-      db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
+      map["DND_STATUS"] = isDoNotDistrub;
+      map["URGENT_ORDER"] = isUrgent;
+      map["PAYMENT_METHOD"] = selectedPaymentMethod;
+      map["ASSIGNED_TO"] = assignedTo;
+      map["DELIVARY_DATE"] = selectedDeliveryDate;
+      db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       print(map);
-      print("ID  :"+id);
+      print("ID  :" + id);
       notifyListeners();
+    } catch (e) {
+      print("Failed to add the customer $e");
     }
-    catch(e){
-      print("Failed to add the customer $e" );
-    }
-
   }
 
-
-
-
-
   ///for searching
-   TextEditingController searchController = TextEditingController();
+  TextEditingController searchController = TextEditingController();
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
- 
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -792,13 +793,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(searchController);
       errorMessage = '';
       notifyListeners();
-      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      var querySnapshot =
+          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-        
+
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -828,6 +831,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     return defaultValue;
   }
+
   String getFormattedDate(String key, String defaultValue) {
     if (customerDetails == null) {
       return "no customer found";
@@ -839,7 +843,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If value is a Firestore Timestamp
       if (value is Timestamp) {
         DateTime dateTime = value.toDate();
-        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
+        return DateFormat("dd-MM-yyyy")
+            .format(dateTime); // Format: "12-02-2022"
       }
 
       // If value is already a string
@@ -890,15 +895,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Get the document reference from the query
-      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: searchController.text).get();
+      var querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("PHONE", isEqualTo: searchController.text)
+          .get();
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
 
         // Update the existing document with the new message
-        await db.collection("CUSTOMERS").doc(docId).update({
-          "CUSTOMER_MESSAGE": message
-        });
+        await db
+            .collection("CUSTOMERS")
+            .doc(docId)
+            .update({"CUSTOMER_MESSAGE": message});
 
         // Clear the message field after successful update
         messageController.clear();
@@ -919,7 +928,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-///fetch offer
+
+  ///fetch offer
   List<OfferModel> offerslList = [];
   Future<void> getOffersForCC() async {
     db
@@ -943,26 +953,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error fetching offers: $error");
     });
   }
-  TextEditingController titleController=TextEditingController();
-  TextEditingController subtitleController=TextEditingController();
+
+  TextEditingController titleController = TextEditingController();
+  TextEditingController subtitleController = TextEditingController();
   Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    String ?userName= prefs.getString('user_name');
-    String ?phone= prefs.getString('phone');
-    String ?Id= prefs.getString('id');
-    String id=DateTime.now().microsecondsSinceEpoch.toString();
+    String? userName = prefs.getString('user_name');
+    String? phone = prefs.getString('phone');
+    String? Id = prefs.getString('id');
+    String id = DateTime.now().microsecondsSinceEpoch.toString();
 
-    Map<String,dynamic> map=Map();
-    map["TITLE"]=titleController.text;
-    map["DESCRIPTION"]=subtitleController.text;
-    map["PHOTO"]="";
-    map["ADDED_BY_ID"]=Id;
-    map["ADDED_BY_NAME"]=userName;
-    map["ADDED_BY_PHONE"]=phone;
-    map["ADDED_BY_DATE"]=DateTime.now();
-    map["INFORMATION_FOR"]="";
-    db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
+    Map<String, dynamic> map = Map();
+    map["TITLE"] = titleController.text;
+    map["DESCRIPTION"] = subtitleController.text;
+    map["PHOTO"] = "";
+    map["ADDED_BY_ID"] = Id;
+    map["ADDED_BY_NAME"] = userName;
+    map["ADDED_BY_PHONE"] = phone;
+    map["ADDED_BY_DATE"] = DateTime.now();
+    map["INFORMATION_FOR"] = "";
+    db.collection("INFORMATIONS").doc(id).set(map, SetOptions(merge: true));
     showGreenSnackbar(context, "Successfully added new information");
     print("Added info: $map");
     titleController.clear();
@@ -971,69 +982,69 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// pick Location lat long
-  double buildingLocationLatitude=0;
-    double buildingLocationLongitude=0;
-  pickLocationLatAndLongForCC(LatLng location,String address){
-    buildingLocationLatitude=location.latitude;
-    buildingLocationLongitude=location.longitude;
-    buildingLocationController.text=address;
+  double buildingLocationLatitude = 0;
+  double buildingLocationLongitude = 0;
+  pickLocationLatAndLongForCC(LatLng location, String address) {
+    buildingLocationLatitude = location.latitude;
+    buildingLocationLongitude = location.longitude;
+    buildingLocationController.text = address;
     notifyListeners();
-
   }
-  List<ServiceAgreementModel>allserviceAgreementList=[];
-  void fetchAllServiceAgreement(){
-    try{
-      db.collection("SERVICE_AGREEMENTS").get().then((value) {
-        if(value.docs.isNotEmpty){
-          allserviceAgreementList.clear();
-          for(var element in value.docs){
-            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-            allserviceAgreementList.add(ServiceAgreementModel(
+  List<ServiceAgreementModel> allserviceAgreementList = [];
+  void fetchAllServiceAgreement() {
+    try {
+      db.collection("SERVICE_AGREEMENTS").get().then(
+        (value) {
+          if (value.docs.isNotEmpty) {
+            allserviceAgreementList.clear();
+            for (var element in value.docs) {
+              Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-                agreementId: map["AGREEMENT_ID"]??"-",
-                agreementType: map["AGREEMENT_TYPE"]??"",
-                customerId: map["CUSTOMER_ID"]??"",
-                customerName: map["CUSTOMER_NAME"]??"-",
-                customerPhone: map["CUSTOMER_PHONE"]??"-",
-                customerType: map["CUSTOMER_TYPE"]??"-",
-                route: map["ROUTE_NUMBER"]??"-",
-                region: map["REGION"]??"-",
-                buildingName: map["BUILDING_NAME"]??"-",
-                buildingNumber: map["BUILDING_NUMBER"]??"-",
-                addedById:map["ADDED_BY_ID"]??"-",
-                addedByName: map["ADDED_BY_NAME"]??"-",
-                totalPrice: (map["TOTAL_PRICE"]??0).toDouble(),
+              allserviceAgreementList.add(ServiceAgreementModel(
+                agreementId: map["AGREEMENT_ID"] ?? "-",
+                agreementType: map["AGREEMENT_TYPE"] ?? "",
+                customerId: map["CUSTOMER_ID"] ?? "",
+                customerName: map["CUSTOMER_NAME"] ?? "-",
+                customerPhone: map["CUSTOMER_PHONE"] ?? "-",
+                customerType: map["CUSTOMER_TYPE"] ?? "-",
+                route: map["ROUTE_NUMBER"] ?? "-",
+                region: map["REGION"] ?? "-",
+                buildingName: map["BUILDING_NAME"] ?? "-",
+                buildingNumber: map["BUILDING_NUMBER"] ?? "-",
+                addedById: map["ADDED_BY_ID"] ?? "-",
+                addedByName: map["ADDED_BY_NAME"] ?? "-",
+                totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
                 // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
                 // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
                 // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
-              dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
-              requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-              addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
-            )
-
-            );
-            print(map);
-            print("length:${allserviceAgreementList.length}");
-            print("----------------");
-        notifyListeners();
+                dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
+                requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
+                addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
+              ));
+              print(map);
+              print("length:${allserviceAgreementList.length}");
+              print("----------------");
+              notifyListeners();
+            }
+            notifyListeners();
           }
-        notifyListeners();
-        }
-      },);
-    }
-    catch(e){
+        },
+      );
+    } catch (e) {
       print("Unable to fetch the service agreement $e");
     }
   }
-  
-///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-  Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {
+  ///---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
+      {String? customerId}) async {
     print("return");
     try {
       // Build the query with conditional filtering
-      Query query = db.collection("SERVICE_AGREEMENTS")
+      Query query = db
+          .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", isEqualTo: type);
 
       print("return1");
@@ -1045,14 +1056,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await query.get();
 
       // Map Firestore data to model objects
-      List<ServiceAgreementModel> serviceAgreements = querySnapshot.docs.map((doc) {
+      List<ServiceAgreementModel> serviceAgreements =
+          querySnapshot.docs.map((doc) {
         print("return3");
         final data = doc.data() as Map<String, dynamic>? ?? {};
 
         // Extract FIVE_GALLON_BOTTLE data with null safety
         Map<String, dynamic> fiveGallonBottleData = {};
         if (data["FIVE_GALLON_BOTTLE"] is Map) {
-          final bottleData = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+          final bottleData =
+              data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
           // Only include fields that exist in the data
           if (bottleData.containsKey("DEPOSIT")) {
             fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
@@ -1091,37 +1104,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }).toList();
 
       // Sort by date, newest first
-      serviceAgreements.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+      serviceAgreements
+          .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
       print("return4");
       return serviceAgreements;
-
     } catch (e) {
       debugPrint("Error fetching $type agreements: $e");
-      rethrow;  // Allows error to propagate further for better debugging
+      rethrow; // Allows error to propagate further for better debugging
     }
   }
 
-  Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
+  Future<List<ServiceAgreementModel>> fetchExtraAgreements(
+      {String? customerId}) {
     return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
   }
 
-  Future<List<ServiceAgreementModel>> fetchReturnAgreements({String? customerId}) {
+  Future<List<ServiceAgreementModel>> fetchReturnAgreements(
+      {String? customerId}) {
     print("returndfndfnr");
     return fetchServiceAgreementsByType("RETURN", customerId: customerId);
   }
 
-  Future<List<ServiceAgreementModel>> fetchLostAgreements({String? customerId}) {
+  Future<List<ServiceAgreementModel>> fetchLostAgreements(
+      {String? customerId}) {
     return fetchServiceAgreementsByType("LOST", customerId: customerId);
   }
 
-  Future<Map<String, List<ServiceAgreementModel>>> fetchAllAgreementsForCustomer(String customerId) async {
+  Future<Map<String, List<ServiceAgreementModel>>>
+      fetchAllAgreementsForCustomer(String customerId) async {
     if (customerId.isEmpty) {
-      return {
-        "EXTRA": [],
-        "RETURN": [],
-        "LOST": [],
-        "CANCEL": []
-      };
+      return {"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
     }
 
     Map<String, List<ServiceAgreementModel>> result = {};
@@ -1130,7 +1142,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
     result["LOST"] = await fetchLostAgreements(customerId: customerId);
 
-    Query query = db.collection("SERVICE_AGREEMENTS")
+    Query query = db
+        .collection("SERVICE_AGREEMENTS")
         .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
         .where("CUSTOMER_ID", isEqualTo: customerId);
 
@@ -1143,7 +1156,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Extract FIVE_GALLON_BOTTLE data with null safety
       Map<String, dynamic> fiveGallonBottleData = {};
       if (data["FIVE_GALLON_BOTTLE"] is Map) {
-        final bottleData = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+        final bottleData =
+            data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
         // Only include fields that exist in the data
         if (bottleData.containsKey("DEPOSIT")) {
           fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
@@ -1159,36 +1173,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      cancelAgreements.add(
-          ServiceAgreementModel(
-            agreementId: data["AGREEMENT_ID"] ?? "",
-            agreementType: data["AGREEMENT_TYPE"] ?? "",
-            customerId: data["CUSTOMER_ID"] ?? "",
-            customerName: data["CUSTOMER_NAME"] ?? "",
-            customerPhone: data["CUSTOMER_PHONE"] ?? "",
-            customerType: data["CUSTOMER_TYPE"] ?? "",
-            route: data["ROUTE_NUMBER"] ?? "",
-            region: data["REGION"] ?? "",
-            buildingName: data["BUILDING_NAME"] ?? "",
-            buildingNumber: data["BUILDING_NUMBER"] ?? "",
-            addedById: data["ADDED_BY_ID"] ?? "",
-            addedByName: data["ADDED_BY_NAME"] ?? "",
-            totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
-            products: data["PRODUCTS"] as Map<String, dynamic>?,
-            fiveGallonBottle: fiveGallonBottleData,
-            dsrBottle: data["DSR_BOTTLES"] ?? 0,
-            requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
-          )
-      );
+      cancelAgreements.add(ServiceAgreementModel(
+        agreementId: data["AGREEMENT_ID"] ?? "",
+        agreementType: data["AGREEMENT_TYPE"] ?? "",
+        customerId: data["CUSTOMER_ID"] ?? "",
+        customerName: data["CUSTOMER_NAME"] ?? "",
+        customerPhone: data["CUSTOMER_PHONE"] ?? "",
+        customerType: data["CUSTOMER_TYPE"] ?? "",
+        route: data["ROUTE_NUMBER"] ?? "",
+        region: data["REGION"] ?? "",
+        buildingName: data["BUILDING_NAME"] ?? "",
+        buildingNumber: data["BUILDING_NUMBER"] ?? "",
+        addedById: data["ADDED_BY_ID"] ?? "",
+        addedByName: data["ADDED_BY_NAME"] ?? "",
+        totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
+        addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
+        products: data["PRODUCTS"] as Map<String, dynamic>?,
+        fiveGallonBottle: fiveGallonBottleData,
+        dsrBottle: data["DSR_BOTTLES"] ?? 0,
+        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+      ));
     }
 
-    cancelAgreements.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+    cancelAgreements
+        .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
     result["CANCEL"] = cancelAgreements;
 
     return result;
   }
-
 
   // Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
   //   return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
@@ -1276,8 +1288,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedRegion => _selectedRegion;
   String? get selectedRoute => _selectedRoute;
 
-
-
   // Set search query
   void setSearchQuery(String? query) {
     _searchQuery = query;
@@ -1315,18 +1325,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Apply additional filters that couldn't be done at database level
       var filteredAgreements = agreements;
 
-      if (_selectedRegion != null && _selectedRegion != 'All' && _selectedRegion != 'Selected Region') {
-        filteredAgreements = filteredAgreements.where((agreement) =>
-        agreement.region == _selectedRegion).toList();
+      if (_selectedRegion != null &&
+          _selectedRegion != 'All' &&
+          _selectedRegion != 'Selected Region') {
+        filteredAgreements = filteredAgreements
+            .where((agreement) => agreement.region == _selectedRegion)
+            .toList();
       }
 
-      if (_selectedRoute != null && _selectedRoute != 'All' && _selectedRoute != 'Selected Rout') {
-        filteredAgreements = filteredAgreements.where((agreement) =>
-        agreement.route == _selectedRoute).toList();
+      if (_selectedRoute != null &&
+          _selectedRoute != 'All' &&
+          _selectedRoute != 'Selected Rout') {
+        filteredAgreements = filteredAgreements
+            .where((agreement) => agreement.route == _selectedRoute)
+            .toList();
       }
 
       _extraAgreements = filteredAgreements;
-
     } catch (e) {
       debugPrint("Error fetching extra agreements: $e");
     } finally {
@@ -1334,29 +1349,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchData() async {
     _isLoading = true;
     notifyListeners();
 
     try {
-
       String? customerId;
 
-
       final agreements = await fetchExtraAgreements(customerId: customerId);
-      final agreementsReturn = await fetchReturnAgreements(customerId: customerId);
+      final agreementsReturn =
+          await fetchReturnAgreements(customerId: customerId);
       final agreementsLost = await fetchLostAgreements(customerId: customerId);
-
 
       var filteredAgreements = agreements;
       var filteredAgreementsReturn = agreementsReturn;
       var filteredAgreementsLost = agreementsLost;
 
-
       _extraAgreements = filteredAgreements;
       _returnAgreements = filteredAgreementsReturn;
       _lostAgreements = filteredAgreementsLost;
-
     } catch (e) {
       debugPrint("Error fetching extra agreements: $e");
     } finally {
@@ -1364,6 +1376,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   // Search agreements with current filters
   void searchAgreements() {
     fetchData();
@@ -1378,9 +1391,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchData();
   }
 
-
-
-
   DateTime? vacationFromDate;
   DateTime? vacationToDate;
   TextEditingController vacationRemarkController = TextEditingController();
@@ -1389,16 +1399,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     vacationFromDate = date;
     notifyListeners();
   }
+
   void setVacationToDate(DateTime date) {
     vacationToDate = date;
     notifyListeners();
   }
+
   void clearVacationData() {
     vacationFromDate = null;
     vacationToDate = null;
     vacationRemarkController.clear();
     notifyListeners();
   }
+
   Future<bool> markCustomerVacation(String customer) async {
     if (vacationFromDate == null || vacationToDate == null) {
       debugPrint('Vacation dates not set');
@@ -1406,8 +1419,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     try {
-      debugPrint(
-          'Updating vacation status for customer: ${customer}');
+      debugPrint('Updating vacation status for customer: ${customer}');
       debugPrint('From: ${vacationFromDate!.toIso8601String()}');
       debugPrint('To: ${vacationToDate!.toIso8601String()}');
 
@@ -1436,13 +1448,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
 
-
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
   String? ticketImageUrl;
   Uint8List? compressedImage;
-
-
 
   void clearRaisaTicketFormData() {
     // Reset ticket options
@@ -1450,7 +1459,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     customerMessageController.clear();
     briefForTicketsController.clear();
     selectedComplaint="";
-    selectedTicetImage=null;
+    selectedTicetImage = null;
 
     // Clear compressed image
     compressedImage = null;
@@ -1463,13 +1472,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("Form data cleared");
     notifyListeners();
   }
+
   void clearCallOtherFormData() {
     // Reset ticket options
 
     remarkForCallOtherCT.clear();
     customerMessageForCallOtherCT.clear();
 
-    selectedTicetImage=null;
+    selectedTicetImage = null;
 
     // Clear compressed image
     compressedImage = null;
@@ -1482,7 +1492,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("Form data cleared");
     notifyListeners();
   }
-  Future<void> pickTicketImage(BuildContext context,String from) async {
+
+  Future<void> pickTicketImage(BuildContext context, String from) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -1494,14 +1505,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String? extension = result.files.first.extension?.toLowerCase();
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-          if(from=="ticket"){
+          if (from == "ticket") {
             selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedTicetImage!);
-          }else if(from=="othercall"){
-            selectedOtherCallImage = Uint8List.fromList(result.files.first.bytes!);
+          } else if (from == "othercall") {
+            selectedOtherCallImage =
+                Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedOtherCallImage!);
           }
-
 
           notifyListeners();
         } else {
@@ -1512,7 +1523,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error picking staff image: $e");
     }
   }
-  TextEditingController customerMessageForTicketsController = TextEditingController();
+
+  TextEditingController customerMessageForTicketsController =
+      TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();
 
   Uint8List? imageBytes;
@@ -1554,13 +1567,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (selectedComplaint == "") {
       print("No option selected");
-      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
+      return TicketResult(
+          success: false,
+          message: 'Failed to raise ticket: No option selected');
     }
 
     final selectedRole = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
-    ).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1585,7 +1599,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await storageRef.putData(compressedImage!);
         final imageUrl = await storageRef.getDownloadURL();
         ticketData['imageUrl'] = imageUrl;
-        print("Image uploaded successfully: $imageUrl");
+        print(
+          "Image uploaded successfully: $imageUrl");
       } catch (e) {
         print("Error uploading image: $e");
         return TicketResult(success: false, message: 'Failed to upload image: $e');
@@ -1595,28 +1610,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("3333333333");
 
     try {
-      await db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
+      await db
+          .collection("TICKETS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
       print("Ticket added successfully");
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       print("Error adding ticket to Firestore: $e");
-      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
     }
   }
 
+  TextEditingController remarkForCallOtherCT = TextEditingController();
+  TextEditingController customerMessageForCallOtherCT = TextEditingController();
 
-
-  TextEditingController remarkForCallOtherCT=TextEditingController();
-  TextEditingController customerMessageForCallOtherCT=TextEditingController();
-
-  bool isOtherCallLoad=false;
-  void otherCallLoading(){
-    isOtherCallLoad=true;
+  bool isOtherCallLoad = false;
+  void otherCallLoading() {
+    isOtherCallLoad = true;
     notifyListeners();
   }
 
-  void otherCallLoaded(){
-    isOtherCallLoad=false;
+  void otherCallLoaded() {
+    isOtherCallLoad = false;
     notifyListeners();
   }
 
@@ -1630,8 +1647,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     otherCallLoading();
     final selectedRole = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
-    ).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1639,7 +1655,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final ticketData = {
       'customerId': customerId,
-
       'role': selectedRole,
       'remark': remark ?? '',
       'customerMessage': customerMessage ?? '',
@@ -1648,28 +1663,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (compressedImage != null) {
       ticketData['image'] = Blob(compressedImage!);
-      print("Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
+      print(
+          "Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
     }
 
     print("3333333333");
 
     try {
-      await db.collection("OTHERCALL").doc(key).set(ticketData, SetOptions(merge: true));
+      await db
+          .collection("OTHERCALL")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
       print("OTHERCALL added successfully");
       return TicketResult(success: true, message: 'OTHERCALL  successfully');
     } catch (e) {
       print("Error adding OTHERCALL to Firestore: $e");
       return TicketResult(success: false, message: 'Failed to OTHERCALL : $e');
-    }
-    finally {
+    } finally {
       otherCallLoaded();
     }
   }
+
   Future<String> uploadImageToStorage(Uint8List imageBytes) async {
     try {
-      String fileName = "tickets/${DateTime
-          .now()
-          .millisecondsSinceEpoch}.jpg";
+      String fileName = "tickets/${DateTime.now().millisecondsSinceEpoch}.jpg";
       Reference ref = FirebaseStorage.instance.ref().child(fileName);
 
       // Upload file
@@ -1683,6 +1700,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return "";
     }
   }
+
   Future<Uint8List> compressImage(Uint8List imageBytes) async {
     return await FlutterImageCompress.compressWithList(
       imageBytes,
@@ -1691,12 +1709,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       quality: 70, // Reduce quality to speed up upload
     );
   }
-  final List<Map<String, dynamic>> roles = [
-    {'label': 'Salesman', 'selected':false},
-    {'label': 'Sales Manager', 'selected':false},
-    {'label': 'Branch Manager', 'selected':false},
-    {'label': 'Call Center Team', 'selected':false},
 
+  final List<Map<String, dynamic>> roles = [
+    {'label': 'Salesman', 'selected': false},
+    {'label': 'Sales Manager', 'selected': false},
+    {'label': 'Branch Manager', 'selected': false},
+    {'label': 'Call Center Team', 'selected': false},
   ];
   void toggleRole(int index) {
     for (int i = 0; i < jobRollsList.length; i++) {
@@ -1704,6 +1722,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     notifyListeners(); // Notify UI to update
   }
+
   ///fetch Complaint
 
   List<ComplaintModel> complaintCategoryList = [];
@@ -1714,13 +1733,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
             Map<String, dynamic> complaint = element.data();
             complaintCategoryList.add(ComplaintModel(
-                element.id, complaint["COMPLAINT"].toString() ?? "",false));
+                element.id, complaint["COMPLAINT"].toString() ?? "", false));
           }
           notifyListeners();
         }
@@ -1831,7 +1850,65 @@ List<JobRolls> jobRollsList=[];
       notifyListeners();
     }
   }
+
+  List<CustomerDetails> customerList = [];
+
+  Future<void> getCustomerData() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      var snapshot = await db.collection("CUSTOMERS").get();
+
+      customerList.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+          print(data);
+          customerList.add(CustomerDetails(
+            customerId: doc.id,
+            customerName: data['NAME'] ?? '',
+            region: data['REGION'] ?? '',
+            routeNumber: data['ROUTE'] ?? '',
+            location: data['LOCATION'] ?? '',
+            streetName: data['STREET_NAME'] ?? '',
+            mainRoad: data['MAIN_ROAD'] ?? '',
+            mobileNumber: data['PHONE'] ?? '',
+            whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+            buildingName: data['BUILDING_NAME'] ?? '',
+            buildingNumber: data['BUILDING_NUMBER'] ?? '',
+            floor: data['FLOOR'] ?? '',
+            roomNumber: data['ROOM_NUMBER'] ?? '',
+            email: data['EMAIL_ID'] ?? '',
+            currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+            weeklyConsumption: data['WEEKLY_CONSUMPTION'] ?? 0,
+            currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+            bottlePrice:
+                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
+            landMark: data['LAND_MARK'] ?? '',
+            remark: data['REMARKS'] ?? '',
+            isBachelor: data['BACHELOR'] == 'YES',
+            isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
+            doNotDisturb: data['DND_STATUS'] == 'YES',
+            addedDate:
+                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            buildingLocation: data['BUILDING_LOCATION'] ?? '',
+            customerType: data['CUSTOMER_CATEGORY'] ?? '',
+            status: data['CUSTOMER_STATUS'] ?? '',
+            addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+          ));
+        }
+        print('Fetched ${customerList.length} customers');
+      }
+    } catch (e) {
+      print('Error fetching customer data: $e');
+      customerList.clear();
+    } finally {
+      _isLoading = false;
+      print(customerList);
+      notifyListeners();
+    }
+  }
 }
-
-
-

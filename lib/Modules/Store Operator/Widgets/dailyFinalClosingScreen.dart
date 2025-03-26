@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Store%20Operator/Widgets/alertBoxForProcessCompletedForStoreOperator.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
@@ -10,12 +9,9 @@ import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
-import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Provider/DbProviderForStoreOperator.dart';
-import '../modals/class.dart';
 import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
-import '../views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 
 
 class DailyfinalclosingscreenForRoute extends StatelessWidget {
@@ -23,26 +19,20 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   final String? routeName;
-   DailyfinalclosingscreenForRoute({
+  final bool isApprovalPending;
+  DailyfinalclosingscreenForRoute({
     super.key,
-    this.routeName,
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
+    this.routeName,
+    this.isApprovalPending = false,
 
   });
 
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (routeName != null) {
-        provider.getDailyClosingData(routeName!);
-      }
-    });
-
 
 
     final List<String> gallonBottleImg = [
@@ -52,10 +42,8 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
     final List<String> gallonBottleName = [
       "Five Gallon Bottle",
 
-          'Empty Five Gallon',
+      'Empty Five Gallon',
     ];
-
-
 
     final List<String> petBottleImg = [
       "assets/petBottles/220ml.png",
@@ -64,69 +52,60 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
       'assets/petBottles/petBottle.png'
     ];
 
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return Consumer<DbProviderForStoreOperator>(
-      builder: (context2,value,child) {
+        builder: (context1,value,child) {
+
+          // Initialize these lists
+
+          List<Map<String, dynamic>> fiveGallonLoadingList = [];
+          List<Map<String, dynamic>> fiveGallonUnloadingList = [];
+          fiveGallonLoadingList = value.fiveGallonLoadingListForRoute;
+          fiveGallonUnloadingList = value.fiveGallonUnloadingListForRoute;
 
 
-        List<String> allTransferIds = value.getAllTransferIds();
+          List<String> allTransferIds = value.getAllTransferIdsForRoute();
 
-        List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
-          Set<String> productNames = {};
+          List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
+            Set<String> productNames = {};
 
-          for (var item in list1) {
-            productNames.add(item["productName"]);
+            for (var item in list1) {
+              productNames.add(item["productName"]);
+            }
+
+            for (var item in list2) {
+              productNames.add(item["productName"]);
+            }
+
+            return productNames.toList();
           }
 
-          for (var item in list2) {
-            productNames.add(item["productName"]);
-          }
+          // Get all unique pet bottle product names
+          List<String> allPetBottleProducts = getAllUniqueProductNames(
+              value.petBottlesLoadingListForRoute,
+              value.petBottlesUnloadingListForRoute
+          );
 
-          return productNames.toList();
-        }
+          // Get all unique accessory product names
+          List<String> allAccessoryProducts = getAllUniqueProductNames(
+              value.accessoriesLoadingListForRoute,
+              value.accessoriesUnloadingListForRoute
+          );
 
-        // Get all unique pet bottle product names
-        List<String> allPetBottleProducts = getAllUniqueProductNames(
-            value.petBottlesLoadingList,
-            value.petBottlesUnloadingList
-        );
-
-        // Get all unique accessory product names
-        List<String> allAccessoryProducts = getAllUniqueProductNames(
-            value.accessoriesLoadingList,
-            value.accessoriesUnloadingList
-        );
-
-
-        return Consumer<DbProviderForStoreOperator>(
-          builder: (context1,value,child) {
-            print("DEBUG: unloadedFiveGallonBottle = ${value.stockTransferDataRoute?.unloadedFiveGallonBottle}");
-            print("DEBUG: unloadedEmptyFiveGallonBottle = ${value.stockTransferDataRoute?.unloadedEmptyFiveGallonBottle}");
-
-            List<Map<String, dynamic>> fiveGallonLoadingList = [
-              {"productName": "Filled 5 Gallon", "quantity": value.stockTransferDataRoute?.fiveGallonBottle ?? 0},
-              {"productName": "Empty Five Gallon", "quantity": value.stockTransferDataRoute?.emptyFiveGallonBottle ?? 0}
-            ];
-
-            List<Map<String, dynamic>> fiveGallonUnloadingList = [
-              {"productName": "Filled 5 Gallon", "quantity": value.stockTransferDataRoute?.unloadedFiveGallonBottle ?? 0},
-              {"productName": "Empty Five Gallon", "quantity": value.stockTransferDataRoute?.unloadedEmptyFiveGallonBottle ?? 0}
-            ];
-
-            return Scaffold(
-                backgroundColor: whiteF7F7,
-                appBar: Appbar_Widget(
-                    title: "Daily Final Closing",
-                    onBackPressed: () {
-                      Navigator.pop(
-                        context,
-                      );
-                    },
-                    height: height / 12.7),
-                body: SingleChildScrollView(
-                    child: Padding(
+          return Scaffold(
+              backgroundColor: whiteF7F7,
+              appBar: Appbar_Widget(
+                  title: "Daily Final Closing",
+                  onBackPressed: () {
+                    Navigator.pop(
+                      context,
+                    );
+                  },
+                  height: height / 12.7),
+              body: SingleChildScrollView(
+                child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +156,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT5,
-                    // Five Gallon Products List
+                      // Five Gallon Products List
                       ListView.builder(
                         shrinkWrap: true,
                         physics: NeverScrollableScrollPhysics(),
@@ -229,7 +208,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
                           // Find loaded quantity or default to 0
                           int loadedCount = 0;
-                          var loadedItem = value.petBottlesLoadingList
+                          var loadedItem = value.petBottlesLoadingListForRoute
                               .firstWhere((e) => e["productName"] == productName,
                               orElse: () => {"quantity": 0});
                           if (loadedItem.containsKey("quantity")) {
@@ -238,7 +217,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
                           // Find unloaded quantity or default to 0
                           int unloadedCount = 0;
-                          var unloadedItem = value.petBottlesUnloadingList
+                          var unloadedItem = value.petBottlesUnloadingListForRoute
                               .firstWhere((e) => e["productName"] == productName,
                               orElse: () => {"quantity": 0});
                           if (unloadedItem.containsKey("quantity")) {
@@ -272,7 +251,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
                           // Find loaded quantity or default to 0
                           int loadedCount = 0;
-                          var loadedItem = value.accessoriesLoadingList
+                          var loadedItem = value.accessoriesLoadingListForRoute
                               .firstWhere((e) => e["productName"] == productName,
                               orElse: () => {"quantity": 0});
                           if (loadedItem.containsKey("quantity")) {
@@ -281,7 +260,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
                           // Find unloaded quantity or default to 0
                           int unloadedCount = 0;
-                          var unloadedItem = value.accessoriesUnloadingList
+                          var unloadedItem = value.accessoriesUnloadingListForRoute
                               .firstWhere((e) => e["productName"] == productName,
                               orElse: () => {"quantity": 0});
                           if (unloadedItem.containsKey("quantity")) {
@@ -298,7 +277,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                       ),
 
                       // if (value.petBottlesLoadingList.isNotEmpty || value.accessoriesLoadingList.isNotEmpty)
-                      // sizedBoxHT15,
+                      //   sizedBoxHT15,
                       // Container(
                       //   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                       //   //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -394,98 +373,98 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                       //     value.petBottlesUnloadingList.isNotEmpty ||
                       //     value.accessoriesLoadingList.isNotEmpty &&
                       //         value.accessoriesUnloadingList.isNotEmpty)
-                      // ListView.builder(
-                      //   shrinkWrap: true,
-                      //   itemCount: 1,
-                      //   physics: ScrollPhysics(),
-                      //   itemBuilder: (context, index) {
-                      //     return Container(
-                      //       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                      //       decoration: BoxDecoration(
-                      //         color: whiteFFFF,
-                      //         borderRadius: BorderRadius.circular(16),
-                      //         boxShadow: [
-                      //           BoxShadow(
-                      //             color: grey.withOpacity(0.2),
-                      //             spreadRadius: 1,
-                      //             blurRadius: 4,
-                      //             offset: const Offset(0, 1),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
-                      //       child: Column(
-                      //         children: [
-                      //           // Header Section (Route & Date)
-                      //           Row(
-                      //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //             children: [
-                      //               SizedBox(
-                      //                 child: Column(
-                      //                   crossAxisAlignment: CrossAxisAlignment.start,
-                      //                   children: [
-                      //                     Text_Widget(
-                      //                       text: "Route 106",
-                      //                       fontSize: font16,
-                      //                       fontweight: wt500,
-                      //                     ),
-                      //                     Text_Widget(
-                      //                       text: '08/12/2024',
-                      //                       fontSize: font14,
-                      //                       fontweight: wt500,
-                      //                     ),
-                      //                   ],
-                      //                 ),
-                      //               ),
-                      //               SizedBox(
-                      //                 child: Column(
-                      //                   crossAxisAlignment: CrossAxisAlignment.end,
-                      //                   children: [
-                      //                     Text_Widget(
-                      //                       text: 'Approved',
-                      //                       fontSize: font14,
-                      //                       fontweight: wt500,
-                      //                       color: greenB315,
-                      //                     ),
-                      //                     Text_Widget(
-                      //                       text: '11:30 AM',
-                      //                       fontSize: font14,
-                      //                       fontweight: wt500,
-                      //                       color: grey5454,
-                      //                     ),
-                      //                   ],
-                      //                 ),
-                      //               ),
-                      //             ],
-                      //           ),
-                      //
-                      //           // **Unloaded Section (only show if unloading data exists)**
-                      //           if (value.petBottlesUnloadingList.isNotEmpty || value.accessoriesUnloadingList.isNotEmpty)
-                      //             StockTransferContainer_WidgetClose(
-                      //               title: 'UnLoaded',
-                      //               filledCount: 10,
-                      //               emptyCount: 0,
-                      //               items: [
-                      //                 // Unloaded PET Bottles
-                      //                 ...value.petBottlesUnloadingList.map((item) {
-                      //                   return {
-                      //                     'label': item["productName"],
-                      //                     'count': (item["quantity"] ?? 0).toString(),
-                      //                   };
-                      //                 }),
-                      //                 // Unloaded Accessories
-                      //                 ...value.accessoriesUnloadingList.map((item) {
-                      //                   return {
-                      //                     'label': item["productName"],
-                      //                     'count': (item["quantity"] ?? 0).toString(),
-                      //                   };
-                      //                 }),
-                      //               ],
-                      //               icon: CupertinoIcons.arrow_down_circle_fill,
-                      //               color: grey5454,
-                      //               backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
-                      //               items2: [],
+                      //   ListView.builder(
+                      //     shrinkWrap: true,
+                      //     itemCount: 1,
+                      //     physics: ScrollPhysics(),
+                      //     itemBuilder: (context, index) {
+                      //       return Container(
+                      //         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      //         decoration: BoxDecoration(
+                      //           color: whiteFFFF,
+                      //           borderRadius: BorderRadius.circular(16),
+                      //           boxShadow: [
+                      //             BoxShadow(
+                      //               color: grey.withOpacity(0.2),
+                      //               spreadRadius: 1,
+                      //               blurRadius: 4,
+                      //               offset: const Offset(0, 1),
                       //             ),
+                      //           ],
+                      //         ),
+                      //         margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
+                      //         child: Column(
+                      //           children: [
+                      //             // Header Section (Route & Date)
+                      //             Row(
+                      //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //               children: [
+                      //                 SizedBox(
+                      //                   child: Column(
+                      //                     crossAxisAlignment: CrossAxisAlignment.start,
+                      //                     children: [
+                      //                       Text_Widget(
+                      //                         text: "Route 106",
+                      //                         fontSize: font16,
+                      //                         fontweight: wt500,
+                      //                       ),
+                      //                       Text_Widget(
+                      //                         text: '08/12/2024',
+                      //                         fontSize: font14,
+                      //                         fontweight: wt500,
+                      //                       ),
+                      //                     ],
+                      //                   ),
+                      //                 ),
+                      //                 SizedBox(
+                      //                   child: Column(
+                      //                     crossAxisAlignment: CrossAxisAlignment.end,
+                      //                     children: [
+                      //                       Text_Widget(
+                      //                         text: 'Approved',
+                      //                         fontSize: font14,
+                      //                         fontweight: wt500,
+                      //                         color: greenB315,
+                      //                       ),
+                      //                       Text_Widget(
+                      //                         text: '11:30 AM',
+                      //                         fontSize: font14,
+                      //                         fontweight: wt500,
+                      //                         color: grey5454,
+                      //                       ),
+                      //                     ],
+                      //                   ),
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //
+                      //             // **Unloaded Section (only show if unloading data exists)**
+                      //             if (value.petBottlesUnloadingList.isNotEmpty || value.accessoriesUnloadingList.isNotEmpty)
+                      //               StockTransferContainer_WidgetClose(
+                      //                 title: 'UnLoaded',
+                      //                 filledCount: 10,
+                      //                 emptyCount: 0,
+                      //                 items: [
+                      //                   // Unloaded PET Bottles
+                      //                   ...value.petBottlesUnloadingList.map((item) {
+                      //                     return {
+                      //                       'label': item["productName"],
+                      //                       'count': (item["quantity"] ?? 0).toString(),
+                      //                     };
+                      //                   }),
+                      //                   // Unloaded Accessories
+                      //                   ...value.accessoriesUnloadingList.map((item) {
+                      //                     return {
+                      //                       'label': item["productName"],
+                      //                       'count': (item["quantity"] ?? 0).toString(),
+                      //                     };
+                      //                   }),
+                      //                 ],
+                      //                 icon: CupertinoIcons.arrow_down_circle_fill,
+                      //                 color: grey5454,
+                      //                 backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
+                      //                 items2: [],
+                      //               ),
                       //
                       //             StockTransferContainer_WidgetClose(
                       //               title: 'Loaded',
@@ -512,140 +491,170 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                       //               backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
                       //               items2: [],
                       //             ),
-                      //         ],
-                      //       ),
-                      //     );
-                      //   },
-                      // ),
+                      //           ],
+                      //         ),
+                      //       );
+                      //     },
+                      //   ),
                       //
                       //
                       // // Last UnLoaded Container
                       // sizedBoxHT10,
                       // if (value.petBottlesUnloadingList.isNotEmpty || value.accessoriesUnloadingList.isNotEmpty)
-                      // Container(
-                      //   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                      //   //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      //   decoration: BoxDecoration(
-                      //     color: whiteFFFF,
-                      //     borderRadius: BorderRadius.circular(16),
-                      //     boxShadow: [
-                      //       BoxShadow(
-                      //         color: grey.withOpacity(0.2),
-                      //         spreadRadius: 1,
-                      //         blurRadius: 4,
-                      //         offset: const Offset(0, 1),
-                      //       ),
-                      //     ],
-                      //   ),
-                      //   child: Column(
-                      //     children: [
-                      //       Row(
-                      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //         children: [
-                      //           SizedBox(
-                      //             child: Column(
-                      //               crossAxisAlignment: CrossAxisAlignment.start,
-                      //               children: [
-                      //                 Text_Widget(
-                      //                   text: routeName ?? "Route Name",
-                      //                   fontSize: font16,
-                      //                   fontweight: wt500,
-                      //                 ),
-                      //                 Text_Widget(
-                      //                   text: '08/12/2024',
-                      //                   fontSize: font14,
-                      //                   fontweight: wt500,
-                      //                 ),
-                      //               ],
+                      //   Container(
+                      //     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      //     //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      //     decoration: BoxDecoration(
+                      //       color: whiteFFFF,
+                      //       borderRadius: BorderRadius.circular(16),
+                      //       boxShadow: [
+                      //         BoxShadow(
+                      //           color: grey.withOpacity(0.2),
+                      //           spreadRadius: 1,
+                      //           blurRadius: 4,
+                      //           offset: const Offset(0, 1),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //     child: Column(
+                      //       children: [
+                      //         Row(
+                      //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //           children: [
+                      //             SizedBox(
+                      //               child: Column(
+                      //                 crossAxisAlignment: CrossAxisAlignment.start,
+                      //                 children: [
+                      //                   Text_Widget(
+                      //                     text: routeName ?? "Route Name",
+                      //                     fontSize: font16,
+                      //                     fontweight: wt500,
+                      //                   ),
+                      //                   Text_Widget(
+                      //                     text: '08/12/2024',
+                      //                     fontSize: font14,
+                      //                     fontweight: wt500,
+                      //                   ),
+                      //                 ],
+                      //               ),
                       //             ),
-                      //           ),
-                      //           SizedBox(
-                      //             child: Column(
-                      //               crossAxisAlignment: CrossAxisAlignment.end,
-                      //               children: [
-                      //                 Text_Widget(
-                      //                   text: 'Approved',
-                      //                   fontSize: font14,
-                      //                   fontweight: wt500,
-                      //                   color: greenB315,
-                      //                 ),
-                      //                 Text_Widget(
-                      //                   text: '06:00 PM',
-                      //                   fontSize: font14,
-                      //                   fontweight: wt500,
-                      //                   color: grey5454,
-                      //                 ),
-                      //               ],
+                      //             SizedBox(
+                      //               child: Column(
+                      //                 crossAxisAlignment: CrossAxisAlignment.end,
+                      //                 children: [
+                      //                   Text_Widget(
+                      //                     text: 'Approved',
+                      //                     fontSize: font14,
+                      //                     fontweight: wt500,
+                      //                     color: greenB315,
+                      //                   ),
+                      //                   Text_Widget(
+                      //                     text: '06:00 PM',
+                      //                     fontSize: font14,
+                      //                     fontweight: wt500,
+                      //                     color: grey5454,
+                      //                   ),
+                      //                 ],
+                      //               ),
                       //             ),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       // unloaded
+                      //           ],
+                      //         ),
+                      //         // unloaded
                       //
                       //
-                      //       StockTransferContainer_Widget(
-                      //         title: 'UnLoaded',
-                      //         filledCount: 10,
-                      //         emptyCount: 0,
-                      //         items: [
-                      //           // Unloaded PET Bottles
-                      //           ...value.petBottlesUnloadingList.map((item) {
-                      //             return {
-                      //               'label': item["productName"], // Product Name
-                      //               'count': (item["quantity"] ?? 0).toString(), // Quantity
-                      //             };
-                      //           }),
+                      //         StockTransferContainer_Widget(
+                      //           title: 'UnLoaded',
+                      //           filledCount: 10,
+                      //           emptyCount: 0,
+                      //           items: [
+                      //             // Unloaded PET Bottles
+                      //             ...value.petBottlesUnloadingList.map((item) {
+                      //               return {
+                      //                 'label': item["productName"], // Product Name
+                      //                 'count': (item["quantity"] ?? 0).toString(), // Quantity
+                      //               };
+                      //             }),
                       //
-                      //           // Unloaded Accessories
-                      //           ...value.accessoriesUnloadingList.map((item) {
-                      //             return {
-                      //               'label': item["productName"], // Product Name
-                      //               'count': (item["quantity"] ?? 0).toString(), // Quantity
-                      //             };
-                      //           }),
-                      //         ],
-                      //         icon: CupertinoIcons.arrow_down_circle_fill,
-                      //         color: grey5454, // Keeping your original color
-                      //         backgroundColor: Color.fromRGBO(255, 208, 202, 0.5), // Keeping your original background color
-                      //       ),
+                      //             // Unloaded Accessories
+                      //             ...value.accessoriesUnloadingList.map((item) {
+                      //               return {
+                      //                 'label': item["productName"], // Product Name
+                      //                 'count': (item["quantity"] ?? 0).toString(), // Quantity
+                      //               };
+                      //             }),
+                      //           ],
+                      //           icon: CupertinoIcons.arrow_down_circle_fill,
+                      //           color: grey5454, // Keeping your original color
+                      //           backgroundColor: Color.fromRGBO(255, 208, 202, 0.5), // Keeping your original background color
+                      //         ),
                       //
-                      //     ],
-                      //   ),
-                      // ),//
+                      //       ],
+                      //     ),
+                      //   ),//
                     ],
                   ),
                 ),
-                ),
-                bottomNavigationBar: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
-                  child: PrimaryButton_Widget(
-                      text: "Daily Final Closing",
-                      onPressed: () => showDialog(
-                            context: context,
-                            builder: (context) =>
-                                AlertBox_ProcessCompletedForStoreOperator(
-                                  onCancel: () {
-                                    callNext(NavBar_storeOparator(addedByPhone: "",addedById: "",addedByName: "",), context);
-                                  },
-                                  onConfirm: ()async {
+              ),
 
-                                    for (String transferId in allTransferIds) {
-                                       value.updateTransferStatus(transferId, "Approval Pending");
-                                    }
-                                    Future.delayed(Duration(milliseconds: 500), () {
-                                      callNext(NavBar_storeOparator(addedByPhone: "",addedById: "",addedByName: "",), context);
-                                    });
-                                  },
-                                ),
-                          )),
-                )
-            );
-          }
-        );
-      }
+              bottomNavigationBar: isApprovalPending
+                  ? null
+                  :Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
+                child: PrimaryButton_Widget(
+                  text: "Daily Final Closing",
+                  onPressed: () => showDialog(
+                    context: context,
+                    builder: (context) =>
+                        AlertBox_ProcessCompletedForStoreOperator(
+                          onCancel: () {
+                            callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                          },
+                          onConfirm: () async {
+                            // Show loading indicator
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (BuildContext context) {
+                                return Center(child: CircularProgressIndicator());
+                              },
+                            );
+
+                            try {
+                              List<String> allTransferIds = value.getAllTransferIdsForRoute().cast<String>();
+                              // Call the function to update status
+                              print("Transfer IDs to update: ${allTransferIds.length}");
+                              for (String id in allTransferIds) {
+                                print("ID: $id");
+                              }
+                              await value.updateExecutiveStatus(allTransferIds);
+
+                              // Close loading dialog
+                              Navigator.of(context).pop();
+
+                              // Navigate back to main screen
+                              Future.delayed(Duration(milliseconds: 500), () {
+                                callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+                              });
+                            } catch (e) {
+                              // Close loading dialog
+                              Navigator.of(context).pop();
+
+                              // Show error message
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text("Error updating status: $e"))
+                              );
+                            }
+                          },
+                        ),
+                  ),
+                ),
+              )
+          );
+        }
     );
   }
 }
+
 
 class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
   final VoidCallback onCancel;
@@ -741,10 +750,10 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
 class ProductCard extends StatelessWidget {
   const ProductCard(
       {super.key,
-      required this.productName,
-      required this.productImage,
-      required this.loadedCount,
-      required this.unloadedCount});
+        required this.productName,
+        required this.productImage,
+        required this.loadedCount,
+        required this.unloadedCount});
   final String productName;
   final String productImage;
   final int loadedCount;

@@ -18,11 +18,11 @@ import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Route_ForStoreOperator.dart';
 
-class RouteScreen_StoreOperator extends StatelessWidget {
+class RoutePendingScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  RouteScreen_StoreOperator({
+  RoutePendingScreen({
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
@@ -644,75 +644,94 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      child:PrimaryButton_Widget(
-                          text: 'Daily Final Closing',
-                          width: width / 1.1,
-                          height: height / 16,
-                          onPressed: () async {
-                            final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                      child: PrimaryButton_Widget(
+                        text: 'Daily Final Closing',
+                        width: width / 1.1,
+                        height: height / 16,
+                        onPressed: () async {
+                          final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-
-                            await provider.getStockTransferForRouteStock(routeNumber!);
-
-
-                            List<Map<String, dynamic>> fiveGallonLoadingList = [];
-                            if (provider.originalLoadedDataForRoute['fiveGallon'] > 0) {
-                              fiveGallonLoadingList.add({
-                                "productName": "Five Gallon Bottle",
-                                "quantity": provider.originalLoadedDataForRoute['fiveGallon'],
-                              });
-                            }
-
-                            if (provider.originalLoadedDataForRoute['emptyFiveGallon'] > 0) {
-                              fiveGallonLoadingList.add({
-                                "productName": "Empty Five Gallon",
-                                "quantity": provider.originalLoadedDataForRoute['emptyFiveGallon'],
-                              });
-                            }
-
-
-                            List<Map<String, dynamic>> fiveGallonUnloadingList = [];
-                            if (provider.originalUnloadedDataForRoute['fiveGallon'] > 0) {
-                              fiveGallonUnloadingList.add({
-                                "productName": "Five Gallon Bottle",
-                                "quantity": provider.originalUnloadedDataForRoute['fiveGallon'],
-                              });
-                            }
-
-                            if (provider.originalUnloadedDataForRoute['emptyFiveGallon'] > 0) {
-                              fiveGallonUnloadingList.add({
-                                "productName": "Empty Five Gallon",
-                                "quantity": provider.originalUnloadedDataForRoute['emptyFiveGallon'],
-                              });
-                            }
-
-
-                            List<Map<String, dynamic>> petBottlesLoadingList = provider.originalLoadedDataForRoute['petBottles'];
-                            List<Map<String, dynamic>> accessoriesLoadingList = provider.originalLoadedDataForRoute['accessories'];
-                            List<Map<String, dynamic>> petBottlesUnloadingList = provider.originalUnloadedDataForRoute['petBottles'];
-                            List<Map<String, dynamic>> accessoriesUnloadingList = provider.originalUnloadedDataForRoute['accessories'];
-
-
-                            provider.updateListsForRoute(
-                                fiveGallonLoadingList: fiveGallonLoadingList,
-                                fiveGallonUnloadingList: fiveGallonUnloadingList,
-                                petBottlesLoadingList: petBottlesLoadingList,
-                                petBottlesUnloadingList: petBottlesUnloadingList,
-                                accessoriesLoadingList: accessoriesLoadingList,
-                                accessoriesUnloadingList: accessoriesUnloadingList
-                            );
-
-
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => DailyfinalclosingscreenForRoute(
-                                    addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                                    routeName: routeNumber,
-                                  ),
-                                )
-                            );
+                          List<Map<String, dynamic>> fiveGallonLoadingList = [];
+                          if (loadedFiveGallon > 0) {
+                            fiveGallonLoadingList.add({
+                              'productName': "Five Gallon Bottle",
+                              'quantity': loadedFiveGallon,
+                              'transferType': 'LOADED'
+                            });
                           }
+                          if (loadedEmptyFiveGallon > 0) {
+                            fiveGallonLoadingList.add({
+                              'productName': "Empty Five Gallon",
+                              'quantity': loadedEmptyFiveGallon,
+                              'transferType': 'LOADED',
+                              'isEmpty': true
+                            });
+                          }
+
+                          List<Map<String, dynamic>> fiveGallonUnloadingList = [];
+                          if (unloadedFiveGallon > 0) {
+                            fiveGallonUnloadingList.add({
+                              'productName': "Five Gallon Bottle",
+                              'quantity': unloadedFiveGallon,
+                              'transferType': 'UNLOADED'
+                            });
+                          }
+                          if (unloadedEmptyFiveGallon > 0) {
+                            fiveGallonUnloadingList.add({
+                              'productName': "Empty Five Gallon",
+                              'quantity': unloadedEmptyFiveGallon,
+                              'transferType': 'UNLOADED',
+                              'isEmpty': true
+                            });
+                          }
+
+
+                          List<Map<String, dynamic>> petBottlesLoadedCopy = [];
+                          for (var item in petBottlesLoaded) {
+                            petBottlesLoadedCopy.add(Map<String, dynamic>.from(item));
+                          }
+
+                          List<Map<String, dynamic>> petBottlesUnloadedCopy = [];
+                          for (var item in petBottlesUnloaded) {
+                            petBottlesUnloadedCopy.add(Map<String, dynamic>.from(item));
+                          }
+
+                          List<Map<String, dynamic>> accessoriesLoadedCopy = [];
+                          for (var item in accessoriesLoaded) {
+                            accessoriesLoadedCopy.add(Map<String, dynamic>.from(item));
+                          }
+
+                          List<Map<String, dynamic>> accessoriesUnloadedCopy = [];
+                          for (var item in accessoriesUnloaded) {
+                            accessoriesUnloadedCopy.add(Map<String, dynamic>.from(item));
+                          }
+
+
+                          provider.updateListsForRoute(
+                              fiveGallonLoadingList: fiveGallonLoadingList,
+                              fiveGallonUnloadingList: fiveGallonUnloadingList,
+                              petBottlesLoadingList: petBottlesLoadedCopy,
+                              petBottlesUnloadingList: petBottlesUnloadedCopy,
+                              accessoriesLoadingList: accessoriesLoadedCopy,
+                              accessoriesUnloadingList: accessoriesUnloadedCopy
+                          );
+
+                          // Debug prints to verify data before navigation
+                          print("Five Gallon Loading: ${provider.fiveGallonLoadingListt.length}");
+                          print("Five Gallon Unloading: ${provider.fiveGallonUnloadingListt.length}");
+                          print("PET Bottles Loading: ${provider.petBottlesLoadingListt.length}");
+                          print("PET Bottles Unloading: ${provider.petBottlesUnloadingListt.length}");
+
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => DailyfinalclosingscreenForRoute(
+                                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                                  routeName: routeNumber,
+                                ),
+                              )
+                          );
+                        },
                       ),
                     ),
                     sizedBoxHT20,

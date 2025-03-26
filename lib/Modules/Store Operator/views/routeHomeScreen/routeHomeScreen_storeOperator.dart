@@ -1074,7 +1074,7 @@ class RouteListWidget extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => RouteScreen_StoreOperator(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
+          builder: (context) => RoutePendingScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
           settings: RouteSettings(arguments: routeName),
         ),
       );
@@ -1083,7 +1083,9 @@ class RouteListWidget extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => DailyfinalclosingscreenForRoute(routeName: routeName,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          builder: (context) => DailyfinalclosingscreenForRoute(
+            routeName: routeName,addedByPhone: addedByPhone,
+            addedById: addedById,addedByName: addedByName, isApprovalPending: status == "Approval Pending",),
           settings: RouteSettings(arguments: routeName),
         ),
       );

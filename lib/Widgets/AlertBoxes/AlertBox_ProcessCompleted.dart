@@ -237,8 +237,8 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
   final bool stockTransferScreenForSalesExecutive;
   final bool stockTransferScreenForStoreManagerWeb;
   final bool stockInventoryTransferScreenForStoreManagerWeb;
-  final VoidCallback onConfirm; // 🔥 Parameter for Confirm Button
-  final VoidCallback onCancel;  // 🔥 Parameter for Cancel Button
+  final VoidCallback onConfirm;
+  final VoidCallback onCancel;
 
   AlertBox_ProcessCompletedStoreMnager({
     super.key,
@@ -249,8 +249,8 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
     required this.stockTransferScreenForSalesExecutive,
     required this.stockTransferScreenForStoreManagerWeb,
     required this.stockInventoryTransferScreenForStoreManagerWeb,
-    required this.onConfirm, // ✅ Pass a function when using the widget
-    required this.onCancel,  // ✅ Pass a function when using the widget
+    required this.onConfirm,
+    required this.onCancel,
   });
 
   @override
@@ -270,16 +270,23 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+
                 children: [
-                  Text_Widget(
+                  Align(
+                   alignment: Alignment.topLeft,
+                    child: Text_Widget(
                     text: 'Process Completed',
                     fontSize: font16,
                     fontweight: wt500,
                   ),
-                  Text_Widget(
-                    text: 'Process successfully completed. Confirm to update inventory records.',
-                    fontSize: font12,
-                    fontweight: wt400,
+                  ),
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Text_Widget(
+                      text: 'Process successfully completed. Confirm to update inventory records.',
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                   ),
                 ],
               ),

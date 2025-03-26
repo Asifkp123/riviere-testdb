@@ -45,7 +45,6 @@ class PhoneOrderScreen extends StatelessWidget {
                 ):const SizedBox.shrink();
             }
           ),
-
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
@@ -69,19 +68,25 @@ class PhoneOrderScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              CustomTabBarPhoneOrder(
-                showServiceTab: true,
-                onCategorySelected: (category) {
-                  phoneOrderProvider.selectCategoryPhoneOrder(category);
-                },
+              Consumer<SalesmenHomescreenProvider>(
+                builder: (context58,salesHomePro,child) {
+                  return CustomTabBarPhoneOrder(
+                    showServiceTab: true,
+                    onCategorySelected: (category) {
+                      salesHomePro.selectCategoryPhoneOrder(category);
+                    },
+                  );
+                }
               ),
               sizedBoxHT10,
               const SearchBar_Widget(
                 label: "Search",
               ),
               sizedBoxHT10,
-              getContentForSelectedCategory(
-                phoneOrderProvider.currentTabPhoneOrder,
+              Consumer<SalesmenHomescreenProvider>(
+                  builder: (context58,salesHomePro,child) {
+                  return getContentForSelectedCategory(salesHomePro.currentTabPhoneOrder,);
+                }
               ),
             ],
           ),
@@ -93,11 +98,11 @@ class PhoneOrderScreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
-        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return PendingOrdersList(addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Service Requests":
         return IssueListScreen();
       case "Cancelled":
-        return CancelledOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return CancelledOrdersList(addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":
         return CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       default:

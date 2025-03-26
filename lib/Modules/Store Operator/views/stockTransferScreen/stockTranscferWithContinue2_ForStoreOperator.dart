@@ -570,30 +570,30 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               onPressed: () {
                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-                // Check if at least one item has a count
+
                 bool hasAtLeastOneCount = false;
 
-                // Check loading five gallon bottles
+
                 if ((int.tryParse(value.loadingFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
 
-                // Check loaded empty five gallon bottles
+
                 if ((int.tryParse(value.loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
 
-                // Check unloaded five gallon bottles
+
                 if ((int.tryParse(value.unloadedFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
 
-                // Check unloaded empty five gallon bottles
+
                 if ((int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
 
-                // Check loaded pet bottles and accessories
+
                 for (var item in value.loadingList) {
                   if ((int.tryParse(item.controller.text) ?? 0) > 0) {
                     hasAtLeastOneCount = true;
@@ -645,7 +645,6 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   })
                       .toList();
 
-                  // Process unloaded accessories - only if they have quantity > 0
                   List<Map<String, dynamic>> unloadedAccessoriesData = value.unloadedList
                       .where((item) => item.productCategory == "Accessories" &&
                       (int.tryParse(item.controller.text) ?? 0) > 0)
@@ -701,7 +700,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       MaterialPageRoute(
                           builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
                 } else {
-                  // Show snackbar in Malayalam
+
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("Please enter at least one Stock"),

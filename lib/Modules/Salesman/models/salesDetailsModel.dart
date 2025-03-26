@@ -108,3 +108,16 @@ class SummaryDetailsModel {
   }
 }
 
+class ProductDetail {
+  final String productName;
+  final String productId;
+  final String imageUrl;
+  final int count;
+
+  ProductDetail({
+    required this.productName,
+    required this.productId,
+    required this.imageUrl,
+    required this.count,
+  });
+}
