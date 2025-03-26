@@ -33,7 +33,8 @@ import '../../../../../models/customerDetailsModel.dart';
 
 class ServiceAgreementSubscreen extends StatelessWidget {
   final CustomerDetailsModel customerData;
-   ServiceAgreementSubscreen({super.key,required this.customerData});
+  String fromWhere,phoneOrderId;
+   ServiceAgreementSubscreen({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId});
 
   @override
   Widget build(BuildContext context) {
@@ -132,9 +133,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                       salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
                                     if (!hasValidationErrors) {
                                       if (authPro.fixedOtpList.contains("9048521267")){
-                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                       }else{
-                                        salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                        salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
                                       }
                                     }
                                   }else{
@@ -146,9 +147,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   if(salesmanPro.fiveGallonReturnDeposit!=0|| salesmanPro.fiveGallonReturnFacility!=0||
                                       salesmanPro.getSelectedReturnAgreementItems().any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                     }else{
-                                      salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                      salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
                                     }
                                   }else{
                                     salesExPro.showSnackbar(context, "Please add the return agreement count");
@@ -158,9 +159,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   if(salesmanPro.fiveGallonLostDeposit!=0|| salesmanPro.fiveGallonLostFacility!=0||
                                       salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                     }else{
-                                      salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                      salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
                                     }
                                   }else{
                                     salesExPro.showSnackbar(context, "Please add the return agreement count");
@@ -170,9 +171,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   if(customerData.fiveGallonBottle.deposit!=0|| customerData.fiveGallonBottle.facility!=0||
                                       salesmanPro.getSelectedCancelAgreementItems(customerData).any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                     }else{
-                                      salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                      salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
                                     }
                                   }else{
                                     salesExPro.showSnackbar(context, "No agreement found");
@@ -479,7 +480,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => category == 'Cancel'
               ? OrderCancelCompletedSalesDetailsScreen()
-              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: '', phoneOrderId: '',),
         ),
       );
     });

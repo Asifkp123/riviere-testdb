@@ -917,8 +917,8 @@ if(fromWhere == "NEW"){
     notifyListeners();
   }
   void initializeControllers(CustomerDetailsModel customerDetails) {
-    enquiryCustomerNameCt.text = customerDetails.name;
-    enquiryCustomerPhoneCt.text = customerDetails.phone;
+    enquiryCustomerNameCt.text = customerDetails.customerName;
+    enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
     enquiryCustomerWhatsappCt.text = customerDetails.whatsappNumber;
     enquiryCustomerLocationCt.text = customerDetails.location;
@@ -944,7 +944,7 @@ if(fromWhere == "NEW"){
     paymentMode = customerDetails.paymentMode;
     paymentTerm = customerDetails.paymentTerm;
     salesPaymentType = customerDetails.paymentType;
-    isSameAsMobile = customerDetails.whatsappNumber == customerDetails.phone;
+    isSameAsMobile = customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
     enquiryCustomerDeliveryDayCt.text= customerDetails.serviceDay;
@@ -2056,62 +2056,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   }
 
   DateTime? lastPressed;
-  Future<bool?> showExitDialog(BuildContext context) {
-    return showDialog<bool>(
-      context: context,
-      barrierDismissible: false, // User must tap button to close dialog
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
-        title: const Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.amber),
-            SizedBox(width: 10),
-            Text('Exit App',
-              style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold
-              ),
-            ),
-          ],
-        ),
-        content: const Text(
-          'Are you sure you want to exit the application?',
-          style: TextStyle(fontSize: 16,fontFamily: "Poppins"),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(
-              'Cancel',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 16,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red[400],
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            onPressed: () =>  exit(0),
-            child: const Text(
-              'Exit',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      ),
-    );
-  }
+
 
 double totalSalesAmount=0;
 double totalSalesByCardAmount=0;

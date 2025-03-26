@@ -104,7 +104,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               builder: (context32,salesManPro,salesHomePro,child) {
                                 return InkWell(
                                   onTap: () {
-
                                      salesHomePro.selectCategoryPhoneOrder('Pending');
                                     salesManPro.fetchPhoneOrdersForSalesMan(userId);
                                     callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,), context);
@@ -122,7 +121,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           'assets/icons/order.png',
                                           scale: 1.5,
                                         ),
-                                        SizedBox(width: 8),
+                                        const SizedBox(width: 8),
                                         Text_Widget(
                                           text: "Phone Orders",
                                           fontSize: 14,

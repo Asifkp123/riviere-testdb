@@ -94,12 +94,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: customerData.name,
+                                text: customerData.customerName,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: customerData.phone,
+                                text: customerData.customerPhone,
                                 fontSize: font14,
                               ),
                               Container(
@@ -234,7 +234,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    whatsappLaunch(number: customerData.phone, message: '');
+                                    whatsappLaunch(number: customerData.customerPhone, message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -244,7 +244,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    launchUrl(Uri.parse("tel://${customerData.phone}"));
+                                    launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',

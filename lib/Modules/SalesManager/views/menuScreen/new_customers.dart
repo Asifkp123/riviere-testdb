@@ -450,7 +450,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
       return DataRow(
         cells: [
           DataCell(Text_Widget(text: customer.route, fontSize: font14)),
-          DataCell(Text_Widget(text: customer.name, fontSize: font14)),
+          DataCell(Text_Widget(text: customer.customerName, fontSize: font14)),
           DataCell(
             Text_Widget(
               text: customer.createdAt != null
