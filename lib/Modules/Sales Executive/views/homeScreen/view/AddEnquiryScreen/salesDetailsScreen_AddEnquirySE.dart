@@ -1463,7 +1463,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     if(customerDetailsModel.coupons.isNotEmpty){
                                       customerDetailsModel.coupons.forEach((key, value) {
                                         items.add({
-                                          'name': value.name,
+                                          'name': value.customerName,
                                           'type': 'Sale',
                                           'quantity':1,
                                           'rate': value.price?.toString() ?? '0.00',

@@ -113,7 +113,7 @@ class InvoicePdfExport {
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
                           children: [
                             pw.Text(
-                              customerData.name,
+                              customerData.customerName,
                               style: pw.TextStyle(
                                 fontSize: 10,
                                 color: PdfColors.black,
@@ -126,7 +126,7 @@ class InvoicePdfExport {
                               maxLines: 1,
                             ),
                             pw.Text(
-                              customerData.phone,
+                              customerData.customerPhone,
                               style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
                             ),
                             pw.Text(
@@ -485,7 +485,7 @@ class AgreementPdfExport {
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
                           children: [
                             pw.Text(
-                              customerData.name,
+                              customerData.customerName,
                               style: pw.TextStyle(
                                 fontSize: 10,
                                 color: PdfColors.black,
@@ -502,7 +502,7 @@ class AgreementPdfExport {
                               maxLines: 1,
                             ),
                             pw.Text(
-                              customerData.phone,
+                              customerData.customerPhone,
                               style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
@@ -610,7 +610,7 @@ class AgreementPdfExport {
                         ),
                         pw.TextSpan(
                           text:
-                          customerData.name,
+                          customerData.customerName,
                           style:pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,

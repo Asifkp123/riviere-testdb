@@ -26,7 +26,7 @@ class MarkVacation_showDialog extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return AlertDialog(
-
+    insetPadding: EdgeInsets.symmetric(horizontal: 300),
       backgroundColor: whiteF7F7,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -60,7 +60,7 @@ class MarkVacation_showDialog extends StatelessWidget {
           sizedBoxHT5,
           ///from date
 
-    Container(
+    SizedBox(
     width: double.infinity,
     child: Column(
     mainAxisSize: MainAxisSize.min,

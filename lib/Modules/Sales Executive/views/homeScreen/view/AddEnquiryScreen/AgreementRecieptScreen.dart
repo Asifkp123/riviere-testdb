@@ -170,7 +170,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                           if(customerData.coupons.isNotEmpty){
                             customerData.coupons.forEach((key, value) {
                               items.add({
-                                'name': value.name,
+                                'name': value.customerName,
                                 'type': 'Sale',
                                 'quantity':1,
                                 'rate': value.price?.toString() ?? '0.00',
@@ -181,9 +181,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                           double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
 
                           final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
-                            customerName: customerData.name,
+                            customerName: customerData.customerName,
                             address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
-                            phone: customerData.phone,
+                            phone: customerData.customerPhone,
                             email: customerData.email,
                             refNo:customerData.customerId.substring(customerData.customerId.length - 3),
                             date: provider.outputDateFormat.format(customerData.createdAt!),
@@ -385,7 +385,7 @@ class InvoiceContainer extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        customerData.name,
+                        customerData.customerName,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: Colors.black,
@@ -402,7 +402,7 @@ class InvoiceContainer extends StatelessWidget {
                         maxLines: 1,
                       ),
                       Text(
-                        customerData.phone,
+                        customerData.customerPhone,
                         style: GoogleFonts.inter(
                           fontSize: 8,
                           color: Colors.black,

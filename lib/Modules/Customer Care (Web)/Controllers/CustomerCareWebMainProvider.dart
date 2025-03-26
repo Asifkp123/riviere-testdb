@@ -18,15 +18,20 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
+import '../modalClass/jobRoles.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
     getCustomerData();
     getCustomerPhoneOrder();
+     fetchData();
+     fetchAllProducts();
+
     fetchData();
     getOffersForCC();
     getComplaintCategory();
+    fetchJobRoles();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -390,31 +395,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  TextEditingController customerMsgController = TextEditingController();
-  TextEditingController customerTypeController = TextEditingController();
-  TextEditingController buildingNumberController = TextEditingController();
-  TextEditingController floorController = TextEditingController();
-  TextEditingController roomController = TextEditingController();
-  TextEditingController customerNameController = TextEditingController();
-  TextEditingController buildingLocationController = TextEditingController();
-  TextEditingController currentSupplierController = TextEditingController();
-  TextEditingController mobileNumberController = TextEditingController();
-  TextEditingController whatsAppNumberController = TextEditingController();
-  TextEditingController streetNameController = TextEditingController();
-  TextEditingController currentWeeklyConsumptionAmountController =
-      TextEditingController();
-  TextEditingController mainRoadController = TextEditingController();
-  TextEditingController weeklyConsumptionController = TextEditingController();
-  TextEditingController bottlePriceController = TextEditingController();
-  TextEditingController landMarkController = TextEditingController();
-  TextEditingController noOfDispenserController = TextEditingController();
-  TextEditingController emailController = TextEditingController();
-  TextEditingController remarkController = TextEditingController();
+  TextEditingController customerMsgController=TextEditingController();
+  TextEditingController customerTypeController=TextEditingController();
+  TextEditingController buildingNumberController=TextEditingController();
+  TextEditingController floorController=TextEditingController();
+  TextEditingController roomController=TextEditingController();
+  TextEditingController customerNameController=TextEditingController();
+  TextEditingController buildingLocationController=TextEditingController();
+  TextEditingController currentSupplierController=TextEditingController();
+  TextEditingController mobileNumberController=TextEditingController();
+  TextEditingController whatsAppNumberController=TextEditingController();
+  TextEditingController streetNameController=TextEditingController();
+  TextEditingController currentWeeklyConsumptionAmountController=TextEditingController();
+  TextEditingController mainRoadController=TextEditingController();
+  TextEditingController weeklyConsumptionController=TextEditingController();
+  TextEditingController bottlePriceController=TextEditingController();
+  TextEditingController landMarkController=TextEditingController();
+  TextEditingController noOfDispenserController=TextEditingController();
+  TextEditingController emailController=TextEditingController();
+  TextEditingController remarkController=TextEditingController();
 
-  bool _isDoNotDistrub = false;
-  bool get isDoNotDistrub => _isDoNotDistrub;
-  void toggleDND(bool value) {
-    _isDoNotDistrub = value;
+  bool _isDoNotDistrub=false;
+  bool get isDoNotDistrub=>_isDoNotDistrub;
+  void toggleDND(bool value){
+    _isDoNotDistrub=value;
     notifyListeners();
   }
 
@@ -453,7 +457,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionName = method;
     notifyListeners();
   }
-
   List<RegionModel> regionList = [];
   void getRegionsForAddNewCustomer() {
     db.collection("REGIONS").get().then(
@@ -479,8 +482,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db
-            .collection("ROUTES")
+        final querySnapshot = await db.collection("ROUTES")
             .where("REGION_NAME", isEqualTo: region)
             .get();
 
@@ -501,25 +503,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-
-  String _routeNo = "";
+  String  _routeNo = "";
   String get routeNo => _routeNo;
 
-  void setroute(String route) {
-    _routeNo = route;
+  void setroute(String route){
+    _routeNo=route;
     notifyListeners();
   }
-
-  Future<List<String>> getLocationByRoutesCC(
-      BuildContext context, String route) async {
+  Future<List<String>> getLocationByRoutesCC(BuildContext context, String route) async {
     if (route.isEmpty) {
       print("No Routes selected, no Location to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db
-            .collection("LOCATIONS")
+        final querySnapshot = await db.collection("LOCATIONS")
             .where("LOCATION_ROUTE", isEqualTo: route)
             .get();
 
@@ -528,7 +526,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String location = doc.data()["LOCATION_NAME"] ?? "-";
+          String location = doc.data()["LOCATION_NAME"]??"-";
           locationList.add(location);
         }
 
@@ -540,25 +538,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-
-  String _buildingName = "";
+  String  _buildingName = "";
   String get buildingName => _buildingName;
 
-  void setBuildingNAme(String building) {
-    _buildingName = building;
+  void setBuildingNAme(String building){
+    _buildingName=building;
     notifyListeners();
   }
-
-  Future<List<String>> getBuldingNameByLocationCC(
-      BuildContext context, String loc) async {
+  Future<List<String>> getBuldingNameByLocationCC(BuildContext context, String loc) async {
     if (loc.isEmpty) {
       print("No Locations selected, no Buldingname to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db
-            .collection("BUILDINGS")
+        final querySnapshot = await db.collection("BUILDINGS")
             .where("LOCATION", isEqualTo: loc)
             .get();
 
@@ -568,9 +562,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String building = doc.data()["BUILDING_NAME"] ?? "NA";
+          String building = doc.data()["BUILDING_NAME"]??"NA";
           buldingNameList.add(building);
         }
+
 
         print("building for Location $loc: $buldingNameList");
         return buldingNameList;
@@ -595,25 +590,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedRoutes => _selectedRoutes;
 
   void setRouteSelection(String selection) {
+
     routeController.text = selection;
     notifyListeners();
 
     updateSelectedRoutes(selection);
     print("Set route selection:$selection");
   }
-
   String? _selectedLocations; // Store selected route
 
   String? get selectedLocations => _selectedLocations;
-  void setLocationSelection(String selection) {
-    locationController.text = selection;
-    _selectedLocations = selection;
+  void setLocationSelection(String selection){
+    locationController.text=selection;
+    _selectedLocations=selection;
     notifyListeners();
     updateSelectedLocations(selection);
     print("Set location selection:$selection");
   }
-
   void updateSelectedLocations(String selection) {
+
     _selectedLocations = selection;
 
     if (locationController.text != selection) {
@@ -623,8 +618,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set location selection: $selection");
   }
-
   void updateSelectedRoutes(String selection) {
+
     _selectedRoutes = selection;
 
     if (routeController.text != selection) {
@@ -634,19 +629,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set route selection: $selection");
   }
-
   ///3
   String? _selectedBuildingName;
   String? get selectedBuildingName => _selectedBuildingName;
-  void setBuildingNameSelection(String selection) {
-    buildingNameController.text = selection;
-    _selectedBuildingName = selection;
+  void setBuildingNameSelection(String selection){
+    buildingNameController.text=selection;
+    _selectedBuildingName=selection;
     notifyListeners();
     updateSelectedBuildingName(selection);
     print("Set Building name selection:$selection");
   }
-
   void updateSelectedBuildingName(String selection) {
+
     _selectedBuildingName = selection;
 
     if (buildingNameController.text != selection) {
@@ -688,11 +682,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<CouponModel> coupons = [];
 
-  Future<void> fetchCoupons(String region) async {
+  // Future<void> fetchCoupons(String region) async {
+  //   try {
+  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("COUPONS")
+  //         .where("REGION", isEqualTo: region)
+  //         .get();
+  //
+  //     List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+  //       return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+  //     }).toList();
+  //
+  //     coupons = couponList;
+  //     notifyListeners(); // Notify UI of changes
+  //
+  //     // Print selected region and coupon names
+  //     print("Coupons available in $region:");
+  //     for (var coupon in coupons) {
+  //       print(" - ${coupon.name}");
+  //     }
+  //     // for (var coupon in couponList) {
+  //     //   print("Coupon Name: ${coupon.name}");
+  //     // }
+  //   } catch (e) {
+  //     print("Error fetching coupons: $e");
+  //   }
+  // }
+  Future<void> fetchCoupons() async {
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("COUPONS")
-          .where("REGION", isEqualTo: region)
           .get();
 
       List<CouponModel> couponList = querySnapshot.docs.map((doc) {
@@ -703,7 +722,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners(); // Notify UI of changes
 
       // Print selected region and coupon names
-      print("Coupons available in $region:");
+      // print("Coupons available in $region:");
       for (var coupon in coupons) {
         print(" - ${coupon.name}");
       }
@@ -714,76 +733,296 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error fetching coupons: $e");
     }
   }
+  List<ProductClass> fiveGallonProducts = [];
+  List<ProductClass> petBottleProducts = [];
+  List<ProductClass> accessoryProducts = [];
 
-  // void fetchProducts(){
-  //   try{
-  //     db.collection("PRODUCTS").where("field")
-  //   }
-  //   catch(e){
-  //     print("Unable to fetch products for customercare");
-  //   }
-  // }
-  Future<void> addNewCustomerForCC() async {
+  // Separated name lists for dropdown
+  List<String> accessoryProductNames = [];
+  List<String> petBottleProductNames = [];
+
+  Future<void> fetchAllProducts() async {
     try {
-      print("Started");
-      String id = "CCE" + DateTime.now().microsecondsSinceEpoch.toString();
-      SharedPreferences prefs = await SharedPreferences.getInstance();
+      // Clear existing lists using a single method
+      _clearProductLists();
 
-      String? userName = prefs.getString('user_name');
-      String? type = prefs.getString('Designation');
+      // Fetch products from Firestore
+      QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
-      Map<String, dynamic> map = Map();
-      map["CUSTOMER_ID"] = id;
-      map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
-      map["CUSTOMER_STATUS"] = "ACTIVE";
-      // map["ADDED_ADMIN_TYPE"]=type;
-      map["CUSTOMER_MESSAGE"] = customerMsgController.text;
-      map["CUSTOMER_CATEGORY"] = selectedCustomerType;
-      map["NAME"] = customerNameController.text;
-      map["CURRENT_SUPPLIER"] = currentSupplierController.text;
-      map["PHONE"] = mobileNumberController.text;
-      map["WHATSAPP_NUMBER"] = whatsAppNumberController.text;
+      // Process each document
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
 
-      map["CURRENT_WEEKLY_CONSUMPTION"] =
-          currentWeeklyConsumptionAmountController.text;
-      map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
-      map["BOTTLE_PRIZE"] = bottlePriceController.text;
+        _processProductDocument(productData);
+      }
+      // Logging for Five Gallon Products
+      print('--- Five Gallon Products ---');
+      print('Total Five Gallon Products: ${fiveGallonProducts.length}');
+      for (var product in fiveGallonProducts) {
+        print('Product Name: ${product.productName}');
+        print('Product Category: ${product.productCategoryName}');
+        print('---');
+      }
 
-      map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
-      map["EMAIL_ID"] = emailController.text;
-      map["REMARKS"] = remarkController.text;
-      map["ADDED_BY_NAME"] = userName;
-      map["REGION"] = regionName;
-      map["ROUTE"] = _selectedRoutes;
-      map["LOCATION"] = _selectedLocations;
-      map["BUILDING_LOCATION"] = buildingLocationController.text;
-      map["STREET_NAME"] = streetNameController.text;
-      map["MAIN_ROAD"] = mainRoadController.text;
-      map["LAND_MARK"] = landMarkController.text;
-      map["BUILDING_NAME"] = _selectedBuildingName;
-      map["BUILDING_NUMBER"] = buildingNumberController.text;
-      map["FLOOR"] = floorController.text;
-      map["ROOM_NUMBER"] = roomController.text;
+      // Logging for Pet Bottle Products
+      print('\n--- Pet Bottle Products ---');
+      print('Total Pet Bottle Products: ${petBottleProducts.length}');
+      for (var product in petBottleProducts) {
+        print('Product Name: ${product.productName}');
+        print('Product Category: ${product.productCategoryName}');
+        print('---');
+      }
 
-      map["DND_STATUS"] = isDoNotDistrub;
-      map["URGENT_ORDER"] = isUrgent;
-      map["PAYMENT_METHOD"] = selectedPaymentMethod;
-      map["ASSIGNED_TO"] = assignedTo;
-      map["DELIVARY_DATE"] = selectedDeliveryDate;
-      db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
-      print(map);
-      print("ID  :" + id);
-      notifyListeners();
+      // Logging for Accessory Products
+      print('\n--- Accessory Products ---');
+      print('Total Accessory Products: ${accessoryProducts.length}');
+      for (var product in accessoryProducts) {
+        print('Product Name: ${product.productName}');
+        print('Product Category: ${product.productCategoryName}');
+        print('---');
+      }
+
+      // Logging for Product Names
+      print('\n--- Product Names ---');
+      print('Accessory Product Names: $accessoryProductNames');
+      print('Pet Bottle Product Names: $petBottleProductNames');
+
     } catch (e) {
-      print("Failed to add the customer $e");
+      print('Error fetching products: $e');
+    }
+    notifyListeners();
+  }
+
+
+  void _clearProductLists() {
+    fiveGallonProducts.clear();
+    petBottleProducts.clear();
+    accessoryProducts.clear();
+    accessoryProductNames.clear();
+    petBottleProductNames.clear();
+  }
+
+  void _processProductDocument(Map<String, dynamic> productData) {
+    // Update dropdown name lists
+    if (productData['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
+      accessoryProductNames.add(productData['PRODUCT_NAME'] ?? '');
+    }
+    if (productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
+      petBottleProductNames.add(productData['PRODUCT_NAME'] ?? '');
+    }
+
+    // Create ProductClass object
+    ProductClass product = ProductClass.fromFirestore(productData);
+
+    // Categorize product
+    switch (product.productCategoryName) {
+      case "Five Gallon Bottle":
+        fiveGallonProducts.add(product);
+        break;
+      case "Pet Bottles":
+        petBottleProducts.add(product);
+        break;
+      case "Accessories":
+        accessoryProducts.add(product);
+        break;
     }
   }
 
+  ///---
+  // Product count management
+  List<int> _productQuantities = List.generate(10, (index) => 0);
+
+  int getProductQuantity(int index) => _productQuantities[index];
+
+  void increaseProductQuantity(int index) {
+    _productQuantities[index]++;
+    selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+    notifyListeners();
+  }
+
+  void decreaseProductQuantity(int index) {
+    if (_productQuantities[index] > 0) {
+      _productQuantities[index]--;
+      selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+      notifyListeners();
+    }
+  }
+
+// List to store selected products in the cart
+  List<SelectedProduct> selectedProductsForCC = [];
+
+  void addProductForCC(String productName, String category, AdminProvider adminProvider) {
+    String productPrice = '0.0';
+    int productIndex = -1;
+
+    if (category == 'Accessories') {
+      productIndex = adminProvider.accessoriesNames.indexOf(productName);
+      if (productIndex != -1 &&
+          productIndex < adminProvider.accessoriesLocationPrices.length) {
+        productPrice = adminProvider.accessoriesLocationPrices[productIndex].dubai.offerPrice;
+      }
+    } else if (category == 'Pet Bottles') {
+      productIndex = adminProvider.petBottlesNames.indexOf(productName);
+      if (productIndex != -1 &&
+          productIndex < adminProvider.petBottlesLocationPrices.length) {
+        productPrice = adminProvider.petBottlesLocationPrices[productIndex].dubai.offerPrice;
+      }
+    } else if (category == 'Coupons') {
+      productPrice = '0.0';
+    }
+
+    int existingProductIndex = selectedProductsForCC.indexWhere(
+            (product) => product.productName == productName && product.productCategory == category);
+
+    if (existingProductIndex != -1) {
+      selectedProductsForCC[existingProductIndex].quantity++;
+      _productQuantities[existingProductIndex]++;
+    } else {
+      selectedProductsForCC.add(SelectedProduct(
+        productName: productName,
+        productCategory: category,
+        price: productPrice,
+      ));
+      _productQuantities[selectedProductsForCC.length - 1] = 1;
+    }
+
+    notifyListeners();
+  }
+
+// Function to place customer phone order
+  void addCustomerForCC() async {
+    String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    Map<String, Map<String, dynamic>> orderedProducts = {};
+    for (var product in selectedProductsForCC) {
+      orderedProducts[product.productName] = {
+        'NAME': product.productName,
+        'PRICE': product.productPrice,
+        'PLAN': "",
+        'CATEGORY': product.productCategory,
+        'QUANTITY': product.quantity
+      };
+    }
+
+
+    Map<String, dynamic> phoneOrderDetails = {
+      "ORDER_ID": phoneOrderId,
+      "PRODUCTS": orderedProducts,
+
+    };
+
+    await FirebaseFirestore.instance
+        .collection("CUSTOMERS")
+        .doc(phoneOrderId)
+        .set(phoneOrderDetails);
+    print("Details:  ${phoneOrderDetails}");
+    print("---------");
+
+    notifyListeners();
+  }
+
+  ///---
+  int _bottleCount = 0;
+  int get bottleCount => _bottleCount;
+
+  void updateBottleCount(int newCount) {
+    _bottleCount = newCount;
+    notifyListeners(); // If using Provider
+  }
+
+  Future<void> addNewCustomerForCC(BuildContext context) async {
+    try{
+      print("Started");
+      String id="CCE"+DateTime.now().millisecondsSinceEpoch.toString();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String ?userName= prefs.getString('user_name');
+      String ?type= prefs.getString('Designation');
+
+
+      Map<String,dynamic>map=Map();
+      map["CUSTOMER_ID"]=id;
+      map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
+      map["CUSTOMER_STATUS"]="ACTIVE";
+      // map["ADDED_ADMIN_TYPE"]=type;
+      map["CUSTOMER_MESSAGE"]=customerMsgController.text;
+      map["CUSTOMER_CATEGORY"]=selectedCustomerType;
+      map["NAME"]=customerNameController.text;
+      map["CURRENT_SUPPLIER"]=currentSupplierController.text;
+      map["PHONE"]=mobileNumberController.text;
+      map["WHATSAPP_NUMBER"]=whatsAppNumberController.text;
+
+      map["CURRENT_WEEKLY_CONSUMPTION"]=currentWeeklyConsumptionAmountController.text;
+      map["WEEKLY_CONSUMPTION"]=weeklyConsumptionController.text;
+      map["BOTTLE_PRIZE"]=bottlePriceController.text;
+
+      map["NUMBER_OF_DISPENSER"]=noOfDispenserController.text;
+      map["EMAIL_ID"]=emailController.text;
+      map["REMARKS"]=remarkController.text;
+      map["ADDED_BY_NAME"]=userName;
+      map["REGION"]=regionName;
+      map["ROUTE"]=_selectedRoutes;
+      map["LOCATION"]=_selectedLocations;
+      map["BUILDING_LOCATION"]=buildingLocationController.text;
+      map["STREET_NAME"]=streetNameController.text;
+      map["MAIN_ROAD"]=mainRoadController.text;
+      map["LAND_MARK"]=landMarkController.text;
+      map["BUILDING_NAME"]=_selectedBuildingName;
+      map["BUILDING_NUMBER"]=buildingNumberController.text;
+      map["FLOOR"]=floorController.text;
+      map["ROOM_NUMBER"]=roomController.text;
+
+
+      map["DND_STATUS"]=isDoNotDistrub;
+      map["URGENT_ORDER"]=isUrgent;
+      map["PAYMENT_METHOD"]=selectedPaymentMethod;
+      map["ASSIGNED_TO"]=assignedTo;
+      map["DELIVARY_DATE"]=selectedDeliveryDate;
+      Map<String, Map<String, dynamic>> productsMap = {};
+      for (var product in selectedProductsForCC) {
+        productsMap[product.productName] = {
+          'NAME': product.productName,
+          'PRICE': product.productPrice,
+          'TOTAL_PRICE': product.priceForFirebase,
+          'CATEGORY': product.productCategory,
+          'QUANTITY': product.quantity
+        };
+      }
+      map["PRODUCTS"] = productsMap;
+
+      // Storing Five Gallon Bottle Details
+      map["FIVE_GALLON_BOTTLE"] = {
+        "PRICE": "",
+        "COUNT":_bottleCount,
+        "DEPOSIT": "",
+        "FACILITY":"",
+        "TOTAL_PRICE": ""
+      };
+
+      db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
+      print(map);
+      print("ID  :"+id);
+      addCustomerForCC();
+      showGreenSnackbar(context, "Successfully added a new customer.");
+      back(context);
+      notifyListeners();
+    }
+    catch(e){
+      print("Failed to add the customer $e" );
+    }
+
+  }
+
+
+
+
+
   ///for searching
-  TextEditingController searchController = TextEditingController();
+   TextEditingController searchController = TextEditingController();
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
+ 
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -791,15 +1030,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(searchController);
       errorMessage = '';
       notifyListeners();
-      var querySnapshot =
-          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-
+        
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -841,8 +1078,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If value is a Firestore Timestamp
       if (value is Timestamp) {
         DateTime dateTime = value.toDate();
-        return DateFormat("dd-MM-yyyy")
-            .format(dateTime); // Format: "12-02-2022"
+        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
       }
 
       // If value is already a string
@@ -893,19 +1129,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Get the document reference from the query
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("PHONE", isEqualTo: searchController.text)
-          .get();
+      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: searchController.text).get();
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
 
         // Update the existing document with the new message
-        await db
-            .collection("CUSTOMERS")
-            .doc(docId)
-            .update({"CUSTOMER_MESSAGE": message});
+        await db.collection("CUSTOMERS").doc(docId).update({
+          "CUSTOMER_MESSAGE": message
+        });
 
         // Clear the message field after successful update
         messageController.clear();
@@ -926,8 +1158,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-  ///fetch offer
+///fetch offer
   List<OfferModel> offerslList = [];
   Future<void> getOffersForCC() async {
     db
@@ -935,7 +1166,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then((value) {
-      print("Fetched ${value.docs.length} offers from Firestore222222");
+      print("Fetched ${value.docs.length} offers from Firestore");
       offerslList.clear();
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
@@ -957,21 +1188,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    String? userName = prefs.getString('user_name');
-    String? phone = prefs.getString('phone');
-    String? Id = prefs.getString('id');
-    String id = DateTime.now().microsecondsSinceEpoch.toString();
+    String ?userName= prefs.getString('user_name');
+    String ?phone= prefs.getString('phone');
+    String ?Id= prefs.getString('id');
+    String id=DateTime.now().microsecondsSinceEpoch.toString();
 
-    Map<String, dynamic> map = Map();
-    map["TITLE"] = titleController.text;
-    map["DESCRIPTION"] = subtitleController.text;
-    map["PHOTO"] = "";
-    map["ADDED_BY_ID"] = Id;
-    map["ADDED_BY_NAME"] = userName;
-    map["ADDED_BY_PHONE"] = phone;
-    map["ADDED_BY_DATE"] = DateTime.now();
-    map["INFORMATION_FOR"] = "";
-    db.collection("INFORMATIONS").doc(id).set(map, SetOptions(merge: true));
+    Map<String,dynamic> map=Map();
+    map["TITLE"]=titleController.text;
+    map["DESCRIPTION"]=subtitleController.text;
+    map["PHOTO"]="";
+    map["ADDED_BY_ID"]=Id;
+    map["ADDED_BY_NAME"]=userName;
+    map["ADDED_BY_PHONE"]=phone;
+    map["ADDED_BY_DATE"]=DateTime.now();
+    map["INFORMATION_FOR"]="";
+    db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
     showGreenSnackbar(context, "Successfully added new information");
     print("Added info: $map");
     titleController.clear();
@@ -980,13 +1211,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// pick Location lat long
-  double buildingLocationLatitude = 0;
-  double buildingLocationLongitude = 0;
-  pickLocationLatAndLongForCC(LatLng location, String address) {
-    buildingLocationLatitude = location.latitude;
-    buildingLocationLongitude = location.longitude;
-    buildingLocationController.text = address;
+  double buildingLocationLatitude=0;
+    double buildingLocationLongitude=0;
+  pickLocationLatAndLongForCC(LatLng location,String address){
+    buildingLocationLatitude=location.latitude;
+    buildingLocationLongitude=location.longitude;
+    buildingLocationController.text=address;
     notifyListeners();
+
   }
 
   List<ServiceAgreementModel> allserviceAgreementList = [];
@@ -1439,40 +1671,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  List<Map<String, dynamic>> _ticketOptions = [
-    {'text': 'Quality', 'value': 1, 'isSelected': false},
-    {'text': 'Service', 'value': 2, 'isSelected': false},
-    {'text': 'Leaking', 'value': 3, 'isSelected': false},
-    {'text': 'Cooler', 'value': 4, 'isSelected': false},
-    {'text': 'Replacement', 'value': 5, 'isSelected': false},
-  ];
 
-  List<Map<String, dynamic>> get ticketOptions => _ticketOptions;
 
-  // Set selection for a single option (deselects others)
-  void setSelection(int index) {
-    for (int i = 0; i < _ticketOptions.length; i++) {
-      _ticketOptions[i]['isSelected'] = (i == index);
-    }
-    notifyListeners();
-  }
 
   // Get the selected option's value (if any)
-  int? get selectedValue {
-    final selectedOption = _ticketOptions.firstWhere(
-      (option) => option['isSelected'] == true,
-      orElse: () => {'value': null},
-    );
-    return selectedOption['value'] as int?;
-  }
 
-  // Reset selections after submission (optional)
-  void resetSelections() {
-    for (var option in _ticketOptions) {
-      option['isSelected'] = false;
-    }
-    notifyListeners();
-  }
+
 
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
@@ -1484,17 +1688,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     customerMessageController.clear();
     briefForTicketsController.clear();
-    for (var option in _ticketOptions) {
-      option['isSelected'] = false;
-    }
+    selectedComplaint="";
     selectedTicetImage = null;
 
     // Clear compressed image
     compressedImage = null;
 
     // Optionally clear roles if needed
-    for (var role in roles) {
-      role['selected'] = false;
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
     }
 
     print("Form data cleared");
@@ -1592,20 +1794,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     print("1111111");
 
-    final selectedOption = _ticketOptions.firstWhere(
-      (option) => option['isSelected'] == true,
-      orElse: () => {'text': null, 'value': null},
-    );
 
-    if (selectedOption['value'] == null) {
+    if (selectedComplaint == "") {
       print("No option selected");
       return TicketResult(
           success: false,
           message: 'Failed to raise ticket: No option selected');
     }
 
-    final selectedRole = roles.firstWhere((role) => role['selected'] == true,
-        orElse: () => {'label': 'No Role'})['label'];
+    final selectedRole = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1613,18 +1812,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final ticketData = {
       'customerId': customerId,
-      'ticketType': selectedOption['value'],
-      'issue': selectedOption['text'],
+      'issue': selectedComplaint,
       'role': selectedRole,
       'complaintBrief': complaintBrief ?? '',
       'customerMessage': customerMessage ?? '',
       'createdAt': FieldValue.serverTimestamp(),
     };
 
+    // Handle image upload to Firebase Storage
     if (compressedImage != null) {
-      ticketData['image'] = Blob(compressedImage!);
-      print(
-          "Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
+      try {
+        final storageRef = FirebaseStorage.instance
+            .ref()
+            .child('ticket_images')
+            .child('$key.jpg');
+        await storageRef.putData(compressedImage!);
+        final imageUrl = await storageRef.getDownloadURL();
+        ticketData['imageUrl'] = imageUrl;
+        print(
+          "Image uploaded successfully: $imageUrl");
+      } catch (e) {
+        print("Error uploading image: $e");
+        return TicketResult(success: false, message: 'Failed to upload image: $e');
+      }
     }
 
     print("3333333333");
@@ -1665,8 +1875,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("1111111");
 
     otherCallLoading();
-    final selectedRole = roles.firstWhere((role) => role['selected'] == true,
-        orElse: () => {'label': 'No Role'})['label'];
+    final selectedRole = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1736,8 +1947,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     {'label': 'Call Center Team', 'selected': false},
   ];
   void toggleRole(int index) {
-    for (int i = 0; i < roles.length; i++) {
-      roles[i]['selected'] = (i == index); // Select only the clicked role
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i]. isJobRollSelected= (i == index); // Select only the clicked role
     }
     notifyListeners(); // Notify UI to update
   }
@@ -1764,6 +1975,110 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       },
     );
+  }
+
+String selectedComplaint="";
+
+  TextEditingController briefTheComplaintCT=TextEditingController();
+  TextEditingController customerMessageForServiceRequestCT=TextEditingController();
+  void complaintSelection(String complaint) {
+    selectedComplaint =complaint;
+    notifyListeners();
+  }
+
+  Future<void> submitServiceRequest(BuildContext context) async {
+    if (selectedComplaint.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please select at least one complaint.")),
+      );
+      return;
+    }
+
+    final selectedRole = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
+    ).jobRollName;
+
+    if (briefTheComplaintCT.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Brief the complaint is required.")),
+      );
+      return;
+    }
+    if (customerMessageForServiceRequestCT.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Customer message is required.")),
+      );
+      return;
+    }
+
+    try {
+       FirebaseFirestore.instance.collection('SERVICE_REQUESTS').add({
+        'selectedComplaints': selectedComplaint,
+        'briefComplaint': briefTheComplaintCT.text,
+         'role': selectedRole,
+         'customerMessage': customerMessageForServiceRequestCT.text,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Complaint submitted successfully")),
+      );
+      finish(context);
+
+      // Clear fields after submission
+      selectedComplaint = "";
+      briefTheComplaintCT.clear();
+      customerMessageForServiceRequestCT.clear();
+      notifyListeners();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error submitting SERVICE_REQUESTS: $e")),
+      );
+    }
+  }
+  bool isLoadingJobRoles = false;
+  bool hasError = false;
+List<JobRolls> jobRollsList=[];
+  String? errorMessageNew;
+  Future<void> fetchJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+      jobRollsList.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            // Create JobRolls object and add it to the list
+            JobRolls jobRoll = JobRolls(
+              isJobRollSelected: false,
+              jobRollName: data['JOBROLL_TITLE'].toString(),
+            );
+            jobRollsList.add(jobRoll);
+          }
+        }
+        print('Fetched ${jobRollsList.length} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      jobRollsList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      // Reset loading state
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
   }
 
   List<CustomerDetails> customerList = [];

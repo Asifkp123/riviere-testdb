@@ -85,12 +85,12 @@ int selectedindex =0;
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: data!.name,
+                              text: data!.customerName,
                               fontSize: font14,
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: data!.phone,
+                              text: data!.customerPhone,
                               fontSize: font14,
                             ),
                             Container(
@@ -294,7 +294,7 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text:data!.phone, fontSize: font14),
+                                        text:data!.customerPhone, fontSize: font14),
                                   ],
                                 ),
                               )

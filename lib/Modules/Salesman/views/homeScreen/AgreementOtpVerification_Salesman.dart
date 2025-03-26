@@ -22,7 +22,9 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
   CustomerDetailsModel customerDetailsModel;
   final String category;
   final String phoneNumber;
-  AgreementOtpVerificationSalesManScreen({super.key,required this.category,required this.phoneNumber,required this.customerDetailsModel});
+  final String fromWhere;
+  final String phoneOrderId;
+  AgreementOtpVerificationSalesManScreen({super.key,required this.category,required this.phoneNumber,required this.customerDetailsModel,required this.fromWhere,required this.phoneOrderId});
 
 
   @override
@@ -133,11 +135,11 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                         if (authProvider.fixedOtpList.contains(phoneNumber)) {
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
-                          salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel);
+                          salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel,fromWhere,phoneOrderId);
                         }else{
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
-                          salesmanPro.verifyAgreementOtp(context,pin,category,customerDetailsModel);
+                          salesmanPro.verifyAgreementOtp(context,pin,category,customerDetailsModel,fromWhere,phoneOrderId);
                         }
                       }
                     },
@@ -149,7 +151,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                 builder: (context21,salesmanPro,child) {
                   return TextButton(
                     onPressed: !salesmanPro.canResendOtp
-                        ? () => salesmanPro.sendOTPForAgreement(context,phoneNumber,'ResendOtp',customerDetailsModel)
+                        ? () => salesmanPro.sendOTPForAgreement(context,phoneNumber,'ResendOtp',customerDetailsModel,fromWhere,phoneOrderId)
                         : null,
                     child: Text(
                       'Resend OTP',

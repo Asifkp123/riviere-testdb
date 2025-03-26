@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificat
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Constants/my_functions.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
@@ -32,195 +33,229 @@ class NavBarScreenForSaleMan extends StatelessWidget {
        CustomersScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route:route,),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        scrolledUnderElevation: 0,
-        backgroundColor: whiteFFFF,
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const CircleAvatar(
-              radius: 15,
-              backgroundImage: AssetImage('assets/person.png'),
-            ),
-            const SizedBox(
-              width: 8,
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                 Text_Widget(
-                  text: userName,
-                  fontSize: 12.73,
-                  fontweight: FontWeight.w600,
-                  color: blue3F9D,
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(4)),
-                  child:  Row(
+    return Consumer<SalesExecutiveProvider>(
+        builder: (context23,provider,child) {
+          return WillPopScope(
+            onWillPop: () async {
+              final now = DateTime.now();
+              if (provider.lastPressed == null ||
+                  now.difference(provider.lastPressed!) > const Duration(seconds: 3)) {
+                provider.lastPressed = now;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('Press back again to exit',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 12
+                      ),),
+                    duration: const Duration(seconds: 3),
+                    backgroundColor: Colors.grey[800],
+                    behavior: SnackBarBehavior.floating,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    margin: const EdgeInsets.symmetric(horizontal: 80,vertical:10 ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+                return false;
+              }
+
+              final result = await showExitDialog(context);
+              return result ?? false;
+            },
+          child: Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              scrolledUnderElevation: 0,
+              backgroundColor: whiteFFFF,
+              title: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const CircleAvatar(
+                    radius: 15,
+                    backgroundImage: AssetImage('assets/person.png'),
+                  ),
+                  const SizedBox(
+                    width: 8,
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Route No :$route',
-                        style: const TextStyle(
-                          fontSize: 12.73,
-                          fontWeight: FontWeight.w600,
-                          color: blue3F9D,
-                        ),
+                       Text_Widget(
+                        text: userName,
+                        fontSize: 12.73,
+                        fontweight: FontWeight.w600,
+                        color: blue3F9D,
                       ),
-                      // const Icon(Icons.keyboard_arrow_down,
-                      //     size: 18, color: blue3F9D),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        decoration: BoxDecoration(
+                            color: blueF3FF, borderRadius: BorderRadius.circular(4)),
+                        child:  Row(
+                          children: [
+                            Text(
+                              'Route No :$route',
+                              style: const TextStyle(
+                                fontSize: 12.73,
+                                fontWeight: FontWeight.w600,
+                                color: blue3F9D,
+                              ),
+                            ),
+                            // const Icon(Icons.keyboard_arrow_down,
+                            //     size: 18, color: blue3F9D),
+                          ],
+                        ),
+                      )
                     ],
                   ),
-                )
+                ],
+              ),
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NotificationScreen(),
+                        ));
+                  },
+                  icon: const Icon(
+                    Icons.notifications_outlined,
+                    color: blue3F9D,
+                  ),
+                ),
+                IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Information_Screen(),
+                          ));
+                    },
+                    icon: const Icon(
+                      Icons.info_outline,
+                      color: blue3F9D,
+                    ))
               ],
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => NotificationScreen(),
-                  ));
-            },
-            icon: const Icon(
-              Icons.notifications_outlined,
-              color: blue3F9D,
+            body: pages[homeProvider.selectedIndex], // Display the selected page
+            bottomNavigationBar: Container(
+              width: 410,
+              height: 65,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                boxShadow: [
+                  BoxShadow(
+                    color: black0000.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 10,
+                    offset: const Offset(0, 0.75),
+                  ),
+                ],
+              ),
+              child: Consumer4<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider,SaleReportScreenProvider>(
+                builder: (context23,homeProvider,salesExPro,salesManPro,salesReportPro,child) {
+                  return BottomNavigationBar(
+                    currentIndex: homeProvider.selectedIndex,
+                    onTap: (index){
+                      homeProvider.onItemTapped(index);
+                      switch(index){
+                        case 0:
+                          homeProvider.toggleModeBuildingList();
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
+                          break;
+                          case 1:
+                            salesReportPro.selectCategory('Dashboard');
+                          break;
+                          case 2:
+                          break;
+                          case 3:
+                          break;
+                          case 4:
+                            salesManPro.categorySelection('Customers');
+                            salesExPro.clearCalenderVariables();
+                          break;
+                      }
+                    },
+                    backgroundColor: blue3F9D,
+                    selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                    unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                    unselectedItemColor: whiteFFFF,
+                    selectedItemColor: whiteFFFF,
+                    showUnselectedLabels: true,
+                    type: BottomNavigationBarType.fixed,
+                    items: <BottomNavigationBarItem>[
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: homeProvider.selectedIndex == 0 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                        ),
+                        label: 'Home',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: homeProvider.selectedIndex == 1 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                              scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                        ),
+                        label: 'Sales Report',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: homeProvider.selectedIndex == 2 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                              scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                        ),
+                        label: 'Current Status',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: homeProvider.selectedIndex == 3 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                              scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
+                        ),
+                        label: 'Service Agreements',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: homeProvider.selectedIndex == 4 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child:
+                              Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                        ),
+                        label: 'Customers',
+                      ),
+                    ],
+                  );
+                }
+              ),
             ),
           ),
-          IconButton(
-              onPressed: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => Information_Screen(),
-                    ));
-              },
-              icon: const Icon(
-                Icons.info_outline,
-                color: blue3F9D,
-              ))
-        ],
-      ),
-      body: pages[homeProvider.selectedIndex], // Display the selected page
-      bottomNavigationBar: Container(
-        width: 410,
-        height: 65,
-        decoration: BoxDecoration(
-          color: blue3F9D,
-          boxShadow: [
-            BoxShadow(
-              color: black0000.withOpacity(0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, 0.75),
-            ),
-          ],
-        ),
-        child: Consumer4<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider,SaleReportScreenProvider>(
-          builder: (context23,homeProvider,salesExPro,salesManPro,salesReportPro,child) {
-            return BottomNavigationBar(
-              currentIndex: homeProvider.selectedIndex,
-              onTap: (index){
-                homeProvider.onItemTapped(index);
-                switch(index){
-                  case 0:
-                    homeProvider.toggleModeBuildingList();
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
-                    break;
-                    case 1:
-                      salesReportPro.selectCategory('Dashboard');
-                    break;
-                    case 2:
-                    break;
-                    case 3:
-                    break;
-                    case 4:
-                      salesManPro.categorySelection('Customers');
-                      salesExPro.clearCalenderVariables();
-                    break;
-                }
-              },
-              backgroundColor: blue3F9D,
-              selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedItemColor: whiteFFFF,
-              selectedItemColor: whiteFFFF,
-              showUnselectedLabels: true,
-              type: BottomNavigationBarType.fixed,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: homeProvider.selectedIndex == 0 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
-                  ),
-                  label: 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: homeProvider.selectedIndex == 1 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        scale: 2.5, 'assets/icons/salesReport_Icon.png'),
-                  ),
-                  label: 'Sales Report',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: homeProvider.selectedIndex == 2 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
-                  ),
-                  label: 'Current Status',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: homeProvider.selectedIndex == 3 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
-                  ),
-                  label: 'Service Agreements',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: homeProvider.selectedIndex == 4 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child:
-                        Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
-                  ),
-                  label: 'Customers',
-                ),
-              ],
-            );
-          }
-        ),
-      ),
+        );
+      }
     );
   }
 
