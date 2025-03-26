@@ -161,9 +161,10 @@ class SalesManProvider extends ChangeNotifier{
      selectedCancelReason = reason;
      notifyListeners();
    }
-  cancelCustomerOrder(CustomerDetailsModel customerData,) async {
+  cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
+    HashMap<String, Object> phoneOrderMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     cancelMap["BILL_ID"]="${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
@@ -171,12 +172,24 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_PHONE"]=userData["phoneNumber"]??"";
     cancelMap["ADDED_BY_DESIGNATION"]="SALESMAN";
     cancelMap["STATUS"]="CANCELLED";
+    cancelMap["PHONE_ORDER_STATUS"]="CANCELLED";
     cancelMap["CANCELLATION_TYPE"]=cancellationTye;
+    ///
+    phoneOrderMap["CANCELLED_BY_ID"]=userData["userId"]??"";
+    phoneOrderMap["CANCELLED_BY_NAME"]=userData["userName"]??"";
+    phoneOrderMap["CANCELLED_BY_PHONE"]=userData["phoneNumber"]??"";
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]="SALESMAN";
+    phoneOrderMap["STATUS"]="CANCELLED";
+    phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
+    phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
+    phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
     if(cancellationTye=="Cancelled"){
       cancelMap["REASON"]=selectedCancelReason;
+      phoneOrderMap["REASON"]=selectedCancelReason;
     }
     else{
       cancelMap["REASON"]=unAvailableReason;
+      phoneOrderMap["REASON"]=unAvailableReason;
     }
     cancelMap["DSR_BOTTLES"]=customerData.dsrBottles;
     cancelMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
@@ -195,7 +208,12 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["FLOOR"]=customerData.floor;
     cancelMap["ADDED_DATE"]=FieldValue.serverTimestamp();
     cancelMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
-    db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
+
+    if(fromWhere=="PHONE_ORDER"){
+      db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+    }else{
+      db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
+    }
 notifyListeners();
   }
 
@@ -609,7 +627,7 @@ bool customerDetailsLoading=false;
   phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
   phoneMap["REGION"]=customerData.region;
   phoneMap["REGION_ID"]=customerData.regionId;
-  phoneMap["ROUTE"]=customerData.route;
+  phoneMap["ROUTE_NUMBER"]=customerData.route;
   phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
   phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
   phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
@@ -628,9 +646,9 @@ db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
 notifyListeners();
 }
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
-fetchPhoneOrdersForSalesMan(String addedById){
+fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus){
   saleManPhoneOrdersList.clear();
-    db.collection("PHONE_ORDERS").where("ORDER_BY_ID",isEqualTo:addedById).get().then((value){
+    db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where("PHONE_ORDER_STATUS",isEqualTo:orderStatus).get().then((value){
       if(value.docs.isNotEmpty){
         saleManPhoneOrdersList.clear();
         for(var element in value.docs){

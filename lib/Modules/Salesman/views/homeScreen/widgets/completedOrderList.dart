@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/completedOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/widgets/completedSalesDetails.dart';
+
+import '../../../controllers/salesManProvider.dart';
 
 class CompletedOrdersList extends StatelessWidget {
   String addedById;
@@ -11,19 +14,16 @@ class CompletedOrdersList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-        physics: NeverScrollableScrollPhysics(),
-        shrinkWrap: true,
-        itemBuilder: (context, index) => InkWell(
-            onTap: () {
-              // Navigator.push(
-              //     context,
-              //     MaterialPageRoute(
-              //       builder: (context) => CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-              //     ));
-            },
-            child: const CompletedOrderDetailCard(DeliveredTime: "12:10 PM")),
-        separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 3);
+    return Consumer<SalesManProvider>(
+        builder: (context84,salesmanPro,child) {
+        return ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemBuilder: (context, index) =>  CompletedOrderDetailCard(
+                DeliveredTime: "12:10 PM", customerData: salesmanPro.saleManPhoneOrdersList[index],),
+            separatorBuilder: (context, index) => sizedBoxHT10,
+            itemCount:salesmanPro.saleManPhoneOrdersList.length);
+      }
+    );
   }
 }

@@ -1314,7 +1314,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 salesmanPro.selectedCancelReason="";
                                 salesmanPro.unAvailableReason="";
                                 salesmanPro.selectedCancellationTye("Cancelled");
-                             callNext(OrderCancellationForSalesman(customerData: customerData,), context);
+                             callNext(OrderCancellationForSalesman(customerData: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                               });
                         }
                       ),
