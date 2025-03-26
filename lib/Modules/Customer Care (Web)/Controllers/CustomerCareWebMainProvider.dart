@@ -19,6 +19,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
+import '../modalClass/jobRoles.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
@@ -27,6 +28,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
      fetchData();
     getOffersForCC();
     getComplaintCategory();
+    fetchJobRoles();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1427,40 +1429,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  List<Map<String, dynamic>> _ticketOptions = [
-    {'text': 'Quality', 'value': 1, 'isSelected': false},
-    {'text': 'Service', 'value': 2, 'isSelected': false},
-    {'text': 'Leaking', 'value': 3, 'isSelected': false},
-    {'text': 'Cooler', 'value': 4, 'isSelected': false},
-    {'text': 'Replacement', 'value': 5, 'isSelected': false},
-  ];
 
-  List<Map<String, dynamic>> get ticketOptions => _ticketOptions;
 
-  // Set selection for a single option (deselects others)
-  void setSelection(int index) {
-    for (int i = 0; i < _ticketOptions.length; i++) {
-      _ticketOptions[i]['isSelected'] = (i == index);
-    }
-    notifyListeners();
-  }
 
   // Get the selected option's value (if any)
-  int? get selectedValue {
-    final selectedOption = _ticketOptions.firstWhere(
-          (option) => option['isSelected'] == true,
-      orElse: () => {'value': null},
-    );
-    return selectedOption['value'] as int?;
-  }
 
-  // Reset selections after submission (optional)
-  void resetSelections() {
-    for (var option in _ticketOptions) {
-      option['isSelected'] = false;
-    }
-    notifyListeners();
-  }
+
+
 
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
@@ -1474,17 +1449,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     customerMessageController.clear();
     briefForTicketsController.clear();
-    for (var option in _ticketOptions) {
-      option['isSelected'] = false;
-    }
+    selectedComplaint="";
     selectedTicetImage=null;
 
     // Clear compressed image
     compressedImage = null;
 
     // Optionally clear roles if needed
-    for (var role in roles) {
-      role['selected'] = false;
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
     }
 
     print("Form data cleared");
@@ -1578,20 +1551,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     print("1111111");
 
-    final selectedOption = _ticketOptions.firstWhere(
-          (option) => option['isSelected'] == true,
-      orElse: () => {'text': null, 'value': null},
-    );
 
-    if (selectedOption['value'] == null) {
+    if (selectedComplaint == "") {
       print("No option selected");
       return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
     }
 
-    final selectedRole = roles.firstWhere(
-            (role) => role['selected'] == true,
-        orElse: () => {'label': 'No Role'}
-    )['label'];
+    final selectedRole = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
+    ).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1599,17 +1568,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final ticketData = {
       'customerId': customerId,
-      'ticketType': selectedOption['value'],
-      'issue': selectedOption['text'],
+      'issue': selectedComplaint,
       'role': selectedRole,
       'complaintBrief': complaintBrief ?? '',
       'customerMessage': customerMessage ?? '',
       'createdAt': FieldValue.serverTimestamp(),
     };
 
+    // Handle image upload to Firebase Storage
     if (compressedImage != null) {
-      ticketData['image'] = Blob(compressedImage!);
-      print("Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
+      try {
+        final storageRef = FirebaseStorage.instance
+            .ref()
+            .child('ticket_images')
+            .child('$key.jpg');
+        await storageRef.putData(compressedImage!);
+        final imageUrl = await storageRef.getDownloadURL();
+        ticketData['imageUrl'] = imageUrl;
+        print("Image uploaded successfully: $imageUrl");
+      } catch (e) {
+        print("Error uploading image: $e");
+        return TicketResult(success: false, message: 'Failed to upload image: $e');
+      }
     }
 
     print("3333333333");
@@ -1648,10 +1628,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("1111111");
 
     otherCallLoading();
-    final selectedRole = roles.firstWhere(
-            (role) => role['selected'] == true,
-        orElse: () => {'label': 'No Role'}
-    )['label'];
+    final selectedRole = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
+    ).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1719,8 +1699,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   ];
   void toggleRole(int index) {
-    for (int i = 0; i < roles.length; i++) {
-      roles[i]['selected'] = (i == index); // Select only the clicked role
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i]. isJobRollSelected= (i == index); // Select only the clicked role
     }
     notifyListeners(); // Notify UI to update
   }
@@ -1748,6 +1728,109 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
+String selectedComplaint="";
+
+  TextEditingController briefTheComplaintCT=TextEditingController();
+  TextEditingController customerMessageForServiceRequestCT=TextEditingController();
+  void complaintSelection(String complaint) {
+    selectedComplaint =complaint;
+    notifyListeners();
+  }
+
+  Future<void> submitServiceRequest(BuildContext context) async {
+    if (selectedComplaint.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please select at least one complaint.")),
+      );
+      return;
+    }
+
+    final selectedRole = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
+    ).jobRollName;
+
+    if (briefTheComplaintCT.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Brief the complaint is required.")),
+      );
+      return;
+    }
+    if (customerMessageForServiceRequestCT.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Customer message is required.")),
+      );
+      return;
+    }
+
+    try {
+       FirebaseFirestore.instance.collection('SERVICE_REQUESTS').add({
+        'selectedComplaints': selectedComplaint,
+        'briefComplaint': briefTheComplaintCT.text,
+         'role': selectedRole,
+         'customerMessage': customerMessageForServiceRequestCT.text,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Complaint submitted successfully")),
+      );
+      finish(context);
+
+      // Clear fields after submission
+      selectedComplaint = "";
+      briefTheComplaintCT.clear();
+      customerMessageForServiceRequestCT.clear();
+      notifyListeners();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error submitting SERVICE_REQUESTS: $e")),
+      );
+    }
+  }
+  bool isLoadingJobRoles = false;
+  bool hasError = false;
+List<JobRolls> jobRollsList=[];
+  String? errorMessageNew;
+  Future<void> fetchJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+      jobRollsList.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            // Create JobRolls object and add it to the list
+            JobRolls jobRoll = JobRolls(
+              isJobRollSelected: false,
+              jobRollName: data['JOBROLL_TITLE'].toString(),
+            );
+            jobRollsList.add(jobRoll);
+          }
+        }
+        print('Fetched ${jobRollsList.length} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      jobRollsList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      // Reset loading state
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
 }
 
 
