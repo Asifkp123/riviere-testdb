@@ -545,7 +545,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           carePro.getRegionsForAddNewCustomer();
-
+                                          carePro.fetchAllProducts();
                                           callNext(AddNewCustomerScreen(), context);
                                         },
                                         child: Container(
@@ -587,7 +587,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
-                                          carePro.fetchAllServiceAgreement();
+
                                           callNext(ServiceAgremenScreen(), context);
                                         },
                                         child: Container(

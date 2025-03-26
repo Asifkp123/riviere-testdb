@@ -24,6 +24,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getCustomerTypes();
     getCustomerPhoneOrder();
      fetchData();
+     fetchAllProducts();
 
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -673,11 +674,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<CouponModel> coupons = [];
 
-  Future<void> fetchCoupons(String region) async {
+  // Future<void> fetchCoupons(String region) async {
+  //   try {
+  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("COUPONS")
+  //         .where("REGION", isEqualTo: region)
+  //         .get();
+  //
+  //     List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+  //       return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+  //     }).toList();
+  //
+  //     coupons = couponList;
+  //     notifyListeners(); // Notify UI of changes
+  //
+  //     // Print selected region and coupon names
+  //     print("Coupons available in $region:");
+  //     for (var coupon in coupons) {
+  //       print(" - ${coupon.name}");
+  //     }
+  //     // for (var coupon in couponList) {
+  //     //   print("Coupon Name: ${coupon.name}");
+  //     // }
+  //   } catch (e) {
+  //     print("Error fetching coupons: $e");
+  //   }
+  // }
+  Future<void> fetchCoupons() async {
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("COUPONS")
-          .where("REGION", isEqualTo: region)
           .get();
 
       List<CouponModel> couponList = querySnapshot.docs.map((doc) {
@@ -688,7 +714,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners(); // Notify UI of changes
 
       // Print selected region and coupon names
-      print("Coupons available in $region:");
+      // print("Coupons available in $region:");
       for (var coupon in coupons) {
         print(" - ${coupon.name}");
       }
@@ -699,22 +725,207 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error fetching coupons: $e");
     }
   }
+  List<ProductClass> fiveGallonProducts = [];
+  List<ProductClass> petBottleProducts = [];
+  List<ProductClass> accessoryProducts = [];
+
+  // Separated name lists for dropdown
+  List<String> accessoryProductNames = [];
+  List<String> petBottleProductNames = [];
+
+  Future<void> fetchAllProducts() async {
+    try {
+      // Clear existing lists using a single method
+      _clearProductLists();
+
+      // Fetch products from Firestore
+      QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
+
+      // Process each document
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
+
+        _processProductDocument(productData);
+      }
+      // Logging for Five Gallon Products
+      print('--- Five Gallon Products ---');
+      print('Total Five Gallon Products: ${fiveGallonProducts.length}');
+      for (var product in fiveGallonProducts) {
+        print('Product Name: ${product.productName}');
+        print('Product Category: ${product.productCategoryName}');
+        print('---');
+      }
+
+      // Logging for Pet Bottle Products
+      print('\n--- Pet Bottle Products ---');
+      print('Total Pet Bottle Products: ${petBottleProducts.length}');
+      for (var product in petBottleProducts) {
+        print('Product Name: ${product.productName}');
+        print('Product Category: ${product.productCategoryName}');
+        print('---');
+      }
+
+      // Logging for Accessory Products
+      print('\n--- Accessory Products ---');
+      print('Total Accessory Products: ${accessoryProducts.length}');
+      for (var product in accessoryProducts) {
+        print('Product Name: ${product.productName}');
+        print('Product Category: ${product.productCategoryName}');
+        print('---');
+      }
+
+      // Logging for Product Names
+      print('\n--- Product Names ---');
+      print('Accessory Product Names: $accessoryProductNames');
+      print('Pet Bottle Product Names: $petBottleProductNames');
+
+    } catch (e) {
+      print('Error fetching products: $e');
+    }
+    notifyListeners();
+  }
 
 
+  void _clearProductLists() {
+    fiveGallonProducts.clear();
+    petBottleProducts.clear();
+    accessoryProducts.clear();
+    accessoryProductNames.clear();
+    petBottleProductNames.clear();
+  }
+
+  void _processProductDocument(Map<String, dynamic> productData) {
+    // Update dropdown name lists
+    if (productData['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
+      accessoryProductNames.add(productData['PRODUCT_NAME'] ?? '');
+    }
+    if (productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
+      petBottleProductNames.add(productData['PRODUCT_NAME'] ?? '');
+    }
+
+    // Create ProductClass object
+    ProductClass product = ProductClass.fromFirestore(productData);
+
+    // Categorize product
+    switch (product.productCategoryName) {
+      case "Five Gallon Bottle":
+        fiveGallonProducts.add(product);
+        break;
+      case "Pet Bottles":
+        petBottleProducts.add(product);
+        break;
+      case "Accessories":
+        accessoryProducts.add(product);
+        break;
+    }
+  }
+
+  ///---
+  // Product count management
+  List<int> _productQuantities = List.generate(10, (index) => 0);
+
+  int getProductQuantity(int index) => _productQuantities[index];
+
+  void increaseProductQuantity(int index) {
+    _productQuantities[index]++;
+    selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+    notifyListeners();
+  }
+
+  void decreaseProductQuantity(int index) {
+    if (_productQuantities[index] > 0) {
+      _productQuantities[index]--;
+      selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+      notifyListeners();
+    }
+  }
+
+// List to store selected products in the cart
+  List<SelectedProduct> selectedProductsForCC = [];
+
+  void addProductForCC(String productName, String category, AdminProvider adminProvider) {
+    String productPrice = '0.0';
+    int productIndex = -1;
+
+    if (category == 'Accessories') {
+      productIndex = adminProvider.accessoriesNames.indexOf(productName);
+      if (productIndex != -1 &&
+          productIndex < adminProvider.accessoriesLocationPrices.length) {
+        productPrice = adminProvider.accessoriesLocationPrices[productIndex].dubai.offerPrice;
+      }
+    } else if (category == 'Pet Bottles') {
+      productIndex = adminProvider.petBottlesNames.indexOf(productName);
+      if (productIndex != -1 &&
+          productIndex < adminProvider.petBottlesLocationPrices.length) {
+        productPrice = adminProvider.petBottlesLocationPrices[productIndex].dubai.offerPrice;
+      }
+    } else if (category == 'Coupons') {
+      productPrice = '0.0';
+    }
+
+    int existingProductIndex = selectedProductsForCC.indexWhere(
+            (product) => product.productName == productName && product.productCategory == category);
+
+    if (existingProductIndex != -1) {
+      selectedProductsForCC[existingProductIndex].quantity++;
+      _productQuantities[existingProductIndex]++;
+    } else {
+      selectedProductsForCC.add(SelectedProduct(
+        productName: productName,
+        productCategory: category,
+        price: productPrice,
+      ));
+      _productQuantities[selectedProductsForCC.length - 1] = 1;
+    }
+
+    notifyListeners();
+  }
+
+// Function to place customer phone order
+  void addCustomerForCC() async {
+    String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    Map<String, Map<String, dynamic>> orderedProducts = {};
+    for (var product in selectedProductsForCC) {
+      orderedProducts[product.productName] = {
+        'NAME': product.productName,
+        'PRICE': product.productPrice,
+        'PLAN': "",
+        'CATEGORY': product.productCategory,
+        'QUANTITY': product.quantity
+      };
+    }
 
 
-  // void fetchProducts(){
-  //   try{
-  //     db.collection("PRODUCTS").where("field")
-  //   }
-  //   catch(e){
-  //     print("Unable to fetch products for customercare");
-  //   }
-  // }
-  Future<void> addNewCustomerForCC() async {
+    Map<String, dynamic> phoneOrderDetails = {
+      "ORDER_ID": phoneOrderId,
+      "PRODUCTS": orderedProducts,
+
+    };
+
+    await FirebaseFirestore.instance
+        .collection("CUSTOMERS")
+        .doc(phoneOrderId)
+        .set(phoneOrderDetails);
+    print("Details:  ${phoneOrderDetails}");
+    print("---------");
+
+    notifyListeners();
+  }
+
+  ///---
+  int _bottleCount = 0;
+  int get bottleCount => _bottleCount;
+
+  void updateBottleCount(int newCount) {
+    _bottleCount = newCount;
+    notifyListeners(); // If using Provider
+  }
+
+  Future<void> addNewCustomerForCC(BuildContext context) async {
     try{
       print("Started");
-      String id="CCE"+DateTime.now().microsecondsSinceEpoch.toString();
+      String id="CCE"+DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String ?userName= prefs.getString('user_name');
@@ -759,9 +970,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
       map["DELIVARY_DATE"]=selectedDeliveryDate;
+      Map<String, Map<String, dynamic>> productsMap = {};
+      for (var product in selectedProductsForCC) {
+        productsMap[product.productName] = {
+          'NAME': product.productName,
+          'PRICE': product.productPrice,
+          'TOTAL_PRICE': product.priceForFirebase,
+          'CATEGORY': product.productCategory,
+          'QUANTITY': product.quantity
+        };
+      }
+      map["PRODUCTS"] = productsMap;
+
+      // Storing Five Gallon Bottle Details
+      map["FIVE_GALLON_BOTTLE"] = {
+        "PRICE": "",
+        "COUNT":_bottleCount,
+        "DEPOSIT": "",
+        "FACILITY":"",
+        "TOTAL_PRICE": ""
+      };
+
       db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
       print(map);
       print("ID  :"+id);
+      addCustomerForCC();
+      showGreenSnackbar(context, "Successfully added a new customer.");
+      back(context);
       notifyListeners();
     }
     catch(e){
@@ -975,52 +1210,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
   }
-  List<ServiceAgreementModel>allserviceAgreementList=[];
-  void fetchAllServiceAgreement(){
-    try{
-      db.collection("SERVICE_AGREEMENTS").get().then((value) {
-        if(value.docs.isNotEmpty){
-          allserviceAgreementList.clear();
-          for(var element in value.docs){
-            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-            allserviceAgreementList.add(ServiceAgreementModel(
-
-                agreementId: map["AGREEMENT_ID"]??"-",
-                agreementType: map["AGREEMENT_TYPE"]??"",
-                customerId: map["CUSTOMER_ID"]??"",
-                customerName: map["CUSTOMER_NAME"]??"-",
-                customerPhone: map["CUSTOMER_PHONE"]??"-",
-                customerType: map["CUSTOMER_TYPE"]??"-",
-                route: map["ROUTE_NUMBER"]??"-",
-                region: map["REGION"]??"-",
-                buildingName: map["BUILDING_NAME"]??"-",
-                buildingNumber: map["BUILDING_NUMBER"]??"-",
-                addedById:map["ADDED_BY_ID"]??"-",
-                addedByName: map["ADDED_BY_NAME"]??"-",
-                totalPrice: (map["TOTAL_PRICE"]??0).toDouble(),
-                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
-                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
-                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
-              dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
-              requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-              addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
-            )
-
-            );
-            print(map);
-            print("length:${allserviceAgreementList.length}");
-            print("----------------");
-        notifyListeners();
-          }
-        notifyListeners();
-        }
-      },);
-    }
-    catch(e){
-      print("Unable to fetch the service agreement $e");
-    }
-  }
   
 ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
