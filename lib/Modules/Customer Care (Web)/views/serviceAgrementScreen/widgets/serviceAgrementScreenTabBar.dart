@@ -4,7 +4,7 @@ import 'package:provider/provider.dart'; // Import Provider package
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -19,7 +19,7 @@ class ServiceAgreementScreenTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryModel = Provider.of<HomeScreenProvider>(context);
+    final categoryModel = Provider.of<HomeScreenProviderForCC>(context);
 
     return Row(
       children: tabNames.map((tabName) {

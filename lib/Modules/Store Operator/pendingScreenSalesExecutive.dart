@@ -651,6 +651,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   );
                                 }),
                           ),
+
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: PrimaryButton_Widget(
@@ -694,7 +695,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   });
                                 }
 
-                                // നിഷ്കർഷയായി പകർപ്പ് എടുക്കുക - ഇതാണ് അഭിലഷണീയമായ സമീപനം
+
                                 List<Map<String, dynamic>> petBottlesLoadedCopy = [];
                                 for (var item in petBottlesLoaded) {
                                   petBottlesLoadedCopy.add(Map<String, dynamic>.from(item));
@@ -715,7 +716,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   accessoriesUnloadedCopy.add(Map<String, dynamic>.from(item));
                                 }
 
-                                // ഡാറ്റ അപ്ഡേറ്റ് ചെയ്യുക - എല്ലാ ഡാറ്റയും നിങ്ങൾ പകർത്തിയതാണ് ഉപയോഗിക്കുന്നത്
+
                                 provider.updateLists(
                                     fiveGallonLoadingList: fiveGallonLoadingList,
                                     fiveGallonUnloadingList: fiveGallonUnloadingList,

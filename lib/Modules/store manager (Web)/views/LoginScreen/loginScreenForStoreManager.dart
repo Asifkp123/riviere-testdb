@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:pinput/pinput.dart';
 
@@ -221,21 +222,41 @@ class _LoginForm extends StatelessWidget {
 
   Widget _buildLoginButton(
       AuthProviderForStoreManager authProvider, BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: () => authProvider.isOtpSent
-            ? authProvider.login(context)
-            : authProvider.sendOTP(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2C4BA6),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-            style: const TextStyle(fontSize: 18, color: Colors.white)),
-      ),
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context1,value,child) {
+        return SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: ElevatedButton(
+            onPressed: () async {
+              if (authProvider.isOtpSent) {
+                await authProvider.login(context);
+
+                bool loginSuccess = await value.loginStoreManager(context1);
+
+                if (loginSuccess) {
+                  print("Login successful. User data loaded.");
+                  print("Region ID: ${value.currentStaffDetails?.staffRegionId}");
+
+              await value.loadSavedStaffDetails();
+                  await value.getStoreManagerApprovalPendingExecutive();
+                } else {
+                  print("Login failed or user data not loaded properly");
+                }
+              } else {
+                authProvider.sendOTP(context);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2C4BA6),
+              shape:
+                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
+                style: const TextStyle(fontSize: 18, color: Colors.white)),
+          ),
+        );
+      }
     );
   }
 }

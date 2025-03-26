@@ -59,35 +59,30 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               const SizedBox(
                 height: 2,
               ),
-          Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value199, child) {
-              return Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: DropDownButton_Widget(
-                  label: 'Select Complaint',
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context, value199, child) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: DropDownButton_Widget(
+                      label: 'Select Complaint',
 
-                  onTaped: () {
-
-                  },
-
-                  items: value199.complaintCategoryList
-                      .map((ComplaintModel item) => item.complaintName)
-                      .toList(), // Ensure items is a List<String>
-                  onChanged: (String? selectedItem) {
-
-                    // Handle dropdown selection
-                  },
-                ),
-              );
-            },
-          ),
-
-
-
-          sizedBoxHT10,
+                      items: value199.complaintCategoryList
+                          .map((ComplaintModel item) => item.complaintName)
+                          .toList(), // Ensure items is a List<String>
+                      onChanged: (String? selectedItem) {
+                        if (selectedItem != null) {
+                          value199.complaintSelection(selectedItem!);
+                          // Handle dropdown selection
+                        }
+                      },
+                    ),
+                  );
+                },
+              ),
+              sizedBoxHT10,
               Row(
                 children: [
                   const SizedBox(
@@ -104,85 +99,91 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               const SizedBox(
                 height: 2,
               ),
-              Container(
-                height: height / 15,
-                width: width / 1.1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: TextFormField(
-                  keyboardType: TextInputType.name,
-                  decoration: InputDecoration(
-                    hintText: 'Remarks',
-                    hintStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        color: grey9B9B,
-                        fontSize: font12,
-                        fontWeight: wt400,
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context,value12,child) {
+                  return Container(
+                    height: height / 15,
+                    width: width / 1.1,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: TextFormField(
+                      controller:value12.briefTheComplaintCT,
+                      keyboardType: TextInputType.name,
+                      decoration: InputDecoration(
+                        hintText: 'Brief the Complaint',
+                        hintStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: grey9B9B,
+                            fontSize: font12,
+                            fontWeight: wt400,
+                          ),
+                        ),
+                        labelStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: font14,
+                            color: black0000,
+                          ),
+                        ),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                        ),
                       ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Remarks';
+                        }
+                        return null;
+                      },
                     ),
-                    labelStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        color: black0000,
-                      ),
-                    ),
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                    border: const OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Remarks';
-                    }
-                    return null;
-                  },
-                ),
+                  );
+                }
               ),
-
-              const SizedBox(
-                height: 2,
-              ),
-              Container(
-                height: height / 15,
-                width: width / 1.1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: TextFormField(
-                  keyboardType: TextInputType.name,
-                  decoration: InputDecoration(
-                    hintText: 'Customer Message',
-                    hintStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        color: grey9B9B,
-                        fontSize: font12,
-                        fontWeight: wt400,
+              sizedBoxHT10,
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context,value32,child) {
+                  return Container(
+                    height: height / 15,
+                    width: width / 1.1,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: TextFormField(
+                      controller: value32.customerMessageForServiceRequestCT,
+                      keyboardType: TextInputType.name,
+                      decoration: InputDecoration(
+                        hintText: 'Customer Message',
+                        hintStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: grey9B9B,
+                            fontSize: font12,
+                            fontWeight: wt400,
+                          ),
+                        ),
+                        labelStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: font14,
+                            color: black0000,
+                          ),
+                        ),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                        ),
                       ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Customer Message ';
+                        }
+                        return null;
+                      },
                     ),
-                    labelStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        color: black0000,
-                      ),
-                    ),
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                    border: const OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Remarks';
-                    }
-                    return null;
-                  },
-                ),
+                  );
+                }
               ),
-
               Row(
                 children: [
                   Text_Widget(
@@ -193,10 +194,10 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                   ),
                 ],
               ),
-               Assigncheckboxforcustomer(),
+              Assigncheckboxforcustomer(),
               sizedBoxHT10,
               sizedBoxHT20,
-            Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
@@ -211,13 +212,18 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                   const SizedBox(
                     width: 5,
                   ),
-                  Expanded(
-                    child: PrimaryButton_Widget(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      text: 'Submit',
-                    ),
+                  Consumer<CustomerCareWebMainProvider>(
+                    builder: (context1,value34,child) {
+                      return Expanded(
+                        child: PrimaryButton_Widget(
+                          onPressed: () {
+                            value34.submitServiceRequest(context);
+
+                          },
+                          text: 'Submit',
+                        ),
+                      );
+                    }
                   ),
                 ],
               ),

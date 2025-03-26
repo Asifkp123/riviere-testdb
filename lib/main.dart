@@ -23,6 +23,8 @@ import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
@@ -91,6 +93,7 @@ import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.d
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
@@ -208,6 +211,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AdminProviderTwo(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HomeScreenProviderForCC(),
     ),
     ChangeNotifierProvider(
       create: (context) => HomeScreenProvider(),
@@ -335,6 +341,10 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => CustomerCareWebMainProvider(),
     ),
+    //copy of customer care web main provider
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebProvider(),
+    ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerMainProvider(),
     ),
@@ -383,11 +393,7 @@ class MyApp extends StatelessWidget {
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),
-            // home: HomeScreen_CustomerCare(),
-            // home: SplashScreenForSE(),
-            // home: SplashScreen(),
-            home: SplashScreenForSalesMan(),
-            // home: LoopScreen(),
+            home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
           );
         });
   }

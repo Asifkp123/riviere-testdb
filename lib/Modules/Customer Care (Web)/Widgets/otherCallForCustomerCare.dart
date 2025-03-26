@@ -20,6 +20,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    const formElementWidth = 800.0; // Adjust as needed for your design
 
     return AlertDialog(
       backgroundColor: whiteF7F7,
@@ -41,7 +42,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
             builder: (context, value14, child) {
               return SizedBox(
                 height: height / 14,
-                width: width / 2.8,
+                width: width / 2,
                 child: TextFormField(
                   controller: value14.customerMessageForCallOtherCT,
                   decoration: InputDecoration(
@@ -74,7 +75,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   height: height / 4,
-                  width: width / 2.8,
+                  width: width / 2,
                   decoration: BoxDecoration(
                     color: whiteF4F4,
                     borderRadius: BorderRadius.circular(12),
@@ -92,7 +93,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   height: height / 23,
-                  width: width / 2.8,
+                  width: width / 2,
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(12),
@@ -134,7 +135,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
             builder: (context, value, child) {
               return SizedBox(
                 height: height / 14,
-                width: width / 2.8,
+                width: width / 2,
                 child: TextFormField(
                   controller: value.remarkForCallOtherCT,
                   decoration: InputDecoration(
@@ -166,7 +167,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 },
                 child:  Container(
                 height: height / 23,
-                width: width / 5.7,
+                  width: formElementWidth / 3 , // Half of form width minus spacing
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(25),
@@ -249,7 +250,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                     },
                     child: Container(
                       height: height / 23,
-                      width: width / 5.7,
+                      width: formElementWidth / 3 , // Half of form width minus spacing
                       decoration: BoxDecoration(
                         color: blue3F9D,
                         borderRadius: BorderRadius.circular(25),
