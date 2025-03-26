@@ -5,8 +5,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -18,7 +18,8 @@ class LostServiceAgreementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<HomeScreenProvider>(context);
+    final homeProvider = Provider.of<HomeScreenProviderForCC>(context);
+    final extraProvider = Provider.of<CustomerCareWebProvider>(context);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 15;
@@ -49,6 +50,9 @@ class LostServiceAgreementScreen extends StatelessWidget {
                         ],
                       ),
                       child: TextField(
+                        onChanged: (value) {
+                          extraProvider.setSearchQuery(value);
+                        },
                         decoration: InputDecoration(
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 27, vertical: 12),
@@ -56,7 +60,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                             Icons.search,
                             color: grey9B9B,
                           ),
-                          hintText: 'Search Staff Name, Employee ID',
+                          hintText: 'Search by name, ID, phone or salesman',
                           hintStyle: TextStyle(
                               color: grey9B9B,
                               fontSize: 15,
@@ -307,18 +311,98 @@ class LostServiceAgreementScreen extends StatelessWidget {
         SizedBox(
           height: 30,
         ),
-        Consumer<CustomerCareWebMainProvider>(
-          builder: (context,lostProvider,child) {
-            return Flexible(
-              fit: FlexFit.tight,
-              child : _buildAgreementsTable(lostProvider.lostAgreements),
-            );
-          }
+        Consumer<CustomerCareWebProvider>(
+            builder: (context, lostProvider, child) {
+          return Flexible(
+            fit: FlexFit.tight,
+            child: _buildAgreementsTable(lostProvider.lostAgreements,
+                context: context),
+          );
+        }),
+        Container(
+          padding: EdgeInsets.symmetric(vertical: 8.0),
+          color: Colors.blueGrey[50],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                onPressed: extraProvider.lostCurrentPage > 1
+                    ? () => extraProvider.previousLostPage()
+                    : null,
+                icon: Icon(Icons.keyboard_arrow_left),
+              ),
+              Text(
+                "Page ${extraProvider.lostCurrentPage} / ${extraProvider.lostTotalPages}",
+                style: TextStyle(fontSize: 16),
+              ),
+              IconButton(
+                onPressed:
+                    extraProvider.lostCurrentPage < extraProvider.lostTotalPages
+                        ? () => extraProvider.nextLostPage()
+                        : null,
+                icon: Icon(Icons.keyboard_arrow_right),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
-  Widget _buildAgreementsTable(List<ServiceAgreementModel> agreements) {
+
+  Widget _buildAgreementsTable(List<ServiceAgreementModel> agreements,
+      {required BuildContext context}) {
+    final homeProvider =
+        Provider.of<HomeScreenProviderForCC>(context, listen: false);
+    final extraProvider = Provider.of<CustomerCareWebProvider>(context);
+
+    // First filter by date
+    var filteredAgreements = agreements.where((agreement) {
+      final agreementDate =
+          DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+      return homeProvider.isDateInRange(agreementDate);
+    }).toList();
+
+    // Then apply search filters
+    if (extraProvider.searchQuery?.isNotEmpty ?? false) {
+      final query = extraProvider.searchQuery!.toLowerCase();
+      filteredAgreements = filteredAgreements.where((agreement) {
+        return agreement.customerName.toLowerCase().contains(query) ||
+            agreement.customerId.toLowerCase().contains(query) ||
+            agreement.customerPhone.toLowerCase().contains(query) ||
+            agreement.addedByName.toLowerCase().contains(query) ||
+            agreement.customerType.toLowerCase().contains(query) ||
+            agreement.region.toLowerCase().contains(query) ||
+            agreement.route.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    // Apply filters
+    if (extraProvider.selectedRegion != null &&
+        extraProvider.selectedRegion != 'Selected Region' &&
+        extraProvider.selectedRegion != 'All') {
+      filteredAgreements = filteredAgreements
+          .where(
+              (agreement) => agreement.region == extraProvider.selectedRegion)
+          .toList();
+    }
+
+    if (extraProvider.selectedRoute != null &&
+        extraProvider.selectedRoute != 'Selected Rout' &&
+        extraProvider.selectedRoute != 'All') {
+      filteredAgreements = filteredAgreements
+          .where((agreement) => agreement.route == extraProvider.selectedRoute)
+          .toList();
+    }
+
+    // Update total items for pagination
+    extraProvider.setLostTotalItems(filteredAgreements.length);
+
+    // Apply pagination
+    filteredAgreements = filteredAgreements.sublist(
+        extraProvider.lostStartIndex,
+        extraProvider.lostEndIndex > filteredAgreements.length
+            ? filteredAgreements.length
+            : extraProvider.lostEndIndex);
 
     final headings = [
       "SL.No",
@@ -349,8 +433,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
           child: Table(
             border: const TableBorder.symmetric(
               borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  topRight: Radius.circular(10)),
+                  topLeft: Radius.circular(10), topRight: Radius.circular(10)),
               inside: BorderSide(color: Colors.transparent, width: 1),
             ),
             columnWidths: {
@@ -359,38 +442,44 @@ class LostServiceAgreementScreen extends StatelessWidget {
             },
             children: [
               _buildTableRow(headings, isHeading: true),
-              ...List.generate(agreements.length, (index) {
-                final agreement = agreements[index];
+              ...List.generate(filteredAgreements.length, (index) {
+                final agreement = filteredAgreements[index];
 
+                final DateTime dateTime = DateTime.fromMicrosecondsSinceEpoch(
+                    agreement.addedByDateMillis);
 
-                final DateTime dateTime = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-
-
-                final String formattedDate = "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
+                final String formattedDate =
+                    "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
                 String formattedTime = "";
                 int hour = dateTime.hour;
                 String period = hour >= 12 ? "PM" : "AM";
                 hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-                formattedTime = "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
-
+                formattedTime =
+                    "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
 
                 String productType = "";
                 String extraQuantity = "";
 
                 if (agreement.fiveGallonBottle != null) {
                   productType = "5 Gallon Bottle";
-                  extraQuantity = agreement.fiveGallonBottle!["QUANTITY"]?.toString() ?? "";
-                } else if (agreement.products != null && agreement.products!.isNotEmpty) {
-
+                  extraQuantity =
+                      agreement.fiveGallonBottle!["QUANTITY"]?.toString() ?? "";
+                } else if (agreement.products != null &&
+                    agreement.products!.isNotEmpty) {
                   final firstProductKey = agreement.products!.keys.first;
                   productType = firstProductKey;
-                  extraQuantity = agreement.products![firstProductKey]["QUANTITY"]?.toString() ?? "";
+                  extraQuantity = agreement.products![firstProductKey]
+                              ["QUANTITY"]
+                          ?.toString() ??
+                      "";
                 }
 
                 String saleType = "";
                 if (agreement.fiveGallonBottle != null) {
-                  final int deposit = agreement.fiveGallonBottle!["DEPOSIT"] ?? 0;
-                  final int facility = agreement.fiveGallonBottle!["FACILITY"] ?? 0;
+                  final int deposit =
+                      agreement.fiveGallonBottle!["DEPOSIT"] ?? 0;
+                  final int facility =
+                      agreement.fiveGallonBottle!["FACILITY"] ?? 0;
 
                   if (deposit > 0 && facility > 0) {
                     saleType = "DEPOSIT, FACILITY";
@@ -401,9 +490,13 @@ class LostServiceAgreementScreen extends StatelessWidget {
                   }
                 }
 
-
                 final List<String> rowData = [
-                  (index + 1).toString(),
+                  // Calculate serial number based on current page
+                  ((extraProvider.lostCurrentPage - 1) *
+                              CustomerCareWebProvider.itemsPerPage +
+                          index +
+                          1)
+                      .toString(),
                   agreement.region,
                   agreement.route,
                   formattedDate,
@@ -422,7 +515,8 @@ class LostServiceAgreementScreen extends StatelessWidget {
                   "Download"
                 ];
 
-                return _buildTableRow(rowData, isHeading: false, isOddRow: index % 2 == 1);
+                return _buildTableRow(rowData,
+                    isHeading: false, isOddRow: index % 2 == 1);
               }),
             ],
           ),
@@ -433,10 +527,10 @@ class LostServiceAgreementScreen extends StatelessWidget {
 }
 
 TableRow _buildTableRow(
-    List<String> cells, {
-      required bool isHeading,
-      bool isOddRow = false,
-    }) {
+  List<String> cells, {
+  required bool isHeading,
+  bool isOddRow = false,
+}) {
   return TableRow(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.only(
@@ -448,41 +542,41 @@ TableRow _buildTableRow(
       Widget content;
       cell == 'Download'
           ? content = Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          decoration: BoxDecoration(
-              color: blue8ED0, borderRadius: BorderRadius.circular(10)),
-          alignment: Alignment.center,
-          padding:
-          const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          child: Text(
-            'Download',
-            textAlign: TextAlign.center,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: whiteFFFF,
-            ),
-          ),
-        ),
-      )
+              alignment: Alignment.centerLeft,
+              child: Container(
+                decoration: BoxDecoration(
+                    color: blue8ED0, borderRadius: BorderRadius.circular(10)),
+                alignment: Alignment.center,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                child: Text(
+                  'Download',
+                  textAlign: TextAlign.center,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontWeight: wt500,
+                    fontSize: font12,
+                    color: whiteFFFF,
+                  ),
+                ),
+              ),
+            )
           : content = Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-        child: Text(
-          cell,
-          textAlign: TextAlign.center,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.poppins(
-            fontWeight: wt500,
-            fontSize: font12,
-            color: black1111,
-          ),
-        ),
-      );
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+              child: Text(
+                cell,
+                textAlign: TextAlign.center,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontWeight: wt500,
+                  fontSize: font12,
+                  color: black1111,
+                ),
+              ),
+            );
 
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),

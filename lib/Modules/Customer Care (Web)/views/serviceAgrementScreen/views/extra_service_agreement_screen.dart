@@ -5,12 +5,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/utils/agreement_pdf_export.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../modalClass/modals.dart';
 
 class ExtraServiceAgreementScreen extends StatelessWidget {
@@ -18,8 +19,10 @@ class ExtraServiceAgreementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => CustomerCareWebMainProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CustomerCareWebProvider()),
+      ],
       child: _ExtraServiceAgreementContent(),
     );
   }
@@ -28,8 +31,8 @@ class ExtraServiceAgreementScreen extends StatelessWidget {
 class _ExtraServiceAgreementContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<HomeScreenProvider>(context);
-    final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
+    final homeProvider = Provider.of<HomeScreenProviderForCC>(context);
+    final extraProvider = Provider.of<CustomerCareWebProvider>(context);
 
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
@@ -327,7 +330,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 30),
+        SizedBox(height: 10),
         Flexible(
           fit: FlexFit.tight,
           child: extraProvider.isLoading
@@ -337,6 +340,32 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                   : _buildAgreementsTable(extraProvider.extraAgreements,
                       context: context),
         ),
+        Container(
+          padding: EdgeInsets.symmetric(vertical: 8.0),
+          color: Colors.blueGrey[50],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                onPressed: extraProvider.extraCurrentPage > 1
+                    ? () => extraProvider.previousExtraPage()
+                    : null,
+                icon: Icon(Icons.keyboard_arrow_left),
+              ),
+              Text(
+                "Page ${extraProvider.extraCurrentPage} / ${extraProvider.extraTotalPages}",
+                style: TextStyle(fontSize: 16),
+              ),
+              IconButton(
+                onPressed: extraProvider.extraCurrentPage <
+                        extraProvider.extraTotalPages
+                    ? () => extraProvider.nextExtraPage()
+                    : null,
+                icon: Icon(Icons.keyboard_arrow_right),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -344,8 +373,8 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
   Widget _buildAgreementsTable(List<ServiceAgreementModel> agreements,
       {required BuildContext context}) {
     final homeProvider =
-        Provider.of<HomeScreenProvider>(context, listen: false);
-    final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
+        Provider.of<HomeScreenProviderForCC>(context, listen: false);
+    final extraProvider = Provider.of<CustomerCareWebProvider>(context);
 
     // First filter by date
     var filteredAgreements = agreements.where((agreement) {
@@ -390,6 +419,16 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
           .where((agreement) => agreement.route == extraProvider.selectedRoute)
           .toList();
     }
+
+    // Update total items for pagination
+    extraProvider.setExtraTotalItems(filteredAgreements.length);
+
+    // Apply pagination
+    filteredAgreements = filteredAgreements.sublist(
+        extraProvider.extraStartIndex,
+        extraProvider.extraEndIndex > filteredAgreements.length
+            ? filteredAgreements.length
+            : extraProvider.extraEndIndex);
 
     final headings = [
       "SL.No",
@@ -480,7 +519,12 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                           : "";
 
                       final List<String> rowData = [
-                        (index + 1).toString(),
+                        // Calculate serial number based on current page
+                        ((extraProvider.extraCurrentPage - 1) *
+                                    CustomerCareWebProvider.itemsPerPage +
+                                index +
+                                1)
+                            .toString(),
                         agreement.region,
                         agreement.route,
                         formattedDate,
@@ -500,7 +544,9 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                       ];
 
                       return _buildTableRow(rowData,
-                          isHeading: false, isOddRow: index % 2 == 1);
+                          isHeading: false,
+                          isOddRow: index % 2 == 1,
+                          agreement: agreement);
                     }),
                   ],
                 ),
@@ -516,6 +562,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
     List<String> cells, {
     required bool isHeading,
     bool isOddRow = false,
+    ServiceAgreementModel? agreement,
   }) {
     return TableRow(
       decoration: BoxDecoration(
@@ -526,45 +573,58 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
       ),
       children: cells.map((cell) {
         Widget content;
-        cell == 'Download'
-            ? content = Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: blue8ED0, borderRadius: BorderRadius.circular(10)),
-                  alignment: Alignment.center,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                  child: Text(
-                    'Download',
-                    textAlign: TextAlign.center,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
-                      fontWeight: wt500,
-                      fontSize: font12,
-                      color: whiteFFFF,
-                    ),
-                  ),
+        if (cell == 'Download' && agreement != null) {
+          content = Align(
+            alignment: Alignment.centerLeft,
+            child: InkWell(
+              onTap: () async {
+                try {
+                  await AgreementPdfExport.generateAndDownloadAgreementPdf(
+                    agreement: agreement,
+                  );
+                } catch (e) {
+                  print('Error generating PDF: $e');
+                }
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: blue8ED0,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              )
-            : content = Container(
                 alignment: Alignment.center,
                 padding:
                     const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                 child: Text(
-                  cell,
+                  'Download',
                   textAlign: TextAlign.center,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontWeight: wt500,
                     fontSize: font12,
-                    color: black1111,
+                    color: whiteFFFF,
                   ),
                 ),
-              );
-
+              ),
+            ),
+          );
+        } else {
+          content = Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+            child: Text(
+              cell,
+              textAlign: TextAlign.center,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                fontWeight: wt500,
+                fontSize: font12,
+                color: black1111,
+              ),
+            ),
+          );
+        }
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
           child: content,

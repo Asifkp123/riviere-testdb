@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/views/product_wise_sale_screen.dart';
 
@@ -68,50 +69,56 @@ class SalesReportForSalesMan extends StatelessWidget {
           ),
         ),
         sizedBoxHT16,
-        InkWell(
-          onTap: () {
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ProductWiseSaleScreen(),
-                ));
-          },
-          child: Container(
-            margin: EdgeInsets.symmetric(horizontal: 14),
-            padding: EdgeInsets.only(left: 15),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: blue8ED0,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: width / 20,
-                  height: height / 40,
-                  decoration: const BoxDecoration(
-                      image: DecorationImage(
-                    image: AssetImage('assets/icons/inventory_Icon.png'),
-                    fit: BoxFit.cover,
-                  )),
+        Consumer2<SaleReportScreenProvider,SalesManProvider>(
+          builder: (context13,salesReportPro,salesmanPro,child) {
+            return InkWell(
+              onTap: () {
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                String formattedDate = DateFormat('E,dd MMM').format(day);
+                salesmanPro.updateHomeDate(formattedDate,day);
+                salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate);
+              callNext(ProductWiseSaleScreen(userId: userId,), context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.only(left: 15),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: blue8ED0,
                 ),
-                sizedBoxWT10,
-                Text_Widget(
-                  text: 'Product wise sales ',
-                  fontSize: font14,
-                  fontweight: wt500,
-                  color: whiteFFFF,
+                child: Row(
+                  children: [
+                    Container(
+                      width: width / 20,
+                      height: height / 40,
+                      decoration: const BoxDecoration(
+                          image: DecorationImage(
+                        image: AssetImage('assets/icons/inventory_Icon.png'),
+                        fit: BoxFit.cover,
+                      )),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: 'Product wise sales ',
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: whiteFFFF,
+                    ),
+                    Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        // callNext(ProductWiseSaleScreen(), context);
+                      },
+                      icon: Icon(Icons.navigate_next_outlined,
+                          color: whiteFFFF, size: 15),
+                    ),
+                  ],
                 ),
-                Spacer(),
-                IconButton(
-                  onPressed: () {
-                    callNext(ProductWiseSaleScreen(), context);
-                  },
-                  icon: Icon(Icons.navigate_next_outlined,
-                      color: whiteFFFF, size: 15),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          }
         ),
         sizedBoxHT16,
         Consumer<SaleReportScreenProvider>(
