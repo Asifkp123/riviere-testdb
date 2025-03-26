@@ -186,8 +186,8 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*dsrSaleCount;
     cancelMap["PAYMENT_TYPE"]=selectedSalePaymentType;
     cancelMap["CUSTOMER_ID"]=customerData.customerId;
-    cancelMap["CUSTOMER_PHONE"]=customerData.phone;
-    cancelMap["CUSTOMER_NAME"]=customerData.name;
+    cancelMap["CUSTOMER_PHONE"]=customerData.customerPhone;
+    cancelMap["CUSTOMER_NAME"]=customerData.customerName;
     cancelMap["ROUTE_NUMBER"]=customerData.route;
     cancelMap["BUILDING_NAME"]=customerData.buildingName;
     cancelMap["BUILDING_NUMBER"]=customerData.buildingNumber;
@@ -470,8 +470,7 @@ bool customerDetailsLoading=false;
    Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
      try {
        debugPrint('Customer id $customerId');
-       final docSnapshot = await db.collection('customers_test').doc(customerId).get();
-
+       final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
        if (docSnapshot.exists) {
          debugPrint('Customer with phone $customerId exist');
          try {
@@ -601,8 +600,8 @@ bool customerDetailsLoading=false;
   phoneMap["PHONE_ORDER_ID"]=key;
   phoneMap["ADDED_DATE"]=DateTime.now();
   phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  phoneMap["CUSTOMER_NAME"]=customerData.name;
-  phoneMap["CUSTOMER_PHONE"]=customerData.phone;
+  phoneMap["CUSTOMER_NAME"]=customerData.customerName;
+  phoneMap["CUSTOMER_PHONE"]=customerData.customerPhone;
   phoneMap["CUSTOMER_ID"]=customerData.customerId;
   phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
   phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
@@ -748,6 +747,7 @@ clearSaleDetailsControllers(){
   }
      notifyListeners();
 }
+
 notifySalesShowCount(CustomerDetailsModel customerData){
   showDSRSaleCount=customerData.dsrBottles;
   notifyListeners();
@@ -842,6 +842,7 @@ notifyAgreementPdf(bool value){
 
    List<String> selectedPaymentTypes = [];
    Map<String, TextEditingController> paymentControllers = {};
+
    void togglePaymentSelection(String value) {
      if (selectedPaymentTypes.contains(value)) {
        selectedPaymentTypes.remove(value);
@@ -854,7 +855,7 @@ notifyAgreementPdf(bool value){
    }
 
 /// important part of salesman
-   Future<void> addDailySales(CustomerDetailsModel customerData, String key) async {
+   Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
        final userData = await getUserData();
        final db = FirebaseFirestore.instance;
@@ -863,7 +864,9 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> returnAgreementMap = {};
        Map<String, dynamic> lostAgreementMap = {};
        Map<String, dynamic> cancelAgreementMap = {};
-
+       for (var paymentType in selectedPaymentTypes) {
+         salesMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
+       }
        // Base sales data
        populateBaseSalesData(salesMap, userData, customerData,key);
 
@@ -901,6 +904,15 @@ notifyAgreementPdf(bool value){
        rethrow;
      }
    }
+   isCreditSale(CustomerDetailsModel customerData,String salesmanId,String salesmanName,String salesmanPhone){
+     HashMap<String, Object> salesmanMap = HashMap();
+     salesmanMap["CUSTOMER_ID"]=customerData.customerId;
+     salesmanMap["CUSTOMER_NAME"]=customerData.customerName;
+     salesmanMap["CUSTOMER_PHONE"]=customerData.customerPhone;
+
+     db.collection("STAFF_DETAILS").doc(salesmanId).set({},SetOptions(merge: true));
+
+   }
 
    void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) {
@@ -917,8 +929,8 @@ notifyAgreementPdf(bool value){
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "PAYMENT_TYPE": selectedSalePaymentType,
        "CUSTOMER_ID": customerData.customerId,
-       "CUSTOMER_PHONE": customerData.phone,
-       "CUSTOMER_NAME": customerData.name,
+       "CUSTOMER_PHONE": customerData.customerPhone,
+       "CUSTOMER_NAME": customerData.customerName,
        "ROUTE_NUMBER": customerData.route,
        "BUILDING_NAME": customerData.buildingName,
        "BUILDING_NUMBER": customerData.buildingNumber,
@@ -947,8 +959,7 @@ notifyAgreementPdf(bool value){
      updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
          extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
 
-     if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) &&
-         customerData.customerId.isNotEmpty) {
+     if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
            extraProductsMap, customerData, key, userData, "EXTRA", "Ex", extraAgreementGrandTotal);
      }
@@ -1070,8 +1081,8 @@ notifyAgreementPdf(bool value){
          "REQUIRED_BOTTLES": customerData.dsrBottles,
          "CUSTOMER_TYPE": customerData.classification,
          "CUSTOMER_ID": customerData.customerId,
-         "CUSTOMER_NAME": customerData.name,
-         "CUSTOMER_PHONE": customerData.phone,
+         "CUSTOMER_NAME": customerData.customerName,
+         "CUSTOMER_PHONE": customerData.customerPhone,
          "STREET": customerData.streetName,
          "BUILDING_NAME": customerData.buildingName,
          "BUILDING_NUMBER": customerData.buildingNumber,
@@ -1164,7 +1175,9 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> productsMap, CustomerDetailsModel customerData, String key,
        Map<String, dynamic> userData, String agreementType, String prefix, double totalPrice,
        {Map<String, dynamic>? extraFields}) async {
-
+     for (var paymentType in selectedPaymentTypes) {
+       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
+     }
      final fiveGallonData = {
        "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -1193,8 +1206,8 @@ notifyAgreementPdf(bool value){
        "REQUIRED_BOTTLES": customerData.dsrBottles,
        "CUSTOMER_TYPE": customerData.classification,
        "CUSTOMER_ID": customerData.customerId,
-       "CUSTOMER_NAME": customerData.name,
-       "CUSTOMER_PHONE": customerData.phone,
+       "CUSTOMER_NAME": customerData.customerName,
+       "CUSTOMER_PHONE": customerData.customerPhone,
        "STREET": customerData.streetName,
        "BUILDING_NAME": customerData.buildingName,
        "BUILDING_NUMBER": customerData.buildingNumber,
@@ -1578,7 +1591,7 @@ clearExtraAgreementControllers(){
        }
      });
    }
-   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromWhere, CustomerDetailsModel customerData) async {
+   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromResendOtp, CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -1618,10 +1631,10 @@ clearExtraAgreementControllers(){
              backgroundColor: Colors.green,
            ),
          );
-         if(fromWhere!="ResendOtp"){
-           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,), context);
+         if(fromResendOtp!="ResendOtp"){
+           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
          }else{
-           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,), context);
+           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId), context);
          }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -1638,13 +1651,15 @@ clearExtraAgreementControllers(){
      }
    }
 
-   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData ){
+   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
     if(otpNumber==enteredOtp){
       notifyAgreementPdf(true);
       salesDetailsGrandTotalSum(customerData);
       dsrSaleCount=0;
       switch(agreementType){
         case "Cancel":
+          String key = DateTime.now().microsecondsSinceEpoch.toString();
+          addDailySales(customerData,key,fromWhere,phoneOrderId);
           cancelGrandTotal(customerData);
           notifyCancelAgreement();
           break;
@@ -1678,14 +1693,14 @@ clearExtraAgreementControllers(){
    }
      notifyListeners();
    }
-   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData){
+   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
      dsrSaleCount=0;
      notifyAgreementPdf(true);
      salesDetailsGrandTotalSum(customerData);
      switch(agreementType){
        case "Cancel":
          String key = DateTime.now().microsecondsSinceEpoch.toString();
-         addDailySales(customerData,key);
+         addDailySales(customerData,key,fromWhere,phoneOrderId);
          notifyCancelAgreement();
          cancelGrandTotal(customerData);
          break;

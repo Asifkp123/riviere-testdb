@@ -87,12 +87,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: customerData.name,
+                                  text: customerData.customerName,
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
                                 Text_Widget(
-                                  text: customerData.phone,
+                                  text: customerData.customerPhone,
                                   fontSize: font14,
                                 ),
                                 Container(
@@ -210,7 +210,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   sizedBoxWT20,
                                   InkWell(
                                     onTap: () {
-                                      whatsappLaunch(number: customerData.phone, message: '');
+                                      whatsappLaunch(number: customerData.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -220,7 +220,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   sizedBoxWT20,
                                   InkWell(
                                     onTap: () {
-                                      launchUrl(Uri.parse("tel://${customerData.phone}"));
+                                      launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
                                     },
                                     child: Image.asset(
                                       'assets/callButton.png',
@@ -580,7 +580,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   if(customerData.coupons.isNotEmpty){
                                     customerData.coupons.forEach((key, value) {
                                       items.add({
-                                        'name': value.name,
+                                        'name': value.customerName,
                                         'type': 'Sale',
                                         'quantity':1,
                                         'rate': value.price?.toString() ?? '0.00',
@@ -590,9 +590,9 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   }
                                   double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                   final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
-                                    customerName: customerData.name,
+                                    customerName: customerData.customerName,
                                     address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
-                                    phone: customerData.phone,
+                                    phone: customerData.customerPhone,
                                     email: customerData.email,
                                     refNo:customerData.customerId.substring(customerData.customerId.length - 3),
                                     date: provider.outputDateFormat.format(customerData.createdAt!),
@@ -773,7 +773,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: "${item.name}",
+                                  text: "${item.customerName}",
                                   fontSize: font14,
                                 ),
                                 Text_Widget(

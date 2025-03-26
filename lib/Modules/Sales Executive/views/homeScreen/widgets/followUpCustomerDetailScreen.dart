@@ -96,12 +96,12 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: customerData.name,
+                                text: customerData.customerName,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text:customerData.phone,
+                                text:customerData.customerPhone,
                                 fontSize: font14,
                               ),
                               Container(
@@ -187,7 +187,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    whatsappLaunch(number: customerData.phone, message: '');
+                                    whatsappLaunch(number: customerData.customerPhone, message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -197,7 +197,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    launchUrl(Uri.parse("tel://${customerData.phone}"));
+                                    launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
@@ -660,7 +660,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: '', phoneOrderId: '',),
                   ));
             }),
       ),

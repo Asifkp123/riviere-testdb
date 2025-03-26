@@ -163,7 +163,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          customerData.name,
+                                          customerData.customerName,
                                           style: GoogleFonts.inter(
                                             fontSize: 10,
                                             color: Colors.black,
@@ -180,7 +180,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           maxLines: 1,
                                         ),
                                         Text(
-                                          customerData.phone,
+                                          customerData.customerPhone,
                                           style: GoogleFonts.inter(
                                             fontSize: 8,
                                             color: Colors.black,
@@ -704,7 +704,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          customerData.name,
+                                          customerData.customerName,
                                           style: GoogleFonts.inter(
                                             fontSize: 10,
                                             color: Colors.black,
@@ -721,7 +721,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           maxLines: 1,
                                         ),
                                         Text(
-                                          customerData.phone,
+                                          customerData.customerPhone,
                                           style: GoogleFonts.inter(
                                             fontSize: 8,
                                             color: Colors.black,
@@ -1347,7 +1347,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        customerData.name,
+                        customerData.customerName,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: Colors.black,
@@ -1364,7 +1364,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         maxLines: 1,
                       ),
                       Text(
-                        customerData.phone,
+                        customerData.customerPhone,
                         style: GoogleFonts.inter(
                           fontSize: 8,
                           color: Colors.black,
@@ -1758,7 +1758,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                               ),
                                TextSpan(
                                 text:
-                                customerData.name,
+                                customerData.customerName,
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black,

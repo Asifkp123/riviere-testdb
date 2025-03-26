@@ -1002,12 +1002,12 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text:customer.name,
+                                text:customer.customerName,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: customer.phone,
+                                text: customer.customerPhone,
                                 fontSize: font14,
                               ),
                               Container(
