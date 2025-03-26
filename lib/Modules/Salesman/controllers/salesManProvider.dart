@@ -678,6 +678,8 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus){
             orderDate,
               map["FIVE_GALLON_BOTTLE"]??0,
             map["CUSTOMER_PRICE"]??0,
+            map["REASON"]??'',
+            map["CANCELLATION_TYPE"]??'',
           ));
           notifyListeners();
 

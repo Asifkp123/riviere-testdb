@@ -97,7 +97,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width*.75,
+                      width: width*.65,
                       child: Text_Widget(
                         text: customerData.buildingName,
                         fontSize: font14,

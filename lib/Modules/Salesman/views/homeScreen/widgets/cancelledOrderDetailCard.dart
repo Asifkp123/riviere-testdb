@@ -10,8 +10,12 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
 
+import '../../../../Sales Executive/models/EnquiryModel.dart';
+import '../../../models/SalesManPhoneOrderModel.dart';
+
 class CancelledOrderDetailCard extends StatelessWidget {
-  const CancelledOrderDetailCard({super.key});
+  SalesManPhoneOrderModel customerData;
+   CancelledOrderDetailCard({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +42,10 @@ class CancelledOrderDetailCard extends StatelessWidget {
               color: grey5454,
             ),
           ),
-          const Align(
+           Align(
             alignment: Alignment.centerLeft,
             child: Text_Widget(
-              text: "The product failed quality check before dispatch",
+              text: customerData.cancelReason,
               fontSize: 9,
               fontweight: FontWeight.w400,
               color: redF0303,
@@ -71,7 +75,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Residency Customer',
+                        text: customerData.customerCategory,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -94,37 +98,48 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Text_Widget(
-                      text: 'Demo Building Name',
-                      fontSize: font14,
-                      fontweight: wt500,
+                    child: SizedBox(
+                      width: width*.65,
+                      child: Text_Widget(
+                        text:customerData.buildingName,
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
                     ),
                   )
                 ],
               ),
-              const Stack(
-                children: [
-                  SizedBox(
-                    width: 30,
-                    child: Icon(
-                      Icons.circle,
-                      size: 14,
-                      color: greenCF08,
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    child: Icon(
-                      Icons.remove_circle,
-                      size: 14,
-                      color: red30000,
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (customerData.dndStatus == "YES")
+                      const Icon(
+                        Icons.remove_circle,
+                        size: 13.5,
+                        color: red30000,
+                      ),
+
+                    if (customerData.customerStatus == "VACATION")
+                      CircleAvatar(
+                        radius: 6,
+                        backgroundColor: yellowD200,
+                        child: Center(
+                          child: Image.asset(
+                            'assets/icons/markVacation_Img.png',
+                            color: whiteFFFF,
+                            fit: BoxFit.cover,
+                            scale: 6,
+                          ),
+                        ),
+                      ),
+
+                  ],
+                ),
               ),
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData))
         ],
       ),
     );
