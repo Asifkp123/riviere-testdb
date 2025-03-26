@@ -1834,6 +1834,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'CUSTOMER_NAME': customerData['NAME'] ?? '',
         'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
+        'CUSTOMER_DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -1857,6 +1862,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
        if(designationID==selectedJobRollID){
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
 
        }
       return TicketResult(success: true, message: 'Ticket raised successfully');
@@ -1886,46 +1892,88 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? remark,
     String? customerMessage,
   }) async {
-    print("1111111");
+    // print("1111111");
 
     otherCallLoading();
-    final selectedRole = jobRollsList.firstWhere(
-          (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),).jobRollName;
 
-    print("Selected Role: $selectedRole");
-    print("222222222");
+
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName;  // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID;  // Selected Role ID
+
+
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    final ticketData = {
-      'customerId': customerId,
-      'role': selectedRole,
-      'remark': remark ?? '',
-      'customerMessage': customerMessage ?? '',
-      'createdAt': FieldValue.serverTimestamp(),
-    };
-
-    if (compressedImage != null) {
-      ticketData['image'] = Blob(compressedImage!);
-      print(
-          "Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
-    }
-
-    print("3333333333");
-
     try {
-      await db
-          .collection("OTHERCALL")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      print("OTHERCALL added successfully");
-      return TicketResult(success: true, message: 'OTHERCALL  successfully');
-    } catch (e) {
-      print("Error adding OTHERCALL to Firestore: $e");
-      return TicketResult(success: false, message: 'Failed to OTHERCALL : $e');
-    } finally {
-      otherCallLoaded();
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_REGION': customerData['REGION'] ?? '',
+        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'CUSTOMER_NAME': customerData['NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
+        'CUSTOMER_DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        // 'ISSUE': selectedComplaint,
+        'ROLE': selectedRole,
+        'COMPLAINT_BRIEF': remark ?? '',
+        'remark': remark ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "OTHERCALL",
+      };
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+
+      }
+
+
+      db.collection("OTHERCALL").doc(key).set(ticketData, SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      if(designationID==selectedJobRollID){
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }
+      return TicketResult(success: true, message: 'Other call raised successfully');
     }
+
+    catch (e) {
+      return TicketResult(success: false, message: 'Failed Other call: $e');
+    }
+
+
+
   }
 
   Future<String> uploadImageToStorage(Uint8List imageBytes) async {
@@ -2000,57 +2048,102 @@ String selectedComplaint="";
     notifyListeners();
   }
 
-  Future<void> submitServiceRequest(BuildContext context) async {
+  Future<TicketResult> submitServiceRequest(BuildContext context, String customerId) async {
     if (selectedComplaint.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Please select at least one complaint.")),
       );
-      return;
+      return TicketResult(success: false, message: 'Failed to raise ticket: No complaint selected');
     }
 
-    final selectedRole = jobRollsList.firstWhere(
+    final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),
-    ).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
 
-    if (briefTheComplaintCT.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Brief the complaint is required.")),
-      );
-      return;
-    }
+    String selectedRole = selectedJobRoll.jobRollName;  // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID;  // Selected Role ID
+
+    // if (briefTheComplaintCT.text.isEmpty) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text("Brief the complaint is required.")),
+    //   );
+    //   return TicketResult(success: false, message: 'Failed to raise ticket: Complaint brief required');
+    // }
+
     if (customerMessageForServiceRequestCT.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Customer message is required.")),
       );
-      return;
+      return TicketResult(success: false, message: 'Failed to raise ticket: Customer message required');
     }
 
-    try {
-       FirebaseFirestore.instance.collection('SERVICE_REQUESTS').add({
-        'selectedComplaints': selectedComplaint,
-        'briefComplaint': briefTheComplaintCT.text,
-         'role': selectedRole,
-         'customerMessage': customerMessageForServiceRequestCT.text,
-        'timestamp': FieldValue.serverTimestamp(),
-      });
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Complaint submitted successfully")),
-      );
-      finish(context);
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_REGION': customerData['REGION'] ?? '',
+        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'CUSTOMER_NAME': customerData['NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
+        'CUSTOMER_DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ISSUE': selectedComplaint,
+        'ROLE': selectedRole,
+        'COMPLAINT_BRIEF': briefTheComplaintCT.text,
+        'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SERVICE_REQUEST",
+      };
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+
+       db.collection("SERVICE_REQUEST").doc(key).set(ticketData, SetOptions(merge: true));
+       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      if (designationID == selectedJobRollID) {
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+      }
 
       // Clear fields after submission
       selectedComplaint = "";
       briefTheComplaintCT.clear();
       customerMessageForServiceRequestCT.clear();
       notifyListeners();
+
+      finish(context);
+
+      return TicketResult(success: true, message: 'Service request added successfully');
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error submitting SERVICE_REQUESTS: $e")),
-      );
+      return TicketResult(success: false, message: 'Failed to add service request ticket: $e');
     }
   }
+
   bool isLoadingJobRoles = false;
   bool hasError = false;
 List<JobRolls> jobRollsList=[];
