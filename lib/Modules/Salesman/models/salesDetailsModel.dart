@@ -102,7 +102,7 @@ class SummaryDetailsModel {
       'RETURN_BOTTLES': returnBottles,
       'GRAND_TOTAL': grandTotal,
       'CUSTOMER_PRICE': customerPrice,
-      'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(), // No null check needed
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
     };
   }

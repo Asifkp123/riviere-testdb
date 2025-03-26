@@ -2218,6 +2218,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+   // Inventory report functions ............
+
 
   TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();
   TextEditingController unloadedFiveGallonBottleWareHouseController = TextEditingController();
