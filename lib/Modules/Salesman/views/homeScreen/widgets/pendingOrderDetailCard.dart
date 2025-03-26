@@ -241,30 +241,39 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.toggleDismiss();
-            salesmanPro.clearExtraAgreementControllers();
-            salesmanPro.clearReturnControllers();
-            salesmanPro.clearLostControllers();
-            salesmanPro.clearCancelAgreement();
-            salesmanPro.clearSaleDetailsControllers();
-            salesmanPro.notifyAgreementPdf(false);
-            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
-            if (customerDetailsModel != null) {
-              salesmanPro.showOtherProducts(customerDetailsModel);
-              salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-              salesmanPro.notifySalesShowCount(customerDetailsModel);
-              callNext(SalesDetailsScreen(
-                  customerData: customerDetailsModel,
-                  addedByPhone: addedByPhone,
-                  addedById: addedById,
-                  addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,
-                ),
-                context,
-              );
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Customer details not found')),
-              );
+            switch(salesmanHomePro.currentTabPhoneOrder){
+              case "Pending":
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.clearSaleDetailsControllers();
+                salesmanPro.notifyAgreementPdf(false);
+                var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+                if (customerDetailsModel != null) {
+                  salesmanPro.showOtherProducts(customerDetailsModel);
+                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  callNext(SalesDetailsScreen(
+                    customerData: customerDetailsModel,
+                    addedByPhone: addedByPhone,
+                    addedById: addedById,
+                    addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,), context,
+                  );
+                }
+                else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Customer details not found')),
+                  );
+                }
+                break;
+                case "Completed":
+                break;
+              default:
+                break;
+
             }
+
 
             // callNext(SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
           },
