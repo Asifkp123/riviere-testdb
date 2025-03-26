@@ -393,7 +393,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            home: SplashScreenForSalesMan(),
+            home: HomeScreen_CustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
           );

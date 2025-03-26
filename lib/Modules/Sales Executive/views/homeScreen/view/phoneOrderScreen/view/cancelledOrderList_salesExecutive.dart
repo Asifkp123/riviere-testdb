@@ -10,7 +10,8 @@ class CancelledOrdersList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-        itemBuilder: (context, index) => const CancelledOrderDetailCard(),
+        itemBuilder: (context, index) =>  SizedBox(),
+        // itemBuilder: (context, index) =>  CancelledOrderDetailCard(customerData: null,),
         separatorBuilder: (context, index) => sizedBoxHT10,
         itemCount: 3);
   }
