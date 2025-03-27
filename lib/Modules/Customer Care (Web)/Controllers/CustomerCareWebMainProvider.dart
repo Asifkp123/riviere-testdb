@@ -37,7 +37,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getCustomerPhoneOrder();
     fetchData();
     fetchAllProducts();
-
+    fetchRegions();
     fetchData();
     getOffersForCC();
     getComplaintCategory();
@@ -488,7 +488,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
             regionList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
           }
         }
         notifyListeners();
@@ -2033,25 +2033,83 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> markCustomerVacation(String customer) async {
+  Future<bool> markCustomerVacation(
+      String customerId, {
+        String? remark,
+        String? customerMessage,
+        String? selectedRole,
+        Uint8List? compressedImage,
+        String? selectedJobRollID,
+      }) async {
     if (vacationFromDate == null || vacationToDate == null) {
       debugPrint('Vacation dates not set');
       return false;
     }
 
-    try {
-      debugPrint('Updating vacation status for customer: ${customer}');
-      debugPrint('From: ${vacationFromDate!.toIso8601String()}');
-      debugPrint('To: ${vacationToDate!.toIso8601String()}');
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('id') ?? 'Unknown';
+    String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
-      await db.collection('CUSTOMERS').doc(customer).update({
+    try {
+      // Update vacation status
+       db.collection('CUSTOMERS').doc(customerId).update({
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-        'VACATION_UPDATED_BY': 'Fasil',
+        'VACATION_UPDATED_BY': forwardedById,
       });
+
+      // Fetch customer data
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (!customerDoc.exists) {
+        debugPrint('Customer $customerId not found');
+        return false;
+      }
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Ticket data
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'ROLE': selectedRole ?? '',
+        'COMPLAINT_BRIEF': remark ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "MARK VACATION",
+        'VACATION_STATUS': 'On Vacation',
+        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        '-doneVACATION_UPDATED_BY': forwardedById, // Consistent with customer update
+      };
+
+      // Generate a key for the ticket
+      String key = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Write ticket data
+      await db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
+      if (designationID == selectedJobRollID) {
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+      } else {
+         db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+      }
 
       clearVacationData();
       debugPrint('Vacation marked successfully');
@@ -2061,6 +2119,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return false;
     }
   }
+
+
+
 
   // Get the selected option's value (if any)
 
@@ -2218,16 +2279,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
       final ticketData = {
-        'CUSTOMER_ID': customerId,
-        'CUSTOMER_REGION': customerData['REGION'] ?? '',
-        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'CUSTOMER_NAME': customerData['NAME'] ?? '',
-        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
-        'CUSTOMER_DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
-        'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-        'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
-        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'CUSTOMER_ROOM_NUMBER': customerData['CUSTOMER_ROOM_NUMBER'] ?? '',
+      'CUSTOMER_ID': customerId,
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'NAME': customerData['NAME'] ?? '',
+      'PHONE': customerData['PHONE'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ROUTE': customerData['ROUTE'] ?? '',
+      'ADDED_BY_NAME': forwardedByName,
+
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2318,15 +2381,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
-        'CUSTOMER_REGION': customerData['REGION'] ?? '',
-        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'CUSTOMER_NAME': customerData['NAME'] ?? '',
-        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
-        'CUSTOMER_DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
-        'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-        'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'CUSTOMER_ROOM_NUMBER': customerData['CUSTOMER_ROOM_NUMBER'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2493,15 +2557,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
-        'CUSTOMER_REGION': customerData['REGION'] ?? '',
-        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'CUSTOMER_NAME': customerData['NAME'] ?? '',
-        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
-        'CUSTOMER_DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
-        'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-        'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'CUSTOMER_ROOM_NUMBER': customerData['CUSTOMER_ROOM_NUMBER'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2915,7 +2994,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
             regionModelList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
           }
           if (selectedRegionForFilterCustomer != null &&
               regionModelList.any((region) =>
@@ -3119,6 +3198,339 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void changeTab(int index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Region list for dropdown
+  List<RegionModel> _regionsList = [];
+  List<RegionModel> get regionsList => _regionsList;
+
+  Future<void> fetchRegions() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _regionsList.add(RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
+              false
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+  void selectRegion(int index) {
+    print(index);
+    for (int i = 0; i < _regionsList.length; i++) {
+      _regionsList[i].isSelected = (i == index);
+    }
+    _regionsList = List.from(_regionsList); // Force new reference
     notifyListeners();
   }
 }

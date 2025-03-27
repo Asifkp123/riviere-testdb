@@ -3,7 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class RegionModel {
   String regionId;
   String regionName;
-  RegionModel(this.regionId, this.regionName);
+  bool isSelected;
+  RegionModel(this.regionId, this.regionName,this.isSelected);
 }
 
 // Update BuildingsDetails class to include route and location
