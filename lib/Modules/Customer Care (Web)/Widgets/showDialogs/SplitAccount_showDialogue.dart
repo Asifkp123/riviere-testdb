@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../Admin(web)/models/adminModels.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
 
 class SplitAccount_showDialogue extends StatelessWidget {
   const SplitAccount_showDialogue({super.key});
@@ -40,152 +44,70 @@ class SplitAccount_showDialogue extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            Column(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Text_Widget(
-                      text: "Select Region",
-                      fontSize: font10,
-                      fontweight: wt400,
-                      color: grey9B9B,
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      width: width / 10,
-                      height: height / 26,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(17),
-                        color: blue8ED0,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            color: whiteFFFF,
-                            size: 14,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Dubai",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          )
-                        ],
-                      ),
-                    ),
-                    // sizedBoxWT5,
-                    Container(
-                      width: width / 10,
-                      height: height / 26,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(17),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            color: grey5454,
-                            size: 14,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Abu Dhabi",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                    ),
-                    Container(
-                      width: width / 10,
-                      height: height / 26,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(17),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            color: grey5454,
-                            size: 14,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Al Ain",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                    ),
-                    Container(
-                      width: width / 10,
-                      height: height / 26,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(17),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            color: grey5454,
-                            size: 14,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Sharjah",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                    ),
-                    Container(
-                      width: width / 10,
-                      height: height / 26,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(17),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            color: grey5454,
-                            size: 14,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Ajman",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                    )
-                  ],
+                Text(
+                  "Select Region",
+                  style: TextStyle(
+                    fontSize: font10,
+                    fontWeight: wt400,
+                    color: grey9B9B,
+                  ),
                 ),
               ],
             ),
-            sizedBoxHT20,
+            SizedBox(height: 8), // Add some spacing
+            Selector<CustomerCareWebMainProvider, List<RegionModel>>(
+              selector: (_, provider) => provider.regionsList,
+              builder: (context, regions, child) {
+                return Wrap(
+                  spacing: 10, // Space between buttons
+                  runSpacing: 10, // Space between rows if it wraps
+                  children: regions.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final region = entry.value;
+                    return GestureDetector(
+                      onTap: () {
+                        context.read<CustomerCareWebMainProvider>().selectRegion(index);
+                      },
+                      child: Container(
+                        width: width / 10,
+                        height: height / 26,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(17),
+                          color: region.isSelected ? blue8ED0 : whiteFFFF,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.location_on_rounded,
+                              color: region.isSelected ? whiteFFFF : grey5454,
+                              size: 14,
+                            ),
+                            sizedBoxWT5,
+                            Text(
+                              region.regionName,
+                              style: TextStyle(
+                                fontSize: font10,
+                                fontWeight: wt400,
+                                color: region.isSelected ? whiteFFFF : grey5454,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+
+          ],
+        ),            sizedBoxHT20,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

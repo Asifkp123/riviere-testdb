@@ -52,8 +52,8 @@ class _SplashScreenState extends State<SplashScreen> {
         if(result=="Login Success"){
           if(designation=="Customer Care"){
 
-            // pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
-            pushAndRemoveUntil(PendingTasksHomeForCustomerCare(), context);
+            pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
+            // pushAndRemoveUntil(PendingTasksHomeForCustomerCare(), context);
           }
         }else{
           pushAndRemoveUntil(LoginScreen_CustomerCare(), context);

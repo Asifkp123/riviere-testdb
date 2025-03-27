@@ -392,12 +392,12 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            home: HomeScreen_CustomerCare(),
+            home: SplashScreen(),
             // home: LoginScreenForCustomerCare()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),
-         
+            home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
           );
         });
   }

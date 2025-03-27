@@ -16,6 +16,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../General Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import '../controllers/customerDetailScreenController.dart';
 
@@ -47,17 +49,72 @@ void showShiftLocationForSMDialog(BuildContext context,) {
                     fontweight: wt600,
                   ),
                   sizedBoxHT10,
-                  TextFormField_Widget_for_RegionDropDown(
-                    dropdownItems: ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"],
-                    title: "Region ",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Street name';
-                      }
-                      return null;
-                    },
-                    borderColor:Colors.transparent,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            "Select Region",
+                            style: TextStyle(
+                              fontSize: font10,
+                              fontWeight: wt400,
+                              color: grey9B9B,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8), // Add some spacing
+                      Selector<CustomerCareWebMainProvider, List<RegionModel>>(
+                        selector: (_, provider) => provider.regionsList,
+                        builder: (context, regions, child) {
+                          return Wrap(
+                            spacing: 10, // Space between buttons
+                            runSpacing: 10, // Space between rows if it wraps
+                            children: regions.asMap().entries.map((entry) {
+                              final index = entry.key;
+                              final region = entry.value;
+                              return GestureDetector(
+                                onTap: () async {
+                                  context.read<CustomerCareWebMainProvider>().selectRegion(index);
+                                  List<String> regionRoutes = await context.read<CustomerCareWebMainProvider>()
+                                      .getRoutesByRegionCC(context, region.regionName);
+
+                                },
+                                child: Container(
+                                  width: width / 10,
+                                  height: height / 26,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(17),
+                                    color: region.isSelected ? blue8ED0 : whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.location_on_rounded,
+                                        color: region.isSelected ? whiteFFFF : grey5454,
+                                        size: 14,
+                                      ),
+                                      sizedBoxWT5,
+                                      Text(
+                                        region.regionName,
+                                        style: TextStyle(
+                                          fontSize: font10,
+                                          fontWeight: wt400,
+                                          color: region.isSelected ? whiteFFFF : grey5454,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        },
+                      ),
+
+                    ],
                   ),
 
                   TextFormField_Widget(
