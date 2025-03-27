@@ -397,7 +397,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "TRANSFER_TYPE": "LOADED",
         "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedDocId,
         "ID": loadedDocId,
-        "LOADED_FIVE_GALLON_BOTTLE": loadedBottles,
+        "FILLED_FIVE_GALLON_BOTTLE": loadedBottles,
         "EMPTY_FIVE_GALLON_BOTTLE": loadedEmptyBottles,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": currentStaffDetails?.staffId,
@@ -445,7 +445,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             ? commonId
             : unloadedDocId,
         "ID": unloadedDocId,
-        "LOADED_FIVE_GALLON_BOTTLE": unloadedBottles,
+        "FILLED_FIVE_GALLON_BOTTLE": unloadedBottles,
         "EMPTY_FIVE_GALLON_BOTTLE": unloadedEmptyBottles,
         "OTHER_PRODUCTS": unloadedProducts,
         "ADDED_BY": currentStaffDetails?.staffId,
@@ -480,6 +480,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  String formatDateClose(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
+  }
+
+  String formatTimeClose(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+
   StockTransferClass? stockTransferDataRoute;
 
   Future<void> getTransferDataForRoute(String routeName) async {
@@ -505,7 +522,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
 
 
-          unloadedFiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+          unloadedFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
           unloadedEmptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
         );
 
@@ -597,7 +614,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Process five gallon bottles
         if (transferType == "LOADED") {
           // Add to loaded totals
-          int loadedFiveGallon = int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int loadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int loadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
           totalFiveGallon += loadedFiveGallon;
@@ -684,7 +701,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
         else if (transferType == "UNLOADED") {
           // Add to unloaded totals
-          int unloadedFiveGallon = int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
           totalUnloadedFiveGallon += unloadedFiveGallon;
@@ -1112,8 +1129,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesBalanceListUIForRoute.clear();
       notifyListeners();
 
+      DateTime now = DateTime.now();
+      DateTime todayStart = DateTime(now.year, now.month, now.day);
+      DateTime tomorrowStart = todayStart.add(Duration(days: 1));
+
       var querySnapshot = await db.collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+          .where("ADDED_DATE", isLessThan: Timestamp.fromDate(tomorrowStart))
           .get();
 
       print("Query returned ${querySnapshot.docs.length} documents");
@@ -1144,7 +1167,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Process five gallon bottles
         if (transferType == "LOADED") {
           // Add to loaded totals
-          int loadedFiveGallon = int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int loadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int loadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
           totalFiveGallon += loadedFiveGallon;
@@ -1231,7 +1254,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
         else if (transferType == "UNLOADED") {
           // Add to unloaded totals
-          int unloadedFiveGallon = int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
           totalUnloadedFiveGallon += unloadedFiveGallon;
@@ -1736,6 +1759,117 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+  // home screen route salseExecutive status count fetch.....
+
+  Future<Map<String, int>> getStatusCounts(String region) async {
+    List<StaffDetailsClass> executives = regionSalesExecutives[region] ?? [];
+
+    Map<String, int> statusCounts = {
+      'Total Routes': executives.length,
+      'Closed': 0,
+      'Pending': 0,
+      'Approval Pending': 0
+    };
+
+    // Fetch status for each executive from Firestore
+    for (var executive in executives) {
+      String status = await _fetchExecutiveStatus(executive.staffName);
+
+      switch (status) {
+        case 'Closed':
+          statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
+          break;
+        case 'Pending':
+          statusCounts['Pending'] = (statusCounts['Pending'] ?? 0) + 1;
+          break;
+        case 'Approval Pending':
+          statusCounts['Approval Pending'] = (statusCounts['Approval Pending'] ?? 0) + 1;
+          break;
+      }
+    }
+
+    return statusCounts;
+  }
+  Future<String> _fetchExecutiveStatus(String executiveName) async {
+    try {
+      var querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveName)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        return "Pending";
+      }
+
+      String firstStatus = querySnapshot.docs.first.data()["TRANSFER_STATUS"] ?? "Pending";
+
+      bool allSameStatus = querySnapshot.docs.every((doc) {
+        String docStatus = doc.data()["TRANSFER_STATUS"] ?? "Pending";
+        return docStatus == firstStatus;
+      });
+
+      return allSameStatus ? firstStatus : "Pending";
+    } catch (e) {
+      print("Error fetching status for $executiveName: $e");
+      return "Pending";
+    }
+  }
+
+  Future<Map<String, int>> getStatusCountsRoute(List<String> routes) async {
+    Map<String, int> statusCounts = {
+      'Total Routes': routes.length,
+      'Closed': 0,
+      'Pending': 0,
+      'Approval Pending': 0
+    };
+
+    // Fetch status for each route from Firestore
+    for (var routeName in routes) {
+      String status = await _fetchRouteStatus(routeName);
+
+      switch (status) {
+        case 'Closed':
+          statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
+          break;
+        case 'Pending':
+          statusCounts['Pending'] = (statusCounts['Pending'] ?? 0) + 1;
+          break;
+        case 'Approval Pending':
+          statusCounts['Approval Pending'] = (statusCounts['Approval Pending'] ?? 0) + 1;
+          break;
+      }
+    }
+
+    return statusCounts;
+  }
+
+// Fetch individual route status from Firestore
+  Future<String> _fetchRouteStatus(String routeName) async {
+    try {
+      var querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeName)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        return "Pending";
+      }
+
+      String firstStatus = querySnapshot.docs.first.data()["TRANSFER_STATUS"] ?? "Pending";
+
+      bool allSameStatus = querySnapshot.docs.every((doc) {
+        String docStatus = doc.data()["TRANSFER_STATUS"] ?? "Pending";
+        return docStatus == firstStatus;
+      });
+
+      return allSameStatus ? firstStatus : "Pending";
+    } catch (e) {
+      print("Error fetching status for $routeName: $e");
+      return "Pending";
+    }
+  }
+
+
 // Helper function to safely convert to List<String>
 
   List<String> getStringList(dynamic value) {
@@ -1913,7 +2047,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Get the document data
         var docData = doc.data() as Map<String, dynamic>;
 
-        int fiveGallonBottle = docData["LOADED_FIVE_GALLON_BOTTLE"] ?? 0;
+        int fiveGallonBottle = docData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyFiveGallonBottle = docData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         print(
@@ -2478,9 +2612,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Check if this is for Filled Five Gallon Bottle or not
         if (productFilter == "Filled Five Gallon Bottle" || productFilter.isEmpty) {
           if (transferType == "LOADED") {
-            loadedBottles = data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0;
+            loadedBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           } else if (transferType == "UNLOADED") {
-            unloadedBottles = data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0;
+            unloadedBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           }
         }
 

@@ -663,7 +663,7 @@ class ExistingCustomer_Details extends StatelessWidget {
     showDialog(
     context: context,
     builder: (BuildContext context) {
-    return const ServiceRequestForCustomerCare();
+    return  ServiceRequestForCustomerCare(cusID: customer,);
     },
     );
                                       },

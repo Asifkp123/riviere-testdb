@@ -2,14 +2,27 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
+import '../../Controllers/testPaginationProvider.dart'; // Changed to PaginationProviderTest
 
-class PendingTaskCancelledOrdersForCC extends StatelessWidget {
+class PendingTaskCancelledOrdersForCC extends StatefulWidget {
   const PendingTaskCancelledOrdersForCC({super.key});
+
+  @override
+  _PendingTaskCancelledOrdersForCCState createState() => _PendingTaskCancelledOrdersForCCState();
+}
+
+class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskCancelledOrdersForCC> {
+  @override
+  void initState() {
+    super.initState();
+    // Call fetchPendingTasks when the widget is first initialized
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PaginationProviderTest>(context, listen: false).fetchPendingTasks();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,75 +35,57 @@ class PendingTaskCancelledOrdersForCC extends StatelessWidget {
     return Flexible(
       fit: FlexFit.tight,
       child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal, // Enable horizontal scrolling
-        child: Consumer<MainProvider>(
+        scrollDirection: Axis.horizontal,
+        child: Consumer<PaginationProviderTest>( // Changed to PaginationProviderTest
           builder: (context, val, _) {
             final headings = [
-              "SL.No", "Region", "Route", "Agent Name","Customer Type","Customer Name",
+              "SL.No", "Region", "Route", "Agent Name", "Customer Type", "Customer Name",
               "Customer ID", "Mobile Number", "Service Day", "DSR Bottles", "Building Name",
-              "Floor Number", "Room Number","5 Gallon Bottle","Dispenser","Payment Type", "Urgent Order", "Date of Order", "Time of Order",
-              "Customer Message","Assigned To","Date of Delivery","Delivery Status","Cancelled By","Role","Call","Follow-Up Status","Follow Up By"
-            ];
-
-            final rowData = [
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Pending", "Raheem",
-              ],
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Pending", "Raheem",
-              ],
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Pending", "Raheem",
-              ],
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Pending", "Raheem",
-              ],
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Pending", "Raheem",
-              ],
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Pending", "Raheem",
-              ], [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Completed", "Raheem",
-              ],
-              [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Completed", "Raheem",
-              ], [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Completed", "Raheem",
-              ], [
-                "1", "Dubai", "106", "Muhammed Ch", "Residence Customer","Aflah Shadil","10265",
-                "+971 2-8765432", "Monday", "2", "Shadhiya STC","12","56","1","1","Cash","Urgent Order","08/12/2024","10:30 AM", "------------",
-                "Salesman","08/12/2024","Cancelled", "Aflah","Customer","Call", "Completed", "Raheem",
-              ],
-
-
-
-
+              "Floor Number", "Room Number", "5 Gallon Bottle", "Dispenser", "Payment Type",
+              "Urgent Order", "Date of Order", "Time of Order", "Customer Message",
+              "Assigned To", "Date of Delivery", "Delivery Status", "Cancelled By", "Role",
+              "Call", "Follow-Up Status", "Follow Up By"
             ];
 
             final List<TableRow> dataRows = [];
-            for (int index = 0; index < rowData.length; index++) {
+            for (int index = 0; index < val.paginatedTasks.length; index++) {
+              final task = val.paginatedTasks[index];
+              final rowData = [
+                "${index + 1}", // SL.No
+                task.customerRegion,
+                task.customerRoute,
+                task.forwardedByName, // Using forwardedByName for Agent Name
+                "Residence Customer", // Placeholder (update if you have customer type data)
+                task.customerName,
+                task.customerId,
+                task.customerPhone,
+                "Monday", // Placeholder (update if you have service day data)
+                "2", // Placeholder (update if you have DSR bottles data)
+               // " task.buildingName.isEmpty" ? "----------" :" task.buildingName",
+              false ? "----------" :" task.buildingName",
+                // "task.floorNumber.isEmpty" ? "----------" : "task.floorNumber",
+                false ? "----------" : "task.floorNumber",
+                // task.roomNumber.isEmpty ? "----------" : "task.roomNumber",
+                false ? "----------" : "task.roomNumber",
+                "1", // Placeholder (update if you have 5 Gallon Bottle data)
+                "1", // Placeholder (update if you have Dispenser data)
+                "Cash", // Placeholder (update if you have Payment Type data)
+                "Urgent Order", // Placeholder (update if you have Urgent Order data)
+                task.date,
+                task.time,
+                task.customerMessage.isEmpty ? "------------" : task.customerMessage,
+                "Salesman", // Placeholder (update if you have Assigned To data)
+                task.date, // Using same date for delivery (update if separate data exists)
+                "Cancelled", // Placeholder (update if you have Delivery Status data)
+                task.customerName, // Using customerName for Cancelled By (update if separate data exists)
+                task.role,
+                "Call", // Placeholder action
+                "Pending", // Placeholder (update if you have Follow-Up Status data)
+                task.forwardedByName, // Using forwardedByName for Follow Up By (update if separate data exists)
+              ];
               dataRows.add(
                 _buildTableRow(
-                  rowData[index],
+                  rowData,
                   isHeading: false,
                   isOddRow: index % 2 == 1,
                 ),
@@ -108,7 +103,7 @@ class PendingTaskCancelledOrdersForCC extends StatelessWidget {
                 },
                 children: [
                   _buildTableRow(headings, isHeading: true),
-                  ...dataRows, // Data rows
+                  ...dataRows,
                 ],
               ),
             );
@@ -117,6 +112,7 @@ class PendingTaskCancelledOrdersForCC extends StatelessWidget {
       ),
     );
   }
+
   TableRow _buildTableRow(
       List<String> cells, {
         required bool isHeading,
@@ -124,9 +120,7 @@ class PendingTaskCancelledOrdersForCC extends StatelessWidget {
       }) {
     return TableRow(
       decoration: BoxDecoration(
-        color: isHeading
-            ? blueDDF3
-            : (isOddRow ? whiteF4F4 : whiteFFFF),
+        color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
         Widget content;

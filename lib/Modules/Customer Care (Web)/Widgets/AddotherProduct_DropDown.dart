@@ -60,17 +60,21 @@ class AddOtherProductDropDown extends StatelessWidget {
                               ],
                             ),
                             sizedBoxHT10,
-                            // _buildCategory(
-                            //     "Coupons",
-                            //     [
-                            //       "Buy 28 Bottle Cooler",
-                            //       "Buy 58 Bottle",
-                            //       "Buy 28 Bottle"
-                            //     ],
-                            //     width,
-                            //     height,
-                            //     context),
-                            _buildCouponCategory("Coupons", context),
+                            _buildCategory(
+                                "Coupons",
+                                [
+                                  '28 bottle + Cooler',
+                                  '28 bottle',
+                                  '58 bottle',
+                                  '11 bottle'
+                                  // "Buy 28 Bottle Cooler",
+                                  // "Buy 58 Bottle",
+                                  // "Buy 28 Bottle"
+                                ],
+                                width,
+                                height,
+                                context),
+                            // _buildCouponCategory("Coupons", context),
 
                             sizedBoxHT10,
                             _buildCategory("Accessories",
@@ -132,7 +136,7 @@ class AddOtherProductDropDown extends StatelessWidget {
             sizedBoxHT3,
             Wrap(
               spacing: 5,
-              children: couponProvider.coupons.map((coupon) {
+              children: couponProvider.couponsList.map((coupon) {
                 return InkWell(
                   onTap: () {
                     final adminProvider =

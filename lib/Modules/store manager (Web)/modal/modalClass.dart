@@ -80,66 +80,94 @@ class StockTransferClassForStoreManager {
   });
 }
 
-//
-// // all report classeess...........
-// class InventoryTransaction {
-//   final String id;
-//   final int totalCount; // ഒരൊറ്റ മൊത്തം കണക്ക് വേരിയബിൾ
-//   final String regionName;
-//   final String addedBy;
-//   final DateTime addedDate;
-//   final String inventoryStatus;
-//   final String unitName;
-//   final String remarks;
-//   final int emptyFiveGallonBottle;
-//   final int filledFiveGallonBottle;
-//   final List<ProductDetail> otherProducts;
-//
-//   InventoryTransaction({
-//     required this.id,
-//     required this.totalCount, // ഇനി ഒരൊറ്റ മൊത്തം കണക്ക്
-//     required this.regionName,
-//     required this.addedBy,
-//     required this.addedDate,
-//     required this.inventoryStatus,
-//     required this.unitName,
-//     required this.remarks,
-//     required this.emptyFiveGallonBottle,
-//     required this.filledFiveGallonBottle,
-//     required this.otherProducts,
-//   });
-//
-//   // ഫയർബേസ് ഡോക്യുമെന്റിൽ നിന്ന് ഡാറ്റ നേടുന്ന ഫാക്ടറി കണ്സ്ട്രക്ടർ
-//   factory InventoryTransaction.fromFirestore(Map<String, dynamic> doc) {
-//     // ഉൽപ്പന്നങ്ങൾ
-//     List<ProductDetail> products = (doc['OTHER_PRODUCTS'] as List?)
-//         ?.map((product) => ProductDetail.fromMap(product))
-//         .toList() ?? [];
-//
-//     // മൊത്തം ഉൽപ്പന്ന കണക്ക് കണക്കാക്കൽ
-//     int totalProductCount = products.fold(
-//         0,
-//             (sum, product) => sum + (product.productQuantity ?? 0)
-//     );
-//
-//     // മൊത്തം കണക്ക് - എല്ലാ ഉൽപ്പന്നങ്ങളുടെയും കണക്ക്
-//     int totalCount = (doc['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) +
-//         (doc['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) +
-//         totalProductCount;
-//
-//     return InventoryTransaction(
-//       id: doc['ID'] ?? '',
-//       regionName: doc['REGION_NAME'] ?? '',
-//       addedBy: doc['ADDED_BY'] ?? '',
-//       addedDate: DateTime.parse(doc['ADDED_DATE'] ?? DateTime.now().toString()),
-//       inventoryStatus: doc['INVENTORY_STATUS'] ?? '',
-//       unitName: doc['UNIT_NAME'] ?? '',
-//       remarks: doc['REMARKS'] ?? '',
-//       emptyFiveGallonBottle: doc['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-//       filledFiveGallonBottle: doc['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
-//       otherProducts: products,
-//
-//       totalCount: totalCount,
-//     );
-//   }
-// }
+
+// inventory report Classs..............
+
+class ProductDetail {
+  final String productId;
+  final String productName;
+  final String productCategory;
+  final int productQuantity;
+
+  ProductDetail({
+    required this.productId,
+    required this.productName,
+    required this.productCategory,
+    required this.productQuantity,
+  });
+
+  factory ProductDetail.fromMap(Map<String, dynamic> map) {
+    return ProductDetail(
+      productId: map['PRODUCT_ID'] ?? '',
+      productName: map['PRODUCT_NAME'] ?? '',
+      productCategory: map['PRODUCT_CATEGORY'] ?? '',
+      productQuantity: map['PRODUCT_QUANTITY'] is int
+          ? map['PRODUCT_QUANTITY']
+          : int.tryParse(map['PRODUCT_QUANTITY']?.toString() ?? '0') ?? 0,
+    );
+  }
+}
+
+class InventoryReportClass {
+  final String id;
+  final String transferTo;
+  final String executiveName;
+  final String regionName;
+  final String addedBy;
+  final DateTime addedDate;
+  final String inventoryStatus;
+  final String unitName;
+  final String remarks;
+  final int emptyFiveGallonBottle;
+  final int filledFiveGallonBottle;
+  final List<ProductDetail> otherProducts;
+  final String routeNo;
+  final int loadedCount;
+  final int unloadedCount;
+
+  InventoryReportClass({
+    required this.id,
+    required this.transferTo,
+    required this.executiveName,
+    required this.regionName,
+    required this.addedBy,
+    required this.addedDate,
+    required this.inventoryStatus,
+    required this.unitName,
+    required this.remarks,
+    required this.emptyFiveGallonBottle,
+    required this.filledFiveGallonBottle,
+    required this.otherProducts,
+    required this.routeNo,
+    required this.loadedCount,
+    required this.unloadedCount,
+  });
+
+  factory InventoryReportClass.fromFirestore(Map<String, dynamic> doc) {
+    List<ProductDetail> products = (doc['OTHER_PRODUCTS'] as List?)
+        ?.map((product) => ProductDetail.fromMap(
+        product is Map<String, dynamic>
+            ? product
+            : <String, dynamic>{}
+    ))
+        .toList() ?? [];
+
+    return InventoryReportClass(
+      id: doc['ID'] ?? '',
+      transferTo: doc['TRANSFER_TO'] ?? '',
+      executiveName: doc['SALES_EXECUTIVE_NAME'] ?? '',
+      regionName: doc['REGION_NAME'] ?? '',
+      addedBy: doc['ADDED_BY'] ?? '',
+      addedDate: DateTime.parse(doc['ADDED_DATE'] ?? DateTime.now().toString()),
+      inventoryStatus: doc['INVENTORY_STATUS'] ?? '',
+      unitName: doc['UNIT_NAME'] ?? '',
+      remarks: doc['REMARKS'] ?? '',
+      emptyFiveGallonBottle: doc['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+      filledFiveGallonBottle: doc['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
+      otherProducts: products,
+      routeNo: doc['ROUTE_NO'] ?? '',
+      loadedCount: doc['LOADED_COUNT'] ?? 0,
+      unloadedCount: doc['UNLOADED_COUNT'] ?? 0,
+    );
+  }
+}
