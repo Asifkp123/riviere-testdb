@@ -1429,78 +1429,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     notifyListeners();
   }
-  // void processFetchedActivities(List<DocumentSnapshot> docs){
-  //   activityList.clear();
-  //   filterActivityList.clear();
-  //   int startSerialNumber=activityCurrentPageIndex*activityPageSize+1;
-  //   for(int i=0;i<docs.length;i++){
-  //     var doc = docs[i];
-  //     Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-  //
-  //     String createdAt = "-";
-  //     if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-  //       createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
-  //     }
-  //     String formattedTime = "-";
-  //     if (map["TIME"] != null && map["TIME"] is String) {
-  //       try {
-  //         DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
-  //         formattedTime = DateFormat('hh:mm a').format(parsedTime);
-  //       } catch (e) {
-  //         formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
-  //       }
-  //     }
-  //     String formattedDate = "-";
-  //     if (map["DATE"] != null) {
-  //       if (map["DATE"] is Timestamp) {
-  //         formattedDate = DateFormat('dd-MM-yyyy')
-  //             .format((map["DATE"] as Timestamp).toDate());
-  //       } else if (map["DATE"] is String) {
-  //         try {
-  //           DateTime parsedDate = DateTime.parse(map["DATE"]);
-  //           formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-  //         } catch (e) {
-  //           formattedDate = map["DATE"]; // Fallback if parsing fails
-  //         }
-  //       }
-  //     }
-  //
-  //     activityList.add(ActivityModel
-  //
-  //       startSerialNumber+i,
-  //       doc.id,
-  //       map["CALL_TYPE"]??"-",
-  //       map["COMPLAINT_BRIEF"]??"-",
-  //       // map["CREATED_AT"]??"-",
-  //       // map["CREATED_AT"] != null ? (map["CREATED_AT"] as Timestamp).toDate() : DateTime.now(),
-  //       createdAt,
-  //       map["CUSTOMER_ID"]??"-",
-  //       map["CUSTOMER_MESSAGE"]??"-",
-  //       map["CUSTOMER_NAME"]??"-",
-  //       map["CUSTOMER_PHONE_NUMBER"]??"-",
-  //       map["CUSTOMER_REGION"]??"-",
-  //       map["CUSTOMER_ROUTE"]??"-",
-  //       formattedDate,
-  //       map["FORWARDED_BY_ID"]??"-",
-  //       map["FORWARDED_BY_NAME"]??"-",
-  //       map["ISSUE"]??"-",
-  //       map["ROLE"]??"-",
-  //       formattedTime,
-  //       map["CUSTOMER_BUILDING_NAME"]??"-",
-  //       map["CUSTOMER_CATEGORY"]??"-",
-  //       map["CUSTOMER_DELIVERY_DAY"]??"-",
-  //       map["CUSTOMER_FLOOR_NO"]??"-",
-  //       map["CUSTOMER_ROOM_NO"]??"-",
-  //       // map["image"]??"-"
-  //     ));
-  //
-  //     print("act=={$map}");
-  //     notifyListeners();
-  //   }
-  //   filterActivityList=List.from(activityList);
-  //   notifyListeners();
-  //
-  // }
+
   void processFetchedActivities(List<DocumentSnapshot> docs){
     activityList.clear();
     filterActivityList.clear();
