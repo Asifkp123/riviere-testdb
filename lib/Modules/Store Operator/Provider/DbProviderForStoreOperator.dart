@@ -1129,8 +1129,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesBalanceListUIForRoute.clear();
       notifyListeners();
 
+      DateTime now = DateTime.now();
+      DateTime todayStart = DateTime(now.year, now.month, now.day);
+      DateTime tomorrowStart = todayStart.add(Duration(days: 1));
+
       var querySnapshot = await db.collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+          .where("ADDED_DATE", isLessThan: Timestamp.fromDate(tomorrowStart))
           .get();
 
       print("Query returned ${querySnapshot.docs.length} documents");
