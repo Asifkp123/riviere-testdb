@@ -86,6 +86,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     provider.selectRegion(index);
+                                    provider.toggleRegion(region.regionName);
                                   },
                                   child: Container(
                                     width: width / 10,
@@ -123,16 +124,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     ),
 
                     sizedBoxHT10,
-                    Row(
-                      children: [ 
-                        Text_Widget(
-                          text: "Route",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey9B9B,
-                        ),
-                      ],
-                    ),
+
 
 
                     const SizedBox(height: 16),

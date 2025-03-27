@@ -1,6 +1,9 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:provider/provider.dart';
 
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Constants/myColors.dart';
 import '../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../views/AdvancedSearch.dart';
@@ -33,6 +36,9 @@ class RouteSelector extends StatelessWidget {
               // focusNode: customerFormData.routeFocus,
               // nextFocusNode: customerFormData.locationFocus,
               autofocus: true,
+              titleStyle: TextStyle(fontSize: font10,
+                fontWeight:wt400 ,
+                color: grey9B9B,),
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
                 routeValue.setroute(selection);

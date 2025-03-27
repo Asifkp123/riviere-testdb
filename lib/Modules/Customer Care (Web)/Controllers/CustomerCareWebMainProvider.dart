@@ -476,6 +476,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleRegion(String method) {
     _regionName = method;
+    print(_regionName+"ASdasdasdasd");
     notifyListeners();
   }
 
@@ -2298,6 +2299,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'FORWARDED_BY_NAME': forwardedByName,
         'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -2398,6 +2400,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'FORWARDED_BY_NAME': forwardedByName,
         // 'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -2588,6 +2592,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'FORWARDED_BY_NAME': forwardedByName,
         'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
