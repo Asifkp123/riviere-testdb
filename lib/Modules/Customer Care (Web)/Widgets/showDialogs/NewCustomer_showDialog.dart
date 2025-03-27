@@ -436,27 +436,27 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     ],
                   ),
                   sizedBoxHT10,
-                  Consumer<AdminProvider>(
-                      builder: (context, adminProvider, child) {
-                    final suppliers = adminProvider.getSupplierNames();
-                    return KeyboardAutocompleteTextField(
-                      title: 'Current Suppliers',
-                      width: MediaQuery.of(context).size.width / 3,
-                      options: suppliers,
-                      hintText: "Select Supplier",
+                  // Consumer<AdminProvider>(
+                  //     builder: (context, adminProvider, child) {
+                  //   final suppliers = adminProvider.getSupplierNames();
+                  //   return KeyboardAutocompleteTextField(
+                  //     title: 'Current Suppliers',
+                  //     width: MediaQuery.of(context).size.width / 3,
+                  //     options: suppliers,
+                  //     hintText: "Select Supplier",
 
-                      dropdownHeight: 250,
-                      focusNode: adminProvider.currentSupplierFocusNode,
-                      nextFocusNode:
-                          adminProvider.currentWeeklyConsumptionFocus,
-                      autofocus: true, // First field gets autofocus
-                      onOptionSelected: (String selection) {
-                        adminProvider.updateSupplier(selection);
-                        adminProvider.currentSupplierController.text =
-                            selection;
-                      },
-                    );
-                  }),
+                  //     dropdownHeight: 250,
+                  //     focusNode: adminProvider.currentSupplierFocusNode,
+                  //     nextFocusNode:
+                  //         adminProvider.currentWeeklyConsumptionFocus,
+                  //     autofocus: true, // First field gets autofocus
+                  //     onOptionSelected: (String selection) {
+                  //       adminProvider.updateSupplier(selection);
+                  //       adminProvider.currentSupplierController.text =
+                  //           selection;
+                  //     },
+                  //   );
+                  // }),
                   sizedBoxHT10,
                   buildTextField(
                       currentWeeklyConsumptionController,
@@ -751,4 +751,3 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     );
   }
 }
-

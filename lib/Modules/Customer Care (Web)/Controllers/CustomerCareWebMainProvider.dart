@@ -1,6 +1,12 @@
+import 'dart:math';
+
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:excel/excel.dart';
+import 'dart:io';
+import 'dart:html' as html;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:path_provider/path_provider.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
@@ -25,12 +31,12 @@ import '../modalClass/jobRoles.dart';
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
-     getRegionsForAdmin();
+    getRegionsForAdmin();
     getRouteDetails();
     getCustomerData();
     getCustomerPhoneOrder();
-     fetchData();
-     fetchAllProducts();
+    fetchData();
+    fetchAllProducts();
 
     fetchData();
     getOffersForCC();
@@ -399,30 +405,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  TextEditingController customerMsgController=TextEditingController();
-  TextEditingController customerTypeController=TextEditingController();
-  TextEditingController buildingNumberController=TextEditingController();
-  TextEditingController floorController=TextEditingController();
-  TextEditingController roomController=TextEditingController();
-  TextEditingController customerNameController=TextEditingController();
-  TextEditingController buildingLocationController=TextEditingController();
-  TextEditingController currentSupplierController=TextEditingController();
-  TextEditingController mobileNumberController=TextEditingController();
-  TextEditingController whatsAppNumberController=TextEditingController();
-  TextEditingController streetNameController=TextEditingController();
-  TextEditingController currentWeeklyConsumptionAmountController=TextEditingController();
-  TextEditingController mainRoadController=TextEditingController();
-  TextEditingController weeklyConsumptionController=TextEditingController();
-  TextEditingController bottlePriceController=TextEditingController();
-  TextEditingController landMarkController=TextEditingController();
-  TextEditingController noOfDispenserController=TextEditingController();
-  TextEditingController emailController=TextEditingController();
-  TextEditingController remarkController=TextEditingController();
+  TextEditingController customerMsgController = TextEditingController();
+  TextEditingController customerTypeController = TextEditingController();
+  TextEditingController buildingNumberController = TextEditingController();
+  TextEditingController floorController = TextEditingController();
+  TextEditingController fiveGallonFacilityController = TextEditingController();
+  TextEditingController fiveGallonDepositController = TextEditingController();
+  TextEditingController miniDispenserFacilityController = TextEditingController();
+  TextEditingController miniDispenserSaleController = TextEditingController();
+  TextEditingController hotCoolDispenserFacilityController = TextEditingController();
+  TextEditingController hotCoolDispenserSaleController = TextEditingController();
+  TextEditingController manualPumpFacilityController = TextEditingController();
+  TextEditingController manualPumpSaleController = TextEditingController();
+  TextEditingController bottleRackFacilityController = TextEditingController();
+ TextEditingController bottleRackSaleController = TextEditingController();
+  TextEditingController roomController = TextEditingController();
+  TextEditingController customerNameController = TextEditingController();
+  TextEditingController buildingLocationController = TextEditingController();
+  TextEditingController currentSupplierController = TextEditingController();
+  TextEditingController mobileNumberController = TextEditingController();
+  TextEditingController whatsAppNumberController = TextEditingController();
+  TextEditingController streetNameController = TextEditingController();
+  TextEditingController currentWeeklyConsumptionAmountController =
+      TextEditingController();
+  TextEditingController mainRoadController = TextEditingController();
+  TextEditingController weeklyConsumptionController = TextEditingController();
+  TextEditingController bottlePriceController = TextEditingController();
+  TextEditingController landMarkController = TextEditingController();
+  TextEditingController noOfDispenserController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController remarkController = TextEditingController();
 
-  bool _isDoNotDistrub=false;
-  bool get isDoNotDistrub=>_isDoNotDistrub;
-  void toggleDND(bool value){
-    _isDoNotDistrub=value;
+  bool _isDoNotDistrub = false;
+  bool get isDoNotDistrub => _isDoNotDistrub;
+  void toggleDND(bool value) {
+    _isDoNotDistrub = value;
     notifyListeners();
   }
 
@@ -461,6 +478,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionName = method;
     notifyListeners();
   }
+
   List<RegionModel> regionList = [];
   void getRegionsForAddNewCustomer() {
     db.collection("REGIONS").get().then(
@@ -486,7 +504,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("ROUTES")
+        final querySnapshot = await db
+            .collection("ROUTES")
             .where("REGION_NAME", isEqualTo: region)
             .get();
 
@@ -507,21 +526,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-  String  _routeNo = "";
+
+  String _routeNo = "";
   String get routeNo => _routeNo;
 
-  void setroute(String route){
-    _routeNo=route;
+  void setroute(String route) {
+    _routeNo = route;
     notifyListeners();
   }
-  Future<List<String>> getLocationByRoutesCC(BuildContext context, String route) async {
+
+  Future<List<String>> getLocationByRoutesCC(
+      BuildContext context, String route) async {
     if (route.isEmpty) {
       print("No Routes selected, no Location to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("LOCATIONS")
+        final querySnapshot = await db
+            .collection("LOCATIONS")
             .where("LOCATION_ROUTE", isEqualTo: route)
             .get();
 
@@ -530,7 +553,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String location = doc.data()["LOCATION_NAME"]??"-";
+          String location = doc.data()["LOCATION_NAME"] ?? "-";
           locationList.add(location);
         }
 
@@ -542,21 +565,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-  String  _buildingName = "";
+
+  String _buildingName = "";
   String get buildingName => _buildingName;
 
-  void setBuildingNAme(String building){
-    _buildingName=building;
+  void setBuildingNAme(String building) {
+    _buildingName = building;
     notifyListeners();
   }
-  Future<List<String>> getBuldingNameByLocationCC(BuildContext context, String loc) async {
+
+  Future<List<String>> getBuldingNameByLocationCC(
+      BuildContext context, String loc) async {
     if (loc.isEmpty) {
       print("No Locations selected, no Buldingname to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("BUILDINGS")
+        final querySnapshot = await db
+            .collection("BUILDINGS")
             .where("LOCATION", isEqualTo: loc)
             .get();
 
@@ -566,10 +593,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String building = doc.data()["BUILDING_NAME"]??"NA";
+          String building = doc.data()["BUILDING_NAME"] ?? "NA";
           buldingNameList.add(building);
         }
-
 
         print("building for Location $loc: $buldingNameList");
         return buldingNameList;
@@ -594,25 +620,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedRoutes => _selectedRoutes;
 
   void setRouteSelection(String selection) {
-
     routeController.text = selection;
     notifyListeners();
 
     updateSelectedRoutes(selection);
     print("Set route selection:$selection");
   }
+
   String? _selectedLocations; // Store selected route
 
   String? get selectedLocations => _selectedLocations;
-  void setLocationSelection(String selection){
-    locationController.text=selection;
-    _selectedLocations=selection;
+  void setLocationSelection(String selection) {
+    locationController.text = selection;
+    _selectedLocations = selection;
     notifyListeners();
     updateSelectedLocations(selection);
     print("Set location selection:$selection");
   }
-  void updateSelectedLocations(String selection) {
 
+  void updateSelectedLocations(String selection) {
     _selectedLocations = selection;
 
     if (locationController.text != selection) {
@@ -622,8 +648,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set location selection: $selection");
   }
-  void updateSelectedRoutes(String selection) {
 
+  void updateSelectedRoutes(String selection) {
     _selectedRoutes = selection;
 
     if (routeController.text != selection) {
@@ -633,18 +659,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set route selection: $selection");
   }
+
   ///3
   String? _selectedBuildingName;
   String? get selectedBuildingName => _selectedBuildingName;
-  void setBuildingNameSelection(String selection){
-    buildingNameController.text=selection;
-    _selectedBuildingName=selection;
+  void setBuildingNameSelection(String selection) {
+    buildingNameController.text = selection;
+    _selectedBuildingName = selection;
     notifyListeners();
     updateSelectedBuildingName(selection);
     print("Set Building name selection:$selection");
   }
-  void updateSelectedBuildingName(String selection) {
 
+  void updateSelectedBuildingName(String selection) {
     _selectedBuildingName = selection;
 
     if (buildingNameController.text != selection) {
@@ -769,6 +796,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error fetching coupons: $e");
     }
   }
+
   List<ProductClass> fiveGallonProducts = [];
   List<ProductClass> petBottleProducts = [];
   List<ProductClass> accessoryProducts = [];
@@ -822,13 +850,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('\n--- Product Names ---');
       print('Accessory Product Names: $accessoryProductNames');
       print('Pet Bottle Product Names: $petBottleProductNames');
-
     } catch (e) {
       print('Error fetching products: $e');
     }
     notifyListeners();
   }
-
 
   void _clearProductLists() {
     fiveGallonProducts.clear();
@@ -872,14 +898,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void increaseProductQuantity(int index) {
     _productQuantities[index]++;
-    selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+    selectedProductsForCC[index].quantity =
+        _productQuantities[index].toDouble();
     notifyListeners();
   }
 
   void decreaseProductQuantity(int index) {
     if (_productQuantities[index] > 0) {
       _productQuantities[index]--;
-      selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+      selectedProductsForCC[index].quantity =
+          _productQuantities[index].toDouble();
       notifyListeners();
     }
   }
@@ -887,7 +915,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // List to store selected products in the cart
   List<SelectedProduct> selectedProductsForCC = [];
 
-  void addProductForCC(String productName, String category, AdminProvider adminProvider) {
+  void addProductForCC(
+      String productName, String category, AdminProvider adminProvider) {
     String productPrice = '0.0';
     int productIndex = -1;
 
@@ -895,20 +924,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       productIndex = adminProvider.accessoriesNames.indexOf(productName);
       if (productIndex != -1 &&
           productIndex < adminProvider.accessoriesLocationPrices.length) {
-        productPrice = adminProvider.accessoriesLocationPrices[productIndex].dubai.offerPrice;
+        productPrice = adminProvider
+            .accessoriesLocationPrices[productIndex].dubai.offerPrice;
       }
     } else if (category == 'Pet Bottles') {
       productIndex = adminProvider.petBottlesNames.indexOf(productName);
       if (productIndex != -1 &&
           productIndex < adminProvider.petBottlesLocationPrices.length) {
-        productPrice = adminProvider.petBottlesLocationPrices[productIndex].dubai.offerPrice;
+        productPrice = adminProvider
+            .petBottlesLocationPrices[productIndex].dubai.offerPrice;
       }
     } else if (category == 'Coupons') {
       productPrice = '0.0';
     }
 
-    int existingProductIndex = selectedProductsForCC.indexWhere(
-            (product) => product.productName == productName && product.productCategory == category);
+    int existingProductIndex = selectedProductsForCC.indexWhere((product) =>
+        product.productName == productName &&
+        product.productCategory == category);
 
     if (existingProductIndex != -1) {
       selectedProductsForCC[existingProductIndex].quantity++;
@@ -940,11 +972,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
     }
 
-
     Map<String, dynamic> phoneOrderDetails = {
       "ORDER_ID": phoneOrderId,
       "PRODUCTS": orderedProducts,
-
     };
 
     await FirebaseFirestore.instance
@@ -967,53 +997,52 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> addNewCustomerForCC(BuildContext context) async {
-    try{
+    try {
       print("Started");
-      String id="CCE"+DateTime.now().millisecondsSinceEpoch.toString();
+      String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String ?userName= prefs.getString('user_name');
-      String ?type= prefs.getString('Designation');
+      String? userName = prefs.getString('user_name');
+      String? type = prefs.getString('Designation');
 
-
-      Map<String,dynamic>map=Map();
-      map["CUSTOMER_ID"]=id;
-      map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
-      map["CUSTOMER_STATUS"]="ACTIVE";
+      Map<String, dynamic> map = Map();
+      map["CUSTOMER_ID"] = id;
+      map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
+      map["CUSTOMER_STATUS"] = "ACTIVE";
       // map["ADDED_ADMIN_TYPE"]=type;
-      map["CUSTOMER_MESSAGE"]=customerMsgController.text;
-      map["CUSTOMER_CATEGORY"]=selectedCustomerType;
-      map["NAME"]=customerNameController.text;
-      map["CURRENT_SUPPLIER"]=currentSupplierController.text;
-      map["PHONE"]=mobileNumberController.text;
-      map["WHATSAPP_NUMBER"]=whatsAppNumberController.text;
+      map["CUSTOMER_MESSAGE"] = customerMsgController.text;
+      map["CUSTOMER_CATEGORY"] = selectedCustomerType;
+      map["NAME"] = customerNameController.text;
+      map["CURRENT_SUPPLIER"] = currentSupplierController.text;
+      map["PHONE"] = mobileNumberController.text;
+      map["WHATSAPP_NUMBER"] = whatsAppNumberController.text;
 
-      map["CURRENT_WEEKLY_CONSUMPTION"]=currentWeeklyConsumptionAmountController.text;
-      map["WEEKLY_CONSUMPTION"]=weeklyConsumptionController.text;
-      map["BOTTLE_PRIZE"]=bottlePriceController.text;
+      map["CURRENT_WEEKLY_CONSUMPTION"] =
+          currentWeeklyConsumptionAmountController.text;
+      map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+      map["BOTTLE_PRIZE"] = bottlePriceController.text;
 
-      map["NUMBER_OF_DISPENSER"]=noOfDispenserController.text;
-      map["EMAIL_ID"]=emailController.text;
-      map["REMARKS"]=remarkController.text;
-      map["ADDED_BY_NAME"]=userName;
-      map["REGION"]=regionName;
-      map["ROUTE"]=_selectedRoutes;
-      map["LOCATION"]=_selectedLocations;
-      map["BUILDING_LOCATION"]=buildingLocationController.text;
-      map["STREET_NAME"]=streetNameController.text;
-      map["MAIN_ROAD"]=mainRoadController.text;
-      map["LAND_MARK"]=landMarkController.text;
-      map["BUILDING_NAME"]=_selectedBuildingName;
-      map["BUILDING_NUMBER"]=buildingNumberController.text;
-      map["FLOOR"]=floorController.text;
-      map["ROOM_NUMBER"]=roomController.text;
+      map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
+      map["EMAIL_ID"] = emailController.text;
+      map["REMARKS"] = remarkController.text;
+      map["ADDED_BY_NAME"] = userName;
+      map["REGION"] = regionName;
+      map["ROUTE"] = _selectedRoutes;
+      map["LOCATION"] = _selectedLocations;
+      map["BUILDING_LOCATION"] = buildingLocationController.text;
+      map["STREET_NAME"] = streetNameController.text;
+      map["MAIN_ROAD"] = mainRoadController.text;
+      map["LAND_MARK"] = landMarkController.text;
+      map["BUILDING_NAME"] = _selectedBuildingName;
+      map["BUILDING_NUMBER"] = buildingNumberController.text;
+      map["FLOOR"] = floorController.text;
+      map["ROOM_NUMBER"] = roomController.text;
 
-
-      map["DND_STATUS"]=isDoNotDistrub;
-      map["URGENT_ORDER"]=isUrgent;
-      map["PAYMENT_METHOD"]=selectedPaymentMethod;
-      map["ASSIGNED_TO"]=assignedTo;
-      map["DELIVARY_DATE"]=selectedDeliveryDate;
+      map["DND_STATUS"] = isDoNotDistrub;
+      map["URGENT_ORDER"] = isUrgent;
+      map["PAYMENT_METHOD"] = selectedPaymentMethod;
+      map["ASSIGNED_TO"] = assignedTo;
+      map["DELIVARY_DATE"] = selectedDeliveryDate;
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
@@ -1042,36 +1071,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Storing Five Gallon Bottle Details
       map["FIVE_GALLON_BOTTLE"] = {
         "PRICE": "",
-        "COUNT":_bottleCount,
+        "COUNT": _bottleCount,
         "DEPOSIT": "",
-        "FACILITY":"",
+        "FACILITY": "",
         "TOTAL_PRICE": ""
       };
 
-      db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
+      db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       print(map);
-      print("ID  :"+id);
+      print("ID  :" + id);
       addCustomerForCC();
       showGreenSnackbar(context, "Successfully added a new customer.");
       back(context);
       notifyListeners();
+    } catch (e) {
+      print("Failed to add the customer $e");
     }
-    catch(e){
-      print("Failed to add the customer $e" );
-    }
-
   }
 
-
-
-
-
   ///for searching
-   TextEditingController searchController = TextEditingController();
+  TextEditingController searchController = TextEditingController();
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
- 
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -1079,13 +1101,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(searchController);
       errorMessage = '';
       notifyListeners();
-      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      var querySnapshot =
+          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-        
+
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -1127,7 +1151,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If value is a Firestore Timestamp
       if (value is Timestamp) {
         DateTime dateTime = value.toDate();
-        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
+        return DateFormat("dd-MM-yyyy")
+            .format(dateTime); // Format: "12-02-2022"
       }
 
       // If value is already a string
@@ -1178,15 +1203,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Get the document reference from the query
-      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: searchController.text).get();
+      var querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("PHONE", isEqualTo: searchController.text)
+          .get();
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
 
         // Update the existing document with the new message
-        await db.collection("CUSTOMERS").doc(docId).update({
-          "CUSTOMER_MESSAGE": message
-        });
+        await db
+            .collection("CUSTOMERS")
+            .doc(docId)
+            .update({"CUSTOMER_MESSAGE": message});
 
         // Clear the message field after successful update
         messageController.clear();
@@ -1207,7 +1236,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-///fetch offer
+
+  ///fetch offer
   List<OfferModel> offerslList = [];
   Future<void> getOffersForCC() async {
     db
@@ -1237,21 +1267,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    String ?userName= prefs.getString('user_name');
-    String ?phone= prefs.getString('phone');
-    String ?Id= prefs.getString('id');
-    String id=DateTime.now().microsecondsSinceEpoch.toString();
+    String? userName = prefs.getString('user_name');
+    String? phone = prefs.getString('phone');
+    String? Id = prefs.getString('id');
+    String id = DateTime.now().microsecondsSinceEpoch.toString();
 
-    Map<String,dynamic> map=Map();
-    map["TITLE"]=titleController.text;
-    map["DESCRIPTION"]=subtitleController.text;
-    map["PHOTO"]="";
-    map["ADDED_BY_ID"]=Id;
-    map["ADDED_BY_NAME"]=userName;
-    map["ADDED_BY_PHONE"]=phone;
-    map["ADDED_BY_DATE"]=DateTime.now();
-    map["INFORMATION_FOR"]="";
-    db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
+    Map<String, dynamic> map = Map();
+    map["TITLE"] = titleController.text;
+    map["DESCRIPTION"] = subtitleController.text;
+    map["PHOTO"] = "";
+    map["ADDED_BY_ID"] = Id;
+    map["ADDED_BY_NAME"] = userName;
+    map["ADDED_BY_PHONE"] = phone;
+    map["ADDED_BY_DATE"] = DateTime.now();
+    map["INFORMATION_FOR"] = "";
+    db.collection("INFORMATIONS").doc(id).set(map, SetOptions(merge: true));
     showGreenSnackbar(context, "Successfully added new information");
     print("Added info: $map");
     titleController.clear();
@@ -1260,328 +1290,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// pick Location lat long
-  double buildingLocationLatitude=0;
-    double buildingLocationLongitude=0;
-  pickLocationLatAndLongForCC(LatLng location,String address){
-    buildingLocationLatitude=location.latitude;
-    buildingLocationLongitude=location.longitude;
-    buildingLocationController.text=address;
+  double buildingLocationLatitude = 0;
+  double buildingLocationLongitude = 0;
+  pickLocationLatAndLongForCC(LatLng location, String address) {
+    buildingLocationLatitude = location.latitude;
+    buildingLocationLongitude = location.longitude;
+    buildingLocationController.text = address;
     notifyListeners();
 
   }
 
-  int activityPageSize=4;
-  DocumentSnapshot? activityLastDocument;
-  List<List<DocumentSnapshot>>activityPages=[];
-  int activityCurrentPageIndex=-1;
-  bool isLoadingFetchActivity=false;
-  int activityDocCount=0;
-  List<ActivityModel>activityList=[];
-  List<ActivityModel> filterActivityList=[];
-
-
-  void fetchInitalActivities(String callType)async{
-    print("Activity fetch started for call type: $callType");
-    isLoadingFetchActivity=true;
-    notifyListeners();
-    try{
-
-      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
-      dynamic query =db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("CREATED_AT",descending: true)
-          .limit(activityPageSize);
-
-      // print("Total documents found: ${snapshot.docs.length}");
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-      activityDocCount=snapshot.count!;
-      notifyListeners();
-
-      final value1 = await query.get();
-      if(value1.docs.isNotEmpty){
-        activityPages.clear();
-        activityList.clear();
-        filterActivityList.clear();
-        activityPages=[value1.docs];
-        activityCurrentPageIndex=1;
-        activityLastDocument=value1.docs.last;
-        processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documents");
-
-      }
-      else {
-        activityList.clear();
-        filterActivityList.clear();
-        print("No documents found for CALL_TYPE: $callType");
-      }
-    }
-    catch(e){
-      print("Unable to fetch the activites $e");
-    }
-    finally{
-      isLoadingFetchActivity=false;
-      notifyListeners();
-    }
-  }
-  Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
-    if (pageIndex < 0 ||
-        pageIndex >=
-            (activityDocCount / activityPageSize).ceil()) {
-      return;
-    }
-    isLoadingFetchActivity = true;
-    notifyListeners();
-
-    if (pageIndex < activityPages.length) {
-      activityCurrentPageIndex = pageIndex;
-      processFetchedActivities(activityPages[pageIndex]);
-      isLoadingFetchActivity = false;
-      notifyListeners();
-      return;
-    }
-
-    for (int i = activityPages.length; i <= pageIndex; i++) {
-      await fetchNextActivity(callType);
-    }
-
-    if (pageIndex < activityPages.length) {
-      activityCurrentPageIndex = pageIndex;
-      processFetchedActivities(activityPages[pageIndex]);
-    }
-    isLoadingFetchActivity = false;
-    notifyListeners();
-  }
-
-
-  Future<void> fetchNextActivity(String callType) async {
-    print("Next activity fetch started");
-
-    // Check if we've reached the total number of pages
-    int totalPages = (activityDocCount / activityPageSize).ceil();
-    if (activityCurrentPageIndex >= totalPages) {
-      print("Reached end of pages");
-      return;
-    }
-
-    isLoadingFetchActivity = true;
-    notifyListeners();
-
+  List<ServiceAgreementModel> allserviceAgreementList = [];
+  void fetchAllServiceAgreement() {
     try {
-      // Use startAfterDocument to ensure we get the next set of documents
-      dynamic query = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType)
-          .orderBy("CREATED_AT", descending: true)
-          .startAfterDocument(activityLastDocument!)
-          .limit(activityPageSize);
+      db.collection("SERVICE_AGREEMENTS").get().then(
+        (value) {
+          if (value.docs.isNotEmpty) {
+            allserviceAgreementList.clear();
+            for (var element in value.docs) {
+              Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-      final value1 = await query.get();
-
-      if (value1.docs.isNotEmpty) {
-        // Clear the existing activity list instead of appending
-        // activityList.clear();
-        // filterActivityList.clear();
-
-        // Add the new page of documents to activityPages
-        activityPages.add(value1.docs);
-
-        // Update the last document for subsequent pagination
-        activityLastDocument = value1.docs.last;
-
-        // Increment current page index
-        activityCurrentPageIndex++;
-
-        // Process the new documents, replacing the existing data
-        processFetchedActivities(value1.docs);
-
-        print("Fetched ${value1.docs.length} documents for page $activityCurrentPageIndex");
-      } else {
-        print("No more documents to load");
-      }
-    } catch (error) {
-      print("Failed to fetch next activity: $error");
-    } finally {
-      isLoadingFetchActivity = false;
-      notifyListeners();
-    }
-  }
-  void fetchPreviousActivity() {
-    print("Previous activity");
-
-    // Ensure we don't go below the first page
-    if (activityCurrentPageIndex <= 1) return;
-
-    // Decrement page index
-    activityCurrentPageIndex--;
-
-    // Clear existing list
-    activityList.clear();
-    filterActivityList.clear();
-
-    // If we have the page in our loaded pages, use it
-    if (activityPages.isNotEmpty && activityCurrentPageIndex - 1 < activityPages.length) {
-      // Update last document to the last document of the previous page
-      activityLastDocument = activityPages[activityCurrentPageIndex - 1].last;
-
-      // Process the documents for this page, replacing existing data
-      processFetchedActivities(activityPages[activityCurrentPageIndex - 1]);
-    }
-
-    notifyListeners();
-  }
-
-  void processFetchedActivities(List<DocumentSnapshot> docs){
-    activityList.clear();
-    filterActivityList.clear();
-
-    // Correctly calculate the start serial number
-    int startSerialNumber = (activityCurrentPageIndex - 1) * activityPageSize + 1;
-
-    for(int i=0;i<docs.length;i++){
-      var doc = docs[i];
-      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-
-      String createdAt = "-";
-      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-        createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
-      }
-      String formattedTime = "-";
-      if (map["TIME"] != null && map["TIME"] is String) {
-        try {
-          DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
-          formattedTime = DateFormat('hh:mm a').format(parsedTime);
-        } catch (e) {
-          formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
-        }
-      }
-      String formattedDate = "-";
-      if (map["DATE"] != null) {
-        if (map["DATE"] is Timestamp) {
-          formattedDate = DateFormat('dd-MM-yyyy')
-              .format((map["DATE"] as Timestamp).toDate());
-        } else if (map["DATE"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["DATE"]);
-            formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedDate = map["DATE"]; // Fallback if parsing fails
+              allserviceAgreementList.add(ServiceAgreementModel(
+                agreementId: map["AGREEMENT_ID"] ?? "-",
+                agreementType: map["AGREEMENT_TYPE"] ?? "",
+                customerId: map["CUSTOMER_ID"] ?? "",
+                customerName: map["CUSTOMER_NAME"] ?? "-",
+                customerPhone: map["CUSTOMER_PHONE"] ?? "-",
+                customerType: map["CUSTOMER_TYPE"] ?? "-",
+                route: map["ROUTE_NUMBER"] ?? "-",
+                region: map["REGION"] ?? "-",
+                buildingName: map["BUILDING_NAME"] ?? "-",
+                buildingNumber: map["BUILDING_NUMBER"] ?? "-",
+                addedById: map["ADDED_BY_ID"] ?? "-",
+                addedByName: map["ADDED_BY_NAME"] ?? "-",
+                totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
+                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
+                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
+                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
+                dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
+                requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
+                addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
+              ));
+              print(map);
+              print("length:${allserviceAgreementList.length}");
+              print("----------------");
+              notifyListeners();
+            }
+            notifyListeners();
           }
-        }
-      }
-
-      activityList.add(ActivityModel(
-          startSerialNumber + i, // Correct serial number calculation
-          doc.id,
-          map["CALL_TYPE"]??"-",
-          map["COMPLAINT_BRIEF"]??"-",
-          createdAt,
-          map["CUSTOMER_ID"]??"-",
-          map["CUSTOMER_MESSAGE"]??"-",
-          map["CUSTOMER_NAME"]??"-",
-          map["CUSTOMER_PHONE_NUMBER"]??"-",
-          map["CUSTOMER_REGION"]??"-",
-          map["CUSTOMER_ROUTE"]??"-",
-          formattedDate,
-          map["FORWARDED_BY_ID"]??"-",
-          map["FORWARDED_BY_NAME"]??"-",
-          map["ISSUE"]??"-",
-          map["ROLE"]??"-",
-          formattedTime,
-          map["CUSTOMER_BUILDING_NAME"]??"-",
-          map["CUSTOMER_CATEGORY"]??"-",
-          map["CUSTOMER_DELIVERY_DAY"]??"-",
-          map["CUSTOMER_FLOOR_NO"]??"-",
-          map["CUSTOMER_ROOM_NO"]??"-"
-      ));
-
-      print("act=={$map}");
-      notifyListeners();
+        },
+      );
+    } catch (e) {
+      print("Unable to fetch the service agreement $e");
     }
-    filterActivityList = List.from(activityList);
-    notifyListeners();
   }
-///old fetch function
-  // void fetchActivities(String callType)async{
-  //   print("Activity fetch started for call type: $callType");
-  //   try{
-  //
-  //     QuerySnapshot snapshot =await db.collection("CUSTOMER_CARE_LOGS")
-  //         .where("CALL_TYPE",isEqualTo: callType)
-  //         .get();
-  //     print("Total documents found: ${snapshot.docs.length}");
-  //     if(snapshot.docs.isNotEmpty){
-  //       activityList.clear();
-  //       for(var element in snapshot.docs){
-  //         Map<String,dynamic>map= element.data() as Map<String, dynamic>;
-  //
-  //         String createdAt = "-";
-  //         if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-  //           createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
-  //         }
-  //         String formattedTime = "-";
-  //         if (map["TIME"] != null && map["TIME"] is String) {
-  //           try {
-  //             DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
-  //             formattedTime = DateFormat('hh:mm a').format(parsedTime);
-  //           } catch (e) {
-  //             formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
-  //           }
-  //         }
-  //         String formattedDate = "-";
-  //         if (map["DATE"] != null) {
-  //           if (map["DATE"] is Timestamp) {
-  //             formattedDate = DateFormat('dd-MM-yyyy')
-  //                 .format((map["DATE"] as Timestamp).toDate());
-  //           } else if (map["DATE"] is String) {
-  //             try {
-  //               DateTime parsedDate = DateTime.parse(map["DATE"]);
-  //               formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-  //             } catch (e) {
-  //               formattedDate = map["DATE"]; // Fallback if parsing fails
-  //             }
-  //           }
-  //         }
-  //
-  //         activityList.add(ActivityModel(
-  //           element.id,
-  //           map["CALL_TYPE"]??"-",
-  //           map["COMPLAINT_BRIEF"]??"-",
-  //           // map["CREATED_AT"]??"-",
-  //           // map["CREATED_AT"] != null ? (map["CREATED_AT"] as Timestamp).toDate() : DateTime.now(),
-  //           createdAt,
-  //           map["CUSTOMER_ID"]??"-",
-  //           map["CUSTOMER_MESSAGE"]??"-",
-  //           map["CUSTOMER_NAME"]??"-",
-  //           map["CUSTOMER_PHONE_NUMBER"]??"-",
-  //           map["CUSTOMER_REGION"]??"-",
-  //           map["CUSTOMER_ROUTE"]??"-",
-  //           formattedDate,
-  //           map["FORWARDED_BY_ID"]??"-",
-  //           map["FORWARDED_BY_NAME"]??"-",
-  //           map["ISSUE"]??"-",
-  //           map["ROLE"]??"-",
-  //           formattedTime,
-  //           map["CUSTOMER_BUILDING_NAME"]??"-",
-  //           map["CUSTOMER_CATEGORY"]??"-",
-  //           map["CUSTOMER_DELIVERY_DAY"]??"-",
-  //           map["CUSTOMER_FLOOR_NO"]??"-",
-  //           map["CUSTOMER_ROOM_NO"]??"-",
-  //           // map["image"]??"-"
-  //         ));
-  //         print("act=={$map}");
-  //         notifyListeners();
-  //       }
-  //       print("Activity list length after fetching: ${activityList.length}");
-  //       notifyListeners();
-  //     }
-  //     else {
-  //       print("No documents found for CALL_TYPE: $callType");
-  //     }
-  //   }
-  //   catch(e){
-  //     print("Unable to fetch the activites $e");
-  //   }
-  // }
 
   ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1988,12 +1750,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-
-
-
   // Get the selected option's value (if any)
-
-
 
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
@@ -2005,7 +1762,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     customerMessageController.clear();
     briefForTicketsController.clear();
-    selectedComplaint="";
+    selectedComplaint = "";
     selectedTicetImage = null;
 
     // Clear compressed image
@@ -2113,31 +1870,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (selectedComplaint == "") {
       print("No option selected");
-      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
+      return TicketResult(
+          success: false,
+          message: 'Failed to raise ticket: No option selected');
     }
 
     final selectedJobRoll = jobRollsList.firstWhere(
-          (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+      (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
 
-    String selectedRole = selectedJobRoll.jobRollName;  // Selected Role Name
-    String selectedJobRollID = selectedJobRoll.jobRollID;  // Selected Role ID
-
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
 
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+          await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
-        return TicketResult(success: false, message: 'Customer not found in the database');
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
       }
 
       Map<String, dynamic> customerData =
-      customerDoc.data() as Map<String, dynamic>;
+          customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -2172,7 +1932,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
-
       }
 
 
@@ -2187,11 +1946,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
        }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
-      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
     }
   }
-
-
 
   TextEditingController remarkForCallOtherCT = TextEditingController();
   TextEditingController customerMessageForCallOtherCT = TextEditingController();
@@ -2333,7 +2091,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   ];
   void toggleRole(int index) {
     for (int i = 0; i < jobRollsList.length; i++) {
-      jobRollsList[i]. isJobRollSelected= (i == index); // Select only the clicked role
+      jobRollsList[i].isJobRollSelected =
+          (i == index); // Select only the clicked role
     }
     notifyListeners(); // Notify UI to update
   }
@@ -2362,12 +2121,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
-String selectedComplaint="";
+  String selectedComplaint = "";
 
-  TextEditingController briefTheComplaintCT=TextEditingController();
-  TextEditingController customerMessageForServiceRequestCT=TextEditingController();
+  TextEditingController briefTheComplaintCT = TextEditingController();
+  TextEditingController customerMessageForServiceRequestCT =
+      TextEditingController();
   void complaintSelection(String complaint) {
-    selectedComplaint =complaint;
+    selectedComplaint = complaint;
     notifyListeners();
   }
 
@@ -2473,7 +2233,7 @@ String selectedComplaint="";
 
   bool isLoadingJobRoles = false;
   bool hasError = false;
-List<JobRolls> jobRollsList=[];
+  List<JobRolls> jobRollsList = [];
   String? errorMessageNew;
   Future<void> fetchJobRoles() async {
     try {
@@ -2516,7 +2276,7 @@ List<JobRolls> jobRollsList=[];
     }
   }
 
-    List<CustomerDetails> _allCustomers = []; // Store all customers
+  List<CustomerDetails> _allCustomers = []; // Store all customers
   List<CustomerDetails> customerList = []; // Store filtered customers
 
   Future<void> getCustomerData() async {
@@ -2916,4 +2676,137 @@ List<JobRolls> jobRollsList=[];
     notifyListeners();
   }
 
+  void exportCustomersToExcel(List customers) {
+    final random = Random();
+    const minAscii = 65; // ASCII value of 'A'
+    const maxAscii = 90; // ASCII value of 'Z'
+    final randomUppercase =
+        String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+
+    final excel = Excel.createExcel();
+    final sheet = excel['Customers']; // Sheet name
+
+    // Define headers matching the table columns
+    final headers = [
+      "SL.No",
+      "Region",
+      "Route",
+      "Customer Name",
+      "Customer ID",
+      "Joined Date",
+      "Mobile Number",
+      "Service Day",
+      "DSR Bottles",
+      "Address",
+      "Building Name",
+      "Floor Number",
+      "Room Number",
+      "Date Of Enquiry",
+      "Follow Up Date",
+      "Customer Status",
+    ];
+
+    // Style for headers
+    final headerStyle = CellStyle(
+      bold: true,
+      backgroundColorHex: ExcelColor.blue,
+      fontColorHex: ExcelColor.white,
+      horizontalAlign: HorizontalAlign.Center,
+    );
+
+    // Add headers
+    for (var i = 0; i < headers.length; i++) {
+      var cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+      cell.value = TextCellValue(headers[i]);
+      cell.cellStyle = headerStyle;
+    }
+
+    // Style for data cells
+    final dataStyle = CellStyle(
+      horizontalAlign: HorizontalAlign.Center,
+      verticalAlign: VerticalAlign.Center,
+    );
+
+    // Add data rows
+    for (var i = 0; i < customers.length; i++) {
+      final customer = customers[i];
+
+      // Format date as DD/MM/YYYY
+      final formattedJoinedDate = customer.addedDate != null
+          ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+              "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+              "${customer.addedDate!.year}"
+          : "";
+
+      // Prepare row data matching headers
+      List<dynamic> rowData = [
+        (i + 1).toString(),
+        customer.region,
+        customer.routeNumber,
+        customer.customerName,
+        customer.customerId,
+        formattedJoinedDate,
+        customer.mobileNumber,
+        "Monday", // Hardcoded service day as in the original table
+        customer.weeklyConsumption.toString(),
+        customer.location,
+        customer.buildingName,
+        customer.floor,
+        customer.roomNumber,
+        formattedJoinedDate,
+        formattedJoinedDate,
+        customer.status,
+      ];
+
+      // Add each cell in the row
+      for (var j = 0; j < rowData.length; j++) {
+        var cell = sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
+        cell.value = TextCellValue(rowData[j].toString());
+        cell.cellStyle = dataStyle;
+      }
+    }
+
+    // Adjust column widths
+    for (var i = 0; i < headers.length; i++) {
+      sheet.setColumnWidth(i, 20);
+    }
+
+    try {
+      // Save the excel file
+      final excelBytes = excel.encode();
+      if (excelBytes == null) {
+        print("Failed to generate Excel bytes");
+        return;
+      }
+
+      // Create download
+      final blob = html.Blob(
+        [excelBytes],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      final url = html.Url.createObjectUrlFromBlob(blob);
+
+      // Create anchor element and trigger download
+      final anchor = html.AnchorElement()
+        ..href = url
+        ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+        ..click();
+
+      // Clean up
+      html.Url.revokeObjectUrl(url);
+      print("Customer Excel download initiated successfully");
+    } catch (e) {
+      print("Error during customer Excel save/download: $e");
+    }
+  }
+   int _selectedIndex = 0;
+  
+  int get selectedIndex => _selectedIndex;
+  
+  void changeTab(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 }
