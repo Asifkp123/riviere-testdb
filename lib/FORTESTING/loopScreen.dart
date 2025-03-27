@@ -135,6 +135,103 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+
+  Future<void> addDummyRooms(List<String> dubaiBuildings,) async {
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    Random random = Random();
+
+    for (int i = 0; i < 50; i++) {
+      String floorId = "${DateTime.now().microsecondsSinceEpoch}_$i";
+
+      Map<String, dynamic> floorData = {
+        "ADDED_BY": "DummyUser$i",
+        "ADDED_BY_NAME": "User Name $i",
+        "ADDED_BY_PHONE": "987654321$i",
+        "ADDED_BY_ID": "USER_ID_$i",
+        "ADDED_BY_TYPE": "SALES_EXECUTIVE",
+        "ADDED_DATE": Timestamp.now(),
+        "ADDED_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
+        "BUILDING_NAME": dubaiBuildings,
+        "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
+        "REGION": "Dubai",
+        "REGION_ID": "R1739871714485000",
+        "ROUTE_NUMBER": "106",
+        "FLOOR": "${random.nextInt(10) + 1}",
+        "FLOOR_ID": floorId,
+        "ROOM_NUMBER": "${random.nextInt(500) + 1}",
+      };
+
+      DocumentReference docRef =
+      FirebaseFirestore.instance.collection("ROOM_NUMBERS").doc(floorId);
+      batch.set(docRef, floorData);
+    }
+
+    try {
+      await batch.commit();
+      print("$count dummy floors added successfully!");
+    } catch (e) {
+      print("Error adding dummy data: $e");
+    }
+  }
+
+  Future<void> deleteDummyBuildings() async {
+    QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+        .collection("BUILDINGS")
+        .where("REGION_ID", isEqualTo: "R1739871714485000")
+        .get();
+
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    for (var doc in querySnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    await batch.commit();
+    print("Old dummy building data deleted successfully!");
+  }
+
+  Future<void> addDubaiBuildingsDummyData(List<String> dubaiBuildings, int count) async {
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    Random random = Random();
+
+    for (int i = 0; i < count; i++) {
+      String key = "B${DateTime.now().microsecondsSinceEpoch}_$i";
+      String buildingName = dubaiBuildings[random.nextInt(dubaiBuildings.length)];
+
+      Map<String, dynamic> addMap = {
+        "BUILDING_ID": key,
+        "ADDED_BY": "DummyUser$i",
+        "ADDED_BY_NAME": "User Name $i",
+        "ADDED_BY_PHONE": "987654321$i",
+        "ADDED_BY_ID": "USER_ID_$i",
+        "ADDED_BY_TYPE": "SALES_EXECUTIVE",
+        "ADDED_DATE": Timestamp.now(),
+        "ADDED_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
+        "BUILDING_NAME": buildingName, // Using real Dubai building names
+        "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
+        "REGION": "Dubai",
+        "REGION_ID": "R1739871714485000",
+        "ROUTE_NUMBER": "106",
+        "FLOOR": "Floor-${random.nextInt(10) + 1}",
+        "ROOM_NUMBER": "${random.nextInt(500) + 1}",
+        "STREET_NAME": "Street ${random.nextInt(50) + 1}",
+        "LATITUDE": 25.2048 + random.nextDouble() * 0.1, // Dubai lat range
+        "LONGITUDE": 55.2708 + random.nextDouble() * 0.1, // Dubai lon range
+        "BUILDING_LOCATION": "Location ${random.nextInt(100) + 1}",
+        "DELIVERY_DAY": "Day ${random.nextInt(7) + 1}",
+      };
+
+      DocumentReference docRef = FirebaseFirestore.instance.collection("BUILDINGS").doc(key);
+      batch.set(docRef, addMap);
+    }
+
+    try {
+      await batch.commit();
+      print("$count Dubai building records added successfully!");
+    } catch (e) {
+      print("Error adding dummy data: $e");
+    }
+  }
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Generate exactly 20 service agreement documents with five gallon bottle and products data
@@ -340,7 +437,43 @@ class _LoopScreenState extends State<LoopScreen> {
               ),
               // onPressed: deleteCustomers,
               // onPressed: importPredefinedData,
-              onPressed: addStaffToFirestore,
+              onPressed: (){
+                List<String> dubaiBuildings = [
+                  "Burj Khalifa",
+                  "Burj Al Arab",
+                  "Cayan Tower",
+                  "Princess Tower",
+                  "The Torch",
+                  "Marina Pinnacle",
+                  "Almas Tower",
+                  "The Address Downtown",
+                  "Jumeirah Beach Hotel",
+                  "Dubai Frame",
+                  "One Za'abeel",
+                  "Sky Gardens",
+                  "Emirates Towers",
+                  "DAMAC Maison Mall Street",
+                  "Dubai Opera",
+                  "Jumeirah Emirates Towers",
+                  "The Index Tower",
+                  "JW Marriott Marquis Dubai",
+                  "Rose Rayhaan by Rotana",
+                  "The Opus by Omniyat",
+                  "Ocean Heights",
+                  "DAMAC Heights",
+                  "Dubai Festival City Tower",
+                  "Bay Square",
+                  "SLS Dubai Hotel & Residences",
+                  "The Palm Tower",
+                  "Al Habtoor City",
+                  "The Vision Tower",
+                  "World Trade Centre",
+                  "Gevora Hotel"
+                ];
+
+                // addDubaiBuildingsDummyData(dubaiBuildings, 100);
+                addDummyRooms(dubaiBuildings,);
+              },
               // onPressed:() async {
               //   await bulkUploadFixedServiceAgreements();
               // },

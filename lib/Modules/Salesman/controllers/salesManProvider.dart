@@ -13,6 +13,7 @@ import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
+import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
@@ -1924,5 +1925,93 @@ clearExtraAgreementControllers(){
        return false;
      }
    }
+
+   List<AdvanceSearchModel>routeBuildingList=[];
+   List<AdvanceSearchModel>routeFloorNumbersList=[];
+   List<AdvanceSearchModel>routeRoomNumbersList=[];
+   
+   fetchBuildingsRouteWise(String regionId,String routeNumber) async {
+     routeBuildingList.clear();
+     final querySnapshot = await db.collection("BUILDINGS")
+         .where("REGION_ID",isEqualTo:regionId).where("ROUTE_NUMBER",isEqualTo:routeNumber).get();
+     if(querySnapshot.docs.isNotEmpty){
+       routeBuildingList.clear();
+       for(var element in querySnapshot.docs){
+         Map<dynamic,dynamic>map=element.data();
+         routeBuildingList.add(AdvanceSearchModel(
+             map["REGION"]??'',
+             map["REGION_ID"]??'',
+             map["ROUTE"]??'',
+             map["BUILDING_NAME"]??'',
+             map["BUILDING_NUMBER"]??'',
+             map["FLOOR"]??'',
+             map["ROOM_NUMBER"]??'',
+         ));
+       }
+       print("djnniunuvnubnudbv "+routeBuildingList.length.toString());
+        notifyListeners();
+     }
+   }
+
+   Future<void> fetchBuildingsFloorsWise(
+       String regionId, String routeNumber, String buildingName) async {
+     routeFloorNumbersList.clear();
+     final querySnapshot = await db
+         .collection("FLOOR_NUMBERS")
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("BUILDING_NAME", isEqualTo: buildingName)
+         .get();
+
+     if (querySnapshot.docs.isNotEmpty) {
+       for (var element in querySnapshot.docs) {
+         Map<String, dynamic> map = element.data();
+
+         routeFloorNumbersList.add(AdvanceSearchModel(
+           map["REGION"] ?? '',
+           map["REGION_ID"] ?? '',
+           map["ROUTE"] ?? '',
+           map["BUILDING_NAME"] ?? '',
+           map["BUILDING_NUMBER"] ?? '',
+           map["FLOOR"] ?? '',
+           map["ROOM_NUMBER"] ?? '',
+         ));
+       }
+       print("Total Floors: ${routeFloorNumbersList.length}");
+       notifyListeners(); // Notify only if list is updated
+     }
+   }
+
+   Future<void> fetchBuildingsRoomsWise(
+       String regionId, String routeNumber,String buildingName,String floor,) async {
+     routeRoomNumbersList.clear();
+     final querySnapshot = await db
+         .collection("ROOM_NUMBERS")
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("BUILDING_NAME", isEqualTo: buildingName)
+         .where("FLOOR", isEqualTo: floor)
+         .get();
+
+     if (querySnapshot.docs.isNotEmpty) {
+       for (var element in querySnapshot.docs) {
+         Map<String, dynamic> map = element.data();
+
+         routeRoomNumbersList.add(AdvanceSearchModel(
+           map["REGION"] ?? '',
+           map["REGION_ID"] ?? '',
+           map["ROUTE"] ?? '',
+           map["BUILDING_NAME"] ?? '',
+           map["BUILDING_NUMBER"] ?? '',
+           map["FLOOR"] ?? '',
+           map["ROOM_NUMBER"] ?? '',
+         ));
+       }
+       print("Total rooms: ${routeRoomNumbersList.length}");
+       notifyListeners(); // Notify only if list is updated
+     }
+   }
+
+
 }
 
