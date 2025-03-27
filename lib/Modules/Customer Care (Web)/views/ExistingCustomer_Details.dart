@@ -45,7 +45,7 @@ class ExistingCustomer_Details extends StatelessWidget {
           builder: (context,value,child) {
             return Column(
               children: [
-                appbarWithblue(),
+                const appbarWithblue(),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -68,7 +68,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   padding: const EdgeInsets.only(left: 10),
                                   child: Row(
                                     children: [
-                                      CircleAvatar(
+                                      const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blue3F9D,
                                         child: Center(
@@ -114,7 +114,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   padding: const EdgeInsets.only(left: 10),
                                   child: Row(
                                     children: [
-                                      CircleAvatar(
+                                      const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
                                         child: Center(
@@ -211,7 +211,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       value.addCustomerMessage();
                                     },
                                     child: Container(
-                                      margin: EdgeInsets.only(left: 420, top: 1),
+                                      margin: const EdgeInsets.only(left: 420, top: 1),
                                       width: width / 17,
                                       height: height / 27,
                                       decoration: BoxDecoration(
@@ -285,7 +285,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_forward_ios,
                                                   color: grey4F4F,
                                                   size: 15,
@@ -302,7 +302,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           showDialog(
                                             context: context,
                                             builder: (context) {
-                                              return ShiftCustomer_showDialogue();
+                                              return const ShiftCustomer_showDialogue();
                                             },
                                           );
                                         },
@@ -345,7 +345,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_forward_ios,
                                                   color: grey4F4F,
                                                   size: 15,
@@ -367,7 +367,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return SplitAccount_showDialogue();
+                                            return const SplitAccount_showDialogue();
                                           },
                                         );
                                       },
@@ -408,7 +408,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ),
                                                 ],
                                               ),
-                                              Icon(
+                                              const Icon(
                                                 Icons.arrow_forward_ios,
                                                 color: grey4F4F,
                                                 size: 15,
@@ -470,7 +470,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ),
                                                 ],
                                               ),
-                                              Icon(
+                                              const Icon(
                                                 Icons.arrow_forward_ios,
                                                 color: grey4F4F,
                                                 size: 15,
@@ -533,7 +533,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ),
                                                 ],
                                               ),
-                                              Icon(
+                                              const Icon(
                                                 Icons.arrow_forward_ios,
                                                 color: grey4F4F,
                                                 size: 15,
@@ -574,7 +574,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     radius: 18,
                                                     backgroundColor:
                                                         grey7070.withAlpha(8),
-                                                    child: Center(
+                                                    child: const Center(
                                                         child: Icon(
                                                       Icons.more_horiz,
                                                       color: black0000,
@@ -590,7 +590,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ),
                                                 ],
                                               ),
-                                              Icon(
+                                              const Icon(
                                                 Icons.arrow_forward_ios,
                                                 color: grey4F4F,
                                                 size: 15,
@@ -609,7 +609,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   children: [
                                   InkWell(
                                     onTap: () {
-                                      callNext(AddNewCustomerScreen(), context);
+                                      callNext(const AddNewCustomerScreen(), context);
                                     },
                                     child: Container(
                                       height: height / 14,
@@ -646,7 +646,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                 ),
                                               ],
                                             ),
-                                            Icon(
+                                            const Icon(
                                               Icons.arrow_forward_ios,
                                               color: grey4F4F,
                                               size: 15,
@@ -702,7 +702,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ),
                                                 ],
                                               ),
-                                              Icon(
+                                              const Icon(
                                                 Icons.arrow_forward_ios,
                                                 color: grey4F4F,
                                                 size: 15,
@@ -720,16 +720,16 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                           sizedBoxHT25,
                           //Activity Logs
-                          ActivityLogs_Widget(),
+                          const ActivityLogs_Widget(),
                           sizedBoxHT25,
                           //Consumption History
-                          ConsumptionHistory_Widget(),
+                          const ConsumptionHistory_Widget(),
                           sizedBoxHT25,
                           //Service Agreements
-                          ServiceAgreement_Widget(),
+                          const ServiceAgreement_Widget(),
                           sizedBoxHT25,
                           //Credit History
-                          CreditHistory_Widget(),
+                          const CreditHistory_Widget(),
                           sizedBoxHT120,
                         ],
                       ),
@@ -742,11 +742,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                     Column(
                       children: [
                         sizedBoxHT20,
-                        ProductStatus_widget(),
+                        const ProductStatus_widget(),
                         sizedBoxHT25,
                         // information
 
-                        ThreeDropDown_Containers()
+                        const ThreeDropDown_Containers()
                       ],
                     ),
                   ],
