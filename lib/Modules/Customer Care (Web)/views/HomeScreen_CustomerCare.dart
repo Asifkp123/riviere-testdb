@@ -208,8 +208,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: () {
-                                          callNext(ActivitiesCustomTabCareWeb(),
-                                              context);
+                                          // carePro.fetchActivities("TICKET");
+                                          callNext(ActivitiesCustomTabCareWeb(), context);
+                                          print("Navigate to activities");
                                         },
                                         child: Container(
                                           width: width / 7.1,
@@ -546,6 +547,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                         onTap: () {
                                           carePro.getRegionsForAddNewCustomer();
                                           carePro.fetchAllProducts();
+                                          carePro.fetchCoupons();();
                                           callNext(AddNewCustomerScreen(), context);
                                         },
                                         child: Container(

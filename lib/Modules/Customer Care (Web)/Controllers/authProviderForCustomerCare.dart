@@ -101,7 +101,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
     final QuerySnapshot adminSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+        .where("STAFF_JOB_ROLE", isEqualTo: "Call center team")
         .get();
 
     if (adminSnapshot.docs.isEmpty) {

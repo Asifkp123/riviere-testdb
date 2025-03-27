@@ -473,7 +473,7 @@ Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
               }
               value1.notifyListeners();
 
-              // പ്രധാന മാറ്റം: തീയതി മാറ്റിയശേഷം, ട്രാൻസ്ഫർ റിപ്പോർട്ട് വീണ്ടും ലോഡ് ചെയ്യുക
+
               if (!isFromDate || (isFromDate && value1.toDate != null)) {
                 // Print dates to debug
                 print("Selected date range - From: ${value1.fromDate} To: ${value1.toDate}");
@@ -499,17 +499,17 @@ Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
 
 List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
   return rowData.asMap().map((index, row) {
-    // Make a copy of the row to avoid modifying the original data
+
     List<String> displayRow = List.from(row);
 
-    // Determine if the current row is a footer row
+
     bool isFooterRow = displayRow[0] == 'Total';
 
-    // Add serial number at the start of the row
+
     if (isFooterRow) {
-      displayRow.insert(0, ""); // Blank space for footer row
+      displayRow.insert(0, "");
     } else {
-      displayRow.insert(0, (index + 1).toString()); // Serial number for other rows
+      displayRow.insert(0, (index + 1).toString());
     }
 
     // Create cells for the row
@@ -569,7 +569,6 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
 
     List<String> newRow = List.from(row);
 
-    // Ensure row has the correct number of cells (one less than columnCount because we'll add SL)
     while (newRow.length < columns.length) {
       newRow.add('');
     }

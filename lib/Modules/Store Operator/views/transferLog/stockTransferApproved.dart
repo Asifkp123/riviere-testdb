@@ -40,7 +40,14 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
               children: [
 
                 // loaded only.........
-                sizedBoxHT10,
+                sizedBoxHT80,
+              Center(
+              child: Text_Widget(
+              text: "Can only be viewed after driver approval.",
+              fontSize: font12,
+              fontweight: wt500,
+              color: Colors.black,
+          ),
                 // provider.approvedLoadedOnlyList.isNotEmpty?
                 // ListView.separated(
                 //   shrinkWrap: true,
@@ -386,7 +393,7 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
                 //
                 // ):SizedBox(),
 
-
+              )
               ],
 
             ),

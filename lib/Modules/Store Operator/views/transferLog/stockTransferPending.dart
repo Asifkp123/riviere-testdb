@@ -58,6 +58,18 @@ class StockTransferPending_storeOperator extends StatelessWidget {
             child: Column(
               children: [
                sizedBoxHT10,
+                if (value.loadedOnlyPendingList.isEmpty &&
+                    value.loadedAndUnloadedList.isEmpty &&
+                    value.unloadedOnlyPendingList.isEmpty)
+                  Center(
+                    child: Text_Widget(
+                      text: "No Pending",
+                      fontSize: font16,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ),
+                if (value.loadedOnlyPendingList.isNotEmpty)
                 ListView.builder(
                   itemCount: value.loadedOnlyPendingList.length,
                   shrinkWrap: true,
@@ -65,7 +77,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final transfer = value.loadedOnlyPendingList[index];
                     return Container(
-                      height: 300,
+
                       margin: EdgeInsets.symmetric(vertical: 12),
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                       decoration: BoxDecoration(
@@ -167,6 +179,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
 
                 // loaded and unloaded list..........
+                if (value.loadedAndUnloadedList.isNotEmpty)
                 sizedBoxHT15,
                 ListView.builder(
                   shrinkWrap: true,
@@ -362,6 +375,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
 
                 // unlode section.......
+                if (value.loadedAndUnloadedList.isNotEmpty)
                 sizedBoxHT15,
                 ListView.builder(
                   itemCount: value.unloadedOnlyPendingList.length,

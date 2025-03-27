@@ -1,16 +1,43 @@
+// class SelectedProduct {
+//   final String productName;
+//   final String productCategory;
+//   final double productPrice;
+//   double quantity;
+//
+//  // total price calculate
+//   double get totalPrice => productPrice * quantity;
+//
+//  // for ui see price/categori.........
+//   String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
+//
+//  // for firebase see only price.......
+//   double get priceForFirebase => totalPrice;
+//
+//   SelectedProduct({
+//     required this.productName,
+//     required this.productCategory,
+//     required String price,
+//     this.quantity = 1,
+//   }) : productPrice = double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
+// }
+
 class SelectedProduct {
   final String productName;
   final String productCategory;
   final double productPrice;
   double quantity;
+  String? couponId;
+  String? offer;
+  String? offerPercentage;
+  String? offerPrice;
 
- // total price calculate
+  // total price calculate
   double get totalPrice => productPrice * quantity;
 
- // for ui see price/categori.........
+  // for ui see price/categori.........
   String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
 
- // for firebase see only price.......
+  // for firebase see only price.......
   double get priceForFirebase => totalPrice;
 
   SelectedProduct({
@@ -18,6 +45,10 @@ class SelectedProduct {
     required this.productCategory,
     required String price,
     this.quantity = 1,
+    this.couponId,
+    this.offer,
+    this.offerPercentage,
+    this.offerPrice,
   }) : productPrice = double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
 }
 
