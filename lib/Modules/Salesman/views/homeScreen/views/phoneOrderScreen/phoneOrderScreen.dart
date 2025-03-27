@@ -19,7 +19,8 @@ class PhoneOrderScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   PhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userRouteNumber;
+   PhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRouteNumber});
 
   @override
   Widget build(BuildContext context) {
@@ -67,12 +68,13 @@ class PhoneOrderScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Consumer<SalesmenHomescreenProvider>(
-                builder: (context58,salesHomePro,child) {
+              Consumer2<SalesmenHomescreenProvider,SalesManProvider>(
+                builder: (context58,salesHomePro,salesmanPro,child) {
                   return CustomTabBarPhoneOrder(
                     showServiceTab: true,
                     onCategorySelected: (category) {
                       salesHomePro.selectCategoryPhoneOrder(category);
+                      salesmanPro.fetchPhoneOrdersForSalesMan(userRouteNumber,category.toUpperCase());
                     },
                   );
                 }

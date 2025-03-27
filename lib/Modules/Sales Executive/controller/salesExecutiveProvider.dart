@@ -388,6 +388,10 @@ List<ProductModel>productsList=[];
       extraAgreementAccessoriesList.clear();
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
+        petBottleList.clear();
+        productsList.clear();
+        accessoriesList.clear();
+        extraAgreementAccessoriesList.clear();
         for (var document in snapshot.docs) {
           Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
@@ -428,8 +432,12 @@ List<ProductModel>productsList=[];
             .toList();
         extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList();
         debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
-
         notifyListeners();
+      }else{
+        petBottleList.clear();
+        productsList.clear();
+        accessoriesList.clear();
+        extraAgreementAccessoriesList.clear();
       }
     } catch (error) {
       debugPrint("Error fetching products: ${productsList.length}");

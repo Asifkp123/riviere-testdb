@@ -105,8 +105,8 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                 return InkWell(
                                   onTap: () {
                                      salesHomePro.selectCategoryPhoneOrder('Pending');
-                                    salesManPro.fetchPhoneOrdersForSalesMan(userId);
-                                    callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,), context);
+                                    salesManPro.fetchPhoneOrdersForSalesMan(route,"PENDING");
+                                    callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone, userRouteNumber: route,), context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(vertical: 10),

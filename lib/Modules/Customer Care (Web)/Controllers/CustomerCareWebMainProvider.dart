@@ -23,6 +23,8 @@ import '../modalClass/jobRoles.dart';
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
+     getRegionsForAdmin();
+    getRouteDetails();
     getCustomerData();
     getCustomerPhoneOrder();
      fetchData();
@@ -1794,64 +1796,78 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     print("1111111");
 
-
     if (selectedComplaint == "") {
       print("No option selected");
-      return TicketResult(
-          success: false,
-          message: 'Failed to raise ticket: No option selected');
+      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
     }
 
-    final selectedRole = jobRollsList.firstWhere(
+    final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
 
-    print("Selected Role: $selectedRole");
-    print("222222222");
+    String selectedRole = selectedJobRoll.jobRollName;  // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID;  // Selected Role ID
+
+
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    final ticketData = {
-      'customerId': customerId,
-      'issue': selectedComplaint,
-      'role': selectedRole,
-      'complaintBrief': complaintBrief ?? '',
-      'customerMessage': customerMessage ?? '',
-      'createdAt': FieldValue.serverTimestamp(),
-    };
-
-    // Handle image upload to Firebase Storage
-    if (compressedImage != null) {
-      try {
-        final storageRef = FirebaseStorage.instance
-            .ref()
-            .child('ticket_images')
-            .child('$key.jpg');
-        await storageRef.putData(compressedImage!);
-        final imageUrl = await storageRef.getDownloadURL();
-        ticketData['imageUrl'] = imageUrl;
-        print(
-          "Image uploaded successfully: $imageUrl");
-      } catch (e) {
-        print("Error uploading image: $e");
-        return TicketResult(success: false, message: 'Failed to upload image: $e');
-      }
-    }
-
-    print("3333333333");
-
     try {
-      await db
-          .collection("TICKETS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      print("Ticket added successfully");
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_REGION': customerData['REGION'] ?? '',
+        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'CUSTOMER_NAME': customerData['NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ISSUE': selectedComplaint,
+        'ROLE': selectedRole,
+        'COMPLAINT_BRIEF': complaintBrief ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "TICKET",
+      };
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+
+      }
+
+
+       db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
+       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       if(designationID==selectedJobRollID){
+
+       }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
-      print("Error adding ticket to Firestore: $e");
-      return TicketResult(
-          success: false, message: 'Failed to raise ticket: $e');
+      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
     }
   }
+
+
 
   TextEditingController remarkForCallOtherCT = TextEditingController();
   TextEditingController customerMessageForCallOtherCT = TextEditingController();
@@ -1877,7 +1893,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     otherCallLoading();
     final selectedRole = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),).jobRollName;
 
     print("Selected Role: $selectedRole");
     print("222222222");
@@ -1996,7 +2012,7 @@ String selectedComplaint="";
 
     final selectedRole = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollName: 'No Role'),
+      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),
     ).jobRollName;
 
     if (briefTheComplaintCT.text.isEmpty) {
@@ -2060,6 +2076,7 @@ List<JobRolls> jobRollsList=[];
             // Create JobRolls object and add it to the list
             JobRolls jobRoll = JobRolls(
               isJobRollSelected: false,
+              jobRollID: data['JOBROLL_ID'].toString(),
               jobRollName: data['JOBROLL_TITLE'].toString(),
             );
             jobRollsList.add(jobRoll);
@@ -2081,30 +2098,34 @@ List<JobRolls> jobRollsList=[];
     }
   }
 
-  List<CustomerDetails> customerList = [];
+    List<CustomerDetails> _allCustomers = []; // Store all customers
+  List<CustomerDetails> customerList = []; // Store filtered customers
 
   Future<void> getCustomerData() async {
     try {
       _isLoading = true;
       notifyListeners();
 
-      var snapshot = await db.collection("CUSTOMERS").get();
+      var snapshot = await db
+          .collection("customers_test")
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+          .get();
 
+      _allCustomers.clear();
       customerList.clear();
 
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
-          print(data);
-          customerList.add(CustomerDetails(
+          CustomerDetails customer = CustomerDetails(
             customerId: doc.id,
-            customerName: data['NAME'] ?? '',
+            customerName: data['CUSTOMER_NAME'] ?? '',
             region: data['REGION'] ?? '',
-            routeNumber: data['ROUTE'] ?? '',
+            routeNumber: data['ROUTE_NUMBER'] ?? '',
             location: data['LOCATION'] ?? '',
             streetName: data['STREET_NAME'] ?? '',
             mainRoad: data['MAIN_ROAD'] ?? '',
-            mobileNumber: data['PHONE'] ?? '',
+            mobileNumber: data['CUSTOMER_PHONE'] ?? '',
             whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
             buildingName: data['BUILDING_NAME'] ?? '',
             buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -2128,17 +2149,353 @@ List<JobRolls> jobRollsList=[];
             customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? '',
             addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
-          ));
+          );
+          _allCustomers.add(customer);
+          customerList.add(customer);
         }
         print('Fetched ${customerList.length} customers');
       }
     } catch (e) {
       print('Error fetching customer data: $e');
+      _allCustomers.clear();
       customerList.clear();
     } finally {
       _isLoading = false;
-      print(customerList);
+      print("Customer data fetched" + customerList.toString());
       notifyListeners();
     }
   }
+
+  void searchCustomer(String query) {
+    if (query.isEmpty) {
+      customerList = List.from(_allCustomers);
+    } else {
+      customerList = _allCustomers.where((customer) {
+        final customerName = customer.customerName.toLowerCase();
+        final customerId = customer.customerId.toLowerCase();
+        final searchLower = query.toLowerCase();
+
+        return customerName.contains(searchLower) ||
+            customerId.contains(searchLower);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  // Add these properties for pagination
+  static const int itemsPerPage = 5;
+  int _currentPage = 1;
+  int _totalItems = 0;
+
+  // Add these properties for date filtering
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+  DateTime? _selectedWeekStart;
+  DateTime? _selectedMonth;
+
+  // Getters
+  int get currentPage => _currentPage;
+  int get totalPages => (_totalItems / itemsPerPage).ceil();
+  int get startIndex => (_currentPage - 1) * itemsPerPage;
+  int get endIndex => startIndex + itemsPerPage;
+
+  DateTime? get selectedFromDate => _selectedFromDate;
+  DateTime? get selectedToDate => _selectedToDate;
+  DateTime? get selectedWeekStart => _selectedWeekStart;
+  DateTime? get selectedMonth => _selectedMonth;
+
+  // Pagination methods
+  void nextPage() {
+    if (_currentPage < totalPages) {
+      _currentPage++;
+      notifyListeners();
+    }
+  }
+
+  void previousPage() {
+    if (_currentPage > 1) {
+      _currentPage--;
+      notifyListeners();
+    }
+  }
+
+  void setTotalItems(int count) {
+    _totalItems = count;
+    notifyListeners();
+  }
+
+  // Date filter methods
+  void setFromDate(DateTime? date) {
+    _selectedFromDate = date;
+    notifyListeners();
+  }
+
+  void setToDate(DateTime? date) {
+    _selectedToDate = date;
+    notifyListeners();
+  }
+
+  void clearDateFilters() {
+    _selectedFromDate = null;
+    _selectedToDate = null;
+    _selectedWeekStart = null;
+    _selectedMonth = null;
+    notifyListeners();
+  }
+
+  bool isDateInRange(DateTime date) {
+    if (_selectedFromDate != null && _selectedToDate != null) {
+      return date.isAfter(_selectedFromDate!.subtract(Duration(days: 1))) &&
+          date.isBefore(_selectedToDate!.add(Duration(days: 1)));
+    }
+
+    return true;
+  }
+
+  List<CustomerDetails> getFilteredCustomers() {
+    var filtered = List<CustomerDetails>.from(_allCustomers);
+
+    // Apply date filter
+    filtered = filtered
+        .where((customer) => isDateInRange(customer.addedDate))
+        .toList();
+
+    // Apply region filter
+    if (selectedCustomerRegion.isNotEmpty &&
+        selectedCustomerRegion != "Select Region") {
+      filtered = filtered
+          .where((customer) => customer.region == selectedCustomerRegion)
+          .toList();
+    }
+
+    // Apply route filter
+    if (selectedCustomerRoute.isNotEmpty &&
+        selectedCustomerRoute != "Select Route") {
+      filtered = filtered
+          .where((customer) => customer.routeNumber == selectedCustomerRoute)
+          .toList();
+    }
+
+    // Apply status filter
+    if (_selectedStatusForFilterActiveCustomer != null &&
+        _selectedStatusForFilterActiveCustomer != 'Selected Status') {
+      filtered = filtered
+          .where((customer) =>
+              customer.status == _selectedStatusForFilterActiveCustomer)
+          .toList();
+    }
+
+    // Apply search filter if exists
+    if (_searchQuery != null && _searchQuery!.isNotEmpty) {
+      final query = _searchQuery!.toLowerCase();
+      filtered = filtered
+          .where((customer) =>
+              customer.customerName.toLowerCase().contains(query) ||
+              customer.customerId.toLowerCase().contains(query))
+          .toList();
+    }
+
+    setTotalItems(filtered.length);
+
+    // Apply pagination
+    final start = startIndex;
+    final end = endIndex > filtered.length ? filtered.length : endIndex;
+    return filtered.sublist(start, end);
+  }
+
+  Future<void> selectFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      _activeDateFilter = 'range';
+      notifyListeners();
+    }
+  }
+
+  void setSelectedStatus(String status) {
+    _selectedStatusForFilterActiveCustomer = status;
+    notifyListeners();
+  }
+
+  String _activeDateFilter = '';
+  Future<void> selectToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      _activeDateFilter = 'range';
+      notifyListeners();
+    }
+  }
+
+  DateTimeRange? getActiveDateRange() {
+    switch (_activeDateFilter) {
+      case 'range':
+        if (_selectedFromDate != null && _selectedToDate != null) {
+          return DateTimeRange(
+              start: _selectedFromDate!, end: _selectedToDate!);
+        }
+        break;
+    }
+    return null;
+  }
+
+  String get formattedSelectedFromDate => _selectedFromDate != null
+      ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedSelectedToDate => _selectedToDate != null
+      ? "${_selectedToDate!.day}/${_selectedToDate!.month}/${_selectedToDate!.year}"
+      : "To Date";
+
+  // String? _selectedRegionForFilterActiveCustomer = 'Selected Region';
+  // String? _selectedRouteForFilterActiveCustomer = 'Selected Rout';
+  String? _selectedStatusForFilterActiveCustomer = 'Selected Status';
+
+  // String? get selectedRegionForFilterActiveCustomer =>
+  //     _selectedRegionForFilterActiveCustomer;
+  // String? get selectedRouteForFilterActiveCustomer =>
+  //     _selectedRouteForFilterActiveCustomer;
+  String? get selectedStatusForFilterActiveCustomer =>
+      _selectedStatusForFilterActiveCustomer;
+
+  // void setSelectedRegionForFilterActiveCustomer(String? region) async {
+  //   _selectedRegionForFilterActiveCustomer = region;
+  //   _selectedRouteForFilterActiveCustomer = 'Selected Rout'; // Reset route
+
+  //   notifyListeners();
+  // }
+
+  // // Set selected route
+  // void setSelectedRouteForFilterActiveCustomer(String? route) {
+  //   _selectedRouteForFilterActiveCustomer = route;
+  //   notifyListeners();
+  // }
+
+  // void setSelectedStatus(String? status) {
+  //   _selectedStatusForFilterActiveCustomer = status;
+  //   notifyListeners();
+  // }
+
+  // List<String> _regions = ['Selected Region', 'All'];
+  // List<String> get regions => _regions;
+
+  // Future<void> fetchRegions() async {
+  //   try {
+  //     final snapshot = await db.collection("REGIONS").get();
+  //     _regions = ['Selected Region', 'All'];
+
+  //     for (var doc in snapshot.docs) {
+  //       final regionName = doc.data()["REGION_NAME"] as String?;
+  //       if (regionName != null && regionName.isNotEmpty) {
+  //         _regions.add(regionName);
+  //       }
+  //     }
+  //     print("Fetched regions: $_regions");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error fetching regions: $e');
+  //     _regions = ['Selected Region', 'All'];
+  //     notifyListeners();
+  //   }
+  // }
+  String _selectedRegionForFilterCustomer = '';
+  String get selectedRegionForFilterCustomer =>
+      _selectedRegionForFilterCustomer;
+  String? selectedRegionId;
+  String _selectedCustomerRegion = '';
+  String get selectedCustomerRegion => _selectedCustomerRegion;
+  List<RegionModel> regionModelList = [];
+  Future<void> getRegionsForAdmin() async {
+    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          regionModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionModelList.add(
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+          }
+          if (selectedRegionForFilterCustomer != null &&
+              regionModelList.any((region) =>
+                  region.regionId == selectedRegionForFilterCustomer)) {
+            selectedRegionId = selectedRegionForFilterCustomer;
+          }
+        }
+        notifyListeners();
+      },
+    );
+  }
+
+  void updateCustomerRegion(String newRegion) {
+    _selectedCustomerRegion = newRegion;
+    _selectedCustomerRoute = ''; // Clear the selected route when region changes
+    // Clear location when region changes
+    notifyListeners();
+  }
+
+  List<RouteDetails> routeDetailsList = [];
+  String _selectedCustomerRoute = '';
+  String get selectedCustomerRoute => _selectedCustomerRoute;
+  List<String> getRoutesByRegion(BuildContext context, String region) {
+    if (region.isEmpty) {
+      // If no region is selected, return an empty list
+      return [];
+    } else {
+      // Filter routes by the selected region
+      return routeDetailsList
+          .where((route) => route.region == region)
+          .map((route) => route.routeNo)
+          .toList();
+    }
+  }
+
+  void updateCustomerRoute(String route) {
+    _selectedCustomerRoute = route;
+
+    notifyListeners();
+  }
+
+  Future<void> getRouteDetails() async {
+    try {
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        routeDetailsList.clear(); // ✅ Clear old data
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          routeDetailsList.add(RouteDetails(
+            map["ROUTE_ID"] ?? '',
+            map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["ROUTE_NAME"] ?? '',
+            map["ADDED_BY"] ?? '',
+            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          ));
+        }
+
+        notifyListeners(); // ✅ Notify UI updates
+      } else {
+        print("No routes found in Firestore.");
+      }
+    } catch (e) {
+      print("Error fetching routes: $e");
+    }
+    notifyListeners();
+  }
+
 }

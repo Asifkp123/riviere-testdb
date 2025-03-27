@@ -270,6 +270,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         prefs.setString('user_name', name);
         prefs.setString('password', storedPassword);
         prefs.setString('Designation', userDoc["STAFF_JOB_ROLE"]);
+        prefs.setString('Designation_id', userDoc["STAFF_JOB_ROLE_ID"]);
         prefs.setString('phone', userDoc["STAFF_PHONE_NUMBER"]);
         prefs.setString('id', userDoc["STAFF_ID"]);
 

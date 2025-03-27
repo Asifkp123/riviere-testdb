@@ -552,7 +552,7 @@ class IssueCard extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
-                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
+                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '',)));
                         },
                         width: width / 3,
                       ),
@@ -635,7 +635,7 @@ class IssueCard extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
-                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
+                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '',)));
                         },
                         width: width / 3,
                       ),

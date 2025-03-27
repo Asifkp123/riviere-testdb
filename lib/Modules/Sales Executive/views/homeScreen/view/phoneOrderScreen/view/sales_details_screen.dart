@@ -663,81 +663,96 @@ class SalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  sizedBoxHT16,
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 8.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            GridView.count(
-                              shrinkWrap: true,
-                              crossAxisCount: 2,
-                              childAspectRatio: 3.5,
-                              physics: const NeverScrollableScrollPhysics(),
-                              children: [
-                                buildPaymentCheckbox(context, 'Cash'),
-                                buildPaymentCheckbox(context, 'Card'),
-                                buildPaymentCheckbox(context, 'Credit'),
-                                buildPaymentCheckbox(context, 'Coupon'),
-                              ],
-                            ),
+                      return customerData.classification!="Corporate Customer"?
+                        Container(
+                        margin: const EdgeInsets.only(top: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: 'Payment type',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                              GridView.count(
+                                shrinkWrap: true,
+                                crossAxisCount: 2,
+                                childAspectRatio: 3.5,
+                                physics: const NeverScrollableScrollPhysics(),
+                                children: [
+                                  buildPaymentCheckbox(context, 'Cash'),
+                                  buildPaymentCheckbox(context, 'Card'),
+                                  buildPaymentCheckbox(context, 'Coupon'),
+                                ],
+                              ),
 
-                            // Show TextFormFields only when multiple items are selected
-                            if (salesmanPro.selectedPaymentTypes.length > 1)
-                              Column(
-                                children: salesmanPro.selectedPaymentTypes.map((payment) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top:10),
-                                    child:  DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(14.0),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.1),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: TextFormField(
-                                        controller: salesmanPro.paymentControllers[payment],
-                                        decoration: InputDecoration(
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                          hintText:  "$payment Amount",
-                                          hintStyle: TextStyle(
-                                              fontSize: font13, fontWeight: wt400, color: grey9B9B),
-                                          // hintText: hintText,
-                                          labelStyle: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                              fontSize: font14,
-                                              color: black0000,
+                              // Show TextFormFields only when multiple items are selected
+                              if (salesmanPro.selectedPaymentTypes.length > 1)
+                                Column(
+                                  children: salesmanPro.selectedPaymentTypes.map((payment) {
+                                    print("dchbusbcbjbchejb  "+payment);
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top:10),
+                                      child:  DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(14.0),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey.withOpacity(0.1),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: TextFormField(
+                                          controller: salesmanPro.paymentControllers[payment],
+                                          decoration: InputDecoration(
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                            hintText:  "$payment Amount",
+                                            hintStyle: TextStyle(
+                                                fontSize: font14, fontWeight: wt400, color: Colors.black54),
+                                            // hintText: hintText,
+                                            labelStyle: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                fontSize: font14,
+                                                color: black0000,
+                                              ),
+                                            ),
+                                            floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                                            border: const OutlineInputBorder(
+                                              // borderSide: BorderSide.none,
+                                              borderRadius: BorderRadius.all(Radius.circular(20)),
+                                              borderSide: BorderSide(color: Colors.black12)
                                             ),
                                           ),
-                                          floatingLabelBehavior: FloatingLabelBehavior.always,
-
-                                          border: const OutlineInputBorder(
-                                            borderSide: BorderSide.none,
-                                          ),
+                                          keyboardType: TextInputType.number,
+                                          validator: (String? value ) {
+                                            if (value == null || value.isEmpty) {
+                                              return 'Please enter Amount';
+                                            }
+                                            return null;
+                                        },
                                         ),
-                                        keyboardType: TextInputType.number,
-                                        validator: (String? value ) {
-                                          if (value == null || value.isEmpty) {
-                                            return 'Please enter Amount';
-                                          }
-                                          return null;
-                                      },
                                       ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                          ],
+                                    );
+                                  }).toList(),
+                                ),
+                            ],
+                          ),
                         ),
-                      );
+                      ):const SizedBox.shrink();
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -1299,7 +1314,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 salesmanPro.selectedCancelReason="";
                                 salesmanPro.unAvailableReason="";
                                 salesmanPro.selectedCancellationTye("Cancelled");
-                             callNext(OrderCancellationForSalesman(customerData: customerData,), context);
+                             callNext(OrderCancellationForSalesman(customerData: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                               });
                         }
                       ),
@@ -1361,7 +1376,7 @@ class SalesDetailsScreen extends StatelessWidget {
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible: true, // Prevents closing the dialog by tapping outside
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: Colors.white,

@@ -161,9 +161,10 @@ class SalesManProvider extends ChangeNotifier{
      selectedCancelReason = reason;
      notifyListeners();
    }
-  cancelCustomerOrder(CustomerDetailsModel customerData,) async {
+  cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
+    HashMap<String, Object> phoneOrderMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     cancelMap["BILL_ID"]="${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
@@ -171,12 +172,24 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_PHONE"]=userData["phoneNumber"]??"";
     cancelMap["ADDED_BY_DESIGNATION"]="SALESMAN";
     cancelMap["STATUS"]="CANCELLED";
+    cancelMap["PHONE_ORDER_STATUS"]="CANCELLED";
     cancelMap["CANCELLATION_TYPE"]=cancellationTye;
+    ///
+    phoneOrderMap["CANCELLED_BY_ID"]=userData["userId"]??"";
+    phoneOrderMap["CANCELLED_BY_NAME"]=userData["userName"]??"";
+    phoneOrderMap["CANCELLED_BY_PHONE"]=userData["phoneNumber"]??"";
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]="SALESMAN";
+    phoneOrderMap["STATUS"]="CANCELLED";
+    phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
+    phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
+    phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
     if(cancellationTye=="Cancelled"){
       cancelMap["REASON"]=selectedCancelReason;
+      phoneOrderMap["REASON"]=selectedCancelReason;
     }
     else{
       cancelMap["REASON"]=unAvailableReason;
+      phoneOrderMap["REASON"]=unAvailableReason;
     }
     cancelMap["DSR_BOTTLES"]=customerData.dsrBottles;
     cancelMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
@@ -184,7 +197,6 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["LAST_SERVICE_QUANTITY"]=0;
     cancelMap["RETURN_BOTTLES"]=0;
     cancelMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*dsrSaleCount;
-    cancelMap["PAYMENT_TYPE"]=selectedSalePaymentType;
     cancelMap["CUSTOMER_ID"]=customerData.customerId;
     cancelMap["CUSTOMER_PHONE"]=customerData.customerPhone;
     cancelMap["CUSTOMER_NAME"]=customerData.customerName;
@@ -196,7 +208,12 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["FLOOR"]=customerData.floor;
     cancelMap["ADDED_DATE"]=FieldValue.serverTimestamp();
     cancelMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
-    db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
+
+    if(fromWhere=="PHONE_ORDER"){
+      db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+    }else{
+      db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
+    }
 notifyListeners();
   }
 
@@ -369,10 +386,10 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
     try {
       final phoneSnapshot = await db
-          .collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
+          .collection('customers_test')
+          // .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: route)
-          .where('PHONE', isEqualTo: query.trim())
+          .where('CUSTOMER_PHONE', isEqualTo: query.trim())
           // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
           // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
           .get();
@@ -470,7 +487,7 @@ bool customerDetailsLoading=false;
    Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
      try {
        debugPrint('Customer id $customerId');
-       final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
+       final docSnapshot = await db.collection('customers_test').doc(customerId).get();
        if (docSnapshot.exists) {
          debugPrint('Customer with phone $customerId exist');
          try {
@@ -488,6 +505,7 @@ bool customerDetailsLoading=false;
        return null;
      }
    }
+
    Future<SummaryDetailsModel?> getCompletedSalesSummaryDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
@@ -511,6 +529,7 @@ bool customerDetailsLoading=false;
        return null;
      }
    }
+
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
      try {
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
@@ -539,8 +558,6 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
-
-
    Future<CancelledModel?> getCancelledDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
@@ -592,8 +609,6 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
-
-
    createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
@@ -608,11 +623,11 @@ bool customerDetailsLoading=false;
   phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
   phoneMap["BUILDING_NAME"]=customerData.buildingName;
   phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
-  phoneMap["FLOOR_NUMBER"]=customerData.floor;
+  phoneMap["FLOOR"]=customerData.floor;
   phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
   phoneMap["REGION"]=customerData.region;
   phoneMap["REGION_ID"]=customerData.regionId;
-  phoneMap["ROUTE"]=customerData.route;
+  phoneMap["ROUTE_NUMBER"]=customerData.route;
   phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
   phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
   phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
@@ -626,14 +641,14 @@ bool customerDetailsLoading=false;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
   phoneMap["DND_STATUS"]=customerData.dndStatus;
   phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
-
+  phoneMap["DELIVERED_TIME_CREATED"]="NO";
 db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
 notifyListeners();
 }
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
-fetchPhoneOrdersForSalesMan(String addedById){
+fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus){
   saleManPhoneOrdersList.clear();
-    db.collection("PHONE_ORDERS").where("ORDER_BY_ID",isEqualTo:addedById).get().then((value){
+    db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where("PHONE_ORDER_STATUS",isEqualTo:orderStatus).get().then((value){
       if(value.docs.isNotEmpty){
         saleManPhoneOrdersList.clear();
         for(var element in value.docs){
@@ -656,13 +671,15 @@ fetchPhoneOrdersForSalesMan(String addedById){
               map["BUILDING_NUMBER"]??"",
               map["ROOM_NUMBER"]??"",
               map["ROUTE_NUMBER"]??"",
-              map["FLOOR_NUMBER"]??"",
+              map["FLOOR"]??"",
               map["DELIVERY_TIME"]??"",
               map["CUSTOMER_STATUS"]??"",
               map["DND_STATUS"]??"",
             orderDate,
               map["FIVE_GALLON_BOTTLE"]??0,
             map["CUSTOMER_PRICE"]??0,
+            map["REASON"]??'',
+            map["CANCELLATION_TYPE"]??'',
           ));
           notifyListeners();
 
@@ -864,12 +881,55 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> returnAgreementMap = {};
        Map<String, dynamic> lostAgreementMap = {};
        Map<String, dynamic> cancelAgreementMap = {};
-       for (var paymentType in selectedPaymentTypes) {
-         salesMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
+       List<String> paymentTypeList = [];
+       if(fromWhere=="PHONE_ORDER"){
+         salesMap["PHONE_ORDER_ID"] = phoneOrderId;
+         extraAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
+         returnAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
+         lostAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
+         cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
+         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
+           "PHONE_ORDER_STATUS":"COMPLETED",
+           "COMPLETED_BY_DATE":DateTime.now(),
+           "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+           "COMPLETED_BY_ID":userData["userId"] ?? "",
+           "COMPLETED_BY_NAME":userData["userName"] ?? "",
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
+
+       salesMap["CASH"] = 0.0;
+       salesMap["CREDIT"] = 0.0;
+       salesMap["CARD"] = 0.0;
+       salesMap["COUPON"] = 0.0;
+       if(customerData.classification=="Corporate Customer"){
+         salesMap["CREDIT"] = salesDetailsGrandTotal;
+       }else{
+         if(selectedPaymentTypes.length > 1){
+
+           for (var paymentType in selectedPaymentTypes) {
+             String textValue = paymentControllers[paymentType]?.text ?? '0';
+             double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+             salesMap[paymentType.toUpperCase()] = parsedValue;
+             if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
+               paymentTypeList.add(paymentType.toUpperCase());
+             }
+           }
+         }else{
+           String selectedType = selectedPaymentTypes.first.toUpperCase();
+           for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+             salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
+           }
+           paymentTypeList.add(selectedType);
+         }
+
+       }
+       salesMap["PAYMENT_TYPE"] = paymentTypeList;
+       extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
+       returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
+       lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
+       cancelAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        // Base sales data
        populateBaseSalesData(salesMap, userData, customerData,key);
-
        // Process different agreement types
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData);
@@ -886,8 +946,12 @@ notifyAgreementPdf(bool value){
        } else {
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData);
        }
+       if (selectedPaymentTypes.any((type) => type == "Credit")) {
 
+     isCreditSale(customerData,userData["userId"]?? "",userData["userName"]?? "",userData["phoneNumber"]?? "",key);
+   }
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
+       await db.collection("TRANSACTIONS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set({...salesMap,"BILL_ID":"${customerData.route}_$key"},SetOptions(merge: true));
        await db.collection("customers_test").doc(customerData.customerId).update({
          'DSR_BOTTLES': showDSRSaleCount,
          'LAST_SERVICE_DATE': DateTime.now(),
@@ -904,14 +968,35 @@ notifyAgreementPdf(bool value){
        rethrow;
      }
    }
-   isCreditSale(CustomerDetailsModel customerData,String salesmanId,String salesmanName,String salesmanPhone){
+
+   isCreditSale(CustomerDetailsModel customerData,String salesmanId,String salesmanName,String salesmanPhone,String key) async {
      HashMap<String, Object> salesmanMap = HashMap();
+     salesmanMap["ADDED_DATE"]=DateTime.now();
+     salesmanMap["ADDED_DATE_MILLI"]=DateTime.now().microsecondsSinceEpoch;
+     salesmanMap["ADDED_BY_ID"]=salesmanId;
+     salesmanMap["ADDED_BY_NAME"]=salesmanName;
+     salesmanMap["ADDED_BY_PHONE"]=salesmanPhone;
      salesmanMap["CUSTOMER_ID"]=customerData.customerId;
      salesmanMap["CUSTOMER_NAME"]=customerData.customerName;
      salesmanMap["CUSTOMER_PHONE"]=customerData.customerPhone;
-
-     db.collection("STAFF_DETAILS").doc(salesmanId).set({},SetOptions(merge: true));
-
+     salesmanMap["CUSTOMER_CATEGORY"]=customerData.classification;
+     salesmanMap["ROUTE_NUMBER"]=customerData.route;
+     salesmanMap["BUILDING_NAME"]=customerData.buildingName;
+     salesmanMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+     salesmanMap["BUILDING_LOCATION"]=customerData.buildingLocation;
+     salesmanMap["FLOOR"]=customerData.floor;
+     salesmanMap["ROOM_NUMBER"]=customerData.roomNumber;
+     salesmanMap["REGION"]=customerData.region;
+     salesmanMap["REGION_ID"]=customerData.regionId;
+     salesmanMap["ROUTE"]=customerData.route;
+     salesmanMap["BILL_ID"]="${customerData.route}_$key";
+     double creditValue = double.tryParse(paymentControllers["Credit"]?.text ?? '0')??0;
+     await db.collection("STAFF_DETAILS").doc(salesmanId).set({"CREDIT_AMOUNT":FieldValue.increment(creditValue)},SetOptions(merge: true));
+     await db.collection("STAFF_DETAILS").doc(salesmanId).collection("CREDITORS").doc(customerData.customerId).set({
+       ...salesmanMap, "CREDIT_AMOUNT": FieldValue.increment(creditValue),}, SetOptions(merge: true));
+     await db.collection("customers_test").doc(customerData.customerId).collection("TRANSACTION_HISTORY").doc(customerData.customerId).set({
+       ...salesmanMap, "CREDIT_AMOUNT": FieldValue.increment(creditValue),}, SetOptions(merge: true));
+     await db.collection("customers_test").doc(customerData.customerId).set({"CREDIT_AMOUNT":FieldValue.increment(creditValue)},SetOptions(merge: true));
    }
 
    void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
@@ -927,7 +1012,6 @@ notifyAgreementPdf(bool value){
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
-       "PAYMENT_TYPE": selectedSalePaymentType,
        "CUSTOMER_ID": customerData.customerId,
        "CUSTOMER_PHONE": customerData.customerPhone,
        "CUSTOMER_NAME": customerData.customerName,
@@ -1096,7 +1180,6 @@ notifyAgreementPdf(bool value){
          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
          "ADDED_ADMIN_TYPE": "SALESMAN",
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-         "PAYMENT_TYPE": selectedSalePaymentType,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
@@ -1221,7 +1304,6 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_ADMIN_TYPE": "SALESMAN",
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-       "PAYMENT_TYPE": selectedSalePaymentType,
        "TOTAL_PRICE": totalPrice,
        if (extraFields != null) ...extraFields,
      });
