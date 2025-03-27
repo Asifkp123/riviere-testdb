@@ -21,6 +21,9 @@ class ActivityModel{
   String customerDeliveryDay;
   String customerFloorNo;
   String customerRoomNo;
+  String vacationFromDate;
+  String vacationToDate;
+
 
   // String image;
   ActivityModel(
@@ -46,6 +49,8 @@ class ActivityModel{
       this.customerDeliveryDay,
       this.customerFloorNo,
       this.customerRoomNo,
+      this.vacationFromDate,
+      this.vacationToDate
 
       // this.image
 

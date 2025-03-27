@@ -978,6 +978,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
+      map["CREATED_AT"]=FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
       map["CUSTOMER_STATUS"]="ACTIVE";
       // map["ADDED_ADMIN_TYPE"]=type;
@@ -1014,6 +1015,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
       map["DELIVARY_DATE"]=selectedDeliveryDate;
+      map['CALL_TYPE']= "NEWCUSTOMER";
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
@@ -1048,7 +1050,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "TOTAL_PRICE": ""
       };
 
+
       db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+
       print(map);
       print("ID  :"+id);
       addCustomerForCC();
@@ -1292,7 +1297,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .orderBy("CREATED_AT",descending: true)
           .limit(activityPageSize);
 
-      // print("Total documents found: ${snapshot.docs.length}");
+      print("Total documents found: ${activityDocCount}");
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
       activityDocCount=snapshot.count!;
@@ -1300,6 +1305,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final value1 = await query.get();
       if(value1.docs.isNotEmpty){
+        print("uuuuuuuuuuuuuuuuu");
         activityPages.clear();
         activityList.clear();
         filterActivityList.clear();
@@ -1468,6 +1474,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
+      String formattedVacationFromDate = "-";
+      if (map["VACATION_FROM"] != null) {
+        if (map["VACATION_FROM"] is Timestamp) {
+          formattedVacationFromDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_FROM"] as Timestamp).toDate());
+        } else if (map["VACATION_FROM"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
+            formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationFromDate = map["VACATION_FROM"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+      String formattedVacationToDate = "-";
+      if (map["VACATION_TO"] != null) {
+        if (map["VACATION_TO"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_TO"] as Timestamp).toDate());
+        } else if (map["VACATION_TO"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["VACATION_TO"]; // Fallback if parsing fails
+          }
+        }
+      }
+
 
       activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
@@ -1477,21 +1513,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           createdAt,
           map["CUSTOMER_ID"]??"-",
           map["CUSTOMER_MESSAGE"]??"-",
-          map["CUSTOMER_NAME"]??"-",
-          map["CUSTOMER_PHONE_NUMBER"]??"-",
-          map["CUSTOMER_REGION"]??"-",
-          map["CUSTOMER_ROUTE"]??"-",
+          map["NAME"]??"-",
+          map["PHONE"]??"-",
+          map["REGION"]??"-",
+          map["ROUTE"]??"-",
           formattedDate,
           map["FORWARDED_BY_ID"]??"-",
-          map["FORWARDED_BY_NAME"]??"-",
+          map["ADDED_BY_NAME"]??"-",
           map["ISSUE"]??"-",
           map["ROLE"]??"-",
           formattedTime,
-          map["CUSTOMER_BUILDING_NAME"]??"-",
+          map["BUILDING_NAME"]??"-",
           map["CUSTOMER_CATEGORY"]??"-",
-          map["CUSTOMER_DELIVERY_DAY"]??"-",
-          map["CUSTOMER_FLOOR_NO"]??"-",
-          map["CUSTOMER_ROOM_NO"]??"-"
+          map["DELIVARY_DAY"]??"-",
+          map["FLOOR"]??"-",
+          map["ROOM_NUMBER"]??"-",
+          formattedVacationFromDate,
+          formattedVacationToDate
+
       ));
 
       print("act=={$map}");
