@@ -2,14 +2,27 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
+import '../../Controllers/testPaginationProvider.dart'; // Assuming this is where PaginationProviderTest is defined
 
-class PendingTaskCallBackForCC extends StatelessWidget {
+class PendingTaskCallBackForCC extends StatefulWidget {
   const PendingTaskCallBackForCC({super.key});
+
+  @override
+  _PendingTaskCallBackForCCState createState() => _PendingTaskCallBackForCCState();
+}
+
+class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
+  @override
+  void initState() {
+    super.initState();
+    // Call fetchPendingTasks when the widget is first initialized
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PaginationProviderTest>(context, listen: false).fetchPendingTasks();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +35,8 @@ class PendingTaskCallBackForCC extends StatelessWidget {
     return Flexible(
       fit: FlexFit.tight,
       child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal, // Enable horizontal scrolling
-        child: Consumer<MainProvider>(
+        scrollDirection: Axis.horizontal,
+        child: Consumer<PaginationProviderTest>(
           builder: (context, val, _) {
             final headings = [
               "SL.No", "Region", "Route", "Customer Name",
@@ -32,86 +45,30 @@ class PendingTaskCallBackForCC extends StatelessWidget {
               "Status"
             ];
 
-            final rowData = [
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Pending"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Pending"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Pending"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Pending"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Pending"
-              ],
-              [
-                "1", "Dubai", "106", "Kareem", "14526",
-                "+971 2-8765432", "----------", "08/12/2024", "10:30 AM", "Rajesh Patel",
-                "----------", "Rajesh Kumar", "12/11/2024", "11:00 AM",
-                "Called"
-              ],
-            ];
-
+            // Map pendingTasks to table rows
             final List<TableRow> dataRows = [];
-            for (int index = 0; index < rowData.length; index++) {
+            for (int index = 0; index < val.paginatedTasks.length; index++) {
+              final task = val.paginatedTasks[index];
+              final rowData = [
+                "${index + 1}", // SL.No
+                task.customerRegion,
+                task.customerRoute,
+                task.customerName,
+                task.customerId,
+                task.customerPhone,
+                task.customerMessage.isEmpty ? "----------" : task.customerMessage,
+                task.date,
+                task.time,
+                task.forwardedByName,
+                task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
+                task.forwardedByName, // Placeholder for Called By
+                task.date, // Placeholder for called date
+                task.time, // Placeholder for called time
+                "Pending" // Placeholder for Status
+              ];
               dataRows.add(
                 _buildTableRow(
-                  rowData[index],
+                  rowData,
                   isHeading: false,
                   isOddRow: index % 2 == 1,
                 ),
@@ -129,7 +86,7 @@ class PendingTaskCallBackForCC extends StatelessWidget {
                 },
                 children: [
                   _buildTableRow(headings, isHeading: true),
-                  ...dataRows, // Data rows
+                  ...dataRows,
                 ],
               ),
             );
@@ -138,6 +95,7 @@ class PendingTaskCallBackForCC extends StatelessWidget {
       ),
     );
   }
+
   TableRow _buildTableRow(
       List<String> cells, {
         required bool isHeading,
@@ -151,7 +109,6 @@ class PendingTaskCallBackForCC extends StatelessWidget {
       ),
       children: cells.map((cell) {
         Widget content;
-
 
         if (cell == "Pending") {
           content = Container(
@@ -187,8 +144,7 @@ class PendingTaskCallBackForCC extends StatelessWidget {
               ),
             ),
           );
-        }
-        else {
+        } else {
           content = Text(
             cell,
             textAlign: TextAlign.center,
@@ -209,5 +165,4 @@ class PendingTaskCallBackForCC extends StatelessWidget {
       }).toList(),
     );
   }
-
 }

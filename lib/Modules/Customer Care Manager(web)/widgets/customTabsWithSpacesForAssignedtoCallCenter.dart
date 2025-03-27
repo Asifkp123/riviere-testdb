@@ -205,7 +205,7 @@ class CustomTabsContent extends StatelessWidget {
   Widget _getContentForTab(int index,BuildContext context) {
     switch (index) {
       case 0:
-        return  ticketsRaisedForAssignedToTabs(context);
+        return  TicketsRaisedForAssignedToTabs();
       case 1:
         return phoneOrdersForAssignedToCallCenterTab(context);
       case 2:

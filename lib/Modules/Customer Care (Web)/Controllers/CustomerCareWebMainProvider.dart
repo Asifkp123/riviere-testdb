@@ -1838,6 +1838,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'CUSTOMER_ROOM_NUMBER': customerData['CUSTOMER_ROOM_NUMBER'] ?? '',
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -1859,10 +1860,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
        db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
-       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
        if(designationID==selectedJobRollID){
          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       }else{
+         db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
        }
       return TicketResult(success: true, message: 'Ticket raised successfully');
@@ -1936,6 +1939,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'CUSTOMER_ROOM_NUMBER': customerData['CUSTOMER_ROOM_NUMBER'] ?? '',
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -1959,10 +1963,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
       db.collection("OTHERCALL").doc(key).set(ticketData, SetOptions(merge: true));
-      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
       if(designationID==selectedJobRollID){
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
       }
       return TicketResult(success: true, message: 'Other call raised successfully');
@@ -2106,6 +2112,8 @@ String selectedComplaint="";
         'CUSTOMER_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_FLOOR_NO': customerData['FLOOR'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'CUSTOMER_ROOM_NUMBER': customerData['CUSTOMER_ROOM_NUMBER'] ?? '',
+
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -2124,10 +2132,12 @@ String selectedComplaint="";
       }
 
        db.collection("SERVICE_REQUEST").doc(key).set(ticketData, SetOptions(merge: true));
-       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
       if (designationID == selectedJobRollID) {
          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+      }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
       }
 
       // Clear fields after submission

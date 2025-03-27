@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
 import '../Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
+import '../Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -51,7 +52,8 @@ class _SplashScreenState extends State<SplashScreen> {
         if(result=="Login Success"){
           if(designation=="Customer Care"){
 
-            pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
+            // pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
+            pushAndRemoveUntil(PendingTasksHomeForCustomerCare(), context);
           }
         }else{
           pushAndRemoveUntil(LoginScreen_CustomerCare(), context);
