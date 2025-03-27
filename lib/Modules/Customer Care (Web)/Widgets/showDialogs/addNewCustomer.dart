@@ -1171,12 +1171,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           Text(
                                             'Route',
                                             style: TextStyle(
-                                              color: Colors.grey,
-                                              fontSize: 14,
+                                              color: grey5454,
+                                              fontSize: 12,
                                             ),
                                           ),
-                                          SizedBox(height: 8),
+                                          SizedBox(height: 5),
                                           KeyboardAutocompleteTextFieldNew(
+                                            hint: 'Select Route',
+                                            nextFocusNode:
+                                                _customerFormData.locationFocus,
                                             options: availableRoutes,
                                             controller:
                                                 routeValue.routeController,
@@ -1247,12 +1250,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           Text(
                                             'Location',
                                             style: TextStyle(
-                                              color: Colors.grey,
-                                              fontSize: 14,
+                                              color: grey5454,
+                                              fontSize: 12,
                                             ),
                                           ),
                                           SizedBox(height: 8),
                                           KeyboardAutocompleteTextFieldNew(
+                                            hint: 'Select Location',
+                                            nextFocusNode: _customerFormData
+                                                .buildingLocationFocus,
                                             options: availableLoc,
                                             controller:
                                                 locValue.locationController,
@@ -1364,12 +1370,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           Text(
                                             'Building Name',
                                             style: TextStyle(
-                                              color: Colors.grey,
-                                              fontSize: 14,
+                                              color: grey5454,
+                                              fontSize: 12,
                                             ),
                                           ),
-                                          SizedBox(height: 8),
+                                          SizedBox(height: 5),
                                           KeyboardAutocompleteTextFieldNew(
+                                            hint: 'Select Building Name',
+                                            nextFocusNode: _customerFormData
+                                                .buildingNumberFocus,
                                             options: availablenames,
                                             controller:
                                                 nValue.buildingNameController,
@@ -1417,16 +1426,23 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: _buildFormField(
-                                      controller: log.roomController,
-                                      // _customerFormData.roomNumberController,
-                                      label: "Room",
-                                      hint: "Room",
-                                      focusNode:
-                                          _customerFormData.roomNumberFocus,
-                                      nextFocus: _customerFormData
-                                          .currentSupplierFocus,
-                                    ),
+                                    child:
+                                        Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                      return _buildFormField(
+                                        controller: log.roomController,
+                                        // _customerFormData.roomNumberController,
+                                        label: "Room",
+                                        hint: "Room",
+                                        focusNode:
+                                            _customerFormData.roomNumberFocus,
+                                        nextFocus: pro.selectedIndex == 0
+                                            ? _customerFormData
+                                                .currentSupplierFocus
+                                            : _customerFormData
+                                                .weeklyConsumptionFocus,
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
@@ -1491,25 +1507,32 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ),
                                   sizedBoxWT14,
                                   Expanded(
-                                    child: _buildFormField(
-                                      controller: log.bottlePriceController,
-                                      // _customerFormData .bottlePrizeController,
-                                      label: "Bottle Price",
-                                      hint: "Enter price",
-                                      focusNode:
-                                          _customerFormData.bottlePrizeFocus,
-                                      nextFocus: _customerFormData
-                                          .numberofDispenserFocus,
-                                      keyboardType: TextInputType.number,
-                                      isNumeric: true,
-                                      suffix: const Text(
-                                        "AED",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF9B9B9B),
+                                    child:
+                                        Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                      return _buildFormField(
+                                        controller: log.bottlePriceController,
+                                        // _customerFormData .bottlePrizeController,
+                                        label: "Bottle Price",
+                                        hint: "Enter price",
+                                        focusNode:
+                                            _customerFormData.bottlePrizeFocus,
+                                        nextFocus: pro.selectedIndex == 0
+                                            ? _customerFormData
+                                                .numberofDispenserFocus
+                                            : _customerFormData
+                                                .fiveGalloneDepositFocusNode,
+                                        keyboardType: TextInputType.number,
+                                        isNumeric: true,
+                                        suffix: const Text(
+                                          "AED",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF9B9B9B),
+                                          ),
                                         ),
-                                      ),
-                                    ),
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
@@ -1529,9 +1552,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   label: "Five Gallon Deposit",
                                                   hint: "Enter Count",
                                                   focusNode: _customerFormData
-                                                      .buildingNumberFocus,
+                                                      .fiveGalloneDepositFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .floorFocus,
+                                                      .fiveGallonFacilityFocusNode,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
@@ -1543,9 +1566,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   label: "Five Gallon Facility",
                                                   hint: "Enter Count",
                                                   focusNode: _customerFormData
-                                                      .floorFocus,
+                                                      .fiveGallonFacilityFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .roomNumberFocus,
+                                                      .miniDispenserSaleFocusNode,
                                                 ),
                                               ),
                                             ],
@@ -1563,9 +1586,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .buildingNumberFocus,
+                                                      .miniDispenserSaleFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .floorFocus,
+                                                      .miniDispenserFacilityFocusNode,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
@@ -1578,9 +1601,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       "Mini Water Dispenser Facility",
                                                   hint: "Enter Count",
                                                   focusNode: _customerFormData
-                                                      .floorFocus,
+                                                      .miniDispenserFacilityFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .roomNumberFocus,
+                                                      .hotCoolSaleFocusNode,
                                                 ),
                                               ),
                                             ],
@@ -1598,9 +1621,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .buildingNumberFocus,
+                                                      .hotCoolSaleFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .floorFocus,
+                                                      .hotCoolFacilityFocusNode,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
@@ -1614,9 +1637,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .floorFocus,
+                                                      .hotCoolFacilityFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .roomNumberFocus,
+                                                      .manualPumpSaleFocusNode,
                                                 ),
                                               ),
                                             ],
@@ -1633,9 +1656,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .buildingNumberFocus,
+                                                      .manualPumpSaleFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .floorFocus,
+                                                      .manualPumpFacilityFocusNode,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
@@ -1648,9 +1671,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .floorFocus,
+                                                      .manualPumpFacilityFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .roomNumberFocus,
+                                                      .bottleRackSaleFocusNode,
                                                 ),
                                               ),
                                             ],
@@ -1667,9 +1690,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .buildingNumberFocus,
+                                                      .bottleRackSaleFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .floorFocus,
+                                                      .bottleRackFacilityFocusNode,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
@@ -1682,9 +1705,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: "Enter Count",
 
                                                   focusNode: _customerFormData
-                                                      .floorFocus,
+                                                      .bottleRackFacilityFocusNode,
                                                   nextFocus: _customerFormData
-                                                      .roomNumberFocus,
+                                                      .remarkFocus,
                                                 ),
                                               ),
                                             ],
@@ -2258,6 +2281,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 
   void _focusNextField() {
+    CustomerCareWebMainProvider log =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     if (_customerFormData.customerTypeFocusNode.hasFocus) {
       _customerFormData.customerNameFocus.requestFocus();
     } else if (_customerFormData.customerNameFocus.hasFocus) {
@@ -2295,15 +2320,64 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     } else if (_customerFormData.weeklyConsumptionFocus.hasFocus) {
       _customerFormData.bottlePrizeFocus.requestFocus();
     } else if (_customerFormData.bottlePrizeFocus.hasFocus) {
-      _customerFormData.numberofDispenserFocus.requestFocus();
+      log.selectedIndex == 0
+          ? _customerFormData.numberofDispenserFocus.requestFocus()
+          : _customerFormData.fiveGalloneDepositFocusNode.requestFocus();
+    } else if (_customerFormData.fiveGalloneDepositFocusNode.hasFocus) {
+      _customerFormData.fiveGallonFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.fiveGallonFacilityFocusNode.hasFocus) {
+      _customerFormData.miniDispenserSaleFocusNode.requestFocus();
+    } else if (_customerFormData.miniDispenserSaleFocusNode.hasFocus) {
+      _customerFormData.miniDispenserFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.miniDispenserFacilityFocusNode.hasFocus) {
+      _customerFormData.hotCoolSaleFocusNode.requestFocus();
+    } else if (_customerFormData.hotCoolSaleFocusNode.hasFocus) {
+      _customerFormData.hotCoolFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.hotCoolFacilityFocusNode.hasFocus) {
+      _customerFormData.manualPumpSaleFocusNode.requestFocus();
+    } else if (_customerFormData.manualPumpSaleFocusNode.hasFocus) {
+      _customerFormData.manualPumpFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.manualPumpFacilityFocusNode.hasFocus) {
+      _customerFormData.bottleRackSaleFocusNode.requestFocus();
+    } else if (_customerFormData.bottleRackSaleFocusNode.hasFocus) {
+      _customerFormData.bottleRackFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.bottleRackFacilityFocusNode.hasFocus) {
+      _customerFormData.remarkFocus.requestFocus();
     } else if (_customerFormData.numberofDispenserFocus.hasFocus) {
       _customerFormData.remarkFocus.requestFocus();
     }
   }
 
   void _focusPreviousField() {
+    CustomerCareWebMainProvider log =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
     if (_customerFormData.remarkFocus.hasFocus) {
-      _customerFormData.numberofDispenserFocus.requestFocus();
+      if (log.selectedIndex == 0) {
+        _customerFormData.numberofDispenserFocus.requestFocus();
+      } else {
+        _customerFormData.bottleRackFacilityFocusNode.requestFocus();
+      }
+    } else if (_customerFormData.bottleRackFacilityFocusNode.hasFocus) {
+      _customerFormData.bottleRackSaleFocusNode.requestFocus();
+    } else if (_customerFormData.bottleRackSaleFocusNode.hasFocus) {
+      _customerFormData.manualPumpFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.manualPumpFacilityFocusNode.hasFocus) {
+      _customerFormData.manualPumpSaleFocusNode.requestFocus();
+    } else if (_customerFormData.manualPumpSaleFocusNode.hasFocus) {
+      _customerFormData.hotCoolFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.hotCoolFacilityFocusNode.hasFocus) {
+      _customerFormData.hotCoolSaleFocusNode.requestFocus();
+    } else if (_customerFormData.hotCoolSaleFocusNode.hasFocus) {
+      _customerFormData.miniDispenserFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.miniDispenserFacilityFocusNode.hasFocus) {
+      _customerFormData.miniDispenserSaleFocusNode.requestFocus();
+    } else if (_customerFormData.miniDispenserSaleFocusNode.hasFocus) {
+      _customerFormData.fiveGallonFacilityFocusNode.requestFocus();
+    } else if (_customerFormData.fiveGallonFacilityFocusNode.hasFocus) {
+      _customerFormData.fiveGalloneDepositFocusNode.requestFocus();
+    } else if (_customerFormData.fiveGalloneDepositFocusNode.hasFocus) {
+      _customerFormData.bottlePrizeFocus.requestFocus();
     } else if (_customerFormData.numberofDispenserFocus.hasFocus) {
       _customerFormData.bottlePrizeFocus.requestFocus();
     } else if (_customerFormData.bottlePrizeFocus.hasFocus) {
@@ -2328,6 +2402,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       _customerFormData.streetNameFocus.requestFocus();
     } else if (_customerFormData.streetNameFocus.hasFocus) {
       _customerFormData.buildingLocationFocus.requestFocus();
+    } else if (_customerFormData.buildingLocationFocus.hasFocus) {
+      _customerFormData.locationFocus.requestFocus();
+    } else if (_customerFormData.locationFocus.hasFocus) {
+      _customerFormData.routeFocus.requestFocus();
+    } else if (_customerFormData.routeFocus.hasFocus) {
+      _customerFormData.emailFocus.requestFocus();
     } else if (_customerFormData.emailFocus.hasFocus) {
       _customerFormData.whatsappNumberFocus.requestFocus();
     } else if (_customerFormData.whatsappNumberFocus.hasFocus) {
@@ -2336,14 +2416,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       _customerFormData.customerNameFocus.requestFocus();
     } else if (_customerFormData.customerNameFocus.hasFocus) {
       _customerFormData.customerTypeFocusNode.requestFocus();
-    } else if (_customerFormData.routeFocus.hasFocus) {
-      _customerFormData.emailFocus.requestFocus();
-    } else if (_customerFormData.locationFocus.hasFocus) {
-      _customerFormData.routeFocus.requestFocus();
-    } else if (_customerFormData.buildingLocationFocus.hasFocus) {
-      _customerFormData.locationFocus.requestFocus();
-    } else if (_customerFormData.mainRoadFocus.hasFocus) {
-      _customerFormData.landmarkFocus.requestFocus();
     }
   }
 }
@@ -2376,7 +2448,16 @@ class CustomerFormData {
       TextEditingController();
   final TextEditingController remarkController = TextEditingController();
   final FocusNode customerTypeFocusNode = FocusNode();
-
+  final FocusNode fiveGalloneDepositFocusNode = FocusNode();
+  final FocusNode fiveGallonFacilityFocusNode = FocusNode();
+  final FocusNode miniDispenserSaleFocusNode = FocusNode();
+  final FocusNode miniDispenserFacilityFocusNode = FocusNode();
+  final FocusNode bottleRackSaleFocusNode = FocusNode();
+  final FocusNode bottleRackFacilityFocusNode = FocusNode();
+  final FocusNode hotCoolSaleFocusNode = FocusNode();
+  final FocusNode hotCoolFacilityFocusNode = FocusNode();
+  final FocusNode manualPumpSaleFocusNode = FocusNode();
+  final FocusNode manualPumpFacilityFocusNode = FocusNode();
   final FocusNode numberofDispenserFocus = FocusNode();
   final FocusNode routeFocus = FocusNode();
   final FocusNode locationFocus = FocusNode();
@@ -2399,6 +2480,16 @@ class CustomerFormData {
   final FocusNode remarkFocus = FocusNode();
 
   void dispose() {
+    fiveGalloneDepositFocusNode.dispose();
+    fiveGallonFacilityFocusNode.dispose();
+    miniDispenserSaleFocusNode.dispose();
+    miniDispenserFacilityFocusNode.dispose();
+    bottleRackSaleFocusNode.dispose();
+    bottleRackFacilityFocusNode.dispose();
+    hotCoolSaleFocusNode.dispose();
+    hotCoolFacilityFocusNode.dispose();
+    manualPumpSaleFocusNode.dispose();
+    manualPumpFacilityFocusNode.dispose();
     locationFocus.dispose();
     mainRoadFocus.dispose();
     numberofDispenserFocus.dispose();
