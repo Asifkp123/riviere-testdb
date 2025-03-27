@@ -66,10 +66,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                   fiveGallonLoadingListt = value.fiveGallonLoadingListt;
                   fiveGallonUnloadingListt = value.fiveGallonUnloadingListt;
 
-                  print("Closing screen - Five Gallon Loading: ${fiveGallonLoadingListt.length}");
-                  print("Closing screen - Five Gallon Unloading: ${fiveGallonUnloadingListt.length}");
-                  print("Closing screen - PET Bottles Loading: ${value.petBottlesLoadingListt.length}");
-                  print("Closing screen - PET Bottles Unloading: ${value.petBottlesUnloadingListt.length}");
                   List<String> allTransferIds = value.getAllTransferIds();
 
                   List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
@@ -86,6 +82,8 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                     return productNames.toList();
                   }
 
+
+
                   // Get all unique pet bottle product names
                   List<String> allPetBottleProducts = getAllUniqueProductNames(
                       value.petBottlesLoadingListt,
@@ -93,8 +91,13 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                   );
 
                   // Get all unique accessory product names
-                  List<String> allAccessoryProducts = getAllUniqueProductNames(
+                  List<Map<String, dynamic>> totalAccessoriesStock =
+                  value.calculateTotalStockForDailyClosingExecutive(
                       value.accessoriesLoadingListt,
+                      value.accessoriesUnloadingListt
+                  );
+                  List<String> allAccessoryProducts = getAllUniqueProductNames(
+                      value.accessoriesLoadingListForRoute,
                       value.accessoriesUnloadingListt
                   );
 
@@ -211,28 +214,22 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                 String productName = allPetBottleProducts[index];
 
                                 // Find loaded quantity or default to 0
-                                int loadedCount = 0;
-                                var loadedItem = value.petBottlesLoadingListt
-                                    .firstWhere((e) => e["productName"] == productName,
-                                    orElse: () => {"quantity": 0});
-                                if (loadedItem.containsKey("quantity")) {
-                                  loadedCount = loadedItem["quantity"] ?? 0;
-                                }
+                                int loadedQuantity = value.petBottlesLoadingListt
+                                    .where((item) => item['productName'].toString() == productName)
+                                    .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                                    .fold(0, (prev, quantity) => prev + quantity);
 
-                                // Find unloaded quantity or default to 0
-                                int unloadedCount = 0;
-                                var unloadedItem = value.petBottlesUnloadingListt
-                                    .firstWhere((e) => e["productName"] == productName,
-                                    orElse: () => {"quantity": 0});
-                                if (unloadedItem.containsKey("quantity")) {
-                                  unloadedCount = unloadedItem["quantity"] ?? 0;
-                                }
+                                // Calculate unloaded quantities
+                                int unloadedQuantity = value.petBottlesUnloadingListt
+                                    .where((item) => item['productName'].toString() == productName)
+                                    .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                                    .fold(0, (prev, quantity) => prev + quantity);
 
                                 return ProductCard(
                                   productName: productName,
                                   productImage: petBottleImg[index % petBottleImg.length],
-                                  loadedCount: loadedCount,
-                                  unloadedCount: unloadedCount,
+                                  loadedCount: loadedQuantity,
+                                  unloadedCount: unloadedQuantity,
                                 );
                               },
                             ),
@@ -254,28 +251,22 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                 String productName = allAccessoryProducts[index];
 
                                 // Find loaded quantity or default to 0
-                                int loadedCount = 0;
-                                var loadedItem = value.accessoriesLoadingListt
-                                    .firstWhere((e) => e["productName"] == productName,
-                                    orElse: () => {"quantity": 0});
-                                if (loadedItem.containsKey("quantity")) {
-                                  loadedCount = loadedItem["quantity"] ?? 0;
-                                }
+                                int loadedQuantity = value.accessoriesLoadingList
+                                    .where((item) => item['productName'].toString() == productName)
+                                    .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                                    .fold(0, (prev, quantity) => prev + quantity);
 
-                                // Find unloaded quantity or default to 0
-                                int unloadedCount = 0;
-                                var unloadedItem = value.accessoriesUnloadingListt
-                                    .firstWhere((e) => e["productName"] == productName,
-                                    orElse: () => {"quantity": 0});
-                                if (unloadedItem.containsKey("quantity")) {
-                                  unloadedCount = unloadedItem["quantity"] ?? 0;
-                                }
+                                // Calculate unloaded quantities for accessories
+                                int unloadedQuantity = value.accessoriesUnloadingList
+                                    .where((item) => item['productName'].toString() == productName)
+                                    .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                                    .fold(0, (prev, quantity) => prev + quantity);
 
                                 return ProductCard(
                                   productName: productName,
                                   productImage: petBottleImg[index % petBottleImg.length],
-                                  loadedCount: loadedCount,
-                                  unloadedCount: unloadedCount,
+                                  loadedCount: loadedQuantity,
+                                  unloadedCount: unloadedQuantity,
                                 );
                               },
                             ),

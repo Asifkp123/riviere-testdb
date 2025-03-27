@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -247,11 +249,14 @@ import 'modals/class.dart';
                                     children: [
                                       Text_Widget(
                                         text: ((int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0) -
-                                            (int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0)).toString(),
+                                            (int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0))
+                                            .toString()
+                                            .replaceAll("-", ""),
                                         color: violet3F9D,
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),
+
                                       Text_Widget(
                                         text: "Filled",
                                         color: grey5454,
@@ -298,14 +303,16 @@ import 'modals/class.dart';
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-
                                       Text_Widget(
                                         text: ((int.tryParse(store.loadedEmptyFiveGallonBottleController.text) ?? 0) -
-                                            (int.tryParse(store.unloadedEmptyFiveGallonBottleController.text) ?? 0)).toString(),
+                                            (int.tryParse(store.unloadedEmptyFiveGallonBottleController.text) ?? 0))
+                                            .toString()
+                                            .replaceAll("-", ""),
                                         color: violet3F9D,
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),
+
                                       Text_Widget(
                                         text: "Empty",
                                         color: grey5454,
