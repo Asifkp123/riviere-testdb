@@ -16,7 +16,8 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class ServiceRequestForCustomerCare extends StatelessWidget {
-  const ServiceRequestForCustomerCare({super.key});
+  String cusID;
+   ServiceRequestForCustomerCare({super.key,required this.cusID});
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +218,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                       return Expanded(
                         child: PrimaryButton_Widget(
                           onPressed: () {
-                            value34.submitServiceRequest(context);
+                            value34.submitServiceRequest(context,cusID);
 
                           },
                           text: 'Submit',
