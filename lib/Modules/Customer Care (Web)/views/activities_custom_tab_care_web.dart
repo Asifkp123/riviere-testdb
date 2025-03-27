@@ -113,7 +113,9 @@ class _ActivitiesCustomTabCareWebState
                     ontap: () {  }
                 ),
                 _buildTab(
-                  ontap: () {  },
+                  ontap: () {
+                    carePro.fetchInitalActivities("MARK VACATION");
+                  },
                   iconsize: 4,
                   image: "assets/images/on vacationicon.png",
                   label: "On vacation",
@@ -131,14 +133,19 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/otherr.png",
                   label: "Other",
                   index: 6,
-                    ontap: () {  }
+                    ontap: () {
+                      carePro.fetchInitalActivities("OTHERCALL");
+                    }
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/group_add.png",
                   label: "New Customer",
                   index: 7,
-                    ontap: () {  }
+                    ontap: () {
+                      print("Clciked new customer");
+                      carePro.fetchInitalActivities("NEWCUSTOMER");
+                    }
                 ),
                 _buildTab(
                   iconsize: 4,
