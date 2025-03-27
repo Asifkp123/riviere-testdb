@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
@@ -28,6 +30,7 @@ class _ActivitiesCustomTabCareWebState
   int selectedTabIndex = 0;
   @override
   Widget build(BuildContext context) {
+    CustomerCareWebMainProvider carePro=Provider.of<CustomerCareWebMainProvider>(context,listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -72,65 +75,77 @@ class _ActivitiesCustomTabCareWebState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildTab(
-                  iconsize: 3,
-                  image: "assets/images/clear_all.png",
-                  label: "All",
-                  index: 0,
-                ),
+                // _buildTab(
+                //   iconsize: 3,
+                //   image: "assets/images/clear_all.png",
+                //   label: "All",
+                //   index: 0,
+                // ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/pending_actions.png",
                   label: "Pending",
-                  index: 1,
+                  index: 0, ontap: () {
+                  // carePro.fetchActivities("TICKET");
+                },
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/ticketraisedicon.png",
                   label: "Tickets Raised",
-                  index: 2,
+                  index: 1,
+                  ontap: () {
+                    print("Tapppppppp");
+                  carePro.fetchInitalActivities("TICKET");
+                },
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/phoneordericon.png",
                   label: "Phone Orders",
-                  index: 3,
+                  index: 2, ontap: () {  },
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/location icon.png",
                   label: "Location Shifted",
-                  index: 4,
+                  index: 3,
+                    ontap: () {  }
                 ),
                 _buildTab(
+                  ontap: () {  },
                   iconsize: 4,
                   image: "assets/images/on vacationicon.png",
                   label: "On vacation",
-                  index: 5,
+                  index: 4,
                 ),
                 _buildTab(
+                  ontap: () {  },
                   iconsize: 4,
                   image: "assets/images/spliticon.png",
                   label: "Split Account",
-                  index: 6,
+                  index: 5,
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/otherr.png",
                   label: "Other",
-                  index: 7,
+                  index: 6,
+                    ontap: () {  }
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/group_add.png",
                   label: "New Customer",
-                  index: 8,
+                  index: 7,
+                    ontap: () {  }
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/person.png",
                   label: "Existing Customer",
-                  index: 9,
+                  index: 8,
+                    ontap: () {  }
                 ),
               ],
             ),
@@ -139,7 +154,7 @@ class _ActivitiesCustomTabCareWebState
               child: IndexedStack(
                 index: selectedTabIndex,
                 children: [
-                  TabContent(tabName: "All"),
+                  // TabContent(tabName: "All"),
                   TabContent(tabName: "Pending"),
                   TabContent(tabName: "Tickets Raised"),
                   TabContent(tabName: "Phone Orders"),
@@ -163,12 +178,17 @@ class _ActivitiesCustomTabCareWebState
     required int index,
     required String image,
     required double iconsize,
+    required Function() ontap,
   }) {
     var width = MediaQuery.of(context).size.width;
     return GestureDetector(
       onTap: () {
         setState(() {
           selectedTabIndex = index;
+          print("kjlsmdkasx00");
+          ontap();
+
+
         });
       },
       child: Container(
@@ -221,11 +241,14 @@ class TabContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return tabName == "All"
-        ? ActivitiesAllTabScreenForCare()
-        : tabName == "Pending"
+    return
+      // tabName == "All"
+      //   ? ActivitiesAllTabScreenForCare()
+      //   :
+      tabName == "Pending"
             ? ActivitiesPendingTabScreenForCare()
             : tabName == "Tickets Raised"
                 ? ActivitesTicketraisedTabScreenForCare()
@@ -243,6 +266,7 @@ class TabContent extends StatelessWidget {
                                         ? ActivitiesNewcustomerTabScreenForCare()
                                         : tabName == "Existing Customer"
                                             ? ActivitiesExistingTabScreenForCare()
-                                            : ActivitiesAllTabScreenForCare();
+                                            : ActivitiesPendingTabScreenForCare();
+                                            // : ActivitiesAllTabScreenForCare();
   }
 }

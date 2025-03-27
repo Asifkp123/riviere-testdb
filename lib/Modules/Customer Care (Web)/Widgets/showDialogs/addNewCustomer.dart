@@ -94,7 +94,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
                       print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                       // rValue.fetchCoupons(region.regionName);
-                      rValue.fetchCoupons();
+                      // rValue.fetchCoupons();
                     },
 
                     borderRadius: BorderRadius.circular(18),

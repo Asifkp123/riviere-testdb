@@ -581,7 +581,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(200),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12,horizontal: 12),
+              padding: const EdgeInsets.symmetric(vertical: 0,horizontal: 12),
               child: Container(
                 color: Colors.white,
                 width: double.infinity,
@@ -614,386 +614,6 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
           ),
           body: Column(
             children: [
-
-              sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: LinearGradient(
-                      colors: [
-                        Color.fromRGBO(44, 63, 157, 1), // First color
-                        Color.fromRGBO(0, 127, 230, 1), // Second color
-                      ],
-                      begin: Alignment.topLeft, // Gradient starting point
-                      end: Alignment.bottomRight, // Gradient ending point
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      FittedBox(
-                        child: Text_Widget(
-                          text: "Store Status",
-                          fontSize: 20,
-                          fontweight: wt500,
-                          color: whiteFFFF,
-                        ),
-                      ),
-                      Container(
-                        width: width,
-                        height: 0.5,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color.fromRGBO(255, 255, 255, 0), // Pure white
-                              Color.fromRGBO(
-                                  245, 245, 245, 1), // Slightly off-white
-                              Color.fromRGBO(
-                                  235, 235, 235, 0), // Light grayish-white
-                            ],
-                            stops: [
-                              0.0,
-                              0.5,
-                              1.0
-                            ], // Color stops for equal distribution
-                            begin: Alignment.topLeft, // Gradient starts here
-                            end: Alignment.bottomRight, // Gradient ends here
-                          ),
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Expanded(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 18),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12)),
-                              child: Column(
-                                children: [
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(
-                                            255, 5, 150, 253), // First color
-                                        Color.fromARGB(
-                                            255, 0, 127, 230), // Second color
-                                        Color.fromARGB(
-                                            255, 0, 117, 225) // Light green
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(
-                                        0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "${value.currentStaffDetails?.staffRoute.length ?? 0} ",
-                                        fontSize: font24,
-                                        fontweight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    width: width,
-                                    height: 0.5,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white, Colors.grey[300]!,
-                                          Colors.white // Light grayish-white
-                                        ],
-                                        stops: [
-                                          0.0,
-                                          0.5,
-                                          1.0
-                                        ], // Color stops for equal distribution
-                                        begin: Alignment
-                                            .topLeft, // Gradient starts here
-                                        end: Alignment
-                                            .bottomRight, // Gradient ends here
-                                      ),
-                                    ),
-                                  ),
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(
-                                            255, 5, 150, 253), // First color
-                                        Color.fromARGB(
-                                            255, 0, 127, 230), // Second color
-                                        Color.fromARGB(
-                                            255, 0, 117, 225), // Light green
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(
-                                        0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "Total Routes",
-                                        fontSize: font10,
-                                        fontweight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          sizedBoxWT5,
-                          Expanded(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 18),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12)),
-                              child: Column(
-                                children: [
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(
-                                            255, 0, 207, 117), // First color
-                                        Color.fromARGB(
-                                            255, 0, 188, 94), // Second color
-                                        Color.fromARGB(
-                                            255, 0, 158, 45), // Light green
-
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(
-                                        0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: Text_Widget(
-                                      text: "1",
-                                      fontSize: font24,
-                                      fontweight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Container(
-                                    width: width,
-                                    height: 0.5,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white, Colors.grey[300]!,
-                                          Colors.white // Light grayish-white
-                                        ],
-                                        stops: [
-                                          0.0,
-                                          0.5,
-                                          1.0
-                                        ], // Color stops for equal distribution
-                                        begin: Alignment
-                                            .topLeft, // Gradient starts here
-                                        end: Alignment
-                                            .bottomRight, // Gradient ends here
-                                      ),
-                                    ),
-                                  ),
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(
-                                            255, 0, 207, 117), // First color
-                                        Color.fromARGB(
-                                            255, 0, 188, 94), // Second color
-                                        Color.fromARGB(
-                                            255, 0, 158, 45), // Light green
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(
-                                        0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "Closed",
-                                        fontSize: font10,
-                                        fontweight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          sizedBoxWT5,
-                          Expanded(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 4),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12)),
-                              child: Column(
-                                children: [
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(255, 255, 0, 0), // Red color
-                                        Color.fromARGB(255, 220, 0, 0), // Darker Red
-                                        Color.fromARGB(255, 200, 0, 0), // Even Darker Red
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "2", // Pending count
-                                        fontSize: font24,
-                                        fontweight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-
-                                  Container(
-                                    width: width,
-                                    height: 0.5,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white,
-                                          Colors.grey[300]!,
-                                          Colors.white
-                                        ],
-                                        stops: [
-                                          0.0,
-                                          0.5,
-                                          1.0
-                                        ], // Color stops for equal distribution
-                                        begin: Alignment
-                                            .topLeft, // Gradient starts here
-                                        end: Alignment
-                                            .bottomRight, // Gradient ends here
-                                      ),
-                                    ),
-                                  ),
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(255, 255, 0, 0), // Red color
-                                        Color.fromARGB(255, 220, 0, 0), // Darker Red
-                                        Color.fromARGB(255, 200, 0, 0), // Even Darker Red
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "Pending",
-                                        fontSize: font10,
-                                        fontweight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-
-                                ],
-                              ),
-                            ),
-                          ),
-                          sizedBoxWT5,
-                          Expanded(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 4),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12)),
-                              child: Column(
-                                children: [
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(
-                                            255, 248, 186, 0), // First color
-                                        Color.fromARGB(
-                                            255, 246, 169, 0), // Second color
-                                        Color.fromARGB(
-                                            255, 242, 146, 0), // Third color
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(
-                                        0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "1",
-                                        fontSize: font24,
-                                        fontweight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    width: width,
-                                    height: 0.5,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white,
-                                          Colors.grey[300]!,
-                                          Colors.white
-                                        ],
-                                        stops: [
-                                          0.0,
-                                          0.5,
-                                          1.0
-                                        ], // Color stops for equal distribution
-                                        begin: Alignment
-                                            .topLeft, // Gradient starts here
-                                        end: Alignment
-                                            .bottomRight, // Gradient ends here
-                                      ),
-                                    ),
-                                  ),
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        Color.fromARGB(
-                                            255, 248, 186, 0), // First color
-                                        Color.fromARGB(
-                                            255, 246, 169, 0), // Second color
-                                        Color.fromARGB(
-                                            255, 242, 146, 0), // Third color
-                                        // Light green
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ).createShader(Rect.fromLTWH(
-                                        0.0, 0.0, bounds.width, bounds.height)),
-                                    blendMode: BlendMode.srcIn,
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: "Approval Pending",
-                                        fontSize: font10,
-                                        fontweight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
 
               // Expanded TabBarView
               Expanded(
@@ -1101,157 +721,266 @@ class RouteListWidget extends StatelessWidget {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-    return filteredRoutesNotifier.value.isEmpty
-        ? Center(child: Text("No Routes"))
-        : Consumer<DbProviderForStoreOperator>(
-      builder: (context, value, child) {
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              sizedBoxHT15,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                  ),
-                  child: TextField(
-                    controller: searchController,
-                    decoration: InputDecoration(
-                      hintText: "Search Routes",
-                      prefixIcon: Icon(Icons.search),
-                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: searchController,
-                        builder: (context, value, child) {
-                          return value.text.isNotEmpty
-                              ? IconButton(
-                            icon: Icon(Icons.close, color: Colors.grey),
-                            onPressed: () {
-                              searchController.clear();
-                              FocusScope.of(context).unfocus();
-                              filteredRoutesNotifier.value = currentStaffDetails?.staffRoute ?? [];
-                            },
-                          )
-                              : SizedBox();
-                        },
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onChanged: (searchText) {
-                      final userRoutes = currentStaffDetails?.staffRoute ?? [];
-                      filteredRoutesNotifier.value = searchText.isEmpty
-                          ? userRoutes
-                          : userRoutes
-                          .where((route) =>
-                          route.toLowerCase().contains(searchText.toLowerCase()))
-                          .toList();
-                    },
-                  ),
-                ),
-              ),
-              SizedBox(height: 10),
-              ValueListenableBuilder<List<String>>(
-                valueListenable: filteredRoutesNotifier,
-                builder: (context, filteredRoutes, _) {
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: filteredRoutes.length,
-                    padding: EdgeInsets.zero,
-                    itemBuilder: (context, index) {
-                      final routeName = filteredRoutes[index];
-
-
-                      return FutureBuilder<String>(
-                          future: getRouteStatus(routeName),
-                          builder: (context, snapshot) {
-
-                            String status = snapshot.data ?? "Pending";
-
-                            Color statusColor = Colors.red;
-                            if (status == "Approval Pending") {
-                              statusColor = Colors.orange;
-                            } else if (status == "Closed") {
-                              statusColor = Colors.green;
-                            }
-
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 10),
-                              child: InkWell(
-                                onTap: () {
-
-                                  _navigateToScreen(context, routeName, status);
+    return Consumer<DbProviderForStoreOperator>(
+      builder: (context1,value,child) {
+        return FutureBuilder<Map<String, int>>(
+            future: value.getStatusCountsRoute((currentStaffDetails?.staffRoute ?? [])),
+            builder: (context, statusSnapshot) {
+            return filteredRoutesNotifier.value.isEmpty
+                ? Center(child: Text("No Routes"))
+                : Consumer<DbProviderForStoreOperator>(
+              builder: (context, value, child) {
+                if (!statusSnapshot.hasData) {
+                  return Center(child: CircularProgressIndicator());
+                }
+                Map<String, int> statusCounts = statusSnapshot.data!;
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      sizedBoxHT15,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Container(
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.withOpacity(0.34)),
+                          ),
+                          child: TextField(
+                            controller: searchController,
+                            decoration: InputDecoration(
+                              hintText: "Search Routes",
+                              prefixIcon: Icon(Icons.search),
+                              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                                valueListenable: searchController,
+                                builder: (context, value, child) {
+                                  return value.text.isNotEmpty
+                                      ? IconButton(
+                                    icon: Icon(Icons.close, color: Colors.grey),
+                                    onPressed: () {
+                                      searchController.clear();
+                                      FocusScope.of(context).unfocus();
+                                      filteredRoutesNotifier.value = currentStaffDetails?.staffRoute ?? [];
+                                    },
+                                  )
+                                      : SizedBox();
                                 },
-                                child: Container(
-                                  margin: EdgeInsets.symmetric(horizontal: 12),
-                                  width: double.infinity,
-                                  height: 53,
-                                  padding: EdgeInsets.symmetric(horizontal: 16),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.10),
-                                        blurRadius: 2,
-                                        offset: Offset(2, 4),
-                                      ),
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onChanged: (searchText) {
+                              final userRoutes = currentStaffDetails?.staffRoute ?? [];
+                              filteredRoutesNotifier.value = searchText.isEmpty
+                                  ? userRoutes
+                                  : userRoutes
+                                  .where((route) =>
+                                  route.toLowerCase().contains(searchText.toLowerCase()))
+                                  .toList();
+                            },
+                          ),
+                        ),
+                      ),
+                      sizedBoxHT10,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            gradient: LinearGradient(
+                              colors: [
+                                Color.fromRGBO(44, 63, 157, 1),
+                                Color.fromRGBO(0, 127, 230, 1),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                "Store Status",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              Container(
+                                height: 0.5,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color.fromRGBO(255, 255, 255, 0), // Pure white
+                                      Color.fromRGBO(
+                                          245, 245, 245, 1), // Slightly off-white
+                                      Color.fromRGBO(
+                                          235, 235, 235, 0), // Light grayish-white
                                     ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 14,
-                                            backgroundColor: const Color(0x26008ED0),
-                                            child: Image.asset(
-                                              "assets/icons/route-03New.png",
-                                              scale: 4,
-                                              color: black0000,
-                                            ),
-                                          ),
-                                          SizedBox(width: 8),
-                                          FittedBox(
-                                            child: Text_Widget(
-                                              text: routeName,
-                                              fontSize: font14,
-                                              fontweight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      FittedBox(
-                                        child: Text_Widget(
-                                          text: status,
-                                          fontSize: font14,
-                                          fontweight: FontWeight.w600,
-                                          color: statusColor,
-                                        ),
-                                      ),
-                                    ],
+                                    stops: [
+                                      0.0,
+                                      0.5,
+                                      1.0
+                                    ], // Color stops for equal distribution
+                                    begin: Alignment.topLeft, // Gradient starts here
+                                    end: Alignment.bottomRight, // Gradient ends here
                                   ),
                                 ),
                               ),
-                            );
-                          }
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
-          ),
+                              SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: [
+                                  _buildStatusContainer(
+                                    context,
+                                    value: statusCounts['Total Routes'] ?? 0,
+                                    label: "Total Routes",
+                                    colors: [
+                                      Color.fromARGB(255, 5, 150, 253),
+                                      Color.fromARGB(255, 0, 127, 230),
+                                    ],
+                                  ),
+                                  sizedBoxWT5,
+                                  _buildStatusContainer(
+                                    context,
+                                    value: statusCounts['Closed'] ?? 0,
+                                    label: "Closed",
+                                    colors: [
+                                      Color.fromARGB(255, 0, 207, 117),
+                                      Color.fromARGB(255, 0, 188, 94),
+                                    ],
+                                  ),
+                                  sizedBoxWT5,
+                                  _buildStatusContainer(
+                                    context,
+                                    value: statusCounts['Pending'] ?? 0,
+                                    label: "Pending",
+                                    colors: [
+                                      Color.fromARGB(255, 255, 0, 0),
+                                      Color.fromARGB(255, 220, 0, 0),
+                                    ],
+                                  ),
+                                  sizedBoxWT5,
+                                  _buildStatusContainer(
+                                    context,
+                                    value: statusCounts['Approval Pending'] ?? 0,
+                                    label: "Approval Pending",
+                                    colors: [
+                                      Color.fromARGB(255, 248, 186, 0),
+                                      Color.fromARGB(255, 246, 169, 0),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 10),
+                      ValueListenableBuilder<List<String>>(
+                        valueListenable: filteredRoutesNotifier,
+                        builder: (context, filteredRoutes, _) {
+                          return ListView.builder(
+                            shrinkWrap: true,
+                            physics: NeverScrollableScrollPhysics(),
+                            itemCount: filteredRoutes.length,
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) {
+                              final routeName = filteredRoutes[index];
+
+
+                              return FutureBuilder<String>(
+                                  future: getRouteStatus(routeName),
+                                  builder: (context, snapshot) {
+
+                                    String status = snapshot.data ?? "Pending";
+
+                                    Color statusColor = Colors.red;
+                                    if (status == "Approval Pending") {
+                                      statusColor = Colors.orange;
+                                    } else if (status == "Closed") {
+                                      statusColor = Colors.green;
+                                    }
+
+                                    return Padding(
+                                      padding: EdgeInsets.only(bottom: 10),
+                                      child: InkWell(
+                                        onTap: () {
+
+                                          _navigateToScreen(context, routeName, status);
+                                        },
+                                        child: Container(
+                                          margin: EdgeInsets.symmetric(horizontal: 12),
+                                          width: double.infinity,
+                                          height: 53,
+                                          padding: EdgeInsets.symmetric(horizontal: 16),
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.10),
+                                                blurRadius: 2,
+                                                offset: Offset(2, 4),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 14,
+                                                    backgroundColor: const Color(0x26008ED0),
+                                                    child: Image.asset(
+                                                      "assets/icons/route-03New.png",
+                                                      scale: 4,
+                                                      color: black0000,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  FittedBox(
+                                                    child: Text_Widget(
+                                                      text: routeName,
+                                                      fontSize: font14,
+                                                      fontweight: FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              FittedBox(
+                                                child: Text_Widget(
+                                                  text: status,
+                                                  fontSize: font14,
+                                                  fontweight: FontWeight.w600,
+                                                  color: statusColor,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          }
         );
-      },
+      }
     );
   }
 }
@@ -1337,155 +1066,264 @@ class SalesExecutiveList extends StatelessWidget {
         // Set initial value
         filteredExecutivesNotifier.value = regionExecutives;
 
-        return regionExecutives.isEmpty
-            ? Center(child: Text('No sales executives found for this region'))
-            : SingleChildScrollView(
-          child: Column(
-            children: [
-              // Search Bar
-              Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: "Search executive name",
-                      prefixIcon: Icon(Icons.search),
-                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _searchController,
-                        builder: (context, value, child) {
-                          return value.text.isNotEmpty
-                              ? IconButton(
-                            icon: Icon(Icons.close, color: Colors.grey),
-                            onPressed: () {
-                              _searchController.clear();
-                              FocusScope.of(context).unfocus();
-                              filteredExecutivesNotifier.value = regionExecutives;
+        return FutureBuilder<Map<String, int>>(
+            future: value.getStatusCounts(currentRegion),
+            builder: (context, statusSnapshot) {
+              if (!statusSnapshot.hasData) {
+                return Center(child: CircularProgressIndicator());
+              }
+
+              Map<String, int> statusCounts = statusSnapshot.data!;
+
+
+              return regionExecutives.isEmpty
+                ? Center(child: Text('No sales executives found for this region'))
+                : SingleChildScrollView(
+              child: Column(
+                children: [
+                  // Search Bar
+                  Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          hintText: "Search executive name",
+                          prefixIcon: Icon(Icons.search),
+                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: _searchController,
+                            builder: (context, value, child) {
+                              return value.text.isNotEmpty
+                                  ? IconButton(
+                                icon: Icon(Icons.close, color: Colors.grey),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  FocusScope.of(context).unfocus();
+                                  filteredExecutivesNotifier.value = regionExecutives;
+                                },
+                              )
+                                  : SizedBox();
                             },
-                          )
-                              : SizedBox();
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onChanged: (searchText) {
+                          if (searchText.isEmpty) {
+                            filteredExecutivesNotifier.value = regionExecutives;
+                          } else {
+                            filteredExecutivesNotifier.value = regionExecutives
+                                .where((exec) => exec.staffName
+                                .toLowerCase()
+                                .contains(searchText.toLowerCase()))
+                                .toList();
+                          }
                         },
                       ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
                     ),
-                    onChanged: (searchText) {
-                      if (searchText.isEmpty) {
-                        filteredExecutivesNotifier.value = regionExecutives;
-                      } else {
-                        filteredExecutivesNotifier.value = regionExecutives
-                            .where((exec) => exec.staffName
-                            .toLowerCase()
-                            .contains(searchText.toLowerCase()))
-                            .toList();
-                      }
-                    },
                   ),
-                ),
-              ),
-
-              // Executive List
-              ValueListenableBuilder<List<StaffDetailsClass>>(
-                valueListenable: filteredExecutivesNotifier,
-                builder: (context, filteredExecutives, _) {
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: filteredExecutives.length,
-                    padding: EdgeInsets.zero,
-                    itemBuilder: (context, index) {
-
-                      final executive = filteredExecutives[index];
-
-                      return StreamBuilder<String>(
-                          stream: salesExecutiveStatusStream(executive.staffName),
-                          builder: (context, snapshot) {
-
-                            String status = snapshot.data ?? "Pending";
 
 
-                            Color statusColor;
-                            if (status == "Approval Pending") {
-                              statusColor = Colors.orange;
-                            } else if (status == "Closed") {
-                              statusColor = Colors.green;
-                            } else {
-                              statusColor = Colors.red;
-                            }
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        gradient: LinearGradient(
+                          colors: [
+                            Color.fromRGBO(44, 63, 157, 1),
+                            Color.fromRGBO(0, 127, 230, 1),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            "Store Status",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Container(
+                            height: 0.5,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color.fromRGBO(255, 255, 255, 0), // Pure white
+                                  Color.fromRGBO(
+                                      245, 245, 245, 1), // Slightly off-white
+                                  Color.fromRGBO(
+                                      235, 235, 235, 0), // Light grayish-white
+                                ],
+                                stops: [
+                                  0.0,
+                                  0.5,
+                                  1.0
+                                ], // Color stops for equal distribution
+                                begin: Alignment.topLeft, // Gradient starts here
+                                end: Alignment.bottomRight, // Gradient ends here
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Total Routes'] ?? 0,
+                                label: "Total Executive",
+                                colors: [
+                                  Color.fromARGB(255, 5, 150, 253),
+                                  Color.fromARGB(255, 0, 127, 230),
+                                ],
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Closed'] ?? 0,
+                                label: "Closed",
+                                colors: [
+                                  Color.fromARGB(255, 0, 207, 117),
+                                  Color.fromARGB(255, 0, 188, 94),
+                                ],
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Pending'] ?? 0,
+                                label: "Pending",
+                                colors: [
+                                  Color.fromARGB(255, 255, 0, 0),
+                                  Color.fromARGB(255, 220, 0, 0),
+                                ],
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Approval Pending'] ?? 0,
+                                label: "Approval Pending",
+                                colors: [
+                                  Color.fromARGB(255, 248, 186, 0),
+                                  Color.fromARGB(255, 246, 169, 0),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxHT10,
+                  // Executive List
+                  ValueListenableBuilder<List<StaffDetailsClass>>(
+                    valueListenable: filteredExecutivesNotifier,
+                    builder: (context, filteredExecutives, _) {
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: filteredExecutives.length,
+                        padding: EdgeInsets.zero,
+                        itemBuilder: (context, index) {
 
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: InkWell(
-                                onTap: () {
-                                  _navigateToScreen(context, status, executive.staffName);
-                                },
-                                child: Container(
-                                  margin: EdgeInsets.symmetric(horizontal: 12),
-                                  width: double.infinity,
-                                  height: 53,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.10),
-                                        blurRadius: 2,
-                                        offset: Offset(2, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 14,
-                                            backgroundColor: const Color(0x26008ED0),
-                                            child: Image.asset(
-                                              "assets/images/salesExecutiveIcon.png",
-                                              scale: 4,
-                                              color: Colors.black,
-                                            ),
+                          final executive = filteredExecutives[index];
+
+                          return StreamBuilder<String>(
+                              stream: salesExecutiveStatusStream(executive.staffName),
+                              builder: (context, snapshot) {
+
+                                String status = snapshot.data ?? "Pending";
+
+
+                                Color statusColor;
+                                if (status == "Approval Pending") {
+                                  statusColor = Colors.orange;
+                                } else if (status == "Closed") {
+                                  statusColor = Colors.green;
+                                } else {
+                                  statusColor = Colors.red;
+                                }
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: InkWell(
+                                    onTap: () {
+                                      _navigateToScreen(context, status, executive.staffName);
+                                    },
+                                    child: Container(
+                                      margin: EdgeInsets.symmetric(horizontal: 12),
+                                      width: double.infinity,
+                                      height: 53,
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.10),
+                                            blurRadius: 2,
+                                            offset: Offset(2, 4),
                                           ),
-                                          SizedBox(width: 8),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 14,
+                                                backgroundColor: const Color(0x26008ED0),
+                                                child: Image.asset(
+                                                  "assets/images/salesExecutiveIcon.png",
+                                                  scale: 4,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              SizedBox(width: 8),
+                                              FittedBox(
+                                                child: Text_Widget(
+                                                  text: executive.staffName,
+                                                  fontSize: font14,
+                                                  fontweight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                           FittedBox(
                                             child: Text_Widget(
-                                              text: executive.staffName,
+                                              text: status,
                                               fontSize: font14,
-                                              fontweight: FontWeight.w500,
+                                              fontweight: FontWeight.w600,
+                                              color: statusColor, // Using the dynamic statusColor variable
                                             ),
                                           ),
                                         ],
                                       ),
-                                      FittedBox(
-                                        child: Text_Widget(
-                                          text: status,
-                                          fontSize: font14,
-                                          fontweight: FontWeight.w600,
-                                          color: statusColor, // Using the dynamic statusColor variable
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ),
-                            );
-                          }
+                                );
+                              }
+                          );
+                        },
                       );
                     },
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          }
         );
       },
     );
@@ -1495,4 +1333,78 @@ class SalesExecutiveList extends StatelessWidget {
 
 
 
-
+// your widget code
+Widget _buildStatusContainer(
+    BuildContext context, {
+      required int value,
+      required String label,
+      required List<Color> colors,
+    }) {
+  return Expanded(
+    child: Container(
+      height: 66,
+      padding: EdgeInsets.symmetric(vertical: 1, horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ShaderMask(
+            shaderCallback: (bounds) => LinearGradient(
+              colors: colors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+            blendMode: BlendMode.srcIn,
+            child: Text(
+              "$value",
+              style: TextStyle(
+                fontSize: 22, // Reduced size to avoid overflow
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          Container(
+            height: 0.5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white, Colors.grey[300]!,
+                  Colors.white // Light grayish-white
+                ],
+                stops: [
+                  0.0,
+                  0.5,
+                  1.0
+                ], // Color stops for equal distribution
+                begin: Alignment
+                    .topLeft, // Gradient starts here
+                end: Alignment
+                    .bottomRight, // Gradient ends here
+              ),
+            ),
+          ),
+          ShaderMask(
+            shaderCallback: (bounds) => LinearGradient(
+              colors: colors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+            blendMode: BlendMode.srcIn,
+            child: FittedBox(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
