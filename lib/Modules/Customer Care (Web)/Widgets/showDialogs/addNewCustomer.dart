@@ -862,7 +862,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 _customerFormData.customerNameFocus
                     .requestFocus(); // Alt + R to focus customer name
                 break;
+
               // Add more shortcuts as needed
+              case LogicalKeyboardKey.arrowDown:
+                _focusNextField();
+                break;
+              case LogicalKeyboardKey.arrowUp:
+                _focusPreviousField();
+                break;
             }
           } else if (isCtrlPressed) {
             switch (event.logicalKey) {
@@ -873,11 +880,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             }
           } else {
             // Handle arrow key navigation
-            if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-              _focusNextField();
-            } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-              _focusPreviousField();
-            }
           }
         } else if (event is KeyUpEvent) {
           if (event.logicalKey == LogicalKeyboardKey.altLeft ||
