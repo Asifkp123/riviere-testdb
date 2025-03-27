@@ -142,7 +142,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     for (int i = 0; i < 50; i++) {
       String floorId = "${DateTime.now().microsecondsSinceEpoch}_$i";
-
+      String buildingName = dubaiBuildings[random.nextInt(dubaiBuildings.length)];
       Map<String, dynamic> floorData = {
         "ADDED_BY": "DummyUser$i",
         "ADDED_BY_NAME": "User Name $i",
@@ -151,7 +151,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "ADDED_BY_TYPE": "SALES_EXECUTIVE",
         "ADDED_DATE": Timestamp.now(),
         "ADDED_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
-        "BUILDING_NAME": dubaiBuildings,
+        "BUILDING_NAME": buildingName,
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
         "REGION_ID": "R1739871714485000",
@@ -162,7 +162,7 @@ class _LoopScreenState extends State<LoopScreen> {
       };
 
       DocumentReference docRef =
-      FirebaseFirestore.instance.collection("ROOM_NUMBERS").doc(floorId);
+      FirebaseFirestore.instance.collection("FLOOR_NUMBERS").doc(floorId);
       batch.set(docRef, floorData);
     }
 

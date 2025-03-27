@@ -414,6 +414,78 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     }
     return null;
   }
+   List<EnquiryModel>advancedSearchList=[];
+   advancedSearchForCustomer(String route,String regionId,String floor,String roomNumber,String buildingName) async {
+    try {
+      print("region id : "+regionId);
+      print("route : "+route);
+      print("floor : "+floor);
+      advancedSearchList.clear();
+     final querySnapshot;
+      if(roomNumber.isEmpty){
+        querySnapshot = await db
+            .collection('customers_test')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: route)
+            .where("BUILDING_NAME", isEqualTo: buildingName)
+            .where("FLOOR", isEqualTo: floor)
+            .get();
+      }else{
+        querySnapshot = await db
+            .collection('customers_test')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: route)
+            .where("BUILDING_NAME", isEqualTo: buildingName)
+            .where("FLOOR", isEqualTo: floor)
+            .where("ROOM_NUMBER", isEqualTo: roomNumber)
+            .get();
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        advancedSearchList.clear();
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          DateTime enquiryDate=DateTime.now();
+          DateTime followUpDate=DateTime.now();
+          if (map['ENQUIRY_DATE'] != null) {
+            Timestamp timestamp = map['ENQUIRY_DATE'];
+            enquiryDate= timestamp.toDate();
+          }
+          if (map['FOLLOW_UP_DATE'] != null) {
+            Timestamp timestamp = map['FOLLOW_UP_DATE'];
+            followUpDate= timestamp.toDate();
+          }
+          advancedSearchList.add(EnquiryModel(
+              map["ENQUIRY_ID"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              element.id,
+              map["ROUTE_NUMBER"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["DND_STATUS"] ?? "",
+              map["RECENTLY_ADDED"] ?? "",
+              map["VACATION_STATUS"] ?? "",
+              map["ENQUIRY_STATUS"] ?? '',
+              map["FOLLOWUP_STATUS"] ?? '',
+              map["ROOM_NUMBER"] ?? '',
+              map["FLOOR"] ?? '',
+              map["REQUIRED_BOTTLES"] ?? 0,
+              map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
+          ));
+        }
+        print("nfjnfienin : "+advancedSearchList.length.toString());
+        notifyListeners();
+      } else {
+        advancedSearchList.clear();
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+    }
+
+  }
 
   /// create phone order functions
 
@@ -1929,86 +2001,168 @@ clearExtraAgreementControllers(){
    List<AdvanceSearchModel>routeBuildingList=[];
    List<AdvanceSearchModel>routeFloorNumbersList=[];
    List<AdvanceSearchModel>routeRoomNumbersList=[];
-   
-   fetchBuildingsRouteWise(String regionId,String routeNumber) async {
-     routeBuildingList.clear();
-     final querySnapshot = await db.collection("BUILDINGS")
-         .where("REGION_ID",isEqualTo:regionId).where("ROUTE_NUMBER",isEqualTo:routeNumber).get();
-     if(querySnapshot.docs.isNotEmpty){
-       routeBuildingList.clear();
-       for(var element in querySnapshot.docs){
-         Map<dynamic,dynamic>map=element.data();
-         routeBuildingList.add(AdvanceSearchModel(
-             map["REGION"]??'',
-             map["REGION_ID"]??'',
-             map["ROUTE"]??'',
-             map["BUILDING_NAME"]??'',
-             map["BUILDING_NUMBER"]??'',
-             map["FLOOR"]??'',
-             map["ROOM_NUMBER"]??'',
-         ));
-       }
-       print("djnniunuvnubnudbv "+routeBuildingList.length.toString());
-        notifyListeners();
-     }
+   TextEditingController buildingSearchCt = TextEditingController();
+   TextEditingController floorSearchCt = TextEditingController();
+   TextEditingController roomSearchCt = TextEditingController();
+   List<AdvanceSearchModel>filterRouteFloorNumbersList=[];
+   List<AdvanceSearchModel>filterRouteRoomNumbersList=[];
+   void filterBuildingFloors(String buildingName) {
+     floorSearchCt.clear();
+     roomSearchCt.clear();
+     filterRouteRoomNumbersList.clear();
+     filterRouteFloorNumbersList = routeFloorNumbersList
+         .where((e) => e.buildingName == buildingName)
+         .toList();
+     print("Filtered Floors Count: ${filterRouteFloorNumbersList.length}");
+     notifyListeners();
    }
 
-   Future<void> fetchBuildingsFloorsWise(
-       String regionId, String routeNumber, String buildingName) async {
-     routeFloorNumbersList.clear();
-     final querySnapshot = await db
-         .collection("FLOOR_NUMBERS")
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where("BUILDING_NAME", isEqualTo: buildingName)
-         .get();
+   void filterBuildingRooms(String buildingName, String floor) {
+     roomSearchCt.clear();
+     filterRouteRoomNumbersList = routeRoomNumbersList
+         .where((e) => e.buildingName == buildingName && e.floor == floor)
+         .toList();
 
-     if (querySnapshot.docs.isNotEmpty) {
-       for (var element in querySnapshot.docs) {
-         Map<String, dynamic> map = element.data();
+     print("Filtered Rooms Count: ${filterRouteRoomNumbersList.length}");
 
-         routeFloorNumbersList.add(AdvanceSearchModel(
-           map["REGION"] ?? '',
-           map["REGION_ID"] ?? '',
-           map["ROUTE"] ?? '',
-           map["BUILDING_NAME"] ?? '',
-           map["BUILDING_NUMBER"] ?? '',
-           map["FLOOR"] ?? '',
-           map["ROOM_NUMBER"] ?? '',
-         ));
+     for (var eee in filterRouteRoomNumbersList) {
+       print("Room Number: ${eee.roomNumber}");
+       print("Floor: ${eee.floor}");
+       print("Building Name: ${eee.buildingName}");
+     }
+
+     notifyListeners();
+   }
+
+   clearSearchControllers(TextEditingController controller,String fromWhere){
+     controller.clear();
+     switch(fromWhere){
+       case "building":
+         floorSearchCt.clear();
+         roomSearchCt.clear();
+         break;
+       case "floor":
+         roomSearchCt.clear();
+         break;
+       default:
+         break;
+     }
+     notifyListeners();
+   }
+   clearAdvanceSearchControllers(){
+     buildingSearchCt.clear();
+     floorSearchCt.clear();
+     roomSearchCt.clear();
+     filterRouteFloorNumbersList.clear();
+     filterRouteRoomNumbersList.clear();
+     notifyListeners();
+   }
+   Future<void> fetchBuildingsRouteWise(String regionId, String routeNumber) async {
+     try {
+       routeBuildingList.clear();
+
+       final querySnapshot = await db.collection("BUILDINGS")
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+           .get();
+
+       if (querySnapshot.docs.isNotEmpty) {
+         routeBuildingList.clear();
+
+         // Using a Set to track unique buildings
+         Set<String> uniqueBuildings = {};
+
+         routeBuildingList = querySnapshot.docs.map((element) {
+           final map = element.data();
+           String uniqueKey = "${map["BUILDING_NAME"]}-${map["BUILDING_NUMBER"]}"; // Unique identifier
+
+           if (uniqueBuildings.add(uniqueKey)) { // Add only if it's unique
+             return AdvanceSearchModel(
+               map["REGION"] ?? '',
+               map["REGION_ID"] ?? '',
+               map["ROUTE_NUMBER"] ?? '',
+               map["BUILDING_NAME"] ?? '',
+               map["BUILDING_NUMBER"] ?? '',
+               map["FLOOR"] ?? '',
+               map["ROOM_NUMBER"] ?? '',
+             );
+           }
+           return null;
+         }).whereType<AdvanceSearchModel>().toList(); // Remove null values
+
+         debugPrint("Total Unique Buildings: ${routeBuildingList.length}");
+         notifyListeners();
        }
-       print("Total Floors: ${routeFloorNumbersList.length}");
-       notifyListeners(); // Notify only if list is updated
+     } catch (e) {
+       debugPrint("Error fetching buildings: $e");
+     }
+   }
+   Future<void> fetchBuildingsFloorsWise(
+       String regionId,
+       String routeNumber,) async {
+     try {
+       routeFloorNumbersList.clear();
+       routeRoomNumbersList.clear();
+       final querySnapshot = await db.collection("FLOOR_NUMBERS")
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+           .get();
+
+       if (querySnapshot.docs.isNotEmpty) {
+         routeFloorNumbersList.clear();
+         routeRoomNumbersList.clear();
+         routeFloorNumbersList = querySnapshot.docs.map((element) {
+           final map = element.data();
+           return AdvanceSearchModel(
+             map["REGION"] ?? '',
+             map["REGION_ID"] ?? '',
+             map["ROUTE_NUMBER"] ?? '',
+             map["BUILDING_NAME"] ?? '',
+             map["BUILDING_NUMBER"] ?? '',
+             map["FLOOR"] ?? '',
+             map["ROOM_NUMBER"] ?? '',
+           );
+         }).toList();
+
+         debugPrint("Total Floors: ${routeFloorNumbersList.length}");
+         notifyListeners();
+       }
+     } catch (e) {
+       debugPrint("Error fetching floors: $e");
      }
    }
 
    Future<void> fetchBuildingsRoomsWise(
-       String regionId, String routeNumber,String buildingName,String floor,) async {
-     routeRoomNumbersList.clear();
-     final querySnapshot = await db
-         .collection("ROOM_NUMBERS")
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where("BUILDING_NAME", isEqualTo: buildingName)
-         .where("FLOOR", isEqualTo: floor)
-         .get();
+       String regionId,
+       String routeNumber,) async {
+     try {
+       routeRoomNumbersList.clear();
 
-     if (querySnapshot.docs.isNotEmpty) {
-       for (var element in querySnapshot.docs) {
-         Map<String, dynamic> map = element.data();
+       final querySnapshot = await db.collection("ROOM_NUMBERS")
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+           .get();
 
-         routeRoomNumbersList.add(AdvanceSearchModel(
-           map["REGION"] ?? '',
-           map["REGION_ID"] ?? '',
-           map["ROUTE"] ?? '',
-           map["BUILDING_NAME"] ?? '',
-           map["BUILDING_NUMBER"] ?? '',
-           map["FLOOR"] ?? '',
-           map["ROOM_NUMBER"] ?? '',
-         ));
+       if (querySnapshot.docs.isNotEmpty) {
+         routeRoomNumbersList.clear();
+         routeRoomNumbersList = querySnapshot.docs.map((element) {
+           final map = element.data();
+           return AdvanceSearchModel(
+             map["REGION"] ?? '',
+             map["REGION_ID"] ?? '',
+             map["ROUTE_NUMBER"] ?? '',
+             map["BUILDING_NAME"] ?? '',
+             map["BUILDING_NUMBER"] ?? '',
+             map["FLOOR"] ?? '',
+             map["ROOM_NUMBER"] ?? '',
+           );
+         }).toList();
+
+         debugPrint("Total Rooms: ${routeRoomNumbersList.length}");
+         notifyListeners();
        }
-       print("Total rooms: ${routeRoomNumbersList.length}");
-       notifyListeners(); // Notify only if list is updated
+     } catch (e) {
+       debugPrint("Error fetching rooms: $e");
      }
    }
 

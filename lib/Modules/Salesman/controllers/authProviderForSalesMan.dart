@@ -249,6 +249,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
+          salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
+          salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
+          salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
           callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
           break;
         default:

@@ -91,7 +91,7 @@ class PhoneOrders2Screen extends StatelessWidget {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AdvancedCreatePhoneOrderScreen(),
+                        builder: (context) => AdvancedCreatePhoneOrderScreen(addedById: '', addedByName: '', addedByPhone: '',),
                       ));
                 },
                 child: Container(

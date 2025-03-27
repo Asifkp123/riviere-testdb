@@ -120,9 +120,8 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                   builder: (context32,salesmanPro,child) {
                     return InkWell(
                       onTap: () async {
-                        final userData = await salesmanPro.getUserData();
-                        salesmanPro.fetchBuildingsRouteWise(userData["regionId"]??"",userData["route"]??"");
-                      callNext(AdvancedCreatePhoneOrderScreen(), context);
+                        salesmanPro.clearAdvanceSearchControllers();
+                      callNext(AdvancedCreatePhoneOrderScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                       },
                       child: SizedBox(
                         width: 200,
