@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -6,6 +7,10 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../Admin(web)/models/adminModels.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../route_dropdown_widget.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
   const ShiftCustomer_showDialogue({super.key});
@@ -34,7 +39,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                   color: black1111,
                 ),
                 sizedBoxWT150,
-                Icon(
+                const Icon(
                   Icons.cancel,
                   color: whiteFFFF,
                   size: 25,
@@ -48,48 +53,89 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(
-                          text: "Emirates",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey9B9B,
+                        Row(
+                          children: [
+                            Text(
+                              "Select Region",
+                              style: TextStyle(
+                                fontSize: font10,
+                                fontWeight: wt400,
+                                color: grey9B9B,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8), // Add some spacing
+                        Consumer<CustomerCareWebMainProvider>(
+                          builder: (context, provider, child) {
+                            return
+                              SizedBox(
+                                // color: Colors.red,
+                                width: width / 3.1,
+
+                                child: Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: provider.regionsList.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final region = entry.value;
+                                return GestureDetector(
+                                  onTap: () {
+                                    provider.selectRegion(index);
+                                    provider.toggleRegion(region.regionName);
+                                  },
+                                  child: Container(
+                                    width: width / 10,
+                                    height: height / 26,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(17),
+                                      color: region.isSelected ? blue8ED0 : whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.location_on_rounded,
+                                          color: region.isSelected ? whiteFFFF : grey5454,
+                                          size: 14,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text(
+                                          region.regionName,
+                                          style: TextStyle(
+                                            fontSize: font10,
+                                            fontWeight: wt400,
+                                            color: region.isSelected ? whiteFFFF : grey5454,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                                ));
+                          },
                         ),
                       ],
                     ),
-                    sizedBoxHT5,
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      height: height / 22,
-                      width: width / 4,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text_Widget(
-                        text: "Dubai",
-                        fontSize: font10,
-                        fontweight: wt400,
-                        color: black1111,
-                      ),
-                    ),
+
                     sizedBoxHT10,
-                    Row(
-                      children: [
-                        Text_Widget(
-                          text: "Route",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey9B9B,
-                        ),
-                      ],
-                    ),
+
+
+
+                    const SizedBox(height: 16),
+
+                    // Region selector
+                    const RouteSelector(),
+                    const SizedBox(height: 20),
                     sizedBoxHT5,
                     Container(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       height: height / 22,
                       width: width / 4,
                       decoration: BoxDecoration(
@@ -117,7 +163,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     sizedBoxHT5,
                     Container(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       height: height / 22,
                       width: width / 4,
                       decoration: BoxDecoration(
@@ -151,7 +197,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     sizedBoxHT5,
                     Container(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       height: height / 22,
                       width: width / 4,
                       decoration: BoxDecoration(
@@ -179,7 +225,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     sizedBoxHT5,
                     Container(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       height: height / 22,
                       width: width / 4,
                       decoration: BoxDecoration(
@@ -207,7 +253,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     sizedBoxHT5,
                     Container(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       height: height / 22,
                       width: width / 4,
                       decoration: BoxDecoration(
@@ -255,7 +301,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 13,
@@ -272,7 +318,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 13,
@@ -289,7 +335,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 13,
@@ -329,7 +375,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 8.3,
@@ -346,7 +392,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 8.3,
@@ -386,7 +432,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 8.3,
@@ -403,7 +449,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 fontweight: wt400,
                                 color: black1111,
                               ),
-                              Icon(
+                              const Icon(
                                 Icons.calendar_month,
                                 color: blue3F9D,
                                 size: 15,
@@ -413,7 +459,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 22,
                           width: width / 8.3,
@@ -444,7 +490,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     sizedBoxHT5,
                     Container(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       height: height / 22,
                       width: width / 4,
                       decoration: BoxDecoration(
@@ -502,7 +548,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           fontweight: wt700,
                           color: black1111,
                         ),
-                        Icon(Icons.keyboard_arrow_up_sharp)
+                        const Icon(Icons.keyboard_arrow_up_sharp)
                       ],
                     ),
                   ),
@@ -538,7 +584,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           fontweight: wt400,
                           color: black1111,
                         ),
-                        Icon(
+                        const Icon(
                           Icons.calendar_month,
                           color: blue3F9D,
                           size: 17,
@@ -584,7 +630,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.sell_outlined,
                                   size: 17,
                                 ),
@@ -599,7 +645,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             ),
                             Row(
                               children: [
-                                CircleAvatar(
+                                const CircleAvatar(
                                   backgroundColor: blueF3FF,
                                   radius: 12,
                                   child: Icon(
@@ -616,7 +662,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   color: black1111,
                                 ),
                                 sizedBoxWT10,
-                                CircleAvatar(
+                                const CircleAvatar(
                                   radius: 12,
                                   backgroundColor: blueF3FF,
                                   child: Icon(
@@ -651,7 +697,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         color: blue3F9D,
                       ),
                       sizedBoxWT5,
-                      Icon(
+                      const Icon(
                         Icons.add,
                         color: blue3F9D,
                         size: 14,
@@ -663,7 +709,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                 sizedBoxHT10,
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.verified,
                       color: greenC759,
                       size: 17,
@@ -678,8 +724,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                PaymentType_Widget(),
-                AssignToCheckbox(),
+                const PaymentType_Widget(),
+                const AssignToCheckbox(),
                 // chckbuton
                 sizedBoxHT25,
                 Row(

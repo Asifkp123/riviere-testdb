@@ -380,7 +380,7 @@ class AdminProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
             regionModelList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
           }
           if (selectedRegion != null &&
               regionModelList.any((region) => region.regionId == selectedRegion)) {
@@ -2233,7 +2233,7 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
           return RegionModel(
             doc.id,
-            data['REGION_NAME'] ?? '',
+            data['REGION_NAME'] ?? '',false,
           );
         }).toList();
 
@@ -3753,7 +3753,7 @@ class AdminProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
             regionList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
           }
         }
         notifyListeners();
@@ -3764,7 +3764,7 @@ class AdminProvider with ChangeNotifier {
   String _getRegionId(String regionName) {
     final region = regionList.firstWhere(
       (r) => r.regionName == regionName,
-      orElse: () => RegionModel('', ''),
+      orElse: () => RegionModel('', '',false),
     );
     return region.regionId;
   }
@@ -3855,7 +3855,7 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
           _regionsList.add(RegionModel(
             doc.id,
-            data['REGION_NAME'] ?? '',
+            data['REGION_NAME'] ?? '',false,
           ));
         }
         notifyListeners();

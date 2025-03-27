@@ -1034,9 +1034,6 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
       // ),
     );
   }
-  // val.activityCurrentPageIndex < totalPages - 1
-  //     ? () => val.fetchNextActivity("TICKET")
-  //     : null;
 
   Widget tableCellText(String text, double width, double height, {double? customHeight}) {
     return TableCell(
