@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:http/http.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
@@ -18,6 +19,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
+import '../modalClass/activityModel.dart';
 import '../modalClass/jobRoles.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -680,7 +682,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  List<CouponModel> coupons = [];
+  List<CouponModel> couponsList = [];
 
   // Future<void> fetchCoupons(String region) async {
   //   try {
@@ -708,27 +710,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print("Error fetching coupons: $e");
   //   }
   // }
+  ///2
+  // Future<void> fetchCoupons() async {
+  //   try {
+  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("COUPONS")
+  //         .get();
+  //
+  //     List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+  //       return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+  //     }).toList();
+  //
+  //     coupons = couponList;
+  //     notifyListeners(); // Notify UI of changes
+  //
+  //     // Print selected region and coupon names
+  //     // print("Coupons available in $region:");
+  //     for (var coupon in coupons) {
+  //       print(" - ${coupon.name}");
+  //     }
+  //     // for (var coupon in couponList) {
+  //     //   print("Coupon Name: ${coupon.name}");
+  //     // }
+  //   } catch (e) {
+  //     print("Error fetching coupons: $e");
+  //   }
+  // }
+  ///3
   Future<void> fetchCoupons() async {
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("COUPONS")
           .get();
 
-      List<CouponModel> couponList = querySnapshot.docs.map((doc) {
-        return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
-      }).toList();
+      // Filter coupons containing specific bottle-related names
+      List<CouponModel> couponList = querySnapshot.docs
+          .map((doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
+          .where((coupon) {
+        // Add conditions to match your specific bottle-related names
+        List<String> bottleNames = ['28 bottle + Cooler','28 bottle', '58 bottle', '11 bottle'];
+        return bottleNames.any((name) =>
+            coupon.name.toLowerCase().contains(name.toLowerCase())
+        );
+      })
+          .toList();
 
-      coupons = couponList;
+      couponsList = couponList;
       notifyListeners(); // Notify UI of changes
 
-      // Print selected region and coupon names
-      // print("Coupons available in $region:");
-      for (var coupon in coupons) {
+      // Print filtered coupon names
+      print("Filtered Coupons:");
+      for (var coupon in couponsList) {
         print(" - ${coupon.name}");
       }
-      // for (var coupon in couponList) {
-      //   print("Coupon Name: ${coupon.name}");
-      // }
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -889,7 +923,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// Function to place customer phone order
+
   void addCustomerForCC() async {
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -989,6 +1023,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
       }
       map["PRODUCTS"] = productsMap;
+      Map<String, Map<String, dynamic>> couponMap = {};
+      for (var product in selectedProductsForCC) {
+        couponMap[product.productName] = {
+          "COUPON_ID":product.couponId,
+          "NAME":product.productName,
+          "OFFER":product.offer,
+          "OFFER_PERCENTAGE": product.offerPercentage,
+          "OFFER_PRICE":product.offerPrice,
+          "PRICE": product.productPrice,
+          "SYMBOL": "AED",
+        };
+      }
+      map["COUPONS"]=couponMap;
 
       // Storing Five Gallon Bottle Details
       map["FIVE_GALLON_BOTTLE"] = {
@@ -1221,50 +1268,389 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   }
 
-  List<ServiceAgreementModel> allserviceAgreementList = [];
-  void fetchAllServiceAgreement() {
-    try {
-      db.collection("SERVICE_AGREEMENTS").get().then(
-        (value) {
-          if (value.docs.isNotEmpty) {
-            allserviceAgreementList.clear();
-            for (var element in value.docs) {
-              Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  int activityPageSize=4;
+  DocumentSnapshot? activityLastDocument;
+  List<List<DocumentSnapshot>>activityPages=[];
+  int activityCurrentPageIndex=-1;
+  bool isLoadingFetchActivity=false;
+  int activityDocCount=0;
+  List<ActivityModel>activityList=[];
+  List<ActivityModel> filterActivityList=[];
 
-              allserviceAgreementList.add(ServiceAgreementModel(
-                agreementId: map["AGREEMENT_ID"] ?? "-",
-                agreementType: map["AGREEMENT_TYPE"] ?? "",
-                customerId: map["CUSTOMER_ID"] ?? "",
-                customerName: map["CUSTOMER_NAME"] ?? "-",
-                customerPhone: map["CUSTOMER_PHONE"] ?? "-",
-                customerType: map["CUSTOMER_TYPE"] ?? "-",
-                route: map["ROUTE_NUMBER"] ?? "-",
-                region: map["REGION"] ?? "-",
-                buildingName: map["BUILDING_NAME"] ?? "-",
-                buildingNumber: map["BUILDING_NUMBER"] ?? "-",
-                addedById: map["ADDED_BY_ID"] ?? "-",
-                addedByName: map["ADDED_BY_NAME"] ?? "-",
-                totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
-                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
-                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
-                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
-                dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
-                requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-                addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
-              ));
-              print(map);
-              print("length:${allserviceAgreementList.length}");
-              print("----------------");
-              notifyListeners();
-            }
-            notifyListeners();
-          }
-        },
-      );
-    } catch (e) {
-      print("Unable to fetch the service agreement $e");
+
+  void fetchInitalActivities(String callType)async{
+    print("Activity fetch started for call type: $callType");
+    isLoadingFetchActivity=true;
+    notifyListeners();
+    try{
+
+      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
+      dynamic query =db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE",isEqualTo: callType)
+          .orderBy("CREATED_AT",descending: true)
+          .limit(activityPageSize);
+
+      // print("Total documents found: ${snapshot.docs.length}");
+      final countQuery = collectionRef.count();
+      final snapshot = await countQuery.get();
+      activityDocCount=snapshot.count!;
+      notifyListeners();
+
+      final value1 = await query.get();
+      if(value1.docs.isNotEmpty){
+        activityPages.clear();
+        activityList.clear();
+        filterActivityList.clear();
+        activityPages=[value1.docs];
+        activityCurrentPageIndex=1;
+        activityLastDocument=value1.docs.last;
+        processFetchedActivities(value1.docs);
+        print("Fetched ${value1.docs.length} documents");
+
+      }
+      else {
+        activityList.clear();
+        filterActivityList.clear();
+        print("No documents found for CALL_TYPE: $callType");
+      }
+    }
+    catch(e){
+      print("Unable to fetch the activites $e");
+    }
+    finally{
+      isLoadingFetchActivity=false;
+      notifyListeners();
     }
   }
+  Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
+    if (pageIndex < 0 ||
+        pageIndex >=
+            (activityDocCount / activityPageSize).ceil()) {
+      return;
+    }
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
+      isLoadingFetchActivity = false;
+      notifyListeners();
+      return;
+    }
+
+    for (int i = activityPages.length; i <= pageIndex; i++) {
+      await fetchNextActivity(callType);
+    }
+
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
+    }
+    isLoadingFetchActivity = false;
+    notifyListeners();
+  }
+
+
+  Future<void> fetchNextActivity(String callType) async {
+    print("Next activity fetch started");
+
+    // Check if we've reached the total number of pages
+    int totalPages = (activityDocCount / activityPageSize).ceil();
+    if (activityCurrentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      return;
+    }
+
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Use startAfterDocument to ensure we get the next set of documents
+      dynamic query = db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: callType)
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(activityLastDocument!)
+          .limit(activityPageSize);
+
+      final value1 = await query.get();
+
+      if (value1.docs.isNotEmpty) {
+        // Clear the existing activity list instead of appending
+        // activityList.clear();
+        // filterActivityList.clear();
+
+        // Add the new page of documents to activityPages
+        activityPages.add(value1.docs);
+
+        // Update the last document for subsequent pagination
+        activityLastDocument = value1.docs.last;
+
+        // Increment current page index
+        activityCurrentPageIndex++;
+
+        // Process the new documents, replacing the existing data
+        processFetchedActivities(value1.docs);
+
+        print("Fetched ${value1.docs.length} documents for page $activityCurrentPageIndex");
+      } else {
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next activity: $error");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+  }
+  void fetchPreviousActivity() {
+    print("Previous activity");
+
+    // Ensure we don't go below the first page
+    if (activityCurrentPageIndex <= 1) return;
+
+    // Decrement page index
+    activityCurrentPageIndex--;
+
+    // Clear existing list
+    activityList.clear();
+    filterActivityList.clear();
+
+    // If we have the page in our loaded pages, use it
+    if (activityPages.isNotEmpty && activityCurrentPageIndex - 1 < activityPages.length) {
+      // Update last document to the last document of the previous page
+      activityLastDocument = activityPages[activityCurrentPageIndex - 1].last;
+
+      // Process the documents for this page, replacing existing data
+      processFetchedActivities(activityPages[activityCurrentPageIndex - 1]);
+    }
+
+    notifyListeners();
+  }
+  // void processFetchedActivities(List<DocumentSnapshot> docs){
+  //   activityList.clear();
+  //   filterActivityList.clear();
+  //   int startSerialNumber=activityCurrentPageIndex*activityPageSize+1;
+  //   for(int i=0;i<docs.length;i++){
+  //     var doc = docs[i];
+  //     Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+  //
+  //     String createdAt = "-";
+  //     if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+  //       createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+  //     }
+  //     String formattedTime = "-";
+  //     if (map["TIME"] != null && map["TIME"] is String) {
+  //       try {
+  //         DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+  //         formattedTime = DateFormat('hh:mm a').format(parsedTime);
+  //       } catch (e) {
+  //         formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+  //       }
+  //     }
+  //     String formattedDate = "-";
+  //     if (map["DATE"] != null) {
+  //       if (map["DATE"] is Timestamp) {
+  //         formattedDate = DateFormat('dd-MM-yyyy')
+  //             .format((map["DATE"] as Timestamp).toDate());
+  //       } else if (map["DATE"] is String) {
+  //         try {
+  //           DateTime parsedDate = DateTime.parse(map["DATE"]);
+  //           formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+  //         } catch (e) {
+  //           formattedDate = map["DATE"]; // Fallback if parsing fails
+  //         }
+  //       }
+  //     }
+  //
+  //     activityList.add(ActivityModel
+  //
+  //       startSerialNumber+i,
+  //       doc.id,
+  //       map["CALL_TYPE"]??"-",
+  //       map["COMPLAINT_BRIEF"]??"-",
+  //       // map["CREATED_AT"]??"-",
+  //       // map["CREATED_AT"] != null ? (map["CREATED_AT"] as Timestamp).toDate() : DateTime.now(),
+  //       createdAt,
+  //       map["CUSTOMER_ID"]??"-",
+  //       map["CUSTOMER_MESSAGE"]??"-",
+  //       map["CUSTOMER_NAME"]??"-",
+  //       map["CUSTOMER_PHONE_NUMBER"]??"-",
+  //       map["CUSTOMER_REGION"]??"-",
+  //       map["CUSTOMER_ROUTE"]??"-",
+  //       formattedDate,
+  //       map["FORWARDED_BY_ID"]??"-",
+  //       map["FORWARDED_BY_NAME"]??"-",
+  //       map["ISSUE"]??"-",
+  //       map["ROLE"]??"-",
+  //       formattedTime,
+  //       map["CUSTOMER_BUILDING_NAME"]??"-",
+  //       map["CUSTOMER_CATEGORY"]??"-",
+  //       map["CUSTOMER_DELIVERY_DAY"]??"-",
+  //       map["CUSTOMER_FLOOR_NO"]??"-",
+  //       map["CUSTOMER_ROOM_NO"]??"-",
+  //       // map["image"]??"-"
+  //     ));
+  //
+  //     print("act=={$map}");
+  //     notifyListeners();
+  //   }
+  //   filterActivityList=List.from(activityList);
+  //   notifyListeners();
+  //
+  // }
+  void processFetchedActivities(List<DocumentSnapshot> docs){
+    activityList.clear();
+    filterActivityList.clear();
+
+    // Correctly calculate the start serial number
+    int startSerialNumber = (activityCurrentPageIndex - 1) * activityPageSize + 1;
+
+    for(int i=0;i<docs.length;i++){
+      var doc = docs[i];
+      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+      String createdAt = "-";
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+      }
+      String formattedTime = "-";
+      if (map["TIME"] != null && map["TIME"] is String) {
+        try {
+          DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+          formattedTime = DateFormat('hh:mm a').format(parsedTime);
+        } catch (e) {
+          formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+        }
+      }
+      String formattedDate = "-";
+      if (map["DATE"] != null) {
+        if (map["DATE"] is Timestamp) {
+          formattedDate = DateFormat('dd-MM-yyyy')
+              .format((map["DATE"] as Timestamp).toDate());
+        } else if (map["DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["DATE"]);
+            formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedDate = map["DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+      activityList.add(ActivityModel(
+          startSerialNumber + i, // Correct serial number calculation
+          doc.id,
+          map["CALL_TYPE"]??"-",
+          map["COMPLAINT_BRIEF"]??"-",
+          createdAt,
+          map["CUSTOMER_ID"]??"-",
+          map["CUSTOMER_MESSAGE"]??"-",
+          map["CUSTOMER_NAME"]??"-",
+          map["CUSTOMER_PHONE_NUMBER"]??"-",
+          map["CUSTOMER_REGION"]??"-",
+          map["CUSTOMER_ROUTE"]??"-",
+          formattedDate,
+          map["FORWARDED_BY_ID"]??"-",
+          map["FORWARDED_BY_NAME"]??"-",
+          map["ISSUE"]??"-",
+          map["ROLE"]??"-",
+          formattedTime,
+          map["CUSTOMER_BUILDING_NAME"]??"-",
+          map["CUSTOMER_CATEGORY"]??"-",
+          map["CUSTOMER_DELIVERY_DAY"]??"-",
+          map["CUSTOMER_FLOOR_NO"]??"-",
+          map["CUSTOMER_ROOM_NO"]??"-"
+      ));
+
+      print("act=={$map}");
+      notifyListeners();
+    }
+    filterActivityList = List.from(activityList);
+    notifyListeners();
+  }
+///old fetch function
+  // void fetchActivities(String callType)async{
+  //   print("Activity fetch started for call type: $callType");
+  //   try{
+  //
+  //     QuerySnapshot snapshot =await db.collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE",isEqualTo: callType)
+  //         .get();
+  //     print("Total documents found: ${snapshot.docs.length}");
+  //     if(snapshot.docs.isNotEmpty){
+  //       activityList.clear();
+  //       for(var element in snapshot.docs){
+  //         Map<String,dynamic>map= element.data() as Map<String, dynamic>;
+  //
+  //         String createdAt = "-";
+  //         if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+  //           createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+  //         }
+  //         String formattedTime = "-";
+  //         if (map["TIME"] != null && map["TIME"] is String) {
+  //           try {
+  //             DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+  //             formattedTime = DateFormat('hh:mm a').format(parsedTime);
+  //           } catch (e) {
+  //             formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+  //           }
+  //         }
+  //         String formattedDate = "-";
+  //         if (map["DATE"] != null) {
+  //           if (map["DATE"] is Timestamp) {
+  //             formattedDate = DateFormat('dd-MM-yyyy')
+  //                 .format((map["DATE"] as Timestamp).toDate());
+  //           } else if (map["DATE"] is String) {
+  //             try {
+  //               DateTime parsedDate = DateTime.parse(map["DATE"]);
+  //               formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+  //             } catch (e) {
+  //               formattedDate = map["DATE"]; // Fallback if parsing fails
+  //             }
+  //           }
+  //         }
+  //
+  //         activityList.add(ActivityModel(
+  //           element.id,
+  //           map["CALL_TYPE"]??"-",
+  //           map["COMPLAINT_BRIEF"]??"-",
+  //           // map["CREATED_AT"]??"-",
+  //           // map["CREATED_AT"] != null ? (map["CREATED_AT"] as Timestamp).toDate() : DateTime.now(),
+  //           createdAt,
+  //           map["CUSTOMER_ID"]??"-",
+  //           map["CUSTOMER_MESSAGE"]??"-",
+  //           map["CUSTOMER_NAME"]??"-",
+  //           map["CUSTOMER_PHONE_NUMBER"]??"-",
+  //           map["CUSTOMER_REGION"]??"-",
+  //           map["CUSTOMER_ROUTE"]??"-",
+  //           formattedDate,
+  //           map["FORWARDED_BY_ID"]??"-",
+  //           map["FORWARDED_BY_NAME"]??"-",
+  //           map["ISSUE"]??"-",
+  //           map["ROLE"]??"-",
+  //           formattedTime,
+  //           map["CUSTOMER_BUILDING_NAME"]??"-",
+  //           map["CUSTOMER_CATEGORY"]??"-",
+  //           map["CUSTOMER_DELIVERY_DAY"]??"-",
+  //           map["CUSTOMER_FLOOR_NO"]??"-",
+  //           map["CUSTOMER_ROOM_NO"]??"-",
+  //           // map["image"]??"-"
+  //         ));
+  //         print("act=={$map}");
+  //         notifyListeners();
+  //       }
+  //       print("Activity list length after fetching: ${activityList.length}");
+  //       notifyListeners();
+  //     }
+  //     else {
+  //       print("No documents found for CALL_TYPE: $callType");
+  //     }
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch the activites $e");
+  //   }
+  // }
 
   ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
