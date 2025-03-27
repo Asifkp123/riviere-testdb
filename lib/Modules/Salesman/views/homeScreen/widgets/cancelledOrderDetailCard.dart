@@ -83,7 +83,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const RescheduleDeliveryButton()
+               RescheduleDeliveryButton(phoneOrderId: customerData.phoneOrderId,)
             ],
           ),
           Row(

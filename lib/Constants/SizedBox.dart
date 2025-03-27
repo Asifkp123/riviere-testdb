@@ -13,7 +13,8 @@ Widget sizedBoxHT8 = const SizedBox(
 );
 Widget sizedBoxHT10 = const SizedBox(
   height: 10,
-);Widget sizedBoxHT11 = const SizedBox(
+);
+Widget sizedBoxHT11 = const SizedBox(
   height: 11,
 );
 Widget sizedBoxHT12 = const SizedBox(

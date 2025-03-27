@@ -180,6 +180,7 @@ class SalesManProvider extends ChangeNotifier{
     phoneOrderMap["CANCELLED_BY_PHONE"]=userData["phoneNumber"]??"";
     phoneOrderMap["CANCELLED_BY_DESIGNATION"]="SALESMAN";
     phoneOrderMap["STATUS"]="CANCELLED";
+    phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
@@ -210,6 +211,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
     if(fromWhere=="PHONE_ORDER"){
+      saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
     }else{
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
@@ -509,7 +511,7 @@ bool customerDetailsLoading=false;
    Future<SummaryDetailsModel?> getCompletedSalesSummaryDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
-       final querySnapshot = await FirebaseFirestore.instance
+       final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
@@ -561,7 +563,7 @@ bool customerDetailsLoading=false;
    Future<CancelledModel?> getCancelledDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
-       final querySnapshot = await FirebaseFirestore.instance
+       final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
@@ -609,6 +611,7 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
+
    createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
@@ -628,6 +631,7 @@ bool customerDetailsLoading=false;
   phoneMap["REGION"]=customerData.region;
   phoneMap["REGION_ID"]=customerData.regionId;
   phoneMap["ROUTE_NUMBER"]=customerData.route;
+  phoneMap["DELIVERED_TIME_CREATED"]="YES";
   phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
   phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
   phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
@@ -641,53 +645,114 @@ bool customerDetailsLoading=false;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
   phoneMap["DND_STATUS"]=customerData.dndStatus;
   phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
-  phoneMap["DELIVERED_TIME_CREATED"]="NO";
-db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
+ db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
 notifyListeners();
 }
+
+DateTime rescheduleDate=DateTime.now();
+   int selectedScheduleIndex = 0;
+   String rescheduledDeliveryTime="";
+   TextEditingController scheduleDeliveryDateCt = TextEditingController();
+
+   clearScheduledControllers(){
+      rescheduleDate=DateTime.now();
+      selectedScheduleIndex = 0;
+      rescheduledDeliveryTime='9:00 AM - 11:00 AM';
+      scheduleDeliveryDateCt.text=DateFormat('dd-MM-yyyy').format(DateTime.now());
+      notifyListeners();
+   }
+   updateRescheduleDate(DateTime dateTime){
+     scheduleDeliveryDateCt.text =DateFormat('dd-MM-yyyy').format(dateTime);
+     rescheduleDate=dateTime;
+     notifyListeners();
+   }
+   updateRescheduleTime(int index,String item){
+     selectedScheduleIndex =index;
+     rescheduledDeliveryTime =item;
+     notifyListeners();
+   }
+
+reschedulePhoneOrderDelivery(String phoneOrderId,) async {
+  final userData = await getUserData();
+  db.collection("PHONE_ORDERS").doc(phoneOrderId).
+  set({"DELIVERY_TIME":rescheduledDeliveryTime,
+    "RESCHEDULE_ADDED_BY":userData["userId"]??"",
+    "RESCHEDULE_ADDED_BY_NAME":userData["userName"]??"",
+    "RESCHEDULE_ADDED_BY_PHONE":userData["phoneNumber"]??"",
+    "PHONE_ORDER_STATUS":"PENDING",
+    "STATUS":"PENDING",
+    "ADDED_DATE":rescheduleDate,
+    "ADDED_DATE_MILLI":rescheduleDate.microsecondsSinceEpoch,
+  },SetOptions(merge: true));
+  print("reschedulePhoneOrderDelivery : ");
+  saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
+  notifyListeners();
+}
+
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
-fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus){
+fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
   saleManPhoneOrdersList.clear();
-    db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where("PHONE_ORDER_STATUS",isEqualTo:orderStatus).get().then((value){
-      if(value.docs.isNotEmpty){
-        saleManPhoneOrdersList.clear();
-        for(var element in value.docs){
-          Map<dynamic,dynamic>map=element.data();
-          DateTime orderDate = DateTime.now();
-          if (map['ORDER_BY_DATE'] != null) {
-            Timestamp timestamp = map['ORDER_BY_DATE'];
-            orderDate = timestamp.toDate();
-          }
-          saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
-              map["PHONE_ORDER_ID"]??"",
-              map["CUSTOMER_ID"]??"",
-              map["CUSTOMER_NAME"]??"",
-              map["CUSTOMER_CATEGORY"]??"",
-              map["CUSTOMER_PHONE"]??"",
-              map["PHONE_ORDER_STATUS"]??"",
-              map["REGION"]??"",
-              map["REGION_ID"]??"",
-              map["BUILDING_NAME"]??"",
-              map["BUILDING_NUMBER"]??"",
-              map["ROOM_NUMBER"]??"",
-              map["ROUTE_NUMBER"]??"",
-              map["FLOOR"]??"",
-              map["DELIVERY_TIME"]??"",
-              map["CUSTOMER_STATUS"]??"",
-              map["DND_STATUS"]??"",
-            orderDate,
-              map["FIVE_GALLON_BOTTLE"]??0,
-            map["CUSTOMER_PRICE"]??0,
-            map["REASON"]??'',
-            map["CANCELLATION_TYPE"]??'',
-          ));
-          notifyListeners();
+  DateTime now =DateTime.now();
+  DateTime firstDate = DateTime(now.year, now.month,now.day);
+  DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  final querySnapshot;
+  switch(orderStatus){
+    case "PENDING":
+      querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+      .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+      break;
+    case "COMPLETED":
+      querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+          .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).get();
+      break;
+    default:
+      querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).get();
+      break;
+  }
 
-        }
-
+  if(querySnapshot.docs.isNotEmpty){
+    saleManPhoneOrdersList.clear();
+    for(var element in querySnapshot.docs){
+      Map<dynamic,dynamic>map=element.data();
+      DateTime orderDate = DateTime.now();
+      if (map['ORDER_BY_DATE'] != null) {
+        Timestamp timestamp = map['ORDER_BY_DATE'];
+        orderDate = timestamp.toDate();
       }
+      saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
+        map["PHONE_ORDER_ID"]??"",
+        map["CUSTOMER_ID"]??"",
+        map["CUSTOMER_NAME"]??"",
+        map["CUSTOMER_CATEGORY"]??"",
+        map["CUSTOMER_PHONE"]??"",
+        map["PHONE_ORDER_STATUS"]??"",
+        map["REGION"]??"",
+        map["REGION_ID"]??"",
+        map["BUILDING_NAME"]??"",
+        map["BUILDING_NUMBER"]??"",
+        map["ROOM_NUMBER"]??"",
+        map["ROUTE_NUMBER"]??"",
+        map["FLOOR"]??"",
+        map["DELIVERY_TIME"]??"",
+        map["CUSTOMER_STATUS"]??"",
+        map["DND_STATUS"]??"",
+        orderDate,
+        map["FIVE_GALLON_BOTTLE"]??0,
+        map["CUSTOMER_PRICE"]??0,
+        map["REASON"]??'',
+        map["CANCELLATION_TYPE"]??'',
+      ));
+    }
+    notifyListeners();
 
-    });
+  }
     
 }
 /// fetch service agreements
