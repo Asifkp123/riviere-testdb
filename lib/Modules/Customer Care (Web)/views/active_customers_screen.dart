@@ -7,20 +7,19 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:intl/intl.dart';
 
 class ActiveCustomersScreen extends StatelessWidget {
-  final selectedRouteNotifier = ValueNotifier<String?>(null);
-
-  ScrollController verticalScrollCT = ScrollController();
-
   @override
   Widget build(BuildContext context) {
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false)
-        .getCustomerData();
     final provider = Provider.of<CustomerCareWebMainProvider>(context);
+
+    // Initialize both regions and routes when screen builds
+
     print(provider.customerList.length);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
@@ -67,235 +66,328 @@ class ActiveCustomersScreen extends StatelessWidget {
             ),
             sizedBoxHT20,
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: width / 4.5,
-                  height: height / 17,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: grey9B9B),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: grey9B9B,
-                        size: width / 70,
-                      ),
-                      hintText: "Search Customer Name, ID",
-                      hintStyle:
-                          TextStyle(color: grey9B9B, fontSize: width / 125),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-                Consumer<MainProvider>(builder: (context, value, child) {
-                  return ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {
-                      value.selectCusFromDate(context);
-                    },
-                    child: Container(
-                      width: width / 9,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Color(0xFF9B9B9B)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined,
-                              color: Colors.black, size: width / 70),
-                          SizedBox(width: 8),
-                          Text_Widget(
-                            text: "From Date",
-                            fontSize: width / 118,
-                            fontweight: FontWeight.w500,
-                          )
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-                sizedBoxWT5,
-                Consumer<MainProvider>(builder: (context, value, child) {
-                  return ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {
-                      value.selectCusToDate(context);
-                    },
-                    child: Container(
-                      width: width / 9,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Color(0xFF9B9B9B)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined,
-                              color: Colors.black, size: width / 70),
-                          SizedBox(width: 8),
-                          Text_Widget(
-                            text: "To Date",
-                            fontSize: width / 118,
-                            fontweight: FontWeight.w500,
-                          )
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-                sizedBoxWT5,
-                buildDropdownField(
-                    'Select region',
-                    ['Status 1', 'Status 2', 'Status 3'],
-                    selectedRouteNotifier, (value) {
-                  print("Selected status: $value");
-                }, width / 9, height / 17, baseIconSize, baseFontSize),
-                sizedBoxWT5,
-                buildDropdownField(
-                    'Select Route',
-                    ['Status 1', 'Status 2', 'Status 3'],
-                    selectedRouteNotifier, (value) {
-                  print("Selected status: $value");
-                }, width / 9, height / 17, baseIconSize, baseFontSize),
-                sizedBoxWT5,
-                buildDropdownField(
-                    'Status',
-                    ['Status 1', 'Status 2', 'Status 3'],
-                    selectedRouteNotifier, (value) {
-                  print("Selected status: $value");
-                }, width / 9, height / 17, baseIconSize, baseFontSize),
-                sizedBoxWT5,
-                Container(
-                  width: width / 9,
-                  height: height / 17,
-                  decoration: BoxDecoration(
-                    color: blue3F9D,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
+                Expanded(
+                  flex: 14,
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.search,
-                        color: whiteFFFF,
-                        size: width / 50,
+                      Expanded(
+                        flex: 3,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(26.0),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: TextField(
+                            onChanged: (value) {
+                              provider.searchCustomer(value);
+                            },
+                            decoration: InputDecoration(
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 27, vertical: 12),
+                              prefixIcon: const Icon(
+                                Icons.search,
+                                color: grey9B9B,
+                              ),
+                              hintText: 'Search by Name and ID',
+                              hintStyle: TextStyle(
+                                  color: grey9B9B,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w400),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.circular(26.0),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.circular(26.0),
+                              ),
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.circular(26.0),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: "Search",
-                        fontSize: width / 118,
-                        fontweight: wt500,
-                        color: Colors.white,
-                      )
+                      const SizedBox(width: 16.0),
+                      Expanded(
+                        flex: 6,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  CustomerCareWebMainProvider homeProvider =
+                                      Provider.of<CustomerCareWebMainProvider>(
+                                          context,
+                                          listen: false);
+                                  homeProvider.selectFromDate(context);
+                                },
+                                child: Container(
+                                  width: 160,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(30),
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.grey),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month,
+                                        color: grey5454,
+                                        size: 24,
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        provider.formattedSelectedFromDate,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 16.0),
+                              InkWell(
+                                onTap: () {
+                                  provider.selectToDate(context);
+                                },
+                                child: Container(
+                                  width: 160,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(30),
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.grey),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month,
+                                        color: grey5454,
+                                        size: 24,
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        provider.formattedSelectedToDate,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16.0),
+                              Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: grey),
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(30)),
+                                  height: 50,
+                                  width: 160,
+                                  child: Consumer<CustomerCareWebMainProvider>(
+                                    builder:
+                                        (context, categoryProvider, child) {
+                                      return DropdownButtonHideUnderline(
+                                        child: DropdownButton<String>(
+                                          value: categoryProvider
+                                                  .selectedCustomerRegion
+                                                  .isNotEmpty
+                                              ? categoryProvider
+                                                  .selectedCustomerRegion
+                                              : null,
+                                          hint: Text("Select Region"),
+                                          items: categoryProvider
+                                              .regionModelList
+                                              .map((region) {
+                                            return DropdownMenuItem<String>(
+                                              value: region.regionName,
+                                              child: Text(region.regionName,
+                                                  style: TextStyle(
+                                                      fontSize: 16,
+                                                      color: Colors.black)),
+                                            );
+                                          }).toList(),
+                                          onChanged: (value) {
+                                            categoryProvider
+                                                .updateCustomerRegion(
+                                              value!,
+                                            );
+                                          },
+                                          icon: Icon(
+                                              Icons
+                                                  .keyboard_arrow_down_outlined,
+                                              color: Colors.black),
+                                        ),
+                                      );
+                                    },
+                                  )),
+                              SizedBox(width: 16.0),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: grey),
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(30)),
+                                height: 50,
+                                width: 160,
+                                child: Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, categoryProvider, child) {
+                                    categoryProvider.getRoutesByRegion(
+                                        context,
+                                        categoryProvider
+                                            .selectedCustomerRegion);
+                                    List<String> filteredRoutes =
+                                        categoryProvider.selectedCustomerRegion
+                                                .isNotEmpty
+                                            ? categoryProvider
+                                                .getRoutesByRegion(
+                                                    context,
+                                                    categoryProvider
+                                                        .selectedCustomerRegion)
+                                            : [];
+
+                                    return DropdownButtonHideUnderline(
+                                      child: DropdownButton<String>(
+                                        value: categoryProvider
+                                                .selectedCustomerRoute
+                                                .isNotEmpty
+                                            ? categoryProvider
+                                                .selectedCustomerRoute
+                                            : null,
+                                        hint: Text("Select Route"),
+                                        items: filteredRoutes.map((route) {
+                                          return DropdownMenuItem<String>(
+                                            value: route,
+                                            child: Text(route,
+                                                style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: Colors.black)),
+                                          );
+                                        }).toList(),
+                                        onChanged: (value) {
+                                          if (value != null) {
+                                            categoryProvider
+                                                .updateCustomerRoute(value);
+                                          }
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 16.0),
+                              SizedBox(
+                                width: 160,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: grey),
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(30)),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: provider
+                                          .selectedStatusForFilterActiveCustomer,
+                                      hint: Text("Select Status"),
+                                      items: [
+                                        'Selected Status',
+                                        'ACTIVE',
+                                        'ON VACATION',
+                                        'NOT ACTIVE',
+                                      ].map((status) {
+                                        return DropdownMenuItem<String>(
+                                          value: status,
+                                          child: Text(status),
+                                        );
+                                      }).toList(),
+                                      onChanged: (value) {
+                                        if (value != null) {
+                                          provider.setSelectedStatus(value);
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                sizedBoxWT5,
-                // Replay button
-                Container(
-                  width: width / 35,
-                  height: height / 17,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: blue3F9D,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+                SizedBox(width: 16.0),
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: () {}, //extraProvider.searchAgreements(),
+                      child: Container(
+                        width: 160,
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(27)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.search,
+                              color: whiteFFFF,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: 'Search',
+                              fontSize: 15,
+                              fontweight: FontWeight.w500,
+                              color: whiteF4F4,
+                            )
+                          ],
+                        ),
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
+                    ),
+                    const SizedBox(width: 16.0),
+                    InkWell(
+                      onTap: () {
+                        provider.resetFilters();
+                        provider.clearDateFilters();
+                      },
+                      child: Container(
+                        width: 50,
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: blue3F9D,
+                        ),
+                        child: Icon(
+                          Icons.replay,
+                          size: 30,
+                          color: whiteFFFF,
+                        ),
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.replay,
-                    color: whiteFFFF,
-                    size: width / 50,
-                  ),
-                )
+                    ),
+                  ],
+                ),
               ],
             ),
             sizedBoxHT20,
@@ -462,21 +554,28 @@ class ActiveCustomersScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        "assets/images/excel icon.png",
-                        scale: 4.5,
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: "Download",
-                        fontSize: width / 108,
-                        fontweight: wt500,
-                        color: Colors.white,
-                      ),
-                    ],
+                  child: InkWell(
+                    onTap: () {
+                      // Get filtered customers and export to Excel
+                      final filteredCustomers = provider.getFilteredCustomers();
+                     // provider.exportToExcel(filteredCustomers);
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/excel icon.png",
+                          scale: 4.5,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(
+                          text: "Download Excel",
+                          fontSize: width / 108,
+                          fontweight: wt500,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -486,7 +585,33 @@ class ActiveCustomersScreen extends StatelessWidget {
               fit: FlexFit.tight,
               child: provider.customerList.isEmpty
                   ? const Center(child: Text("No customers found"))
-                  : _buildAgreementsTable(context),
+                  : _buildActiveCustomerTable(
+                      provider.getFilteredCustomers(), context),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 8.0),
+              color: Colors.blueGrey[50],
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: provider.currentPage > 1
+                        ? () => provider.previousPage()
+                        : null,
+                    icon: Icon(Icons.keyboard_arrow_left),
+                  ),
+                  Text(
+                    "Page ${provider.currentPage} / ${provider.totalPages}",
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  IconButton(
+                    onPressed: provider.currentPage < provider.totalPages
+                        ? () => provider.nextPage()
+                        : null,
+                    icon: Icon(Icons.keyboard_arrow_right),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -495,9 +620,9 @@ class ActiveCustomersScreen extends StatelessWidget {
   }
 
   // Update the Consumer<MainProvider> part in the table:
-  Widget _buildAgreementsTable(BuildContext context) {
+  Widget _buildActiveCustomerTable(
+      List<CustomerDetails> customers, BuildContext context) {
     final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
-    final customers = extraProvider.customerList;
 
     final headings = [
       "SL.No",
@@ -557,7 +682,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.mobileNumber,
                       "Monday",
                       customer.weeklyConsumption.toString(),
-                      "${customer.streetName}, ${customer.mainRoad}",
+                      customer.location,
                       customer.buildingName,
                       customer.floor,
                       customer.roomNumber,

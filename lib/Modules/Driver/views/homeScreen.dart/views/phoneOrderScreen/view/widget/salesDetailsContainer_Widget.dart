@@ -250,7 +250,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                  text: customerData.name,
+                                  text: customerData.customerName,
                                   color: black0000,
                                   fontweight: wt500,
                                   fontSize: font13),
@@ -263,7 +263,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: customerData.phone,
+                                        text: customerData.customerPhone,
                                         fontSize: font13,
                                         color: grey5A5A,
                                       ),

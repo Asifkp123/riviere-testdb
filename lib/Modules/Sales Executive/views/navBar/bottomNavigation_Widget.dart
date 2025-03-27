@@ -63,7 +63,7 @@ class BottomNavigation extends StatelessWidget {
               return false;
             }
 
-            final result = await provider.showExitDialog(context);
+            final result = await showExitDialog(context);
             return result ?? false;
           },
           child: Scaffold(

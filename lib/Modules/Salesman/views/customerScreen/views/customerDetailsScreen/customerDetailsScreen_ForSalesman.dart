@@ -125,12 +125,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: customerData.name,
+                              text: customerData.customerName,
                               fontSize: font14,
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: customerData.phone,
+                              text: customerData.customerPhone,
                               fontSize: font14,
                             ),
                             Container(
@@ -269,7 +269,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   whatsappLaunch(
-                                      number: customerData.phone, message: '');
+                                      number: customerData.customerPhone, message: '');
                                 },
                                 child: Image.asset(
                                   'assets/whatsAppButton.png',
@@ -280,7 +280,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   launchUrl(
-                                      Uri.parse("tel://${customerData.phone}"));
+                                      Uri.parse("tel://${customerData.customerPhone}"));
                                 },
                                 child: Image.asset(
                                   'assets/callButton.png',
@@ -2334,7 +2334,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         // Add complaint to Firebase
                                         value.addCustomerComplaint(
                                           customerData.customerId,
-                                          customerData.name,
+                                          customerData.customerName,
                                           selectedComplaints,
                                           selectedBottleType!,
                                           isReplacementSelected || (isQualitySelected && selectedBottleType != 'Water Quality')

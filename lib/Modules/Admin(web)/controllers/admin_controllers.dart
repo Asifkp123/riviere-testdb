@@ -1272,7 +1272,7 @@ class AdminProvider with ChangeNotifier {
       Map<String, dynamic> buildingData = buildingDoc.data()!;
       Future.microtask(() {
         db.collection("DELETED_BUILDINGS").doc(buildingId).set({
-          ...buildingData, // ... 3 dot using copy Map into the new Map
+          ...buildingData,
 
           "DELETED_BY": "",
           "DELETED_TIME": DateTime.now(),
@@ -1330,9 +1330,19 @@ class AdminProvider with ChangeNotifier {
           }
         }
       }
+      String joroleId = '';
+      for (JobRollModel jobroleId in jobRollModelList) {
+        if (jobroleId.jobRollTitle == _selectedJobRole) {
+          joroleId = jobroleId.jobRollId;
+          break;
+        }
+      }
+
+
 
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
+        "STAFF_JOB_ROLE_ID": joroleId,
         "STAFF_ID": staffId,
         "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text,

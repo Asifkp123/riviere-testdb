@@ -65,7 +65,8 @@ class AlertBoxOrderCancellation extends StatelessWidget {
 }
 class OrderCancellationConfirmation extends StatelessWidget {
   CustomerDetailsModel customerData;
-   OrderCancellationConfirmation({super.key,required this.customerData});
+  String fromWhere,phoneOrderId;
+   OrderCancellationConfirmation({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId});
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +101,7 @@ class OrderCancellationConfirmation extends StatelessWidget {
                   return PrimaryButton_Widget(
                     text: 'Yes',
                     onPressed: () async {
-                      salesmanPro.cancelCustomerOrder(customerData);
+                      salesmanPro.cancelCustomerOrder(customerData,fromWhere,phoneOrderId);
                       final userData = await salesmanPro.getUserData();
                       pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
 

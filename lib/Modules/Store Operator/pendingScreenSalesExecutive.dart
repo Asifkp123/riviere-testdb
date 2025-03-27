@@ -558,12 +558,12 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No pet bottles balance", style: TextStyle(color: Colors.grey))
+                              child: Text("No pet bottles ", style: TextStyle(color: Colors.grey))
                           ),
 
                           sizedBoxHT15,
                           Text_Widget(
-                            text: 'Accessories Balance',
+                            text: 'Accessories ',
                             fontSize: font14,
                             fontweight: wt600,
                           ),
@@ -625,7 +625,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No accessories balance", style: TextStyle(color: Colors.grey))
+                              child: Text("No accessories ", style: TextStyle(color: Colors.grey))
                           ),],
 
                           // Shortagelistsection(),

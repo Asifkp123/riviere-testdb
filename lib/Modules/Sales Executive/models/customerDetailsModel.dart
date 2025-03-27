@@ -9,8 +9,8 @@ class CustomerDetailsModel {
   final String? addedByType;
   final String enquiryId;
   final String customerId;
-  final String name;
-  final String phone;
+  final String customerName;
+  final String customerPhone;
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
@@ -65,8 +65,8 @@ class CustomerDetailsModel {
     required this.addedByName,
     required this.enquiryId,
     required this.customerId,
-    required this.name,
-    required this.phone,
+    required this.customerName,
+    required this.customerPhone,
     this.addedById,
     this.addedByType,
     this.addedByPhone,
@@ -127,8 +127,8 @@ class CustomerDetailsModel {
       addedByName: 'John Smith',
       enquiryId: 'ENQ-20250311-001',
       customerId: 'CUST-0012345',
-      name: 'Ahmed Al Mansouri',
-      phone: '+97150123456',
+      customerName: 'Ahmed Al Mansouri',
+      customerPhone: '+97150123456',
       classification: 'Residence Customer',
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
@@ -281,8 +281,8 @@ class CustomerDetailsModel {
       addedByType: addedByType ?? this.addedByType,
       enquiryId: enquiryId ?? this.enquiryId,
       customerId: customerId ?? this.customerId,
-      name: name ?? this.name,
-      phone: phone ?? this.phone,
+      customerName: name ?? this.customerName,
+      customerPhone: phone ?? this.customerPhone,
       classification: classification ?? this.classification,
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
@@ -394,8 +394,8 @@ class CustomerDetailsModel {
       addedByType: addedByType,
       enquiryId: enquiryId,
       customerId: customerId,
-      name: name,
-      phone: phone,
+      customerName: customerName,
+      customerPhone: customerPhone,
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
@@ -527,8 +527,8 @@ class CustomerDetailsModel {
       addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID']?? '',
-      name: map['CUSTOMER_NAME'] ?? '',
-      phone: map['CUSTOMER_PHONE'] ??"",
+      customerName: map['CUSTOMER_NAME'] ?? '',
+      customerPhone: map['CUSTOMER_PHONE'] ??"",
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
@@ -601,8 +601,8 @@ class CustomerDetailsModel {
       'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
       'CUSTOMER_ID': customerId,
-      'CUSTOMER_NAME': name,
-      'CUSTOMER_PHONE': phone,
+      'CUSTOMER_NAME': customerName,
+      'CUSTOMER_PHONE': customerPhone,
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,

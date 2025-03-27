@@ -25,6 +25,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     fetchTransferData();
     getWarehousePending();
     getWarehouseApproved();
+    getRouteTransferReports();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -724,7 +725,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         "TRANSFER_ID":
         (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
         "ID": LdocumentId,
-        "LOADED_FIVE_GALLON_BOTTLE":
+        "FILLED_FIVE_GALLON_BOTTLE":
         int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE":
         int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
@@ -751,7 +752,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         "TRANSFER_ID":
         (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
         "ID": UdocumentId,
-        "LOADED_FIVE_GALLON_BOTTLE":
+        "FILLED_FIVE_GALLON_BOTTLE":
         int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE":
         int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
@@ -1266,7 +1267,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": loadedDocumentId,
-          "LOADED_FIVE_GALLON_BOTTLE":
+          "FILLED_FIVE_GALLON_BOTTLE":
           int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
           int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
@@ -1293,7 +1294,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": unloadedDocumentId,
-          "LOADED_FIVE_GALLON_BOTTLE":
+          "FILLED_FIVE_GALLON_BOTTLE":
           int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
           int.tryParse(unloadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
@@ -1632,7 +1633,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           transferType: data["TRANSFER_TYPE"] ?? '',
           transferId: transferId,
           id: data["ID"] ?? '',
-          fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+          fiveGallonBottle: data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
           emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
           otherProducts: {"items": productsList},
           addedBy: data["ADDED_BY"] ?? '',
@@ -1711,7 +1712,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               transferType: data["TRANSFER_TYPE"] ?? '',
               transferId: data["TRANSFER_ID"] ?? '',
               id: data["ID"] ?? '',
-              fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+              fiveGallonBottle: data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
               emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
               otherProducts: {"items": otherProductsList},
               addedBy: data["ADDED_BY"] ?? '',
@@ -1797,7 +1798,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           transferType: transferType,
           transferId: data["TRANSFER_ID"] ?? '',
           id: data["ID"] ?? '',
-          fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+          fiveGallonBottle: data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
           emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
           otherProducts: (data["OTHER_PRODUCTS"] is List)
               ? {"items": List<Map<String, dynamic>>.from(data["OTHER_PRODUCTS"])}
@@ -2217,6 +2218,281 @@ class StoreManagerWebProvider with ChangeNotifier {
       print('Error loading saved staff details: $e');
     }
   }
+
+// all inventory reports ...........
+
+  List<List<String>> inventoryInRows = [];
+  List<List<String>> inventoryOutRows = [];
+  List<List<String>> routeRows = [];
+  List<List<String>> executiveRow = [];
+  List<List<String>> wareHouseRow = [];
+
+  // Inventory ...........
+  Future<List<List<String>>> getInventoryInOutReports(String status) async {
+    QuerySnapshot querySnapshot = await db
+        .collection('INVENTORY_TRANSFER')
+        .where('INVENTORY_STATUS', isEqualTo: status)
+        .get();
+
+    List<List<String>> rows = [];
+
+    for (var doc in querySnapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      InventoryReportClass transaction = InventoryReportClass.fromFirestore(data);
+
+      // Empty Five Gallon Bottles
+      rows.add([
+        transaction.addedDate.toString().split(' ')[0],
+        transaction.addedDate.toString().split(' ')[1].split('.')[0],
+        transaction.unitName,
+        transaction.emptyFiveGallonBottle.toString(),
+        '0'
+      ]);
+
+
+      rows.add([
+        transaction.addedDate.toString().split(' ')[0],
+        transaction.addedDate.toString().split(' ')[1].split('.')[0],
+        transaction.unitName,
+        transaction.filledFiveGallonBottle.toString(),
+        '0'
+      ]);
+
+      // Other Products
+      for (var product in transaction.otherProducts) {
+        rows.add([
+          transaction.addedDate.toString().split(' ')[0],
+          transaction.addedDate.toString().split(' ')[1].split('.')[0],
+          transaction.unitName,
+          product.productQuantity.toString(),
+          '0'
+        ]);
+      }
+    }
+
+
+    if (status == 'Inventory In') {
+      inventoryInRows = rows;
+    } else if (status == 'Inventory Out') {
+      inventoryOutRows = rows;
+    }
+
+    return rows;
+  }
+
+ // Routes...
+
+  Future<List<List<String>>> getRouteTransferReports() async {
+    QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO', isEqualTo: 'Route')
+        .get();
+
+    QuerySnapshot storeManagerTransferSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER_STORE_MANAGER')
+        .where('TRANSFER_TO', isEqualTo: 'Route')
+        .get();
+
+    List<QueryDocumentSnapshot> combinedDocs = [
+      ...stockTransferSnapshot.docs,
+      ...storeManagerTransferSnapshot.docs
+    ];
+
+    List<List<String>> routeRows = [];
+
+    for (var doc in combinedDocs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+      DateTime addedDate = data['ADDED_DATE'] is Timestamp
+          ? (data['ADDED_DATE'] as Timestamp).toDate()
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
+          ?? DateTime.now();
+
+
+      String routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
+      String formattedDate = addedDate.toString().split(' ')[0];
+      String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
+
+      int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+
+      routeRows.add([
+        formattedDate,
+        formattedTime,
+        routeNumber,
+        loadedFiveGallonBottle.toString(),
+        emptyFiveGallonBottle.toString(),
+        (loadedFiveGallonBottle - emptyFiveGallonBottle).toString()
+      ]);
+
+
+      List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+      for (var product in otherProducts) {
+
+        int quantity = product['quantity'] ?? 0;
+        String transferType = product['transferType'] ?? '';
+        String productName = product['productName'] ?? '';
+
+        routeRows.add([
+          formattedDate,
+          formattedTime,
+          routeNumber,
+          transferType == 'LOADED' ? quantity.toString() : '0',
+          transferType == 'UNLOADED' ? quantity.toString() : '0',
+          "0"
+        ]);
+      }
+    }
+
+
+    this.routeRows = routeRows;
+
+
+    notifyListeners();
+
+    return routeRows;
+  }
+
+  // Executive.....
+
+  Future<List<List<String>>> getExecutiveTransferReports() async {
+    QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO', isEqualTo: "SalesExecutive")
+        .get();
+
+    QuerySnapshot storeManagerTransferSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER_STORE_MANAGER')
+        .where('TRANSFER_TO', isEqualTo: "SalesExecutive")
+        .get();
+
+    List<QueryDocumentSnapshot> combinedDocs = [
+      ...stockTransferSnapshot.docs,
+      ...storeManagerTransferSnapshot.docs
+    ];
+
+    List<List<String>> executiveRow = [];
+
+    for (var doc in combinedDocs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+      DateTime addedDate = data['ADDED_DATE'] is Timestamp
+          ? (data['ADDED_DATE'] as Timestamp).toDate()
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
+          ?? DateTime.now();
+
+
+      String executiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
+      String formattedDate = addedDate.toString().split(' ')[0];
+      String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
+
+      int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+
+      executiveRow.add([
+        formattedDate,
+        formattedTime,
+        executiveName,
+        loadedFiveGallonBottle.toString(),
+        emptyFiveGallonBottle.toString(),
+        (loadedFiveGallonBottle - emptyFiveGallonBottle).toString()
+      ]);
+
+
+      List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+      for (var product in otherProducts) {
+        int quantity = product['quantity'] ?? 0;
+        String transferType = product['transferType'] ?? '';
+        String productName = product['productName'] ?? '';
+
+        executiveRow.add([
+          formattedDate,
+          formattedTime,
+          executiveName,
+          transferType == 'LOADED' ? quantity.toString() : '0',
+          transferType == 'UNLOADED' ? quantity.toString() : '0',
+          "0"
+        ]);
+      }
+    }
+
+
+    this.executiveRow = executiveRow;
+
+
+    notifyListeners();
+
+    return executiveRow;
+  }
+
+// ware house.........
+
+  Future<List<List<String>>> getWareHouseTransferReports() async {
+    QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER_WARE_HOUSE')
+        .get();
+
+    List<QueryDocumentSnapshot> combinedDocs = stockTransferSnapshot.docs;
+
+    List<List<String>> wareHouseRow = [];
+
+    for (var doc in combinedDocs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+      DateTime addedDate = data['ADDED_DATE'] is Timestamp
+          ? (data['ADDED_DATE'] as Timestamp).toDate()
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
+          ?? DateTime.now();
+
+      String transferTo = data['TRANSFER_TO'] ?? '';
+      String formattedDate = addedDate.toString().split(' ')[0];
+      String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
+
+      int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+      wareHouseRow.add([
+        formattedDate,
+        formattedTime,
+        transferTo,
+        loadedFiveGallonBottle.toString(),
+        emptyFiveGallonBottle.toString(),
+        (loadedFiveGallonBottle - emptyFiveGallonBottle).toString()
+      ]);
+
+      // Process other products
+      List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+      for (var product in otherProducts) {
+
+        int quantity = product['quantity'] ?? 0;
+        String transferType = product['transferType'] ?? '';
+        String productName = product['productName'] ?? '';
+
+        wareHouseRow.add([
+          formattedDate,
+          formattedTime,
+          transferTo,
+          transferType == 'LOADED' ? quantity.toString() : '0',
+          transferType == 'UNLOADED' ? quantity.toString() : '0',
+          "0"
+        ]);
+      }
+    }
+
+
+    this.wareHouseRow = wareHouseRow;
+
+
+    notifyListeners();
+
+    return wareHouseRow;
+  }
+
+
 
 
   TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();

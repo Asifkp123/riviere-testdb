@@ -12,6 +12,9 @@ import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 class InventoryReportForSMWeb extends StatelessWidget {
   InventoryReportForSMWeb({super.key});
 
+
+
+
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -79,7 +82,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
   List<String> routeColumns = [
     'Date',
     'Time',
-    'Particulars',
+    'Routes',
+    'Loaded',
+    'Unloaded',
+    'Balance'
+  ];
+
+  List<String> executiveColumns = [
+    'Date',
+    'Time',
+    'Executive',
     'Loaded',
     'Unloaded',
     'Balance'
@@ -201,17 +213,20 @@ class InventoryReportForSMWeb extends StatelessWidget {
   }
 
   Widget _getTableForFilter(String filter, BuildContext context) {
+    final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
     switch (filter) {
       case 'All':
         return _buildDataTable(allColumns, allRows, context);
       case 'Inventory In':
-        return _buildDataTable(inventoryInColumns, inventoryInRows, context);
+        return _buildDataTable(inventoryInColumns, value.inventoryInRows, context);
       case 'Inventory Out':
-        return _buildDataTable(inventoryOutColumns, inventoryOutRows, context);
+        return _buildDataTable(inventoryOutColumns, value.inventoryOutRows, context);
       case 'Route':
-        return _buildDataTable(routeColumns, routeRows, context);
+        return _buildDataTable(routeColumns, value.routeRows, context);
+      case 'SalesExecutive':
+        return _buildDataTable(executiveColumns, value.executiveRow, context);
       case 'Warehouse':
-        return _buildDataTable(wareHouseColumns, wareHouseRows, context);
+        return _buildDataTable(wareHouseColumns, value.wareHouseRow, context);
       default:
         return _buildDataTable(allColumns, allRows, context);
     }
@@ -297,6 +312,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                             'Inventory In',
                             'Inventory Out',
                             'Route',
+                            "SalesExecutive",
                             'Warehouse'
                           ].map((filter) {
                             return Expanded(
@@ -305,7 +321,14 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                     const EdgeInsets.symmetric(horizontal: 4),
                                 child: InkWell(
                                   onTap: () {
+                                    final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                    value.getInventoryInOutReports("Inventory In");
+                                    value.getInventoryInOutReports("Inventory Out");
+                                    value.getRouteTransferReports();
+                                    value.getExecutiveTransferReports();
+                                    value.getWareHouseTransferReports();
                                     filterProvider.setSelectedFilter(filter);
+
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.only(
