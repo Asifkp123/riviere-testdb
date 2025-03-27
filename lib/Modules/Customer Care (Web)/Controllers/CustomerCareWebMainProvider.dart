@@ -1329,7 +1329,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("CREATED_AT",descending: true)
+          .orderBy("ROUTE",descending: true)
           .limit(activityPageSize);
 
       print("Total documents found: ${activityDocCount}");
