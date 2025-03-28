@@ -3730,4 +3730,53 @@ notifyListeners();
 
     notifyListeners(); // Notify listeners to update the UI
   }
+  // New controllers for SplitAccount_showDialogue
+  final customerNameSplitAccountController = TextEditingController();
+  final mobileNumberSplitAccountController = TextEditingController();
+  final whatsAppNumberSplitAccountController = TextEditingController();
+  final emailSplitAccountController = TextEditingController();
+  final locationSplitAccountController = TextEditingController();
+  final streetSplitAccountNameController = TextEditingController();
+  final roadNameSplitAccountController = TextEditingController();
+  final landmarkSplitAccountController = TextEditingController();
+  final buildingSplitAccountNameController = TextEditingController();
+  final routeSplitAccountController = TextEditingController();
+  final buildingSplitAccountNumberController = TextEditingController();
+  final floorSplitAccountController = TextEditingController();
+  final roomNumberSplitAccountController = TextEditingController();
+  final currentlySharingWithSplitAccountController = TextEditingController();
+  final currentWeeklyConsumptionSplitAccountController = TextEditingController();
+  final weeklyConsumptionSplitAccountController = TextEditingController();
+  final bottlePriceSplitAccountController = TextEditingController();
+  final numberOfDispensersSplitAccountController = TextEditingController();
+  final remarksSplitAccountController = TextEditingController();
+  DateTime? followUpDate;
+  void setFollowUpDate(DateTime date) {
+    followUpDate = date;
+    notifyListeners();
+  }
+
+  void clearSplitAccount() {
+    customerNameSplitAccountController.clear();
+    mobileNumberSplitAccountController.clear();
+    whatsAppNumberSplitAccountController.clear();
+    emailSplitAccountController.clear();
+    locationSplitAccountController.clear();
+    streetSplitAccountNameController.clear();
+    roadNameSplitAccountController.clear();
+    landmarkSplitAccountController.clear();
+    buildingSplitAccountNameController.clear();
+    routeSplitAccountController.clear();
+    buildingSplitAccountNumberController.clear();
+    floorSplitAccountController.clear();
+    roomNumberSplitAccountController.clear();
+    currentlySharingWithSplitAccountController.clear();
+    currentWeeklyConsumptionSplitAccountController.clear();
+    weeklyConsumptionSplitAccountController.clear();
+    bottlePriceSplitAccountController.clear();
+    numberOfDispensersSplitAccountController.clear();
+    remarksSplitAccountController.clear();
+    followUpDate = null; // Reset date if applicable
+    notifyListeners();
+  }
 }
