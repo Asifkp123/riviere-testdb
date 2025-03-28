@@ -9,7 +9,7 @@ class SalesReportModelForSe {
   String floorNumber;
   String roomNumber;
   int bottleCount;
-  String paymentType;
+  List<String> paymentType;
   DateTime saleDate;
   bool isExpandedList;
   double totalAmount;

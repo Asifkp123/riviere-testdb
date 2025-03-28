@@ -14,8 +14,7 @@ import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class SalesmanOrderCard extends StatelessWidget {
   EnquiryModel? enquiry;
-   SalesmanOrderCard(
-      {super.key,this.enquiry});
+   SalesmanOrderCard({super.key,this.enquiry});
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +130,7 @@ class SalesmanOrderCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width/1.3,
+                      width: width/1.5,
                       child: Text_Widget(
                         text: customerData.buildingName,
                         fontSize: font14,

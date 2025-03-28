@@ -19,8 +19,6 @@ class CancelledOrdersList extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   CancelledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
-  List<String> customerType = ["Residence Customer", "Corporate Customer"];
-  List<String> customerType2 = ["Shop", "WatchMan"];
   @override
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(

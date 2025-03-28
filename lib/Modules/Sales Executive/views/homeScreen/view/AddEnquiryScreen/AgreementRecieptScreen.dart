@@ -130,31 +130,29 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                         if(provider.isDownloading){
                           List<Map<String, dynamic>> items = [];
 
-                          if (customerData.fiveGallonBottle != null) {
-                            final bottle = customerData.fiveGallonBottle!;
-                            if (bottle.deposit != 0) {
-                              final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
-                              items.add({
-                                'name': 'Five Gallon Bottle',
-                                'type': 'Deposit',
-                                'quantity':customerData.fiveGallonBottle!.deposit,
-                                'rate': provider.fiveGallonBottlePrice.toString(),
-                                'amount': depositAmount.toString(),
-                              });
-                            }
-
-                            if (bottle.facility != 0) {
-                              final facilityAmount = bottle.facility *provider.waterPrice;
-                              items.add({
-                                'name': 'Five Gallon Bottle',
-                                'type': 'Facility',
-                                'quantity':customerData.fiveGallonBottle!.facility,
-                                'rate': provider.waterPrice.toString(),
-                                'amount': facilityAmount.toString(),
-                              });
-                            }
+                          final bottle = customerData.fiveGallonBottle;
+                          if (bottle.deposit != 0) {
+                            final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
+                            items.add({
+                              'name': 'Five Gallon Bottle',
+                              'type': 'Deposit',
+                              'quantity':customerData.fiveGallonBottle.deposit,
+                              'rate': provider.fiveGallonBottlePrice.toString(),
+                              'amount': depositAmount.toString(),
+                            });
                           }
-                          if(customerData.products.isNotEmpty){
+
+                          if (bottle.facility != 0) {
+                            final facilityAmount = bottle.facility *provider.waterPrice;
+                            items.add({
+                              'name': 'Five Gallon Bottle',
+                              'type': 'Facility',
+                              'quantity':customerData.fiveGallonBottle.facility,
+                              'rate': provider.waterPrice.toString(),
+                              'amount': facilityAmount.toString(),
+                            });
+                          }
+                            if(customerData.products.isNotEmpty){
                             customerData.products.forEach((key, value) {
                               final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                               final amount = value.price* value.quantity;

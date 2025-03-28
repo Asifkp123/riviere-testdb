@@ -16,6 +16,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
+import '../../controllers/serviceAgreementController.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
 class NavBarScreenForSaleMan extends StatelessWidget {
@@ -154,8 +155,8 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Consumer4<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider,SaleReportScreenProvider>(
-                builder: (context23,homeProvider,salesExPro,salesManPro,salesReportPro,child) {
+              child: Consumer5<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider,SaleReportScreenProvider,ServiceAgreementProviderForSalesMan>(
+                builder: (context23,homeProvider,salesExPro,salesManPro,salesReportPro,serviceProvider,child) {
                   return BottomNavigationBar(
                     currentIndex: homeProvider.selectedIndex,
                     onTap: (index){
@@ -166,6 +167,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          salesManPro.updateHomeDate('E,dd MMM',day);
                           salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                           break;
                           case 1:
@@ -174,6 +176,11 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           case 2:
                           break;
                           case 3:
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
+                            serviceProvider.updateSelectDateExtra(day);
                           break;
                           case 4:
                             salesManPro.categorySelection('Customers');
