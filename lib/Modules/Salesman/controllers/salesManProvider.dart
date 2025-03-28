@@ -1084,10 +1084,7 @@ notifyAgreementPdf(bool value){
        } else {
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData);
        }
-       if (selectedPaymentTypes.any((type) => type == "Credit")) {
 
-     isCreditSale(customerData,userData["userId"]?? "",userData["userName"]?? "",userData["phoneNumber"]?? "",key);
-   }
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set({...salesMap,"BILL_ID":"${customerData.route}_$key"},SetOptions(merge: true));
        await db.collection("customers_test").doc(customerData.customerId).update({
@@ -1105,36 +1102,6 @@ notifyAgreementPdf(bool value){
        notifyListeners();
        rethrow;
      }
-   }
-
-   isCreditSale(CustomerDetailsModel customerData,String salesmanId,String salesmanName,String salesmanPhone,String key) async {
-     HashMap<String, Object> salesmanMap = HashMap();
-     salesmanMap["ADDED_DATE"]=DateTime.now();
-     salesmanMap["ADDED_DATE_MILLI"]=DateTime.now().microsecondsSinceEpoch;
-     salesmanMap["ADDED_BY_ID"]=salesmanId;
-     salesmanMap["ADDED_BY_NAME"]=salesmanName;
-     salesmanMap["ADDED_BY_PHONE"]=salesmanPhone;
-     salesmanMap["CUSTOMER_ID"]=customerData.customerId;
-     salesmanMap["CUSTOMER_NAME"]=customerData.customerName;
-     salesmanMap["CUSTOMER_PHONE"]=customerData.customerPhone;
-     salesmanMap["CUSTOMER_CATEGORY"]=customerData.classification;
-     salesmanMap["ROUTE_NUMBER"]=customerData.route;
-     salesmanMap["BUILDING_NAME"]=customerData.buildingName;
-     salesmanMap["BUILDING_NUMBER"]=customerData.buildingNumber;
-     salesmanMap["BUILDING_LOCATION"]=customerData.buildingLocation;
-     salesmanMap["FLOOR"]=customerData.floor;
-     salesmanMap["ROOM_NUMBER"]=customerData.roomNumber;
-     salesmanMap["REGION"]=customerData.region;
-     salesmanMap["REGION_ID"]=customerData.regionId;
-     salesmanMap["ROUTE"]=customerData.route;
-     salesmanMap["BILL_ID"]="${customerData.route}_$key";
-     double creditValue = double.tryParse(paymentControllers["Credit"]?.text ?? '0')??0;
-     await db.collection("STAFF_DETAILS").doc(salesmanId).set({"CREDIT_AMOUNT":FieldValue.increment(creditValue)},SetOptions(merge: true));
-     await db.collection("STAFF_DETAILS").doc(salesmanId).collection("CREDITORS").doc(customerData.customerId).set({
-       ...salesmanMap, "CREDIT_AMOUNT": FieldValue.increment(creditValue),}, SetOptions(merge: true));
-     await db.collection("customers_test").doc(customerData.customerId).collection("TRANSACTION_HISTORY").doc(customerData.customerId).set({
-       ...salesmanMap, "CREDIT_AMOUNT": FieldValue.increment(creditValue),}, SetOptions(merge: true));
-     await db.collection("customers_test").doc(customerData.customerId).set({"CREDIT_AMOUNT":FieldValue.increment(creditValue)},SetOptions(merge: true));
    }
 
    void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
@@ -1435,6 +1402,10 @@ notifyAgreementPdf(bool value){
        "LANDMARK": customerData.landMark,
        "REGION": customerData.region,
        "ROUTE_NUMBER": customerData.route,
+       "FLOOR": customerData.floor,
+       "ROOM_NUMBER": customerData.roomNumber,
+       "DELIVERY_DAY": customerData.serviceDay,
+       "EMAIL_ID": customerData.email,
        "AGREEMENT_ID": "$prefix$key",
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2166,6 +2137,32 @@ clearExtraAgreementControllers(){
      }
    }
 
+   String serviceAgreementType() {
+     List<String> types = [];
+     if (extraFiveGallonDepositQty != 0 ||
+         extraFiveGallonFacilityQty != 0 ||
+         getSelectedExtraAgreementItems().any((e) => e.isSelected && e.salesCount != 0)) {
+       types.add("Extra");
+     }
+
+     if (fiveGallonReturnDeposit != 0 ||
+         fiveGallonReturnFacility != 0 ||
+         getSelectedReturnAgreementItems().any((e) => e.salesCount != 0)) {
+       types.add("Return");
+     }
+
+     if (fiveGallonLostDeposit != 0 ||
+         fiveGallonLostFacility != 0 ||
+         getSelectedLostAgreementItems().any((e) => e.salesCount != 0)) {
+       types.add("Lost");
+     }
+
+     if (isCancelAgreement == "YES") {
+       types.add("Cancel");
+     }
+
+     return types.isNotEmpty ? types.join(", ") : "None";
+   }
 
 }
 
