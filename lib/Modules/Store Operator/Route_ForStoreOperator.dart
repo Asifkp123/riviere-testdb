@@ -266,9 +266,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       sizedBoxHT15,
                       BottleInputWidget(
                         controller: value.unloadedFiveGallonBottleController,
-                        backgroundColor: greenFFBA,
+                        backgroundColor: redD0CA,
                         bottleImagePath: 'assets/bottleFilled_Img.png',
-                        quantityBoxColor: greenFFD9,
+                        quantityBoxColor: redDFDB,
                         bottleText: value.fiveGallonList.isNotEmpty
                             ? value.fiveGallonList.first.productName
                             : 'loading.....',
@@ -805,9 +805,9 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                             sizedBoxHT15,
                             BottleInputWidget(
                               controller: value.unloadedFiveGallonBottleController,
-                              backgroundColor: greenFFBA,
+                              backgroundColor: redD0CA,
                               bottleImagePath: 'assets/bottleFilled_Img.png',
-                              quantityBoxColor: greenFFD9,
+                              quantityBoxColor: redDFDB,
                               bottleText: value.fiveGallonList.isNotEmpty
                                   ? value.fiveGallonList.first.productName
                                   : 'loading.....',
