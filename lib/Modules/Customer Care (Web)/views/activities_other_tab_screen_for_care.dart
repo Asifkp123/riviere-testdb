@@ -375,38 +375,43 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT5,
-                  Container(
-                    height: height/12.5,
-                    width: width/7.5,
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/excel icon.png",scale:4.5,),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: "Download",
-                          fontSize: width/108,
-                          fontweight: wt500,
-                          color: Colors.white,
-                        ),
-                      ],
+                  InkWell(
+                    onTap: () {
+                      val.exportActivityReportToExcel("OTHERCALL",);
+                    },
+                    child: Container(
+                      height: height/12.5,
+                      width: width/7.5,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/images/excel icon.png",scale:4.5,),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Download",
+                            fontSize: width/108,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

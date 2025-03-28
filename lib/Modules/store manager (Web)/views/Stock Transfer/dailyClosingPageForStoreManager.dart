@@ -364,322 +364,322 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                       ),
                       //
                       //
-                  if (isLoaded || isBoth) ...[
-                        sizedBoxHT15,
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                        //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: grey.withOpacity(0.2),
-                              spreadRadius: 1,
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Route - ${selectedRoute?.routeNumber}",
-                                        fontSize: font16,
-                                        fontweight: wt500,
-                                      ),
-                                      Text_Widget(
-                                        text: '08/12/2024',
-                                        fontSize: font14,
-                                        fontweight: wt500,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text_Widget(
-                                        text: 'Approved',
-                                        fontSize: font14,
-                                        fontweight: wt500,
-                                        color: greenB315,
-                                      ),
-                                      Text_Widget(
-                                        text: '09:00 AM',
-                                        fontSize: font14,
-                                        fontweight: wt500,
-                                        color: grey5454,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            // loaded
-
-                              StockTransferContainer_Widget(
-                                title: 'Loaded',
-                                filledCount:storeProvider.originalLoadedData?.fiveGallonBottle ?? 0,
-                                emptyCount:storeProvider.originalLoadedData?.emptyFiveGallonBottle ?? 0,
-                                items: [
-                                  // Loaded PET Bottles
-                                  ...petBottlesList.map((item) {
-                                    return {
-                                      'label': item["productName"], // Product Name
-                                      'count': (item["quantity"] ?? 0).toString(), // Quantity
-                                    };
-                                  }),
-
-                                  // Loaded Accessories
-                                  ...accessoriesList.map((item) {
-                                    return {
-                                      'label': item["productName"], // Product Name
-                                      'count': (item["quantity"] ?? 0).toString(), // Quantity
-                                    };
-                                  }),
-                                ],
-                                icon: CupertinoIcons.arrow_up_circle_fill,
-                                color: greenA140, // Keeping your original color
-                                backgroundColor: Color.fromRGBO(186, 255, 186, 0.5),
-                              ),
-                          ],
-                        ),
-                      ),
-                      ],
-
-                      // // Second List Loaded And UnLoaded
-                if (isBoth) ...[
-                      sizedBoxHT10,
-                        ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: 1,
-                          physics: ScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey.withOpacity(0.2),
-                                    spreadRadius: 1,
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
-                              child: Column(
-                                children: [
-                                  // Header Section (Route & Date)
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      SizedBox(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                              text: "Route 106",
-                                              fontSize: font16,
-                                              fontweight: wt500,
-                                            ),
-                                            Text_Widget(
-                                              text: '08/12/2024',
-                                              fontSize: font14,
-                                              fontweight: wt500,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      SizedBox(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Text_Widget(
-                                              text: 'Approved',
-                                              fontSize: font14,
-                                              fontweight: wt500,
-                                              color: greenB315,
-                                            ),
-                                            Text_Widget(
-                                              text: '11:30 AM',
-                                              fontSize: font14,
-                                              fontweight: wt500,
-                                              color: grey5454,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                    StockTransferContainer_WidgetClose(
-                                      title: 'UnLoaded',
-                                      filledCount: 10,
-                                      emptyCount: 0,
-                                      items: [
-                                        // Unloaded PET Bottles
-                                        ...petBottlesList.map((item) {
-                                          return {
-                                            'label': item["productName"],
-                                            'count': (item["quantity"] ?? 0).toString(),
-                                          };
-                                        }),
-                                        // Loaded Accessories
-                                        ...accessoriesList.map((item) {
-                                          return {
-                                            'label': item["productName"],
-                                            'count': (item["quantity"] ?? 0).toString(),
-                                          };
-                                        }),
-                                      ],
-                                      icon: CupertinoIcons.arrow_down_circle_fill,
-                                      color: grey5454,
-                                      backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
-                                      items2: [],
-                                    ),
-
-                                  StockTransferContainer_WidgetClose(
-                                    title: 'Loaded',
-                                    filledCount: 10,
-                                    emptyCount: 0,
-                                    items: [
-                                      // Loaded PET Bottles
-                                      ...petBottlesList.map((item) {
-                                        return {
-                                          'label': item["productName"],
-                                          'count': (item["quantity"] ?? 0).toString(),
-                                        };
-                                      }),
-                                      // Loaded Accessories
-                                      ...accessoriesList.map((item) {
-                                        return {
-                                          'label': item["productName"],
-                                          'count': (item["quantity"] ?? 0).toString(),
-                                        };
-                                      }),
-                                    ],
-                                    icon: CupertinoIcons.arrow_up_circle_fill,
-                                    color: greenA140,
-                                    backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
-                                    items2: [],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-
-
-
-        if (isUnloaded || isBoth) ...[
-                      // Last UnLoaded Container
-                      sizedBoxHT10,
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                          //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: grey.withOpacity(0.2),
-                                spreadRadius: 1,
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: "Route - ${selectedRoute?.routeNumber}",
-                                          fontSize: font16,
-                                          fontweight: wt500,
-                                        ),
-                                        Text_Widget(
-                                          text: '08/12/2024',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        Text_Widget(
-                                          text: 'Approved',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                          color: greenB315,
-                                        ),
-                                        Text_Widget(
-                                          text: '06:00 PM',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                          color: grey5454,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // unloaded
-
-
-                              StockTransferContainer_Widget(
-                                title: 'UnLoaded',
-                                filledCount:storeProvider.originalLoadedData?.fiveGallonBottle ?? 0,
-                                emptyCount:storeProvider.originalLoadedData?.emptyFiveGallonBottle ?? 0,
-                                items: [
-                                  // Loaded PET Bottles
-                                  ...petBottlesList.map((item) {
-                                    return {
-                                      'label': item["productName"], // Product Name
-                                      'count': (item["quantity"] ?? 0).toString(), // Quantity
-                                    };
-                                  }),
-
-                                  // Loaded Accessories
-                                  ...accessoriesList.map((item) {
-                                    return {
-                                      'label': item["productName"], // Product Name
-                                      'count': (item["quantity"] ?? 0).toString(), // Quantity
-                                    };
-                                  }),
-                                ],
-                                icon: CupertinoIcons.arrow_down_circle_fill,
-                                color: grey5454, // Keeping your original color
-                                backgroundColor: Color.fromRGBO(255, 208, 202, 0.5), // Keeping your original background color
-                              ),
-
-                            ],
-                          ),
-                        ),//
-                    ],
-],
-
+//                   if (isLoaded || isBoth) ...[
+//                         sizedBoxHT15,
+//                       Container(
+//                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+//                         //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//                         decoration: BoxDecoration(
+//                           color: whiteFFFF,
+//                           borderRadius: BorderRadius.circular(16),
+//                           boxShadow: [
+//                             BoxShadow(
+//                               color: grey.withOpacity(0.2),
+//                               spreadRadius: 1,
+//                               blurRadius: 4,
+//                               offset: const Offset(0, 1),
+//                             ),
+//                           ],
+//                         ),
+//                         child: Column(
+//                           children: [
+//                             Row(
+//                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                               children: [
+//                                 SizedBox(
+//                                   child: Column(
+//                                     crossAxisAlignment: CrossAxisAlignment.start,
+//                                     children: [
+//                                       Text_Widget(
+//                                         text: "Route - ${selectedRoute?.routeNumber}",
+//                                         fontSize: font16,
+//                                         fontweight: wt500,
+//                                       ),
+//                                       Text_Widget(
+//                                         text: '08/12/2024',
+//                                         fontSize: font14,
+//                                         fontweight: wt500,
+//                                       ),
+//                                     ],
+//                                   ),
+//                                 ),
+//                                 SizedBox(
+//                                   child: Column(
+//                                     crossAxisAlignment: CrossAxisAlignment.end,
+//                                     children: [
+//                                       Text_Widget(
+//                                         text: 'Approved',
+//                                         fontSize: font14,
+//                                         fontweight: wt500,
+//                                         color: greenB315,
+//                                       ),
+//                                       Text_Widget(
+//                                         text: '09:00 AM',
+//                                         fontSize: font14,
+//                                         fontweight: wt500,
+//                                         color: grey5454,
+//                                       ),
+//                                     ],
+//                                   ),
+//                                 ),
+//                               ],
+//                             ),
+//                             // loaded
+//
+//                               StockTransferContainer_Widget(
+//                                 title: 'Loaded',
+//                                 filledCount:storeProvider.originalLoadedData?.fiveGallonBottle ?? 0,
+//                                 emptyCount:storeProvider.originalLoadedData?.emptyFiveGallonBottle ?? 0,
+//                                 items: [
+//                                   // Loaded PET Bottles
+//                                   ...petBottlesList.map((item) {
+//                                     return {
+//                                       'label': item["productName"], // Product Name
+//                                       'count': (item["quantity"] ?? 0).toString(), // Quantity
+//                                     };
+//                                   }),
+//
+//                                   // Loaded Accessories
+//                                   ...accessoriesList.map((item) {
+//                                     return {
+//                                       'label': item["productName"], // Product Name
+//                                       'count': (item["quantity"] ?? 0).toString(), // Quantity
+//                                     };
+//                                   }),
+//                                 ],
+//                                 icon: CupertinoIcons.arrow_up_circle_fill,
+//                                 color: greenA140, // Keeping your original color
+//                                 backgroundColor: Color.fromRGBO(186, 255, 186, 0.5),
+//                               ),
+//                           ],
+//                         ),
+//                       ),
+//                       ],
+//
+//                       // // Second List Loaded And UnLoaded
+//                 if (isBoth) ...[
+//                       sizedBoxHT10,
+//                         ListView.builder(
+//                           shrinkWrap: true,
+//                           itemCount: 1,
+//                           physics: ScrollPhysics(),
+//                           itemBuilder: (context, index) {
+//                             return Container(
+//                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+//                               decoration: BoxDecoration(
+//                                 color: whiteFFFF,
+//                                 borderRadius: BorderRadius.circular(16),
+//                                 boxShadow: [
+//                                   BoxShadow(
+//                                     color: grey.withOpacity(0.2),
+//                                     spreadRadius: 1,
+//                                     blurRadius: 4,
+//                                     offset: const Offset(0, 1),
+//                                   ),
+//                                 ],
+//                               ),
+//                               margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
+//                               child: Column(
+//                                 children: [
+//                                   // Header Section (Route & Date)
+//                                   Row(
+//                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                                     children: [
+//                                       SizedBox(
+//                                         child: Column(
+//                                           crossAxisAlignment: CrossAxisAlignment.start,
+//                                           children: [
+//                                             Text_Widget(
+//                                               text: "Route 106",
+//                                               fontSize: font16,
+//                                               fontweight: wt500,
+//                                             ),
+//                                             Text_Widget(
+//                                               text: '08/12/2024',
+//                                               fontSize: font14,
+//                                               fontweight: wt500,
+//                                             ),
+//                                           ],
+//                                         ),
+//                                       ),
+//                                       SizedBox(
+//                                         child: Column(
+//                                           crossAxisAlignment: CrossAxisAlignment.end,
+//                                           children: [
+//                                             Text_Widget(
+//                                               text: 'Approved',
+//                                               fontSize: font14,
+//                                               fontweight: wt500,
+//                                               color: greenB315,
+//                                             ),
+//                                             Text_Widget(
+//                                               text: '11:30 AM',
+//                                               fontSize: font14,
+//                                               fontweight: wt500,
+//                                               color: grey5454,
+//                                             ),
+//                                           ],
+//                                         ),
+//                                       ),
+//                                     ],
+//                                   ),
+//
+//                                     StockTransferContainer_WidgetClose(
+//                                       title: 'UnLoaded',
+//                                       filledCount: 10,
+//                                       emptyCount: 0,
+//                                       items: [
+//                                         // Unloaded PET Bottles
+//                                         ...petBottlesList.map((item) {
+//                                           return {
+//                                             'label': item["productName"],
+//                                             'count': (item["quantity"] ?? 0).toString(),
+//                                           };
+//                                         }),
+//                                         // Loaded Accessories
+//                                         ...accessoriesList.map((item) {
+//                                           return {
+//                                             'label': item["productName"],
+//                                             'count': (item["quantity"] ?? 0).toString(),
+//                                           };
+//                                         }),
+//                                       ],
+//                                       icon: CupertinoIcons.arrow_down_circle_fill,
+//                                       color: grey5454,
+//                                       backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
+//                                       items2: [],
+//                                     ),
+//
+//                                   StockTransferContainer_WidgetClose(
+//                                     title: 'Loaded',
+//                                     filledCount: 10,
+//                                     emptyCount: 0,
+//                                     items: [
+//                                       // Loaded PET Bottles
+//                                       ...petBottlesList.map((item) {
+//                                         return {
+//                                           'label': item["productName"],
+//                                           'count': (item["quantity"] ?? 0).toString(),
+//                                         };
+//                                       }),
+//                                       // Loaded Accessories
+//                                       ...accessoriesList.map((item) {
+//                                         return {
+//                                           'label': item["productName"],
+//                                           'count': (item["quantity"] ?? 0).toString(),
+//                                         };
+//                                       }),
+//                                     ],
+//                                     icon: CupertinoIcons.arrow_up_circle_fill,
+//                                     color: greenA140,
+//                                     backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
+//                                     items2: [],
+//                                   ),
+//                                 ],
+//                               ),
+//                             );
+//                           },
+//                         ),
+//                       ],
+//
+//
+//
+//         if (isUnloaded || isBoth) ...[
+//                       // Last UnLoaded Container
+//                       sizedBoxHT10,
+//                         Container(
+//                           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+//                           //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//                           decoration: BoxDecoration(
+//                             color: whiteFFFF,
+//                             borderRadius: BorderRadius.circular(16),
+//                             boxShadow: [
+//                               BoxShadow(
+//                                 color: grey.withOpacity(0.2),
+//                                 spreadRadius: 1,
+//                                 blurRadius: 4,
+//                                 offset: const Offset(0, 1),
+//                               ),
+//                             ],
+//                           ),
+//                           child: Column(
+//                             children: [
+//                               Row(
+//                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                                 children: [
+//                                   SizedBox(
+//                                     child: Column(
+//                                       crossAxisAlignment: CrossAxisAlignment.start,
+//                                       children: [
+//                                         Text_Widget(
+//                                           text: "Route - ${selectedRoute?.routeNumber}",
+//                                           fontSize: font16,
+//                                           fontweight: wt500,
+//                                         ),
+//                                         Text_Widget(
+//                                           text: '08/12/2024',
+//                                           fontSize: font14,
+//                                           fontweight: wt500,
+//                                         ),
+//                                       ],
+//                                     ),
+//                                   ),
+//                                   SizedBox(
+//                                     child: Column(
+//                                       crossAxisAlignment: CrossAxisAlignment.end,
+//                                       children: [
+//                                         Text_Widget(
+//                                           text: 'Approved',
+//                                           fontSize: font14,
+//                                           fontweight: wt500,
+//                                           color: greenB315,
+//                                         ),
+//                                         Text_Widget(
+//                                           text: '06:00 PM',
+//                                           fontSize: font14,
+//                                           fontweight: wt500,
+//                                           color: grey5454,
+//                                         ),
+//                                       ],
+//                                     ),
+//                                   ),
+//                                 ],
+//                               ),
+//                               // unloaded
+//
+//
+//                               StockTransferContainer_Widget(
+//                                 title: 'UnLoaded',
+//                                 filledCount:storeProvider.originalLoadedData?.fiveGallonBottle ?? 0,
+//                                 emptyCount:storeProvider.originalLoadedData?.emptyFiveGallonBottle ?? 0,
+//                                 items: [
+//                                   // Loaded PET Bottles
+//                                   ...petBottlesList.map((item) {
+//                                     return {
+//                                       'label': item["productName"], // Product Name
+//                                       'count': (item["quantity"] ?? 0).toString(), // Quantity
+//                                     };
+//                                   }),
+//
+//                                   // Loaded Accessories
+//                                   ...accessoriesList.map((item) {
+//                                     return {
+//                                       'label': item["productName"], // Product Name
+//                                       'count': (item["quantity"] ?? 0).toString(), // Quantity
+//                                     };
+//                                   }),
+//                                 ],
+//                                 icon: CupertinoIcons.arrow_down_circle_fill,
+//                                 color: grey5454, // Keeping your original color
+//                                 backgroundColor: Color.fromRGBO(255, 208, 202, 0.5), // Keeping your original background color
+//                               ),
+//
+//                             ],
+//                           ),
+//                         ),//
+//                     ],
+// ],
+]
                   ),
                 ),
               ),

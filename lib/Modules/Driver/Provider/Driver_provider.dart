@@ -723,7 +723,7 @@ class DriverProvider with ChangeNotifier {
     // Create document(s) in Firebase
     if (loadedProductsWithQuantity.isNotEmpty) {
       String loadedDocId = DateTime.now().millisecondsSinceEpoch.toString();
-      db.collection("STOCK_TRANSFER_DRIVER").doc(loadedDocId).set({
+      db.collection("STOCK_TRANSFER").doc(loadedDocId).set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
@@ -734,7 +734,7 @@ class DriverProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": currentStaffDetails?.staffJobRole,
-        "ADDED_BY_TYPE": '',
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "Pending",
@@ -746,7 +746,7 @@ class DriverProvider with ChangeNotifier {
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
       String unloadedDocId = DateTime.now().millisecondsSinceEpoch.toString();
-      db.collection("STOCK_TRANSFER_DRIVER").doc(unloadedDocId).set({
+      db.collection("STOCK_TRANSFER").doc(unloadedDocId).set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
@@ -757,7 +757,7 @@ class DriverProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": unloadedProducts,
         "ADDED_BY": currentStaffDetails?.staffJobRole,
-        "ADDED_BY_TYPE": '',
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "Pending",
@@ -804,8 +804,9 @@ class DriverProvider with ChangeNotifier {
       // print("Fetching stock transfers for driver: ${currentStaffDetails.staffName}");
       // Query documents with TRANSFER_STATUS = "Pending"
       QuerySnapshot snapshot = await db
-          .collection("STOCK_TRANSFER_DRIVER")
+          .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .get();
 
       print("Stock transfer query returned ${snapshot.docs.length} documents");
@@ -928,10 +929,9 @@ class DriverProvider with ChangeNotifier {
 
       // Query documents with TRANSFER_STATUS = "Approved"
       QuerySnapshot snapshot = await db
-          .collection("STOCK_TRANSFER_DRIVER")
-          .where('TRANSFER_STATUS', isEqualTo: 'Approval Pending'
-
-      )
+          .collection("STOCK_TRANSFER")
+          .where('TRANSFER_STATUS', isEqualTo: 'Approval Pending')
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .get();
 
       print("Approved stock transfers query returned ${snapshot.docs.length} documents");
@@ -1056,7 +1056,7 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
 
 
-      var querySnapshot = await db.collection("STOCK_TRANSFER_DRIVER")
+      var querySnapshot = await db.collection("STOCK_TRANSFER")
           .where('TRANSFER_ID', isEqualTo: item.transferId)
           .get();
 
@@ -1065,7 +1065,7 @@ class DriverProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
 
         for (var doc in querySnapshot.docs) {
-          await db.collection("STOCK_TRANSFER_DRIVER")
+          await db.collection("STOCK_TRANSFER")
               .doc(doc.id)
               .update({
             'TRANSFER_STATUS': "Approval Pending",
@@ -1343,6 +1343,7 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", whereIn: routes)
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
       print("Found ${stockTransferSnapshot.docs.length} documents for route $currentRoute");
 

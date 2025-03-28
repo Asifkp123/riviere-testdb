@@ -23,6 +23,11 @@ class ActivityModel{
   String customerRoomNo;
   String vacationFromDate;
   String vacationToDate;
+  String assignedTo;
+  String deliveryDay;
+  // String dsrShift;
+  // String landMark;
+  // String shiftedDate;
 
 
   // String image;
@@ -50,7 +55,9 @@ class ActivityModel{
       this.customerFloorNo,
       this.customerRoomNo,
       this.vacationFromDate,
-      this.vacationToDate
+      this.vacationToDate,
+      this.assignedTo,
+      this.deliveryDay
 
       // this.image
 

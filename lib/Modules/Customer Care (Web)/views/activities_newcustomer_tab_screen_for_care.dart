@@ -342,38 +342,43 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT5,
-                  Container(
-                    height: height/12.5,
-                    width: width/7.5,
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/excel icon.png",scale:4.5,),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: "Download",
-                          fontSize: width/108,
-                          fontweight: wt500,
-                          color: Colors.white,
-                        ),
-                      ],
+                  InkWell(
+                    onTap: () {
+                      value.exportActivityReportToExcel("NEWCUSTOMER",);
+                    },
+                    child: Container(
+                      height: height/12.5,
+                      width: width/7.5,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/images/excel icon.png",scale:4.5,),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Download",
+                            fontSize: width/108,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -746,7 +751,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                                 tableCellText( "12/10/2024", width, height),
                                                 tableCellText( "5", width, height),
                                                 tableCellText( "0", width, height),
-                                                tableCellText( "106", width, height),
+                                                tableCellText(activity.assignedTo, width, height),
 
                                                 TableCell(
                                                   child: Container(
@@ -796,8 +801,10 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                         }
                     ),
                   ),
-                  Consumer<MainProvider>(
+                  Consumer<CustomerCareWebMainProvider>(
                       builder: (context,val,child) {
+                        int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
+
                         return Container(
                           height: height / 12,
                           padding: EdgeInsets.only(left: height / 97),
@@ -809,62 +816,63 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  val.previousPage();
+                                  print("Pevioussss");
+                                  val.fetchPreviousActivity();
                                 },
                                 child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
                               ),
                               SizedBox(width: 20),
                               Row(
                                 children: [
-                                  if (val.currentPage > 1)
+                                  if (val.activityCurrentPageIndex > 1)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
                                         '1',
                                         style: TextStyle(
-                                          fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: 1 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: 1 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
-                                  if (val.currentPage > 2)
+                                  if (val.activityCurrentPageIndex > 2)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
                                         '2',
                                         style: TextStyle(
-                                          fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: 2 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: 2 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
 
-                                  if (val.currentPage > 3 && val.totalPages > 5)
+                                  if (val.activityCurrentPageIndex > 3 && totalPages > 5)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text("..."),
                                     ),
 
                                   // This condition ensures we only show the previous pages relevant to the current page
-                                  if (val.currentPage > 3)
+                                  if (val.activityCurrentPageIndex > 3)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage - 2).toString(),
+                                        (val.activityCurrentPageIndex - 2).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
-                                  if (val.currentPage > 2)
+                                  if (val.activityCurrentPageIndex > 2)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage - 1).toString(),
+                                        (val.activityCurrentPageIndex - 1).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
@@ -872,7 +880,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                   Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                     child: Text(
-                                      val.currentPage.toString(),
+                                      val.activityCurrentPageIndex.toString(),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: Color(0xffEE2724),
@@ -881,53 +889,57 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                   ),
 
                                   // Make sure to check totalPages to prevent index out of bounds
-                                  if (val.currentPage < val.totalPages)
+                                  if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage + 1).toString(),
+                                        (val.activityCurrentPageIndex + 1).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
 
-                                  if (val.currentPage < val.totalPages - 1)
+                                  if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage + 2).toString(),
+                                        (val.activityCurrentPageIndex + 2).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
 
-                                  if (val.currentPage < val.totalPages - 3)
+                                  if (val.activityCurrentPageIndex < totalPages - 3)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text("..."),
                                     ),
-                                  if (val.totalPages > 5)
+                                  if (val.activityCurrentPageIndex > 5)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        val.totalPages.toString(),
+                                        val.activityCurrentPageIndex.toString(),
                                         style: TextStyle(
-                                          fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
-                                          color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
                                 ],
                               ),
+
                               SizedBox(width: 20),
 
                               InkWell(
                                 onTap: () {
-                                  val.nextPage();
+                                  print("NEXTtTTTT");
+                                  val.fetchNextActivity("TICKET");
+
+
                                 },
                                 child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
                               ),
