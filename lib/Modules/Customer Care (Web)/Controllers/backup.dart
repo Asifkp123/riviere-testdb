@@ -126,14 +126,14 @@ class CustomerCareWebProvider with ChangeNotifier {
   void increment(int index) {
     _counters[index]++;
 
-    selectedProducts[index].quantity = _counters[index].toDouble();
+    selectedProducts[index].quantity = _counters[index];
     notifyListeners();
   }
 
   void decrement(int index) {
     if (_counters[index] > 0) {
       _counters[index]--;
-      selectedProducts[index].quantity = _counters[index].toDouble();
+      selectedProducts[index].quantity = _counters[index];
       notifyListeners();
     }
   }
@@ -168,13 +168,16 @@ class CustomerCareWebProvider with ChangeNotifier {
         product.productName == name && product.productCategory == category);
 
     if (existingIndex != -1) {
-      selectedProducts[existingIndex].quantity++;
+      selectedProducts[existingIndex].quantity =
+          (selectedProducts[existingIndex].quantity ?? 0) + 1;
+      ;
       _counters[existingIndex]++;
     } else {
       selectedProducts.add(SelectedProduct(
         productName: name,
         productCategory: category,
         price: price,
+        productPlan: 'Sale',
       ));
       _counters[selectedProducts.length - 1] = 1;
     }
@@ -194,7 +197,7 @@ class CustomerCareWebProvider with ChangeNotifier {
 
     Map<String, Map<String, dynamic>> productsMap = {};
     for (var product in selectedProducts) {
-      productsMap[product.productName] = {
+      productsMap[product.productName!] = {
         'NAME': product.productName,
         'PRICE': product.productPrice,
         'TOTAL_PRICE': product.priceForFirebase,
@@ -790,7 +793,8 @@ class CustomerCareWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-   List<CustomerDetails> _activeCustomers = [];
+
+  List<CustomerDetails> _activeCustomers = [];
   List<CustomerDetails> get activeCustomers => _activeCustomers;
 
   Future<void> fetchActiveCustomers() async {
@@ -828,7 +832,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           isBachelor: data['IS_BACHELOR'] ?? false,
           isExistingCustomer: data['IS_EXISTING_CUSTOMER'] ?? false,
           doNotDisturb: data['DO_NOT_DISTURB'] ?? false,
-          addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          addedDate:
+              (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
           buildingLocation: data['BUILDING_LOCATION'] ?? '',
           customerType: data['CUSTOMER_TYPE'] ?? '',
           status: data['STATUS'] ?? '',
@@ -845,5 +850,3 @@ class CustomerCareWebProvider with ChangeNotifier {
     }
   }
 }
-
-

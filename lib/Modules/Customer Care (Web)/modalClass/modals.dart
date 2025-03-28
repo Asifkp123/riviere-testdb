@@ -22,17 +22,18 @@
 // }
 
 class SelectedProduct {
-  final String productName;
-  final String productCategory;
-  final double productPrice;
-  double quantity;
+ String? productName;
+   String? productCategory;
+   double? productPrice;
+  String? productPlan;
+  int? quantity;
   String? couponId;
   String? offer;
   String? offerPercentage;
   String? offerPrice;
 
   // total price calculate
-  double get totalPrice => productPrice * quantity;
+  double get totalPrice => productPrice! * quantity!;
 
   // for ui see price/categori.........
   String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
@@ -41,10 +42,11 @@ class SelectedProduct {
   double get priceForFirebase => totalPrice;
 
   SelectedProduct({
-    required this.productName,
-    required this.productCategory,
+   this.productName,
+     this.productCategory,
     required String price,
-    this.quantity = 1,
+    this.productPlan,
+    this.quantity,
     this.couponId,
     this.offer,
     this.offerPercentage,
