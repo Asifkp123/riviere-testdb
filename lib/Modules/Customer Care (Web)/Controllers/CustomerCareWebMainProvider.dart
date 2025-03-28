@@ -3870,4 +3870,244 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionsList = List.from(_regionsList); // Force new reference
     notifyListeners();
   }
+
+  final TextEditingController streetNameForShiftCustomerController = TextEditingController();
+  final TextEditingController landmarkShiftCustomerController = TextEditingController();
+  final TextEditingController buildingNameShiftCustomerController = TextEditingController();
+  final TextEditingController buildingNumberShiftCustomerController = TextEditingController();
+  final TextEditingController floorNumberShiftCustomerController = TextEditingController();
+  final TextEditingController roomNumberShiftCustomerController = TextEditingController();
+  final TextEditingController bottlesCarriedShiftCustomerController = TextEditingController();
+  final TextEditingController bottlesNeededShiftCustomerController = TextEditingController();
+
+
+  Future<TicketResult> addShiftLocation(String customerId) async {
+print("asdasda");
+
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+
+
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
+
+
+    String selectedRegion = regionsList.firstWhere(
+          (region) => region.isSelected,
+      orElse: () => RegionModel("", "", false), // Provide default values
+
+    ).regionName;
+
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SHIFT_LOCATION",
+        'PAYMENT_TYPE': _radioVal,
+        'SHIFTING_DATE': _shiftingDate,
+      };
+
+// Add only non-empty values
+      if (streetNameForShiftCustomerController.text.isNotEmpty) {
+        ticketData['STREET_NAME'] = streetNameForShiftCustomerController.text;
+      }
+      if (landmarkShiftCustomerController.text.isNotEmpty) {
+        ticketData['LAND_MARK'] = landmarkShiftCustomerController.text;
+      }
+      if (buildingNameShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+      }   if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
+      }
+      if (floorNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['FLOOR'] = floorNumberShiftCustomerController.text;
+      }
+      if (roomNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+      }
+      if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
+        ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
+      }
+      if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
+        ticketData['REQUIRED_BOTTLES'] = bottlesNeededShiftCustomerController.text;
+      }
+      if (selectedRegion != null) {
+        ticketData['REGION'] = selectedRegion;
+      }
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+      print(customerId);
+
+      print("asfvsdfafsdfds");
+
+      db.collection("CUSTOMERS").doc(customerId).set(ticketData, SetOptions(merge: true));
+
+      if(designationID==selectedJobRollID){
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
+    }
+
+  }
+
+
+  void clearShiftCustomer() {
+    streetNameForShiftCustomerController.clear();
+    landmarkShiftCustomerController.clear();
+    buildingNameShiftCustomerController.clear();
+    buildingNumberShiftCustomerController.clear();
+    floorNumberShiftCustomerController.clear();
+    roomNumberShiftCustomerController.clear();
+    bottlesCarriedShiftCustomerController.clear();
+    bottlesNeededShiftCustomerController.clear();
+
+    // Reset dropdown selections if needed
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    for (var region in regionsList) {
+      region.isSelected = false;
+    }
+
+    // Reset date and payment type if applicable
+    _shiftingDate = null;
+    _radioVal = '';  // Same here
+notifyListeners();
+  }
+
+  DateTime? _shiftingDate;
+
+  // Getters
+  DateTime? get shiftingDate => _shiftingDate;
+
+  // Setter for date
+  void setShiftingDate(DateTime value) {
+    _shiftingDate = value;
+    notifyListeners();
+  }
+
+
+  String dsrBottle="0";
+  Future<void> fetchDSRbottle(String userID) async {
+    try {
+      // Query the CUSTOMERS collection where CUSTOMER_ID matches userID
+      QuerySnapshot querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: userID)
+          .get();
+
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Assuming the DSR bottles are stored in a field named "REQUIRED_BOTTLES"
+        // Adjust the field name based on your Firestore schema
+        var customerData = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+      } else {
+        dsrBottle = "0"; // Default value if no customer is found
+      }
+    } catch (e) {
+      print("Error fetching DSR bottles: $e");
+      dsrBottle = "0"; // Default value in case of error
+    }
+
+    notifyListeners(); // Notify listeners to update the UI
+  }
+  // New controllers for SplitAccount_showDialogue
+  final customerNameSplitAccountController = TextEditingController();
+  final mobileNumberSplitAccountController = TextEditingController();
+  final whatsAppNumberSplitAccountController = TextEditingController();
+  final emailSplitAccountController = TextEditingController();
+  final locationSplitAccountController = TextEditingController();
+  final streetSplitAccountNameController = TextEditingController();
+  final roadNameSplitAccountController = TextEditingController();
+  final landmarkSplitAccountController = TextEditingController();
+  final buildingSplitAccountNameController = TextEditingController();
+  final routeSplitAccountController = TextEditingController();
+  final buildingSplitAccountNumberController = TextEditingController();
+  final floorSplitAccountController = TextEditingController();
+  final roomNumberSplitAccountController = TextEditingController();
+  final currentlySharingWithSplitAccountController = TextEditingController();
+  final currentWeeklyConsumptionSplitAccountController = TextEditingController();
+  final weeklyConsumptionSplitAccountController = TextEditingController();
+  final bottlePriceSplitAccountController = TextEditingController();
+  final numberOfDispensersSplitAccountController = TextEditingController();
+  final remarksSplitAccountController = TextEditingController();
+  DateTime? followUpDate;
+  void setFollowUpDate(DateTime date) {
+    followUpDate = date;
+    notifyListeners();
+  }
+
+  void clearSplitAccount() {
+    customerNameSplitAccountController.clear();
+    mobileNumberSplitAccountController.clear();
+    whatsAppNumberSplitAccountController.clear();
+    emailSplitAccountController.clear();
+    locationSplitAccountController.clear();
+    streetSplitAccountNameController.clear();
+    roadNameSplitAccountController.clear();
+    landmarkSplitAccountController.clear();
+    buildingSplitAccountNameController.clear();
+    routeSplitAccountController.clear();
+    buildingSplitAccountNumberController.clear();
+    floorSplitAccountController.clear();
+    roomNumberSplitAccountController.clear();
+    currentlySharingWithSplitAccountController.clear();
+    currentWeeklyConsumptionSplitAccountController.clear();
+    weeklyConsumptionSplitAccountController.clear();
+    bottlePriceSplitAccountController.clear();
+    numberOfDispensersSplitAccountController.clear();
+    remarksSplitAccountController.clear();
+    followUpDate = null; // Reset date if applicable
+    notifyListeners();
+  }
 }

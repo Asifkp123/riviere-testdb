@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+
 class KeyboardAutocompleteTextField extends StatefulWidget {
   final double? width;
   final TextStyle? titleStyle;
@@ -23,6 +24,8 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
   final FocusNode? nextFocusNode;
   final bool autofocus;
   final TextEditingController? controller;
+  final TextStyle? hintStyle;
+
 
   const KeyboardAutocompleteTextField({
     Key? key,
@@ -41,6 +44,7 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
     this.titleStyle,
     required this.title,
     this.controller,
+    this.hintStyle
   }) : super(key: key);
 
   @override
@@ -61,7 +65,8 @@ class _KeyboardAutocompleteTextFieldState
   @override
   void initState() {
     super.initState();
-    _controller = widget.controller ?? TextEditingController(text: widget.initialValue);
+    _controller =
+        widget.controller ?? TextEditingController(text: widget.initialValue);
     _controller.addListener(_onTextChanged);
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(() {
@@ -125,6 +130,7 @@ class _KeyboardAutocompleteTextFieldState
       _removeOverlay();
     }
   }
+
   // This is the critical method that needs fixing
   // void _selectOption(int index) {
   //   if (index >= 0 && index < _filteredOptions.length) {
@@ -202,6 +208,7 @@ class _KeyboardAutocompleteTextFieldState
       }
     }
   }
+
   void _createOverlay() {
     _overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
@@ -215,7 +222,8 @@ class _KeyboardAutocompleteTextFieldState
             borderRadius: BorderRadius.circular(12),
             child: Container(
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
-              height: min(widget.dropdownHeight, _filteredOptions.length * 50.0),
+              height:
+                  min(widget.dropdownHeight, _filteredOptions.length * 50.0),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -312,6 +320,7 @@ class _KeyboardAutocompleteTextFieldState
     }
     super.dispose();
   }
+
   @override
   void didUpdateWidget(KeyboardAutocompleteTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -334,6 +343,9 @@ class _KeyboardAutocompleteTextFieldState
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.width;
+
     return CompositedTransformTarget(
       link: _layerLink,
       child: Focus(
@@ -382,6 +394,7 @@ class _KeyboardAutocompleteTextFieldState
               ),
             Container(
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
+              height: 35,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(12)),
               child: TextField(
@@ -390,17 +403,19 @@ class _KeyboardAutocompleteTextFieldState
                 autofocus: widget.autofocus,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
+                  hintStyle: widget.hintStyle,
+
                   prefixIcon: widget.prefixIcon != null
                       ? Icon(widget.prefixIcon)
                       : null,
                   suffixIcon: _controller.text.isNotEmpty
                       ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      _controller.clear();
-                      _removeOverlay();
-                    },
-                  )
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _controller.clear();
+                            _removeOverlay();
+                          },
+                        )
                       : null,
                   border: OutlineInputBorder(
                     borderSide: BorderSide.none,
@@ -751,19 +766,22 @@ class _KeyboardAutocompleteTextFieldState
 //     );
 //   }
 // }
-
 class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
   final List<String> options;
   final void Function(String)? onOptionSelected;
   final TextEditingController? controller;
   final FocusNode? focusNode;
+  final String? hint;
+  final FocusNode? nextFocusNode; // Added nextFocusNode parameter
 
   const KeyboardAutocompleteTextFieldNew({
     Key? key,
     required this.options,
     this.onOptionSelected,
     this.controller,
+    this.hint,
     this.focusNode,
+    this.nextFocusNode, // Added to constructor
   }) : super(key: key);
 
   @override
@@ -812,7 +830,7 @@ class _KeyboardAutocompleteTextFieldNewState
   }
 
   void _scrollToIndex(int index) {
-    final itemHeight = 56.0; // Approximate height of ListTile
+    final itemHeight = 56.0;
     final targetOffset = index * itemHeight;
     final viewportHeight = _scrollController.position.viewportDimension;
 
@@ -830,7 +848,7 @@ class _KeyboardAutocompleteTextFieldNewState
     );
   }
 
-  void _selectVendor(String vendor) {
+  void _selectOptions(String vendor) {
     setState(() {
       _controller.text = vendor;
       _isDropdownOpen = false;
@@ -838,6 +856,11 @@ class _KeyboardAutocompleteTextFieldNewState
 
       if (widget.onOptionSelected != null) {
         widget.onOptionSelected!(vendor);
+      }
+
+      // Move to next focus node if provided
+      if (widget.nextFocusNode != null) {
+        widget.nextFocusNode!.requestFocus();
       }
     });
   }
@@ -867,7 +890,7 @@ class _KeyboardAutocompleteTextFieldNewState
                 });
               } else if (event.logicalKey == LogicalKeyboardKey.enter) {
                 if (_filteredOptions.isNotEmpty) {
-                  _selectVendor(_filteredOptions[_selectedIndex]);
+                  _selectOptions(_filteredOptions[_selectedIndex]);
                 }
               } else if (event.logicalKey == LogicalKeyboardKey.escape) {
                 setState(() {
@@ -880,7 +903,7 @@ class _KeyboardAutocompleteTextFieldNewState
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: Colors.grey.shade300),
+              // border: Border.all(color: Colors.grey.shade300),
               borderRadius: BorderRadius.circular(8.0),
               boxShadow: [
                 BoxShadow(
@@ -897,7 +920,7 @@ class _KeyboardAutocompleteTextFieldNewState
                   controller: _controller,
                   focusNode: _focusNode,
                   decoration: InputDecoration(
-                    hintText: 'Search vendor name',
+                    hintText: widget.hint,
                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -954,7 +977,7 @@ class _KeyboardAutocompleteTextFieldNewState
                                 color: Colors.transparent,
                                 child: InkWell(
                                   onTap: () =>
-                                      _selectVendor(_filteredOptions[index]),
+                                      _selectOptions(_filteredOptions[index]),
                                   child: ListTile(
                                     title: Text(
                                       _filteredOptions[index],
@@ -978,17 +1001,6 @@ class _KeyboardAutocompleteTextFieldNewState
                   ),
               ],
             ),
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        // Helper text
-        Container(
-          alignment: Alignment.centerLeft,
-          child: const Text(
-            'Press Enter to select   Use ↑/↓ to navigate',
-            style: TextStyle(color: Colors.grey),
           ),
         ),
       ],
