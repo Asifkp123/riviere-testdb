@@ -722,11 +722,43 @@ bool customerDetailsLoading=false;
 notifyListeners();
 }
 
+   clearUpdateDeliveryControllers(){
+     rescheduleDate=DateTime.now();
+     selectedScheduleIndex = 0;
+     rescheduledDeliveryTime='9:00 AM - 11:00 AM';
+     scheduleDeliveryDateCt.text=DateFormat('dd-MM-yyyy').format(DateTime.now());
+     notifyListeners();
+   }
+   updateDeliveryDate(DateTime dateTime){
+     scheduleDeliveryDateCt.text =DateFormat('dd-MM-yyyy').format(dateTime);
+     rescheduleDate=dateTime;
+     notifyListeners();
+   }
+   updateDeliveryTime(int index,String item){
+     selectedScheduleIndex =index;
+     rescheduledDeliveryTime =item;
+     notifyListeners();
+   }
+
+
 DateTime rescheduleDate=DateTime.now();
    int selectedScheduleIndex = 0;
    String rescheduledDeliveryTime="";
    TextEditingController scheduleDeliveryDateCt = TextEditingController();
+editDeliveryTime(String customerId,String phoneOrderId,BuildContext context){
+  saleManPhoneOrdersList[saleManPhoneOrdersList.indexWhere((element) => element.phoneOrderId
+      == phoneOrderId&&element.customerId==customerId)].deliveryTime=rescheduledDeliveryTime;
+  db.collection("PHONE_ORDERS").doc(phoneOrderId).set({"DELIVERY_TIME":rescheduledDeliveryTime},SetOptions(merge: true));
+  finish(context);
+  notifyListeners();
+}
 
+editDeliveryVariableSet(String deliveryTime){
+  rescheduledDeliveryTime=deliveryTime;
+  int index=timeOptions.indexWhere((e)=>e==deliveryTime);
+  selectedScheduleIndex=index;
+  notifyListeners();
+}
    clearScheduledControllers(){
       rescheduleDate=DateTime.now();
       selectedScheduleIndex = 0;
@@ -763,8 +795,10 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
 }
 
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
+List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
 fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
   saleManPhoneOrdersList.clear();
+  filterSaleManPhoneOrdersList.clear();
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -792,6 +826,7 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
 
   if(querySnapshot.docs.isNotEmpty){
     saleManPhoneOrdersList.clear();
+    filterSaleManPhoneOrdersList.clear();
     for(var element in querySnapshot.docs){
       Map<dynamic,dynamic>map=element.data();
       DateTime orderDate = DateTime.now();
@@ -823,11 +858,23 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map["CANCELLATION_TYPE"]??'',
       ));
     }
+    filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
     notifyListeners();
-
   }
     
 }
+   searchPhoneOrdersList(String item){
+     filterSaleManPhoneOrdersList = saleManPhoneOrdersList.where((element) =>
+     element.buildingName.toLowerCase().contains(item.toLowerCase()) ||
+         element.buildingNumber.toLowerCase().contains(item.toLowerCase()) ||
+         element.customerName.toLowerCase().contains(item.toLowerCase()) ||
+         element.customerPhone.toString().contains(item.toString()) ||
+         element.roomNumber.toString().contains(item) ||
+         element.floor.toString().contains(item) ||
+         element.route.toLowerCase().contains(item.toLowerCase()))
+         .toList();
+     notifyListeners();
+   }
 /// fetch service agreements
    fetchServiceAgreements(String customerId){
   db.collection("SERVICE_AGREEMENTS").where("CUSTOMER_ID",isEqualTo:customerId).get().then((value){

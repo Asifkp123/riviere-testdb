@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/SizedBox.dart';
@@ -345,36 +346,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         ],
                       ),
                     ),
-                    // Spacer(),
-                    // if (isFromSalesmanRoute)
-                    //   Container(
-                    //     padding: EdgeInsets.symmetric(horizontal: 7),
-                    //     height: 30,
-                    //     decoration: BoxDecoration(
-                    //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                    //     child: Row(
-                    //       children: [
-                    //         Image.asset("assets/icons/updateTimeIcon.png"),
-                    //         sizedBoxWT5,
-                    //         Center(
-                    //           child: Text_Widget(
-                    //             text: "12.30",
-                    //             fontSize: 10,
-                    //             fontweight: FontWeight.w400,
-                    //           ),
-                    //         )
-                    //       ],
-                    //     ),
-                    //   )
+                    Spacer(),
+                    customerData.deliveryTime.isNotEmpty?
+                    EditDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId,)
+                        : UpdateDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId)
+
                     // else
-                    //   Consumer<SalesmenHomescreenController>(
-                    //     builder: (context, ref, child) {
-                    //       return ref.isUpdateDeliveryTime == true &&
-                    //               customerName == 'Customer Name 1'
-                    //           ? EditDeliveryTimeButton()
-                    //           : UpdateDeliveryTimeButton();
-                    //     },
-                    //   ),
+                      // EditDeliveryTimeButton()
+                      //     : UpdateDeliveryTimeButton()
 
                   ],
                 ),

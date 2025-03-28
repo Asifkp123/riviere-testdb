@@ -2,56 +2,63 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class UpdateDeliveryTimeButton extends StatelessWidget {
-  const UpdateDeliveryTimeButton({super.key});
+  String deliveryTime,customerId,phoneOrderId;
+   UpdateDeliveryTimeButton({super.key,required this.deliveryTime,required this.customerId,required this.phoneOrderId,});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        showDeliveryTimeDialog(context);
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8),
-        height: 30,
-        decoration: BoxDecoration(
-            color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-        child: Row(
-          children: [
-            Image.asset(
-              "assets/icons/updateTimeIcon (2).png",
-              scale: 4,
-            ),
-            sizedBoxWT5,
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              height: 21,
-              decoration: BoxDecoration(
-                  color: blue3F9D, borderRadius: BorderRadius.circular(11)),
-              child: const Center(
-                child: Text_Widget(
-                  text: "Update Delivery Time",
-                  fontSize: 10,
-                  fontweight: FontWeight.w400,
-                  color: whiteFFFF,
+    return Consumer<SalesManProvider>(
+        builder: (context48,salesmanPro,child) {
+        return InkWell(
+          onTap: () {
+            salesmanPro.clearScheduledControllers();
+            showEditDeliveryTimeDialog(context,customerId,phoneOrderId);
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            height: 30,
+            decoration: BoxDecoration(
+                color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+            child: Row(
+              children: [
+                Image.asset(
+                  "assets/icons/updateTimeIcon (2).png",
+                  scale: 4,
                 ),
-              ),
-            )
-          ],
-        ),
-      ),
+                sizedBoxWT5,
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  height: 21,
+                  decoration: BoxDecoration(
+                      color: blue3F9D, borderRadius: BorderRadius.circular(11)),
+                  child: const Center(
+                    child: Text_Widget(
+                      text: "Update Delivery Time",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                      color: whiteFFFF,
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      }
     );
   }
 
-  void showDeliveryTimeDialog(BuildContext context) {
+  void showEditDeliveryTimeDialog(BuildContext context,String customerId,String phoneOrderId) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext context85) {
         return AlertDialog(
           backgroundColor: greyF4F5,
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -63,10 +70,10 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
             children: [
               const Center(
                   child: Text_Widget(
-                text: "Reschedule Delivery",
-                fontSize: 13,
-                fontweight: FontWeight.w600,
-              )),
+                    text: "Add Delivery",
+                    fontSize: 13,
+                    fontweight: FontWeight.w600,
+                  )),
               sizedBoxHT10,
               const Padding(
                 padding: EdgeInsets.only(left: 8.0),
@@ -79,7 +86,47 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
               )
             ],
           ),
-          content: DeliveryTimeSelector(),
+          content: Consumer<SalesManProvider>(
+              builder: (context48,salesmanPro,child) {
+                return SizedBox(
+                  height: 90,
+                  width: 170,
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(), // Prevents scrolling within the dialog
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2, // Number of columns
+                      crossAxisSpacing: 13,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 4,
+                    ),
+                    itemCount: salesmanPro.timeOptions.length,
+                    itemBuilder: (BuildContext context55, int index) {
+                      return GestureDetector(
+                        onTap: () {
+                          salesmanPro.updateRescheduleTime(index,salesmanPro.timeOptions[index]);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: salesmanPro.selectedScheduleIndex == index ? blue8ED0 : whiteFFFF,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Center(
+                            child: Text(
+                              salesmanPro.timeOptions[index],
+                              style: TextStyle(
+                                color:salesmanPro. selectedScheduleIndex == index ? Colors.white : grey5454,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              }
+          ),
           actionsAlignment: MainAxisAlignment.center,
           actions: <Widget>[
             Row(
@@ -94,15 +141,14 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
                 const SizedBox(
                   width: 12,
                 ),
-                Consumer<SalesmenHomescreenProvider>(
-                  builder: (context, provider, child) {
+                Consumer<SalesManProvider>(
+                  builder: (context58, provider, child) {
                     return Expanded(
                       child: PrimaryButton_Widget(
                           height: 37,
                           text: "Update",
                           onPressed: () {
-                            provider.showEditButton();
-                            Navigator.pop(context);
+                            provider.editDeliveryTime(customerId,phoneOrderId,context);
                           }),
                     );
                   },
@@ -117,55 +163,65 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
 }
 
 class EditDeliveryTimeButton extends StatelessWidget {
-  const EditDeliveryTimeButton({super.key});
+  String deliveryTime,customerId,phoneOrderId;
+   EditDeliveryTimeButton({super.key,required this.deliveryTime,required this.customerId,required this.phoneOrderId,});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        showEditDeliveryTimeDialog(context);
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8),
-        height: 30,
-        decoration: BoxDecoration(
-            color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-        child: Row(
-          children: [
-            Image.asset(
-              "assets/icons/updateTimeIcon (2).png",
-              scale: 4,
-            ),
-            sizedBoxWT5,
-            Row(
+    return Consumer<SalesManProvider>(
+        builder: (context48,salesmanPro,child) {
+        return InkWell(
+          onTap: () {
+            salesmanPro.editDeliveryVariableSet(deliveryTime);
+            showEditDeliveryTimeDialog(context,customerId,phoneOrderId);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            height: 30,
+            decoration: BoxDecoration(
+                color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+            child: Row(
               children: [
-                Text("12:30  "),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  height: 21,
-                  decoration: BoxDecoration(
-                      color: blue3F9D, borderRadius: BorderRadius.circular(11)),
-                  child: const Center(
-                    child: Text_Widget(
-                      text: "Edit",
-                      fontSize: 10,
-                      fontweight: FontWeight.w400,
-                      color: whiteFFFF,
-                    ),
-                  ),
+                // Image.asset(
+                //   "assets/icons/updateTimeIcon (2).png",
+                //   scale: 4,
+                // ),
+                sizedBoxWT3,
+                Row(
+                  children: [
+                    Text(deliveryTime,style: const TextStyle(
+                      fontSize: 12,fontWeight: FontWeight.w400,
+
+                    ),),
+                    sizedBoxWT4,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      height: 21,
+                      decoration: BoxDecoration(
+                          color: blue3F9D, borderRadius: BorderRadius.circular(11)),
+                      child: const Center(
+                        child: Text_Widget(
+                          text: "Edit",
+                          fontSize: 10,
+                          fontweight: FontWeight.w400,
+                          color: whiteFFFF,
+                        ),
+                      ),
+                    )
+                  ],
                 )
               ],
-            )
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      }
     );
   }
 
-  void showEditDeliveryTimeDialog(BuildContext context) {
+  void showEditDeliveryTimeDialog(BuildContext context,String customerId,String phoneOrderId) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext context85) {
         return AlertDialog(
           backgroundColor: greyF4F5,
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -177,7 +233,7 @@ class EditDeliveryTimeButton extends StatelessWidget {
             children: [
               const Center(
                   child: Text_Widget(
-                text: "Reschedule Delivery",
+                text: "Add Delivery",
                 fontSize: 13,
                 fontweight: FontWeight.w600,
               )),
@@ -193,7 +249,47 @@ class EditDeliveryTimeButton extends StatelessWidget {
               )
             ],
           ),
-          content: DeliveryTimeSelector(),
+          content: Consumer<SalesManProvider>(
+            builder: (context48,salesmanPro,child) {
+              return SizedBox(
+                height: 90,
+                width: 170,
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(), // Prevents scrolling within the dialog
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2, // Number of columns
+                    crossAxisSpacing: 13,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: 4,
+                  ),
+                  itemCount: salesmanPro.timeOptions.length,
+                  itemBuilder: (BuildContext context55, int index) {
+                    return GestureDetector(
+                      onTap: () {
+                        salesmanPro.updateRescheduleTime(index,salesmanPro.timeOptions[index]);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: salesmanPro.selectedScheduleIndex == index ? blue8ED0 : whiteFFFF,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Center(
+                          child: Text(
+                            salesmanPro.timeOptions[index],
+                            style: TextStyle(
+                              color:salesmanPro. selectedScheduleIndex == index ? Colors.white : grey5454,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            }
+          ),
           actionsAlignment: MainAxisAlignment.center,
           actions: <Widget>[
             Row(
@@ -208,15 +304,14 @@ class EditDeliveryTimeButton extends StatelessWidget {
                 const SizedBox(
                   width: 12,
                 ),
-                Consumer<SalesmenHomescreenProvider>(
-                  builder: (context, provider, child) {
+                Consumer<SalesManProvider>(
+                  builder: (context58, provider, child) {
                     return Expanded(
                       child: PrimaryButton_Widget(
                           height: 37,
                           text: "Update",
                           onPressed: () {
-                            provider.showEditButton();
-                            Navigator.pop(context);
+                            provider.editDeliveryTime(customerId,phoneOrderId,context);
                           }),
                     );
                   },

@@ -34,9 +34,9 @@ class CancelledOrdersList extends StatelessWidget {
                         builder: (context) => CancelSalesDetailsScreenForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)
                       ));
                 },
-                child: CancelledOrderDetailCard(customerData: salesmanPro.saleManPhoneOrdersList[index],)),
+                child: CancelledOrderDetailCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],)),
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount: salesmanPro.saleManPhoneOrdersList.length);
+            itemCount: salesmanPro.filterSaleManPhoneOrdersList.length);
       }
     );
   }

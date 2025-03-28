@@ -20,9 +20,9 @@ class CompletedOrdersList extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (context, index) =>  CompletedOrderDetailCard(
-                DeliveredTime: "12:10 PM", customerData: salesmanPro.saleManPhoneOrdersList[index],),
+                DeliveredTime: "12:10 PM", customerData: salesmanPro.filterSaleManPhoneOrdersList[index],),
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount:salesmanPro.saleManPhoneOrdersList.length);
+            itemCount:salesmanPro.filterSaleManPhoneOrdersList.length);
       }
     );
   }

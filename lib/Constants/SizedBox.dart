@@ -100,6 +100,8 @@ Widget sizedBoxHT400 = const SizedBox(
 
 Widget sizedBoxWT3 = const SizedBox(
   width: 3,
+);Widget sizedBoxWT4 = const SizedBox(
+  width: 4,
 );
 Widget sizedBoxWT5 = const SizedBox(
   width: 5,
