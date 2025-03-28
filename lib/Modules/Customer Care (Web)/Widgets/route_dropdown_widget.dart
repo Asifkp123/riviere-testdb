@@ -15,6 +15,8 @@ class RouteSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, routeValue, child) {
         final selectedRegion = routeValue.regionName;
@@ -28,14 +30,22 @@ class RouteSelector extends StatelessWidget {
             }
 
             return KeyboardAutocompleteTextField(
-              width: MediaQuery.of(context).size.width / 3,
+              width: width / 4,
               options: availableRoutes,
               title: 'Route',
               hintText: 'Select Routes',
+              hintStyle:TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w300,
+                color: grey5454,
+                fontFamily: 'Poppins',
+              ),
+
               dropdownHeight: 250,
               // focusNode: customerFormData.routeFocus,
               // nextFocusNode: customerFormData.locationFocus,
               autofocus: true,
+
               titleStyle: TextStyle(fontSize: font10,
                 fontWeight:wt400 ,
                 color: grey9B9B,),

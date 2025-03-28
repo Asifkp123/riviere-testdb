@@ -23,6 +23,8 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
   final FocusNode? nextFocusNode;
   final bool autofocus;
   final TextEditingController? controller;
+  final TextStyle? hintStyle;
+
 
   const KeyboardAutocompleteTextField({
     Key? key,
@@ -41,6 +43,7 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
     this.titleStyle,
     required this.title,
     this.controller,
+    this.hintStyle
   }) : super(key: key);
 
   @override
@@ -334,6 +337,9 @@ class _KeyboardAutocompleteTextFieldState
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.width;
+
     return CompositedTransformTarget(
       link: _layerLink,
       child: Focus(
@@ -382,6 +388,7 @@ class _KeyboardAutocompleteTextFieldState
               ),
             Container(
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
+              height: 35,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(12)),
               child: TextField(
@@ -390,6 +397,8 @@ class _KeyboardAutocompleteTextFieldState
                 autofocus: widget.autofocus,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
+                  hintStyle: widget.hintStyle,
+
                   prefixIcon: widget.prefixIcon != null
                       ? Icon(widget.prefixIcon)
                       : null,

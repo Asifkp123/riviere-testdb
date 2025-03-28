@@ -369,7 +369,7 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return ShiftCustomer_showDialogue();
+                                        return ShiftCustomer_showDialogue(cusID: cusID,);
                                       },
                                     );
                                   },
