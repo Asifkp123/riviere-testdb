@@ -1633,7 +1633,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Assigned To": "assignedTo"
         }
       },
-      "MARK VACATION": {
+      "ONVACATION": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
           "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
@@ -1757,7 +1757,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Status":"customerStatus"
         }
       },
-      "SHIFT_LOCATION": {
+      "LOCATIONSHIFT": {
         "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
           "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
         "Prevoius Route","Previous Building","Previous Floor","Date","Time",
@@ -2423,6 +2423,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
@@ -2929,6 +2930,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+
       };
 
       // Handle image upload to Firebase Storage
@@ -3944,29 +3946,27 @@ print("asdasda");
         'CALL_TYPE': "SHIFT_LOCATION",
         'PAYMENT_TYPE': _radioVal,
         'SHIFTING_DATE': _shiftingDate,
-        'STREET_NAME': customerData['STREET_NAME'] ,
-        'REGION': customerData['REGION'] ,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+
       };
-print(streetNameForShiftCustomerController.text+"ASdasdasdasd");
-print(landmarkShiftCustomerController.text+"asdasdas");
+
 // Add only non-empty values
       if (streetNameForShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text;
+        ticketData['STREET_NAME'] = streetNameForShiftCustomerController.text;
       }
       if (landmarkShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
+        ticketData['LAND_MARK'] = landmarkShiftCustomerController.text;
       }
       if (buildingNameShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text;
-      }
-      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
+        ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+      }   if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
       }
       if (floorNumberShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
+        ticketData['FLOOR'] = floorNumberShiftCustomerController.text;
       }
       if (roomNumberShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+        ticketData['ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
       }
       if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
@@ -3976,9 +3976,6 @@ print(landmarkShiftCustomerController.text+"asdasdas");
       }
       if (selectedRegion != null) {
         ticketData['REGION'] = selectedRegion;
-      }
-      if (_routeNo != null) {
-        ticketData['ROUTE'] = _routeNo;
       }
 
       // Handle image upload to Firebase Storage
