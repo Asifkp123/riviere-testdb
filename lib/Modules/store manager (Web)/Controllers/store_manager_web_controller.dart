@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Store Operator/modals/class.dart';
 import '../modal/modalClass.dart';
@@ -969,43 +970,42 @@ class StoreManagerWebProvider with ChangeNotifier {
       inventoryProducts.clear();
       quantityControllers.clear();
 
-      var productData = await db.collection("PRODUCTS").get();
-
+      var productData = await db.collection("PRODUCTS")
+          .where("ADDED_BY_NAME", isEqualTo: "sreerag")
+          .get();
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
-          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
-              productMap);
-          // Check if the product belongs to 'Pet Bottles' category
-          if (productMap['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
-            ProductClass petBottleProduct = ProductClass(
-                productMap['PRODUCT_ID'] ?? '',
-                productMap['PRODUCT_NAME'] ?? '',
-                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-                productMap['PRODUCT_CATEGORY_ID'] ?? '',
-                productMap['PRODUCT_IMAGE'] ?? '',
-                productMap['PRODUCT_DESCRIPTION'] ?? '',
-                productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_BY_NAME'] ?? '',
-                productMap['ADDED_TIME'] != null
-                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
-                    : DateTime.now(),
-                regionalPrices
-            );
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
 
-            inventoryProducts.add(petBottleProduct);
-            if (!quantityControllers.containsKey(petBottleProduct.productId)) {
-              quantityControllers[petBottleProduct.productId] =
-                  TextEditingController();
-            }
+          ProductClass product = ProductClass(
+            productMap['PRODUCT_ID'] ?? '',
+            productMap['PRODUCT_NAME'] ?? '',
+            productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            productMap['PRODUCT_CATEGORY_ID'] ?? '',
+            productMap['PRODUCT_IMAGE'] ?? '',
+            productMap['PRODUCT_DESCRIPTION'] ?? '',
+            productMap['ADDED_BY'] ?? '',
+            productMap['ADDED_BY_NAME'] ?? '',
+            productMap['ADDED_TIME'] != null
+                ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                : DateTime.now(),
+            regionalPrices,
+          );
+
+          inventoryProducts.add(product);
+
+          if (!quantityControllers.containsKey(product.productId)) {
+            quantityControllers[product.productId] = TextEditingController();
           }
         }
       }
     } catch (error) {
-      print("Error fetching pet bottle products: $error");
+      print("Error fetching products: $error");
     }
   }
+
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
     Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
@@ -1038,54 +1038,66 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // Add inventory...........
 
-  Future<void> addInventory() async {
+  Future<void> addInventory(BuildContext context) async {
     try {
-      String documentId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      loadCurrentStaffDetails();
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
+
       List<Map<String, dynamic>> productList = [];
+
 
       for (var product in inventoryProducts) {
         String productId = product.productId;
         String quantity = quantityControllers[productId]?.text ?? "";
 
+
         if (quantity.isNotEmpty) {
+          int quantityToAdd = int.parse(quantity);
+
+
+          await db
+              .collection("REGIONS")
+              .doc(currentStaffDetails?.staffRegionId)
+              .collection("PRODUCTS")
+              .doc(productId)
+              .update({
+            'STOCK': FieldValue.increment(quantityToAdd)
+          });
+
+
           productList.add({
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": product.productName,
-            "PRODUCT_QUANTITY": int.parse(quantity),
+            "PRODUCT_QUANTITY": quantityToAdd,
             "PRODUCT_CATEGORY": product.productCategoryName
           });
         }
       }
 
+
       if (productList.isNotEmpty) {
-        await db.collection("INVENTORY_TRANSFER").doc(documentId).set({
+        await db.collection("STOCK_TRANSFER").doc(documentId).set({
           "ID": documentId,
-          "ADDED_DATE": DateTime
-              .now()
-              .millisecondsSinceEpoch
-              .toString(),
-          "ADDED_BY": "",
+          "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "OTHER_PRODUCTS": productList,
           "UNIT_NAME": selectedUnit,
-          "REGION_NAME": "",
+          "REGION_NAME": currentStaffDetails?.staffRegion,
+          "REGION_ID": currentStaffDetails?.staffRegionId,
           "INVENTORY_STATUS": selectedCategory,
           "REMARKS": remarckController.text,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(
-              filledFiveGallonBottle.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
-              emptyFiveGallonBottle.text) ?? 0,
-
+          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(filledFiveGallonBottle.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(emptyFiveGallonBottle.text) ?? 0,
         });
+
 
         Future.microtask(() {
           for (var product in inventoryProducts) {
             quantityControllers[product.productId]?.clear();
-            clearRemark();
-            clearGallonBottle();
           }
+          clearRemark();
+          clearGallonBottle();
           notifyListeners();
         });
       }
@@ -2239,8 +2251,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   // Inventory ...........
   Future<List<List<String>>> getInventoryInOutReports(String status) async {
     QuerySnapshot querySnapshot = await db
-        .collection('INVENTORY_TRANSFER')
+        .collection('STOCK_TRANSFER')
         .where('INVENTORY_STATUS', isEqualTo: status)
+        .where("INVENTORY_STATUS",isEqualTo: "Inventory In")
+        .where("INVENTORY_STATUS",isEqualTo: "Inventory Out")
         .get();
 
     List<List<String>> rows = [];
@@ -2296,35 +2310,20 @@ class StoreManagerWebProvider with ChangeNotifier {
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO', isEqualTo: 'Route')
         .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
-        .where('ADDED_BY_TYPE', isEqualTo: "Store Operator"
-
-    )
+        .where('ADDED_BY_TYPE', isEqualTo: "Store Operator")
         .get();
 
-    QuerySnapshot storeManagerTransferSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO', isEqualTo: 'Route')
-        .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
-        .where('ADDED_BY_TYPE', isEqualTo: "Store Operator"
-    )
-        .get();
-
-    List<QueryDocumentSnapshot> combinedDocs = [
-      ...stockTransferSnapshot.docs,
-      ...storeManagerTransferSnapshot.docs
-    ];
+    List<QueryDocumentSnapshot> combinedDocs = stockTransferSnapshot.docs;
 
     List<List<String>> routeRows = [];
 
     for (var doc in combinedDocs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-
       DateTime addedDate = data['ADDED_DATE'] is Timestamp
           ? (data['ADDED_DATE'] as Timestamp).toDate()
           : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
           ?? DateTime.now();
-
 
       String routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
       String formattedDate = addedDate.toString().split(' ')[0];
@@ -2332,7 +2331,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
 
       routeRows.add([
         formattedDate,
@@ -2343,10 +2341,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         (loadedFiveGallonBottle - emptyFiveGallonBottle).toString()
       ]);
 
-
       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
       for (var product in otherProducts) {
-
         int quantity = product['quantity'] ?? 0;
         String transferType = product['transferType'] ?? '';
         String productName = product['productName'] ?? '';
@@ -2362,9 +2358,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-
     this.routeRows = routeRows;
-
 
     notifyListeners();
 

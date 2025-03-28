@@ -2004,54 +2004,120 @@ class AdminProvider with ChangeNotifier {
   // Add Products...........
   bool isAddProductLoading = false;
 
-  Future<void> addProduct() async {
-    try {
-      String productId = DateTime.now().millisecondsSinceEpoch.toString();
+  void addProduct(BuildContext context) async {
+    isAddProductLoading = true;
+    notifyListeners();
 
-      Map<String, dynamic> regionsMap = {};
-      productImageUrl = await uploadProductImageToFirebase();
+    // Upload image first
+    productImageUrl = await uploadProductImageToFirebase();
 
-      String selectedCategoryId = '';
-      for (ProductCategoriesClass category in productCategoriesList) {
-        if (category.productCategoryName == _selectedCategoryForProducts) {
-          selectedCategoryId = category.productCategoryId;
-          break;
-        }
+    await getProductCategories();
+    String productId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    String selectedCategoryId = '';
+    for (ProductCategoriesClass category in productCategoriesList) {
+      if (category.productCategoryName == _selectedCategoryForProducts) {
+        selectedCategoryId = category.productCategoryId;
+        break;
       }
-
-      for (var region in _regionsList) {
-        String regionName = region.regionName;
-        regionsMap[regionName] = {
-          'PRICE':
-              double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
-          'OFF_PRICE':
-              double.tryParse(getDiscountController(region.regionId).text) ??
-                  0.0,
-          'OFFER_PRICE':
-              double.tryParse(getOfferPriceController(region.regionId).text) ??
-                  0.0,
-        };
-      }
-
-      // Create the product document with the specified ID
-      await db.collection("PRODUCTS").doc(productId).set({
-        "PRODUCT_ID": productId,
-        "PRODUCT_NAME": productNameController.text,
-        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-        "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        "PRODUCT_IMAGE": productImageUrl,
-        "PRODUCT_DESCRIPTION": productDescriptionController.text,
-        "ADDED_BY": "",
-        "ADDED_BY_NAME": "",
-        "ADDED_TIME": DateTime.now(),
-        'PRODUCTS': regionsMap
-      });
-    } catch (e) {
-      print('Error saving product: $e');
     }
-    selectedProductImage = null;
+
+    // Map for region-based prices
+    Map<String, dynamic> productPrices = {};
+
+    for (var region in _regionsList) {
+      String regionKey = region.regionName; // Use region name as key
+
+      // Dynamically assign values based on region name
+      switch (regionKey) {
+        case "Dubai":
+          productPrices[regionKey] = {
+            "OFF_PRICE":
+            double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
+            "OFFER_PRICE":
+            double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
+          };
+          break;
+        case "Abu Dhabi":
+          productPrices[regionKey] = {
+            "OFF_PRICE":
+            double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
+            "PRICE":
+            double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
+            "OFFER_PRICE":
+            double.tryParse(productOfferPriceAbuDhabiController.text) ??
+                0.0,
+          };
+          break;
+        case "Al Ain":
+          productPrices[regionKey] = {
+            "OFF_PRICE":
+            double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
+            "OFFER_PRICE":
+            double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
+          };
+          break;
+        case "Sharjah":
+          productPrices[regionKey] = {
+            "OFF_PRICE":
+            double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
+            "OFFER_PRICE":
+            double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
+          };
+          break;
+        case "Ajman":
+          productPrices[regionKey] = {
+            "OFF_PRICE":
+            double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
+            "OFFER_PRICE":
+            double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
+          };
+          break;
+        default:
+        // If a new region is added, set default empty values
+          productPrices[regionKey] = {
+            "OFF_PRICE": 0.0,
+            "PRICE": 0.0,
+            "OFFER_PRICE": 0.0,
+          };
+      }
+    }
+
+    // Prepare the product data
+    Map<String, dynamic> addProduct = {
+      "PRODUCT_ID": productId,
+      "PRODUCT_NAME": productNameController.text,
+      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+      "PRODUCT_CATEGORY_ID": selectedCategoryId,
+      "PRODUCT_IMAGE": productImageUrl,
+      "PRODUCT_DESCRIPTION": productDescriptionController.text,
+      "ADDED_BY": "",
+      "ADDED_BY_NAME": "",
+      "ADDED_TIME": DateTime.now(),
+      "PRODUCT_PRICE": productPrices,
+    };
+
+    // Upload to Firebase
+    Future.microtask(() {
+      db
+          .collection("PRODUCTS")
+          .doc(productId)
+          .set(addProduct, SetOptions(merge: true));
+    });
+
+    // Refresh UI
     getAllProducts();
-    clearProductForm();
+    getProductCategories();
+    getProductsPriceByCategory();
+
+    // Reset selected image
+    selectedProductImage = null;
+
+    isAddProductLoading = false;
     notifyListeners();
   }
 
@@ -3869,6 +3935,7 @@ class AdminProvider with ChangeNotifier {
 
   void addRoute() {
     String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String stockId = DateTime.now().millisecondsSinceEpoch.toString();
     String regionId = '';
     for (RegionModel region in regionList) {
       // region id matches the selected region name
@@ -3887,6 +3954,17 @@ class AdminProvider with ChangeNotifier {
       "ADDED_DATE": DateTime.now()
       //"Region_Name": _selectedRegionForAddCustomer,
     };
+
+    Map<String, dynamic> stockData = {
+      "TYPE": "Route",
+      "REGION_NAME": _selectedRegionForAddRoute,
+      "REGION_ID": regionId,
+      "TYPE_NAME": "Route",
+      "TYPE_ID": routeId,
+      "FILLED_FIVE_GALLON_BOTTLE_STOCK":0,
+      "EMPTY_FIVE_GALLON_BOTTLE_STOCK":0,
+    };
+
     db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
     notifyListeners();

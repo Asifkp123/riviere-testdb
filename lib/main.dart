@@ -399,7 +399,7 @@ class MyApp extends StatelessWidget {
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
-            home: LoginScreenForStoreManager(),
+            home: HomeScreenForAdmin(),
 
           );
         });
