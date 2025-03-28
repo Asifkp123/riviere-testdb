@@ -336,7 +336,7 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
                   "SL.No", "Region", "Route", "Forwarded by", "Customer Type",
                   "Customer Name", "Customer ID", "Mobile Number", "Service Day", "Building Name", "Floor Number",
                   "Room Number", "Ticket Raised Date", "Ticket Raised Time", "Complaint Category", "Complaint", "Customer Message",
-                  "Assigned to", "Remarks", "Edit", "CC Team Status", "Agent", "Date", "Time"
+                  "Assigned to", "Remarks", "Edit",  "Agent", "Date", "Time"
                 ];
 
                 final List<TableRow> dataRows = [];
@@ -363,7 +363,7 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
                     "Service Technician", // Placeholder (update if assigned to available)
                     "----------", // Placeholder for Remarks
                     "Edit", // Action button
-                    "Pending", // Placeholder (update if status available)
+                    // "Pending", // Placeholder (update if status available)
                     task.forwardedByName, // Using forwardedByName for Agent (update if separate data exists)
                     task.date, // Reusing date (update if separate date available)
                     task.time, // Reusing time (update if separate time available)

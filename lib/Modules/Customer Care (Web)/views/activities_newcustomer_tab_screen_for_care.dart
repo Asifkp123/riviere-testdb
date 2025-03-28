@@ -344,7 +344,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                   sizedBoxWT5,
                   InkWell(
                     onTap: () {
-                      value.exportActivityReportToExcel("NEWCUSTOMER",);
+                      value.exportActivityReportToExcel("NEW CUSTOMER",);
                     },
                     child: Container(
                       height: height/12.5,
@@ -735,20 +735,20 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                tableCellText("Agent", width, height),
+                                                tableCellText(activity.forwardedByName, width, height),
                                                 tableCellText(activity.customerRegion, width, height),
                                                 tableCellText(activity.customerRoute, width, height),
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
                                                 tableCellText("+ ${activity.customerPhoneNumber}", width, height),
                                                 tableCellText(activity.customerDeliveryDay, width, height),
-                                                tableCellText( "1", width, height),
-                                                tableCellText( "26 Al Nahda St", width, height),
+                                                tableCellText(activity.dsrBottles, width, height),
+                                                tableCellText("${activity.location},${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
                                                 tableCellText(activity.customerBuildingName, width, height),
                                                 tableCellText(activity.customerFloorNo, width, height),
                                                 tableCellText(activity.customerRoomNo, width, height),
                                                 tableCellText(activity.date, width, height),
-                                                tableCellText( "12/10/2024", width, height),
+                                                tableCellText(activity.deliveryDay, width, height),
                                                 tableCellText( "5", width, height),
                                                 tableCellText( "0", width, height),
                                                 tableCellText(activity.assignedTo, width, height),

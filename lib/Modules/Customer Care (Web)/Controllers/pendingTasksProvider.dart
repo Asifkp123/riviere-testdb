@@ -21,16 +21,16 @@ class PendingTasksProvider with ChangeNotifier {
 
 
 
-  void fetchInitalActivities(String callType)async{
+  void fetchInitalPendingTasks(String callType)async{
     print("Activity fetch started for call type: $callType");
     isLoadingFetchpendingTask=true;
     notifyListeners();
     try{
 
-      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
-      dynamic query =db.collection("CUSTOMER_CARE_LOGS")
+      dynamic collectionRef=db.collection("CUSTOMER_CARE_PENDING_TASKS").where("CALL_TYPE",isEqualTo: callType);
+      dynamic query =db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("ROUTE",descending: true)
+          .orderBy("CREATED_AT",descending: true)
           .limit(pendingTaskPageSize);
 
       print("Total documents found: ${pendingTaskDocCount}");
@@ -111,7 +111,7 @@ class PendingTasksProvider with ChangeNotifier {
 
     try {
       // Use startAfterDocument to ensure we get the next set of documents
-      dynamic query = db.collection("CUSTOMER_CARE_LOGS")
+      dynamic query = db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType)
           .orderBy("CREATED_AT", descending: true)
           .startAfterDocument(pendingTaskLastDocument!)
@@ -276,5 +276,13 @@ class PendingTasksProvider with ChangeNotifier {
     }
     filterpendingTaskList = List.from(pendingTaskList);
     notifyListeners();
+  }
+  int _pageIndex = 0;
+
+  int get pageIndex => _pageIndex; // Define the getter
+
+  void setPageIndex(int index) { // Define the method
+    _pageIndex = index;
+    notifyListeners(); // Notify listeners to update UI
   }
 }

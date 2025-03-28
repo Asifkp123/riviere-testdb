@@ -252,7 +252,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           callNext(
-                                              PendingTasksHomeForCustomerCare(),
+                                              const PendingTasksHomeForCustomerCare(),
                                               context);
                                         },
                                         child: Container(

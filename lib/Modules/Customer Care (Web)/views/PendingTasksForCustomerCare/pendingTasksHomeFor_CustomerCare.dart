@@ -517,7 +517,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       case "Call Back":
         return const PendingTaskCallBackForCC();
       case "Assigned to Call Center":
-        return const Expanded(child: CustomTabsForAssignedToCallCenter());
+        return Expanded(child: CustomTabsForAssignedToCallCenter());
       case "Cancelled Orders":
         return const PendingTaskCancelledOrdersForCC();
       default:
