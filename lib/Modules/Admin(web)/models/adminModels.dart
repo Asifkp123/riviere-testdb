@@ -3,7 +3,27 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class RegionModel {
   String regionId;
   String regionName;
-  RegionModel(this.regionId, this.regionName);
+  bool isSelected;
+
+  RegionModel(this.regionId, this.regionName, this.isSelected);
+
+  // Factory constructor to create a RegionModel from Firestore/JSON data
+  factory RegionModel.fromMap(Map<String, dynamic> map) {
+    return RegionModel(
+      map['regionId'] ?? '',
+      map['regionName'] ?? '',
+      map['isSelected'] ?? false,
+    );
+  }
+
+  // Convert RegionModel to Map for Firestore or JSON serialization
+  Map<String, dynamic> toMap() {
+    return {
+      'regionId': regionId,
+      'regionName': regionName,
+      'isSelected': isSelected,
+    };
+  }
 }
 
 // Update BuildingsDetails class to include route and location

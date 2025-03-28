@@ -1,12 +1,19 @@
+import 'dart:math';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:excel/excel.dart';
+import 'dart:io';
+import 'dart:html' as html;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:path_provider/path_provider.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:http/http.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
@@ -18,18 +25,19 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
+import '../modalClass/activityModel.dart';
 import '../modalClass/jobRoles.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
-     getRegionsForAdmin();
+    getRegionsForAdmin();
     getRouteDetails();
     getCustomerData();
     getCustomerPhoneOrder();
-     fetchData();
-     fetchAllProducts();
-
+    fetchData();
+    fetchAllProducts();
+    fetchRegions();
     fetchData();
     getOffersForCC();
     getComplaintCategory();
@@ -245,9 +253,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "CUSTOMER_MESSAGE": customerMessageController.text,
       "ASSIGN_TO": assignedTo,
       "ORDER_TIME": DateTime.now(),
+      "CALL_TYPE":"PHONEORDER",
     };
     await FirebaseFirestore.instance
         .collection("PHONE_ORDER_CUSTOMER")
+        .doc(phoneOrderId)
+        .set(phoneOrderData);
+    await FirebaseFirestore.instance
+        .collection("CUSTOMER_CARE_LOGS")
         .doc(phoneOrderId)
         .set(phoneOrderData);
     // clearPhoneOrder();
@@ -397,30 +410,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  TextEditingController customerMsgController=TextEditingController();
-  TextEditingController customerTypeController=TextEditingController();
-  TextEditingController buildingNumberController=TextEditingController();
-  TextEditingController floorController=TextEditingController();
-  TextEditingController roomController=TextEditingController();
-  TextEditingController customerNameController=TextEditingController();
-  TextEditingController buildingLocationController=TextEditingController();
-  TextEditingController currentSupplierController=TextEditingController();
-  TextEditingController mobileNumberController=TextEditingController();
-  TextEditingController whatsAppNumberController=TextEditingController();
-  TextEditingController streetNameController=TextEditingController();
-  TextEditingController currentWeeklyConsumptionAmountController=TextEditingController();
-  TextEditingController mainRoadController=TextEditingController();
-  TextEditingController weeklyConsumptionController=TextEditingController();
-  TextEditingController bottlePriceController=TextEditingController();
-  TextEditingController landMarkController=TextEditingController();
-  TextEditingController noOfDispenserController=TextEditingController();
-  TextEditingController emailController=TextEditingController();
-  TextEditingController remarkController=TextEditingController();
+  TextEditingController customerMsgController = TextEditingController();
+  TextEditingController customerTypeController = TextEditingController();
+  TextEditingController buildingNumberController = TextEditingController();
+  TextEditingController floorController = TextEditingController();
+  TextEditingController fiveGallonFacilityController = TextEditingController();
+  TextEditingController fiveGallonDepositController = TextEditingController();
+  TextEditingController miniDispenserFacilityController = TextEditingController();
+  TextEditingController miniDispenserSaleController = TextEditingController();
+  TextEditingController hotCoolDispenserFacilityController = TextEditingController();
+  TextEditingController hotCoolDispenserSaleController = TextEditingController();
+  TextEditingController manualPumpFacilityController = TextEditingController();
+  TextEditingController manualPumpSaleController = TextEditingController();
+  TextEditingController bottleRackFacilityController = TextEditingController();
+ TextEditingController bottleRackSaleController = TextEditingController();
+  TextEditingController roomController = TextEditingController();
+  TextEditingController customerNameController = TextEditingController();
+  TextEditingController buildingLocationController = TextEditingController();
+  TextEditingController currentSupplierController = TextEditingController();
+  TextEditingController mobileNumberController = TextEditingController();
+  TextEditingController whatsAppNumberController = TextEditingController();
+  TextEditingController streetNameController = TextEditingController();
+  TextEditingController currentWeeklyConsumptionAmountController =
+      TextEditingController();
+  TextEditingController mainRoadController = TextEditingController();
+  TextEditingController weeklyConsumptionController = TextEditingController();
+  TextEditingController bottlePriceController = TextEditingController();
+  TextEditingController landMarkController = TextEditingController();
+  TextEditingController noOfDispenserController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController remarkController = TextEditingController();
 
-  bool _isDoNotDistrub=false;
-  bool get isDoNotDistrub=>_isDoNotDistrub;
-  void toggleDND(bool value){
-    _isDoNotDistrub=value;
+  bool _isDoNotDistrub = false;
+  bool get isDoNotDistrub => _isDoNotDistrub;
+  void toggleDND(bool value) {
+    _isDoNotDistrub = value;
     notifyListeners();
   }
 
@@ -457,8 +481,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleRegion(String method) {
     _regionName = method;
+    print(_regionName+"ASdasdasdasd");
     notifyListeners();
   }
+
   List<RegionModel> regionList = [];
   void getRegionsForAddNewCustomer() {
     db.collection("REGIONS").get().then(
@@ -468,7 +494,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
             regionList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
           }
         }
         notifyListeners();
@@ -484,7 +510,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("ROUTES")
+        final querySnapshot = await db
+            .collection("ROUTES")
             .where("REGION_NAME", isEqualTo: region)
             .get();
 
@@ -505,21 +532,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-  String  _routeNo = "";
+
+  String _routeNo = "";
   String get routeNo => _routeNo;
 
-  void setroute(String route){
-    _routeNo=route;
+  void setroute(String route) {
+    _routeNo = route;
     notifyListeners();
   }
-  Future<List<String>> getLocationByRoutesCC(BuildContext context, String route) async {
+
+  Future<List<String>> getLocationByRoutesCC(
+      BuildContext context, String route) async {
     if (route.isEmpty) {
       print("No Routes selected, no Location to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("LOCATIONS")
+        final querySnapshot = await db
+            .collection("LOCATIONS")
             .where("LOCATION_ROUTE", isEqualTo: route)
             .get();
 
@@ -528,7 +559,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String location = doc.data()["LOCATION_NAME"]??"-";
+          String location = doc.data()["LOCATION_NAME"] ?? "-";
           locationList.add(location);
         }
 
@@ -540,21 +571,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-  String  _buildingName = "";
+
+  String _buildingName = "";
   String get buildingName => _buildingName;
 
-  void setBuildingNAme(String building){
-    _buildingName=building;
+  void setBuildingNAme(String building) {
+    _buildingName = building;
     notifyListeners();
   }
-  Future<List<String>> getBuldingNameByLocationCC(BuildContext context, String loc) async {
+
+  Future<List<String>> getBuldingNameByLocationCC(
+      BuildContext context, String loc) async {
     if (loc.isEmpty) {
       print("No Locations selected, no Buldingname to display");
       return [];
     } else {
       try {
         // Query Firestore for routes matching the region
-        final querySnapshot = await db.collection("BUILDINGS")
+        final querySnapshot = await db
+            .collection("BUILDINGS")
             .where("LOCATION", isEqualTo: loc)
             .get();
 
@@ -564,10 +599,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           // Assuming ROUTE_NO is the field you want to extract
-          String building = doc.data()["BUILDING_NAME"]??"NA";
+          String building = doc.data()["BUILDING_NAME"] ?? "NA";
           buldingNameList.add(building);
         }
-
 
         print("building for Location $loc: $buldingNameList");
         return buldingNameList;
@@ -592,25 +626,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedRoutes => _selectedRoutes;
 
   void setRouteSelection(String selection) {
-
     routeController.text = selection;
     notifyListeners();
 
     updateSelectedRoutes(selection);
     print("Set route selection:$selection");
   }
+
   String? _selectedLocations; // Store selected route
 
   String? get selectedLocations => _selectedLocations;
-  void setLocationSelection(String selection){
-    locationController.text=selection;
-    _selectedLocations=selection;
+  void setLocationSelection(String selection) {
+    locationController.text = selection;
+    _selectedLocations = selection;
     notifyListeners();
     updateSelectedLocations(selection);
     print("Set location selection:$selection");
   }
-  void updateSelectedLocations(String selection) {
 
+  void updateSelectedLocations(String selection) {
     _selectedLocations = selection;
 
     if (locationController.text != selection) {
@@ -620,8 +654,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set location selection: $selection");
   }
-  void updateSelectedRoutes(String selection) {
 
+  void updateSelectedRoutes(String selection) {
     _selectedRoutes = selection;
 
     if (routeController.text != selection) {
@@ -631,18 +665,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("Set route selection: $selection");
   }
+
   ///3
   String? _selectedBuildingName;
   String? get selectedBuildingName => _selectedBuildingName;
-  void setBuildingNameSelection(String selection){
-    buildingNameController.text=selection;
-    _selectedBuildingName=selection;
+  void setBuildingNameSelection(String selection) {
+    buildingNameController.text = selection;
+    _selectedBuildingName = selection;
     notifyListeners();
     updateSelectedBuildingName(selection);
     print("Set Building name selection:$selection");
   }
-  void updateSelectedBuildingName(String selection) {
 
+  void updateSelectedBuildingName(String selection) {
     _selectedBuildingName = selection;
 
     if (buildingNameController.text != selection) {
@@ -682,7 +717,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  List<CouponModel> coupons = [];
+  List<CouponModel> couponsList = [];
 
   // Future<void> fetchCoupons(String region) async {
   //   try {
@@ -710,31 +745,64 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print("Error fetching coupons: $e");
   //   }
   // }
+  ///2
+  // Future<void> fetchCoupons() async {
+  //   try {
+  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("COUPONS")
+  //         .get();
+  //
+  //     List<CouponModel> couponList = querySnapshot.docs.map((doc) {
+  //       return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
+  //     }).toList();
+  //
+  //     coupons = couponList;
+  //     notifyListeners(); // Notify UI of changes
+  //
+  //     // Print selected region and coupon names
+  //     // print("Coupons available in $region:");
+  //     for (var coupon in coupons) {
+  //       print(" - ${coupon.name}");
+  //     }
+  //     // for (var coupon in couponList) {
+  //     //   print("Coupon Name: ${coupon.name}");
+  //     // }
+  //   } catch (e) {
+  //     print("Error fetching coupons: $e");
+  //   }
+  // }
+  ///3
   Future<void> fetchCoupons() async {
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("COUPONS")
           .get();
 
-      List<CouponModel> couponList = querySnapshot.docs.map((doc) {
-        return CouponModel.fromJson(doc.data() as Map<String, dynamic>);
-      }).toList();
+      // Filter coupons containing specific bottle-related names
+      List<CouponModel> couponList = querySnapshot.docs
+          .map((doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
+          .where((coupon) {
+        // Add conditions to match your specific bottle-related names
+        List<String> bottleNames = ['28 bottle + Cooler','28 bottle', '58 bottle', '11 bottle'];
+        return bottleNames.any((name) =>
+            coupon.name.toLowerCase().contains(name.toLowerCase())
+        );
+      })
+          .toList();
 
-      coupons = couponList;
+      couponsList = couponList;
       notifyListeners(); // Notify UI of changes
 
-      // Print selected region and coupon names
-      // print("Coupons available in $region:");
-      for (var coupon in coupons) {
+      // Print filtered coupon names
+      print("Filtered Coupons:");
+      for (var coupon in couponsList) {
         print(" - ${coupon.name}");
       }
-      // for (var coupon in couponList) {
-      //   print("Coupon Name: ${coupon.name}");
-      // }
     } catch (e) {
       print("Error fetching coupons: $e");
     }
   }
+
   List<ProductClass> fiveGallonProducts = [];
   List<ProductClass> petBottleProducts = [];
   List<ProductClass> accessoryProducts = [];
@@ -788,13 +856,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('\n--- Product Names ---');
       print('Accessory Product Names: $accessoryProductNames');
       print('Pet Bottle Product Names: $petBottleProductNames');
-
     } catch (e) {
       print('Error fetching products: $e');
     }
     notifyListeners();
   }
-
 
   void _clearProductLists() {
     fiveGallonProducts.clear();
@@ -838,14 +904,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void increaseProductQuantity(int index) {
     _productQuantities[index]++;
-    selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+    selectedProductsForCC[index].quantity =
+        _productQuantities[index].toDouble();
     notifyListeners();
   }
 
   void decreaseProductQuantity(int index) {
     if (_productQuantities[index] > 0) {
       _productQuantities[index]--;
-      selectedProductsForCC[index].quantity = _productQuantities[index].toDouble();
+      selectedProductsForCC[index].quantity =
+          _productQuantities[index].toDouble();
       notifyListeners();
     }
   }
@@ -853,7 +921,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // List to store selected products in the cart
   List<SelectedProduct> selectedProductsForCC = [];
 
-  void addProductForCC(String productName, String category, AdminProvider adminProvider) {
+  void addProductForCC(
+      String productName, String category, AdminProvider adminProvider) {
     String productPrice = '0.0';
     int productIndex = -1;
 
@@ -861,20 +930,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       productIndex = adminProvider.accessoriesNames.indexOf(productName);
       if (productIndex != -1 &&
           productIndex < adminProvider.accessoriesLocationPrices.length) {
-        productPrice = adminProvider.accessoriesLocationPrices[productIndex].dubai.offerPrice;
+        productPrice = adminProvider
+            .accessoriesLocationPrices[productIndex].dubai.offerPrice;
       }
     } else if (category == 'Pet Bottles') {
       productIndex = adminProvider.petBottlesNames.indexOf(productName);
       if (productIndex != -1 &&
           productIndex < adminProvider.petBottlesLocationPrices.length) {
-        productPrice = adminProvider.petBottlesLocationPrices[productIndex].dubai.offerPrice;
+        productPrice = adminProvider
+            .petBottlesLocationPrices[productIndex].dubai.offerPrice;
       }
     } else if (category == 'Coupons') {
       productPrice = '0.0';
     }
 
-    int existingProductIndex = selectedProductsForCC.indexWhere(
-            (product) => product.productName == productName && product.productCategory == category);
+    int existingProductIndex = selectedProductsForCC.indexWhere((product) =>
+        product.productName == productName &&
+        product.productCategory == category);
 
     if (existingProductIndex != -1) {
       selectedProductsForCC[existingProductIndex].quantity++;
@@ -891,7 +963,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// Function to place customer phone order
+
   void addCustomerForCC() async {
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -906,11 +978,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
     }
 
-
     Map<String, dynamic> phoneOrderDetails = {
       "ORDER_ID": phoneOrderId,
       "PRODUCTS": orderedProducts,
-
     };
 
     await FirebaseFirestore.instance
@@ -933,17 +1003,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> addNewCustomerForCC(BuildContext context) async {
-    try{
+    try {
       print("Started");
-      String id="CCE"+DateTime.now().millisecondsSinceEpoch.toString();
+      String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String ?userName= prefs.getString('user_name');
-      String ?type= prefs.getString('Designation');
+      String? userName = prefs.getString('user_name');
+      String? type = prefs.getString('Designation');
 
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
+      map["CREATED_AT"]=FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
       map["CUSTOMER_STATUS"]="ACTIVE";
       // map["ADDED_ADMIN_TYPE"]=type;
@@ -980,6 +1051,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
       map["DELIVARY_DATE"]=selectedDeliveryDate;
+      map['CALL_TYPE']= "NEWCUSTOMER";
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
@@ -991,17 +1063,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
       }
       map["PRODUCTS"] = productsMap;
+      Map<String, Map<String, dynamic>> couponMap = {};
+      for (var product in selectedProductsForCC) {
+        couponMap[product.productName] = {
+          "COUPON_ID":product.couponId,
+          "NAME":product.productName,
+          "OFFER":product.offer,
+          "OFFER_PERCENTAGE": product.offerPercentage,
+          "OFFER_PRICE":product.offerPrice,
+          "PRICE": product.productPrice,
+          "SYMBOL": "AED",
+        };
+      }
+      map["COUPONS"]=couponMap;
 
       // Storing Five Gallon Bottle Details
       map["FIVE_GALLON_BOTTLE"] = {
         "PRICE": "",
-        "COUNT":_bottleCount,
+        "COUNT": _bottleCount,
         "DEPOSIT": "",
-        "FACILITY":"",
+        "FACILITY": "",
         "TOTAL_PRICE": ""
       };
 
+
       db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+
       print(map);
       print("ID  :"+id);
       addCustomerForCC();
@@ -1024,7 +1112,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
- 
+
 
   Future<String?> fetchCustomerDetails(String id) async {
     try {
@@ -1038,7 +1126,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-        
+
         print("datass:${data}");
         notifyListeners();
         return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
@@ -1080,7 +1168,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If value is a Firestore Timestamp
       if (value is Timestamp) {
         DateTime dateTime = value.toDate();
-        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
+        return DateFormat("dd-MM-yyyy")
+            .format(dateTime); // Format: "12-02-2022"
       }
 
       // If value is already a string
@@ -1131,15 +1220,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Get the document reference from the query
-      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: searchController.text).get();
+      var querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("PHONE", isEqualTo: searchController.text)
+          .get();
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
 
         // Update the existing document with the new message
-        await db.collection("CUSTOMERS").doc(docId).update({
-          "CUSTOMER_MESSAGE": message
-        });
+        await db
+            .collection("CUSTOMERS")
+            .doc(docId)
+            .update({"CUSTOMER_MESSAGE": message});
 
         // Clear the message field after successful update
         messageController.clear();
@@ -1190,10 +1283,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    String ?userName= prefs.getString('user_name');
-    String ?phone= prefs.getString('phone');
-    String ?Id= prefs.getString('id');
-    String id=DateTime.now().microsecondsSinceEpoch.toString();
+    String? userName = prefs.getString('user_name');
+    String? phone = prefs.getString('phone');
+    String? Id = prefs.getString('id');
+    String id = DateTime.now().microsecondsSinceEpoch.toString();
 
     Map<String,dynamic> map=Map();
     map["TITLE"]=titleController.text;
@@ -1213,60 +1306,688 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// pick Location lat long
-  double buildingLocationLatitude=0;
-    double buildingLocationLongitude=0;
-  pickLocationLatAndLongForCC(LatLng location,String address){
-    buildingLocationLatitude=location.latitude;
-    buildingLocationLongitude=location.longitude;
-    buildingLocationController.text=address;
+  double buildingLocationLatitude = 0;
+  double buildingLocationLongitude = 0;
+  pickLocationLatAndLongForCC(LatLng location, String address) {
+    buildingLocationLatitude = location.latitude;
+    buildingLocationLongitude = location.longitude;
+    buildingLocationController.text = address;
     notifyListeners();
 
   }
 
-  List<ServiceAgreementModel> allserviceAgreementList = [];
-  void fetchAllServiceAgreement() {
-    try {
-      db.collection("SERVICE_AGREEMENTS").get().then(
-        (value) {
-          if (value.docs.isNotEmpty) {
-            allserviceAgreementList.clear();
-            for (var element in value.docs) {
-              Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  int activityPageSize=4;
+  DocumentSnapshot? activityLastDocument;
+  List<List<DocumentSnapshot>>activityPages=[];
+  int activityCurrentPageIndex=-1;
+  bool isLoadingFetchActivity=false;
+  int activityDocCount=0;
+  List<ActivityModel>activityList=[];
+  List<ActivityModel> filterActivityList=[];
 
-              allserviceAgreementList.add(ServiceAgreementModel(
-                agreementId: map["AGREEMENT_ID"] ?? "-",
-                agreementType: map["AGREEMENT_TYPE"] ?? "",
-                customerId: map["CUSTOMER_ID"] ?? "",
-                customerName: map["CUSTOMER_NAME"] ?? "-",
-                customerPhone: map["CUSTOMER_PHONE"] ?? "-",
-                customerType: map["CUSTOMER_TYPE"] ?? "-",
-                route: map["ROUTE_NUMBER"] ?? "-",
-                region: map["REGION"] ?? "-",
-                buildingName: map["BUILDING_NAME"] ?? "-",
-                buildingNumber: map["BUILDING_NUMBER"] ?? "-",
-                addedById: map["ADDED_BY_ID"] ?? "-",
-                addedByName: map["ADDED_BY_NAME"] ?? "-",
-                totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
-                // dsrBottle: (map["DSR_BOTTLES"]??0).toInt(),
-                // requiredBottle: (map["REQUIRED_BOTTLES"]??0,).toInt(),
-                // addedByDateMillis: map["ADDED_BY_DATE_MILLIS"],
-                dsrBottle: (map["DSR_BOTTLES"] ?? 0).toInt(),
-                requiredBottle: (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-                addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] ?? 0,
-              ));
-              print(map);
-              print("length:${allserviceAgreementList.length}");
-              print("----------------");
-              notifyListeners();
-            }
-            notifyListeners();
-          }
-        },
-      );
-    } catch (e) {
-      print("Unable to fetch the service agreement $e");
+
+  void fetchInitalActivities(String callType)async{
+    print("Activity fetch started for call type: $callType");
+    isLoadingFetchActivity=true;
+    notifyListeners();
+    try{
+
+      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
+      dynamic query =db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE",isEqualTo: callType)
+          .orderBy("ROUTE",descending: true)
+          .limit(activityPageSize);
+
+      print("Total documents found: ${activityDocCount}");
+      final countQuery = collectionRef.count();
+      final snapshot = await countQuery.get();
+      activityDocCount=snapshot.count!;
+      notifyListeners();
+
+      final value1 = await query.get();
+      if(value1.docs.isNotEmpty){
+        print("uuuuuuuuuuuuuuuuu");
+        activityPages.clear();
+        activityList.clear();
+        filterActivityList.clear();
+        activityPages=[value1.docs];
+        activityCurrentPageIndex=1;
+        activityLastDocument=value1.docs.last;
+        processFetchedActivities(value1.docs);
+        print("Fetched ${value1.docs.length} documents");
+
+      }
+      else {
+        activityList.clear();
+        filterActivityList.clear();
+        print("No documents found for CALL_TYPE: $callType");
+      }
+    }
+    catch(e){
+      print("Unable to fetch the activites $e");
+    }
+    finally{
+      isLoadingFetchActivity=false;
+      notifyListeners();
     }
   }
+  Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
+    if (pageIndex < 0 ||
+        pageIndex >=
+            (activityDocCount / activityPageSize).ceil()) {
+      return;
+    }
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
+      isLoadingFetchActivity = false;
+      notifyListeners();
+      return;
+    }
+
+    for (int i = activityPages.length; i <= pageIndex; i++) {
+      await fetchNextActivity(callType);
+    }
+
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
+    }
+    isLoadingFetchActivity = false;
+    notifyListeners();
+  }
+
+
+  Future<void> fetchNextActivity(String callType) async {
+    print("Next activity fetch started");
+
+    // Check if we've reached the total number of pages
+    int totalPages = (activityDocCount / activityPageSize).ceil();
+    if (activityCurrentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      return;
+    }
+
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Use startAfterDocument to ensure we get the next set of documents
+      dynamic query = db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: callType)
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(activityLastDocument!)
+          .limit(activityPageSize);
+
+      final value1 = await query.get();
+
+      if (value1.docs.isNotEmpty) {
+        // Clear the existing activity list instead of appending
+        // activityList.clear();
+        // filterActivityList.clear();
+
+        // Add the new page of documents to activityPages
+        activityPages.add(value1.docs);
+
+        // Update the last document for subsequent pagination
+        activityLastDocument = value1.docs.last;
+
+        // Increment current page index
+        activityCurrentPageIndex++;
+
+        // Process the new documents, replacing the existing data
+        processFetchedActivities(value1.docs);
+
+        print("Fetched ${value1.docs.length} documents for page $activityCurrentPageIndex");
+      } else {
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next activity: $error");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+  }
+  void fetchPreviousActivity() {
+    print("Previous activity");
+
+    // Ensure we don't go below the first page
+    if (activityCurrentPageIndex <= 1) return;
+
+    // Decrement page index
+    activityCurrentPageIndex--;
+
+    // Clear existing list
+    activityList.clear();
+    filterActivityList.clear();
+
+    // If we have the page in our loaded pages, use it
+    if (activityPages.isNotEmpty && activityCurrentPageIndex - 1 < activityPages.length) {
+      // Update last document to the last document of the previous page
+      activityLastDocument = activityPages[activityCurrentPageIndex - 1].last;
+
+      // Process the documents for this page, replacing existing data
+      processFetchedActivities(activityPages[activityCurrentPageIndex - 1]);
+    }
+
+    notifyListeners();
+  }
+
+  void processFetchedActivities(List<DocumentSnapshot> docs){
+    activityList.clear();
+    filterActivityList.clear();
+
+    // Correctly calculate the start serial number
+    int startSerialNumber = (activityCurrentPageIndex - 1) * activityPageSize + 1;
+
+    for(int i=0;i<docs.length;i++){
+      var doc = docs[i];
+      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+      String createdAt = "-";
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+      }
+      String formattedTime = "-";
+      if (map["TIME"] != null && map["TIME"] is String) {
+        try {
+          DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+          formattedTime = DateFormat('hh:mm a').format(parsedTime);
+        } catch (e) {
+          formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+        }
+      }
+      String formattedDate = "-";
+      if (map["DATE"] != null) {
+        if (map["DATE"] is Timestamp) {
+          formattedDate = DateFormat('dd-MM-yyyy')
+              .format((map["DATE"] as Timestamp).toDate());
+        } else if (map["DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["DATE"]);
+            formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedDate = map["DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+      String formattedVacationFromDate = "-";
+      if (map["VACATION_FROM"] != null) {
+        if (map["VACATION_FROM"] is Timestamp) {
+          formattedVacationFromDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_FROM"] as Timestamp).toDate());
+        } else if (map["VACATION_FROM"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
+            formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationFromDate = map["VACATION_FROM"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+      String formattedVacationToDate = "-";
+      if (map["VACATION_TO"] != null) {
+        if (map["VACATION_TO"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_TO"] as Timestamp).toDate());
+        } else if (map["VACATION_TO"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["VACATION_TO"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+
+      activityList.add(ActivityModel(
+          startSerialNumber + i, // Correct serial number calculation
+          doc.id,
+          map["CALL_TYPE"]??"-",
+          map["COMPLAINT_BRIEF"]??"-",
+          createdAt,
+          map["CUSTOMER_ID"]??"-",
+          map["CUSTOMER_MESSAGE"]??"-",
+          map["NAME"]??"-",
+          map["PHONE"]??"-",
+          map["REGION"]??"-",
+          map["ROUTE"]??"-",
+          formattedDate,
+          map["FORWARDED_BY_ID"]??"-",
+          map["ADDED_BY_NAME"]??"-",
+          map["ISSUE"]??"-",
+          map["ROLE"]??"-",
+          formattedTime,
+          map["BUILDING_NAME"]??"-",
+          map["CUSTOMER_CATEGORY"]??"-",
+          map["DELIVARY_DAY"]??"-",
+          map["FLOOR"]??"-",
+          map["ROOM_NUMBER"]??"-",
+          formattedVacationFromDate,
+          formattedVacationToDate,
+          map["ASSIGNED_TO"]??"-",
+          map["DELIVERY_DAY"]??"-"
+
+      ));
+
+      print("act=={$map}");
+      notifyListeners();
+    }
+    filterActivityList = List.from(activityList);
+    notifyListeners();
+  }
+
+  Future<void> exportActivityReportToExcel(String callType) async {
+    // Define headers and field mappings for each call type
+    Map<String, dynamic> callTypeConfigurations = {
+      "PENDING": {
+        "headers": ["Sl. No","Region" ,"Route","Agent Name","Customer Category", "Customer Name","Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": 'route',
+          "Agent Name": "agentName",
+          "Customer Category": 'customerCategory',
+          "Customer Name": "customerName",
+          "Customer ID": 'customerId',
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+        }
+      },
+      "TICKET": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
+          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name":"agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Delivery Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date": "date",
+          "Time": "time",
+          "Ticket Raised Date":"ticketRaisedDate",
+          "Ticket Raised Time":"ticketRaisedTime",
+          "Issue": "issue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
+      "ONVACATION": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
+          "Assigned To", "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Vacation Start Date": "vacationFromDate",
+          "Vacation End Date": "vacationToDate",
+          "Next Delivery Date": "nextDeliveryDate",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "OTHERCALL": {
+        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Name","Customer ID",
+          "Mobile Number", "Service Day","Date", "Time","Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region":"region",
+          "Route":"route",
+          "Agent Name": "agentName",
+          "Customer Name": "customerName",
+          "Customer Id": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "NEWCUSTOMER": {
+        "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
+          "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
+        "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
+          "Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region":"region",
+          "Route":"route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "Date of Enquiry":"createdAt",
+          "Follow Up Date":"followUpDate",
+          "5 Gallon Water":"followUpDate",
+          "Mini dispenser":"minidispenser",
+           "Assigned To":"assignedTo",
+          "Customer Status":"customerStatus",
+        }
+      },
+      "EXISTINGCUSTOMER": {
+        "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
+          "Customer Message","Assigned To","Date","Time","Customer Status"
+          "Assigned To"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region":"region",
+          "Route":"route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "5 Gallon Water":"followUpDate",
+          "Mini dispenser":"minidispenser",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date": "date",
+          "Time": "time",
+          "Customer Status":"customerStatus"
+        }
+      },
+      "SPLITACCOUNT": {
+        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Category",
+          "Existing Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "Building Name","Floor","Room No","New Customer Name",
+          "Customer Message","Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region":"region",
+          "Route":"route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "New Customer Name": "newCustomerName",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Customer Status":"customerStatus"
+        }
+      },
+      "LOCATIONSHIFT": {
+        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
+        "Prevoius Route","Previous Building","Previous Floor","Date","Time",
+          "Shifted Region","Shifted Route","Address","Location",
+          "Shifted Building","Shifted Floor","Shifted Room",
+          "Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Previous Region": "region",
+          "Prevoius Route": "route",
+          "Previous Building": "customerBuildingName",
+          "Previous Floor": "customerFloorNo",
+          "Date": "date",
+          "Time": "time",
+          "Shifted Region":"shiftedRegion",
+          "Shifted Route":"shiftedRoute",
+          "Address":"address",
+          "Location":"location",
+          "Shifted Building":"shiftedbuilding",
+          "Shifted Floor":"shiftedfloor",
+          "Shifted Room":"shiftedRoom",
+          "Assigned To": "assignedTo",
+          "Customer Status":"customerStatus"
+        }
+      }
+    };
+
+    // Get configuration for the specific call type
+    var config = callTypeConfigurations[callType];
+    if (config == null) {
+      print("Invalid call type: $callType");
+      return;
+    }
+
+    List<String> headers = List<String>.from(config["headers"]);
+    Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
+
+    // Create a new Excel workbook and worksheet
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = callType; // Name based on callType
+
+    // Main Heading (Merged and Centered)
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('$callType Report');
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Header Row in Bold (Row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    // Set headers dynamically
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 200 pixels wide
+
+    }
+
+    // Populate data rows dynamically
+    for (int i = 0; i < activityList.length; i++) {
+      final rowData = activityList[i];
+      final rowIndex = i + 3;
+
+      for (int j = 0; j < headers.length; j++) {
+        String headerName = headers[j];
+        String modelField = fieldMapping[headerName] ?? "";
+
+        // Use reflection to get the value dynamically
+        dynamic value = _getValueByFieldName(rowData, modelField);
+
+        if (value is num) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+        } else {
+          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+        }
+      }
+    }
+
+    // Save and download the Excel file
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
+
+// Helper method to get value by field name using reflection
+  dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
+    switch (fieldName) {
+      case 'sl': return model.sl;
+      case 'id': return model.id;
+      case 'callType': return model.callType;
+      case 'complaintBrief': return model.complaintBrief;
+      case 'createdAt': return model.createdAt;
+      case 'customerId': return model.customerId;
+      case 'customerMessage': return model.customerMessage;
+      case 'customerName': return model.customerName;
+      case 'customerPhoneNumber': return model.customerPhoneNumber;
+      case 'region': return model.customerRegion;
+      case 'route': return model.customerRoute;
+      case 'date': return model.date;
+      case 'forwardedById': return model.forwardedById;
+      case 'agentName': return model.forwardedByName;
+      case 'issue': return model.issue;
+      case 'role': return model.role;
+      case 'time': return model.time;
+      case 'customerBuildingName': return model.customerBuildingName;
+      case 'customerCategory': return model.customerCategory;
+      case 'customerDeliveryDay': return model.customerDeliveryDay;
+      case 'customerFloorNo': return model.customerFloorNo;
+      case 'customerRoomNo': return model.customerRoomNo;
+      case 'vacationFromDate': return model.vacationFromDate;
+      case 'vacationToDate': return model.vacationToDate;
+      case 'assignedTo': return model.assignedTo;
+      case 'deliveryDay': return model.deliveryDay;
+      // case 'dsrBottles': return model.dsrBottles;
+      // case 'address': return model.address;
+      // case 'followUpDate': return model.followUpDate;
+      // case 'fiveGallonBottle': return model.fiveGallonBottle;
+      // case 'minidispenser': return model.minidispenser;
+      // case 'customerStatus': return model.customerStatus;
+      // case 'newCustomerName': return model.newCustomerName;
+      // case 'shiftedRegion': return model.shiftedRegion;
+      // case 'shiftedRoute': return model.shiftedRoute;
+      // case 'shiftedbuilding': return model.shiftedBuilding;
+      // case 'shiftedfloor': return model.shiftedFloor;
+      // case 'shiftedfloor': return model.shiftedRoom;
+      // case 'location': return model.location;
+      default: return "";
+    }
+  }
+
+
+///old fetch function
+  // void fetchActivities(String callType)async{
+  //   print("Activity fetch started for call type: $callType");
+  //   try{
+  //
+  //     QuerySnapshot snapshot =await db.collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE",isEqualTo: callType)
+  //         .get();
+  //     print("Total documents found: ${snapshot.docs.length}");
+  //     if(snapshot.docs.isNotEmpty){
+  //       activityList.clear();
+  //       for(var element in snapshot.docs){
+  //         Map<String,dynamic>map= element.data() as Map<String, dynamic>;
+  //
+  //         String createdAt = "-";
+  //         if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+  //           createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+  //         }
+  //         String formattedTime = "-";
+  //         if (map["TIME"] != null && map["TIME"] is String) {
+  //           try {
+  //             DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+  //             formattedTime = DateFormat('hh:mm a').format(parsedTime);
+  //           } catch (e) {
+  //             formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+  //           }
+  //         }
+  //         String formattedDate = "-";
+  //         if (map["DATE"] != null) {
+  //           if (map["DATE"] is Timestamp) {
+  //             formattedDate = DateFormat('dd-MM-yyyy')
+  //                 .format((map["DATE"] as Timestamp).toDate());
+  //           } else if (map["DATE"] is String) {
+  //             try {
+  //               DateTime parsedDate = DateTime.parse(map["DATE"]);
+  //               formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+  //             } catch (e) {
+  //               formattedDate = map["DATE"]; // Fallback if parsing fails
+  //             }
+  //           }
+  //         }
+  //
+  //         activityList.add(ActivityModel(
+  //           element.id,
+  //           map["CALL_TYPE"]??"-",
+  //           map["COMPLAINT_BRIEF"]??"-",
+  //           // map["CREATED_AT"]??"-",
+  //           // map["CREATED_AT"] != null ? (map["CREATED_AT"] as Timestamp).toDate() : DateTime.now(),
+  //           createdAt,
+  //           map["CUSTOMER_ID"]??"-",
+  //           map["CUSTOMER_MESSAGE"]??"-",
+  //           map["CUSTOMER_NAME"]??"-",
+  //           map["CUSTOMER_PHONE_NUMBER"]??"-",
+  //           map["CUSTOMER_REGION"]??"-",
+  //           map["CUSTOMER_ROUTE"]??"-",
+  //           formattedDate,
+  //           map["FORWARDED_BY_ID"]??"-",
+  //           map["FORWARDED_BY_NAME"]??"-",
+  //           map["ISSUE"]??"-",
+  //           map["ROLE"]??"-",
+  //           formattedTime,
+  //           map["CUSTOMER_BUILDING_NAME"]??"-",
+  //           map["CUSTOMER_CATEGORY"]??"-",
+  //           map["CUSTOMER_DELIVERY_DAY"]??"-",
+  //           map["CUSTOMER_FLOOR_NO"]??"-",
+  //           map["CUSTOMER_ROOM_NO"]??"-",
+  //           // map["image"]??"-"
+  //         ));
+  //         print("act=={$map}");
+  //         notifyListeners();
+  //       }
+  //       print("Activity list length after fetching: ${activityList.length}");
+  //       notifyListeners();
+  //     }
+  //     else {
+  //       print("No documents found for CALL_TYPE: $callType");
+  //     }
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch the activites $e");
+  //   }
+  // }
 
   ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1644,25 +2365,83 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> markCustomerVacation(String customer) async {
+  Future<bool> markCustomerVacation(
+      String customerId, {
+        String? remark,
+        String? customerMessage,
+        String? selectedRole,
+        Uint8List? compressedImage,
+        String? selectedJobRollID,
+      }) async {
     if (vacationFromDate == null || vacationToDate == null) {
       debugPrint('Vacation dates not set');
       return false;
     }
 
-    try {
-      debugPrint('Updating vacation status for customer: ${customer}');
-      debugPrint('From: ${vacationFromDate!.toIso8601String()}');
-      debugPrint('To: ${vacationToDate!.toIso8601String()}');
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('id') ?? 'Unknown';
+    String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
-      await db.collection('CUSTOMERS').doc(customer).update({
+    try {
+      // Update vacation status
+       db.collection('CUSTOMERS').doc(customerId).update({
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-        'VACATION_UPDATED_BY': 'Fasil',
+        'VACATION_UPDATED_BY': forwardedById,
       });
+
+      // Fetch customer data
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (!customerDoc.exists) {
+        debugPrint('Customer $customerId not found');
+        return false;
+      }
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Ticket data
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'ROLE': selectedRole ?? '',
+        'COMPLAINT_BRIEF': remark ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "MARK VACATION",
+        'VACATION_STATUS': 'On Vacation',
+        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        '-doneVACATION_UPDATED_BY': forwardedById, // Consistent with customer update
+      };
+
+      // Generate a key for the ticket
+      String key = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Write ticket data
+      await db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
+      if (designationID == selectedJobRollID) {
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+      } else {
+         db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+      }
 
       clearVacationData();
       debugPrint('Vacation marked successfully');
@@ -1678,8 +2457,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Get the selected option's value (if any)
 
-
-
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
   String? ticketImageUrl;
@@ -1690,7 +2467,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     customerMessageController.clear();
     briefForTicketsController.clear();
-    selectedComplaint="";
+    selectedComplaint = "";
     selectedTicetImage = null;
 
     // Clear compressed image
@@ -1798,8 +2575,113 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (selectedComplaint == "") {
       print("No option selected");
-      return TicketResult(success: false, message: 'Failed to raise ticket: No option selected');
+      return TicketResult(
+          success: false,
+          message: 'Failed to raise ticket: No option selected');
     }
+
+    final selectedJobRoll = jobRollsList.firstWhere(
+      (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+          customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+      'CUSTOMER_ID': customerId,
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'NAME': customerData['NAME'] ?? '',
+      'PHONE': customerData['PHONE'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ROUTE': customerData['ROUTE'] ?? '',
+      'ADDED_BY_NAME': forwardedByName,
+
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ISSUE': selectedComplaint,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+        'COMPLAINT_BRIEF': complaintBrief ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "TICKET",
+      };
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+
+
+       db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       if(designationID==selectedJobRollID){
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       }else{
+         db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
+    }
+  }
+
+  TextEditingController remarkForCallOtherCT = TextEditingController();
+  TextEditingController customerMessageForCallOtherCT = TextEditingController();
+
+  bool isOtherCallLoad = false;
+  void otherCallLoading() {
+    isOtherCallLoad = true;
+    notifyListeners();
+  }
+
+  void otherCallLoaded() {
+    isOtherCallLoad = false;
+    notifyListeners();
+  }
+
+  Future<TicketResult> addOtherCallToFirestore({
+    required String customerId,
+    String? remark,
+    String? customerMessage,
+  }) async {
+    // print("1111111");
+
+    otherCallLoading();
+
 
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -1832,20 +2714,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
-        'CUSTOMER_REGION': customerData['REGION'] ?? '',
-        'CUSTOMER_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'CUSTOMER_NAME': customerData['NAME'] ?? '',
-        'CUSTOMER_PHONE_NUMBER': customerData['PHONE'] ?? '',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
-        'ISSUE': selectedComplaint,
+        // 'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
-        'COMPLAINT_BRIEF': complaintBrief ?? '',
+        'ASSIGNED_TO': selectedRole,
+
+        'COMPLAINT_BRIEF': remark ?? '',
+        'remark': remark ?? '',
+        'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'CALL_TYPE': "TICKET",
+        'CALL_TYPE': "OTHERCALL",
       };
 
       // Handle image upload to Firebase Storage
@@ -1855,79 +2748,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
 
-       db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
-       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+      db.collection("OTHERCALL").doc(key).set(ticketData, SetOptions(merge: true));
 
-       if(designationID==selectedJobRollID){
+      if(designationID==selectedJobRollID){
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
 
-       }
-      return TicketResult(success: true, message: 'Ticket raised successfully');
-    } catch (e) {
-      return TicketResult(success: false, message: 'Failed to raise ticket: $e');
-    }
-  }
+      }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
-
-
-  TextEditingController remarkForCallOtherCT = TextEditingController();
-  TextEditingController customerMessageForCallOtherCT = TextEditingController();
-
-  bool isOtherCallLoad = false;
-  void otherCallLoading() {
-    isOtherCallLoad = true;
-    notifyListeners();
-  }
-
-  void otherCallLoaded() {
-    isOtherCallLoad = false;
-    notifyListeners();
-  }
-
-  Future<TicketResult> addOtherCallToFirestore({
-    required String customerId,
-    String? remark,
-    String? customerMessage,
-  }) async {
-    print("1111111");
-
-    otherCallLoading();
-    final selectedRole = jobRollsList.firstWhere(
-          (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),).jobRollName;
-
-    print("Selected Role: $selectedRole");
-    print("222222222");
-    String key = DateTime.now().microsecondsSinceEpoch.toString();
-
-    final ticketData = {
-      'customerId': customerId,
-      'role': selectedRole,
-      'remark': remark ?? '',
-      'customerMessage': customerMessage ?? '',
-      'createdAt': FieldValue.serverTimestamp(),
-    };
-
-    if (compressedImage != null) {
-      ticketData['image'] = Blob(compressedImage!);
-      print(
-          "Image size to be stored: ${(compressedImage!.lengthInBytes / 1024).toStringAsFixed(2)} KB");
+      }
+      return TicketResult(success: true, message: 'Other call raised successfully');
     }
 
-    print("3333333333");
-
-    try {
-      await db
-          .collection("OTHERCALL")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      print("OTHERCALL added successfully");
-      return TicketResult(success: true, message: 'OTHERCALL  successfully');
-    } catch (e) {
-      print("Error adding OTHERCALL to Firestore: $e");
-      return TicketResult(success: false, message: 'Failed to OTHERCALL : $e');
-    } finally {
-      otherCallLoaded();
+    catch (e) {
+      return TicketResult(success: false, message: 'Failed Other call: $e');
     }
+
+
+
   }
 
   Future<String> uploadImageToStorage(Uint8List imageBytes) async {
@@ -1964,7 +2802,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   ];
   void toggleRole(int index) {
     for (int i = 0; i < jobRollsList.length; i++) {
-      jobRollsList[i]. isJobRollSelected= (i == index); // Select only the clicked role
+      jobRollsList[i].isJobRollSelected =
+          (i == index); // Select only the clicked role
     }
     notifyListeners(); // Notify UI to update
   }
@@ -1993,69 +2832,136 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
-String selectedComplaint="";
+  String selectedComplaint = "";
 
-  TextEditingController briefTheComplaintCT=TextEditingController();
-  TextEditingController customerMessageForServiceRequestCT=TextEditingController();
+  TextEditingController briefTheComplaintCT = TextEditingController();
+  TextEditingController customerMessageForServiceRequestCT =
+      TextEditingController();
   void complaintSelection(String complaint) {
-    selectedComplaint =complaint;
+    selectedComplaint = complaint;
     notifyListeners();
   }
 
-  Future<void> submitServiceRequest(BuildContext context) async {
+  Future<TicketResult> submitServiceRequest(BuildContext context, String customerId) async {
     if (selectedComplaint.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Please select at least one complaint.")),
       );
-      return;
+      return TicketResult(success: false, message: 'Failed to raise ticket: No complaint selected');
     }
 
-    final selectedRole = jobRollsList.firstWhere(
+    final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
-      orElse: () => JobRolls(isJobRollSelected: false,jobRollID: "", jobRollName: 'No Role'),
-    ).jobRollName;
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
 
-    if (briefTheComplaintCT.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Brief the complaint is required.")),
-      );
-      return;
-    }
+    String selectedRole = selectedJobRoll.jobRollName;  // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID;  // Selected Role ID
+
+    // if (briefTheComplaintCT.text.isEmpty) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text("Brief the complaint is required.")),
+    //   );
+    //   return TicketResult(success: false, message: 'Failed to raise ticket: Complaint brief required');
+    // }
+
     if (customerMessageForServiceRequestCT.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Customer message is required.")),
       );
-      return;
+      return TicketResult(success: false, message: 'Failed to raise ticket: Customer message required');
     }
 
-    try {
-       FirebaseFirestore.instance.collection('SERVICE_REQUESTS').add({
-        'selectedComplaints': selectedComplaint,
-        'briefComplaint': briefTheComplaintCT.text,
-         'role': selectedRole,
-         'customerMessage': customerMessageForServiceRequestCT.text,
-        'timestamp': FieldValue.serverTimestamp(),
-      });
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Complaint submitted successfully")),
-      );
-      finish(context);
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ISSUE': selectedComplaint,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+
+        'COMPLAINT_BRIEF': briefTheComplaintCT.text,
+        'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SERVICE_REQUEST",
+      };
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+
+       db.collection("SERVICE_REQUEST").doc(key).set(ticketData, SetOptions(merge: true));
+
+      if (designationID == selectedJobRollID) {
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+      }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }
 
       // Clear fields after submission
       selectedComplaint = "";
       briefTheComplaintCT.clear();
       customerMessageForServiceRequestCT.clear();
       notifyListeners();
+
+      finish(context);
+
+      return TicketResult(success: true, message: 'Service request added successfully');
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error submitting SERVICE_REQUESTS: $e")),
-      );
+      return TicketResult(success: false, message: 'Failed to add service request ticket: $e');
     }
   }
+
   bool isLoadingJobRoles = false;
   bool hasError = false;
-List<JobRolls> jobRollsList=[];
+  List<JobRolls> jobRollsList = [];
   String? errorMessageNew;
   Future<void> fetchJobRoles() async {
     try {
@@ -2098,7 +3004,7 @@ List<JobRolls> jobRollsList=[];
     }
   }
 
-    List<CustomerDetails> _allCustomers = []; // Store all customers
+  List<CustomerDetails> _allCustomers = []; // Store all customers
   List<CustomerDetails> customerList = []; // Store filtered customers
 
   Future<void> getCustomerData() async {
@@ -2425,7 +3331,7 @@ List<JobRolls> jobRollsList=[];
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
             regionModelList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
           }
           if (selectedRegionForFilterCustomer != null &&
               regionModelList.any((region) =>
@@ -2498,4 +3404,710 @@ List<JobRolls> jobRollsList=[];
     notifyListeners();
   }
 
+  void exportCustomersToExcel(List customers) {
+    final random = Random();
+    const minAscii = 65; // ASCII value of 'A'
+    const maxAscii = 90; // ASCII value of 'Z'
+    final randomUppercase =
+        String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+
+    final excel = Excel.createExcel();
+    final sheet = excel['Customers']; // Sheet name
+
+    // Define headers matching the table columns
+    final headers = [
+      "SL.No",
+      "Region",
+      "Route",
+      "Customer Name",
+      "Customer ID",
+      "Joined Date",
+      "Mobile Number",
+      "Service Day",
+      "DSR Bottles",
+      "Address",
+      "Building Name",
+      "Floor Number",
+      "Room Number",
+      "Date Of Enquiry",
+      "Follow Up Date",
+      "Customer Status",
+    ];
+
+    // Style for headers
+    final headerStyle = CellStyle(
+      bold: true,
+      backgroundColorHex: ExcelColor.blue,
+      fontColorHex: ExcelColor.white,
+      horizontalAlign: HorizontalAlign.Center,
+    );
+
+    // Add headers
+    for (var i = 0; i < headers.length; i++) {
+      var cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+      cell.value = TextCellValue(headers[i]);
+      cell.cellStyle = headerStyle;
+    }
+
+    // Style for data cells
+    final dataStyle = CellStyle(
+      horizontalAlign: HorizontalAlign.Center,
+      verticalAlign: VerticalAlign.Center,
+    );
+
+    // Add data rows
+    for (var i = 0; i < customers.length; i++) {
+      final customer = customers[i];
+
+      // Format date as DD/MM/YYYY
+      final formattedJoinedDate = customer.addedDate != null
+          ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+              "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+              "${customer.addedDate!.year}"
+          : "";
+
+      // Prepare row data matching headers
+      List<dynamic> rowData = [
+        (i + 1).toString(),
+        customer.region,
+        customer.routeNumber,
+        customer.customerName,
+        customer.customerId,
+        formattedJoinedDate,
+        customer.mobileNumber,
+        "Monday", // Hardcoded service day as in the original table
+        customer.weeklyConsumption.toString(),
+        customer.location,
+        customer.buildingName,
+        customer.floor,
+        customer.roomNumber,
+        formattedJoinedDate,
+        formattedJoinedDate,
+        customer.status,
+      ];
+
+      // Add each cell in the row
+      for (var j = 0; j < rowData.length; j++) {
+        var cell = sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
+        cell.value = TextCellValue(rowData[j].toString());
+        cell.cellStyle = dataStyle;
+      }
+    }
+
+    // Adjust column widths
+    for (var i = 0; i < headers.length; i++) {
+      sheet.setColumnWidth(i, 20);
+    }
+
+    try {
+      // Save the excel file
+      final excelBytes = excel.encode();
+      if (excelBytes == null) {
+        print("Failed to generate Excel bytes");
+        return;
+      }
+
+      // Create download
+      final blob = html.Blob(
+        [excelBytes],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      final url = html.Url.createObjectUrlFromBlob(blob);
+
+      // Create anchor element and trigger download
+      final anchor = html.AnchorElement()
+        ..href = url
+        ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+        ..click();
+
+      // Clean up
+      html.Url.revokeObjectUrl(url);
+      print("Customer Excel download initiated successfully");
+    } catch (e) {
+      print("Error during customer Excel save/download: $e");
+    }
+  }
+   int _selectedIndex = 0;
+
+  int get selectedIndex => _selectedIndex;
+
+  void changeTab(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Region list for dropdown
+  List<RegionModel> _regionsList = [];
+  List<RegionModel> get regionsList => _regionsList;
+
+  Future<void> fetchRegions() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _regionsList.add(RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
+              false
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+  void selectRegion(int index) {
+    print(index);
+    for (int i = 0; i < _regionsList.length; i++) {
+      _regionsList[i].isSelected = (i == index);
+    }
+    _regionsList = List.from(_regionsList); // Force new reference
+    notifyListeners();
+  }
+
+  final TextEditingController streetNameForShiftCustomerController = TextEditingController();
+  final TextEditingController landmarkShiftCustomerController = TextEditingController();
+  final TextEditingController buildingNameShiftCustomerController = TextEditingController();
+  final TextEditingController buildingNumberShiftCustomerController = TextEditingController();
+  final TextEditingController floorNumberShiftCustomerController = TextEditingController();
+  final TextEditingController roomNumberShiftCustomerController = TextEditingController();
+  final TextEditingController bottlesCarriedShiftCustomerController = TextEditingController();
+  final TextEditingController bottlesNeededShiftCustomerController = TextEditingController();
+
+
+  Future<TicketResult> addShiftLocation(String customerId) async {
+print("asdasda");
+
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+
+
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
+
+
+    String selectedRegion = regionsList.firstWhere(
+          (region) => region.isSelected,
+      orElse: () => RegionModel("", "", false), // Provide default values
+
+    ).regionName;
+
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SHIFT_LOCATION",
+        'PAYMENT_TYPE': _radioVal,
+        'SHIFTING_DATE': _shiftingDate,
+      };
+
+// Add only non-empty values
+      if (streetNameForShiftCustomerController.text.isNotEmpty) {
+        ticketData['STREET_NAME'] = streetNameForShiftCustomerController.text;
+      }
+      if (landmarkShiftCustomerController.text.isNotEmpty) {
+        ticketData['LAND_MARK'] = landmarkShiftCustomerController.text;
+      }
+      if (buildingNameShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+      }   if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
+      }
+      if (floorNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['FLOOR'] = floorNumberShiftCustomerController.text;
+      }
+      if (roomNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+      }
+      if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
+        ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
+      }
+      if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
+        ticketData['REQUIRED_BOTTLES'] = bottlesNeededShiftCustomerController.text;
+      }
+      if (selectedRegion != null) {
+        ticketData['REGION'] = selectedRegion;
+      }
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+      print(customerId);
+
+      print("asfvsdfafsdfds");
+
+      db.collection("CUSTOMERS").doc(customerId).set(ticketData, SetOptions(merge: true));
+
+      if(designationID==selectedJobRollID){
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
+    }
+
+  }
+
+
+  void clearShiftCustomer() {
+    streetNameForShiftCustomerController.clear();
+    landmarkShiftCustomerController.clear();
+    buildingNameShiftCustomerController.clear();
+    buildingNumberShiftCustomerController.clear();
+    floorNumberShiftCustomerController.clear();
+    roomNumberShiftCustomerController.clear();
+    bottlesCarriedShiftCustomerController.clear();
+    bottlesNeededShiftCustomerController.clear();
+
+    // Reset dropdown selections if needed
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    for (var region in regionsList) {
+      region.isSelected = false;
+    }
+
+    // Reset date and payment type if applicable
+    _shiftingDate = null;
+    _radioVal = '';  // Same here
+notifyListeners();
+  }
+
+  DateTime? _shiftingDate;
+
+  // Getters
+  DateTime? get shiftingDate => _shiftingDate;
+
+  // Setter for date
+  void setShiftingDate(DateTime value) {
+    _shiftingDate = value;
+    notifyListeners();
+  }
+
+
+  String dsrBottle="0";
+  Future<void> fetchDSRbottle(String userID) async {
+    try {
+      // Query the CUSTOMERS collection where CUSTOMER_ID matches userID
+      QuerySnapshot querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: userID)
+          .get();
+
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Assuming the DSR bottles are stored in a field named "REQUIRED_BOTTLES"
+        // Adjust the field name based on your Firestore schema
+        var customerData = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+      } else {
+        dsrBottle = "0"; // Default value if no customer is found
+      }
+    } catch (e) {
+      print("Error fetching DSR bottles: $e");
+      dsrBottle = "0"; // Default value in case of error
+    }
+
+    notifyListeners(); // Notify listeners to update the UI
+  }
+  // New controllers for SplitAccount_showDialogue
+  final customerNameSplitAccountController = TextEditingController();
+  final mobileNumberSplitAccountController = TextEditingController();
+  final whatsAppNumberSplitAccountController = TextEditingController();
+  final emailSplitAccountController = TextEditingController();
+  final locationSplitAccountController = TextEditingController();
+  final streetSplitAccountNameController = TextEditingController();
+  final roadNameSplitAccountController = TextEditingController();
+  final landmarkSplitAccountController = TextEditingController();
+  final buildingSplitAccountNameController = TextEditingController();
+  final routeSplitAccountController = TextEditingController();
+  final buildingSplitAccountNumberController = TextEditingController();
+  final floorSplitAccountController = TextEditingController();
+  final roomNumberSplitAccountController = TextEditingController();
+  final currentlySharingWithSplitAccountController = TextEditingController();
+  final currentWeeklyConsumptionSplitAccountController = TextEditingController();
+  final weeklyConsumptionSplitAccountController = TextEditingController();
+  final bottlePriceSplitAccountController = TextEditingController();
+  final numberOfDispensersSplitAccountController = TextEditingController();
+  final remarksSplitAccountController = TextEditingController();
+  DateTime? followUpDate;
+  void setFollowUpDate(DateTime date) {
+    followUpDate = date;
+    notifyListeners();
+  }
+
+  void clearSplitAccount() {
+    customerNameSplitAccountController.clear();
+    mobileNumberSplitAccountController.clear();
+    whatsAppNumberSplitAccountController.clear();
+    emailSplitAccountController.clear();
+    locationSplitAccountController.clear();
+    streetSplitAccountNameController.clear();
+    roadNameSplitAccountController.clear();
+    landmarkSplitAccountController.clear();
+    buildingSplitAccountNameController.clear();
+    routeSplitAccountController.clear();
+    buildingSplitAccountNumberController.clear();
+    floorSplitAccountController.clear();
+    roomNumberSplitAccountController.clear();
+    currentlySharingWithSplitAccountController.clear();
+    currentWeeklyConsumptionSplitAccountController.clear();
+    weeklyConsumptionSplitAccountController.clear();
+    bottlePriceSplitAccountController.clear();
+    numberOfDispensersSplitAccountController.clear();
+    remarksSplitAccountController.clear();
+    followUpDate = null; // Reset date if applicable
+    notifyListeners();
+  }
 }

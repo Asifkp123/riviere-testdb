@@ -1,5 +1,3 @@
-
-
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+
 class KeyboardAutocompleteTextField extends StatefulWidget {
   final double? width;
   final TextStyle? titleStyle;
@@ -25,6 +24,8 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
   final FocusNode? nextFocusNode;
   final bool autofocus;
   final TextEditingController? controller;
+  final TextStyle? hintStyle;
+
 
   const KeyboardAutocompleteTextField({
     Key? key,
@@ -43,6 +44,7 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
     this.titleStyle,
     required this.title,
     this.controller,
+    this.hintStyle
   }) : super(key: key);
 
   @override
@@ -63,7 +65,8 @@ class _KeyboardAutocompleteTextFieldState
   @override
   void initState() {
     super.initState();
-    _controller = widget.controller ?? TextEditingController(text: widget.initialValue);
+    _controller =
+        widget.controller ?? TextEditingController(text: widget.initialValue);
     _controller.addListener(_onTextChanged);
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(() {
@@ -127,6 +130,7 @@ class _KeyboardAutocompleteTextFieldState
       _removeOverlay();
     }
   }
+
   // This is the critical method that needs fixing
   // void _selectOption(int index) {
   //   if (index >= 0 && index < _filteredOptions.length) {
@@ -204,6 +208,7 @@ class _KeyboardAutocompleteTextFieldState
       }
     }
   }
+
   void _createOverlay() {
     _overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
@@ -217,7 +222,8 @@ class _KeyboardAutocompleteTextFieldState
             borderRadius: BorderRadius.circular(12),
             child: Container(
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
-              height: min(widget.dropdownHeight, _filteredOptions.length * 50.0),
+              height:
+                  min(widget.dropdownHeight, _filteredOptions.length * 50.0),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -314,6 +320,7 @@ class _KeyboardAutocompleteTextFieldState
     }
     super.dispose();
   }
+
   @override
   void didUpdateWidget(KeyboardAutocompleteTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -336,6 +343,9 @@ class _KeyboardAutocompleteTextFieldState
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.width;
+
     return CompositedTransformTarget(
       link: _layerLink,
       child: Focus(
@@ -384,6 +394,7 @@ class _KeyboardAutocompleteTextFieldState
               ),
             Container(
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
+              height: 35,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(12)),
               child: TextField(
@@ -392,17 +403,19 @@ class _KeyboardAutocompleteTextFieldState
                 autofocus: widget.autofocus,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
+                  hintStyle: widget.hintStyle,
+
                   prefixIcon: widget.prefixIcon != null
                       ? Icon(widget.prefixIcon)
                       : null,
                   suffixIcon: _controller.text.isNotEmpty
                       ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      _controller.clear();
-                      _removeOverlay();
-                    },
-                  )
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _controller.clear();
+                            _removeOverlay();
+                          },
+                        )
                       : null,
                   border: OutlineInputBorder(
                     borderSide: BorderSide.none,
@@ -428,7 +441,7 @@ class _KeyboardAutocompleteTextFieldState
     );
   }
 }
-///1
+// ///1
 // import 'package:flutter/material.dart';
 // import 'package:flutter/services.dart';
 // import 'package:google_fonts/google_fonts.dart';
@@ -452,7 +465,7 @@ class _KeyboardAutocompleteTextFieldState
 //   final FocusNode? nextFocusNode;
 //   final bool autofocus;
 //   // final TextEditingController controller;
-//
+
 //   const KeyboardAutocompleteTextField({
 //     Key? key,
 //     required this.options,
@@ -470,22 +483,22 @@ class _KeyboardAutocompleteTextFieldState
 //     this.titleStyle,
 //     required this.title, //required this.controller,
 //   }) : super(key: key);
-//
+
 //   @override
 //   State<KeyboardAutocompleteTextField> createState() =>
 //       _KeyboardAutocompleteTextFieldState();
 // }
-//
+
 // class _KeyboardAutocompleteTextFieldState
 //     extends State<KeyboardAutocompleteTextField> {
 //   late FocusNode _focusNode;
 //   final LayerLink _layerLink = LayerLink();
 //   OverlayEntry? _overlayEntry;
 //   late TextEditingController controller;
-//
+
 //   List<String> _filteredOptions = [];
 //   int _selectedIndex = -1;
-//
+
 //   @override
 //   void initState() {
 //     super.initState();
@@ -499,7 +512,7 @@ class _KeyboardAutocompleteTextFieldState
 //         _removeOverlay();
 //       }
 //     });
-//
+
 //     // Set autofocus when the widget is first built
 //     if (widget.autofocus) {
 //       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -507,10 +520,10 @@ class _KeyboardAutocompleteTextFieldState
 //       });
 //     }
 //   }
-//
+
 //   void _onTextChanged() {
 //     final text = controller.text.toLowerCase();
-//
+
 //     if (text.isEmpty) {
 //       _filteredOptions = [];
 //       _removeOverlay();
@@ -519,7 +532,7 @@ class _KeyboardAutocompleteTextFieldState
 //           .where((option) => option.toLowerCase().contains(text))
 //           .toList();
 //       _selectedIndex = -1;
-//
+
 //       if (_filteredOptions.isNotEmpty) {
 //         _updateOverlay();
 //       } else {
@@ -527,7 +540,7 @@ class _KeyboardAutocompleteTextFieldState
 //       }
 //     }
 //   }
-//
+
 //   void _selectOption(int index) {
 //     if (index >= 0 && index < _filteredOptions.length) {
 //       final selectedOption = _filteredOptions[index];
@@ -537,19 +550,19 @@ class _KeyboardAutocompleteTextFieldState
 //       );
 //       _removeOverlay();
 //       _selectedIndex = -1;
-//
+
 //       // Notify parent about selection
 //       if (widget.onOptionSelected != null) {
 //         widget.onOptionSelected!(selectedOption);
 //       }
-//
+
 //       // Move focus to the next field if provided
 //       if (widget.nextFocusNode != null) {
 //         widget.nextFocusNode!.requestFocus();
 //       }
 //     }
 //   }
-//
+
 //   void _createOverlay() {
 //     _overlayEntry = OverlayEntry(
 //       builder: (context) => Positioned(
@@ -582,14 +595,14 @@ class _KeyboardAutocompleteTextFieldState
 //                 itemBuilder: (context, index) {
 //                   final isSelected = index == _selectedIndex;
 //                   final option = _filteredOptions[index];
-//
+
 //                   if (widget.itemBuilder != null) {
 //                     return InkWell(
 //                       onTap: () => _selectOption(index),
 //                       child: widget.itemBuilder!(context, option, isSelected),
 //                     );
 //                   }
-//
+
 //                   return InkWell(
 //                     onTap: () => _selectOption(index),
 //                     child: Container(
@@ -631,10 +644,10 @@ class _KeyboardAutocompleteTextFieldState
 //         ),
 //       ),
 //     );
-//
+
 //     Overlay.of(context).insert(_overlayEntry!);
 //   }
-//
+
 //   void _updateOverlay() {
 //     if (_overlayEntry == null) {
 //       _createOverlay();
@@ -642,12 +655,12 @@ class _KeyboardAutocompleteTextFieldState
 //       _overlayEntry?.markNeedsBuild();
 //     }
 //   }
-//
+
 //   void _removeOverlay() {
 //     _overlayEntry?.remove();
 //     _overlayEntry = null;
 //   }
-//
+
 //   @override
 //   void dispose() {
 //     _removeOverlay();
@@ -659,7 +672,7 @@ class _KeyboardAutocompleteTextFieldState
 //     }
 //     super.dispose();
 //   }
-//
+
 //   @override
 //   Widget build(BuildContext context) {
 //     return CompositedTransformTarget(
@@ -753,3 +766,256 @@ class _KeyboardAutocompleteTextFieldState
 //     );
 //   }
 // }
+class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
+  final List<String> options;
+  final void Function(String)? onOptionSelected;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? hint;
+  final FocusNode? nextFocusNode; // Added nextFocusNode parameter
+
+  const KeyboardAutocompleteTextFieldNew({
+    Key? key,
+    required this.options,
+    this.onOptionSelected,
+    this.controller,
+    this.hint,
+    this.focusNode,
+    this.nextFocusNode, // Added to constructor
+  }) : super(key: key);
+
+  @override
+  _KeyboardAutocompleteTextFieldNewState createState() =>
+      _KeyboardAutocompleteTextFieldNewState();
+}
+
+class _KeyboardAutocompleteTextFieldNewState
+    extends State<KeyboardAutocompleteTextFieldNew> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+  bool _isDropdownOpen = false;
+  int _selectedIndex = 0;
+  final ScrollController _scrollController = ScrollController();
+  List<String> _filteredOptions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.controller ?? TextEditingController();
+    _focusNode = widget.focusNode ?? FocusNode();
+
+    _controller.addListener(_filterOptions);
+    _focusNode.addListener(_handleFocusChange);
+    _filteredOptions = List.from(widget.options);
+  }
+
+  void _handleFocusChange() {
+    setState(() {
+      _isDropdownOpen = _focusNode.hasFocus;
+    });
+  }
+
+  void _filterOptions() {
+    setState(() {
+      if (_controller.text.isEmpty) {
+        _filteredOptions = List.from(widget.options);
+      } else {
+        _filteredOptions = widget.options
+            .where((option) =>
+                option.toLowerCase().contains(_controller.text.toLowerCase()))
+            .toList();
+      }
+      _selectedIndex = 0;
+    });
+  }
+
+  void _scrollToIndex(int index) {
+    final itemHeight = 56.0;
+    final targetOffset = index * itemHeight;
+    final viewportHeight = _scrollController.position.viewportDimension;
+
+    double scrollOffset =
+        targetOffset - (viewportHeight / 2) + (itemHeight / 2);
+
+    scrollOffset = scrollOffset.clamp(
+        _scrollController.position.minScrollExtent,
+        _scrollController.position.maxScrollExtent);
+
+    _scrollController.animateTo(
+      scrollOffset,
+      duration: Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _selectOptions(String vendor) {
+    setState(() {
+      _controller.text = vendor;
+      _isDropdownOpen = false;
+      _focusNode.unfocus();
+
+      if (widget.onOptionSelected != null) {
+        widget.onOptionSelected!(vendor);
+      }
+
+      // Move to next focus node if provided
+      if (widget.nextFocusNode != null) {
+        widget.nextFocusNode!.requestFocus();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        KeyboardListener(
+          focusNode: FocusNode(),
+          onKeyEvent: (event) {
+            if (!_isDropdownOpen) return;
+
+            if (event is KeyDownEvent) {
+              if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                setState(() {
+                  _selectedIndex =
+                      (_selectedIndex + 1) % _filteredOptions.length;
+                  _scrollToIndex(_selectedIndex);
+                });
+              } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                setState(() {
+                  _selectedIndex =
+                      (_selectedIndex - 1 + _filteredOptions.length) %
+                          _filteredOptions.length;
+                  _scrollToIndex(_selectedIndex);
+                });
+              } else if (event.logicalKey == LogicalKeyboardKey.enter) {
+                if (_filteredOptions.isNotEmpty) {
+                  _selectOptions(_filteredOptions[_selectedIndex]);
+                }
+              } else if (event.logicalKey == LogicalKeyboardKey.escape) {
+                setState(() {
+                  _isDropdownOpen = false;
+                  _focusNode.unfocus();
+                });
+              }
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              // border: Border.all(color: Colors.grey.shade300),
+              borderRadius: BorderRadius.circular(8.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  decoration: InputDecoration(
+                    hintText: widget.hint,
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isDropdownOpen
+                            ? Icons.arrow_drop_up
+                            : Icons.arrow_drop_down,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isDropdownOpen = !_isDropdownOpen;
+                          if (_isDropdownOpen) {
+                            _focusNode.requestFocus();
+                          } else {
+                            _focusNode.unfocus();
+                          }
+                        });
+                      },
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8.0),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 16.0, horizontal: 16.0),
+                  ),
+                  onTap: () {
+                    setState(() {
+                      _isDropdownOpen = true;
+                    });
+                  },
+                ),
+                if (_isDropdownOpen)
+                  Container(
+                    constraints: BoxConstraints(maxHeight: 200),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border(
+                        top: BorderSide(color: Colors.grey.shade200),
+                      ),
+                    ),
+                    child: _filteredOptions.isEmpty
+                        ? const ListTile(
+                            title: Text(
+                              'No vendors found',
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          )
+                        : ListView.builder(
+                            controller: _scrollController,
+                            itemCount: _filteredOptions.length,
+                            itemBuilder: (context, index) {
+                              return Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () =>
+                                      _selectOptions(_filteredOptions[index]),
+                                  child: ListTile(
+                                    title: Text(
+                                      _filteredOptions[index],
+                                      style: TextStyle(
+                                        color: index == _selectedIndex
+                                            ? Colors.black87
+                                            : Colors.black87,
+                                        fontWeight: index == _selectedIndex
+                                            ? FontWeight.normal
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                    tileColor: index == _selectedIndex
+                                        ? Colors.blue.withOpacity(0.3)
+                                        : null,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    if (widget.controller == null) {
+      _controller.dispose();
+    }
+    if (widget.focusNode == null) {
+      _focusNode.dispose();
+    }
+    super.dispose();
+  }
+}

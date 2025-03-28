@@ -534,32 +534,32 @@ class ActiveCustomersScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT5,
-                Container(
-                  height: height / 12.5,
-                  width: width / 7.5,
-                  decoration: BoxDecoration(
-                    color: blue3F9D,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      // Get filtered customers and export to Excel
-                      final filteredCustomers = provider.getFilteredCustomers();
-                     // provider.exportToExcel(filteredCustomers);
-                    },
+                InkWell(
+                  onTap: () {
+                    // Get filtered customers and export to Excel
+                    final filteredCustomers = provider.getFilteredCustomers();
+                    provider.exportCustomersToExcel(filteredCustomers);
+                  },
+                  child: Container(
+                    height: height / 12.5,
+                    width: width / 7.5,
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 6,
+                          spreadRadius: -0.25,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

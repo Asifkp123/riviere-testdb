@@ -84,7 +84,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return ShiftCustomer_showDialogue();
+                      return ShiftCustomer_showDialogue(cusID: custID,);
                     },
                   );
                 },

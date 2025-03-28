@@ -182,6 +182,7 @@ class TabContent extends StatelessWidget {
     tabName=="Customers on Vacation"?ActivitiesLogsOnvacationTabScreen():
     tabName=="Deactivated Customers"?ActivityLogsDeactivatedTabScreen():
     tabName=="Other"?ActivityLogsOthersTabScreen():
-    ActivitiesAllTabScreenForCare();
+    ActivitiesPendingTabScreenForCare();
+    // ActivitiesAllTabScreenForCare();
   }
 }
