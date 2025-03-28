@@ -749,7 +749,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           builder: (context, value10, child) {
                             return InkWell(
                               onTap: () async {
-                                value10.clearShiftCustomer();
                                 TicketResult result = await value10.addShiftLocation(cusID);
 
                                 // Show SnackBar based on the result
@@ -763,6 +762,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                 // Close the current screen if the operation is successful
                                 if (result.success) {
+                                  value10.clearShiftCustomer();
+
                                   Navigator.of(context).pop();
                                 }
                               },
