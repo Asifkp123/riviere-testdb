@@ -239,35 +239,104 @@ class PendingTasksProvider with ChangeNotifier {
           }
         }
       }
+      String shiftedDate = "-";
+      if (map["SHIFTING_DATE"] != null) {
+        if (map["SHIFTING_DATE"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+        } else if (map["SHIFTING_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
 
+      String fiveGallonCount = "";
+
+      if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+        var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+        int bottleCount = fiveGallonData["COUNT"] ?? 0;
+
+        fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
+        print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      } else {
+        print("No Five Gallon Bottle data found.");
+      }
 
       pendingTaskList.add(ActivityModel(
-          startSerialNumber + i, // Correct serial number calculation
-          doc.id,
-          map["CALL_TYPE"]??"-",
-          map["COMPLAINT_BRIEF"]??"-",
-          createdAt,
-          map["CUSTOMER_ID"]??"-",
-          map["CUSTOMER_MESSAGE"]??"-",
-          map["NAME"]??"-",
-          map["PHONE"]??"-",
-          map["REGION"]??"-",
-          map["ROUTE"]??"-",
-          formattedDate,
-          map["FORWARDED_BY_ID"]??"-",
-          map["ADDED_BY_NAME"]??"-",
-          map["ISSUE"]??"-",
-          map["ROLE"]??"-",
-          formattedTime,
-          map["BUILDING_NAME"]??"-",
-          map["CUSTOMER_CATEGORY"]??"-",
-          map["DELIVARY_DAY"]??"-",
-          map["FLOOR"]??"-",
-          map["ROOM_NUMBER"]??"-",
-          formattedVacationFromDate,
-          formattedVacationToDate,
-          map["ASSIGNED_TO"]??"-",
-          map["DELIVERY_DAY"]??"-"
+          // startSerialNumber + i, // Correct serial number calculation
+          // doc.id,
+          // map["CALL_TYPE"]??"-",
+          // map["COMPLAINT_BRIEF"]??"-",
+          // createdAt,
+          // map["CUSTOMER_ID"]??"-",
+          // map["CUSTOMER_MESSAGE"]??"-",
+          // map["NAME"]??"-",
+          // map["PHONE"]??"-",
+          // map["REGION"]??"-",
+          // map["ROUTE"]??"-",
+          // formattedDate,
+          // map["FORWARDED_BY_ID"]??"-",
+          // map["ADDED_BY_NAME"]??"-",
+          // map["ISSUE"]??"-",
+          // map["ROLE"]??"-",
+          // formattedTime,
+          // map["BUILDING_NAME"]??"-",
+          // map["CUSTOMER_CATEGORY"]??"-",
+          // map["DELIVARY_DAY"]??"-",
+          // map["FLOOR"]??"-",
+          // map["ROOM_NUMBER"]??"-",
+          // formattedVacationFromDate,
+          // formattedVacationToDate,
+          // map["ASSIGNED_TO"]??"-",
+          // map["DELIVERY_DAY"]??"-"
+
+        startSerialNumber + i, // Correct serial number calculation
+        doc.id,
+        map["CALL_TYPE"]??"-",
+        map["COMPLAINT_BRIEF"]??"-",
+        createdAt,
+        map["CUSTOMER_ID"]??"-",
+        map["CUSTOMER_MESSAGE"]??"-",
+        map["NAME"]??"-",
+        map["PHONE"]??"-",
+        map["REGION"]??"-",
+        map["ROUTE"]??"-",
+        formattedDate,
+        map["FORWARDED_BY_ID"]??"-",
+        map["ADDED_BY_NAME"]??"-",
+        map["ISSUE"]??"-",
+        map["ROLE"]??"-",
+        formattedTime,
+        map["BUILDING_NAME"]??"-",
+        map["CUSTOMER_CATEGORY"]??"-",
+        map["DELIVARY_DAY"]??"-",
+        map["FLOOR"]??"-",
+        map["ROOM_NUMBER"]??"-",
+        formattedVacationFromDate,
+        formattedVacationToDate,
+        map["ASSIGNED_TO"]??"-",
+        map["DELIVERY_DAY"]??"-",
+        map["DSR_IN_SHIFT"]??"-",
+        map["LAND_MARK"]??"-",
+        shiftedDate,
+        map["SHIFTED_BUILDING_NAME"]??"-",
+        map["SHIFTED_BUILDING_NUMBER"]??"-",
+        map["SHIFTED_FLOOR"]??"-",
+        map["SHIFTED_LAND_MARK"]??"-",
+        map["SHIFTED_ROOM_NUMBER"]??"-",
+        map["SHIFTED_STREET_NAME"]??"-",
+        map["SHIFTED_REGION"]??"-",
+        map["SHIFTED_ROUTE"]??"-",
+        map["WEEKLY_CONSUMPTION"]??"-",
+        map["LOCATION"]??"-",
+        map["STREET_NAME"]??"-",
+        map["MAIN_ROAD"]??"-",
+        fiveGallonCount,
+        map["QUANTITY"]??"-",
 
       ));
 

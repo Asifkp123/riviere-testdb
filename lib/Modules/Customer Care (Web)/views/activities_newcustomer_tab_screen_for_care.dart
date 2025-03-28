@@ -749,7 +749,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.customerRoomNo, width, height),
                                                 tableCellText(activity.date, width, height),
                                                 tableCellText(activity.deliveryDay, width, height),
-                                                tableCellText( "5", width, height),
+                                                tableCellText(activity.fiveGallon, width, height),
                                                 tableCellText( "0", width, height),
                                                 tableCellText(activity.assignedTo, width, height),
 
