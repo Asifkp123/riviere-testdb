@@ -1,7 +1,7 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
@@ -590,7 +590,7 @@ class BulkImportScreen extends StatelessWidget {
               TextButton(
                 onPressed: () {
                   // Generate sample CSV template
-                  generateAndDownloadTemplate(context);
+
                 },
                 child: Text('Download Sample Template'),
               ),
@@ -601,41 +601,5 @@ class BulkImportScreen extends StatelessWidget {
     );
   }
 
-  void generateAndDownloadTemplate(BuildContext context) {
-    // Generate sample template data
-    final headers = [
-      'name', 'phone', 'email', 'is_bachelor', 'is_existing_customer',
-      'same_as_mobile', 'whatsapp_number', 'street_name', 'main_road',
-      'landmark', 'building_name', 'building_number', 'required_bottles',
-      'floor', 'room_number', 'number_of_dispenser', 'dnd_status',
-      'remarks', 'delivery_day', 'location', 'bottle_price',
-      'current_weekly_consumption', 'current_price', 'current_supplier',
-      'customer_category'
-    ];
 
-    final sample = [
-      'John Doe', '1234567890', 'john@example.com', 'NO', 'NO',
-      'YES', '', 'Main Street', 'Highway 1', 'Near Park', 'Building A',
-      '101', '5', '3', '301', '1', 'NO', 'New customer', 'Monday',
-      'Downtown', '6.5', '10', '7', 'ABC Supplier', 'Individual Customer'
-    ];
-
-    // Convert to CSV
-    String csv = const ListToCsvConverter().convert([headers, sample]);
-
-    // Save file (this is a web-only implementation - for mobile you'd need to use a different approach)
-    if (kIsWeb) {
-      final bytes = utf8.encode(csv);
-      final blob = html.Blob([bytes]);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute('download', 'enquiry_template.csv')
-        ..click();
-      html.Url.revokeObjectUrl(url);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Template download only available on web platform')),
-      );
-    }
-  }
 }

@@ -189,7 +189,7 @@ class SaleReportScreenProvider with ChangeNotifier {
               map["FLOOR"] ?? "",
               map["ROOM_NUMBER"] ?? "",
               map["DSR_BOTTLES"] ?? 0,
-              map["PAYMENT_TYPE"] ?? "",
+              map["PAYMENT_TYPE"]?? [],
               saleDate,
               (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
               0,

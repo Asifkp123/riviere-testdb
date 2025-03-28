@@ -2,9 +2,9 @@ import 'dart:math';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:excel/excel.dart';
+// import 'package:excel/excel.dart';
 import 'dart:io';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
@@ -1676,7 +1676,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Assigned To": "assignedTo"
         }
       },
-      "MARK VACATION": {
+      "ONVACATION": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
           "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
@@ -1800,7 +1800,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Status":"customerStatus"
         }
       },
-      "SHIFT_LOCATION": {
+      "LOCATIONSHIFT": {
         "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
           "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
         "Prevoius Route","Previous Building","Previous Floor","Date","Time",
@@ -2467,6 +2467,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
@@ -2973,6 +2974,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+
       };
 
       // Handle image upload to Firebase Storage
@@ -3448,131 +3450,132 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void exportCustomersToExcel(List customers) {
-    final random = Random();
-    const minAscii = 65; // ASCII value of 'A'
-    const maxAscii = 90; // ASCII value of 'Z'
-    final randomUppercase =
-        String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  // void exportCustomersToExcel(List customers) {
+  //   final random = Random();
+  //   const minAscii = 65; // ASCII value of 'A'
+  //   const maxAscii = 90; // ASCII value of 'Z'
+  //   final randomUppercase =
+  //       String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  //
+  //   final excel = Excel.createExcel();
+  //   final sheet = excel['Customers']; // Sheet name
+  //
+  //   // Define headers matching the table columns
+  //   final headers = [
+  //     "SL.No",
+  //     "Region",
+  //     "Route",
+  //     "Customer Name",
+  //     "Customer ID",
+  //     "Joined Date",
+  //     "Mobile Number",
+  //     "Service Day",
+  //     "DSR Bottles",
+  //     "Address",
+  //     "Building Name",
+  //     "Floor Number",
+  //     "Room Number",
+  //     "Date Of Enquiry",
+  //     "Follow Up Date",
+  //     "Customer Status",
+  //   ];
+  //
+  //   // Style for headers
+  //   final headerStyle = CellStyle(
+  //     bold: true,
+  //     backgroundColorHex: ExcelColor.blue,
+  //     fontColorHex: ExcelColor.white,
+  //     horizontalAlign: HorizontalAlign.Center,
+  //   );
+  //
+  //   // Add headers
+  //   for (var i = 0; i < headers.length; i++) {
+  //     var cell =
+  //         sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+  //     cell.value = TextCellValue(headers[i]);
+  //     cell.cellStyle = headerStyle;
+  //   }
+  //
+  //   // Style for data cells
+  //   final dataStyle = CellStyle(
+  //     horizontalAlign: HorizontalAlign.Center,
+  //     verticalAlign: VerticalAlign.Center,
+  //   );
+  //
+  //   // Add data rows
+  //   for (var i = 0; i < customers.length; i++) {
+  //     final customer = customers[i];
+  //
+  //     // Format date as DD/MM/YYYY
+  //     final formattedJoinedDate = customer.addedDate != null
+  //         ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+  //             "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+  //             "${customer.addedDate!.year}"
+  //         : "";
+  //
+  //     // Prepare row data matching headers
+  //     List<dynamic> rowData = [
+  //       (i + 1).toString(),
+  //       customer.region,
+  //       customer.routeNumber,
+  //       customer.customerName,
+  //       customer.customerId,
+  //       formattedJoinedDate,
+  //       customer.mobileNumber,
+  //       "Monday", // Hardcoded service day as in the original table
+  //       customer.weeklyConsumption.toString(),
+  //       customer.location,
+  //       customer.buildingName,
+  //       customer.floor,
+  //       customer.roomNumber,
+  //       formattedJoinedDate,
+  //       formattedJoinedDate,
+  //       customer.status,
+  //     ];
+  //
+  //     // Add each cell in the row
+  //     for (var j = 0; j < rowData.length; j++) {
+  //       var cell = sheet
+  //           .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
+  //       cell.value = TextCellValue(rowData[j].toString());
+  //       cell.cellStyle = dataStyle;
+  //     }
+  //   }
+  //
+  //   // Adjust column widths
+  //   for (var i = 0; i < headers.length; i++) {
+  //     sheet.setColumnWidth(i, 20);
+  //   }
+  //
+  //   try {
+  //     // Save the excel file
+  //     final excelBytes = excel.encode();
+  //     if (excelBytes == null) {
+  //       print("Failed to generate Excel bytes");
+  //       return;
+  //     }
+  //
+  //     // Create download
+  //     final blob = html.Blob(
+  //       [excelBytes],
+  //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //     );
+  //     final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //     // Create anchor element and trigger download
+  //     final anchor = html.AnchorElement()
+  //       ..href = url
+  //       ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+  //       ..click();
+  //
+  //     // Clean up
+  //     html.Url.revokeObjectUrl(url);
+  //     print("Customer Excel download initiated successfully");
+  //   } catch (e) {
+  //     print("Error during customer Excel save/download: $e");
+  //   }
+  // }
 
-    final excel = Excel.createExcel();
-    final sheet = excel['Customers']; // Sheet name
-
-    // Define headers matching the table columns
-    final headers = [
-      "SL.No",
-      "Region",
-      "Route",
-      "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
-      "Service Day",
-      "DSR Bottles",
-      "Address",
-      "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
-    ];
-
-    // Style for headers
-    final headerStyle = CellStyle(
-      bold: true,
-      backgroundColorHex: ExcelColor.blue,
-      fontColorHex: ExcelColor.white,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-
-    // Add headers
-    for (var i = 0; i < headers.length; i++) {
-      var cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
-      cell.value = TextCellValue(headers[i]);
-      cell.cellStyle = headerStyle;
-    }
-
-    // Style for data cells
-    final dataStyle = CellStyle(
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-    );
-
-    // Add data rows
-    for (var i = 0; i < customers.length; i++) {
-      final customer = customers[i];
-
-      // Format date as DD/MM/YYYY
-      final formattedJoinedDate = customer.addedDate != null
-          ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
-              "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
-              "${customer.addedDate!.year}"
-          : "";
-
-      // Prepare row data matching headers
-      List<dynamic> rowData = [
-        (i + 1).toString(),
-        customer.region,
-        customer.routeNumber,
-        customer.customerName,
-        customer.customerId,
-        formattedJoinedDate,
-        customer.mobileNumber,
-        "Monday", // Hardcoded service day as in the original table
-        customer.weeklyConsumption.toString(),
-        customer.location,
-        customer.buildingName,
-        customer.floor,
-        customer.roomNumber,
-        formattedJoinedDate,
-        formattedJoinedDate,
-        customer.status,
-      ];
-
-      // Add each cell in the row
-      for (var j = 0; j < rowData.length; j++) {
-        var cell = sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
-        cell.value = TextCellValue(rowData[j].toString());
-        cell.cellStyle = dataStyle;
-      }
-    }
-
-    // Adjust column widths
-    for (var i = 0; i < headers.length; i++) {
-      sheet.setColumnWidth(i, 20);
-    }
-
-    try {
-      // Save the excel file
-      final excelBytes = excel.encode();
-      if (excelBytes == null) {
-        print("Failed to generate Excel bytes");
-        return;
-      }
-
-      // Create download
-      final blob = html.Blob(
-        [excelBytes],
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      );
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      // Create anchor element and trigger download
-      final anchor = html.AnchorElement()
-        ..href = url
-        ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
-        ..click();
-
-      // Clean up
-      html.Url.revokeObjectUrl(url);
-      print("Customer Excel download initiated successfully");
-    } catch (e) {
-      print("Error during customer Excel save/download: $e");
-    }
-  }
    int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
@@ -3988,29 +3991,27 @@ print("asdasda");
         'CALL_TYPE': "SHIFT_LOCATION",
         'PAYMENT_TYPE': _radioVal,
         'SHIFTING_DATE': _shiftingDate,
-        'STREET_NAME': customerData['STREET_NAME'] ,
-        'REGION': customerData['REGION'] ,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+
       };
-print(streetNameForShiftCustomerController.text+"ASdasdasdasd");
-print(landmarkShiftCustomerController.text+"asdasdas");
+
 // Add only non-empty values
       if (streetNameForShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text;
+        ticketData['STREET_NAME'] = streetNameForShiftCustomerController.text;
       }
       if (landmarkShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
+        ticketData['LAND_MARK'] = landmarkShiftCustomerController.text;
       }
       if (buildingNameShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text;
-      }
-      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
+        ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+      }   if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
       }
       if (floorNumberShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
+        ticketData['FLOOR'] = floorNumberShiftCustomerController.text;
       }
       if (roomNumberShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+        ticketData['ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
       }
       if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
@@ -4020,9 +4021,6 @@ print(landmarkShiftCustomerController.text+"asdasdas");
       }
       if (selectedRegion != null) {
         ticketData['REGION'] = selectedRegion;
-      }
-      if (_routeNo != null) {
-        ticketData['ROUTE'] = _routeNo;
       }
 
       // Handle image upload to Firebase Storage
