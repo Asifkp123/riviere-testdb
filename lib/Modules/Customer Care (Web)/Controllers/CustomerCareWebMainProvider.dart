@@ -1010,11 +1010,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String? userName = prefs.getString('user_name');
       String? type = prefs.getString('Designation');
-
+      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
       map["CREATED_AT"]=FieldValue.serverTimestamp();
+      map["DATE"]=formattedDate;
       map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
       map["CUSTOMER_STATUS"]="ACTIVE";
       // map["ADDED_ADMIN_TYPE"]=type;
@@ -1051,7 +1052,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
       map["DELIVARY_DATE"]=selectedDeliveryDate;
-      map['CALL_TYPE']= "NEWCUSTOMER";
+      map["DELIVERY_DAY"]=DateFormat('EEEE').format(selectedDeliveryDate);
+      map['CALL_TYPE']= "NEW CUSTOMER";
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
@@ -1316,7 +1318,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   }
 
-  int activityPageSize=6;
+  int activityPageSize=10;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>>activityPages=[];
   int activityCurrentPageIndex=-1;
@@ -1335,7 +1337,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("ROUTE",descending: true)
+          .orderBy("CREATED_AT",descending: true)
           .limit(activityPageSize);
 
       print("Total documents found: ${activityDocCount}");
@@ -1544,8 +1546,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
+      String shiftedDate = "-";
+      if (map["SHIFTING_DATE"] != null) {
+        if (map["SHIFTING_DATE"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+        } else if (map["SHIFTING_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
 
+      String fiveGallonCount = "";
 
+      if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+        var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+        int bottleCount = fiveGallonData["COUNT"] ?? 0;
+
+        fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
+        print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      } else {
+        print("No Five Gallon Bottle data found.");
+      }
       activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
           doc.id,
@@ -1572,7 +1598,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           formattedVacationFromDate,
           formattedVacationToDate,
           map["ASSIGNED_TO"]??"-",
-          map["DELIVERY_DAY"]??"-"
+          map["DELIVERY_DAY"]??"-",
+          map["DSR_IN_SHIFT"]??"-",
+          map["LAND_MARK"]??"-",
+          shiftedDate,
+          map["SHIFTED_BUILDING_NAME"]??"-",
+          map["SHIFTED_BUILDING_NUMBER"]??"-",
+          map["SHIFTED_FLOOR"]??"-",
+          map["SHIFTED_LAND_MARK"]??"-",
+          map["SHIFTED_ROOM_NUMBER"]??"-",
+          map["SHIFTED_STREET_NAME"]??"-",
+          map["SHIFTED_REGION"]??"-",
+          map["SHIFTED_ROUTE"]??"-",
+          map["WEEKLY_CONSUMPTION"]??"-",
+          map["LOCATION"]??"-",
+          map["STREET_NAME"]??"-",
+          map["MAIN_ROAD"]??"-",
+          fiveGallonCount,
+           map["QUANTITY"]??"-",
 
       ));
 
@@ -1676,7 +1719,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Message": "customerMessage"
         }
       },
-      "NEWCUSTOMER": {
+      "NEW CUSTOMER": {
         "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
           "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
         "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
@@ -1704,7 +1747,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Status":"customerStatus",
         }
       },
-      "EXISTINGCUSTOMER": {
+      "EXISTING CUSTOMER": {
         "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
           "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
           "Customer Message","Assigned To","Date","Time","Customer Status"
@@ -1773,7 +1816,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
           "Service Day":"customerDeliveryDay",
-          "DSR Bottles": "dsrBottles",
+          "DSR Bottles": "dsrShift",
           "Previous Region": "region",
           "Prevoius Route": "route",
           "Previous Building": "customerBuildingName",
@@ -1888,18 +1931,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'vacationToDate': return model.vacationToDate;
       case 'assignedTo': return model.assignedTo;
       case 'deliveryDay': return model.deliveryDay;
-      // case 'dsrBottles': return model.dsrBottles;
+      case 'dsrShift': return model.dsrShift;
+      case 'dsrBottles': return model.dsrBottles;
       // case 'address': return model.address;
       // case 'followUpDate': return model.followUpDate;
       // case 'fiveGallonBottle': return model.fiveGallonBottle;
       // case 'minidispenser': return model.minidispenser;
       // case 'customerStatus': return model.customerStatus;
       // case 'newCustomerName': return model.newCustomerName;
-      // case 'shiftedRegion': return model.shiftedRegion;
-      // case 'shiftedRoute': return model.shiftedRoute;
-      // case 'shiftedbuilding': return model.shiftedBuilding;
-      // case 'shiftedfloor': return model.shiftedFloor;
-      // case 'shiftedfloor': return model.shiftedRoom;
+      case 'shiftedRegion': return model.shiftedRegion;
+      case 'shiftedRoute': return model.shiftedRoute;
+      case 'shiftedbuilding': return model.shiftedBuildingName;
+      case 'shiftedfloor': return model.shiftedFloor;
+      case 'shiftedfloor': return model.shiftedRoomNo;
       // case 'location': return model.location;
       default: return "";
     }

@@ -149,7 +149,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 7,
                     ontap: () {
                       print("Clciked new customer");
-                      carePro.fetchInitalActivities("NEWCUSTOMER");
+                      carePro.fetchInitalActivities("NEW CUSTOMER");
                     }
                 ),
                 _buildTab(
@@ -158,7 +158,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Existing Customer",
                   index: 8,
                     ontap: () {
-                      carePro.fetchInitalActivities("EXISTINGCUSTOMER");
+                      carePro.fetchInitalActivities("EXISTING CUSTOMER");
                     }
                 ),
               ],

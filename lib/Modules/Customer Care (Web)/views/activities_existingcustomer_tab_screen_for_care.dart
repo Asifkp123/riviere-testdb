@@ -134,7 +134,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                   sizedBoxWT5,
                   InkWell(
                     onTap: () {
-                      value.exportActivityReportToExcel("EXISTINGCUSTOMER",);
+                      value.exportActivityReportToExcel("EXISTING CUSTOMER",);
                     },
                     child: Container(
                       height: height/12.5,
@@ -537,20 +537,8 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.customerId, width, height),
                                                 tableCellText("+ ${activity.customerPhoneNumber}", width, height),
                                                 tableCellText(activity.customerDeliveryDay, width, height),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "1",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText(activity.dsrBottles, width, height),
+
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.centerLeft,
@@ -593,6 +581,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
+                                                tableCellText("activity.address", width, height),
                                                 tableCellText(activity.customerBuildingName, width, height),
                                                 tableCellText(activity.customerFloorNo, width, height),
                                                 tableCellText(activity.customerRoomNo, width, height),
