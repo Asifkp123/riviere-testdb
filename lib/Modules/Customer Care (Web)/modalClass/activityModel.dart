@@ -25,6 +25,9 @@ class ActivityModel{
   String vacationToDate;
   String assignedTo;
   String deliveryDay;
+  // String dsrShift;
+  // String landMark;
+  // String shiftedDate;
 
 
   // String image;

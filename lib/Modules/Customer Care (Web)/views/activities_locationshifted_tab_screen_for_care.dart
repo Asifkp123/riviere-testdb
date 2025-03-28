@@ -743,17 +743,17 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text(
-                                          "Remarks",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
-                                          ),
-                                        ),
-                                      ),
+                                      // SizedBox(
+                                      //   width: width / 10,
+                                      //   child: Text(
+                                      //     "Remarks",
+                                      //     style: GoogleFonts.poppins(
+                                      //       color: Colors.black,
+                                      //       fontWeight: FontWeight.w500,
+                                      //       fontSize:  width/ 120,
+                                      //     ),
+                                      //   ),
+                                      // ),
                                       SizedBox(
                                         width: width / 10,
                                         child: Text(
@@ -835,10 +835,10 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                             19:FixedColumnWidth(width/9),
                                             20:FixedColumnWidth(width/9),
                                             21:FixedColumnWidth(width/9),
+                                            // 22:FixedColumnWidth(width/10),
                                             22:FixedColumnWidth(width/10),
-                                            23:FixedColumnWidth(width/10),
+                                            23:FixedColumnWidth(width/9),
                                             24:FixedColumnWidth(width/9),
-                                            25:FixedColumnWidth(width/9),
                                           },
                                           children:List.generate(10, (index) {
                                             Color colorRow = index.isEven? Colors.white : whiteF4F4;
@@ -1164,20 +1164,20 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "----------",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                // TableCell(
+                                                //   child: Container(
+                                                //     alignment: Alignment.centerLeft,
+                                                //     height: height / 15,
+                                                //     child: Text(
+                                                //       "----------",
+                                                //       style: GoogleFonts.poppins(
+                                                //         color: Colors.black,
+                                                //         fontWeight: FontWeight.w500,
+                                                //         fontSize:  width/ 135,
+                                                //       ),
+                                                //     ),
+                                                //   ),
+                                                // ),
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.centerLeft,

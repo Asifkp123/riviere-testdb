@@ -112,7 +112,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Location Shifted",
                   index: 3,
                     ontap: () {
-                      carePro.fetchInitalActivities("LOCATIONSHIFT");
+                      carePro.fetchInitalActivities("SHIFT_LOCATION");
                     }
                 ),
                 _buildTab(
