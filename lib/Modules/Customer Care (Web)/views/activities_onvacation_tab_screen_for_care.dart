@@ -377,7 +377,7 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                   sizedBoxWT5,
                   InkWell(
                    onTap: () {
-                     val.exportActivityReportToExcel("MARKVACATION",);
+                     val.exportActivityReportToExcel("MARK VACATION",);
                    },
                     child: Container(
                       height: height/12.5,

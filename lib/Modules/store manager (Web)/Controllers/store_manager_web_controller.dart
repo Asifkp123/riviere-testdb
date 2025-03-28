@@ -19,7 +19,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
-    getStoreManagerApprovalPendingRoute();
+    // getStoreManagerApprovalPendingRoute();
     getStoreManagerApprovalPendingExecutive();
     fetchSalesExecutives();
     fetchTransferData();
@@ -717,10 +717,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // Create document(s) in Firebase
     if (loadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER_STORE_MANAGER").doc(LdocumentId).set({
+      db.collection("STOCK_TRANSFER").doc(LdocumentId).set({
         "ROUTE_NUMBER": currentRoute,
-        "REGION_NAME": '',
-        "REGION_ID": '',
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
         "TRANSFER_TYPE": "LOADED",
         "TRANSFER_ID":
         (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
@@ -730,8 +730,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE":
         int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": loadedProducts,
-        "ADDED_BY": 'sreerag',
-        "ADDED_BY_TYPE": '',
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE":  currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now(),
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "Pending",
@@ -744,7 +744,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER_STORE_MANAGER").doc(UdocumentId).set({
+      db.collection("STOCK_TRANSFER").doc(UdocumentId).set({
         "ROUTE_NUMBER": currentRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
@@ -790,9 +790,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // Get all transfer documents
     QuerySnapshot snapshot = await FirebaseFirestore.instance.
-    collection('STOCK_TRANSFER_STORE_MANAGER').where(
-        "TRANSFER_STATUS", isEqualTo: "Pending"
-    ).get();
+    collection('STOCK_TRANSFER')
+        .where("TRANSFER_STATUS", isEqualTo: "Pending")
+        .where("ADDED_BY_TYPE", isEqualTo: "Store Manager").
+    get();
 
     for (var doc in snapshot.docs) {
       TransferModel transfer = TransferModel.fromJson(
@@ -1259,7 +1260,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Add loaded products document
       if (loadedProductsWithQuantity.isNotEmpty) {
-        DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(loadedDocumentId);
+        DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER").doc(loadedDocumentId);
         batch.set(loadedDocRef, {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
@@ -1286,7 +1287,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Add unloaded products document
       if (unloadedProductsWithQuantity.isNotEmpty) {
-        DocumentReference unloadedDocRef = db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(unloadedDocumentId);
+        DocumentReference unloadedDocRef = db.collection("STOCK_TRANSFER").doc(unloadedDocumentId);
         batch.set(unloadedDocRef, {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
@@ -1352,8 +1353,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Get all transfer documents
       QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER_WARE_HOUSE')
+          .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where("PARTICIPANTS", arrayContains: currentStaffDetails?.staffRegionId)
           .get();
 
@@ -1430,8 +1432,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Perform Firebase query with multiple filters
       QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER_WARE_HOUSE')
+          .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where("PARTICIPANTS", arrayContainsAny: regionIds)
           .get();
 
@@ -1526,8 +1529,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       // Firestore document update logic
       final snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER_WARE_HOUSE')
+          .collection('STOCK_TRANSFER')
           .where('TRANSFER_ID', isEqualTo: transferId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
           .get();
 
       if (snapshot.docs.isEmpty) {
@@ -1584,8 +1588,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       // STOCK_TRANSFER collection query
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending"])
+          .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending","Closed"])
           .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Store Operator")
           .where('TRANSFER_TO', isEqualTo: "Route")
           .get();
 
@@ -1594,12 +1599,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // STOCK_TRANSFER_DRIVER collection query - without TRANSFER_TO check
       QuerySnapshot driverSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER_DRIVER')
+          .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending"])
           .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .get();
 
-      print("STOCK_TRANSFER_DRIVER docs: ${driverSnapshot.docs.length}");
+      print("STOCK_TRANSFER docs: ${driverSnapshot.docs.length}");
       processDocuments(driverSnapshot.docs, processedIds);
 
       print("Total unique transfers found: ${storeManagerAprovePendingListRoute.length}");
@@ -2191,6 +2197,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       String? savedPhone = prefs.getString('staffPhoneNumber');
       String? savedRegionId = prefs.getString('staffRegionId');
 
+      print("Saved Phone: $savedPhone");
+      print("Saved Region ID: $savedRegionId");
+
       if (savedPhone != null && savedPhone.isNotEmpty) {
 
         if (savedRegionId != null && savedRegionId.isNotEmpty) {
@@ -2211,7 +2220,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               isDeactivated: false
           );
 
-
+          await getStoreManagerApprovalPendingRoute();
         }
       }
     } catch (e) {
@@ -2286,11 +2295,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO', isEqualTo: 'Route')
+        .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
+        .where('ADDED_BY_TYPE', isEqualTo: "Store Operator"
+
+    )
         .get();
 
     QuerySnapshot storeManagerTransferSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER_STORE_MANAGER')
+        .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO', isEqualTo: 'Route')
+        .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
+        .where('ADDED_BY_TYPE', isEqualTo: "Store Operator"
+    )
         .get();
 
     List<QueryDocumentSnapshot> combinedDocs = [
@@ -2364,7 +2380,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         .get();
 
     QuerySnapshot storeManagerTransferSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER_STORE_MANAGER')
+        .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO', isEqualTo: "SalesExecutive")
         .get();
 
@@ -2433,7 +2449,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<List<List<String>>> getWareHouseTransferReports() async {
     QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER_WARE_HOUSE')
+        .collection('STOCK_TRANSFER').where("ADDED_BY_TYPE",isEqualTo: "Store Manager"
+    )
         .get();
 
     List<QueryDocumentSnapshot> combinedDocs = stockTransferSnapshot.docs;
@@ -2491,6 +2508,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     return wareHouseRow;
   }
+
+
 
 
 

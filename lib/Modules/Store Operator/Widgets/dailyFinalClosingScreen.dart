@@ -59,7 +59,10 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1,value,child) {
-
+          // WidgetsBinding.instance.addPostFrameCallback((_) {
+          //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+          //   provider.refreshRouteStockData(routeName??'');
+          // });
           // Initialize these lists
 
           List<Map<String, dynamic>> fiveGallonLoadingList = [];
@@ -67,26 +70,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
           fiveGallonLoadingList = value.fiveGallonLoadingListForRoute;
           fiveGallonUnloadingList = value.fiveGallonUnloadingListForRoute;
 
-          bool hasLoadedItems =
-              fiveGallonLoadingList.isNotEmpty ||
-                  value.petBottlesLoadingListForRoute.isNotEmpty ||
-                  value.accessoriesLoadingListForRoute.isNotEmpty;
 
-          bool hasUnloadedItems =
-              fiveGallonUnloadingList.isNotEmpty ||
-                  value.petBottlesUnloadingListForRoute.isNotEmpty ||
-                  value.accessoriesUnloadingListForRoute.isNotEmpty;
-
-          bool hasOnlyLoadedItems =
-              hasLoadedItems && !hasUnloadedItems;
-
-          bool hasBothLoadedAndUnloadedItems =
-              hasLoadedItems && hasUnloadedItems;
-
-          bool hasOnlyUnloadedItems =
-              !hasLoadedItems && hasUnloadedItems;
-
-          List<String> allTransferIds = value.getAllTransferIdsForRoute();
 
           List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
             Set<String> productNames = {};
@@ -109,11 +93,31 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
           );
 
           // Get all unique accessory product names
-          List<String> allAccessoryProducts = getAllUniqueProductNames(
+          List<Map<String, dynamic>> totalAccessoriesStock =
+          value.calculateTotalStockForDailyClosingRoute(
               value.accessoriesLoadingListForRoute,
               value.accessoriesUnloadingListForRoute
           );
 
+          List<String> getAllUniqueAccessoryNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
+            Set<String> productNames = {};
+
+            for (var item in list1) {
+              productNames.add(item["productName"]);
+            }
+
+            for (var item in list2) {
+              productNames.add(item["productName"]);
+            }
+
+            return productNames.toList();
+          }
+
+
+          List<String> allAccessoryProducts = getAllUniqueAccessoryNames(
+              value.accessoriesLoadingListForRoute,
+              value.accessoriesUnloadingListForRoute
+          );
 
           return Scaffold(
               backgroundColor: whiteF7F7,
@@ -168,6 +172,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                       ),
                       sizedBoxHT5,
                       // Five Gallon Bottles Section
+                      // fiveGallonLoadingList.isEmpty?SizedBox():
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4),
                         child: Text_Widget(
@@ -178,6 +183,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                       ),
                       sizedBoxHT5,
                       // Five Gallon Products List
+                      // fiveGallonLoadingList.isEmpty?SizedBox():
                       ListView.builder(
                         shrinkWrap: true,
                         physics: NeverScrollableScrollPhysics(),
@@ -228,33 +234,26 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                         itemBuilder: (context, index) {
                           String productName = allPetBottleProducts[index];
 
-                          // Find loaded quantity or default to 0
-                          int loadedCount = 0;
-                          var loadedItem = value.petBottlesLoadingListForRoute
-                              .firstWhere((e) => e["productName"] == productName,
-                              orElse: () => {"quantity": 0});
-                          if (loadedItem.containsKey("quantity")) {
-                            loadedCount = loadedItem["quantity"] ?? 0;
-                          }
+                          int loadedQuantity = value.petBottlesLoadingListForRoute
+                              .where((item) => item['productName'].toString() == productName)
+                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                              .fold(0, (prev, quantity) => prev + quantity);
 
-                          // Find unloaded quantity or default to 0
-                          int unloadedCount = 0;
-                          var unloadedItem = value.petBottlesUnloadingListForRoute
-                              .firstWhere((e) => e["productName"] == productName,
-                              orElse: () => {"quantity": 0});
-                          if (unloadedItem.containsKey("quantity")) {
-                            unloadedCount = unloadedItem["quantity"] ?? 0;
-                          }
+                          // Calculate unloaded quantities
+                          int unloadedQuantity = value.petBottlesUnloadingListForRoute
+                              .where((item) => item['productName'].toString() == productName)
+                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                              .fold(0, (prev, quantity) => prev + quantity);
 
                           return ProductCard(
                             productName: productName,
                             productImage: petBottleImg[index % petBottleImg.length],
-                            loadedCount: loadedCount,
-                            unloadedCount: unloadedCount,
+                            loadedCount: loadedQuantity,
+                            unloadedCount: unloadedQuantity,
                           );
                         },
                       ),
-                      allAccessoryProducts.isEmpty?SizedBox():
+                      totalAccessoriesStock.isEmpty?SizedBox():
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Text_Widget(
@@ -271,32 +270,26 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                         itemBuilder: (context, index) {
                           String productName = allAccessoryProducts[index];
 
-                          // Find loaded quantity or default to 0
-                          int loadedCount = 0;
-                          var loadedItem = value.accessoriesLoadingListForRoute
-                              .firstWhere((e) => e["productName"] == productName,
-                              orElse: () => {"quantity": 0});
-                          if (loadedItem.containsKey("quantity")) {
-                            loadedCount = loadedItem["quantity"] ?? 0;
-                          }
+                          // Calculate loaded quantities for accessories
+                          int loadedQuantity = value.accessoriesLoadingListForRoute
+                              .where((item) => item['productName'].toString() == productName)
+                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                              .fold(0, (prev, quantity) => prev + quantity);
 
-                          // Find unloaded quantity or default to 0
-                          int unloadedCount = 0;
-                          var unloadedItem = value.accessoriesUnloadingListForRoute
-                              .firstWhere((e) => e["productName"] == productName,
-                              orElse: () => {"quantity": 0});
-                          if (unloadedItem.containsKey("quantity")) {
-                            unloadedCount = unloadedItem["quantity"] ?? 0;
-                          }
+                          // Calculate unloaded quantities for accessories
+                          int unloadedQuantity = value.accessoriesUnloadingListForRoute
+                              .where((item) => item['productName'].toString() == productName)
+                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                              .fold(0, (prev, quantity) => prev + quantity);
 
                           return ProductCard(
-                            productName: productName,
-                            productImage: petBottleImg[index % petBottleImg.length],
-                            loadedCount: loadedCount,
-                            unloadedCount: unloadedCount,
+                              productName: productName,
+                              productImage: petBottleImg[index % petBottleImg.length],
+                              loadedCount: loadedQuantity,
+                              unloadedCount: unloadedQuantity,
                           );
-                        },
-                      ),
+                    },
+                  ),
 
                   //
                   //       // only loaded ............
@@ -813,6 +806,7 @@ class ProductCard extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
+      margin: EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       //margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
       width: width / 1.1,

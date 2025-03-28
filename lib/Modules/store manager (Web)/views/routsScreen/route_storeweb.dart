@@ -1679,7 +1679,6 @@ class ExecutiveListManager extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: InkWell(
                               onTap: () {
-                                value3.getStoreManagerApprovalPendingRoute();
                                 value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedRouteee(item);
 

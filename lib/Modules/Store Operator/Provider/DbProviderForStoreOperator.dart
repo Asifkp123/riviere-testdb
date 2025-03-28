@@ -20,6 +20,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getAllStaffDetails();
     getPendingData();
     getAllProductsNameForReport();
+    reloadStockTransferDataLists();
     // getTransferReport();
     // getNotification();
     // getStockTranfer();
@@ -174,12 +175,52 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // get Products............
 
+  List<LoadedClass> loadingList = [];
+  List<UnloadedClass> unloadedList = [];
+  Future<void> reloadStockTransferDataLists() async {
+    try {
+
+      loadingList.clear();
+
+
+      unloadedList.clear();
+
+
+      var productData = await db.collection("PRODUCTS").get();
+
+      for (var doc in productData.docs) {
+        Map<String, dynamic> productMap = doc.data();
+
+        LoadedClass loadedProduct = LoadedClass(
+          productId: productMap['PRODUCT_ID'] ?? '',
+          productName: productMap['PRODUCT_NAME'] ?? '',
+          productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          quantity: 0,
+        );
+
+
+        UnloadedClass unloadedProduct = UnloadedClass(
+          productId: productMap['PRODUCT_ID'] ?? '',
+          productName: productMap['PRODUCT_NAME'] ?? '',
+          productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          quantity: 0,
+        );
+
+
+        loadingList.add(loadedProduct);
+        unloadedList.add(unloadedProduct);
+      }
+
+      notifyListeners();
+    } catch (error) {
+      print("Stock Transfer ഡാറ്റ പുനഃലോഡ് ചെയ്യുന്നതിൽ പിഴവ്: $error");
+    }
+  }
+
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
 
-  List<LoadedClass> loadingList = [];
-  List<UnloadedClass> unloadedList = [];
 
   Future<void> getAllProducts() async {
 
@@ -204,19 +245,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           // add loadedList inside all product......
 
-          LoadedClass loadedProduct = LoadedClass(
-            productId: productMap['PRODUCT_ID'] ?? '',
-            productName: productMap['PRODUCT_NAME'] ?? '',
-            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-            quantity: 0,
-          );
 
-          UnloadedClass unloadedProduct = UnloadedClass(
-            productId: productMap['PRODUCT_ID'] ?? '',
-            productName: productMap['PRODUCT_NAME'] ?? '',
-            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-            quantity: 0,
-          );
 
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
               productMap);
@@ -240,8 +269,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 regionalPrices,
               );
               accessoriesList.add(accessoryProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
               break;
 
             case 'Pet Bottles':
@@ -261,8 +289,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
               );
               petBottlesList.add(petBottleProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
               break;
 
             case 'Five Gallon Bottle':
@@ -281,8 +308,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 regionalPrices,
               );
               fiveGallonList.add(fiveGallonProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
               break;
           }
         }
@@ -497,53 +523,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  StockTransferClass? stockTransferDataRoute;
-
-  Future<void> getTransferDataForRoute(String routeName) async {
-    try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeName)
-          .get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        final doc = querySnapshot.docs.first;
-        final data = doc.data() as Map<String, dynamic>;
-
-
-        stockTransferDataRoute = StockTransferClass(
-          transferId: doc.id,
-          routeNumber: data['ROUTE_NUMBER'] ?? '',
-          regionId: data['ROUTE_ID'] ?? '',
-          addedDate: data['DATE'] ?? '',
-          transferStatus: data['TRANSFER_STATUS'] ?? 'Pending',
-
-          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] ?? 0,
-          emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-
-
-          unloadedFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
-          unloadedEmptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-        );
-
-        print("Loaded transfer data for route: $routeName");
-        print("unloadedFiveGallonBottle: ${stockTransferData
-            ?.unloadedFiveGallonBottle}");
-        print("unloadedEmptyFiveGallonBottle: ${stockTransferData
-            ?.unloadedEmptyFiveGallonBottle}");
-
-
-        await getProductsForTransfer(doc.id);
-      } else {
-        print("No transfer data found for route: $routeName");
-      }
-
-      notifyListeners();
-    } catch (e) {
-      print("Error loading transfer data for route $routeName: $e");
-    }
-  }
-
   // get salesExecutive Stock Detaila......................
 
   List<Map<String, dynamic>> petBottlesBalanceList = [];
@@ -566,7 +545,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       );
       isLoading = true;
       print("Starting to fetch data for executive: $executiveName");
-
 
       loadingList.clear();
       unloadedList.clear();
@@ -613,7 +591,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // Process five gallon bottles
         if (transferType == "LOADED") {
-          // Add to loaded totals
           int loadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int loadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
@@ -700,10 +677,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
           }
         }
         else if (transferType == "UNLOADED") {
-          // Add to unloaded totals
           int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
+          totalFiveGallon -= unloadedFiveGallon;
+          totalEmptyFiveGallon -= unloadedEmptyFiveGallon;
+
+          // Track total unloaded quantities (for reference)
           totalUnloadedFiveGallon += unloadedFiveGallon;
           totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
 
@@ -737,50 +717,84 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 int quantity = product["quantity"] ?? 0;
 
                 if (category.toLowerCase() == "pet bottles") {
-                  // Add to unloaded pet bottles map
-                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) + quantity;
+                  // MODIFY: Subtract unloaded quantities for PET bottles
+                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) - quantity;
 
-                  // Add to UI unloading list
-                  unloadedList.add(UnloadedClass(
-                      productId: product["productId"] ?? "",
-                      productName: productName,
-                      productCategory: "Pet Bottles",
-                      quantity: quantity,
-                      transferType: "UNLOADED",
-                      transferId: transferId
-                  ));
+                  // Check if product already exists in unloading list
+                  var existingProductIndex = petBottlesUnloadingList.indexWhere(
+                          (item) => item['productName'] == productName
+                  );
 
-                  // Add to pet bottles unloading list
-                  petBottlesUnloadingList.add({
-                    'productId': product["productId"] ?? "",
-                    'productName': productName,
-                    'quantity': quantity,
-                    'transferType': 'UNLOADED',
-                    'transferId': transferId
-                  });
+                  if (existingProductIndex == -1) {
+                    // If product doesn't exist, add to unloading list
+                    petBottlesUnloadingList.add({
+                      'productId': product["productId"] ?? "",
+                      'productName': productName,
+                      'quantity': quantity,
+                      'transferType': 'UNLOADED',
+                      'transferId': transferId
+                    });
+
+                    unloadedList.add(UnloadedClass(
+                        productId: product["productId"] ?? "",
+                        productName: productName,
+                        productCategory: "Pet Bottles",
+                        quantity: quantity,
+                        transferType: "UNLOADED",
+                        transferId: transferId
+                    ));
+                  } else {
+                    // MODIFY: If product exists, subtract its quantity
+                    petBottlesUnloadingList[existingProductIndex]['quantity'] -= quantity;
+
+                    // Update UI unloaded list
+                    for (var i = 0; i < unloadedList.length; i++) {
+                      if (unloadedList[i].productName == productName) {
+                        unloadedList[i].quantity -= quantity;
+                        break;
+                      }
+                    }
+                  }
                 }
                 else if (category.toLowerCase() == "accessories") {
-                  // Add to unloaded accessories map
-                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) + quantity;
+                  // MODIFY: Subtract unloaded quantities for accessories
+                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) - quantity;
 
-                  // Add to UI unloading list
-                  unloadedList.add(UnloadedClass(
-                      productId: product["productId"] ?? "",
-                      productName: productName,
-                      productCategory: "Accessories",
-                      quantity: quantity,
-                      transferType: "UNLOADED",
-                      transferId: transferId
-                  ));
+                  // Check if product already exists in unloading list
+                  var existingProductIndex = accessoriesUnloadingList.indexWhere(
+                          (item) => item['productName'] == productName
+                  );
 
-                  // Add to accessories unloading list
-                  accessoriesUnloadingList.add({
-                    'productId': product["productId"] ?? "",
-                    'productName': productName,
-                    'quantity': quantity,
-                    'transferType': 'UNLOADED',
-                    'transferId': transferId
-                  });
+                  if (existingProductIndex == -1) {
+                    // If product doesn't exist, add to unloading list
+                    accessoriesUnloadingList.add({
+                      'productId': product["productId"] ?? "",
+                      'productName': productName,
+                      'quantity': quantity,
+                      'transferType': 'UNLOADED',
+                      'transferId': transferId
+                    });
+
+                    unloadedList.add(UnloadedClass(
+                        productId: product["productId"] ?? "",
+                        productName: productName,
+                        productCategory: "Accessories",
+                        quantity: quantity,
+                        transferType: "UNLOADED",
+                        transferId: transferId
+                    ));
+                  } else {
+                    // MODIFY: If product exists, subtract its quantity
+                    accessoriesUnloadingList[existingProductIndex]['quantity'] -= quantity;
+
+                    // Update UI unloaded list
+                    for (var i = 0; i < unloadedList.length; i++) {
+                      if (unloadedList[i].productName == productName) {
+                        unloadedList[i].quantity -= quantity;
+                        break;
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -877,13 +891,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (petBottlesBalanceListUI.isNotEmpty || accessoriesBalanceListUI.isNotEmpty) {
         setViewMode(loaded: false, unloaded: false, balance: true);
       } else if (petBottlesLoadingList.isNotEmpty || accessoriesLoadingList.isNotEmpty) {
-
         setViewMode(loaded: true, unloaded: false, balance: false);
       } else if (petBottlesUnloadingList.isNotEmpty || accessoriesUnloadingList.isNotEmpty) {
-
         setViewMode(loaded: false, unloaded: true, balance: false);
       } else {
-
         setViewMode(loaded: true, unloaded: false, balance: false);
       }
 
@@ -903,7 +914,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Stack trace: $stackTrace");
     }
   }
-
   // hiding........
   bool showLoaded = true;
   bool showUnloaded = false;
@@ -981,7 +991,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<Map<String, dynamic>> accessoriesUnloadingListt = [];
   List<String> _transferIds = [];
 
-// Add this method to your DbProviderForStoreOperator class
   void updateLists({
     required List<Map<String, dynamic>> fiveGallonLoadingList,
     required List<Map<String, dynamic>> fiveGallonUnloadingList,
@@ -990,11 +999,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     required List<Map<String, dynamic>> accessoriesLoadingList,
     required List<Map<String, dynamic>> accessoriesUnloadingList,
   }) {
-    // Deep copy ഉപയോഗിച്ച് ഓരോ ലിസ്റ്റും പുനരുൽപ്പാദിപ്പിക്കുക
+
     this.fiveGallonLoadingListt = List<Map<String, dynamic>>.from(fiveGallonLoadingList);
     this.fiveGallonUnloadingListt = List<Map<String, dynamic>>.from(fiveGallonUnloadingList);
 
-    // IMPORTANT FIX: Make sure we're fully copying the lists
+
     this.petBottlesLoadingListt = List<Map<String, dynamic>>.from(petBottlesLoadingList);
     this.petBottlesUnloadingListt = List<Map<String, dynamic>>.from(petBottlesUnloadingList);
     this.accessoriesLoadingListt = List<Map<String, dynamic>>.from(accessoriesLoadingList);
@@ -1105,6 +1114,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> getStockTransferForRouteStock(String routeNumber) async {
     try {
+
       _stockTransferDataForRoute = StockTransferClass(
         fiveGallonBottle: 0,
         emptyFiveGallonBottle: 0,
@@ -1113,7 +1123,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       );
       isLoading = true;
       print("Starting to fetch data for route: $routeNumber");
-
 
       routeLoadingList.clear();
       routeUnloadedList.clear();
@@ -1129,14 +1138,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesBalanceListUIForRoute.clear();
       notifyListeners();
 
-      DateTime now = DateTime.now();
-      DateTime todayStart = DateTime(now.year, now.month, now.day);
-      DateTime tomorrowStart = todayStart.add(Duration(days: 1));
-
       var querySnapshot = await db.collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
-          .where("ADDED_DATE", isLessThan: Timestamp.fromDate(tomorrowStart))
           .get();
 
       print("Query returned ${querySnapshot.docs.length} documents");
@@ -1166,7 +1169,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // Process five gallon bottles
         if (transferType == "LOADED") {
-          // Add to loaded totals
           int loadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int loadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
@@ -1230,7 +1232,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                   accessoriesLoaded[productName] = (accessoriesLoaded[productName] ?? 0) + quantity;
 
                   // Add to UI loading list
-                  routeLoadingList .add(LoadedClass(
+                  routeLoadingList.add(LoadedClass(
                       productId: product["productId"] ?? "",
                       productName: productName,
                       productCategory: "Accessories",
@@ -1252,11 +1254,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
         }
+
         else if (transferType == "UNLOADED") {
-          // Add to unloaded totals
           int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
+          totalFiveGallon -= unloadedFiveGallon;
+          totalEmptyFiveGallon -= unloadedEmptyFiveGallon;
+
+          // Track total unloaded quantities (for reference)
           totalUnloadedFiveGallon += unloadedFiveGallon;
           totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
 
@@ -1290,50 +1296,84 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 int quantity = product["quantity"] ?? 0;
 
                 if (category.toLowerCase() == "pet bottles") {
-                  // Add to unloaded pet bottles map
-                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) + quantity;
+                  // MODIFY: Subtract unloaded quantities for PET bottles
+                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) - quantity;
 
-                  // Add to UI unloading list
-                  routeUnloadedList.add(UnloadedClass(
-                      productId: product["productId"] ?? "",
-                      productName: productName,
-                      productCategory: "Pet Bottles",
-                      quantity: quantity,
-                      transferType: "UNLOADED",
-                      transferId: transferId
-                  ));
+                  // Check if product already exists in unloading list
+                  var existingProductIndex = petBottlesUnloadingListForRoute.indexWhere(
+                          (item) => item['productName'] == productName
+                  );
 
-                  // Add to pet bottles unloading list
-                  petBottlesUnloadingListForRoute.add({
-                    'productId': product["productId"] ?? "",
-                    'productName': productName,
-                    'quantity': quantity,
-                    'transferType': 'UNLOADED',
-                    'transferId': transferId
-                  });
+                  if (existingProductIndex == -1) {
+                    // If product doesn't exist, add to unloading list
+                    petBottlesUnloadingListForRoute.add({
+                      'productId': product["productId"] ?? "",
+                      'productName': productName,
+                      'quantity': quantity,
+                      'transferType': 'UNLOADED',
+                      'transferId': transferId
+                    });
+
+                    routeUnloadedList.add(UnloadedClass(
+                        productId: product["productId"] ?? "",
+                        productName: productName,
+                        productCategory: "Pet Bottles",
+                        quantity: quantity,
+                        transferType: "UNLOADED",
+                        transferId: transferId
+                    ));
+                  } else {
+                    // MODIFY: If product exists, subtract its quantity
+                    petBottlesUnloadingListForRoute[existingProductIndex]['quantity'] -= quantity;
+
+                    // Update UI unloaded list
+                    for (var i = 0; i < routeUnloadedList.length; i++) {
+                      if (routeUnloadedList[i].productName == productName) {
+                        routeUnloadedList[i].quantity -= quantity;
+                        break;
+                      }
+                    }
+                  }
                 }
                 else if (category.toLowerCase() == "accessories") {
-                  // Add to unloaded accessories map
-                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) + quantity;
+                  // MODIFY: Subtract unloaded quantities for accessories
+                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) - quantity;
 
-                  // Add to UI unloading list
-                  routeUnloadedList.add(UnloadedClass(
-                      productId: product["productId"] ?? "",
-                      productName: productName,
-                      productCategory: "Accessories",
-                      quantity: quantity,
-                      transferType: "UNLOADED",
-                      transferId: transferId
-                  ));
+                  // Check if product already exists in unloading list
+                  var existingProductIndex = accessoriesUnloadingListForRoute.indexWhere(
+                          (item) => item['productName'] == productName
+                  );
 
-                  // Add to accessories unloading list
-                  accessoriesUnloadingListForRoute.add({
-                    'productId': product["productId"] ?? "",
-                    'productName': productName,
-                    'quantity': quantity,
-                    'transferType': 'UNLOADED',
-                    'transferId': transferId
-                  });
+                  if (existingProductIndex == -1) {
+                    // If product doesn't exist, add to unloading list
+                    accessoriesUnloadingListForRoute.add({
+                      'productId': product["productId"] ?? "",
+                      'productName': productName,
+                      'quantity': quantity,
+                      'transferType': 'UNLOADED',
+                      'transferId': transferId
+                    });
+
+                    routeUnloadedList.add(UnloadedClass(
+                        productId: product["productId"] ?? "",
+                        productName: productName,
+                        productCategory: "Accessories",
+                        quantity: quantity,
+                        transferType: "UNLOADED",
+                        transferId: transferId
+                    ));
+                  } else {
+                    // MODIFY: If product exists, subtract its quantity
+                    accessoriesUnloadingListForRoute[existingProductIndex]['quantity'] -= quantity;
+
+                    // Update UI unloaded list
+                    for (var i = 0; i < routeUnloadedList.length; i++) {
+                      if (routeUnloadedList[i].productName == productName) {
+                        routeUnloadedList[i].quantity -= quantity;
+                        break;
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1428,16 +1468,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       // Set view mode based on available data
       if (petBottlesBalanceListUIForRoute.isNotEmpty || accessoriesBalanceListUIForRoute.isNotEmpty) {
-
         setViewModeForRoute(loaded: false, unloaded: false, balance: true);
       } else if (petBottlesLoadingListForRoute.isNotEmpty || accessoriesLoadingListForRoute.isNotEmpty) {
-
         setViewModeForRoute(loaded: true, unloaded: false, balance: false);
       } else if (petBottlesUnloadingListForRoute.isNotEmpty || accessoriesUnloadingListForRoute.isNotEmpty) {
-
         setViewModeForRoute(loaded: false, unloaded: true, balance: false);
       } else {
-
         setViewModeForRoute(loaded: true, unloaded: false, balance: false);
       }
 
@@ -1539,8 +1575,103 @@ class DbProviderForStoreOperator with ChangeNotifier {
     return 0;
   }
 
-  List<String> getAllTransferIdsssForRoute() {
-    return _transferIdsForRoute;
+
+  ///////////////
+
+  // calculation for route closing page click time ...........
+
+  List<Map<String, dynamic>> calculateTotalStockForDailyClosingRoute(
+      List<Map<String, dynamic>> loadingList,
+      List<Map<String, dynamic>> unloadingList
+      ) {
+    // Create a map to store total quantities with unique identifier
+    Map<String, Map<String, dynamic>> totalQuantityMap = {};
+
+    // First, collect all unique product names from both lists
+    Set<String> allProducts = {
+      ...loadingList.map((item) => item['productName'].toString()),
+      ...unloadingList.map((item) => item['productName'].toString())
+    };
+
+    // Process each unique product
+    for (String productName in allProducts) {
+      // Calculate total loaded quantity with UNIQUE transaction tracking
+      int loadedQuantity = loadingList
+          .where((item) => item['productName'].toString() == productName)
+          .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+          .fold<int>(0, (prev, quantity) => prev + quantity);
+
+      // Calculate total unloaded quantity with UNIQUE transaction tracking
+      int unloadedQuantity = unloadingList
+          .where((item) => item['productName'].toString() == productName)
+          .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+          .fold<int>(0, (prev, quantity) => prev + quantity);
+
+      // Calculate final quantity
+      int finalQuantity = loadedQuantity - unloadedQuantity;
+
+      // Add to map, ensuring all products are included
+      totalQuantityMap[productName] = {
+        'productName': productName,
+        'quantity': finalQuantity,
+        'loadedQuantity': loadedQuantity,
+        'unloadedQuantity': unloadedQuantity
+      };
+    }
+
+    // Convert to list, including zero and negative quantities
+    return totalQuantityMap.values
+        .map((value) => Map<String, dynamic>.from(value))
+        .toList();
+  }
+
+
+  // calculation for closing page executive ...........
+
+
+   List<Map<String, dynamic>> calculateTotalStockForDailyClosingExecutive(
+      List<Map<String, dynamic>> loadingList,
+      List<Map<String, dynamic>> unloadingList
+      ) {
+    // Create a map to store total quantities with unique identifier
+    Map<String, Map<String, dynamic>> totalQuantityMap = {};
+
+    // First, collect all unique product names from both lists
+    Set<String> allProducts = {
+      ...loadingList.map((item) => item['productName'].toString()),
+      ...unloadingList.map((item) => item['productName'].toString())
+    };
+
+    // Process each unique product
+    for (String productName in allProducts) {
+      // Calculate total loaded quantity with UNIQUE transaction tracking
+      int loadedQuantity = loadingList
+          .where((item) => item['productName'].toString() == productName)
+          .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+          .fold<int>(0, (prev, quantity) => prev + quantity);
+
+      // Calculate total unloaded quantity with UNIQUE transaction tracking
+      int unloadedQuantity = unloadingList
+          .where((item) => item['productName'].toString() == productName)
+          .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+          .fold<int>(0, (prev, quantity) => prev + quantity);
+
+      // Calculate final quantity
+      int finalQuantity = loadedQuantity - unloadedQuantity;
+
+      // Add to map, ensuring all products are included
+      totalQuantityMap[productName] = {
+        'productName': productName,
+        'quantity': finalQuantity,
+        'loadedQuantity': loadedQuantity,
+        'unloadedQuantity': unloadedQuantity
+      };
+    }
+
+    // Convert to list, including zero and negative quantities
+    return totalQuantityMap.values
+        .map((value) => Map<String, dynamic>.from(value))
+        .toList();
   }
 
   // Add a method to get a list of all unique transfer IDs

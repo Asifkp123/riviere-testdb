@@ -24,10 +24,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   @override
 
   Widget build(BuildContext context) {
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //     provider.getAllProducts();
-    // });
+
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
@@ -568,6 +565,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             child: PrimaryButton_Widget(
               text: 'Continue',
               onPressed: () {
+
                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
 
