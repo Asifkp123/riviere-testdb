@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -348,63 +349,72 @@ class ActivitiesPendingTabScreenForCare extends StatelessWidget {
             ],
           ),
           sizedBoxHT16,
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                height: height/12.5,
-                width: width/3.8,
-                decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                      sizedBoxHT5,
-                      Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                    ],
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context,val,child) {
+              return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    height: height/12.5,
+                    width: width/3.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                          sizedBoxHT5,
+                          Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              sizedBoxWT5,
-              Container(
-                height: height/12.5,
-                width: width/7.5,
-                decoration: BoxDecoration(
-                  color: blue3F9D,
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+                  sizedBoxWT5,
+                  InkWell(
+                    onTap: () {
+                      val.exportActivityReportToExcel("PENDING",);
+                    },
+                    child: Container(
+                      height: height/12.5,
+                      width: width/7.5,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/images/excel icon.png",scale:4.5,),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Download",
+                            fontSize: width/108,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
                     ),
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 6,
-                      spreadRadius: -0.25,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset("assets/images/excel icon.png",scale:4.5,),
-                    sizedBoxWT5,
-                    Text_Widget(
-                      text: "Download",
-                      fontSize: width/108,
-                      fontweight: wt500,
-                      color: Colors.white,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
+              );
+            }
           ),
           sizedBoxHT20,
           Flexible(

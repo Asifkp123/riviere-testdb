@@ -441,38 +441,43 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT5,
-                  Container(
-                    height: height/12.5,
-                    width: width/7.5,
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/excel icon.png",scale:4.5,),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: "Download",
-                          fontSize: width/108,
-                          fontweight: wt500,
-                          color: Colors.white,
-                        ),
-                      ],
+                  InkWell(
+                    onTap: () {
+                      val.exportActivityReportToExcel("TICKET",);
+                    },
+                    child: Container(
+                      height: height/12.5,
+                      width: width/7.5,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/images/excel icon.png",scale:4.5,),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Download",
+                            fontSize: width/108,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -811,7 +816,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                 tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
                                                 tableCellText(activity.customerRegion, width, height),
                                                 tableCellText(activity.customerRoute, width, height),
-                                                tableCellText(activity.forwardedByName, width, height),
+                                                tableCellText(activity. forwardedByName, width, height),
                                                 tableCellText(activity.customerCategory, width, height),
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
@@ -825,7 +830,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.issue, width, height),
                                                 tableCellText(activity.complaintBrief, width, height),
                                                 // tableCellText("-----------", width, height),
-                                                tableCellText("Service Technician", width, height),
+                                                tableCellText(activity.assignedTo, width, height),
                                                 ///edit
                                                 TableCell(
                                                   child: Container(

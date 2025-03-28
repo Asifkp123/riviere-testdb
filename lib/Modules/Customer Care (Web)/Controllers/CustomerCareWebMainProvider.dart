@@ -1,5 +1,5 @@
 import 'dart:math';
-
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:excel/excel.dart';
@@ -253,9 +253,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "CUSTOMER_MESSAGE": customerMessageController.text,
       "ASSIGN_TO": assignedTo,
       "ORDER_TIME": DateTime.now(),
+      "CALL_TYPE":"PHONEORDER",
     };
     await FirebaseFirestore.instance
         .collection("PHONE_ORDER_CUSTOMER")
+        .doc(phoneOrderId)
+        .set(phoneOrderData);
+    await FirebaseFirestore.instance
+        .collection("CUSTOMER_CARE_LOGS")
         .doc(phoneOrderId)
         .set(phoneOrderData);
     // clearPhoneOrder();
@@ -1565,7 +1570,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["FLOOR"]??"-",
           map["ROOM_NUMBER"]??"-",
           formattedVacationFromDate,
-          formattedVacationToDate
+          formattedVacationToDate,
+          map["ASSIGNED_TO"]??"-",
+          map["DELIVERY_DAY"]??"-"
 
       ));
 
@@ -1575,6 +1582,330 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     filterActivityList = List.from(activityList);
     notifyListeners();
   }
+
+  Future<void> exportActivityReportToExcel(String callType) async {
+    // Define headers and field mappings for each call type
+    Map<String, dynamic> callTypeConfigurations = {
+      "PENDING": {
+        "headers": ["Sl. No","Region" ,"Route","Agent Name","Customer Category", "Customer Name","Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": 'route',
+          "Agent Name": "agentName",
+          "Customer Category": 'customerCategory',
+          "Customer Name": "customerName",
+          "Customer ID": 'customerId',
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+        }
+      },
+      "TICKET": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
+          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name":"agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Delivery Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date": "date",
+          "Time": "time",
+          "Ticket Raised Date":"ticketRaisedDate",
+          "Ticket Raised Time":"ticketRaisedTime",
+          "Issue": "issue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
+      "ONVACATION": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
+          "Assigned To", "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Vacation Start Date": "vacationFromDate",
+          "Vacation End Date": "vacationToDate",
+          "Next Delivery Date": "nextDeliveryDate",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "OTHERCALL": {
+        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Name","Customer ID",
+          "Mobile Number", "Service Day","Date", "Time","Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region":"region",
+          "Route":"route",
+          "Agent Name": "agentName",
+          "Customer Name": "customerName",
+          "Customer Id": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "NEWCUSTOMER": {
+        "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
+          "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
+        "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
+          "Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region":"region",
+          "Route":"route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "Date of Enquiry":"createdAt",
+          "Follow Up Date":"followUpDate",
+          "5 Gallon Water":"followUpDate",
+          "Mini dispenser":"minidispenser",
+           "Assigned To":"assignedTo",
+          "Customer Status":"customerStatus",
+        }
+      },
+      "EXISTINGCUSTOMER": {
+        "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
+          "Customer Message","Assigned To","Date","Time","Customer Status"
+          "Assigned To"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region":"region",
+          "Route":"route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "5 Gallon Water":"followUpDate",
+          "Mini dispenser":"minidispenser",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date": "date",
+          "Time": "time",
+          "Customer Status":"customerStatus"
+        }
+      },
+      "SPLITACCOUNT": {
+        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Category",
+          "Existing Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "Building Name","Floor","Room No","New Customer Name",
+          "Customer Message","Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region":"region",
+          "Route":"route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "New Customer Name": "newCustomerName",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Customer Status":"customerStatus"
+        }
+      },
+      "LOCATIONSHIFT": {
+        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
+        "Prevoius Route","Previous Building","Previous Floor","Date","Time",
+          "Shifted Region","Shifted Route","Address","Location",
+          "Shifted Building","Shifted Floor","Shifted Room",
+          "Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Previous Region": "region",
+          "Prevoius Route": "route",
+          "Previous Building": "customerBuildingName",
+          "Previous Floor": "customerFloorNo",
+          "Date": "date",
+          "Time": "time",
+          "Shifted Region":"shiftedRegion",
+          "Shifted Route":"shiftedRoute",
+          "Address":"address",
+          "Location":"location",
+          "Shifted Building":"shiftedbuilding",
+          "Shifted Floor":"shiftedfloor",
+          "Shifted Room":"shiftedRoom",
+          "Assigned To": "assignedTo",
+          "Customer Status":"customerStatus"
+        }
+      }
+    };
+
+    // Get configuration for the specific call type
+    var config = callTypeConfigurations[callType];
+    if (config == null) {
+      print("Invalid call type: $callType");
+      return;
+    }
+
+    List<String> headers = List<String>.from(config["headers"]);
+    Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
+
+    // Create a new Excel workbook and worksheet
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = callType; // Name based on callType
+
+    // Main Heading (Merged and Centered)
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('$callType Report');
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Header Row in Bold (Row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    // Set headers dynamically
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 200 pixels wide
+
+    }
+
+    // Populate data rows dynamically
+    for (int i = 0; i < activityList.length; i++) {
+      final rowData = activityList[i];
+      final rowIndex = i + 3;
+
+      for (int j = 0; j < headers.length; j++) {
+        String headerName = headers[j];
+        String modelField = fieldMapping[headerName] ?? "";
+
+        // Use reflection to get the value dynamically
+        dynamic value = _getValueByFieldName(rowData, modelField);
+
+        if (value is num) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+        } else {
+          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+        }
+      }
+    }
+
+    // Save and download the Excel file
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
+
+// Helper method to get value by field name using reflection
+  dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
+    switch (fieldName) {
+      case 'sl': return model.sl;
+      case 'id': return model.id;
+      case 'callType': return model.callType;
+      case 'complaintBrief': return model.complaintBrief;
+      case 'createdAt': return model.createdAt;
+      case 'customerId': return model.customerId;
+      case 'customerMessage': return model.customerMessage;
+      case 'customerName': return model.customerName;
+      case 'customerPhoneNumber': return model.customerPhoneNumber;
+      case 'region': return model.customerRegion;
+      case 'route': return model.customerRoute;
+      case 'date': return model.date;
+      case 'forwardedById': return model.forwardedById;
+      case 'agentName': return model.forwardedByName;
+      case 'issue': return model.issue;
+      case 'role': return model.role;
+      case 'time': return model.time;
+      case 'customerBuildingName': return model.customerBuildingName;
+      case 'customerCategory': return model.customerCategory;
+      case 'customerDeliveryDay': return model.customerDeliveryDay;
+      case 'customerFloorNo': return model.customerFloorNo;
+      case 'customerRoomNo': return model.customerRoomNo;
+      case 'vacationFromDate': return model.vacationFromDate;
+      case 'vacationToDate': return model.vacationToDate;
+      case 'assignedTo': return model.assignedTo;
+      case 'deliveryDay': return model.deliveryDay;
+      // case 'dsrBottles': return model.dsrBottles;
+      // case 'address': return model.address;
+      // case 'followUpDate': return model.followUpDate;
+      // case 'fiveGallonBottle': return model.fiveGallonBottle;
+      // case 'minidispenser': return model.minidispenser;
+      // case 'customerStatus': return model.customerStatus;
+      // case 'newCustomerName': return model.newCustomerName;
+      // case 'shiftedRegion': return model.shiftedRegion;
+      // case 'shiftedRoute': return model.shiftedRoute;
+      // case 'shiftedbuilding': return model.shiftedBuilding;
+      // case 'shiftedfloor': return model.shiftedFloor;
+      // case 'shiftedfloor': return model.shiftedRoom;
+      // case 'location': return model.location;
+      default: return "";
+    }
+  }
+
+
 ///old fetch function
   // void fetchActivities(String callType)async{
   //   print("Activity fetch started for call type: $callType");

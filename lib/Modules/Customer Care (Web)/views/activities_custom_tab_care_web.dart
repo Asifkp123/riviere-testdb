@@ -86,8 +86,7 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/pending_actions.png",
                   label: "Pending",
                   index: 0, ontap: () {
-                  // carePro.fetchActivities("TICKET");
-                },
+                  carePro.fetchInitalActivities("PENDING");                },
                 ),
                 _buildTab(
                   iconsize: 4,
@@ -103,14 +102,18 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/phoneordericon.png",
                   label: "Phone Orders",
-                  index: 2, ontap: () {  },
+                  index: 2, ontap: () {
+                  carePro.fetchInitalActivities("PHONEORDER");
+                },
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/location icon.png",
                   label: "Location Shifted",
                   index: 3,
-                    ontap: () {  }
+                    ontap: () {
+                      carePro.fetchInitalActivities("LOCATIONSHIFT");
+                    }
                 ),
                 _buildTab(
                   ontap: () {
@@ -122,7 +125,9 @@ class _ActivitiesCustomTabCareWebState
                   index: 4,
                 ),
                 _buildTab(
-                  ontap: () {  },
+                  ontap: () {
+                    carePro.fetchInitalActivities("SPLITACCOUNT");
+                  },
                   iconsize: 4,
                   image: "assets/images/spliticon.png",
                   label: "Split Account",
@@ -152,7 +157,9 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/person.png",
                   label: "Existing Customer",
                   index: 8,
-                    ontap: () {  }
+                    ontap: () {
+                      carePro.fetchInitalActivities("EXISTINGCUSTOMER");
+                    }
                 ),
               ],
             ),
