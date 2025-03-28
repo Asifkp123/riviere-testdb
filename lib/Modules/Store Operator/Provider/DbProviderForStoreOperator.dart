@@ -20,6 +20,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getAllStaffDetails();
     getPendingData();
     getAllProductsNameForReport();
+    reloadStockTransferDataLists();
     // getTransferReport();
     // getNotification();
     // getStockTranfer();
@@ -174,12 +175,52 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // get Products............
 
+  List<LoadedClass> loadingList = [];
+  List<UnloadedClass> unloadedList = [];
+  Future<void> reloadStockTransferDataLists() async {
+    try {
+
+      loadingList.clear();
+
+
+      unloadedList.clear();
+
+
+      var productData = await db.collection("PRODUCTS").get();
+
+      for (var doc in productData.docs) {
+        Map<String, dynamic> productMap = doc.data();
+
+        LoadedClass loadedProduct = LoadedClass(
+          productId: productMap['PRODUCT_ID'] ?? '',
+          productName: productMap['PRODUCT_NAME'] ?? '',
+          productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          quantity: 0,
+        );
+
+
+        UnloadedClass unloadedProduct = UnloadedClass(
+          productId: productMap['PRODUCT_ID'] ?? '',
+          productName: productMap['PRODUCT_NAME'] ?? '',
+          productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          quantity: 0,
+        );
+
+
+        loadingList.add(loadedProduct);
+        unloadedList.add(unloadedProduct);
+      }
+
+      notifyListeners();
+    } catch (error) {
+      print("Stock Transfer ഡാറ്റ പുനഃലോഡ് ചെയ്യുന്നതിൽ പിഴവ്: $error");
+    }
+  }
+
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
 
-  List<LoadedClass> loadingList = [];
-  List<UnloadedClass> unloadedList = [];
 
   Future<void> getAllProducts() async {
 
@@ -204,19 +245,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           // add loadedList inside all product......
 
-          LoadedClass loadedProduct = LoadedClass(
-            productId: productMap['PRODUCT_ID'] ?? '',
-            productName: productMap['PRODUCT_NAME'] ?? '',
-            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-            quantity: 0,
-          );
 
-          UnloadedClass unloadedProduct = UnloadedClass(
-            productId: productMap['PRODUCT_ID'] ?? '',
-            productName: productMap['PRODUCT_NAME'] ?? '',
-            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-            quantity: 0,
-          );
 
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
               productMap);
@@ -240,8 +269,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 regionalPrices,
               );
               accessoriesList.add(accessoryProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
               break;
 
             case 'Pet Bottles':
@@ -261,8 +289,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
               );
               petBottlesList.add(petBottleProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
               break;
 
             case 'Five Gallon Bottle':
@@ -281,8 +308,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 regionalPrices,
               );
               fiveGallonList.add(fiveGallonProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
               break;
           }
         }

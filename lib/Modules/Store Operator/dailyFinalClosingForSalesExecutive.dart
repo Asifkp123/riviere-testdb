@@ -86,19 +86,19 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                   // Get all unique pet bottle product names
                   List<String> allPetBottleProducts = getAllUniqueProductNames(
-                      value.petBottlesLoadingListt,
-                      value.petBottlesUnloadingListt
+                      value.petBottlesLoadingList,
+                      value.petBottlesUnloadingList
                   );
 
                   // Get all unique accessory product names
                   List<Map<String, dynamic>> totalAccessoriesStock =
                   value.calculateTotalStockForDailyClosingExecutive(
-                      value.accessoriesLoadingListt,
-                      value.accessoriesUnloadingListt
+                      value.accessoriesLoadingList,
+                      value.accessoriesUnloadingList
                   );
                   List<String> allAccessoryProducts = getAllUniqueProductNames(
-                      value.accessoriesLoadingListForRoute,
-                      value.accessoriesUnloadingListt
+                      value.accessoriesLoadingList,
+                      value.accessoriesUnloadingList
                   );
 
                 return Scaffold(
@@ -214,13 +214,13 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                 String productName = allPetBottleProducts[index];
 
                                 // Find loaded quantity or default to 0
-                                int loadedQuantity = value.petBottlesLoadingListt
+                                int loadedQuantity = value.petBottlesLoadingList
                                     .where((item) => item['productName'].toString() == productName)
                                     .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
                                     .fold(0, (prev, quantity) => prev + quantity);
 
                                 // Calculate unloaded quantities
-                                int unloadedQuantity = value.petBottlesUnloadingListt
+                                int unloadedQuantity = value.petBottlesUnloadingList
                                     .where((item) => item['productName'].toString() == productName)
                                     .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
                                     .fold(0, (prev, quantity) => prev + quantity);
