@@ -1,3 +1,5 @@
+import '../../Sales Executive/models/customerDetailsModel.dart';
+
 class SalesManPhoneOrderModel{
 String phoneOrderId;
 String customerId;
@@ -26,7 +28,8 @@ SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
     this.deliveryTime,
     this.customerStatus,
     this.dndStatus,
-    this.orderByDate,this.fiveGallonBottle,
+    this.orderByDate,
+     this.fiveGallonBottle,
     this.customerPrice,
     this.cancelReason,
     this.cancelType,

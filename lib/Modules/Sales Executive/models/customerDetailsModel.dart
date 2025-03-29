@@ -496,8 +496,7 @@ class CustomerDetailsModel {
     );
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
-        fiveGallonBottle = FiveGallonBottleModel.fromMap(
-            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+        fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
       } catch (e) {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }

@@ -81,7 +81,7 @@ class EnquiryModel {
       order.buildingNumber,         // buildingNumber
       order.dndStatus,              // dndStatus
       "NO",                         // recentlyAdded (default)
-      order.customerStatus,                         // vacationStatus (default)
+      order.customerStatus,             // vacationStatus (default)
       "",                      // enquiryStatus (default)
       "",                 // followUpStatus (default)
       order.roomNumber,             // roomNumber

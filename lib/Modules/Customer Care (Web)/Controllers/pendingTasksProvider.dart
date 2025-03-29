@@ -267,7 +267,8 @@ class PendingTasksProvider with ChangeNotifier {
           formattedVacationFromDate,
           formattedVacationToDate,
           map["ASSIGNED_TO"]??"-",
-          map["DELIVERY_DAY"]??"-"
+          map["DELIVERY_DAY"]??"-",
+     "","","","","","","","","","","","","","","","",""
 
       ));
 

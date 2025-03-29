@@ -852,7 +852,7 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map["CUSTOMER_STATUS"]??"",
         map["DND_STATUS"]??"",
         orderDate,
-        map["FIVE_GALLON_BOTTLE"]??0,
+        map['FIVE_GALLON_BOTTLE']??0,
         map["CUSTOMER_PRICE"]??0,
         map["REASON"]??'',
         map["CANCELLATION_TYPE"]??'',
@@ -1116,20 +1116,20 @@ notifyAgreementPdf(bool value){
        // Base sales data
        populateBaseSalesData(salesMap, userData, customerData,key);
        // Process different agreement types
-       await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData);
-       await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData);
-       await processPetBottles(salesMap, customerData, key);
+       await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+       await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
 
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
-           await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData);
+           await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          } else {
-           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData);
+           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
        } else {
-         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData);
+         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
@@ -1184,7 +1184,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processExtraAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> extraAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
 
@@ -1197,13 +1197,13 @@ notifyAgreementPdf(bool value){
 
      if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
-           extraProductsMap, customerData, key, userData, "EXTRA", "Ex", extraAgreementGrandTotal);
+           extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
      }
    }
 
    Future<void> processReturnAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> returnAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
 
@@ -1217,12 +1217,12 @@ notifyAgreementPdf(bool value){
      if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
-           returnProductsMap, customerData, key, userData, "RETURN", "Rt", returnAgreementGrandTotal);
+           returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
      }
    }
 
    Future<void> processPetBottles(Map<String, dynamic> salesMap,
-       CustomerDetailsModel customerData, String key) async {
+       CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> productsMap = {};
      var selectedPetBottles = petBottlesWithTissueList
          .where((e) => e.isSelected && e.salesCount > 0)
@@ -1236,12 +1236,15 @@ notifyAgreementPdf(bool value){
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
        await db.collection("customers_test").doc(customerData.customerId).update(salesMap);
+       if(fromWhere=="PHONE_ORDER"){
+         await db.collection("PHONE_ORDERS").doc(phoneOrderId).update(salesMap);
+       }
      }
    }
 
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, Map<String, dynamic> cancelAgreementMap,
-       CustomerDetailsModel customerData, String key, Map<String, dynamic> userData) async {
+       CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      salesMap["STATUS"] = "CANCELLED";
 
      // Process lost agreement
@@ -1259,7 +1262,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", lostAgreementGrandTotal,
+           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal,
            extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
      }
 
@@ -1271,7 +1274,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || cancelProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, cancelAgreementMap, {}, cancelProductsMap,
-           customerData, key, userData, "CANCEL", "Cl", cancelAgreementGrandTotal,
+           customerData, key, userData, "CANCEL", "Cl", fromWhere,phoneOrderId,cancelAgreementGrandTotal,
            extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
      }
    }
@@ -1280,7 +1283,7 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData,
        String key,
-       Map<String, dynamic> userData) async {
+       Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      try {
        salesMap["STATUS"] = "CANCELLED";
        Map<String, dynamic> activeProductsMap = {};
@@ -1355,7 +1358,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processLostAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
@@ -1369,7 +1372,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", lostAgreementGrandTotal);
+           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
      }
    }
 
@@ -1408,7 +1411,7 @@ notifyAgreementPdf(bool value){
    Future<void> createAgreement( Map<String, dynamic> salesMap,
        Map<String, dynamic> agreementMap, Map<String, dynamic> updateFiveGallonMap,
        Map<String, dynamic> productsMap, CustomerDetailsModel customerData, String key,
-       Map<String, dynamic> userData, String agreementType, String prefix, double totalPrice,
+       Map<String, dynamic> userData, String agreementType, String prefix, String fromWhere,String phoneOrderId, double totalPrice,
        {Map<String, dynamic>? extraFields}) async {
      for (var paymentType in selectedPaymentTypes) {
        agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
@@ -1464,10 +1467,10 @@ notifyAgreementPdf(bool value){
        if (extraFields != null) ...extraFields,
      });
 
-     if (updateFiveGallonMap.isNotEmpty) {
-       await db.collection("customers_test")
-           .doc(customerData.customerId)
-           .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+     await db.collection("customers_test")
+         .doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+     if(fromWhere=="PHONE_ORDER"){
+       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
      }
 
      await db.collection("SERVICE_AGREEMENTS")

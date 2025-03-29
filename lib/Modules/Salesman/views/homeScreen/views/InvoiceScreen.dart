@@ -1467,17 +1467,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    for (var item in salesManPro.getSelectedProductsItems()) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: item.productName,
-                          saleType: item.plans,
-                          price: item.price,
-                          quantity: item.salesCount,
-                          amount: item.price * item.salesCount,
-                        ),
-                      );
-                    }
+
                     for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                       tableItems.add(
                         SalesTableItem(
