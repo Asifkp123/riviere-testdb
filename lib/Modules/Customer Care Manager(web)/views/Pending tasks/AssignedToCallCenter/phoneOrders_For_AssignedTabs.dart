@@ -9,16 +9,17 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../widgets/widget_for_customer_care_manager.dart';
 
-Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
+Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context) {
   final size = MediaQuery.of(context);
   double screenWidth = MediaQuery.of(context).size.width;
   double screenHeight = MediaQuery.of(context).size.height;
   double baseFontSize = (screenWidth / 1920) * 14;
   double baseIconSize = (screenWidth / 1920) * 20;
   double basePadding = (screenWidth / 1920) * 10;
-
 
   return Column(
     children: [
@@ -70,9 +71,9 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
           Flexible(
             flex: 3,
             child: Consumer<MainProvider>(
-                builder: (context,value,child) {
+                builder: (context, value, child) {
                   return InkWell(
-                    onTap: (){
+                    onTap: () {
                       value.selectCusFromDate(context);
                     },
                     child: Container(
@@ -102,21 +103,19 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                           sizedBoxWT5,
                           Flexible(
                             child: Consumer<MainProvider>(
-                                builder: (context,value,child) {
+                                builder: (context, value, child) {
                                   return Text(
                                     value.formattedCusFromDate,
                                     style: TextStyle(fontSize: baseFontSize, color: grey5454),
                                     overflow: TextOverflow.ellipsis,
                                   );
-                                }
-                            ),
+                                }),
                           ),
                         ],
                       ),
                     ),
                   );
-                }
-            ),
+                }),
           ),
           sizedBoxWT5,
 
@@ -124,9 +123,9 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
           Flexible(
             flex: 3,
             child: Consumer<MainProvider>(
-                builder: (context,val,child) {
+                builder: (context, val, child) {
                   return InkWell(
-                    onTap: (){
+                    onTap: () {
                       val.selectCusToDate(context);
                     },
                     child: Container(
@@ -165,16 +164,15 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                       ),
                     ),
                   );
-                }
-            ),
+                }),
           ),
           sizedBoxWT5,
           Flexible(
             flex: 3,
             child: Consumer<MainProvider>(
-                builder: (context,value,child) {
+                builder: (context, value, child) {
                   return InkWell(
-                    onTap: (){
+                    onTap: () {
                       value.selectCusWeekDate(context);
                     },
                     child: Container(
@@ -204,29 +202,27 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                           sizedBoxWT5,
                           Flexible(
                             child: Consumer<MainProvider>(
-                                builder: (context,value,child) {
+                                builder: (context, value, child) {
                                   return Text(
                                     value.formattedCusWeek,
                                     style: TextStyle(fontSize: baseFontSize, color: grey5454),
                                     overflow: TextOverflow.ellipsis,
                                   );
-                                }
-                            ),
+                                }),
                           ),
                         ],
                       ),
                     ),
                   );
-                }
-            ),
+                }),
           ),
           sizedBoxWT5,
           Flexible(
             flex: 3,
             child: Consumer<MainProvider>(
-                builder: (context,value,child) {
+                builder: (context, value, child) {
                   return InkWell(
-                    onTap: (){
+                    onTap: () {
                       value.selectCusMonthDate(context);
                     },
                     child: Container(
@@ -256,26 +252,24 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                           sizedBoxWT5,
                           Flexible(
                             child: Consumer<MainProvider>(
-                                builder: (context,value,child) {
+                                builder: (context, value, child) {
                                   return Text(
                                     value.formattedCusMonth,
                                     style: TextStyle(fontSize: baseFontSize, color: grey5454),
                                     overflow: TextOverflow.ellipsis,
                                   );
-                                }
-                            ),
+                                }),
                           ),
                         ],
                       ),
                     ),
                   );
-                }
-            ),
+                }),
           ),
           sizedBoxWT5,
           // Dropdowns
           Consumer<MainProvider>(
-              builder: (context,value1,child) {
+              builder: (context, value1, child) {
                 return Flexible(
                   flex: 2,
                   child: buildDropdownField(
@@ -289,12 +283,11 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                     baseIconSize,
                   ),
                 );
-              }
-          ),
+              }),
           sizedBoxWT5,
 
           Consumer<MainProvider>(
-              builder: (context,value2,child) {
+              builder: (context, value2, child) {
                 return Flexible(
                   flex: 2,
                   child: buildDropdownField(
@@ -308,11 +301,10 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                     baseIconSize,
                   ),
                 );
-              }
-          ),
+              }),
           sizedBoxWT5,
           Consumer<MainProvider>(
-              builder: (context,value2,child) {
+              builder: (context, value2, child) {
                 return Flexible(
                   flex: 2,
                   child: buildDropdownField(
@@ -326,8 +318,7 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                     baseIconSize,
                   ),
                 );
-              }
-          ),
+              }),
           sizedBoxWT5,
 
           // Search Button
@@ -369,9 +360,9 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
 
           // Replay Button
           Consumer<MainProvider>(
-              builder: (context,value,child) {
+              builder: (context, value, child) {
                 return InkWell(
-                  onTap: (){
+                  onTap: () {
                     value.rePlayPhone();
                   },
                   child: Container(
@@ -397,8 +388,7 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                     child: Icon(Icons.replay, color: whiteFFFF, size: baseIconSize),
                   ),
                 );
-              }
-          ),
+              }),
         ],
       ),
       sizedBoxHT20,
@@ -406,7 +396,7 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
         fit: FlexFit.tight,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal, // Enable horizontal scrolling
-          child: Consumer<MainProvider>(
+          child: Consumer<PendingTasksProvider>(
             builder: (context, val, _) {
               final headings = [
                 "SL.No", "Region", "Route", "Agent Name", "Customer Type","Customer Name",
@@ -416,76 +406,20 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
                 "Customer Message","Assigned To","Date of Delivery","Edit","Delivery Status","Call","CC Team Status","Agent","Date","Time"
               ];
 
-              final rowData = [
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Cancelled", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Pending", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-
-              ];
+              // Use filterpendingTaskList from MainProvider instead of hardcoded rowData
+              final rowData = val.filterpendingTaskList; // Assuming this is a List<List<String>> or similar
 
               final List<TableRow> dataRows = [];
               for (int index = 0; index < rowData.length; index++) {
                 dataRows.add(
                   _buildTableRow(
-                    rowData[index],
+                    _convertActivityModelToList(rowData[index]), // Convert model to List<String>
                     isHeading: false,
                     isOddRow: index % 2 == 1,
                   ),
                 );
               }
+
 
               return SingleChildScrollView(
                 scrollDirection: Axis.vertical,
@@ -509,6 +443,7 @@ Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
     ],
   );
 }
+
 TableRow _buildTableRow(
     List<String> cells, {
       required bool isHeading,
@@ -649,159 +584,51 @@ TableRow _buildTableRow(
       );
     }).toList(),
   );
+}// Helper function to convert ActivityModel to List<String>
+List<String> _convertActivityModelToList(ActivityModel activity) {
+  return [
+    activity.sl.toString(),
+    activity.id,
+    activity.callType,
+    activity.complaintBrief,
+    activity.createdAt,
+    activity.customerId,
+    activity.customerMessage,
+    activity.customerName,
+    activity.customerPhoneNumber,
+    activity.customerRegion,
+    activity.customerRoute,
+    activity.date,
+    activity.forwardedById,
+    activity.forwardedByName,
+    activity.issue,
+    activity.role,
+    activity.time,
+    activity.customerBuildingName,
+    activity.customerCategory,
+    activity.customerDeliveryDay,
+    activity.customerFloorNo,
+    activity.customerRoomNo,
+    activity.vacationFromDate,
+    activity.vacationToDate,
+    activity.assignedTo,
+    activity.deliveryDay,
+    activity.dsrShift,
+    activity.landMark,
+    activity.shiftedDate,
+    activity.shiftedBuildingName,
+    activity.shiftedBuildingNumber,
+    activity.shiftedFloor,
+    activity.shiftedLandmark,
+    activity.shiftedRoomNo,
+    activity.shiftedStreet,
+    activity.shiftedRegion,
+    activity.shiftedRoute,
+    activity.dsrBottles,
+    activity.location,
+    activity.streetName,
+    activity.mainRoad,
+    activity.fiveGallon,
+    activity.minidispenser
+  ];
 }
-
-
-// TableRow _buildTableRow(
-//     List<String> cells, {
-//       required bool isHeading,
-//       bool isOddRow = false,
-//     }) {
-//   return TableRow(
-//     decoration: BoxDecoration(
-//       color: isHeading
-//           ? blueDDF3
-//           : (isOddRow ? whiteF4F4 : whiteFFFF),
-//     ),
-//     children: cells.map((cell) {
-//       Widget content;
-//
-//       if (isHeading) {
-//         // Special case for Delivery Status and CC Team Status in headings
-//         if (cell == "Delivery Status" || cell == "CC Team Status") {
-//           content = _buildIconWithText(
-//             iconPath: 'assets/icons/filtericon.png',
-//             text: cell,
-//             iconColor: Colors.red,
-//             textColor: black1111,
-//           );
-//         } else {
-//           content = _buildDefaultText(cell, black1111, isHeading: true);
-//         }
-//       } else {
-//         // Non-heading row cells
-//         if (cell == "Delivery Status" || cell == "CC Team Status") {
-//           content = _buildIconWithText(
-//             iconPath: 'assets/icons/filtericon.png',
-//             text: cell,
-//             iconColor: Colors.red,
-//             textColor: black1111,
-//           );
-//         } else if (cell == "Pending") {
-//           content = _buildStatusContainer(cell, blueECFF, black1111);
-//         } else if (cell == "Delivered" || cell == "Completed") {
-//           content = _buildStatusContainer(cell, greenFFC7, black1111);
-//         } else if (cell == "Cancelled") {
-//           content = _buildStatusContainer(cell, redCBC8, black1111);
-//         } else if (cell == "Edit") {
-//           content = _buildActionButton(cell, Colors.blueAccent, whiteFFFF);
-//         } else if (cell == "Call") {
-//           content = _buildActionButton(
-//             "Call",
-//             Colors.blueAccent,
-//             whiteFFFF,
-//             onTap: () {
-//               // Handle Call action
-//             },
-//           );
-//         } else {
-//           content = _buildDefaultText(cell, black1111);
-//         }
-//       }
-//
-//       return _buildTableCell(content);
-//     }).toList(),
-//   );
-// }
-//
-// // Helper Methods (same as previous example)
-// Widget _buildTableCell(Widget content) {
-//   return Padding(
-//     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-//     child: content,
-//   );
-// }
-//
-// Widget _buildDefaultText(String text, Color textColor, {bool isHeading = false}) {
-//   return Text(
-//     text,
-//     textAlign: TextAlign.center,
-//     softWrap: false,
-//     overflow: TextOverflow.ellipsis,
-//     style: GoogleFonts.poppins(
-//       fontWeight: isHeading ? wt600 : wt500,
-//       fontSize: font12,
-//       color: textColor,
-//     ),
-//   );
-// }
-//
-// Widget _buildStatusContainer(String text, Color backgroundColor, Color textColor) {
-//   return Container(
-//     alignment: Alignment.center,
-//     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-//     decoration: BoxDecoration(
-//       color: backgroundColor,
-//       borderRadius: BorderRadius.circular(18),
-//     ),
-//     child: Text(
-//       text,
-//       style: GoogleFonts.poppins(
-//         fontWeight: wt500,
-//         fontSize: font12,
-//         color: textColor,
-//       ),
-//     ),
-//   );
-// }
-//
-// Widget _buildIconWithText({
-//   required String iconPath,
-//   required String text,
-//   required Color iconColor,
-//   required Color textColor,
-// }) {
-//   return Row(
-//     mainAxisAlignment: MainAxisAlignment.center,
-//     children: [
-//       Image.asset(
-//         iconPath,
-//         color: iconColor,
-//         height: 16, // Adjust icon size if needed
-//         width: 16,
-//       ),
-//       const SizedBox(width: 8),
-//       Text(
-//         text,
-//         style: GoogleFonts.poppins(
-//           fontWeight: wt500,
-//           fontSize: font12,
-//           color: textColor,
-//         ),
-//       ),
-//     ],
-//   );
-// }
-//
-// Widget _buildActionButton(String label, Color backgroundColor, Color textColor,
-//     {Function()? onTap}) {
-//   return GestureDetector(
-//     onTap: onTap,
-//     child: Container(
-//       alignment: Alignment.center,
-//       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-//       decoration: BoxDecoration(
-//         color: backgroundColor,
-//         borderRadius: BorderRadius.circular(8),
-//       ),
-//       child: Text(
-//         label,
-//         style: GoogleFonts.poppins(
-//           fontWeight: wt500,
-//           fontSize: font12,
-//           color: textColor,
-//         ),
-//       ),
-//     ),
-//   );
-// }
