@@ -89,9 +89,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
     _selected = "";
     _isRouteSelected = false;
     _selectedExecutiveDetails = null;
-    routeController.clear();
+
     notifyListeners();
   }
+
   // salesExecutive dropdown......
 
   void selectExecutive(String name) {
@@ -546,8 +547,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       isLoading = true;
       print("Starting to fetch data for executive: $executiveName");
 
-      loadingList.clear();
-      unloadedList.clear();
+      // loadingList.clear();
+      // unloadedList.clear();
       fiveGallonLoadingListt.clear();
       fiveGallonUnloadingListt.clear();
       petBottlesLoadingList.clear();
@@ -898,12 +899,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         setViewMode(loaded: true, unloaded: false, balance: false);
       }
 
-      print("Pet Bottles loading list length: ${petBottlesLoadingList.length}");
-      print("Accessories loading list length: ${accessoriesLoadingList.length}");
-      print("Pet Bottles unloading list length: ${petBottlesUnloadingList.length}");
-      print("Accessories unloading list length: ${accessoriesUnloadingList.length}");
-      print("Pet Bottles balance list length: ${petBottlesBalanceListUI.length}");
-      print("Accessories balance list length: ${accessoriesBalanceListUI.length}");
+
 
       isLoading = false;
       notifyListeners();
@@ -1009,12 +1005,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     this.accessoriesLoadingListt = List<Map<String, dynamic>>.from(accessoriesLoadingList);
     this.accessoriesUnloadingListt = List<Map<String, dynamic>>.from(accessoriesUnloadingList);
 
-    // print("Updated fiveGallonLoadingListt: ${this.fiveGallonLoadingListt}");
-    // print("Updated fiveGallonUnloadingListt: ${this.fiveGallonUnloadingListt}");
-    // print("Updated petBottlesLoadingListt: ${this.petBottlesLoadingListt}");  // Debug to see if data is received
-    // print("Updated petBottlesUnloadingListt: ${this.petBottlesUnloadingListt}");
-    // print("Updated accessoriesLoadingListt: ${this.accessoriesLoadingListt}");
-    // print("Updated accessoriesUnloadingListt: ${this.accessoriesUnloadingListt}");
+
 
     // Store original data for reference - FIXED to ensure we're using the local copies
     _originalLoadedData = {
@@ -1608,7 +1599,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .fold<int>(0, (prev, quantity) => prev + quantity);
 
       // Calculate final quantity
-      int finalQuantity = loadedQuantity - unloadedQuantity;
+      int finalQuantity = (loadedQuantity - unloadedQuantity).abs();
+
 
       // Add to map, ensuring all products are included
       totalQuantityMap[productName] = {
@@ -2220,9 +2212,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
   void calculateAndUpdateRemainingStock() {
     if (stockTransferData == null) return;
 
+    // Extract loaded and unloaded products
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
-
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
 
@@ -2230,9 +2222,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Map<String, dynamic> otherProducts =
       stockTransferData!.otherProducts as Map<String, dynamic>;
 
+      // Extract LOADED products
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
-
         for (var product in loadedProducts) {
           if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
@@ -2245,10 +2237,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       }
 
+      // Extract UNLOADED products
       if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<
-            dynamic>;
-
+        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
         for (var product in unloadedProducts) {
           if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
@@ -2262,52 +2253,55 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
     }
 
+    // Retain the full lists but reset their quantities
+    for (var item in loadingList) {
+      item.controller.text = '0';
+    }
 
-    List<Map<String, dynamic>> originalLoadedPetBottles = [];
+    for (var item in unloadedList) {
+      item.controller.text = '0';
+    }
+
+    // Update quantities for previously loaded products
     for (var bottle in loadedPetBottles) {
-      originalLoadedPetBottles.add(Map<String, dynamic>.from(bottle));
+      var matchingItem = loadingList.firstWhere(
+            (item) =>
+        item.productName == bottle['productName'] &&
+            item.productCategory == 'Pet Bottles',
+        orElse: () => loadingList.first,
+      );
+      matchingItem.controller.text = (bottle['quantity'] ?? 0).toString();
     }
 
-    List<Map<String, dynamic>> originalLoadedAccessories = [];
     for (var accessory in loadedAccessories) {
-      originalLoadedAccessories.add(Map<String, dynamic>.from(accessory));
+      var matchingItem = loadingList.firstWhere(
+            (item) =>
+        item.productName == accessory['productName'] &&
+            item.productCategory == 'Accessories',
+        orElse: () => loadingList.first,
+      );
+      matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
     }
 
-    Map<String, dynamic> remainingInventory = calculateRemainingInventory(
-        stockTransferData!,
-        loadedPetBottles,
-        unloadedPetBottles,
-        loadedAccessories,
-        unloadedAccessories
-    );
-
-
-    loadingList.removeWhere((item) => item.productCategory == "Pet Bottles");
-
-    for (var bottle in originalLoadedPetBottles) {
-      LoadedClass newItem = LoadedClass(
-        productName: bottle['productName'] ?? '',
-        productCategory: 'Pet Bottles',
-        productId: bottle['productId'] ?? '',
-        quantity: bottle['quantity'] ?? 0,
+    // Update quantities for previously unloaded products
+    for (var bottle in unloadedPetBottles) {
+      var matchingItem = unloadedList.firstWhere(
+            (item) =>
+        item.productName == bottle['productName'] &&
+            item.productCategory == 'Pet Bottles',
+        orElse: () => unloadedList.first,
       );
-
-      newItem.controller.text = newItem.quantity.toString();
-      loadingList.add(newItem);
+      matchingItem.controller.text = (bottle['quantity'] ?? 0).toString();
     }
 
-    loadingList.removeWhere((item) => item.productCategory == "Accessories");
-
-    for (var accessory in originalLoadedAccessories) {
-      LoadedClass newItem = LoadedClass(
-        productName: accessory['productName'] ?? '',
-        productCategory: 'Accessories',
-        productId: accessory['productId'] ?? '',
-        quantity: accessory['quantity'] ?? 0,
+    for (var accessory in unloadedAccessories) {
+      var matchingItem = unloadedList.firstWhere(
+            (item) =>
+        item.productName == accessory['productName'] &&
+            item.productCategory == 'Accessories',
+        orElse: () => unloadedList.first,
       );
-
-      newItem.controller.text = newItem.quantity.toString();
-      loadingList.add(newItem);
+      matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
     }
 
     notifyListeners();

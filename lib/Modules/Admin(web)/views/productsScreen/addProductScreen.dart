@@ -380,7 +380,7 @@ class AddProductScreen extends StatelessWidget {
                               }
 
                               addValue.backToPreviousPage();
-                              addValue.addProduct();
+                              addValue.addProduct(context1);
 
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
