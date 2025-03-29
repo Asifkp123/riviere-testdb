@@ -599,16 +599,22 @@ class AlertBox_ProcessCompletedForStoreManager extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text_Widget(
-                    text: 'Process Completed',
-                    fontSize: font16,
-                    fontweight: wt500,
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Text_Widget(
+                      text: 'Process Completed',
+                      fontSize: font16,
+                      fontweight: wt500,
+                    ),
                   ),
-                  Text_Widget(
-                    text:
-                        'Process successfully completed. Confirm to update inventory records.',
-                    fontSize: font12,
-                    fontweight: wt400,
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Text_Widget(
+                      text:
+                          'Process successfully completed. Confirm to update inventory records.',
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                   ),
                 ],
               ),

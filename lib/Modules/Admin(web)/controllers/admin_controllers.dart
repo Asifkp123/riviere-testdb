@@ -327,13 +327,18 @@ class AdminProvider with ChangeNotifier {
   void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
+    String stockId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    // Make sure regionNameController has value
+    String regionName = regionNameController.text.trim();
+    print("Region Name from controller: $regionName"); // ഡീബഗ്ഗിംഗിനായി
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
-      addRegion["REGION_ID"] = "R" + id;
+      addRegion["REGION_ID"] = id;
       addRegion["ADDED_DATE"] = DateTime.now();
     }
-    addRegion["REGION_NAME"] = regionNameController.text;
+    addRegion["REGION_NAME"] = regionName;
     addRegion["ADDED_BY"] = "";
 
     db
@@ -341,7 +346,30 @@ class AdminProvider with ChangeNotifier {
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then(
-      (value) {
+          (value) {
+        // STOCKS collection update with explicit region name
+        Map<String, dynamic> stockData = {
+          "TYPE": "Region",
+          "REGION_NAME": regionName, // Make sure this is set explicitly
+          "REGION_ID": id,
+          "TYPE_NAME": "Region",
+          "TYPE_ID": id,
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        };
+
+        print("Stock data being saved: $stockData"); // ഡീബഗ്ഗിംഗിനായി
+
+        // Use set with merge option to ensure all fields are updated
+        db.collection("STOCKS")
+            .doc(stockId)
+            .set(stockData, SetOptions(merge: true))
+            .then((_) {
+          print("Region stock updated with ID: $stockId");
+        }).catchError((error) {
+          print("Error updating stock data: $error");
+        });
+
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Successfully Added New Region"),
@@ -351,12 +379,14 @@ class AdminProvider with ChangeNotifier {
           HashMap<String, Object> logmap = HashMap();
           logmap["EDITED_BY"] = "";
           logmap["EDITED_TIME"] = DateTime.now();
+
           db
               .collection("REGIONS")
               .doc(oldId)
               .collection("LOGS")
               .doc(id)
               .set(logmap, SetOptions(merge: true));
+
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Region Edited Successfully"),
             backgroundColor: Colors.green,
@@ -1310,6 +1340,7 @@ class AdminProvider with ChangeNotifier {
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
       String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+      String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Get region ID
       String regionId = '';
@@ -1360,6 +1391,18 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
       };
+
+      Map<String, dynamic> stockData = {
+        "TYPE": _selectedJobRole,
+        "REGION_NAME": _selectedRegion,
+        "REGION_ID": regionId,
+        "TYPE_NAME":staffNameController.text ,
+        "TYPE_ID": staffId,
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK":0,
+        "EMPTY_FIVE_GALLON_BOTTLE_STOCK":0,
+      };
+
+      db.collection("STOCKS").doc(stockId).set(stockData);
 
       await db
           .collection("STAFF_DETAILS")
@@ -2101,28 +2144,44 @@ class AdminProvider with ChangeNotifier {
     };
 
 
-    Future.microtask(() {
+    Future.microtask(() async {
       db
           .collection("PRODUCTS")
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
 
+      List<String> stockDocIds = [];
+      try {
 
+        QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
 
-      for (var region in _regionsList) {
-        String regionId = region.regionId;
+        for (var doc in stockSnapshot.docs) {
+          stockDocIds.add(doc.id);
+        }
+
+        print("Fetched ${stockDocIds.length} stock document IDs");
+      } catch (e) {
+        print("Error fetching stock document IDs: $e");
+      }
+
 
 
         Map<String, dynamic> regionProductData = {
           "NAME": productNameController.text,
           "PRODUCT_ID":productId,
           "STOCK": 0,
-          "LAST_UPDATE": null,
+          "LAST_UPDATE": "",
         };
 
-        db.collection("STOCKS").doc(regionId).collection("PRODUCTS").
-        doc(productId).set(regionProductData, SetOptions(merge: true));
+      for (String stockDocId in stockDocIds) {
+        await db
+            .collection("STOCKS")
+            .doc(stockDocId)
+            .collection("PRODUCTS")
+            .doc(productId)
+            .set(regionProductData);
       }
+
 
     });
 
@@ -3958,7 +4017,6 @@ class AdminProvider with ChangeNotifier {
     String stockId = DateTime.now().millisecondsSinceEpoch.toString();
     String regionId = '';
     for (RegionModel region in regionList) {
-      // region id matches the selected region name
       if (region.regionName == _selectedRegionForAddRoute) {
         regionId = region.regionId;
         break;
@@ -3985,8 +4043,8 @@ class AdminProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK":0,
     };
 
-    db.collection("ROUTES").doc(routeId).set(RouteData);
     db.collection("STOCKS").doc(stockId).set(stockData);
+    db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
     notifyListeners();
   }

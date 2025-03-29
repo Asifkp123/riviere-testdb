@@ -977,6 +977,43 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+  // update Route status ...
+  Future<void> updateRouteStatus(String routeNumber) async {
+    try {
+      print("Updating status for route: $routeNumber");
+
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        print("No documents found for route: $routeNumber");
+        return;
+      }
+
+      print("Found ${querySnapshot.docs.length} documents for route: $routeNumber");
+
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+
+
+      for (DocumentSnapshot doc in querySnapshot.docs) {
+        print("Updating document ID: ${doc.id} for route: $routeNumber");
+        batch.update(doc.reference, {"TRANSFER_STATUS": "Approval Pending"});
+      }
+
+      await batch.commit();
+      print("Batch update completed successfully for route: $routeNumber");
+
+      notifyListeners();
+      return;
+    } catch (e) {
+      print("Error updating route status: $e");
+      throw e;
+    }
+  }
+
   // for passing the salesExecutive loaded and unloaded to dailyClosing page....
 
   List<Map<String, dynamic>> fiveGallonLoadingListt = [];

@@ -639,30 +639,307 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // add StockTranfer..............
+  // void addStockTranferStoreManager() async {
+  //   await loadCurrentStaffDetails();
+  //   String currentRoute = this.selectedRoute;
+  //   String LdocumentId = DateTime.now().millisecondsSinceEpoch.toString();
+  //   String UdocumentId = DateTime.now().millisecondsSinceEpoch.toString();
+  //   String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
+  //   String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
+  //   String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
+  //
+  //   //  OTHER PRODUCTS array
+  //   List<Map<String, dynamic>> loadedProducts = [];
+  //   List<Map<String, dynamic>> unloadedProducts = [];
+  //
+  //   // Check loaded products
+  //   List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
+  //       .where((product) =>
+  //   product.controller.text.isNotEmpty &&
+  //       int.parse(product.controller.text) > 0)
+  //       .toList();
+  //
+  //   // Check unloaded products
+  //   List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
+  //       .where((product) =>
+  //   product.controller.text.isNotEmpty &&
+  //       int.parse(product.controller.text) > 0)
+  //       .toList();
+  //
+  //   // Add loaded products
+  //   if (loadedProductsWithQuantity.isNotEmpty) {
+  //     for (var product in loadedProductsWithQuantity) {
+  //       loadedProducts.add({
+  //         'productName': product.productName,
+  //         'productCategory': product.productCategory,
+  //         'productId': product.productId,
+  //         'quantity': int.parse(product.controller.text),
+  //         'transferType': 'LOADED',
+  //         'transferId':
+  //         (unloadedProductsWithQuantity.isNotEmpty)
+  //             ? commonId
+  //             : loadedTransferId,
+  //       });
+  //       int quantityToTransfer = int.parse(product.controller.text);
+  //       QuerySnapshot stockQuery = await db.collection("STOCK_TRANSFER")
+  //           .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
+  //
+  //       if (stockQuery.docs.isNotEmpty) {
+  //         String stockDocId = stockQuery.docs.first.id;
+  //
+  //
+  //         await db.collection("STOCKS")
+  //             .doc(stockDocId)
+  //             .collection("PRODUCTS")
+  //             .doc(product.productId)
+  //             .update({
+  //           "STOCK": FieldValue.increment(-quantityToTransfer)
+  //         });
+  //
+  //
+  //         if (staffType == 'Route') {
+  //           // Query to find stock document for the route
+  //           QuerySnapshot routeStockQuery = await db.collection("STOCKS")
+  //               .where("TYPE", isEqualTo: "Route")
+  //               .where("TYPE_ID", isEqualTo: "Route$currentRoute")
+  //               .get();
+  //
+  //           if (routeStockQuery.docs.isNotEmpty) {
+  //             String routeStockDocId = routeStockQuery.docs.first.id;
+  //
+  //             await db.collection("STOCKS")
+  //                 .doc(routeStockDocId)
+  //                 .collection("PRODUCTS")
+  //                 .doc(product.productId)
+  //                 .update({
+  //               "STOCK": FieldValue.increment(quantityToTransfer)
+  //             });
+  //           }
+  //         } else if (staffType == "Sales Executive") {
+  //
+  //           QuerySnapshot executiveStockQuery = await db.collection("STOCKS")
+  //               .where("TYPE", isEqualTo: "Sales Executive")
+  //               .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+  //               .get();
+  //
+  //           if (executiveStockQuery.docs.isNotEmpty) {
+  //             String executiveStockDocId = executiveStockQuery.docs.first.id;
+  //
+  //
+  //             await db.collection("STOCKS")
+  //                 .doc(executiveStockDocId)
+  //                 .collection("PRODUCTS")
+  //                 .doc(product.productId)
+  //                 .update({
+  //               "STOCK": FieldValue.increment(quantityToTransfer)
+  //             });
+  //           }
+  //         }
+  //       }
+  //     }
+  //     clearSelection();
+  //     notifyListeners();
+  //   }
+  //
+  //   // Add unloaded products
+  //   if (unloadedProductsWithQuantity.isNotEmpty) {
+  //     for (var product in unloadedProductsWithQuantity) {
+  //       unloadedProducts.add({
+  //         'productName': product.productName,
+  //         'productCategory': product.productCategory,
+  //         'productId': product.productId,
+  //         'quantity': int.parse(product.controller.text),
+  //         'transferType': 'UNLOADED',
+  //         'transferId':
+  //         (loadedProductsWithQuantity.isNotEmpty)
+  //             ? commonId
+  //             : unloadedTransferId,
+  //       });
+  //
+  //       int quantityToTransfer = int.parse(product.controller.text);
+  //       if (staffType == 'Route') {
+  //         // Query to find stock document for the route
+  //         QuerySnapshot routeStockQuery = await db.collection("STOCKS")
+  //             .where("TYPE", isEqualTo: "Route")
+  //             .where("TYPE_ID", isEqualTo: "Route$currentRoute")
+  //             .get();
+  //
+  //         if (routeStockQuery.docs.isNotEmpty) {
+  //           String routeStockDocId = routeStockQuery.docs.first.id;
+  //
+  //           await db.collection("STOCKS")
+  //               .doc(routeStockDocId)
+  //               .collection("PRODUCTS")
+  //               .doc(product.productId)
+  //               .update({
+  //             "STOCK": FieldValue.increment(-quantityToTransfer)
+  //           });
+  //         }
+  //       } else if (staffType == "Sales Executive") {
+  //         QuerySnapshot executiveStockQuery = await db.collection("STOCKS")
+  //             .where("TYPE", isEqualTo: "Sales Executive")
+  //             .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+  //             .get();
+  //
+  //         if (executiveStockQuery.docs.isNotEmpty) {
+  //           String executiveStockDocId = executiveStockQuery.docs.first.id;
+  //
+  //           await db.collection("STOCKS")
+  //               .doc(executiveStockDocId)
+  //               .collection("PRODUCTS")
+  //               .doc(product.productId)
+  //               .update({
+  //             "STOCK": FieldValue.increment(-quantityToTransfer)
+  //           });
+  //         }
+  //       }
+  //
+  //       // for five gallon ...
+  //
+  //       if (int.tryParse(loadingFiveGallonBottleController.text) != null && int.parse(loadingFiveGallonBottleController.text) > 0) {
+  //         int filledBottles = int.parse(loadingFiveGallonBottleController.text);
+  //
+  //
+  //         QuerySnapshot prodUnitQuery = await db.collection("STOCK_TRANSFER")
+  //             .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+  //             .get();
+  //
+  //         if (prodUnitQuery.docs.isNotEmpty) {
+  //           String prodUnitDocId = prodUnitQuery.docs.first.id;
+  //
+  //           await db.collection("STOCKS")
+  //               .doc(prodUnitDocId)
+  //               .update({
+  //             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledBottles)
+  //           });
+  //         }
+  //
+  //
+  //         if (staffType == 'Route') {
+  //           QuerySnapshot routeQuery = await db.collection("STOCKS")
+  //               .where("TYPE", isEqualTo: "Route")
+  //               .where("TYPE_ID", isEqualTo: "Route$currentRoute")
+  //               .get();
+  //
+  //           if (routeQuery.docs.isNotEmpty) {
+  //             String routeDocId = routeQuery.docs.first.id;
+  //
+  //             await db.collection("STOCKS")
+  //                 .doc(routeDocId)
+  //                 .update({
+  //               "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledBottles)
+  //             });
+  //           }
+  //         } else if (staffType == "Sales Executive") {
+  //           QuerySnapshot execQuery = await db.collection("STOCKS")
+  //               .where("TYPE", isEqualTo: "Sales Executive")
+  //               .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+  //               .get();
+  //
+  //           if (execQuery.docs.isNotEmpty) {
+  //             String execDocId = execQuery.docs.first.id;
+  //
+  //             await db.collection("STOCKS")
+  //                 .doc(execDocId)
+  //                 .update({
+  //               "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledBottles)
+  //             });
+  //           }
+  //         }
+  //       }
+  //
+  //       QuerySnapshot productionUnitQuery = await db.collection("STOCK_TRANSFER")
+  //           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+  //           .get();
+  //
+  //       if (productionUnitQuery.docs.isNotEmpty) {
+  //         String productionUnitDocId = productionUnitQuery.docs.first.id;
+  //
+  //         await db.collection("STOCKS")
+  //             .doc(productionUnitDocId)
+  //             .collection("PRODUCTS")
+  //             .doc(product.productId)
+  //             .update({
+  //           "STOCK": FieldValue.increment(quantityToTransfer)
+  //         });
+  //       }
+  //     }
+  //   }
+  //
+  //   // Create document(s) in Firebase
+  //   if (loadedProductsWithQuantity.isNotEmpty) {
+  //     db.collection("STOCK_TRANSFER").doc(LdocumentId).set({
+  //       "ROUTE_NUMBER": currentRoute,
+  //       "REGION_NAME": currentStaffDetails?.staffRegion,
+  //       "REGION_ID": currentStaffDetails?.staffRegionId,
+  //       "TRANSFER_TYPE": "LOADED",
+  //       "TRANSFER_ID":
+  //       (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
+  //       "ID": LdocumentId,
+  //       "FILLED_FIVE_GALLON_BOTTLE":
+  //       int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+  //       "EMPTY_FIVE_GALLON_BOTTLE":
+  //       int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+  //       "OTHER_PRODUCTS": loadedProducts,
+  //       "ADDED_BY": currentStaffDetails?.staffId,
+  //       "ADDED_BY_TYPE":  currentStaffDetails?.staffJobRole,
+  //       "ADDED_DATE": DateTime.now(),
+  //       "TRANSFER_TO": staffType,
+  //       "TRANSFER_STATUS": "Pending",
+  //       "APPROVED_DATE": '',
+  //       "APPROVED_BY": '',
+  //       "APPROVED_USER_TYPE": '',
+  //       if (staffType ==
+  //           'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+  //     });
+  //   }
+  //
+  //   if (unloadedProductsWithQuantity.isNotEmpty) {
+  //     db.collection("STOCK_TRANSFER").doc(UdocumentId).set({
+  //       "ROUTE_NUMBER": currentRoute,
+  //       "REGION_NAME": '',
+  //       "REGION_ID": '',
+  //       "TRANSFER_TYPE": "UNLOADED",
+  //       "TRANSFER_ID":
+  //       (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
+  //       "ID": UdocumentId,
+  //       "FILLED_FIVE_GALLON_BOTTLE":
+  //       int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+  //       "EMPTY_FIVE_GALLON_BOTTLE":
+  //       int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+  //       "OTHER_PRODUCTS": unloadedProducts,
+  //       "ADDED_BY": 'sreerag',
+  //       "ADDED_BY_TYPE": '',
+  //       "ADDED_DATE": DateTime.now(),
+  //       "TRANSFER_TO": staffType,
+  //       "TRANSFER_STATUS": "Pending",
+  //       "APPROVED_DATE": '',
+  //       "APPROVED_BY": '',
+  //       "APPROVED_USER_TYPE": '',
+  //       if (staffType ==
+  //           'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+  //     });
+  //   }
+  //   notifyListeners();
+  // }
+
+
   void addStockTranferStoreManager() async {
+    await loadCurrentStaffDetails();
     String currentRoute = this.selectedRoute;
     String LdocumentId = DateTime.now().millisecondsSinceEpoch.toString();
     String UdocumentId = DateTime.now().millisecondsSinceEpoch.toString();
-    String loadedTransferId =
-    DateTime
-        .now()
-        .add(Duration(milliseconds: 1))
-        .millisecondsSinceEpoch
-        .toString();
-    String unloadedTransferId =
-    DateTime
-        .now()
-        .add(Duration(milliseconds: 2))
-        .millisecondsSinceEpoch
-        .toString();
-    String commonId =
-    DateTime
-        .now()
-        .add(Duration(milliseconds: 3))
-        .millisecondsSinceEpoch
-        .toString();
+    String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
+    String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
+    String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
 
-    // Initialize OTHER PRODUCTS array
+    // DEBUG: Print staff type and route
+    print("DEBUG: staffType...................................................... = $staffType");
+    print("DEBUG: currentRoute = $currentRoute");
+    print("DEBUG: selectedExecutive = $selectedExecutive");
+    print("DEBUG: currentStaffDetails?.staffId = ${currentStaffDetails?.staffId}");
+
+    //  OTHER PRODUCTS array
     List<Map<String, dynamic>> loadedProducts = [];
     List<Map<String, dynamic>> unloadedProducts = [];
 
@@ -680,6 +957,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         int.parse(product.controller.text) > 0)
         .toList();
 
+    // DEBUG: Print products
+    print("DEBUG: Loaded products count: ${loadedProductsWithQuantity.length}");
+    print("DEBUG: Unloaded products count: ${unloadedProductsWithQuantity.length}");
+
     // Add loaded products
     if (loadedProductsWithQuantity.isNotEmpty) {
       for (var product in loadedProductsWithQuantity) {
@@ -694,10 +975,115 @@ class StoreManagerWebProvider with ChangeNotifier {
               ? commonId
               : loadedTransferId,
         });
+        int quantityToTransfer = int.parse(product.controller.text);
+
+        // DEBUG: Print product details
+        print("DEBUG: Loading product: ${product.productName}, ID: ${product.productId}, Quantity: $quantityToTransfer");
+
+        // IMPORTANT CHANGE: Use STOCKS collection for production unit
+        QuerySnapshot stockQuery = await db.collection("STOCK_TRANSFER")
+            .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
+
+        // DEBUG: Print query result
+        print("DEBUG: Production unit query result count: ${stockQuery.docs.length}");
+
+        if (stockQuery.docs.isNotEmpty) {
+          String stockDocId = stockQuery.docs.first.id;
+          print("DEBUG: Production unit stock doc ID: $stockDocId");
+
+          await db.collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .doc(product.productId)
+              .update({
+            "STOCK": FieldValue.increment(-quantityToTransfer)
+          });
+          print("DEBUG: Decremented production unit stock for ${product.productId}");
+
+          // FIXED: Consistent staffType check
+          if (staffType == 'Route') {
+            // Query to find stock document for the route
+            QuerySnapshot routeStockQuery = await db.collection("STOCKS")
+                .where("TYPE", isEqualTo: "Route")
+                .where("TYPE_ID", isEqualTo: "Route$currentRoute")
+                .get();
+
+            print("DEBUG: Route stock query result count: ${routeStockQuery.docs.length}");
+
+            if (routeStockQuery.docs.isNotEmpty) {
+              String routeStockDocId = routeStockQuery.docs.first.id;
+              print("DEBUG: Route stock doc ID: $routeStockDocId");
+
+              await db.collection("STOCKS")
+                  .doc(routeStockDocId)
+                  .collection("PRODUCTS")
+                  .doc(product.productId)
+                  .update({
+                "STOCK": FieldValue.increment(quantityToTransfer)
+              });
+              print("DEBUG: Incremented route stock for ${product.productId}");
+            } else {
+              print("ERROR: Route stock document not found for Route$currentRoute");
+            }
+          }
+          // FIXED: Changed from "Sales Executive" to match staffType value
+          else if (staffType == "Sales Executive") {
+            print("DEBUG: Updating Sales Executive stock");
+            print("DEBUG: Looking for executive with ID: ${currentStaffDetails?.staffId}");
+
+            QuerySnapshot executiveStockQuery = await db.collection("STOCKS")
+                .where("TYPE", isEqualTo: "Sales Executive")
+                .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+                .get();
+
+            print("DEBUG: Executive stock query result count: ${executiveStockQuery.docs.length}");
+
+            if (executiveStockQuery.docs.isNotEmpty) {
+              String executiveStockDocId = executiveStockQuery.docs.first.id;
+              print("DEBUG: Executive stock doc ID: $executiveStockDocId");
+
+              try {
+                await db.collection("STOCKS")
+                    .doc(executiveStockDocId)
+                    .collection("PRODUCTS")
+                    .doc(product.productId)
+                    .update({
+                  "STOCK": FieldValue.increment(quantityToTransfer)
+                });
+                print("DEBUG: Successfully incremented executive stock for ${product.productId}");
+              } catch (e) {
+                print("ERROR: Failed to update executive stock: $e");
+
+                // Try to create the document if it doesn't exist
+                try {
+                  await db.collection("STOCKS")
+                      .doc(executiveStockDocId)
+                      .collection("PRODUCTS")
+                      .doc(product.productId)
+                      .set({
+                    "STOCK": quantityToTransfer,
+                    "PRODUCT_NAME": product.productName,
+                    "PRODUCT_CATEGORY": product.productCategory
+                  });
+                  print("DEBUG: Created new product document for executive");
+                } catch (e2) {
+                  print("ERROR: Failed to create product document: $e2");
+                }
+              }
+            } else {
+              print("ERROR: Executive stock document not found for ID: ${currentStaffDetails?.staffId}");
+            }
+          }
+        } else {
+          print("ERROR: Production unit stock document not found");
+        }
       }
       clearSelection();
       notifyListeners();
     }
+
+    // Rest of the code with debugging prints...
+    // (Continuing the unloaded products section and document creation)
 
     // Add unloaded products
     if (unloadedProductsWithQuantity.isNotEmpty) {
@@ -713,65 +1099,161 @@ class StoreManagerWebProvider with ChangeNotifier {
               ? commonId
               : unloadedTransferId,
         });
+
+        int quantityToTransfer = int.parse(product.controller.text);
+        print("DEBUG: Unloading product: ${product.productName}, ID: ${product.productId}, Quantity: $quantityToTransfer");
+
+        if (staffType == 'Route') {
+          // Query to find stock document for the route
+          QuerySnapshot routeStockQuery = await db.collection("STOCKS")
+              .where("TYPE", isEqualTo: "Route")
+              .where("TYPE_ID", isEqualTo: "Route$currentRoute")
+              .get();
+
+          print("DEBUG: Route stock query result count for unload: ${routeStockQuery.docs.length}");
+
+          if (routeStockQuery.docs.isNotEmpty) {
+            String routeStockDocId = routeStockQuery.docs.first.id;
+            print("DEBUG: Route stock doc ID for unload: $routeStockDocId");
+
+            await db.collection("STOCKS")
+                .doc(routeStockDocId)
+                .collection("PRODUCTS")
+                .doc(product.productId)
+                .update({
+              "STOCK": FieldValue.increment(-quantityToTransfer)
+            });
+            print("DEBUG: Decremented route stock for unload ${product.productId}");
+          } else {
+            print("ERROR: Route stock document not found for unload: Route$currentRoute");
+          }
+        }
+        // FIXED: Consistent staffType naming
+        else if (staffType == "Sales Executive") {
+          print("DEBUG: Unloading from Sales Executive stock");
+
+          QuerySnapshot executiveStockQuery = await db.collection("STOCKS")
+              .where("TYPE", isEqualTo: "Sales Executive")
+              .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+              .get();
+
+          print("DEBUG: Executive stock query result count for unload: ${executiveStockQuery.docs.length}");
+
+          if (executiveStockQuery.docs.isNotEmpty) {
+            String executiveStockDocId = executiveStockQuery.docs.first.id;
+            print("DEBUG: Executive stock doc ID for unload: $executiveStockDocId");
+
+            try {
+              await db.collection("STOCKS")
+                  .doc(executiveStockDocId)
+                  .collection("PRODUCTS")
+                  .doc(product.productId)
+                  .update({
+                "STOCK": FieldValue.increment(-quantityToTransfer)
+              });
+              print("DEBUG: Decremented executive stock for unload ${product.productId}");
+            } catch (e) {
+              print("ERROR: Failed to update executive stock for unload: $e");
+            }
+          } else {
+            print("ERROR: Executive stock document not found for unload: ${currentStaffDetails?.staffId}");
+          }
+        }
+
+        // IMPORTANT CHANGE: Use STOCKS collection for production unit
+        QuerySnapshot productionUnitQuery = await db.collection("STOCK_TRANSFER")
+            .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+            .get();
+
+        print("DEBUG: Production unit query result count for unload: ${productionUnitQuery.docs.length}");
+
+        if (productionUnitQuery.docs.isNotEmpty) {
+          String productionUnitDocId = productionUnitQuery.docs.first.id;
+          print("DEBUG: Production unit doc ID for unload: $productionUnitDocId");
+
+          await db.collection("STOCKS")
+              .doc(productionUnitDocId)
+              .collection("PRODUCTS")
+              .doc(product.productId)
+              .update({
+            "STOCK": FieldValue.increment(quantityToTransfer)
+          });
+          print("DEBUG: Incremented production unit stock for unload ${product.productId}");
+        } else {
+          print("ERROR: Production unit document not found for unload");
+        }
       }
     }
 
-    // Create document(s) in Firebase
+    // Create document(s) in Firebase - Adding debug prints
     if (loadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER").doc(LdocumentId).set({
-        "ROUTE_NUMBER": currentRoute,
-        "REGION_NAME": currentStaffDetails?.staffRegion,
-        "REGION_ID": currentStaffDetails?.staffRegionId,
-        "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID":
-        (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
-        "ID": LdocumentId,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": loadedProducts,
-        "ADDED_BY": currentStaffDetails?.staffId,
-        "ADDED_BY_TYPE":  currentStaffDetails?.staffJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": staffType,
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        if (staffType ==
-            'SalesExecutive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-      });
+      print("DEBUG: Creating LOADED stock transfer document: $LdocumentId");
+      try {
+        await db.collection("STOCK_TRANSFER").doc(LdocumentId).set({
+          "ROUTE_NUMBER": currentRoute,
+          "REGION_NAME": currentStaffDetails?.staffRegion,
+          "REGION_ID": currentStaffDetails?.staffRegionId,
+          "TRANSFER_TYPE": "LOADED",
+          "TRANSFER_ID":
+          (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
+          "ID": LdocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE":
+          int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+          int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+          "OTHER_PRODUCTS": loadedProducts,
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE":  currentStaffDetails?.staffJobRole,
+          "ADDED_DATE": DateTime.now(),
+          "TRANSFER_TO": staffType,
+          "TRANSFER_STATUS": "Pending",
+          "APPROVED_DATE": '',
+          "APPROVED_BY": '',
+          "APPROVED_USER_TYPE": '',
+          // FIXED: Changed condition to match staffType value
+          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+        });
+        print("DEBUG: Successfully created LOADED document");
+      } catch (e) {
+        print("ERROR: Failed to create LOADED document: $e");
+      }
     }
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER").doc(UdocumentId).set({
-        "ROUTE_NUMBER": currentRoute,
-        "REGION_NAME": '',
-        "REGION_ID": '',
-        "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID":
-        (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
-        "ID": UdocumentId,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": unloadedProducts,
-        "ADDED_BY": 'sreerag',
-        "ADDED_BY_TYPE": '',
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": staffType,
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        if (staffType ==
-            'SalesExecutive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-      });
+      print("DEBUG: Creating UNLOADED stock transfer document: $UdocumentId");
+      try {
+        await db.collection("STOCK_TRANSFER").doc(UdocumentId).set({
+          "ROUTE_NUMBER": currentRoute,
+          "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
+          "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
+          "TRANSFER_TYPE": "UNLOADED",
+          "TRANSFER_ID":
+          (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
+          "ID": UdocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE":
+          int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+          int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "OTHER_PRODUCTS": unloadedProducts,
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "ADDED_DATE": DateTime.now(),
+          "TRANSFER_TO": staffType,
+          "TRANSFER_STATUS": "Pending",
+          "APPROVED_DATE": '',
+          "APPROVED_BY": '',
+          "APPROVED_USER_TYPE": '',
+          // FIXED: Changed condition to match staffType value
+          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+        });
+        print("DEBUG: Successfully created UNLOADED document");
+      } catch (e) {
+        print("ERROR: Failed to create UNLOADED document: $e");
+      }
     }
     notifyListeners();
   }
+
 
 
   // get StockTransfer data pending Aprove .............
@@ -971,7 +1453,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       quantityControllers.clear();
 
       var productData = await db.collection("PRODUCTS")
-          .where("ADDED_BY_NAME", isEqualTo: "sreerag")
           .get();
 
       if (productData.docs.isNotEmpty) {
@@ -1055,14 +1536,14 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantityToAdd = int.parse(quantity);
 
 
-          await db
-              .collection("REGIONS")
-              .doc(currentStaffDetails?.staffRegionId)
-              .collection("PRODUCTS")
-              .doc(productId)
-              .update({
-            'STOCK': FieldValue.increment(quantityToAdd)
-          });
+          // await db
+          //     .collection("REGIONS")
+          //     .doc(currentStaffDetails?.staffRegionId)
+          //     .collection("PRODUCTS")
+          //     .doc(productId)
+          //     .update({
+          //   'STOCK': FieldValue.increment(quantityToAdd)
+          // });
 
 
           productList.add({
@@ -1324,16 +1805,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       }
 
-      // Commit the batch write
+
       try {
         await batch.commit();
 
-        // Clear selections and refresh data
+
         clearSelection();
         getWarehousePending();
         notifyListeners();
 
-        // Optional: Show success message
+
         print("Stock transfer initiated successfully");
       } catch (e) {
         print("Error in batch write: $e");
@@ -1602,7 +2083,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending","Closed"])
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_BY_TYPE', isEqualTo: "Store Operator")
+          .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
           .where('TRANSFER_TO', isEqualTo: "Route")
           .get();
 
@@ -2208,6 +2689,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedPhone = prefs.getString('staffPhoneNumber');
       String? savedRegionId = prefs.getString('staffRegionId');
+      String? staffRegion = prefs.getString('staffRegionName');
 
       print("Saved Phone: $savedPhone");
       print("Saved Region ID: $savedRegionId");
@@ -2218,7 +2700,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           currentStaffDetails = StaffDetailsClass(
               'Store Manager',
               '', // id
-              '', // staffRegion
+              staffRegion?? '',
               savedRegionId,
               '', // staffEmployeeId
               '', // staffEmiratesId
