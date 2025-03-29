@@ -139,6 +139,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Other",
                   index: 6,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("OTHERCALL");
                     }
                 ),

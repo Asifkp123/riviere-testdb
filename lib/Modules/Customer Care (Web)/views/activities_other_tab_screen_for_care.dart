@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
@@ -30,325 +31,337 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Column(
         children: [
-          Row(
-            children: [
-              Container(
-                width: width/5.5,
-                height: height/17,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: grey9B9B),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 6,
-                      spreadRadius: -0.25,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: TextField(
-                  decoration: InputDecoration(
-                    prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
-                    hintText: "Search Customer Name, ID",
-                    hintStyle:  TextStyle(color: grey9B9B,fontSize: width/125),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context1,provider,child) {
+              return Row(
+                children: [
+                  Container(
+                    width: width/5.5,
+                    height: height/17,
+                    decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide.none,
+                      border: Border.all(color: grey9B9B),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 6,
+                          spreadRadius: -0.25,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
+                        hintText: "Search Customer Name, ID",
+                        hintStyle:  TextStyle(color: grey9B9B,fontSize: width/125),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              sizedBoxWT5,
-              Consumer<MainProvider>(
-                  builder: (context,value,child) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
+                  sizedBoxWT5,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
                       ),
-                      onPressed: () {
-                        value.selectCusFromDate(context);
-                      },
-                      child: Container(
-                        width: width/9.3,
-                        height: height/17,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Color(0xFF9B9B9B)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children:  [
-                            Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                            SizedBox(width: 8),
-                            Text_Widget(text: "From Date", fontSize: width/118,fontweight: FontWeight.w500,)
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-              ),
-              sizedBoxWT5,
-              Consumer<MainProvider>(
-                  builder: (context,value,child) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      onPressed: () {
-                        value.selectCusToDate(context);
-                      },
-                      child: Container(
-                        width: width/9.3,
-                        height: height/17,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Color(0xFF9B9B9B)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children:  [
-                            Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                            SizedBox(width: 8),
-                            Text_Widget(text: "To Date", fontSize: width/118,fontweight: FontWeight.w500,)
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-              ),
-              sizedBoxWT5,
-              Consumer<MainProvider>(
-                  builder: (context,value,child) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      onPressed: () {
-                        value.selectCusWeekDate(context);
-                      },
-                      child: Container(
-                        width: width/9.3,
-                        height: height/17,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Color(0xFF9B9B9B)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children:  [
-                            Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                            SizedBox(width: 8),
-                            Text_Widget(text: "Select Week",fontSize: width/118,fontweight: FontWeight.w500,)
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-              ),
-              sizedBoxWT5,
-              Consumer<MainProvider>(
-                  builder: (context,value,child) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      onPressed: () {
-                        value.selectCusMonthDate(context);
-                      },
-                      child: Container(
-                        width: width/9.3,
-                        height: height/17,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Color(0xFF9B9B9B)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children:  [
-                            Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                            SizedBox(width: 8),
-                            Text_Widget(text: "Select Month", fontSize: width/118,fontweight: FontWeight.w500,)
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-              ),
-              sizedBoxWT5,
-              buildDropdownField( 'Select region',
-                  ['Status 1', 'Status 2', 'Status 3'],
-                  selectedRouteNotifier,
-                      (value) {
-                    print("Selected status: $value");
-                  }, width/9.3,height/17,baseIconSize,baseFontSize),
-              sizedBoxWT5,
-              buildDropdownField( 'Select Route',
-                  ['Status 1', 'Status 2', 'Status 3'],
-                  selectedRouteNotifier,
-                      (value) {
-                    print("Selected status: $value");
-                  },width/9.3,height/17,baseIconSize,baseFontSize),
-              sizedBoxWT5,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: () {},
-
-                child: Container(
-                  width: width/10.5,
-                  height: height/17,
-                  decoration: BoxDecoration(
-                    color: blue3F9D,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.search, color: whiteFFFF,size: width/50,),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: "Search",
-                        fontSize: width/118,
-                        fontweight: wt500,
+                    ),
+                    onPressed: () {
+                      provider.selectActivityStartDate(context1);
+                    },
+                    child: Container(
+                      width: width/9.3,
+                      height: height/17,
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              // Replay button
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: () {},
-                child: Container(
-                  width: width/38,
-                  height: height/17,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: blue3F9D,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:  [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                          SizedBox(width: 8),
+                          Text_Widget(
+                            text: provider.selectedActivityStartDate != null
+                                ? DateFormat('dd/MM/yyyy').format(provider.selectedActivityStartDate!)
+                                : "From Date",
+                            // text: "From Date",
+                            fontSize: width/118,fontweight: FontWeight.w500,
+                          )
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                  child: Icon(Icons.replay, color: whiteFFFF,size: width/50,),
-                ),
-              )
-            ],
+                  sizedBoxWT5,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onPressed: () {
+                      provider.selectActivityEndDate(context1);
+                    },
+                    child: Container(
+                      width: width/9.3,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:  [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                          SizedBox(width: 8),
+                          Text_Widget(
+                            // text: "To Date",
+                            text: provider.selectedActivityEndDate != null
+                                ? DateFormat('dd/MM/yyyy').format(provider.selectedActivityEndDate!)
+                                : "To Date",
+                            fontSize: width/118,fontweight: FontWeight.w500,)
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          onPressed: () {
+                            provider.selectCusWeekDate(context1);
+                          },
+                          child: Container(
+                            width: width/9.3,
+                            height: height/17,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Color(0xFF9B9B9B)),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children:  [
+                                Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  // text: "Select Week",
+                                  text: provider.selectedCusWeek != null
+                                      ? "${DateFormat('dd/MM/yyyy').format(provider.selectedCusWeek!)}"
+                                      : "Select Week",
+                                  fontSize: width/118,fontweight: FontWeight.w500,)
+                              ],),
+                              ),),
+                  sizedBoxWT5,
+                ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          onPressed: () {
+                            provider.selectCusMonthDate(context1);
+                          },
+                          child: Container(
+                            width: width/9.3,
+                            height: height/17,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Color(0xFF9B9B9B)),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children:  [
+                                Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  // text: "Select Month",
+                                  text: provider.selectedCusMonth != null
+                                      ? DateFormat('MMMM yyyy').format(provider.selectedCusMonth!)
+                                      : "Select Month",
+                                  fontSize: width/118,fontweight: FontWeight.w500,)
+                              ],
+                            ),
+                          ),
+                        ),
+
+                  sizedBoxWT5,
+                  buildDropdownField( 'Select region',
+                      provider.activityRegionList.map((e) => e.regionName,).toList(),
+                      provider.selectedActivityRegion,
+                          (value) {
+                    provider.selectedActivityRegion.value=value;
+                    provider.fetchRoutesByRegion(value!);
+                        print("Selected status: $value");
+                      }, width/9.3,height/17,baseIconSize,baseFontSize),
+                  sizedBoxWT5,
+                  buildDropdownField( 'Select Route',
+                      provider.routeList,
+                      provider.selectedActivityRoute,
+
+                          (value) {
+                            provider.selectedActivityRoute.value = value;
+                        print("Selected status: $value");
+                      },width/9.3,height/17,baseIconSize,baseFontSize),
+                  sizedBoxWT5,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onPressed: () {},
+
+                    child: Container(
+                      width: width/10.5,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.search, color: whiteFFFF,size: width/50,),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Search",
+                            fontSize: width/118,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  // Replay button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onPressed: () {},
+                    child: Container(
+                      width: width/38,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Icon(Icons.replay, color: whiteFFFF,size: width/50,),
+                    ),
+                  )
+                ],
+              );
+            }
           ),
           sizedBoxHT16,
           Consumer<CustomerCareWebMainProvider>(

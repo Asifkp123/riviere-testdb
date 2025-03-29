@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -1308,15 +1309,144 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// pick Location lat long
-  double buildingLocationLatitude = 0;
-  double buildingLocationLongitude = 0;
-  pickLocationLatAndLongForCC(LatLng location, String address) {
-    buildingLocationLatitude = location.latitude;
-    buildingLocationLongitude = location.longitude;
-    buildingLocationController.text = address;
-    notifyListeners();
+  ///-----------------------------------------ACTIVITY-----------------
+  /// for from date and to date
+  DateTime? selectedActivityStartDate;
 
+  void selectActivityStartDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedActivityStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedActivityStartDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedActivityEndDate;
+
+  void selectActivityEndDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedActivityEndDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedActivityEndDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  ///week picking
+  DateTime? _selectedCusWeek;
+  DateTime? get selectedCusWeek => _selectedCusWeek;
+  Future<void> selectCusWeekDate(BuildContext context) async {
+    DateTime now = DateTime.now();
+    List<Map<String, DateTime>> weekRanges = [
+      {"1 - 7": DateTime(now.year, now.month, 1)},
+      {"8 - 14": DateTime(now.year, now.month, 8)},
+      {"15 - 21": DateTime(now.year, now.month, 15)},
+      {"22 - 28": DateTime(now.year, now.month, 22)},
+      {"29 - 31": DateTime(now.year, now.month, 29)},
+    ];
+
+    DateTime? selectedDate = await showDialog<DateTime>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Select Week"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: weekRanges.map((week) {
+              String label = week.keys.first;
+              DateTime date = week.values.first;
+              return ListTile(
+                title: Text(label),
+                onTap: () {
+                  Navigator.pop(context, date);
+                },
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+
+    if (selectedDate != null) {
+      _selectedCusWeek = selectedDate; // Now storing DateTime
+      notifyListeners();
+    }
+  }
+
+
+  ///for month picking
+  DateTime? _selectedCusMonth;
+
+  DateTime? get selectedCusMonth => _selectedCusMonth;
+
+  Future<void> selectCusMonthDate(BuildContext context) async {
+    final DateTime? picked = await showMonthPicker(
+      context: context,
+      initialDate: _selectedCusMonth ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedCusMonth) {
+      _selectedCusMonth = picked;
+      notifyListeners();
+    }
+  }
+  /// Fetch regions
+  List<RegionModel> activityRegionList = [];
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  void fetchActivityRegions() {
+    db.collection("REGIONS").get().then((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        activityRegionList.clear();
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> regionData = doc.data();
+          activityRegionList.add(
+            RegionModel(doc.id, regionData["REGION_NAME"].toString() ?? "", false),
+          );
+          print("activity region: ${regionData}");
+        }
+      }
+      notifyListeners();
+    });
+  }
+
+  /// Fetch routes based on the selected region
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedActivityRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
   }
 
   int activityPageSize=6;
@@ -1328,6 +1458,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<ActivityModel>activityList=[];
   List<ActivityModel> filterActivityList=[];
 
+  TextEditingController activitySearchController=TextEditingController();
 
   void fetchInitalActivities(String callType)async{
     print("Activity fetch started for call type: $callType");
@@ -1340,6 +1471,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .where("CALL_TYPE",isEqualTo: callType)
           .orderBy("CREATED_AT",descending: true)
           .limit(activityPageSize);
+      String searchText = activitySearchController.text.toLowerCase();
+      if (searchText.isNotEmpty) {
+        query = query
+            .where("NAME", isGreaterThanOrEqualTo: searchText)
+            .where("NAME", isLessThanOrEqualTo: '${searchText}\uf8ff');
+      }
+
 
       print("Total documents found: ${activityDocCount}");
       final countQuery = collectionRef.count();
