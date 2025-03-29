@@ -616,6 +616,7 @@ bool customerDetailsLoading=false;
        }
        final completedDetails = await getCompletedSalesSummaryDetails(customerId, firstDate, endDate);
        if (completedDetails != null) {
+         toggleDismiss();
          callNext(
            CompletedSalesDetailsScreen(
              addedByPhone: addedByPhone,
@@ -721,7 +722,59 @@ bool customerDetailsLoading=false;
  db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
 notifyListeners();
 }
+   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
+     try {
+       debugPrint('Fetching details for Customer ID: $phoneOrderId');
+       final querySnapshot = await db
+           .collection("BILLS")
+           .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .get();
+       if (querySnapshot.docs.isNotEmpty) {
+         debugPrint('Customer with ID $phoneOrderId exists');
+         // Get the first document (or loop through all if needed)
+         final doc = querySnapshot.docs.first;
+         return SummaryDetailsModel.fromMap(doc.data(), doc.id);
+       } else {
+         debugPrint('Customer with ID $phoneOrderId does not exist');
+         return null;
+       }
+     } catch (e) {
+       debugPrint('Error fetching customer details: $e');
+       return null;
+     }
+   }
 
+   Future<void> fetchPhoneOrderCompletedDetails(BuildContext context, String customerId,String phoneOrderId, String addedByPhone, String addedById, String addedByName) async {
+     try {
+       DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+       final customerDetailsModel = await getCustomerDetails(customerId);
+       if (customerDetailsModel == null) {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
+         return;
+       }
+       final completedDetails = await getCompletedPhoneOrderSummaryDetails(phoneOrderId, firstDate, endDate);
+       if (completedDetails != null) {
+         toggleDismiss();
+         callNext(
+           CompletedSalesDetailsScreen(
+             addedByPhone: addedByPhone,
+             addedById: addedById,
+             addedByName: addedByName,
+             customerData: customerDetailsModel, summaryData: completedDetails,
+           ),
+           context,
+         );
+       } else {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Completed details not found')));
+       }
+     } catch (error) {
+       customerDetailsLoader(false); // Ensure loading state is updated
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
+     }
+   }
    clearUpdateDeliveryControllers(){
      rescheduleDate=DateTime.now();
      selectedScheduleIndex = 0;
@@ -1236,9 +1289,7 @@ notifyAgreementPdf(bool value){
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
        await db.collection("customers_test").doc(customerData.customerId).update(salesMap);
-       if(fromWhere=="PHONE_ORDER"){
-         await db.collection("PHONE_ORDERS").doc(phoneOrderId).update(salesMap);
-       }
+
      }
    }
 
@@ -1469,9 +1520,6 @@ notifyAgreementPdf(bool value){
 
      await db.collection("customers_test")
          .doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
-     if(fromWhere=="PHONE_ORDER"){
-       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
-     }
 
      await db.collection("SERVICE_AGREEMENTS")
          .doc("$prefix$key")

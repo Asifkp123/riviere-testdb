@@ -51,8 +51,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                 builder: (context32,salesmanPro,child) {
                   return Column(
                     children: [
-                      sizedBoxHT15,
+
+                      summaryData.agreementType.isNotEmpty?
                       Container(
+                        margin: const EdgeInsets.only(top: 15),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 11, vertical: 23),
                         decoration: BoxDecoration(
@@ -131,7 +133,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ),
+                      ):SizedBox.shrink(),
                     ],
                   );
                 }

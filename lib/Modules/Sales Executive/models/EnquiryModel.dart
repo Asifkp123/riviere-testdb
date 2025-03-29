@@ -116,7 +116,6 @@ class EnquiryModel {
       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
-
   // Convert the model to a Map (for Firestore)
   Map<String, dynamic> toMap() {
     return {

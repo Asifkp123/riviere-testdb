@@ -242,42 +242,31 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.toggleDismiss();
-            switch(salesmanHomePro.currentTabPhoneOrder){
-              case "Pending":
-                salesmanPro.clearExtraAgreementControllers();
-                salesmanPro.clearReturnControllers();
-                salesmanPro.clearLostControllers();
-                salesmanPro.clearCancelAgreement();
-                salesmanPro.clearSaleDetailsControllers();
-                salesmanPro.notifyAgreementPdf(false);
-                var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
-                if (customerDetailsModel != null) {
-                  salesmanPro.showOtherProducts(customerDetailsModel);
-                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                  salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  callNext(SalesDetailsScreen(
-                    customerData: customerDetailsModel,
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,), context,
-                  );
-                }
-                else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Customer details not found')),
-                  );
-                }
-                break;
-                case "Completed":
-                break;
-              default:
-                break;
-
+            salesmanPro.clearExtraAgreementControllers();
+            salesmanPro.clearReturnControllers();
+            salesmanPro.clearLostControllers();
+            salesmanPro.clearCancelAgreement();
+            salesmanPro.clearSaleDetailsControllers();
+            salesmanPro.notifyAgreementPdf(false);
+            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+            if (customerDetailsModel != null) {
+              salesmanPro.showOtherProducts(customerDetailsModel);
+              salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+              salesmanPro.notifySalesShowCount(customerDetailsModel);
+              callNext(SalesDetailsScreen(
+                customerData: customerDetailsModel,
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,), context,
+              );
+            }
+            else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Customer details not found')),
+              );
             }
 
-
-            // callNext(SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-          },
+            },
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -293,7 +282,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       //  constraints: BoxConstraints(maxWidth: width/1.8,),
                       decoration: BoxDecoration(
                         color: blueF3FF,
@@ -318,34 +307,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         ],
                       ),
                     ),
-                     Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (customerData.dndStatus == "YES")
-                            const Icon(
-                              Icons.remove_circle,
-                              size: 13.5,
-                              color: red30000,
-                            ),
 
-                          if (customerData.customerStatus == "VACATION")
-                            CircleAvatar(
-                              radius: 6,
-                              backgroundColor: yellowD200,
-                              child: Center(
-                                child: Image.asset(
-                                  'assets/icons/markVacation_Img.png',
-                                  color: whiteFFFF,
-                                  fit: BoxFit.cover,
-                                  scale: 6,
-                                ),
-                              ),
-                            ),
-
-                        ],
-                      ),
-                    ),
                     Spacer(),
                     customerData.deliveryTime.isNotEmpty?
                     EditDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId,)
@@ -380,7 +342,34 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         )
                       ],
                     ),
+                 Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (customerData.dndStatus == "YES")
+                            const Icon(
+                              Icons.remove_circle,
+                              size: 13.5,
+                              color: red30000,
+                            ),
 
+                          if (customerData.customerStatus == "VACATION")
+                            CircleAvatar(
+                              radius: 6,
+                              backgroundColor: yellowD200,
+                              child: Center(
+                                child: Image.asset(
+                                  'assets/icons/markVacation_Img.png',
+                                  color: whiteFFFF,
+                                  fit: BoxFit.cover,
+                                  scale: 6,
+                                ),
+                              ),
+                            ),
+
+                        ],
+                      ),
+                    ),
                   ],
                 ),
                 CustomerCardWidget(

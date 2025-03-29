@@ -176,7 +176,7 @@ class EditDeliveryTimeButton extends StatelessWidget {
             showEditDeliveryTimeDialog(context,customerId,phoneOrderId);
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             height: 30,
             decoration: BoxDecoration(
                 color: blueF3FF, borderRadius: BorderRadius.circular(13)),
@@ -190,7 +190,7 @@ class EditDeliveryTimeButton extends StatelessWidget {
                 Row(
                   children: [
                     Text(deliveryTime,style: const TextStyle(
-                      fontSize: 12,fontWeight: FontWeight.w400,
+                      fontSize: 11,fontWeight: FontWeight.w400,
 
                     ),),
                     sizedBoxWT4,
