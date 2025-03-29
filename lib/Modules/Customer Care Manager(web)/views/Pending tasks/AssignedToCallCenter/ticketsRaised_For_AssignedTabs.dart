@@ -6,6 +6,8 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../widgets/widget_for_customer_care_manager.dart';
@@ -330,18 +332,18 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
           fit: FlexFit.tight,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Consumer<PaginationProviderTest>( // Changed to PaginationProviderTest
+            child: Consumer<PendingTasksProvider>( // Changed to PaginationProviderTest
               builder: (context, val, _) {
                 final headings = [
                   "SL.No", "Region", "Route", "Forwarded by", "Customer Type",
                   "Customer Name", "Customer ID", "Mobile Number", "Service Day", "Building Name", "Floor Number",
                   "Room Number", "Ticket Raised Date", "Ticket Raised Time", "Complaint Category", "Complaint", "Customer Message",
-                  "Assigned to", "Remarks", "Edit", "CC Team Status", "Agent", "Date", "Time"
+                  "Assigned to", "Remarks", "Edit",  "Agent", "Date", "Time"
                 ];
 
                 final List<TableRow> dataRows = [];
-                for (int index = 0; index < val.paginatedTasks.length; index++) {
-                  final task = val.paginatedTasks[index];
+                for (int index = 0; index < val.filterpendingTaskList.length; index++) {
+                  final task = val.filterpendingTaskList[index];
                   final rowData = [
                     "${index + 1}", // SL.No
                     task.customerRegion,
@@ -350,11 +352,11 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
                     "Residence Customer", // Placeholder (update if customer type available)
                     task.customerName,
                     task.customerId,
-                    task.customerPhone,
+                    task.customerPhoneNumber,
                     "Monday", // Placeholder (update if service day available)
-                    task.buildingName.isEmpty ? "----------" : task.buildingName,
-                    task.floorNumber.isEmpty ? "----------" : task.floorNumber,
-                    task.roomNumber.isEmpty ? "----------" : task.roomNumber,
+                    task.customerBuildingName.isEmpty ? "----------" : task.customerBuildingName,
+                    task.customerFloorNo.isEmpty ? "----------" : task.customerFloorNo,
+                    task.customerRoomNo.isEmpty ? "----------" : task.customerRoomNo,
                     task.date,
                     task.time,
                     "Five Gallon Bottle", // Placeholder (update if category available)
@@ -363,7 +365,7 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
                     "Service Technician", // Placeholder (update if assigned to available)
                     "----------", // Placeholder for Remarks
                     "Edit", // Action button
-                    "Pending", // Placeholder (update if status available)
+                    // "Pending", // Placeholder (update if status available)
                     task.forwardedByName, // Using forwardedByName for Agent (update if separate data exists)
                     task.date, // Reusing date (update if separate date available)
                     task.time, // Reusing time (update if separate time available)

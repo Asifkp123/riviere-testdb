@@ -367,7 +367,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                         children: [
                           Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
                           sizedBoxHT5,
-                          Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                          Text_Widget(text: val.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                         ],
                       ),
                     ),
@@ -743,17 +743,17 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text(
-                                          "Remarks",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
-                                          ),
-                                        ),
-                                      ),
+                                      // SizedBox(
+                                      //   width: width / 10,
+                                      //   child: Text(
+                                      //     "Remarks",
+                                      //     style: GoogleFonts.poppins(
+                                      //       color: Colors.black,
+                                      //       fontWeight: FontWeight.w500,
+                                      //       fontSize:  width/ 120,
+                                      //     ),
+                                      //   ),
+                                      // ),
                                       SizedBox(
                                         width: width / 10,
                                         child: Text(
@@ -810,7 +810,8 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                   fit: FlexFit.tight,
                                   child: SingleChildScrollView(
                                       scrollDirection: Axis.vertical,
-                                      child: Consumer<MainProvider>(builder: (context, val, _) {
+                                      child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, tval, _) {
                                         return Table(
                                           columnWidths: {
                                             0: FixedColumnWidth(width / 19),
@@ -835,117 +836,26 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                             19:FixedColumnWidth(width/9),
                                             20:FixedColumnWidth(width/9),
                                             21:FixedColumnWidth(width/9),
+                                            // 22:FixedColumnWidth(width/10),
                                             22:FixedColumnWidth(width/10),
-                                            23:FixedColumnWidth(width/10),
+                                            23:FixedColumnWidth(width/9),
                                             24:FixedColumnWidth(width/9),
-                                            25:FixedColumnWidth(width/9),
                                           },
-                                          children:List.generate(10, (index) {
+                                          children:List.generate(tval.activityList.length, (index) {
+                                            var activity=tval.activityList[index];
                                             Color colorRow = index.isEven? Colors.white : whiteF4F4;
                                             return TableRow(
                                               decoration: BoxDecoration(
                                                 color: colorRow,
                                               ),
                                               children: [
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 20,
-                                                    child: Text(
-                                                      "1",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Aflah Shadhil",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height:height / 15,
-                                                    child: Text(
-                                                      "Residence Customer",
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Adil Rahman",
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height:height / 15,
-                                                    child: Text(
-                                                      "10265",
-                                                      // DateFormat('dd-MM-yyyy hh:mm a').format("f"),
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "+91564-45676",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Monday",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                tableCellText(activity. forwardedByName, width, height),
+                                                tableCellText(activity.customerCategory, width, height),
+                                                tableCellText(activity.customerName, width, height),
+                                                tableCellText(activity.customerId, width, height),
+                                                tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                tableCellText(activity.customerDeliveryDay, width, height),
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.center,
@@ -966,232 +876,36 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Dubai",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "106",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Shadhiya STS",
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "8",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "52",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "08/12/2024",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "10:30 AM",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Dubai",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "104",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "26 AL Nahda St",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "11'02'12.7 N 13'02'12.7'E",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.blue,
-                                                        decoration: TextDecoration.underline,
-                                                        decorationColor: Colors.blue,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Al Waza Tower",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "8",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "52",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "----------",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Salesman",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText(activity.customerRegion, width, height),
+                                                tableCellText(activity.customerRoute, width, height),
+                                                tableCellText(activity.customerBuildingName, width, height),
+                                                tableCellText(activity.customerFloorNo, width, height),
+                                                tableCellText(activity.customerRoomNo, width, height),
+                                                tableCellText(activity.shiftedDate, width, height),
+                                                tableCellText(activity.time, width, height),
+                                                tableCellText(activity.shiftedRegion, width, height),
+                                                tableCellText(activity.shiftedRoute, width, height),
+                                                tableCellText("activity.address", width, height),
+                                                tableCellText(activity.shiftedLandmark, width, height),
+                                                tableCellText(activity.shiftedBuildingName, width, height),
+                                                tableCellText(activity.shiftedFloor, width, height),
+                                                tableCellText(activity.shiftedRoomNo, width, height),
+
+                                                // TableCell(
+                                                //   child: Container(
+                                                //     alignment: Alignment.centerLeft,
+                                                //     height: height / 15,
+                                                //     child: Text(
+                                                //       "----------",
+                                                //       style: GoogleFonts.poppins(
+                                                //         color: Colors.black,
+                                                //         fontWeight: FontWeight.w500,
+                                                //         fontSize:  width/ 135,
+                                                //       ),
+                                                //     ),
+                                                //   ),
+                                                // ),
+                                                tableCellText(activity.assignedTo, width, height),
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.centerLeft,
@@ -1392,6 +1106,22 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15, // Default height if not provided
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
+            fontSize: width / 135,
+          ),
+        ),
       ),
     );
   }

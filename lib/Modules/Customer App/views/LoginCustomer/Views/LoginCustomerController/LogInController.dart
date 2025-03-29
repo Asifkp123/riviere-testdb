@@ -118,7 +118,6 @@ class LoginProvider extends ChangeNotifier {
           .collection('CUSTOMERS')
           .where('PHONE', isEqualTo: mobileNumber)
           .get();
-
       return snapshot.docs.isNotEmpty;
     }
 

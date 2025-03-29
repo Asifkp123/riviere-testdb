@@ -59,13 +59,15 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                             return SizedBox(
                               height: 45,
                               child: TextFormField(
+                                keyboardType: TextInputType.number,
                                 inputFormatters: [
-                                  LengthLimitingTextInputFormatter(10)
+                                  LengthLimitingTextInputFormatter(10),
+                                  FilteringTextInputFormatter.digitsOnly
                                 ],
                                 controller: salesManPro.searchController,
                                 decoration: InputDecoration(
-                                  hintText: "Search Mobile Number or Customer ID",
-                                  hintStyle: const TextStyle(color: grey5454,fontSize: 12.5),
+                                  hintText: "Search Mobile Number",
+                                  hintStyle: const TextStyle(color: grey5454,fontSize: 14),
                                   filled: true,
                                   fillColor: whiteFFFF,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -88,7 +90,6 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                 salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
                                     callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                                    // callNext(PhoneOrderScreen2(data: customerDetailsModel, customerType: '',), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(content: Text('Customer details not found'))
@@ -115,37 +116,37 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                 const SizedBox(
                   height: 41,
                 ),
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              AdvancedCreatePhoneOrderScreen(),
-                        ));
-                  },
-                  child: SizedBox(
-                    width: 200,
-                    child: Column(
-                      children: [
-                         const Text(
-                          "Advanced Search",
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF545454),
-                            fontFamily: 'Poppins',
-                          ),
-                           maxLines: 1,
-                        ),
+                Consumer<SalesManProvider>(
+                  builder: (context32,salesmanPro,child) {
+                    return InkWell(
+                      onTap: () async {
+                        salesmanPro.clearAdvanceSearchControllers();
+                      callNext(AdvancedCreatePhoneOrderScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
+                      },
+                      child: SizedBox(
+                        width: 200,
+                        child: Column(
+                          children: [
+                             const Text(
+                              "Advanced Search",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF545454),
+                                fontFamily: 'Poppins',
+                              ),
+                               maxLines: 1,
+                            ),
 
-                        Container(
-                          height: 1,
-                          color: grey5454,
-                        )
-                      ],
-                    ),
-                  ),
+                            Container(
+                              height: 1,
+                              color: grey5454,
+                            )
+                          ],
+                        ),
+                      ),
+                    );
+                  }
                 )
               ],
             ),

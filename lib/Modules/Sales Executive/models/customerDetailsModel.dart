@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Salesman/models/serviceAgreement_model.dart';
 
 class CustomerDetailsModel {
   final String addedByName;

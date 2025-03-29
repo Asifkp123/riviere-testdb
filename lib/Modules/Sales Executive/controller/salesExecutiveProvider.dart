@@ -776,7 +776,8 @@ if(addedType=="Continue"){
         "REMARKS": enquiryCustomerRemarkCt.text,
       };
       enquiryMap["FOLLOWUP_HISTORY"]= FieldValue.arrayUnion([newFollowUp]);
-    }else{
+    }
+    else{
       enquiryMap["EDITED_DATE"]=DateTime.now();
       enquiryMap["EDITED_BY_ID"]=userId;
       enquiryMap["EDITED_BY_NAME"]=userName;
@@ -843,8 +844,8 @@ if(addedType=="Continue"){
       customerMap["BUILDING_NAME_SEARCH"] = enquiryCustomerBuildingNameCt.text.toLowerCase();
       customerMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
       customerMap["REQUIRED_BOTTLES"] = int.parse(enquiryCustomerRequiredBottleCt.text);
-      customerMap["FLOOR"] = enquiryCustomerFloorCt.text;
-      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text;
+      customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toUpperCase();
+      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toUpperCase();
       customerMap["NUMBER_OF_DISPENSER"] = enquiryCustomerNoOfDispenserCt.text.isNotEmpty ?
       int.parse(enquiryCustomerNoOfDispenserCt.text) : 0;
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
@@ -866,9 +867,54 @@ if(addedType=="Continue"){
       await db.collection("customers_test").doc(customerId).set(customerMap,SetOptions(merge: true));
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
+    if(enquiryCustomerFloorCt.text.isNotEmpty){
+      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toUpperCase());
+      if(!floorExists){
+        HashMap<String, Object> addMap = HashMap();
+        String floorId=DateTime.now().microsecondsSinceEpoch.toString();
+        addMap["ADDED_BY"] =userName;
+        addMap["ADDED_BY_NAME"] =userName;
+        addMap["ADDED_BY_PHONE"] =userPhone;
+        addMap["ADDED_BY_ID"] =userId;
+        addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
+        addMap["ADDED_DATE"] =DateTime.now();
+        addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+        addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
+        addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
+        addMap["REGION"] =region;
+        addMap["REGION_ID"] =regionId;
+        addMap["ROUTE_NUMBER"] =route;
+        addMap["FLOOR"]=enquiryCustomerFloorCt.text.toUpperCase();
+        addMap["FLOOR_ID"]=floorId;
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toUpperCase();
+        db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
+      }
+    }
+    if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toUpperCase());
+      if(!roomExists){
+        HashMap<String, Object> addMap = HashMap();
+        String roomId=DateTime.now().microsecondsSinceEpoch.toString();
+        addMap["ADDED_BY"] =userName;
+        addMap["ADDED_BY_NAME"] =userName;
+        addMap["ADDED_BY_PHONE"] =userPhone;
+        addMap["ADDED_BY_ID"] =userId;
+        addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
+        addMap["ADDED_DATE"] =DateTime.now();
+        addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+        addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
+        addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
+        addMap["REGION"] =region;
+        addMap["REGION_ID"] =regionId;
+        addMap["ROUTE_NUMBER"] =route;
+        addMap["FLOOR"]=enquiryCustomerFloorCt.text.toUpperCase();
+        addMap["FLOOR_ID"]=roomId;
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toUpperCase();
+        db.collection("FLOOR_NUMBERS").doc(roomId).set(addMap);
+      }
 
+    }
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
-
     EnquiryModel newEnquiry = EnquiryModel(
         enquiryId,
         selectedCustomerCategory,
@@ -917,6 +963,21 @@ if(fromWhere == "NEW"){
     isEnquiryLoaderOff();
     notifyListeners();
 
+  }
+
+  Future<bool> checkFloorNumberExist(String floorNumber) async {
+    final snapshot = await db
+        .collection('FLOOR_NUMBERS')
+        .where('FLOOR', isEqualTo: floorNumber)
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+  Future<bool> checkRoomNumberExist(String roomNumber) async {
+    final snapshot = await db
+        .collection('ROOM_NUMBERS')
+        .where('ROOM_NUMBER', isEqualTo: roomNumber)
+        .get();
+    return snapshot.docs.isNotEmpty;
   }
 
   bool editIsProcessing=false;
@@ -1420,6 +1481,8 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["REGION"] =region;
   addMap["REGION_ID"] =regionId;
   addMap["ROUTE_NUMBER"] =route;
+  addMap["FLOOR"]=enquiryCustomerFloorCt.text.toUpperCase();
+  addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toUpperCase();
   addMap["STREET_NAME"] =enquiryCustomerStreetCt.text;
   addMap["LATITUDE"] =enquiryBuildingLocationLatitude;
   addMap["LONGITUDE"] =enquiryBuildingLocationLongitude;

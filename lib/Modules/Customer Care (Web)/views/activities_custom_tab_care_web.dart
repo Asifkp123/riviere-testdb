@@ -95,7 +95,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 1,
                   ontap: () {
                     print("Tapppppppp");
-                  carePro.fetchInitalActivities("TICKET");
+                  // carePro.fetchInitalActivities("TICKET");
                 },
                 ),
                 _buildTab(
@@ -112,7 +112,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Location Shifted",
                   index: 3,
                     ontap: () {
-                      carePro.fetchInitalActivities("LOCATIONSHIFT");
+                      carePro.fetchInitalActivities("SHIFT_LOCATION");
                     }
                 ),
                 _buildTab(
@@ -149,7 +149,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 7,
                     ontap: () {
                       print("Clciked new customer");
-                      carePro.fetchInitalActivities("NEWCUSTOMER");
+                      carePro.fetchInitalActivities("NEW CUSTOMER");
                     }
                 ),
                 _buildTab(
@@ -158,7 +158,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Existing Customer",
                   index: 8,
                     ontap: () {
-                      carePro.fetchInitalActivities("EXISTINGCUSTOMER");
+                      carePro.fetchInitalActivities("EXISTING CUSTOMER");
                     }
                 ),
               ],

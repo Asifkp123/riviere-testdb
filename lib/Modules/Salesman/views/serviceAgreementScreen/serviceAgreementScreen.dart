@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_cancel.dart';
@@ -23,7 +24,7 @@ class ServiceAgreementScreenForSalesMan extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Consumer<ServiceAgreementProviderForSalesMan>(
-          builder: (context58, categoryProvider, child) {
+          builder: (context58, categoryProvider,child) {
             return Column(
               children: [
                 ServiceScreenTabbar(
@@ -31,18 +32,19 @@ class ServiceAgreementScreenForSalesMan extends StatelessWidget {
                     DateTime day =DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    categoryProvider.updateSelectDateExtra(day);
                     categoryProvider.fetchServiceAgreementsForSalesMan(userId,category.toUpperCase(),firstDate,endDate);
                     categoryProvider.setSelectedCategory(category);
                   },
-                  ServiceNew: 1,
-                  SerivceExtra: 6,
-                  ServiceReturn: 5,
-                  ServiceLost: 2,
-                  ServiceCancel: 3,
+                  ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
+                  SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
+                  ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
+                  ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
+                  ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
                 ),
                 sizedBoxHT10,
                 Expanded(
-                  child: getContentForSelectedCategory(categoryProvider.selectedServiceCategory),
+                  child: ServiceAgreementForSalesMan(userId: userId, userName: userName, userPhone: userPhone,),
                 ),
               ],
             );
@@ -57,7 +59,7 @@ class ServiceAgreementScreenForSalesMan extends StatelessWidget {
       case "New":
         return ServiceAgrementsNew(); // Replace with your actual widget for Pending orders
       case "Extra":
-        return ServiceAgrementExtra(); // Replace with your actual widget for Completed orders
+        return ServiceAgreementForSalesMan(userId: '', userName: '', userPhone: '',); // Replace with your actual widget for Completed orders
       case "Return":
         return ServiceAgrementReturn();
       case "Lost":

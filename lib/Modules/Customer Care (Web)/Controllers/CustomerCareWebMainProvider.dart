@@ -2,9 +2,8 @@ import 'dart:math';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:excel/excel.dart';
 import 'dart:io';
-// import 'dart:html' as html;
+import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
@@ -1010,11 +1009,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String? userName = prefs.getString('user_name');
       String? type = prefs.getString('Designation');
-
+      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
       map["CREATED_AT"]=FieldValue.serverTimestamp();
+      map["DATE"]=formattedDate;
       map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
       map["CUSTOMER_STATUS"]="ACTIVE";
       // map["ADDED_ADMIN_TYPE"]=type;
@@ -1051,7 +1051,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
       map["DELIVARY_DATE"]=selectedDeliveryDate;
-      map['CALL_TYPE']= "NEWCUSTOMER";
+      map["DELIVERY_DAY"]=DateFormat('EEEE').format(selectedDeliveryDate);
+      map['CALL_TYPE']= "NEW CUSTOMER";
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
@@ -1316,7 +1317,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   }
 
-  int activityPageSize=4;
+  int activityPageSize=10;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>>activityPages=[];
   int activityCurrentPageIndex=-1;
@@ -1335,7 +1336,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("ROUTE",descending: true)
+          .orderBy("CREATED_AT",descending: true)
           .limit(activityPageSize);
 
       print("Total documents found: ${activityDocCount}");
@@ -1544,8 +1545,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
+      String shiftedDate = "-";
+      if (map["SHIFTING_DATE"] != null) {
+        if (map["SHIFTING_DATE"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+        } else if (map["SHIFTING_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
 
+      String fiveGallonCount = "";
 
+      if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+        var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+        int bottleCount = fiveGallonData["COUNT"] ?? 0;
+
+        fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
+        print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      } else {
+        print("No Five Gallon Bottle data found.");
+      }
       activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
           doc.id,
@@ -1572,7 +1597,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           formattedVacationFromDate,
           formattedVacationToDate,
           map["ASSIGNED_TO"]??"-",
-          map["DELIVERY_DAY"]??"-"
+          map["DELIVERY_DAY"]??"-",
+          map["DSR_IN_SHIFT"]??"-",
+          map["LAND_MARK"]??"-",
+          shiftedDate,
+          map["SHIFTED_BUILDING_NAME"]??"-",
+          map["SHIFTED_BUILDING_NUMBER"]??"-",
+          map["SHIFTED_FLOOR"]??"-",
+          map["SHIFTED_LAND_MARK"]??"-",
+          map["SHIFTED_ROOM_NUMBER"]??"-",
+          map["SHIFTED_STREET_NAME"]??"-",
+          map["SHIFTED_REGION"]??"-",
+          map["SHIFTED_ROUTE"]??"-",
+          map["WEEKLY_CONSUMPTION"]??"-",
+          map["LOCATION"]??"-",
+          map["STREET_NAME"]??"-",
+          map["MAIN_ROAD"]??"-",
+          fiveGallonCount,
+           map["QUANTITY"]??"-",
 
       ));
 
@@ -1676,7 +1718,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Message": "customerMessage"
         }
       },
-      "NEWCUSTOMER": {
+      "NEW CUSTOMER": {
         "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
           "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
         "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
@@ -1704,7 +1746,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Status":"customerStatus",
         }
       },
-      "EXISTINGCUSTOMER": {
+      "EXISTING CUSTOMER": {
         "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
           "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
           "Customer Message","Assigned To","Date","Time","Customer Status"
@@ -1773,7 +1815,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
           "Service Day":"customerDeliveryDay",
-          "DSR Bottles": "dsrBottles",
+          "DSR Bottles": "dsrShift",
           "Previous Region": "region",
           "Prevoius Route": "route",
           "Previous Building": "customerBuildingName",
@@ -1851,12 +1893,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
 // Helper method to get value by field name using reflection
@@ -1888,18 +1930,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'vacationToDate': return model.vacationToDate;
       case 'assignedTo': return model.assignedTo;
       case 'deliveryDay': return model.deliveryDay;
-      // case 'dsrBottles': return model.dsrBottles;
+      case 'dsrShift': return model.dsrShift;
+      case 'dsrBottles': return model.dsrBottles;
       // case 'address': return model.address;
       // case 'followUpDate': return model.followUpDate;
       // case 'fiveGallonBottle': return model.fiveGallonBottle;
       // case 'minidispenser': return model.minidispenser;
       // case 'customerStatus': return model.customerStatus;
       // case 'newCustomerName': return model.newCustomerName;
-      // case 'shiftedRegion': return model.shiftedRegion;
-      // case 'shiftedRoute': return model.shiftedRoute;
-      // case 'shiftedbuilding': return model.shiftedBuilding;
-      // case 'shiftedfloor': return model.shiftedFloor;
-      // case 'shiftedfloor': return model.shiftedRoom;
+      case 'shiftedRegion': return model.shiftedRegion;
+      case 'shiftedRoute': return model.shiftedRoute;
+      case 'shiftedbuilding': return model.shiftedBuildingName;
+      case 'shiftedfloor': return model.shiftedFloor;
+      case 'shiftedfloor': return model.shiftedRoomNo;
       // case 'location': return model.location;
       default: return "";
     }
@@ -2423,6 +2466,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
@@ -2929,6 +2973,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+
       };
 
       // Handle image upload to Firebase Storage
@@ -3404,131 +3449,132 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void exportCustomersToExcel(List customers) {
-    final random = Random();
-    const minAscii = 65; // ASCII value of 'A'
-    const maxAscii = 90; // ASCII value of 'Z'
-    final randomUppercase =
-        String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  // void exportCustomersToExcel(List customers) {
+  //   final random = Random();
+  //   const minAscii = 65; // ASCII value of 'A'
+  //   const maxAscii = 90; // ASCII value of 'Z'
+  //   final randomUppercase =
+  //       String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  //
+  //   final excel = Excel.createExcel();
+  //   final sheet = excel['Customers']; // Sheet name
+  //
+  //   // Define headers matching the table columns
+  //   final headers = [
+  //     "SL.No",
+  //     "Region",
+  //     "Route",
+  //     "Customer Name",
+  //     "Customer ID",
+  //     "Joined Date",
+  //     "Mobile Number",
+  //     "Service Day",
+  //     "DSR Bottles",
+  //     "Address",
+  //     "Building Name",
+  //     "Floor Number",
+  //     "Room Number",
+  //     "Date Of Enquiry",
+  //     "Follow Up Date",
+  //     "Customer Status",
+  //   ];
+  //
+  //   // Style for headers
+  //   final headerStyle = CellStyle(
+  //     bold: true,
+  //     backgroundColorHex: ExcelColor.blue,
+  //     fontColorHex: ExcelColor.white,
+  //     horizontalAlign: HorizontalAlign.Center,
+  //   );
+  //
+  //   // Add headers
+  //   for (var i = 0; i < headers.length; i++) {
+  //     var cell =
+  //         sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+  //     cell.value = TextCellValue(headers[i]);
+  //     cell.cellStyle = headerStyle;
+  //   }
+  //
+  //   // Style for data cells
+  //   final dataStyle = CellStyle(
+  //     horizontalAlign: HorizontalAlign.Center,
+  //     verticalAlign: VerticalAlign.Center,
+  //   );
+  //
+  //   // Add data rows
+  //   for (var i = 0; i < customers.length; i++) {
+  //     final customer = customers[i];
+  //
+  //     // Format date as DD/MM/YYYY
+  //     final formattedJoinedDate = customer.addedDate != null
+  //         ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+  //             "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+  //             "${customer.addedDate!.year}"
+  //         : "";
+  //
+  //     // Prepare row data matching headers
+  //     List<dynamic> rowData = [
+  //       (i + 1).toString(),
+  //       customer.region,
+  //       customer.routeNumber,
+  //       customer.customerName,
+  //       customer.customerId,
+  //       formattedJoinedDate,
+  //       customer.mobileNumber,
+  //       "Monday", // Hardcoded service day as in the original table
+  //       customer.weeklyConsumption.toString(),
+  //       customer.location,
+  //       customer.buildingName,
+  //       customer.floor,
+  //       customer.roomNumber,
+  //       formattedJoinedDate,
+  //       formattedJoinedDate,
+  //       customer.status,
+  //     ];
+  //
+  //     // Add each cell in the row
+  //     for (var j = 0; j < rowData.length; j++) {
+  //       var cell = sheet
+  //           .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
+  //       cell.value = TextCellValue(rowData[j].toString());
+  //       cell.cellStyle = dataStyle;
+  //     }
+  //   }
+  //
+  //   // Adjust column widths
+  //   for (var i = 0; i < headers.length; i++) {
+  //     sheet.setColumnWidth(i, 20);
+  //   }
+  //
+  //   try {
+  //     // Save the excel file
+  //     final excelBytes = excel.encode();
+  //     if (excelBytes == null) {
+  //       print("Failed to generate Excel bytes");
+  //       return;
+  //     }
+  //
+  //     // Create download
+  //     final blob = html.Blob(
+  //       [excelBytes],
+  //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //     );
+  //     final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //     // Create anchor element and trigger download
+  //     final anchor = html.AnchorElement()
+  //       ..href = url
+  //       ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+  //       ..click();
+  //
+  //     // Clean up
+  //     html.Url.revokeObjectUrl(url);
+  //     print("Customer Excel download initiated successfully");
+  //   } catch (e) {
+  //     print("Error during customer Excel save/download: $e");
+  //   }
+  // }
 
-    final excel = Excel.createExcel();
-    final sheet = excel['Customers']; // Sheet name
-
-    // Define headers matching the table columns
-    final headers = [
-      "SL.No",
-      "Region",
-      "Route",
-      "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
-      "Service Day",
-      "DSR Bottles",
-      "Address",
-      "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
-    ];
-
-    // Style for headers
-    final headerStyle = CellStyle(
-      bold: true,
-      backgroundColorHex: ExcelColor.blue,
-      fontColorHex: ExcelColor.white,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-
-    // Add headers
-    for (var i = 0; i < headers.length; i++) {
-      var cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
-      cell.value = TextCellValue(headers[i]);
-      cell.cellStyle = headerStyle;
-    }
-
-    // Style for data cells
-    final dataStyle = CellStyle(
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-    );
-
-    // Add data rows
-    for (var i = 0; i < customers.length; i++) {
-      final customer = customers[i];
-
-      // Format date as DD/MM/YYYY
-      final formattedJoinedDate = customer.addedDate != null
-          ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
-              "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
-              "${customer.addedDate!.year}"
-          : "";
-
-      // Prepare row data matching headers
-      List<dynamic> rowData = [
-        (i + 1).toString(),
-        customer.region,
-        customer.routeNumber,
-        customer.customerName,
-        customer.customerId,
-        formattedJoinedDate,
-        customer.mobileNumber,
-        "Monday", // Hardcoded service day as in the original table
-        customer.weeklyConsumption.toString(),
-        customer.location,
-        customer.buildingName,
-        customer.floor,
-        customer.roomNumber,
-        formattedJoinedDate,
-        formattedJoinedDate,
-        customer.status,
-      ];
-
-      // Add each cell in the row
-      for (var j = 0; j < rowData.length; j++) {
-        var cell = sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
-        cell.value = TextCellValue(rowData[j].toString());
-        cell.cellStyle = dataStyle;
-      }
-    }
-
-    // Adjust column widths
-    for (var i = 0; i < headers.length; i++) {
-      sheet.setColumnWidth(i, 20);
-    }
-
-    try {
-      // Save the excel file
-      final excelBytes = excel.encode();
-      if (excelBytes == null) {
-        print("Failed to generate Excel bytes");
-        return;
-      }
-
-      // Create download
-      // final blob = html.Blob(
-      //   [excelBytes],
-      //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      // );
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      // // Create anchor element and trigger download
-      // final anchor = html.AnchorElement()
-      //   ..href = url
-      //   ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
-      //   ..click();
-      //
-      // // Clean up
-      // html.Url.revokeObjectUrl(url);
-      print("Customer Excel download initiated successfully");
-    } catch (e) {
-      print("Error during customer Excel save/download: $e");
-    }
-  }
    int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
@@ -3944,6 +3990,8 @@ print("asdasda");
         'CALL_TYPE': "SHIFT_LOCATION",
         'PAYMENT_TYPE': _radioVal,
         'SHIFTING_DATE': _shiftingDate,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+
       };
 
 // Add only non-empty values

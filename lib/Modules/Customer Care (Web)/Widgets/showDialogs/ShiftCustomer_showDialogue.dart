@@ -33,6 +33,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("Asdasdasdasd");
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -204,7 +206,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: TextFormField(
-                            controller: provider.streetNameController,
+                            controller: provider.streetNameForShiftCustomerController,
                             decoration: textFieldDecoration,
                             style: textFieldStyle,
                           ),
@@ -256,7 +258,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: TextFormField(
-                            controller: provider.buildingNameController,
+                            controller: provider.buildingNameShiftCustomerController,
                             decoration: textFieldDecoration,
                             style: textFieldStyle,
                           ),
@@ -305,7 +307,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: TextFormField(
-                                controller: provider.buildingNumberController,
+                                controller: provider.buildingNumberShiftCustomerController,
                                 decoration: textFieldDecoration,
                                 style: textFieldStyle,
                               ),
@@ -488,6 +490,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: TextFormField(
+
                             initialValue: "Customer Message",
                             decoration: textFieldDecoration,
                             style: textFieldStyle,
@@ -746,7 +749,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           builder: (context, value10, child) {
                             return InkWell(
                               onTap: () async {
-                                value10.clearShiftCustomer();
                                 TicketResult result = await value10.addShiftLocation(cusID);
 
                                 // Show SnackBar based on the result
@@ -760,6 +762,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                 // Close the current screen if the operation is successful
                                 if (result.success) {
+                                  value10.clearShiftCustomer();
+
                                   Navigator.of(context).pop();
                                 }
                               },
