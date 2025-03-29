@@ -147,122 +147,119 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                         return Consumer<CustomerCareWebMainProvider>(
                             builder: (context, val, child) {
                               return Container(
-                                height: height / 18,
-                                width:
-                                width / 8.5,
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: width / 130),
+                                width: width / 9.3,
+                                height: height / 17,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  color: clFFFFFF,
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: Colors.grey),
                                   boxShadow: [
-                                    BoxShadow(
-                                      color: cl000000.withOpacity(0.10),
-                                      spreadRadius: 0,
-                                      blurRadius: 5,
-                                      offset: const Offset(0, 0),
-                                    ),
+                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
                                   ],
                                 ),
-                                child: Center(
-                                  child: Consumer<PendingTasksProvider>(
-                                    builder:
-                                        (context, dropdownState, child) {
-                                      if (dropdownState
-                                          .dateRanges.isNotEmpty &&
-                                          !dropdownState.dateRanges
-                                              .contains(dropdownState
-                                              .selectedWeek)) {
-                                        dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
-                                      }
-                                      return DropdownButtonHideUnderline(
-                                        child: DropdownButton2<dynamic>(
-                                          iconStyleData: IconStyleData(
-                                            icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: cl000000,
-                                              size: width / 123.42857,
-                                            ),
-                                          ),
-                                          isExpanded: true,
-                                          items: dropdownState.dateRanges
-                                              .map((item) {
-                                            return DropdownMenuItem(
-                                              value: item,
-                                              child: Column(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment
-                                                    .spaceBetween,
-                                                crossAxisAlignment:
-                                                CrossAxisAlignment
-                                                    .start,
-                                                children: [
-                                                  Text(
-                                                    item,
-                                                    style: TextStyle(
-                                                      fontSize: width / 125,
-                                                      color: cl000000,
-                                                    ),
-                                                  ),
-                                                  const Divider(
-                                                    color: clF2F2F2,
-                                                    thickness: 1,
-                                                  ),
-                                                ],
+                                child:  Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Center(
+                                    child: Consumer<CustomerCareWebMainProvider>(
+                                      builder:
+                                          (context, dropdownState, child) {
+                                        if (dropdownState
+                                            .dateRanges.isNotEmpty &&
+                                            !dropdownState.dateRanges
+                                                .contains(dropdownState
+                                                .selectedWeek)) {
+                                          dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
+                                        }
+                                        return DropdownButtonHideUnderline(
+                                          child: DropdownButton2<dynamic>(
+                                            iconStyleData: IconStyleData(
+                                              icon: Icon(
+                                                Icons
+                                                    .keyboard_arrow_down_outlined,
+                                                color: cl000000,
+                                                size: width / 123.42857,
                                               ),
-                                            );
-                                          }).toList(),
-                                          value: dropdownState.selectedWeek,
-                                          onChanged: (value) {
-                                            dropdownState.selectCusWeekDate(value);
-                                            dropdownState.weekClear();
-                                          },
-                                          buttonStyleData: ButtonStyleData(
-                                            // height: height / 18,
-                                            width: width / 8,
-                                          ),
-                                          dropdownStyleData:
-                                          DropdownStyleData(
-                                            maxHeight: height / 3,
-                                          ),
-                                          menuItemStyleData:
-                                          MenuItemStyleData(
-                                            height: height / 12,
-                                          ),
-                                          selectedItemBuilder:
-                                              (BuildContext context) {
-                                            return dropdownState.dateRanges
+                                            ),
+                                            isExpanded: true,
+                                            items: dropdownState.dateRanges
                                                 .map((item) {
-                                              return Container(
-                                                // height: height /
-                                                //     18,
-                                                // Ensuring the selected item text height matches
-                                                alignment:
-                                                Alignment.centerLeft,
-                                                child: Text(
-                                                  item,
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: dropdownState
-                                                        .selectedWeek ==
-                                                        "Select Week"
-                                                        ? clB4B4B4
-                                                        : cl000000,
-                                                    fontWeight:
-                                                    FontWeight.w500,
-                                                    fontSize: width / 125,
-                                                  ),
+                                              return DropdownMenuItem(
+                                                value: item,
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment
+                                                      .start,
+                                                  children: [
+                                                    Text(
+                                                      item,
+                                                      style: TextStyle(
+                                                        fontSize: width / 125,
+                                                        color: cl000000,
+                                                      ),
+                                                    ),
+                                                    const Divider(
+                                                      color: clF2F2F2,
+                                                      thickness: 1,
+                                                    ),
+                                                  ],
                                                 ),
                                               );
-                                            }).toList();
-                                          },
-                                          onMenuStateChange: (isOpen) {
-                                            if (!isOpen) {}
-                                          },
-                                        ),
-                                      );
-                                    },
+                                            }).toList(),
+                                            value: dropdownState.selectedWeek,
+                                            onChanged: (value) {
+                                              dropdownState.selectCusWeekDate(value);
+                                              dropdownState.weekClear();
+                                            },
+                                            buttonStyleData: ButtonStyleData(
+                                              // height: height / 18,
+                                              width: width / 8,
+                                            ),
+                                            dropdownStyleData:
+                                            DropdownStyleData(
+                                              maxHeight: height / 3,
+                                            ),
+                                            menuItemStyleData:
+                                            MenuItemStyleData(
+                                              height: height / 12,
+                                            ),
+                                            selectedItemBuilder:
+                                                (BuildContext context) {
+                                              return dropdownState.dateRanges
+                                                  .map((item) {
+                                                return Container(
+                                                  // height: height /
+                                                  //     18,
+                                                  // Ensuring the selected item text height matches
+                                                  alignment:
+                                                  Alignment.centerLeft,
+                                                  child: Text(
+                                                    item,
+                                                    style:
+                                                    GoogleFonts.poppins(
+                                                      color: dropdownState
+                                                          .selectedWeek ==
+                                                          "Select Week"
+                                                          ? clB4B4B4
+                                                          : cl000000,
+                                                      fontWeight:
+                                                      FontWeight.w500,
+                                                      fontSize: width / 125,
+                                                    ),
+                                                  ),
+                                                );
+                                              }).toList();
+                                            },
+                                            onMenuStateChange: (isOpen) {
+                                              if (!isOpen) {}
+                                            },
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
                               );
@@ -270,145 +267,140 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       }),
 
                   SizedBox(width: 5),
+
                   Consumer<CustomerCareWebMainProvider>(
                       builder: (context, cu, _) {
                         return Consumer<CustomerCareWebMainProvider>(
                             builder: (context, val, child) {
-                              return Container(
-                                height: height / 18,
-                                width: width / 9,
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: height / 70),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  color: clFFFFFF,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: cl000000.withOpacity(0.10),
-                                      spreadRadius: 0,
-                                      blurRadius: 5,
-                                      offset: const Offset(0, 0),
-                                    ),
-                                  ],
-                                ),
-                                child: Center(
-                                  child: Consumer<PendingTasksProvider>(
-                                    builder:
-                                        (context, dropdownState, child) {
-                                      List<String> months = [
-                                        "Select Month",
-                                        "January",
-                                        "February",
-                                        "March",
-                                        "April",
-                                        "May",
-                                        "June",
-                                        "July",
-                                        "August",
-                                        "September",
-                                        "October",
-                                        "November",
-                                        "December"
-                                      ];
-                                      if (months.isNotEmpty &&
-                                          !months.contains(dropdownState
-                                              .selectedMonth)) {
-                                        dropdownState
-                                            .selectMonth(months.first);
-                                      }
-                                      return DropdownButtonHideUnderline(
-                                        child: DropdownButton2<dynamic>(
-                                          iconStyleData: IconStyleData(
-                                            icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: cl000000,
-                                              size: width / 120,
-                                            ),
-                                          ),
-                                          isExpanded: true,
-                                          items: months.map((item) {
-                                            return DropdownMenuItem(
-                                              value: item,
-                                              child: Column(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment
-                                                    .spaceBetween,
-                                                crossAxisAlignment:
-                                                CrossAxisAlignment
-                                                    .start,
-                                                children: [
-                                                  Text(
-                                                    item,
-                                                    style: TextStyle(
-                                                      fontSize: width / 125,
-                                                      color: cl000000,
-                                                    ),
-                                                  ),
-                                                  const Divider(
-                                                    color: clF2F2F2,
-                                                    thickness: 1,
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          }).toList(),
-                                          value:
-                                          dropdownState.selectedMonth,
-                                          onChanged: (value) {
-                                            dropdownState
-                                                .selectMonth(value);
-                                            dropdownState.monthClear();
-                                          },
-                                          buttonStyleData: ButtonStyleData(
-                                            height: height / 5,
-                                            width: width / 8,
-                                          ),
-                                          dropdownStyleData:
-                                          DropdownStyleData(
-                                            maxHeight: height / 3,
-                                          ),
-                                          menuItemStyleData:
-                                          const MenuItemStyleData(
-                                            // height: height / 18,
-                                          ),
-                                          selectedItemBuilder:
-                                              (BuildContext context) {
-                                            return months.map((item) {
-                                              return Container(
-                                                height: height /
-                                                    18, // Ensuring the selected item text height matches
-                                                alignment:
-                                                Alignment.centerLeft,
-                                                child: Text(
-                                                  item,
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: dropdownState
-                                                        .selectedMonth ==
-                                                        "Select Month"
-                                                        ? clB4B4B4
-                                                        : cl000000,
-                                                    fontWeight:
-                                                    FontWeight.w500,
-                                                    fontSize: width / 125,
-                                                  ),
-                                                ),
-                                              );
-                                            }).toList();
-                                          },
-                                          onMenuStateChange: (isOpen) {
-                                            if (!isOpen) {}
-                                          },
-                                        ),
-                                      );
-                                    },
+                              return  Container(
+                                  width: width / 9.3,
+                                  height: height / 17,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: Colors.grey),
+                                    boxShadow: [
+                                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                      BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                    ],
                                   ),
-                                ),
-                              );
+                                  child:  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                    child: Center(
+                                      child:Consumer<CustomerCareWebMainProvider>(
+                                        builder:
+                                            (context, dropdownState, child) {
+                                          List<String> months = [
+                                            "Select Month",
+                                            "January",
+                                            "February",
+                                            "March",
+                                            "April",
+                                            "May",
+                                            "June",
+                                            "July",
+                                            "August",
+                                            "September",
+                                            "October",
+                                            "November",
+                                            "December"
+                                          ];
+                                          if (months.isNotEmpty &&
+                                              !months.contains(dropdownState
+                                                  .selectedActivityMonth)) {
+                                            dropdownState
+                                                .selectMonth(months.first);
+                                          }
+                                          return DropdownButtonHideUnderline(
+                                            child: DropdownButton2<dynamic>(
+                                              iconStyleData: IconStyleData(
+                                                icon: Icon(
+                                                  Icons
+                                                      .keyboard_arrow_down_outlined,
+                                                  color: cl000000,
+                                                  size: width / 120,
+                                                ),
+                                              ),
+                                              isExpanded: true,
+                                              items: months.map((item) {
+                                                return DropdownMenuItem(
+                                                  value: item,
+                                                  child: Column(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment
+                                                        .start,
+                                                    children: [
+                                                      Text(
+                                                        item,
+                                                        style: TextStyle(
+                                                          fontSize: width / 125,
+                                                          color: cl000000,
+                                                        ),
+                                                      ),
+                                                      const Divider(
+                                                        color: clF2F2F2,
+                                                        thickness: 1,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              }).toList(),
+                                              value:
+                                              dropdownState.selectedActivityMonth,
+                                              onChanged: (value) {
+                                                dropdownState
+                                                    .selectMonth(value);
+                                                dropdownState.monthClear();
+                                              },
+                                              buttonStyleData: ButtonStyleData(
+                                                height: height / 5,
+                                                width: width / 8,
+                                              ),
+                                              dropdownStyleData:
+                                              DropdownStyleData(
+                                                maxHeight: height / 3,
+                                              ),
+                                              menuItemStyleData:
+                                              const MenuItemStyleData(
+                                                // height: height / 18,
+                                              ),
+                                              selectedItemBuilder:
+                                                  (BuildContext context) {
+                                                return months.map((item) {
+                                                  return Container(
+                                                    height: height /
+                                                        18, // Ensuring the selected item text height matches
+                                                    alignment:
+                                                    Alignment.centerLeft,
+                                                    child: Text(
+                                                      item,
+                                                      style:
+                                                      GoogleFonts.poppins(
+                                                        color: dropdownState
+                                                            .selectedActivityMonth == "Select Month"
+                                                            ? clB4B4B4
+                                                            : cl000000,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 125,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList();
+                                              },
+                                              onMenuStateChange: (isOpen) {
+                                                if (!isOpen) {}
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ));
                             });
                       }),
-
                   sizedBoxWT5,
                   buildDropdownField( 'Select region',
                       provider.activityRegionList.map((e) => e.regionName,).toList(),

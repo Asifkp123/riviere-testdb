@@ -44,6 +44,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getOffersForCC();
     getComplaintCategory();
     fetchJobRoles();
+    _generateDateRangesForCurrentMonth();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1363,7 +1364,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      setFromDate(picked);
+      setActivityFromDate(picked);
     }
   }
 
@@ -1375,7 +1376,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      setToDate(picked);
+      setActivityToDate(picked);
     }
   }
 
