@@ -85,7 +85,7 @@ dependencies:
   pdf: ^3.11.3
   printing: ^5.14.2
   google_maps_flutter_web: ^0.5.12
-
+  dropdown_button2: ^2.3.9
   syncfusion_flutter_xlsio: ^28.2.9
 
 
