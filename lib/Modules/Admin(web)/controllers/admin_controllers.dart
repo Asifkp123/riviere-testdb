@@ -2026,9 +2026,8 @@ class AdminProvider with ChangeNotifier {
     Map<String, dynamic> productPrices = {};
 
     for (var region in _regionsList) {
-      String regionKey = region.regionName; // Use region name as key
+      String regionKey = region.regionName;
 
-      // Dynamically assign values based on region name
       switch (regionKey) {
         case "Dubai":
           productPrices[regionKey] = {
@@ -2078,7 +2077,7 @@ class AdminProvider with ChangeNotifier {
           };
           break;
         default:
-        // If a new region is added, set default empty values
+
           productPrices[regionKey] = {
             "OFF_PRICE": 0.0,
             "PRICE": 0.0,
@@ -2095,19 +2094,40 @@ class AdminProvider with ChangeNotifier {
       "PRODUCT_CATEGORY_ID": selectedCategoryId,
       "PRODUCT_IMAGE": productImageUrl,
       "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
+      "ADDED_BY": "Sreerag",
       "ADDED_BY_NAME": "",
       "ADDED_TIME": DateTime.now(),
       "PRODUCT_PRICE": productPrices,
     };
 
-    // Upload to Firebase
+
     Future.microtask(() {
       db
           .collection("PRODUCTS")
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
+
+
+
+      for (var region in _regionsList) {
+        String regionId = region.regionId;
+
+
+        Map<String, dynamic> regionProductData = {
+          "NAME": productNameController.text,
+          "PRODUCT_ID":productId,
+          "STOCK": 0,
+          "LAST_UPDATE": null,
+        };
+
+        db.collection("STOCKS").doc(regionId).collection("PRODUCTS").
+        doc(productId).set(regionProductData, SetOptions(merge: true));
+      }
+
     });
+
+
+
 
     // Refresh UI
     getAllProducts();
@@ -3959,13 +3979,14 @@ class AdminProvider with ChangeNotifier {
       "TYPE": "Route",
       "REGION_NAME": _selectedRegionForAddRoute,
       "REGION_ID": regionId,
-      "TYPE_NAME": "Route",
+      "TYPE_NAME": addNewRouteController.text.trim(),
       "TYPE_ID": routeId,
       "FILLED_FIVE_GALLON_BOTTLE_STOCK":0,
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK":0,
     };
 
     db.collection("ROUTES").doc(routeId).set(RouteData);
+    db.collection("STOCKS").doc(stockId).set(stockData);
     getRouteDetails();
     notifyListeners();
   }

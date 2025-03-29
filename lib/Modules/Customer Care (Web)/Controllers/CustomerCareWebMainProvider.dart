@@ -4,7 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:excel/excel.dart';
 import 'dart:io';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
@@ -1851,12 +1851,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${callType}_Report.xlsx')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
 // Helper method to get value by field name using reflection
@@ -3510,20 +3510,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Create download
-      final blob = html.Blob(
-        [excelBytes],
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      );
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      // Create anchor element and trigger download
-      final anchor = html.AnchorElement()
-        ..href = url
-        ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
-        ..click();
-
-      // Clean up
-      html.Url.revokeObjectUrl(url);
+      // final blob = html.Blob(
+      //   [excelBytes],
+      //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      // );
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      // // Create anchor element and trigger download
+      // final anchor = html.AnchorElement()
+      //   ..href = url
+      //   ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+      //   ..click();
+      //
+      // // Clean up
+      // html.Url.revokeObjectUrl(url);
       print("Customer Excel download initiated successfully");
     } catch (e) {
       print("Error during customer Excel save/download: $e");
