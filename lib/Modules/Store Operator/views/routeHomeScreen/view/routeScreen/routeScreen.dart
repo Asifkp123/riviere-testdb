@@ -716,11 +716,6 @@ class RoutePendingScreen extends StatelessWidget {
                               accessoriesUnloadingList: accessoriesUnloadedCopy
                           );
 
-                          // Debug prints to verify data before navigation
-                          print("Five Gallon Loading: ${provider.fiveGallonLoadingListt.length}");
-                          print("Five Gallon Unloading: ${provider.fiveGallonUnloadingListt.length}");
-                          print("PET Bottles Loading: ${provider.petBottlesLoadingListt.length}");
-                          print("PET Bottles Unloading: ${provider.petBottlesUnloadingListt.length}");
 
                           Navigator.push(
                               context,

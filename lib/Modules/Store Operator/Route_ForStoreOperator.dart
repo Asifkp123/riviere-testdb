@@ -575,8 +575,11 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1,value,child) {
           if (routeNumber != null && routeNumber!.isNotEmpty) {
-            value.setCurrentRouteNumber(routeNumber!);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              value.setCurrentRouteNumber(routeNumber!);
+            });
           }
+
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(

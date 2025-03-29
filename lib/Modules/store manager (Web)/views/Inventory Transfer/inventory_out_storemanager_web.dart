@@ -179,7 +179,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                         stockInventoryTransferScreenForStoreManagerWeb: true,
                         onConfirm: () {
                           Provider.of<StoreManagerWebProvider>(context, listen: false)
-                              .addInventory();
+                              .addInventory(context);
                           callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
                         },
                         onCancel: () {

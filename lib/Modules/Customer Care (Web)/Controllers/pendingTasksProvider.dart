@@ -338,6 +338,49 @@ class PendingTasksProvider with ChangeNotifier {
         fiveGallonCount,
         map["QUANTITY"]??"-",
           map["DELIVARY_DATE"]??"-"
+        startSerialNumber + i, // Correct serial number calculation
+        doc.id,
+        map["CALL_TYPE"]??"-",
+        map["COMPLAINT_BRIEF"]??"-",
+        createdAt,
+        map["CUSTOMER_ID"]??"-",
+        map["CUSTOMER_MESSAGE"]??"-",
+        map["NAME"]??"-",
+        map["PHONE"]??"-",
+        map["REGION"]??"-",
+        map["ROUTE"]??"-",
+        formattedDate,
+        map["FORWARDED_BY_ID"]??"-",
+        map["ADDED_BY_NAME"]??"-",
+        map["ISSUE"]??"-",
+        map["ROLE"]??"-",
+        formattedTime,
+        map["BUILDING_NAME"]??"-",
+        map["CUSTOMER_CATEGORY"]??"-",
+        map["DELIVARY_DAY"]??"-",
+        map["FLOOR"]??"-",
+        map["ROOM_NUMBER"]??"-",
+        formattedVacationFromDate,
+        formattedVacationToDate,
+        map["ASSIGNED_TO"]??"-",
+        map["DELIVERY_DAY"]??"-",
+        map["DSR_IN_SHIFT"]??"-",
+        map["LAND_MARK"]??"-",
+        shiftedDate,
+        map["SHIFTED_BUILDING_NAME"]??"-",
+        map["SHIFTED_BUILDING_NUMBER"]??"-",
+        map["SHIFTED_FLOOR"]??"-",
+        map["SHIFTED_LAND_MARK"]??"-",
+        map["SHIFTED_ROOM_NUMBER"]??"-",
+        map["SHIFTED_STREET_NAME"]??"-",
+        map["SHIFTED_REGION"]??"-",
+        map["SHIFTED_ROUTE"]??"-",
+        map["WEEKLY_CONSUMPTION"]??"-",
+        map["LOCATION"]??"-",
+        map["STREET_NAME"]??"-",
+        map["MAIN_ROAD"]??"-",
+        fiveGallonCount,
+        map["QUANTITY"]??"-",
 
       ));
 
@@ -355,4 +398,5 @@ class PendingTasksProvider with ChangeNotifier {
     _pageIndex = index;
     notifyListeners(); // Notify listeners to update UI
   }
+
 }
