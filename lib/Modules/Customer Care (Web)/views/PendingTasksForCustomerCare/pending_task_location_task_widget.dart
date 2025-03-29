@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -383,58 +384,73 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                         });
                   }),
 
-              SizedBox(width: 5),
-              buildDropdownField(
-                'Select region',
-                ['Region 1', 'Region 2', 'Region 3'], // Replace with actual regions
-                selectedRouteNotifier,
-                    (value) => Provider.of<PendingTasksProvider>(context, listen: false).setSelectedRegion(value),
-                width / 9.3,
-                height / 17,
-                baseIconSize,
-                baseFontSize,
+              sizedBoxWT5,
+              sizedBoxWT5,
+              Consumer<PendingTasksProvider>(
+                builder: (context,value100,child) {
+                  return buildDropdownField( 'Select region',
+                      value100.regionModelList.map((e) => e.regionName,).toList(),
+                      value100.selectedPendingTaskRegion,
+                          (value) {
+                            value100.selectedPendingTaskRegion.value=value;
+                            value100.fetchRoutesByRegion(value!);
+                        print("Selected status: $value");
+                      }, width/9.3,height/17,baseIconSize,baseFontSize);
+                }
               ),
-              SizedBox(width: 5),
-              buildDropdownField(
-                'Select Route',
-                ['Route 1', 'Route 2', 'Route 3'], // Replace with actual routes
-                selectedRouteNotifier,
-                    (value) => Provider.of<PendingTasksProvider>(context, listen: false).setSelectedRoute(value),
-                width / 9.3,
-                height / 17,
-                baseIconSize,
-                baseFontSize,
+              sizedBoxWT5,
+              Consumer<PendingTasksProvider>(
+                builder: (context,value123,child) {
+                  return buildDropdownField( 'Select Route',
+                      value123.routeList,
+                      value123.selectedPendingTaskRoute,
+
+                          (value) {
+                            value123.selectedPendingTaskRoute.value = value;
+                        print("Selected status: $value");
+                      },width/9.3,height/17,baseIconSize,baseFontSize);
+                }
               ),
+
+              sizedBoxWT5,
+
+
               SizedBox(width: 5),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                ),
-                onPressed: () {
-                  // Implement search logic here using the filter values
-                },
-                child: Container(
-                  width: width / 10.7,
-                  height: height / 17,
-                  decoration: BoxDecoration(
-                    color: Colors.blue, // Replace with `blue3F9D`
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                      BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.search, color: Colors.white, size: width / 50),
-                      SizedBox(width: 5),
-                      Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
-                    ],
-                  ),
-                ),
+              Consumer<PendingTasksProvider>(
+                builder: (context,value100,child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () {
+                      value100.fetchInitalPendingTasks("SHIFT_LOCATION");
+
+                      // Implement search logic here using the filter values
+                    },
+                    child: Container(
+                      width: width / 10.7,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: Colors.blue, // Replace with `blue3F9D`
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.search, color: Colors.white, size: width / 50),
+                          SizedBox(width: 5),
+                          Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                  );
+                }
               ),
               SizedBox(width: 5),
               ElevatedButton(
