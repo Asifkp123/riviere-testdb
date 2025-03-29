@@ -821,7 +821,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
                                                 tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                tableCellText(activity.customerDeliveryDay, width, height),
+                                                tableCellText(activity.deliveryDay, width, height),
                                                 tableCellText(activity.customerBuildingName, width, height),
                                                 tableCellText(activity.customerFloorNo, width, height),
                                                 tableCellText(activity.customerRoomNo, width, height),

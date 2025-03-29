@@ -43,6 +43,7 @@ class ActivityModel{
   String mainRoad;
   String fiveGallon;
   String minidispenser;
+  String deliveryDate;
 
 
 
@@ -91,7 +92,8 @@ class ActivityModel{
       this.streetName,
       this.mainRoad,
       this.fiveGallon,
-      this.minidispenser
+      this.minidispenser,
+      this.deliveryDate
       // this.image
 
       );

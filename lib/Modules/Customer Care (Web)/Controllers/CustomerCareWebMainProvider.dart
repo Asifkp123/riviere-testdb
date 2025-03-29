@@ -1,7 +1,10 @@
 import 'dart:math';
+import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+// import 'package:excel/excel.dart';
 import 'dart:io';
 // import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -41,6 +44,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getOffersForCC();
     getComplaintCategory();
     fetchJobRoles();
+    _generateDateRangesForCurrentMonth();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1050,7 +1054,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"]=isUrgent;
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
-      map["DELIVARY_DATE"]=selectedDeliveryDate;
+      map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+
       map["DELIVERY_DAY"]=DateFormat('EEEE').format(selectedDeliveryDate);
       map['CALL_TYPE']= "NEW CUSTOMER";
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -1306,18 +1311,298 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// pick Location lat long
-  double buildingLocationLatitude = 0;
-  double buildingLocationLongitude = 0;
-  pickLocationLatAndLongForCC(LatLng location, String address) {
-    buildingLocationLatitude = location.latitude;
-    buildingLocationLongitude = location.longitude;
-    buildingLocationController.text = address;
-    notifyListeners();
+  ///-----------------------------------------ACTIVITY-----------------
 
+  // Filter variables
+  DateTime? fromDate;
+  DateTime? toDate;
+  String? selectedWeek;
+  String? selectedActivityMonth;
+
+
+  // Date range for week/month filters
+  DateTime? weekStart;
+  DateTime? weekEnd;
+  DateTime? monthStart;
+  DateTime? monthEnd;
+
+  // Firestore instance
+
+  // Methods to set filter values
+  void setActivityFromDate(DateTime? date) {
+    fromDate = date;
+    notifyListeners();
   }
 
-  int activityPageSize=10;
+  void setActivityToDate(DateTime? date) {
+    toDate = date;
+    notifyListeners();
+  }
+
+  void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
+    selectedWeek = week;
+    weekStart = start;
+    weekEnd = end;
+    notifyListeners();
+  }
+
+  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
+    selectedActivityMonth = month;
+    monthStart = start;
+    monthEnd = end;
+    notifyListeners();
+  }
+
+
+
+  // Date picker methods
+  Future<void> selectCusFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setActivityFromDate(picked);
+    }
+  }
+
+  Future<void> selectCusToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setActivityToDate(picked);
+    }
+  }
+
+  void selectCusWeekDate(String option) {
+    print(option);
+    selectedWeek = option;
+    if(selectedWeek !="Select Week") {
+      List<String> dates = selectedWeek!.split(" To ");
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+      fromDate = dateFormat.parse(dates[0]);
+      DateTime parsedEndDate = dateFormat.parse(dates[1]);
+      toDate = DateTime(
+        parsedEndDate.year,
+        parsedEndDate.month,
+        parsedEndDate.day,
+        23,
+        59,
+        59,
+      );
+
+    }else{
+      fromDate = null;
+      toDate = null;
+    }
+    print(fromDate);
+    print(toDate);
+    print("wifhwfweuwe");
+    notifyListeners();
+    // fetchInitialCustomerReports();
+  }
+  void weekClear() {
+    selectedActivityMonth = "Select Month";
+
+    notifyListeners();
+  }
+  void monthClear() {
+    selectedWeek = "Select Week";
+
+    notifyListeners();
+  }
+
+  List<String> dateRanges = [];
+  String? _selectedDateRange;
+
+  String? get selectedDateRange => _selectedDateRange;
+
+  void _generateDateRangesForCurrentMonth() {
+    DateTime now = DateTime.now();
+    int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+
+    dateRanges = [];
+    for (int i = 1; i <= daysInMonth; i += 7) {
+      DateTime customerStartDate = DateTime(now.year, now.month, i);
+      DateTime customerEndDate = DateTime(
+        now.year,
+        now.month,
+        (i + 6 > daysInMonth) ? daysInMonth : i + 6,
+      );
+      dateRanges.add(
+        '${DateFormat('dd-MM-yyyy').format(customerStartDate)} To ${DateFormat('dd-MM-yyyy').format(customerEndDate)}',
+      );
+    }
+    dateRanges.insert(0, "Select Week");
+    notifyListeners();
+  }
+
+  void selectMonth(String month) {
+    selectedActivityMonth = month;
+    if (selectedActivityMonth == "Select Month") {
+      fromDate = null;
+      toDate = null;
+    } else {
+      int monthIndex = _getMonthIndex(month);
+      fromDate = DateTime(DateTime.now().year, monthIndex, 1);
+      toDate = DateTime(DateTime.now().year, monthIndex + 1, 0);
+
+    }
+
+    // showSelectedDate1=formatter.format(startDate!);
+    // showSelectedDate2=formatter.format(endDate!);
+
+    notifyListeners();
+  }
+
+  int _getMonthIndex(String month) {
+    List<String> months = [
+      // "Select Month",
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months.indexOf(month) + 1;
+  }
+
+  Future<void> selectCusMonthDate(BuildContext context) async {
+    // Define months
+    final months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    final now = DateTime.now();
+    final year = now.year;
+    List<String> monthOptions = [];
+    List<Map<String, DateTime>> monthRanges = [];
+
+    // Generate month options up to the current month
+    for (int i = 0; i < months.length; i++) {
+      DateTime monthStart = DateTime(year, i + 1, 1);
+      DateTime monthEnd = DateTime(year, i + 2, 0); // Last day of the month
+
+      // Only include months up to the current month
+      if (monthStart.isBefore(now) || monthStart.month == now.month) {
+        monthOptions.add("${months[i]} $year");
+        monthRanges.add({
+          'start': monthStart,
+          'end': monthEnd,
+        });
+      }
+    }
+
+    // Show dialog with dropdown
+    String? selected = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            String? tempSelectedMonth;
+            return AlertDialog(
+              title: const Text("Select Month"),
+              content: DropdownButton2<String>(
+                value: tempSelectedMonth,
+                hint: const Text("Select a month"),
+                isExpanded: true,
+                items: monthOptions.map((String month) {
+                  return DropdownMenuItem<String>(
+                    value: month,
+                    child: Text(month),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    tempSelectedMonth = newValue;
+                  });
+                },
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text("Cancel"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(tempSelectedMonth);
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (selected != null) {
+      int monthIndex = monthOptions.indexOf(selected);
+      setSelectedMonth(
+        selected,
+        start: monthRanges[monthIndex]['start'],
+        end: monthRanges[monthIndex]['end'],
+      );
+    }
+  }
+
+
+  /// Fetch regions
+  List<RegionModel> activityRegionList = [];
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+
+
+  void fetchActivityRegions() {
+    db.collection("REGIONS").get().then((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        activityRegionList.clear();
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> regionData = doc.data();
+          activityRegionList.add(
+            RegionModel(doc.id, regionData["REGION_NAME"].toString() ?? "", false),
+          );
+          print("activity region: ${regionData}");
+        }
+      }
+      notifyListeners();
+    });
+  }
+
+  /// Fetch routes based on the selected region
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedActivityRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  int activityPageSize=6;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>>activityPages=[];
   int activityCurrentPageIndex=-1;
@@ -1326,6 +1611,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<ActivityModel>activityList=[];
   List<ActivityModel> filterActivityList=[];
 
+  TextEditingController activitySearchController=TextEditingController();
 
   void fetchInitalActivities(String callType)async{
     print("Activity fetch started for call type: $callType");
@@ -1338,6 +1624,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .where("CALL_TYPE",isEqualTo: callType)
           .orderBy("CREATED_AT",descending: true)
           .limit(activityPageSize);
+      String searchText = activitySearchController.text.toLowerCase();
+      if (searchText.isNotEmpty) {
+        query = query
+            .where("NAME", isGreaterThanOrEqualTo: searchText)
+            .where("NAME", isLessThanOrEqualTo: '${searchText}\uf8ff');
+      }
+
 
       print("Total documents found: ${activityDocCount}");
       final countQuery = collectionRef.count();
@@ -1479,6 +1772,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void processFetchedActivities(List<DocumentSnapshot> docs){
+    print("Fetch dataaa");
     activityList.clear();
     filterActivityList.clear();
 
@@ -1560,6 +1854,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+
+      String deliveryDate = "-";
+      if (map["DELIVARY_DATE"] != null) {
+        deliveryDate = map["DELIVARY_DATE"]??"-";
+      }
+
       String fiveGallonCount = "";
 
       if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -1571,6 +1871,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         print("No Five Gallon Bottle data found.");
       }
+      print("hhhhhhhhhh ${deliveryDate}");
       activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
           doc.id,
@@ -1614,9 +1915,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["STREET_NAME"]??"-",
           map["MAIN_ROAD"]??"-",
           fiveGallonCount,
-           map["QUANTITY"]??"-",
+          map["QUANTITY"]??"-",
+          deliveryDate
 
       ));
+      print("dateeeee:     $deliveryDate");
 
       print("act=={$map}");
       notifyListeners();
@@ -1640,7 +1943,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": 'customerId',
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Customer Message": "customerMessage",
@@ -1649,8 +1952,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "TICKET": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
-          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Building Name", "Floor", "Room No", "Ticket Raised Date",
+          "Ticket Raised Time","Issue","Complaint Brief",
           "Assigned To"
         ],
         "fieldMapping": {
@@ -1662,25 +1966,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Delivery Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Building Name": "customerBuildingName",
           "Floor": "customerFloorNo",
           "Room No": "customerRoomNo",
-          "Date": "date",
-          "Time": "time",
-          "Ticket Raised Date":"ticketRaisedDate",
-          "Ticket Raised Time":"ticketRaisedTime",
+          "Ticket Raised Date":"date",
+          "Ticket Raised Time":"time",
           "Issue": "issue",
           "Complaint Brief": "complaintBrief",
           "Assigned To": "assignedTo"
         }
       },
-      "ONVACATION": {
+      "MARK VACATION": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
           "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
-          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
-          "Assigned To", "Customer Message"
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date",
+          "Next Delivery Date","Assigned To", "Customer Message"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -1691,7 +1993,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Vacation Start Date": "vacationFromDate",
@@ -1710,9 +2012,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Route":"route",
           "Agent Name": "agentName",
           "Customer Name": "customerName",
-          "Customer Id": "customerId",
+          "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Customer Message": "customerMessage"
@@ -1732,15 +2034,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "DSR Bottles": "dsrBottles",
           "Address": "address",
-          "Building Name": "customerBuildingName",
+
+           "Building Name": "customerBuildingName",
           "Floor":"customerFloorNo",
           "Room No":"customerRoomNo",
-          "Date of Enquiry":"createdAt",
-          "Follow Up Date":"followUpDate",
-          "5 Gallon Water":"followUpDate",
+          "Date Of Enquiry":"date",
+          "Follow Up Date":"deliveryDate",
+          "5 Gallon Water":"fiveGallonBottle",
           "Mini dispenser":"minidispenser",
            "Assigned To":"assignedTo",
           "Customer Status":"customerStatus",
@@ -1748,9 +2051,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       },
       "EXISTING CUSTOMER": {
         "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
-          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
-          "Customer Message","Assigned To","Date","Time","Customer Status"
-          "Assigned To"],
+          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name",
+          "Floor","Room No","Customer Message","Assigned To","Date","Time",
+          "Customer Status","Assigned To"],
         "fieldMapping": {
           "Sl. No": "sl",
           "Agent Name": "agentName",
@@ -1759,7 +2062,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day":"deliveryDay",
           "DSR Bottles": "dsrBottles",
           "5 Gallon Water":"followUpDate",
           "Mini dispenser":"minidispenser",
@@ -1789,7 +2092,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day":"deliveryDay",
           "Building Name": "customerBuildingName",
           "Floor":"customerFloorNo",
           "Room No":"customerRoomNo",
@@ -1800,7 +2103,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       },
       "LOCATIONSHIFT": {
-        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
+        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name",
+          "Customer ID",
           "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
         "Prevoius Route","Previous Building","Previous Floor","Date","Time",
           "Shifted Region","Shifted Route","Address","Location",
@@ -1814,13 +2118,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day":"deliveryDay",
           "DSR Bottles": "dsrShift",
           "Previous Region": "region",
           "Prevoius Route": "route",
           "Previous Building": "customerBuildingName",
           "Previous Floor": "customerFloorNo",
-          "Date": "date",
+          "shiftedDate": "shiftedDate",
           "Time": "time",
           "Shifted Region":"shiftedRegion",
           "Shifted Route":"shiftedRoute",
@@ -1923,7 +2227,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'time': return model.time;
       case 'customerBuildingName': return model.customerBuildingName;
       case 'customerCategory': return model.customerCategory;
-      case 'customerDeliveryDay': return model.customerDeliveryDay;
+      case 'deliveryDay': return model.deliveryDay;
+      case 'deliveryDate': return model.deliveryDate;
       case 'customerFloorNo': return model.customerFloorNo;
       case 'customerRoomNo': return model.customerRoomNo;
       case 'vacationFromDate': return model.vacationFromDate;
@@ -1931,10 +2236,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'assignedTo': return model.assignedTo;
       case 'deliveryDay': return model.deliveryDay;
       case 'dsrShift': return model.dsrShift;
+      case 'shiftedDate': return model.shiftedDate;
       case 'dsrBottles': return model.dsrBottles;
-      // case 'address': return model.address;
+      case 'streetName': return model.streetName;
+      case 'mainRoad': return model.mainRoad;
+      case 'landMark': return model.landMark;
+      case 'address':
+        List<String> addressParts = [];
+        if (model.streetName?.isNotEmpty == true) addressParts.add(model.streetName!);
+        if (model.mainRoad?.isNotEmpty == true) addressParts.add(model.mainRoad!);
+        if (model.landMark?.isNotEmpty == true) addressParts.add(model.landMark!);
+        return addressParts.join(", ");
       // case 'followUpDate': return model.followUpDate;
-      // case 'fiveGallonBottle': return model.fiveGallonBottle;
+      case 'fiveGallonBottle': return model.fiveGallon;
       // case 'minidispenser': return model.minidispenser;
       // case 'customerStatus': return model.customerStatus;
       // case 'newCustomerName': return model.newCustomerName;
@@ -1943,7 +2257,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'shiftedbuilding': return model.shiftedBuildingName;
       case 'shiftedfloor': return model.shiftedFloor;
       case 'shiftedfloor': return model.shiftedRoomNo;
-      // case 'location': return model.location;
+      case 'location': return model.location;
       default: return "";
     }
   }
@@ -4003,7 +4317,8 @@ print("asdasda");
       }
       if (buildingNameShiftCustomerController.text.isNotEmpty) {
         ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
-      }   if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+      }
+      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
         ticketData['BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
       }
       if (floorNumberShiftCustomerController.text.isNotEmpty) {

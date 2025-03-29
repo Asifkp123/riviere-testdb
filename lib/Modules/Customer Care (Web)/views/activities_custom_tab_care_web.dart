@@ -95,7 +95,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 1,
                   ontap: () {
                     print("Tapppppppp");
-                  // carePro.fetchInitalActivities("TICKET");
+                  carePro.fetchInitalActivities("TICKET");
                 },
                 ),
                 _buildTab(
@@ -139,6 +139,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Other",
                   index: 6,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("OTHERCALL");
                     }
                 ),
