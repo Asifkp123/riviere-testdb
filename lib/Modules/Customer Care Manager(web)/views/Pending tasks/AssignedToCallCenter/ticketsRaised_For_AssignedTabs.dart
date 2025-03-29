@@ -6,6 +6,8 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../widgets/widget_for_customer_care_manager.dart';
@@ -330,7 +332,7 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
           fit: FlexFit.tight,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Consumer<PaginationProviderTest>( // Changed to PaginationProviderTest
+            child: Consumer<PendingTasksProvider>( // Changed to PaginationProviderTest
               builder: (context, val, _) {
                 final headings = [
                   "SL.No", "Region", "Route", "Forwarded by", "Customer Type",
@@ -340,8 +342,8 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
                 ];
 
                 final List<TableRow> dataRows = [];
-                for (int index = 0; index < val.paginatedTasks.length; index++) {
-                  final task = val.paginatedTasks[index];
+                for (int index = 0; index < val.filterpendingTaskList.length; index++) {
+                  final task = val.filterpendingTaskList[index];
                   final rowData = [
                     "${index + 1}", // SL.No
                     task.customerRegion,
@@ -350,11 +352,11 @@ class _TicketsRaisedForAssignedToTabsState extends State<TicketsRaisedForAssigne
                     "Residence Customer", // Placeholder (update if customer type available)
                     task.customerName,
                     task.customerId,
-                    task.customerPhone,
+                    task.customerPhoneNumber,
                     "Monday", // Placeholder (update if service day available)
-                    task.buildingName.isEmpty ? "----------" : task.buildingName,
-                    task.floorNumber.isEmpty ? "----------" : task.floorNumber,
-                    task.roomNumber.isEmpty ? "----------" : task.roomNumber,
+                    task.customerBuildingName.isEmpty ? "----------" : task.customerBuildingName,
+                    task.customerFloorNo.isEmpty ? "----------" : task.customerFloorNo,
+                    task.customerRoomNo.isEmpty ? "----------" : task.customerRoomNo,
                     task.date,
                     task.time,
                     "Five Gallon Bottle", // Placeholder (update if category available)
