@@ -59,6 +59,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       ],
                     ),
                     child: TextField(
+                      controller: provider.activitySearchController,
                       decoration: InputDecoration(
                         prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
                         hintText: "Search Customer Name, ID",
@@ -428,7 +429,9 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      // provider.applyActivityFilters("OTHERCALL");
+                    },
 
                     child: Container(
                       width: width/10.5,
@@ -475,7 +478,9 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      provider.resetAndFetchActivities("OTHERCALL");
+                    },
                     child: Container(
                       width: width/38,
                       height: height/17,
