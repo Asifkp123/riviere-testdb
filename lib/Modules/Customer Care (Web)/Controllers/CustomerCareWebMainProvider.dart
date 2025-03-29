@@ -4003,7 +4003,8 @@ print("asdasda");
       }
       if (buildingNameShiftCustomerController.text.isNotEmpty) {
         ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
-      }   if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+      }
+      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
         ticketData['BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
       }
       if (floorNumberShiftCustomerController.text.isNotEmpty) {
