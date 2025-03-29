@@ -536,23 +536,9 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
                                                 tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                tableCellText(activity.customerDeliveryDay, width, height),
+                                                tableCellText(activity.deliveryDay, width, height),
                                                 tableCellText(activity.dsrBottles, width, height),
-
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "0",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText(activity.fiveGallon, width, height),
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.centerLeft,
@@ -567,21 +553,8 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "26 Al Nahda St",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                tableCellText("activity.address", width, height),
+
+                                                tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
                                                 tableCellText(activity.customerBuildingName, width, height),
                                                 tableCellText(activity.customerFloorNo, width, height),
                                                 tableCellText(activity.customerRoomNo, width, height),

@@ -661,7 +661,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
                                                 tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                tableCellText(activity.customerDeliveryDay, width, height),
+                                                tableCellText(activity.deliveryDay, width, height),
                                                 tableCellText(activity.date, width, height),
                                                 tableCellText(activity.time, width, height),
                                                 tableCellText(activity.customerMessage, width, height),

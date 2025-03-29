@@ -1051,7 +1051,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"]=isUrgent;
       map["PAYMENT_METHOD"]=selectedPaymentMethod;
       map["ASSIGNED_TO"]=assignedTo;
-      map["DELIVARY_DATE"]=selectedDeliveryDate;
+      map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+
       map["DELIVERY_DAY"]=DateFormat('EEEE').format(selectedDeliveryDate);
       map['CALL_TYPE']= "NEW CUSTOMER";
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -1318,7 +1319,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   }
 
-  int activityPageSize=10;
+  int activityPageSize=6;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>>activityPages=[];
   int activityCurrentPageIndex=-1;
@@ -1480,6 +1481,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void processFetchedActivities(List<DocumentSnapshot> docs){
+    print("Fetch dataaa");
     activityList.clear();
     filterActivityList.clear();
 
@@ -1561,6 +1563,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+
+      String deliveryDate = "-";
+      if (map["DELIVARY_DATE"] != null) {
+        deliveryDate = map["DELIVARY_DATE"]??"-";
+      }
+
       String fiveGallonCount = "";
 
       if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -1572,6 +1580,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         print("No Five Gallon Bottle data found.");
       }
+      print("hhhhhhhhhh ${deliveryDate}");
       activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
           doc.id,
@@ -1615,9 +1624,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["STREET_NAME"]??"-",
           map["MAIN_ROAD"]??"-",
           fiveGallonCount,
-           map["QUANTITY"]??"-",
+          map["QUANTITY"]??"-",
+          deliveryDate
 
       ));
+      print("dateeeee:     $deliveryDate");
 
       print("act=={$map}");
       notifyListeners();
@@ -1641,7 +1652,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": 'customerId',
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Customer Message": "customerMessage",
@@ -1650,8 +1661,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "TICKET": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
-          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Building Name", "Floor", "Room No", "Ticket Raised Date",
+          "Ticket Raised Time","Issue","Complaint Brief",
           "Assigned To"
         ],
         "fieldMapping": {
@@ -1663,25 +1675,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Delivery Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Building Name": "customerBuildingName",
           "Floor": "customerFloorNo",
           "Room No": "customerRoomNo",
-          "Date": "date",
-          "Time": "time",
-          "Ticket Raised Date":"ticketRaisedDate",
-          "Ticket Raised Time":"ticketRaisedTime",
+          "Ticket Raised Date":"date",
+          "Ticket Raised Time":"time",
           "Issue": "issue",
           "Complaint Brief": "complaintBrief",
           "Assigned To": "assignedTo"
         }
       },
-      "ONVACATION": {
+      "MARK VACATION": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
           "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
-          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
-          "Assigned To", "Customer Message"
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date",
+          "Next Delivery Date","Assigned To", "Customer Message"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -1692,7 +1702,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Vacation Start Date": "vacationFromDate",
@@ -1711,9 +1721,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Route":"route",
           "Agent Name": "agentName",
           "Customer Name": "customerName",
-          "Customer Id": "customerId",
+          "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Customer Message": "customerMessage"
@@ -1733,15 +1743,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "DSR Bottles": "dsrBottles",
           "Address": "address",
-          "Building Name": "customerBuildingName",
+
+           "Building Name": "customerBuildingName",
           "Floor":"customerFloorNo",
           "Room No":"customerRoomNo",
-          "Date of Enquiry":"createdAt",
-          "Follow Up Date":"followUpDate",
-          "5 Gallon Water":"followUpDate",
+          "Date Of Enquiry":"date",
+          "Follow Up Date":"deliveryDate",
+          "5 Gallon Water":"fiveGallonBottle",
           "Mini dispenser":"minidispenser",
            "Assigned To":"assignedTo",
           "Customer Status":"customerStatus",
@@ -1749,9 +1760,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       },
       "EXISTING CUSTOMER": {
         "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
-          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
-          "Customer Message","Assigned To","Date","Time","Customer Status"
-          "Assigned To"],
+          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name",
+          "Floor","Room No","Customer Message","Assigned To","Date","Time",
+          "Customer Status","Assigned To"],
         "fieldMapping": {
           "Sl. No": "sl",
           "Agent Name": "agentName",
@@ -1760,7 +1771,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day":"deliveryDay",
           "DSR Bottles": "dsrBottles",
           "5 Gallon Water":"followUpDate",
           "Mini dispenser":"minidispenser",
@@ -1790,7 +1801,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day":"deliveryDay",
           "Building Name": "customerBuildingName",
           "Floor":"customerFloorNo",
           "Room No":"customerRoomNo",
@@ -1801,7 +1812,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       },
       "LOCATIONSHIFT": {
-        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
+        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name",
+          "Customer ID",
           "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
         "Prevoius Route","Previous Building","Previous Floor","Date","Time",
           "Shifted Region","Shifted Route","Address","Location",
@@ -1815,13 +1827,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day":"deliveryDay",
           "DSR Bottles": "dsrShift",
           "Previous Region": "region",
           "Prevoius Route": "route",
           "Previous Building": "customerBuildingName",
           "Previous Floor": "customerFloorNo",
-          "Date": "date",
+          "shiftedDate": "shiftedDate",
           "Time": "time",
           "Shifted Region":"shiftedRegion",
           "Shifted Route":"shiftedRoute",
@@ -1924,7 +1936,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'time': return model.time;
       case 'customerBuildingName': return model.customerBuildingName;
       case 'customerCategory': return model.customerCategory;
-      case 'customerDeliveryDay': return model.customerDeliveryDay;
+      case 'deliveryDay': return model.deliveryDay;
+      case 'deliveryDate': return model.deliveryDate;
       case 'customerFloorNo': return model.customerFloorNo;
       case 'customerRoomNo': return model.customerRoomNo;
       case 'vacationFromDate': return model.vacationFromDate;
@@ -1932,10 +1945,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'assignedTo': return model.assignedTo;
       case 'deliveryDay': return model.deliveryDay;
       case 'dsrShift': return model.dsrShift;
+      case 'shiftedDate': return model.shiftedDate;
       case 'dsrBottles': return model.dsrBottles;
-      // case 'address': return model.address;
+      case 'streetName': return model.streetName;
+      case 'mainRoad': return model.mainRoad;
+      case 'landMark': return model.landMark;
+      case 'address':
+        List<String> addressParts = [];
+        if (model.streetName?.isNotEmpty == true) addressParts.add(model.streetName!);
+        if (model.mainRoad?.isNotEmpty == true) addressParts.add(model.mainRoad!);
+        if (model.landMark?.isNotEmpty == true) addressParts.add(model.landMark!);
+        return addressParts.join(", ");
       // case 'followUpDate': return model.followUpDate;
-      // case 'fiveGallonBottle': return model.fiveGallonBottle;
+      case 'fiveGallonBottle': return model.fiveGallon;
       // case 'minidispenser': return model.minidispenser;
       // case 'customerStatus': return model.customerStatus;
       // case 'newCustomerName': return model.newCustomerName;
@@ -1944,7 +1966,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'shiftedbuilding': return model.shiftedBuildingName;
       case 'shiftedfloor': return model.shiftedFloor;
       case 'shiftedfloor': return model.shiftedRoomNo;
-      // case 'location': return model.location;
+      case 'location': return model.location;
       default: return "";
     }
   }

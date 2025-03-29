@@ -855,27 +855,9 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
                                                 tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                tableCellText(activity.customerDeliveryDay, width, height),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.center,
-                                                    height: height / 15,
-                                                    child: Align(
-                                                      alignment: Alignment.centerLeft,
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.only(right: 10),
-                                                        child: Text(
-                                                          "2",
-                                                          style: GoogleFonts.poppins(
-                                                            color:Colors.black,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize:  width/ 135,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText(activity.deliveryDay, width, height),
+                                                tableCellText(activity.dsrShift, width, height),
+
                                                 tableCellText(activity.customerRegion, width, height),
                                                 tableCellText(activity.customerRoute, width, height),
                                                 tableCellText(activity.customerBuildingName, width, height),
@@ -885,7 +867,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                 tableCellText(activity.time, width, height),
                                                 tableCellText(activity.shiftedRegion, width, height),
                                                 tableCellText(activity.shiftedRoute, width, height),
-                                                tableCellText("activity.address", width, height),
+                                                tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
                                                 tableCellText(activity.shiftedLandmark, width, height),
                                                 tableCellText(activity.shiftedBuildingName, width, height),
                                                 tableCellText(activity.shiftedFloor, width, height),

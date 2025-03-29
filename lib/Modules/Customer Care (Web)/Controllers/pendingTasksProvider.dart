@@ -337,6 +337,7 @@ class PendingTasksProvider with ChangeNotifier {
         map["MAIN_ROAD"]??"-",
         fiveGallonCount,
         map["QUANTITY"]??"-",
+          map["DELIVARY_DATE"]??"-"
 
       ));
 
