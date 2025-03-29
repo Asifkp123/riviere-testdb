@@ -225,10 +225,10 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                 Provider.of<MainProvider>(context).selectedPTCategory,
                 Provider.of<MainProvider>(context),
               ),
-              buildPagination(
-                context,
-                Provider.of<MainProvider>(context),
-              ),
+              // buildPagination(
+              //   context,
+              //   Provider.of<MainProvider>(context),
+              // ),
             ],
           ),
         ),
@@ -586,10 +586,10 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
               sizedBoxWT5,
               _buildPageNumbers(mProvider),
               sizedBoxWT5,
-              _paginationButton(
-                icon: Icons.arrow_forward_ios_rounded,
-                onTap: mProvider.nextPage,
-              ),
+              // _paginationButton(
+              //   icon: Icons.arrow_forward_ios_rounded,
+              //   onTap: mProvider.nextPage,
+              // ),
             ],
           ),
         );

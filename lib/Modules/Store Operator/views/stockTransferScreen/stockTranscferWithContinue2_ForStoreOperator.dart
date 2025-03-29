@@ -260,7 +260,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
 
                   sizedBoxHT20,
-                if (value.selectedRoute  != ''|| value.staffType == 'SalesExecutive') ...[
+                if (value.selectedRoute  != ''|| value.staffType != '') ...[
                   // SpecialOrderRequestForStoreOperator(
                   //   backgroundColor: whiteFFFF,
                   //   itemBackgroundColor: whiteF7F7,
@@ -559,7 +559,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               ]),
             ),
           ),
-          bottomNavigationBar: value.selectedRoute != '' || value.staffType == 'SalesExecutive'
+          bottomNavigationBar: value.selectedRoute != '' || value.staffType  != ''
               ? Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: PrimaryButton_Widget(

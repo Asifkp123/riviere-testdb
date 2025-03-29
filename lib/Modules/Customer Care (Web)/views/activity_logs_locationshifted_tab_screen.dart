@@ -11,9 +11,9 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
 class ActivityLogsLocationshiftedTabScreen extends StatelessWidget {
-   ActivityLogsLocationshiftedTabScreen({super.key});
-   final selectedRouteNotifier = ValueNotifier<String?>(null);
-   ScrollController verticalScrollCT= ScrollController();
+  ActivityLogsLocationshiftedTabScreen({super.key});
+  final selectedRouteNotifier = ValueNotifier<String?>(null);
+  ScrollController verticalScrollCT= ScrollController();
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;

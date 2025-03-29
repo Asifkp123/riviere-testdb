@@ -5,6 +5,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
@@ -211,11 +212,11 @@ class CustomTabsContent extends StatelessWidget {
   Widget _getContentForTab(int index,BuildContext context) {
     switch (index) {
       case 0:
-        return  TicketsRaisedForAssignedToTabs();
+        return  const TicketsRaisedForAssignedToTabs();
       case 1:
         return phoneOrdersForAssignedToCallCenterTab(context);
       case 2:
-        return  locationShiftedForAssignedTabs(context);
+        return  PendingTaskLocationTaskWidget();
       case 3:
         return onVacationForAssignedTabs(context);
       case 4:

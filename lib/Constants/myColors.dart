@@ -205,3 +205,18 @@ const greenF5E9 = Color(0xffE5F5E9);
 const green9E2D = Color(0xff009E2D);
 const green00A82A = Color(0xff00A82A);
 
+
+
+
+
+
+
+
+
+
+
+
+const clF2F2F2 =Color(0xFFF2F2F2);
+const cl000000 =Color(0xFF000000);
+const clFFFFFF =Color(0xFFFFFFFF);
+const clB4B4B4 =Color(0xFFB4B4B4);
