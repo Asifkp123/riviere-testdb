@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
@@ -1310,97 +1311,246 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   ///-----------------------------------------ACTIVITY-----------------
-  /// for from date and to date
-  DateTime? selectedActivityStartDate;
 
-  void selectActivityStartDate(BuildContext context) async {
-    DateTime? pickedDate = await showDatePicker(
+  // Filter variables
+  DateTime? fromDate;
+  DateTime? toDate;
+  String? selectedWeek;
+  String? selectedActivityMonth;
+
+
+  // Date range for week/month filters
+  DateTime? weekStart;
+  DateTime? weekEnd;
+  DateTime? monthStart;
+  DateTime? monthEnd;
+
+  // Firestore instance
+
+  // Methods to set filter values
+  void setActivityFromDate(DateTime? date) {
+    fromDate = date;
+    notifyListeners();
+  }
+
+  void setActivityToDate(DateTime? date) {
+    toDate = date;
+    notifyListeners();
+  }
+
+  void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
+    selectedWeek = week;
+    weekStart = start;
+    weekEnd = end;
+    notifyListeners();
+  }
+
+  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
+    selectedActivityMonth = month;
+    monthStart = start;
+    monthEnd = end;
+    notifyListeners();
+  }
+
+
+
+  // Date picker methods
+  Future<void> selectCusFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedActivityStartDate ?? DateTime.now(),
+      initialDate: fromDate ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
     );
-    if (pickedDate != null) {
-      selectedActivityStartDate = pickedDate;
-      notifyListeners(); // Notify widgets of the change
+    if (picked != null) {
+      setFromDate(picked);
     }
   }
 
-  DateTime? selectedActivityEndDate;
-
-  void selectActivityEndDate(BuildContext context) async {
-    DateTime? pickedDate = await showDatePicker(
+  Future<void> selectCusToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedActivityEndDate ?? DateTime.now(),
+      initialDate: toDate ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
     );
-    if (pickedDate != null) {
-      selectedActivityEndDate = pickedDate;
-      notifyListeners(); // Notify widgets of the change
+    if (picked != null) {
+      setToDate(picked);
     }
   }
 
-  ///week picking
-  DateTime? _selectedCusWeek;
-  DateTime? get selectedCusWeek => _selectedCusWeek;
-  Future<void> selectCusWeekDate(BuildContext context) async {
+  void selectCusWeekDate(String option) {
+    print(option);
+    selectedWeek = option;
+    if(selectedWeek !="Select Week") {
+      List<String> dates = selectedWeek!.split(" To ");
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+      fromDate = dateFormat.parse(dates[0]);
+      DateTime parsedEndDate = dateFormat.parse(dates[1]);
+      toDate = DateTime(
+        parsedEndDate.year,
+        parsedEndDate.month,
+        parsedEndDate.day,
+        23,
+        59,
+        59,
+      );
+
+    }else{
+      fromDate = null;
+      toDate = null;
+    }
+    print(fromDate);
+    print(toDate);
+    print("wifhwfweuwe");
+    notifyListeners();
+    // fetchInitialCustomerReports();
+  }
+  void weekClear() {
+    selectedActivityMonth = "Select Month";
+
+    notifyListeners();
+  }
+  void monthClear() {
+    selectedWeek = "Select Week";
+
+    notifyListeners();
+  }
+
+  List<String> dateRanges = [];
+  String? _selectedDateRange;
+
+  String? get selectedDateRange => _selectedDateRange;
+
+  void _generateDateRangesForCurrentMonth() {
     DateTime now = DateTime.now();
-    List<Map<String, DateTime>> weekRanges = [
-      {"1 - 7": DateTime(now.year, now.month, 1)},
-      {"8 - 14": DateTime(now.year, now.month, 8)},
-      {"15 - 21": DateTime(now.year, now.month, 15)},
-      {"22 - 28": DateTime(now.year, now.month, 22)},
-      {"29 - 31": DateTime(now.year, now.month, 29)},
-    ];
+    int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 
-    DateTime? selectedDate = await showDialog<DateTime>(
+    dateRanges = [];
+    for (int i = 1; i <= daysInMonth; i += 7) {
+      DateTime customerStartDate = DateTime(now.year, now.month, i);
+      DateTime customerEndDate = DateTime(
+        now.year,
+        now.month,
+        (i + 6 > daysInMonth) ? daysInMonth : i + 6,
+      );
+      dateRanges.add(
+        '${DateFormat('dd-MM-yyyy').format(customerStartDate)} To ${DateFormat('dd-MM-yyyy').format(customerEndDate)}',
+      );
+    }
+    dateRanges.insert(0, "Select Week");
+    notifyListeners();
+  }
+
+  void selectMonth(String month) {
+    selectedActivityMonth = month;
+    if (selectedActivityMonth == "Select Month") {
+      fromDate = null;
+      toDate = null;
+    } else {
+      int monthIndex = _getMonthIndex(month);
+      fromDate = DateTime(DateTime.now().year, monthIndex, 1);
+      toDate = DateTime(DateTime.now().year, monthIndex + 1, 0);
+
+    }
+
+    // showSelectedDate1=formatter.format(startDate!);
+    // showSelectedDate2=formatter.format(endDate!);
+
+    notifyListeners();
+  }
+
+  int _getMonthIndex(String month) {
+    List<String> months = [
+      // "Select Month",
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months.indexOf(month) + 1;
+  }
+
+  Future<void> selectCusMonthDate(BuildContext context) async {
+    // Define months
+    final months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    final now = DateTime.now();
+    final year = now.year;
+    List<String> monthOptions = [];
+    List<Map<String, DateTime>> monthRanges = [];
+
+    // Generate month options up to the current month
+    for (int i = 0; i < months.length; i++) {
+      DateTime monthStart = DateTime(year, i + 1, 1);
+      DateTime monthEnd = DateTime(year, i + 2, 0); // Last day of the month
+
+      // Only include months up to the current month
+      if (monthStart.isBefore(now) || monthStart.month == now.month) {
+        monthOptions.add("${months[i]} $year");
+        monthRanges.add({
+          'start': monthStart,
+          'end': monthEnd,
+        });
+      }
+    }
+
+    // Show dialog with dropdown
+    String? selected = await showDialog<String>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text("Select Week"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: weekRanges.map((week) {
-              String label = week.keys.first;
-              DateTime date = week.values.first;
-              return ListTile(
-                title: Text(label),
-                onTap: () {
-                  Navigator.pop(context, date);
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            String? tempSelectedMonth;
+            return AlertDialog(
+              title: const Text("Select Month"),
+              content: DropdownButton2<String>(
+                value: tempSelectedMonth,
+                hint: const Text("Select a month"),
+                isExpanded: true,
+                items: monthOptions.map((String month) {
+                  return DropdownMenuItem<String>(
+                    value: month,
+                    child: Text(month),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    tempSelectedMonth = newValue;
+                  });
                 },
-              );
-            }).toList(),
-          ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text("Cancel"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(tempSelectedMonth);
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
         );
       },
     );
 
-    if (selectedDate != null) {
-      _selectedCusWeek = selectedDate; // Now storing DateTime
-      notifyListeners();
+    if (selected != null) {
+      int monthIndex = monthOptions.indexOf(selected);
+      setSelectedMonth(
+        selected,
+        start: monthRanges[monthIndex]['start'],
+        end: monthRanges[monthIndex]['end'],
+      );
     }
   }
 
 
-  ///for month picking
-  DateTime? _selectedCusMonth;
-
-  DateTime? get selectedCusMonth => _selectedCusMonth;
-
-  Future<void> selectCusMonthDate(BuildContext context) async {
-    final DateTime? picked = await showMonthPicker(
-      context: context,
-      initialDate: _selectedCusMonth ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
-
-    if (picked != null && picked != _selectedCusMonth) {
-      _selectedCusMonth = picked;
-      notifyListeners();
-    }
-  }
   /// Fetch regions
   List<RegionModel> activityRegionList = [];
   List<String> routeList = [];
