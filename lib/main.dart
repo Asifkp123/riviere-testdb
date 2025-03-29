@@ -395,11 +395,11 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            home: SplashScreen(),
+            // home: SplashScreen(),
             // home: LoginScreenForCustomerCare()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
           );

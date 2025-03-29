@@ -10,6 +10,7 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/my_functions.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
 
@@ -82,7 +83,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                           sizedBoxWT5,
                           Center(
                             child: Text_Widget(
-                              text: "Delivered Time $DeliveredTime",
+                              text: "Delivered Time ${outputTimeFormat.format(customerData.dateTime)}",
                               fontSize: 10,
                               fontweight: FontWeight.w400,
                             ),

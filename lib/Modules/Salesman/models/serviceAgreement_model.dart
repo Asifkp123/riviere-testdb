@@ -48,5 +48,27 @@ totalCount: 0,
 depositPrice: 0,
 facilityPrice: 0,
 );
-
+  factory ServiceAgreementModelForSalesman.fromCustomerModel(CustomerDetailsModel order) {
+    return ServiceAgreementModelForSalesman(
+      billId: order.enquiryId,                // Using enquiryId as billId
+      customerId: order.customerId,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      agreementType: "",                      // Set a default value
+      buildingName: order.buildingName,
+      buildingNumber: order.buildingNumber,
+      region: order.region,                   // Using region directly
+      landMark: order.landMark,
+      roomNumber: order.roomNumber,
+      route: order.route,
+      floor: order.floor,
+      addedDate: order.createdAt ?? DateTime.now(),  // Fallback to now if null
+      fiveGallonBottle: order.fiveGallonBottle,
+      products: order.products,
+      isExpanded: false,                      // Default value
+      totalPrice: order.customerPrice,        // Using customerPrice as totalPrice
+      serviceDay: order.serviceDay,
+      email: order.email,
+    );
+  }
 }

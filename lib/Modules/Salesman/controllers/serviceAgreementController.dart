@@ -274,9 +274,9 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
-        // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        // .orderBy('ADDED_DATE',descending: true)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE',descending: true)
         .get();
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsBySalesMan.clear();

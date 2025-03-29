@@ -329,8 +329,8 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                       InkWell(
                                       onTap: () async {
                                         serviceProvider.isLoadingPdf(true);
-                                        await ServiceAgreementsPdfExport.shareServiceAgreementPdf(
-                                          agreementType: item.agreementType[0] + item.agreementType.substring(1).toLowerCase(),
+                                        await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdf(
+                                          agreementType:item.agreementType.isNotEmpty? item.agreementType[0] + item.agreementType.substring(1).toLowerCase():"",
                                           customerData: item,
                                            serviceProvider: serviceProvider,
                                           totalAmount: item.totalPrice,
@@ -356,7 +356,7 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                               width: 7,
                                             ),
                                             Text_Widget(
-                                              text: "Agreement PDF",
+                                              text: "Download Agreement",
                                               fontSize: 13,
                                               fontweight: wt500,
                                             )

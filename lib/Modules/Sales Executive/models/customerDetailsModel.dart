@@ -122,6 +122,35 @@ class CustomerDetailsModel {
     this.lastServiceDate,
   });
 
+  factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
+    return CustomerDetailsModel(
+      addedByName: "",  // Set a default or get from somewhere
+      enquiryId: '',  // Using billId as enquiryId
+      customerId: order.customerId,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      regionId: order.region,  // Using region as regionId
+      buildingName: order.buildingName,
+      buildingNumber: order.buildingNumber,
+      route: order.route,
+      floor: order.floor,
+      roomNumber: order.roomNumber,
+      dndStatus: "",  // Set a default
+      customerStatus: "",  // Set a default
+      followUpHistoryList: [],  // Empty list
+      fiveGallonBottle: order.fiveGallonBottle,
+      products: order.products,
+      createdAt: order.addedDate,
+      email: order.email,
+      followUpDate: order.addedDate.add(const Duration(days: 7)),
+      serviceDay: order.serviceDay,
+      landMark: order.landMark,
+      requiredBottles: 0,
+      customerPrice:0,
+      totalAmount: 0,
+    );
+  }
+
   // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
     return CustomerDetailsModel(
