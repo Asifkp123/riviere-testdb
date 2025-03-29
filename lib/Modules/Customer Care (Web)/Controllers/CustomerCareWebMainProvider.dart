@@ -1557,6 +1557,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> routeList = [];
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+
+
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
       if (snapshot.docs.isNotEmpty) {
