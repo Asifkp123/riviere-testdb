@@ -1667,8 +1667,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   void fetchInitalActivitySearch(String type) {
+    print(type+"sadfds");
+    // Set some initial filter values
+
+
+    // Apply the filter and fetch data
     applyInitialActivityFilter(type);
   }
 
@@ -1679,8 +1683,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       // Base query for the collection
-      var baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType);
+      var baseQuery;
+      if(callType=="Pending"){
+        baseQuery= db.collection("CUSTOMER_CARE_LOGS");
+      }else{
+         baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
+
 
       // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (activitySearchController.text.isNotEmpty) {
