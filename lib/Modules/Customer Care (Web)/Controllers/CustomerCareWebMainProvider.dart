@@ -1621,7 +1621,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try{
 
       // Get total count for paginationCUSTOMER_CARE_LOGS
-      dynamic collectionRef=db.collection("").where("CALL_TYPE",isEqualTo: callType);
+      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
 
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
@@ -1750,6 +1750,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       isLoadingFetchActivity = false;
       notifyListeners();
     }
+    notifyListeners();
+
   }
   // NEW METHOD: Apply filters on search button press
   // Future<void> applyActivityFilters(String callType) async {
@@ -3083,6 +3085,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE': customerData['ROUTE'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -3291,6 +3295,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': customerData['ROUTE'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
 
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -3407,7 +3412,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
-        'SEARCHABLE_FIELD': [customerData['NAME'],customerData['PHONE'],customerId],
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
       };
 
       // Handle image upload to Firebase Storage
@@ -3598,6 +3603,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
 
       };
 
