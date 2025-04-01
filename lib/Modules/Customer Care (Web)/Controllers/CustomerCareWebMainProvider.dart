@@ -1556,7 +1556,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> routeList = [];
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityComplaint = ValueNotifier<String?>(null);
 
+  String? selectedActivityRegionn;
+  String? selectedActivityRoutee;
+  String? selectedActivityComplaintt;
 
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
@@ -1618,17 +1622,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
     try{
 
+      // Get total count for paginationCUSTOMER_CARE_LOGS
       dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
+
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
           .orderBy("CREATED_AT",descending: true)
           .limit(activityPageSize);
-      String searchText = activitySearchController.text.toLowerCase();
-      if (searchText.isNotEmpty) {
-        query = query
-            .where("NAME", isGreaterThanOrEqualTo: searchText)
-            .where("NAME", isLessThanOrEqualTo: '${searchText}\uf8ff');
-      }
+
+
 
 
       print("Total documents found: ${activityDocCount}");
@@ -1639,7 +1641,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final value1 = await query.get();
       if(value1.docs.isNotEmpty){
-        print("uuuuuuuuuuuuuuuuu");
+
         activityPages.clear();
         activityList.clear();
         filterActivityList.clear();
@@ -1657,12 +1659,171 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
     catch(e){
-      print("Unable to fetch the activites $e");
+      print("Unable to fetch the  activites $e");
     }
     finally{
       isLoadingFetchActivity=false;
       notifyListeners();
     }
+  }
+  void fetchInitalActivitySearch(String type) {
+    print(type+"sadfds");
+    // Set some initial filter values
+
+
+    // Apply the filter and fetch data
+    applyInitialActivityFilter(type);
+  }
+
+  Future<void> applyInitialActivityFilter(String callType) async {
+    print("Applying initial pending filter for call type: $callType");
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Base query for the collection
+      var baseQuery;
+      if(callType=="Pending"){
+        baseQuery= db.collection("CUSTOMER_CARE_LOGS");
+      }else{
+         baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
+
+
+      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+      if (activitySearchController.text.isNotEmpty) {
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [
+          activitySearchController.text
+        ]);
+      }
+
+      // Apply date range filters
+      if (fromDate != null) {
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region and route filters if selected
+      if (selectedActivityRegionn != null &&
+          selectedActivityRegionn!.isNotEmpty &&
+          selectedActivityRegionn != "Select Region") {
+        print("Adding REGION filter: $selectedActivityRegionn");
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+      }
+
+      // Only add route if truly valid
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        print("Adding ROUTE filter with value: '$selectedActivityRoute.value'");
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+      }
+      print("Ticket selecting");
+      if (callType == "TICKET") {
+        print(selectedActivityComplaint.value);
+        print("cxxxxxxxxx");
+        if (selectedActivityComplaint.value != null
+           ) {
+          baseQuery = baseQuery.where("ISSUE", isEqualTo: selectedActivityComplaint.value);
+        }
+      }
+
+
+      // Get total document count
+      final countQuery = baseQuery.count();
+      final snapshot = await countQuery.get();
+      activityDocCount = snapshot.count ?? 0;
+      print("Total documents found with filters: $activityDocCount");
+      notifyListeners();
+
+      // Execute final query with ordering and pagination
+      var finalQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
+
+      final querySnapshot = await finalQuery.get();
+
+      // Process results
+      if (querySnapshot.docs.isNotEmpty) {
+        activityPages.clear();
+        activityList.clear();
+        filterActivityList.clear();
+
+        List<QueryDocumentSnapshot> results = querySnapshot.docs;
+
+        activityPages = [results];
+        activityCurrentPageIndex = 1;
+        activityLastDocument = results.isNotEmpty ? results.last : null;
+        processFetchedActivities(results);
+      } else {
+        activityList.clear();
+        filterActivityList.clear();
+        print("No documents found with the applied filters for CALL_TYPE: $callType");
+      }
+    } catch (e) {
+      print("Error fetching activities: $e");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+    notifyListeners();
+
+  }
+
+
+  void resetActivityFilters() {
+    print("======= RESETTING FILTERS =======");
+
+    // Reset date filters
+    fromDate = null;
+    toDate = null;
+    selectedWeek = "Select Week";
+    selectedActivityMonth = "Select Month";
+
+    // Reset region and route selections
+    selectedActivityRegion.value = null;
+    selectedActivityRoute.value = null;
+    routeList.clear();
+
+    // Clear search text
+    activitySearchController.clear();
+
+    // Reset pagination
+    activityLastDocument = null;
+    activityPages.clear();
+    activityCurrentPageIndex = -1;
+
+    // Reset counters
+    activityDocCount = 0;
+
+    // Clear lists
+    activityList.clear();
+    filterActivityList.clear();
+
+    print("All activity filters have been reset");
+
+    // Print the state after reset
+    print("Search text: '${activitySearchController.text}'");
+    print("From date: ${fromDate?.toString() ?? 'null'}");
+    print("To date: ${toDate?.toString() ?? 'null'}");
+    print("Selected week: ${selectedWeek ?? 'null'}");
+    print("Selected month: ${selectedActivityMonth ?? 'null'}");
+    print("Selected region: ${selectedActivityRegion.value ?? 'null'}");
+    print("Selected route: ${selectedActivityRoute.value ?? 'null'}");
+
+    // Notify listeners to update UI
+    notifyListeners();
+    print("======= RESET COMPLETE =======");
+  }
+
+// You might want to add a function to re-fetch initial data after resetting
+  void resetAndFetchActivities(String callType) {
+    resetActivityFilters();
+    fetchInitalActivities(callType);
   }
   Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
     if (pageIndex < 0 ||
@@ -2771,6 +2932,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE': customerData['ROUTE'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2794,12 +2957,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Write ticket data
       await db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
-      if (designationID == selectedJobRollID) {
+      // if (designationID == selectedJobRollID) {
          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
-      } else {
+      // } else {
          db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
-      }
-
+      // }
+      //
       clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
@@ -2979,6 +3142,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': customerData['ROUTE'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
 
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -3093,9 +3257,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
       };
 
       // Handle image upload to Firebase Storage
@@ -3286,6 +3450,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
 
       };
 
