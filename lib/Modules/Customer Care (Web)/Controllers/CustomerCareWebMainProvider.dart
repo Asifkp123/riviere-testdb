@@ -1620,8 +1620,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
     try{
 
-      // Get total count for pagination
-      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
+      // Get total count for paginationCUSTOMER_CARE_LOGS
+      dynamic collectionRef=db.collection("").where("CALL_TYPE",isEqualTo: callType);
 
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
@@ -1671,6 +1671,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Apply the filter and fetch data
     applyInitialActivityFilter(type);
   }
+
   Future<void> applyInitialActivityFilter(String callType) async {
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchActivity = true;
@@ -1678,83 +1679,75 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       // Base query for the collection
-      var collectionRef = db.collection("CUSTOMER_CARE_LOGS")
+      var baseQuery = db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", isEqualTo: callType);
 
-
-      // Apply NAME or Customer_ID filter if search text exists
+      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (activitySearchController.text.isNotEmpty) {
-        collectionRef = collectionRef.where("NAME", isEqualTo: activitySearchController.text);
-        // OR if you want to search by ID:
-        // collectionRef = collectionRef.where("CUSTOMER_ID", isEqualTo: activitySearchController.text);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [
+          activitySearchController.text
+        ]);
       }
-      // Apply date range filters if they exist
+
+      // Apply date range filters
       if (fromDate != null) {
-        collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
       }
       if (toDate != null) {
-        // Ensure toDate includes the full day by setting it to 23:59:59
         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-      }
-      // Apply week filter if selected and not the default
-      if (selectedWeek != null && selectedWeek != "Select Week") {
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
       }
 
-      // Apply month filter if selected and not the default
-      if (selectedActivityMonth != null && selectedActivityMonth != "Select Month") {
-
-      }
-
+      // Apply region and route filters if selected
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        print("Adding REGION filter with value: '$selectedActivityRegionn'");
-        collectionRef = collectionRef.where("REGION", isEqualTo: selectedActivityRegionn);
+        print("Adding REGION filter: $selectedActivityRegionn");
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
       }
 
-      // Only add route if truly valid
       if (selectedActivityRoutee != null &&
           selectedActivityRoutee!.isNotEmpty &&
           selectedActivityRoutee != "Select Route") {
-        print("Adding ROUTE filter with value: '$selectedActivityRoutee'");
-        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedActivityRoutee);
+        print("Adding ROUTE filter: $selectedActivityRoutee");
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoutee);
       }
 
-
-      // Final query with ordering and pagination
-      var query = collectionRef
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize);
-
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
+      // Get total document count
+      final countQuery = baseQuery.count();
       final snapshot = await countQuery.get();
-      activityDocCount = snapshot.count!;
+      activityDocCount = snapshot.count ?? 0;
       print("Total documents found with filters: $activityDocCount");
       notifyListeners();
 
-      // Execute the query
-      final value1 = await query.get();
-      if (value1.docs.isNotEmpty) {
-        print("Fetched ${value1.docs.length} documents with applied filters");
+      // Execute final query with ordering and pagination
+      var finalQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
+
+      final querySnapshot = await finalQuery.get();
+
+      // Process results
+      if (querySnapshot.docs.isNotEmpty) {
         activityPages.clear();
         activityList.clear();
         filterActivityList.clear();
-        activityPages=[value1.docs];
-        activityCurrentPageIndex=1;
-        activityLastDocument=value1.docs.last;
-        processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documents");
+
+        List<QueryDocumentSnapshot> results = querySnapshot.docs;
+
+        activityPages = [results];
+        activityCurrentPageIndex = 1;
+        activityLastDocument = results.isNotEmpty ? results.last : null;
+        processFetchedActivities(results);
       } else {
         activityList.clear();
         filterActivityList.clear();
         print("No documents found with the applied filters for CALL_TYPE: $callType");
       }
     } catch (e) {
-      print("Unable to fetch the activities with filters: $e");
+      print("Error fetching activities: $e");
     } finally {
-      isLoadingFetchActivity=false;
+      isLoadingFetchActivity = false;
       notifyListeners();
     }
   }
@@ -3412,9 +3405,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
+        'SEARCHABLE_FIELD': [customerData['NAME'],customerData['PHONE'],customerId],
       };
 
       // Handle image upload to Firebase Storage
