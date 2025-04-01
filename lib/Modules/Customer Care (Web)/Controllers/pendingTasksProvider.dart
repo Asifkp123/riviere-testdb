@@ -1030,4 +1030,21 @@ class PendingTasksProvider with ChangeNotifier {
     }
   }
 
+
+  int currentPage = 1;
+  int totalPages = 10;
+
+  void previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      notifyListeners();
+    }
+  }
+
+  void nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      notifyListeners();
+    }
+  }
 }

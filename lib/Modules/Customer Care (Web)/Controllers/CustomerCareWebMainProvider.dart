@@ -1551,6 +1551,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+
   /// Fetch regions
   List<RegionModel> activityRegionList = [];
   List<String> routeList = [];
@@ -1622,7 +1623,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
     try{
 
-      // Get total count for pagination
+      // Get total count for paginationCUSTOMER_CARE_LOGS
       dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
 
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
@@ -1670,6 +1671,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void fetchInitalActivitySearch(String type) {
     applyInitialActivityFilter(type);
   }
+
   Future<void> applyInitialActivityFilter(String callType) async {
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchActivity = true;
@@ -1677,39 +1679,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       // Base query for the collection
-      var collectionRef = db.collection("CUSTOMER_CARE_LOGS")
+      var baseQuery = db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", isEqualTo: callType);
 
-
-      // Apply NAME or Customer_ID filter if search text exists
+      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (activitySearchController.text.isNotEmpty) {
-        collectionRef = collectionRef.where("NAME", isEqualTo: activitySearchController.text);
-        // OR if you want to search by ID:
-        // collectionRef = collectionRef.where("CUSTOMER_ID", isEqualTo: activitySearchController.text);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [
+          activitySearchController.text
+        ]);
       }
-      // Apply date range filters if they exist
+
+      // Apply date range filters
       if (fromDate != null) {
-        collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
       }
       if (toDate != null) {
-        // Ensure toDate includes the full day by setting it to 23:59:59
         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-      }
-      // Apply week filter if selected and not the default
-      if (selectedWeek != null && selectedWeek != "Select Week") {
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
       }
 
-      // Apply month filter if selected and not the default
-      if (selectedActivityMonth != null && selectedActivityMonth != "Select Month") {
-
-      }
-
+      // Apply region and route filters if selected
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        print("Adding REGION filter with value: '$selectedActivityRegionn'");
-        collectionRef = collectionRef.where("REGION", isEqualTo: selectedActivityRegionn);
+        print("Adding REGION filter: $selectedActivityRegionn");
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
       }
 
       // Only add route if truly valid
@@ -1717,7 +1711,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
         print("Adding ROUTE filter with value: '$selectedActivityRoute.value'");
-        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
       }
       print("Ticket selecting");
       if (callType == "TICKET") {
@@ -1725,47 +1719,50 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("cxxxxxxxxx");
         if (selectedActivityComplaint.value != null
            ) {
-          collectionRef = collectionRef.where("ISSUE", isEqualTo: selectedActivityComplaint.value);
+          baseQuery = baseQuery.where("ISSUE", isEqualTo: selectedActivityComplaint.value);
         }
       }
 
 
-
-      // Final query with ordering and pagination
-      var query = collectionRef
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize);
-
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
+      // Get total document count
+      final countQuery = baseQuery.count();
       final snapshot = await countQuery.get();
-      activityDocCount = snapshot.count!;
+      activityDocCount = snapshot.count ?? 0;
       print("Total documents found with filters: $activityDocCount");
       notifyListeners();
 
-      // Execute the query
-      final value1 = await query.get();
-      if (value1.docs.isNotEmpty) {
-        print("Fetched ${value1.docs.length} documents with applied filters");
+      // Execute final query with ordering and pagination
+      var finalQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
+
+      final querySnapshot = await finalQuery.get();
+
+      // Process results
+      if (querySnapshot.docs.isNotEmpty) {
         activityPages.clear();
         activityList.clear();
         filterActivityList.clear();
-        activityPages=[value1.docs];
-        activityCurrentPageIndex=1;
-        activityLastDocument=value1.docs.last;
-        processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documents");
+
+        List<QueryDocumentSnapshot> results = querySnapshot.docs;
+
+        activityPages = [results];
+        activityCurrentPageIndex = 1;
+        activityLastDocument = results.isNotEmpty ? results.last : null;
+        processFetchedActivities(results);
       } else {
         activityList.clear();
         filterActivityList.clear();
         print("No documents found with the applied filters for CALL_TYPE: $callType");
       }
     } catch (e) {
-      print("Unable to fetch the activities with filters: $e");
+      print("Error fetching activities: $e");
     } finally {
-      isLoadingFetchActivity=false;
+      isLoadingFetchActivity = false;
       notifyListeners();
     }
+    notifyListeners();
+
   }
 
 
@@ -2926,6 +2923,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE': customerData['ROUTE'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2949,12 +2948,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Write ticket data
       await db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
-      if (designationID == selectedJobRollID) {
+      // if (designationID == selectedJobRollID) {
          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
-      } else {
+      // } else {
          db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
-      }
-
+      // }
+      //
       clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
@@ -3134,6 +3133,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': customerData['ROUTE'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
 
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -3248,9 +3248,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
       };
 
       // Handle image upload to Firebase Storage
@@ -3441,6 +3441,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
 
       };
 
