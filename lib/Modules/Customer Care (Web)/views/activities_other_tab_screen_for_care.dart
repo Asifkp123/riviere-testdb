@@ -407,7 +407,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       provider.activityRegionList.map((e) => e.regionName,).toList(),
                       provider.selectedActivityRegion,
                           (value) {
-                    provider.selectedActivityRegion.value=value;
+                    provider.selectedActivityRegionn=value;
                     provider.fetchRoutesByRegion(value!);
                         print("Selected status: $value");
                       }, width/9.3,height/17,baseIconSize,baseFontSize),
@@ -417,7 +417,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       provider.selectedActivityRoute,
 
                           (value) {
-                            provider.selectedActivityRoute.value = value;
+                            provider.selectedActivityRoutee= value;
                         print("Selected status: $value");
                       },width/9.3,height/17,baseIconSize,baseFontSize),
                   sizedBoxWT5,
@@ -430,7 +430,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      // provider.applyActivityFilters("OTHERCALL");
+                      provider.fetchInitalActivitySearch("OTHERCALL");
                     },
 
                     child: Container(

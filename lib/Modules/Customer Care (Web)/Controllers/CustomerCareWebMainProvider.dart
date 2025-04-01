@@ -1557,7 +1557,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> routeList = [];
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
-
+  String? selectedActivityRegionn;
+  String? selectedActivityRoutee;
 
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
@@ -1602,7 +1603,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  int activityPageSize=6;
+  int activityPageSize=10;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>>activityPages=[];
   int activityCurrentPageIndex=-1;
@@ -1621,6 +1622,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Get total count for pagination
       dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
+
       dynamic query =db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE",isEqualTo: callType)
           .orderBy("CREATED_AT",descending: true)
@@ -1662,7 +1664,107 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  void fetchInitalActivitySearch(String type) {
+    // Set some initial filter values
 
+
+    // Apply the filter and fetch data
+    applyInitialActivityFilter(type);
+  }
+  Future<void> applyInitialActivityFilter(String callType) async {
+    print("Applying initial pending filter for call type: $callType");
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Base query for the collection
+      var collectionRef = db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      // Apply date range filters if they exist
+      // Apply NAME or Customer_ID filter if search text exists
+      if (activitySearchController.text.isNotEmpty) {
+        // You need to decide which field to filter on based on your requirements
+        // For example:
+        collectionRef = collectionRef.where("NAME", isEqualTo: activitySearchController.text);
+        // OR if you want to search by ID:
+        // collectionRef = collectionRef.where("CUSTOMER_ID", isEqualTo: activitySearchController.text);
+      }
+
+      if (fromDate != null) {
+        collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        // Ensure toDate includes the full day by setting it to 23:59:59
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+      // Apply week filter if selected and not the default
+      if (selectedWeek != null && selectedWeek != "Select Week") {
+        // Week dates are already processed in selectCusWeekDate method
+        // The method already sets fromDate and toDate, so we don't need
+        // to add additional filter conditions here since they're handled above
+      }
+
+      // Apply month filter if selected and not the default
+      if (selectedActivityMonth != null && selectedActivityMonth != "Select Month") {
+        // Month dates are already processed in selectMonth method
+        // The method already sets fromDate and toDate, so we don't need
+        // to add additional filter conditions here since they're handled above
+      }
+
+      if (selectedActivityRegionn != null &&
+          selectedActivityRegionn!.isNotEmpty &&
+          selectedActivityRegionn != "Select Region") {
+        print("Adding REGION filter with value: '$selectedActivityRegionn'");
+        collectionRef = collectionRef.where("REGION", isEqualTo: selectedActivityRegionn);
+      }
+
+      // Only add route if truly valid
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty &&
+          selectedActivityRoutee != "Select Route") {
+        print("Adding ROUTE filter with value: '$selectedActivityRoutee'");
+        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedActivityRoutee);
+      }
+
+
+      // Final query with ordering and pagination
+      var query = collectionRef
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
+
+      // Get the total count of documents matching the filter
+      final countQuery = collectionRef.count();
+      final snapshot = await countQuery.get();
+      activityDocCount = snapshot.count!;
+      print("Total documents found with filters: $activityDocCount");
+      notifyListeners();
+
+      // Execute the query
+      final value1 = await query.get();
+      if (value1.docs.isNotEmpty) {
+        print("Fetched ${value1.docs.length} documents with applied filters");
+        activityPages.clear();
+        activityList.clear();
+        filterActivityList.clear();
+        activityPages=[value1.docs];
+        activityCurrentPageIndex=1;
+        activityLastDocument=value1.docs.last;
+        processFetchedActivities(value1.docs);
+        print("Fetched ${value1.docs.length} documents");
+      } else {
+        activityList.clear();
+        filterActivityList.clear();
+        print("No documents found with the applied filters for CALL_TYPE: $callType");
+      }
+    } catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+    } finally {
+      isLoadingFetchActivity=false;
+      notifyListeners();
+    }
+  }
   // NEW METHOD: Apply filters on search button press
   // Future<void> applyActivityFilters(String callType) async {
   //   print("======= FILTER DEBUGGING =======");
