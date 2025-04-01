@@ -59,6 +59,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       ],
                     ),
                     child: TextField(
+                      controller: provider.activitySearchController,
                       decoration: InputDecoration(
                         prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
                         hintText: "Search Customer Name, ID",
@@ -406,7 +407,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       provider.activityRegionList.map((e) => e.regionName,).toList(),
                       provider.selectedActivityRegion,
                           (value) {
-                    provider.selectedActivityRegion.value=value;
+                    provider.selectedActivityRegionn=value;
                     provider.fetchRoutesByRegion(value!);
                         print("Selected status: $value");
                       }, width/9.3,height/17,baseIconSize,baseFontSize),
@@ -416,7 +417,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                       provider.selectedActivityRoute,
 
                           (value) {
-                            provider.selectedActivityRoute.value = value;
+                            provider.selectedActivityRoutee= value;
                         print("Selected status: $value");
                       },width/9.3,height/17,baseIconSize,baseFontSize),
                   sizedBoxWT5,
@@ -428,7 +429,9 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      provider.fetchInitalActivitySearch("OTHERCALL");
+                    },
 
                     child: Container(
                       width: width/10.5,
@@ -475,7 +478,9 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      provider.resetAndFetchActivities("OTHERCALL");
+                    },
                     child: Container(
                       width: width/38,
                       height: height/17,
