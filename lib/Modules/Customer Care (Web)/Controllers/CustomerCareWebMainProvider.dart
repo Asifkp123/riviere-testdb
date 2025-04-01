@@ -2795,12 +2795,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Write ticket data
       await db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
-      if (designationID == selectedJobRollID) {
+      // if (designationID == selectedJobRollID) {
          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
-      } else {
+      // } else {
          db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
-      }
-
+      // }
+      //
       clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
