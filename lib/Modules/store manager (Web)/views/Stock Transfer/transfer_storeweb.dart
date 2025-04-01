@@ -200,11 +200,11 @@ class TransferStoreWeb extends StatelessWidget {
                       children: [
                         Expanded(
                           child: GestureDetector(
-                            onTap: () => storeManagerProvider.selectStaffType('SalesExecutive'),
+                            onTap: () => storeManagerProvider.selectStaffType('Sales Executive'),
                             child: Container(
                               height: 35,
                               decoration: BoxDecoration(
-                                color: storeManagerProvider.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
+                                color: storeManagerProvider.staffType == 'Sales Executive' ? Color(0xFF008ED0) : Colors.white,
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
@@ -216,9 +216,9 @@ class TransferStoreWeb extends StatelessWidget {
                               ),
                               child: Center(
                                 child: Text(
-                                  'SalesExecutive',
+                                  'Sales Executive',
                                   style: TextStyle(
-                                    color: storeManagerProvider.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
+                                    color: storeManagerProvider.staffType == 'Sales Executive' ? Colors.white : Color(0xFF111111),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -259,7 +259,7 @@ class TransferStoreWeb extends StatelessWidget {
                     ),
                     sizedBoxHT8,
 
-                    storeManagerProvider.staffType == 'SalesExecutive'
+                    storeManagerProvider.staffType =="Sales Executive"
                         ? Container(
                       height: 50,
                       decoration: BoxDecoration(
@@ -404,7 +404,7 @@ class TransferStoreWeb extends StatelessWidget {
                     sizedBoxHT20,
 
                     // staff selection..............
-                    if (value1.selectedRoute.isNotEmpty || storeManagerProvider.staffType == 'SalesExecutive') ...[
+                    if (value1.selectedRoute.isNotEmpty || storeManagerProvider.staffType == 'Sales Executive') ...[
 
 
                       sizedBoxHT10,

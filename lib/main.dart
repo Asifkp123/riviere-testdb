@@ -395,13 +395,16 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            home: SplashScreen(),
-            // home: LoginScreenForCustomerCare()
+            // home: LoginScreen(),
+            // home: SplashScreen(),
+            // home: SplashScreenForDriver(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: SplashScreenForSalesMan(),
-            // home: LoopScreen(),
-            // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
+            // home: SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
+            // home: LoginScreenForStoreManager(),
+            // home: HomeScreenForAdmin(),
+
           );
         });
   }
