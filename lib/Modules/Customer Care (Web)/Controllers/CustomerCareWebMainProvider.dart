@@ -1681,16 +1681,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       var collectionRef = db.collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", isEqualTo: callType);
 
-      // Apply date range filters if they exist
+
       // Apply NAME or Customer_ID filter if search text exists
       if (activitySearchController.text.isNotEmpty) {
-        // You need to decide which field to filter on based on your requirements
-        // For example:
         collectionRef = collectionRef.where("NAME", isEqualTo: activitySearchController.text);
         // OR if you want to search by ID:
         // collectionRef = collectionRef.where("CUSTOMER_ID", isEqualTo: activitySearchController.text);
       }
-
+      // Apply date range filters if they exist
       if (fromDate != null) {
         collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
       }
@@ -1701,16 +1699,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       // Apply week filter if selected and not the default
       if (selectedWeek != null && selectedWeek != "Select Week") {
-        // Week dates are already processed in selectCusWeekDate method
-        // The method already sets fromDate and toDate, so we don't need
-        // to add additional filter conditions here since they're handled above
       }
 
       // Apply month filter if selected and not the default
       if (selectedActivityMonth != null && selectedActivityMonth != "Select Month") {
-        // Month dates are already processed in selectMonth method
-        // The method already sets fromDate and toDate, so we don't need
-        // to add additional filter conditions here since they're handled above
+
       }
 
       if (selectedActivityRegionn != null &&
