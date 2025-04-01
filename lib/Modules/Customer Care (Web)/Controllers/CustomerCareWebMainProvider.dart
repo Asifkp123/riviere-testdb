@@ -1557,8 +1557,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> routeList = [];
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityComplaint = ValueNotifier<String?>(null);
+
   String? selectedActivityRegionn;
   String? selectedActivityRoutee;
+  String? selectedActivityComplaintt;
 
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
@@ -1603,7 +1606,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  int activityPageSize=10;
+  int activityPageSize=6;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>>activityPages=[];
   int activityCurrentPageIndex=-1;
@@ -1713,12 +1716,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
       }
 
-      if (selectedActivityRoutee != null &&
-          selectedActivityRoutee!.isNotEmpty &&
-          selectedActivityRoutee != "Select Route") {
-        print("Adding ROUTE filter: $selectedActivityRoutee");
-        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoutee);
+      // Only add route if truly valid
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        print("Adding ROUTE filter with value: '$selectedActivityRoute.value'");
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
       }
+      print("Ticket selecting");
+      if (callType == "TICKET") {
+        print(selectedActivityComplaint.value);
+        print("cxxxxxxxxx");
+        if (selectedActivityComplaint.value != null
+           ) {
+          baseQuery = baseQuery.where("ISSUE", isEqualTo: selectedActivityComplaint.value);
+        }
+      }
+
 
       // Get total document count
       final countQuery = baseQuery.count();
@@ -1760,180 +1774,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
   }
-  // NEW METHOD: Apply filters on search button press
-  // Future<void> applyActivityFilters(String callType) async {
-  //   print("======= FILTER DEBUGGING =======");
-  //   print("Applying filters for call type: $callType");
-  //
-  //   // Print all filter values for debugging
-  //   print("Search text: '${activitySearchController.text.trim()}'");
-  //   print("From date: ${fromDate?.toString() ?? 'null'}");
-  //   print("To date: ${toDate?.toString() ?? 'null'}");
-  //   print("Selected week: ${selectedWeek ?? 'null'}");
-  //   print("Selected month: ${selectedActivityMonth ?? 'null'}");
-  //   print("Selected region: ${selectedActivityRegion.value ?? 'null'}");
-  //   print("Selected route: ${selectedActivityRoute.value ?? 'null'}");
-  //
-  //   isLoadingFetchActivity = true;
-  //   notifyListeners();
-  //
-  //   try {
-  //     // Start building query
-  //     var baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-  //         .where("CALL_TYPE", isEqualTo: callType)
-  //         .orderBy("CREATED_AT", descending: true);
-  //
-  //     // Apply customer name/ID filter
-  //     String searchText = activitySearchController.text.trim();
-  //     if (searchText.isNotEmpty) {
-  //       print("Applying search filter for: '$searchText'");
-  //       // If searchText contains spaces or is longer than 10 characters,
-  //       // it's likely a name rather than an ID
-  //       if (searchText.contains(" ") || searchText.length > 10) {
-  //         // IMPORTANT: Make sure the field name is consistent
-  //         // Using NAME as in your baseQuery
-  //         print("Searching by NAME with prefix: '$searchText'");
-  //         baseQuery = baseQuery
-  //             .where("NAME", isGreaterThanOrEqualTo: searchText)
-  //             .where("NAME", isLessThanOrEqualTo: '${searchText}\uf8ff');
-  //       } else {
-  //         print("Searching by CUSTOMER_ID: '$searchText'");
-  //         // For shorter strings without spaces, try customer ID
-  //         baseQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: searchText);
-  //       }
-  //     }
-  //
-  //     // Apply date filters
-  //     if (fromDate != null && toDate != null) {
-  //       // Ensure the toDate includes time till end of day for inclusive filtering
-  //       DateTime adjustedToDate = DateTime(
-  //           toDate!.year,
-  //           toDate!.month,
-  //           toDate!.day,
-  //           23, 59, 59
-  //       );
-  //
-  //       print("Filtering date range: ${fromDate.toString()} to ${adjustedToDate.toString()}");
-  //       baseQuery = baseQuery
-  //           .where("CREATED_AT", isGreaterThanOrEqualTo: fromDate)
-  //           .where("CREATED_AT", isLessThanOrEqualTo: adjustedToDate);
-  //     } else if (fromDate != null) {
-  //       print("Filtering from date: ${fromDate.toString()}");
-  //       baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-  //     } else if (toDate != null) {
-  //       DateTime adjustedToDate = DateTime(
-  //           toDate!.year,
-  //           toDate!.month,
-  //           toDate!.day,
-  //           23, 59, 59
-  //       );
-  //       print("Filtering to date: ${adjustedToDate.toString()}");
-  //       baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: adjustedToDate);
-  //     }
-  //
-  //     // Apply region filter
-  //     if (selectedActivityRegion.value != null &&
-  //         selectedActivityRegion.value!.isNotEmpty &&
-  //         selectedActivityRegion.value != "Select Region") {
-  //       print("Filtering by region: ${selectedActivityRegion.value}");
-  //       baseQuery = baseQuery.where("REGION_NAME", isEqualTo: selectedActivityRegion.value);
-  //     }
-  //
-  //     // Apply route filter
-  //     if (selectedActivityRoute.value != null &&
-  //         selectedActivityRoute.value!.isNotEmpty &&
-  //         selectedActivityRoute.value != "Select Route") {
-  //       print("Filtering by route: ${selectedActivityRoute.value}");
-  //       baseQuery = baseQuery.where("ROUTE_NO", isEqualTo: selectedActivityRoute.value);
-  //     }
-  //
-  //     print("Building count query with the same filters");
-  //     // Calculate total document count (for pagination info)
-  //     var countQuery = db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE", isEqualTo: callType);
-  //
-  //     // IMPORTANT: Make sure you use the same field names in both queries
-  //     if (searchText.isNotEmpty) {
-  //       if (searchText.contains(" ") || searchText.length > 10) {
-  //         // Use NAME to be consistent with baseQuery
-  //         countQuery = countQuery
-  //             .where("NAME", isGreaterThanOrEqualTo: searchText)
-  //             .where("NAME", isLessThanOrEqualTo: '${searchText}\uf8ff');
-  //       } else {
-  //         countQuery = countQuery.where("CUSTOMER_ID", isEqualTo: searchText);
-  //       }
-  //     }
-  //
-  //     if (fromDate != null && toDate != null) {
-  //       DateTime adjustedToDate = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-  //       countQuery = countQuery
-  //           .where("CREATED_AT", isGreaterThanOrEqualTo: fromDate)
-  //           .where("CREATED_AT", isLessThanOrEqualTo: adjustedToDate);
-  //     } else if (fromDate != null) {
-  //       countQuery = countQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-  //     } else if (toDate != null) {
-  //       DateTime adjustedToDate = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-  //       countQuery = countQuery.where("CREATED_AT", isLessThanOrEqualTo: adjustedToDate);
-  //     }
-  //
-  //     if (selectedActivityRegion.value != null &&
-  //         selectedActivityRegion.value!.isNotEmpty &&
-  //         selectedActivityRegion.value != "Select Region") {
-  //       countQuery = countQuery.where("REGION_NAME", isEqualTo: selectedActivityRegion.value);
-  //     }
-  //
-  //     if (selectedActivityRoute.value != null &&
-  //         selectedActivityRoute.value!.isNotEmpty &&
-  //         selectedActivityRoute.value != "Select Route") {
-  //       countQuery = countQuery.where("ROUTE_NO", isEqualTo: selectedActivityRoute.value);
-  //     }
-  //
-  //     // Get the total count
-  //     final countSnapshot = await countQuery.count().get();
-  //     activityDocCount = countSnapshot.count ?? 0;
-  //     print("Document count from query: $activityDocCount");
-  //
-  //     // Add pagination limit to the original query
-  //     var finalQuery = baseQuery.limit(activityPageSize);
-  //
-  //     // Execute the query
-  //     print("Executing final query...");
-  //     final querySnapshot = await finalQuery.get();
-  //
-  //     if (querySnapshot.docs.isNotEmpty) {
-  //       print("Query returned ${querySnapshot.docs.length} documents");
-  //       activityPages.clear();
-  //       activityList.clear();
-  //       filterActivityList.clear();
-  //
-  //       activityPages = [querySnapshot.docs];
-  //       activityCurrentPageIndex = 1;
-  //       activityLastDocument = querySnapshot.docs.last;
-  //
-  //       processFetchedActivities(querySnapshot.docs);
-  //
-  //       // Print the filtered list for debugging
-  //       print("Activity list after processing: ${activityList.length} items");
-  //       print("Filter activity list: ${filterActivityList.length} items");
-  //       if (filterActivityList.isNotEmpty) {
-  //         for (int i = 0; i < filterActivityList.length; i++) {
-  //           print("Item $i: Customer ID: ${filterActivityList[i].customerId}, Name: ${filterActivityList[i].customerName}");
-  //         }
-  //       }
-  //     } else {
-  //       activityList.clear();
-  //       filterActivityList.clear();
-  //       print("Query returned zero documents");
-  //     }
-  //   } catch (e) {
-  //     print("Error applying filters: $e");
-  //     print(e.toString());
-  //     // Consider adding more specific error handling here
-  //   } finally {
-  //     isLoadingFetchActivity = false;
-  //     notifyListeners();
-  //     print("======= END FILTER DEBUGGING =======");
-  //   }
-  // }
+
 
   void resetActivityFilters() {
     print("======= RESETTING FILTERS =======");
