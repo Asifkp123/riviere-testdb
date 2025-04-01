@@ -99,6 +99,7 @@ import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
+import 'Modules/store manager (Web)/views/routsScreen/route_storeweb.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {

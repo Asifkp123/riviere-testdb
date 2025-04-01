@@ -88,6 +88,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     ? value6.fiveGallonList.first.productName
                     : 'loading.....',
                 packageImagePath: 'assets/icons/package-received.png',
+                productId:value6.fiveGallonList.first.productId  ,
               ),
               sizedBoxHT10,
               BottleInputWidget(
@@ -97,6 +98,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 quantityBoxColor: greenFFD9,
                 bottleText: 'Empty Five Gallon Bottle',
                 packageImagePath: 'assets/icons/package-received.png',
+                productId: '',
               ),
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[
               BottleInputWidget(
@@ -106,6 +108,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 quantityBoxColor: greenFFD9,
                 bottleText: 'Empty Five Gallon Bottle',
                 packageImagePath: 'assets/icons/package-received.png',
+                productId: '',
               ),
             ],
 

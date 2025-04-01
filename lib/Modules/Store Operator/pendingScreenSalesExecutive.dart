@@ -639,7 +639,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                   provider.resetSelections();
                                   provider. reloadStockTransferDataLists();();
-                                  provider.selectStaffType("SalesExecutive");
+                                  provider.selectStaffType("Sales Executive");
                                   provider.setSelectedRoute(executiveName);
                                   Navigator.push(
                                       context,

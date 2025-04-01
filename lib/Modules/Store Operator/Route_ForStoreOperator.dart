@@ -29,7 +29,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
 // In DetailsPageStockTransfer
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      provider.selectStaffType("SalesExecutive");
+      provider.selectStaffType("Sales Executive");
       provider.selectExecutive(executivename ?? "");
     });
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
@@ -125,6 +125,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                             ? value.fiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId:value.fiveGallonList.first.productId  ,
                       ),
 
                       sizedBoxHT10,
@@ -135,6 +136,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         quantityBoxColor: greenFFD9,
                         bottleText: 'Empty Five Gallon Bottle',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId: '',
                       ),
                       sizedBoxHT20,
                       InkWell(
@@ -273,6 +275,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                             ? value.fiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId:value.fiveGallonList.first.productId  ,
                       ),
                       sizedBoxHT10,
                       BottleInputWidget(
@@ -282,6 +285,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         quantityBoxColor: redDFDB,
                         bottleText: 'Empty Five Gallon Bottle',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId: '',
                       ),
                       sizedBoxHT10,
                       InkWell(
@@ -667,6 +671,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                   ? value.fiveGallonList.first.productName
                                   : 'loading.....',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId:value.fiveGallonList.first.productId  ,
                             ),
 
                             sizedBoxHT10,
@@ -677,6 +682,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               quantityBoxColor: greenFFD9,
                               bottleText: 'Empty Five Gallon Bottle',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId: '',
                             ),
                             sizedBoxHT20,
                             InkWell(
@@ -815,6 +821,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                   ? value.fiveGallonList.first.productName
                                   : 'loading.....',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId:value.fiveGallonList.first.productId  ,
                             ),
                             sizedBoxHT10,
                             BottleInputWidget(
@@ -824,6 +831,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               quantityBoxColor: redDFDB,
                               bottleText: 'Empty Five Gallon Bottle',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId: '',
                             ),
                             sizedBoxHT10,
                             InkWell(
