@@ -36,7 +36,8 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
         children: [
           Consumer<CustomerCareWebMainProvider>(
             builder: (context1,provider,child) {
-              return Row(
+              return
+                Row(
                 children: [
                   Container(
                     width: width/5.5,
