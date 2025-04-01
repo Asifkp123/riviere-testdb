@@ -86,6 +86,7 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/pending_actions.png",
                   label: "Pending",
                   index: 0, ontap: () {
+                  carePro.fetchActivityRegions();
                   carePro.fetchInitalActivities("PENDING");                },
                 ),
                 _buildTab(
@@ -95,6 +96,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 1,
                   ontap: () {
                     print("Tapppppppp");
+                    carePro.fetchActivityRegions();
                   carePro.fetchInitalActivities("TICKET");
                 },
                 ),
@@ -103,6 +105,7 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/phoneordericon.png",
                   label: "Phone Orders",
                   index: 2, ontap: () {
+                  carePro.fetchActivityRegions();
                   carePro.fetchInitalActivities("PHONEORDER");
                 },
                 ),
@@ -112,11 +115,13 @@ class _ActivitiesCustomTabCareWebState
                   label: "Location Shifted",
                   index: 3,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("SHIFT_LOCATION");
                     }
                 ),
                 _buildTab(
                   ontap: () {
+                    carePro.fetchActivityRegions();
                     carePro.fetchInitalActivities("MARK VACATION");
                   },
                   iconsize: 4,
@@ -126,6 +131,7 @@ class _ActivitiesCustomTabCareWebState
                 ),
                 _buildTab(
                   ontap: () {
+                    carePro.fetchActivityRegions();
                     carePro.fetchInitalActivities("SPLITACCOUNT");
                   },
                   iconsize: 4,
@@ -149,6 +155,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "New Customer",
                   index: 7,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       print("Clciked new customer");
                       carePro.fetchInitalActivities("NEW CUSTOMER");
                     }
@@ -159,6 +166,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Existing Customer",
                   index: 8,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("EXISTING CUSTOMER");
                     }
                 ),
