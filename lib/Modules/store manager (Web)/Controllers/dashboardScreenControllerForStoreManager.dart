@@ -59,9 +59,10 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showStoreOperator;
   bool? showInventoryTransfer;
   bool? showHeadCashierTotalReceivedScreen;
-
-  void showRouteBottleStoreWebScreen() {
+  bool isExecutive = false;
+  void showRouteBottleStoreWebScreen({bool executive = false}) {
     showRouteBottleStoreWeb = true;
+    isExecutive = executive;
     notifyListeners();
   }
 

@@ -38,7 +38,7 @@ class InventoryStoreOperator extends StatelessWidget {
         List<String> allColumns = [
           'Date',
           'Time',
-          if (value1.selectedOptionForReport == 'SalesExecutive') "SalesExecutive",
+          if (value1.selectedOptionForReport == 'Sales Executive') "Sales Executive",
           'Loaded',
           'Unloaded',
         ];
@@ -258,7 +258,7 @@ class InventoryStoreOperator extends StatelessWidget {
                   ),
 
                   sizedBoxHT10,
-                  value1.selectedOptionForReport == 'SalesExecutive'
+                  value1.selectedOptionForReport == 'Sales Executive'
                       ? SalesExecutiveDropdown()
                       :
                   Container(
@@ -499,17 +499,24 @@ Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
 
 List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
   return rowData.asMap().map((index, row) {
+    // Print for debugging
+    print("Processing row: $row with length ${row.length}, columnCount: $columnCount");
 
     List<String> displayRow = List.from(row);
 
+    // Check if this is a footer row (Total row)
+    bool isFooterRow = row.isNotEmpty && row[0] == 'Total';
 
-    bool isFooterRow = displayRow[0] == 'Total';
-
-
+    // Add serial number column (SL)
     if (isFooterRow) {
-      displayRow.insert(0, "");
+      displayRow.insert(0, ""); // Empty SL cell for Total row
     } else {
       displayRow.insert(0, (index + 1).toString());
+    }
+
+    // Ensure row has the correct number of cells
+    while (displayRow.length < columnCount) {
+      displayRow.add('');
     }
 
     // Create cells for the row
@@ -537,7 +544,10 @@ List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
 
 
 
+
 List<DataColumn> buildDataColumns(List<String> columnLabels) {
+  print("Building columns: $columnLabels");
+
   return [
     DataColumn(
         label: Text_Widget(text: "SL", fontSize: 16, fontweight: FontWeight.w500, color: whiteFFFF)
@@ -561,7 +571,9 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
   int columnCount = columns.length + 1;
 
   // Print for debugging
+  print("Building table with columns: $columns");
   print("Number of columns in header: $columnCount");
+  print("Number of rows: ${rows.length}");
 
   // Process rows to ensure each row has the correct number of cells
   List<List<String>> processedRows = rows.map((row) {
@@ -569,6 +581,7 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
 
     List<String> newRow = List.from(row);
 
+    // Ensure the row has the right number of cells (excluding SL column which is added later)
     while (newRow.length < columns.length) {
       newRow.add('');
     }

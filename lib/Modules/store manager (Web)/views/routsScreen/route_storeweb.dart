@@ -1131,7 +1131,6 @@ class RouteListManager extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: InkWell(
                             onTap: () {
-                              value3.getStoreManagerApprovalPendingRoute();
                               value3.setSelectedRouteee(item);
 
                               if (status == "Closed") {
@@ -1679,13 +1678,13 @@ class ExecutiveListManager extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: InkWell(
                               onTap: () {
-                                value3.getStoreManagerApprovalPendingExecutive();
-                                value3.setSelectedRouteee(item);
+                                // value3.getStoreManagerApprovalPendingExecutive();
+                                value3.setSelectedExecutiveName(item);
 
                                 if (status == "Closed") {
                                   value2.showDailyClosingPage();
                                 } else {
-                                  value2.showRouteBottleStoreWebScreen();
+                                  value2.showRouteBottleStoreWebScreen(executive: true);
                                 }
                               },
                               child: Container(

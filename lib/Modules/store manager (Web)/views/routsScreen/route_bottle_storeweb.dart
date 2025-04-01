@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -13,11 +14,17 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 import '../Stock Transfer/stocktransfer_approved_storeweb.dart';
+import '../Stock Transfer/transfer_storeweb.dart';
 
 class RouteBottleStoreweb extends StatelessWidget {
-  RouteBottleStoreweb({super.key});
+  final String? routeNumber;
+  final String? executiveName;
+  bool executive = false;
+
+  RouteBottleStoreweb({super.key,  this.routeNumber, this.executive = false,this.executiveName});
 
   final List<Map<String, dynamic>> petBottlesData = [
+
     {
       "image": 'assets/petBottles/petBottle.png',
 
@@ -64,24 +71,31 @@ class RouteBottleStoreweb extends StatelessWidget {
           List<Map<String, dynamic>> petBottlesList = [];
           List<Map<String, dynamic>> accessoriesList = [];
 
-          if (value.selectedRoutee != null &&
-              value.selectedRoutee!.otherProducts != null &&
-              value.selectedRoutee!.otherProducts!.containsKey('items') &&
-              value.selectedRoutee!.otherProducts!['items'] is List) {
 
-            List<dynamic> allProducts = value.selectedRoutee!.otherProducts!['items'];
+          if (value.selectedRoutee != null && value.selectedRoutee!.otherProducts != null) {
 
-            for (var product in allProducts) {
-              if (product is Map<String, dynamic>) {
-                String category = product['productCategory']?.toString() ?? '';
-                if (category == 'Pet Bottles') {
-                  petBottlesList.add(Map<String, dynamic>.from(product));
-                } else if (category == 'Accessories') {
-                  accessoriesList.add(Map<String, dynamic>.from(product));
+            if (value.selectedRoutee!.otherProducts!.containsKey('items') &&
+                value.selectedRoutee!.otherProducts!['items'] is List) {
+
+              List items = value.selectedRoutee!.otherProducts!['items'];
+
+              for (var product in items) {
+                if (product is Map) {
+                  String category = product['productCategory']?.toString() ?? '';
+
+
+                  if (category == 'Pet Bottles') {
+                    petBottlesList.add(Map<String, dynamic>.from(product));
+                  } else if (category == 'Accessories') {
+                    accessoriesList.add(Map<String, dynamic>.from(product));
+                  }
                 }
               }
+            } else {
+
             }
           }
+
 
 
           return Scaffold(
@@ -176,7 +190,7 @@ class RouteBottleStoreweb extends StatelessWidget {
                             title: '5 Gallon Bottles',
                             filledCount: value.selectedRoutee?.fiveGallonBottle.toString() ?? '0',
                             emptyCount: value.selectedRoutee?.emptyFiveGallonBottle.toString() ?? '0',
-                            damagedCount: '200',
+                            damagedCount: '0',
                           ),
                           sizedBoxHT15,
 
@@ -424,7 +438,15 @@ class RouteBottleStoreweb extends StatelessWidget {
                                 child: SecondaryButton_Widget(
                                     text: 'Stock Transfer',
                                     height: height / 16,
-                                    onPressed: () {}),
+                                    onPressed: () {
+                                      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                     executive == true? provider.selectStaffType("Sales Executive"):
+                                     provider.selectStaffType("Route");
+                                      executive == true?
+                                      provider.setSelectedRouteee(StockTransferClass(id: routeNumber)):
+                                      provider.setSelectedRouteee(StockTransferClass(id: executiveName));
+                                      callNext(TransferStoreWeb(routeVisible: true,), context);
+                                    }),
                               ),
                               sizedBoxWT15,
                               Expanded(
