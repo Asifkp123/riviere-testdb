@@ -1665,6 +1665,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
   void fetchInitalActivitySearch(String type) {
+    print(type+"sadfds");
     // Set some initial filter values
 
 
@@ -1679,8 +1680,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       // Base query for the collection
-      var baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType);
+      var baseQuery;
+      if(callType=="Pending"){
+        baseQuery= db.collection("CUSTOMER_CARE_LOGS");
+      }else{
+         baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
+
 
       // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (activitySearchController.text.isNotEmpty) {
