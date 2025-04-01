@@ -80,7 +80,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text_Widget(
-                        text: "Pending Tasksss",
+                        text: "Pending Tasks",
                         fontSize: standardFontSize * 1.2,
                         fontweight: FontWeight.w600,
                         color: black1111,

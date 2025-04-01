@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../Controllers/pendingTasksProvider.dart';
 import '../../Controllers/testPaginationProvider.dart'; // Assuming this is where PaginationProviderTest is defined
 
 class PendingTaskCallBackForCC extends StatefulWidget {
@@ -36,7 +37,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
       fit: FlexFit.tight,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Consumer<PaginationProviderTest>(
+        child: Consumer<PendingTasksProvider>(
           builder: (context, val, _) {
             final headings = [
               "SL.No", "Region", "Route", "Customer Name",
@@ -47,15 +48,15 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
 
             // Map pendingTasks to table rows
             final List<TableRow> dataRows = [];
-            for (int index = 0; index < val.paginatedTasks.length; index++) {
-              final task = val.paginatedTasks[index];
+            for (int index = 0; index < val.pendingTaskList.length; index++) {
+              final task = val.pendingTaskList[index];
               final rowData = [
                 "${index + 1}", // SL.No
                 task.customerRegion,
                 task.customerRoute,
                 task.customerName,
                 task.customerId,
-                task.customerPhone,
+                task.customerPhoneNumber,
                 task.customerMessage.isEmpty ? "----------" : task.customerMessage,
                 task.date,
                 task.time,

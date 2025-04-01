@@ -3326,13 +3326,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
        db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true));
 
-       if(designationID==selectedJobRollID){
+       // if(designationID==selectedJobRollID){
          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
 
-       }else{
+       // }else{
          db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
 
-       }
+       // }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
