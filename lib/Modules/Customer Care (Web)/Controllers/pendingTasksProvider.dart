@@ -382,14 +382,28 @@ class PendingTasksProvider with ChangeNotifier {
     applyInitialPendingFilter(type);
   }
   Future<void> applyInitialPendingFilter(String callType) async {
+    print("callType: $callType");
+    print("fromDate: $fromDate");
+    print("toDate: $toDate");
+    print("selectedRegion: $selectedRegion");
+    print("selectedRoute: $selectedRoute");
+
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
-    // try {
+    try {
       // Base query for the collection
       var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
+
+
+      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+      if (pendingSearchController.text.isNotEmpty) {
+        collectionRef = collectionRef.where("SEARCHABLE_FIELD", arrayContainsAny: [
+          pendingSearchController.text
+        ]);
+      }
 
       // Apply date range filters if they exist
       if (fromDate != null) {
@@ -439,12 +453,12 @@ class PendingTasksProvider with ChangeNotifier {
         filterpendingTaskList.clear();
         print("No documents found with the applied filters for CALL_TYPE: $callType");
       }
-    // } catch (e) {
-    //   print("Unable to fetch the activities with filters: $e");
-    // } finally {
-    //   isLoadingFetchpendingTask = false;
-    //   notifyListeners();
-    // }
+    } catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
   }
   Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
     if (pageIndex < 0 ||
@@ -1136,4 +1150,48 @@ class PendingTasksProvider with ChangeNotifier {
           success: false, message: 'Failed to raise ticket: $e');
     }
   }
+  void resetAndFetchPendingTaskProvider(String callType) {
+    resetActivityFilters();
+    fetchInitalPendingTasks(callType);
+  }
+
+
+  void resetActivityFilters() {
+    print("======= RESETTING FILTERS =======");
+
+    // Reset date filters
+    fromDate = null;
+    toDate = null;
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
+
+    // Reset region and route selections
+    selectedPendingTaskRegion.value = null;
+    selectedPendingTaskRoute.value = null;
+    routeList.clear();
+
+    // Clear search text
+    pendingSearchController.clear();
+
+    // Reset pagination
+    pendingTaskLastDocument = null;
+    pendingTaskPages.clear();
+    pendingTaskCurrentPageIndex = -1;
+
+    // Reset counters
+    pendingTaskDocCount = 0;
+
+    // Clear lists
+    pendingTaskList.clear();
+    filterpendingTaskList.clear();
+
+    print("All activity filters have been reset");
+
+    // Print the state after reset
+
+    // Notify listeners to update UI
+    notifyListeners();
+    print("======= RESET COMPLETE =======");
+  }
+
 }
