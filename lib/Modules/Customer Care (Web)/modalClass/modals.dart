@@ -1,69 +1,47 @@
-// class SelectedProduct {
-//   final String productName;
-//   final String productCategory;
-//   final double productPrice;
-//   double quantity;
-//
-//  // total price calculate
-//   double get totalPrice => productPrice * quantity;
-//
-//  // for ui see price/categori.........
-//   String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
-//
-//  // for firebase see only price.......
-//   double get priceForFirebase => totalPrice;
-//
-//   SelectedProduct({
-//     required this.productName,
-//     required this.productCategory,
-//     required String price,
-//     this.quantity = 1,
-//   }) : productPrice = double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
-// }
-
 class SelectedProduct {
-  final String productName;
-  final String productCategory;
-  final double productPrice;
-  double quantity;
+  String productName; // Changed from final to allow modification
+  String productCategory;
+  String price; // Store original price string
+  double quantity; // Changed type to double
+  String? productPlan;
   String? couponId;
   String? offer;
   String? offerPercentage;
   String? offerPrice;
 
-  // total price calculate
+  double get productPrice =>
+      double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
   double get totalPrice => productPrice * quantity;
-
-  // for ui see price/categori.........
-  String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
-
-  // for firebase see only price.......
+  String get displayPrice =>
+      "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
   double get priceForFirebase => totalPrice;
 
   SelectedProduct({
     required this.productName,
     required this.productCategory,
-    required String price,
-    this.quantity = 1,
+    required this.price,
+    this.productPlan,
+    this.quantity = 1.0, // Default to 1.0
     this.couponId,
     this.offer,
     this.offerPercentage,
     this.offerPrice,
-  }) : productPrice = double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
+  });
 }
 
-class PhoneOrderDetailsClass{
+class PhoneOrderDetailsClass {
   final String productName;
   final String productPrice;
   final String quantity;
   final String orderTime;
   PhoneOrderDetailsClass(
-      this.productName,
-      this.productPrice,
-      this.quantity,
-      this.orderTime,
-      );
+    this.productName,
+    this.productPrice,
+    this.quantity,
+    this.orderTime,
+  );
 }
+
 class ServiceAgreementModel {
   final String? roomNumber;
   final String? floorNumber;
@@ -130,5 +108,4 @@ class ServiceAgreementModel {
   String toString() {
     return 'ServiceAgreementModel(customerId: $customerId, customerName: $customerName, customerPhone: $customerPhone, addedByDateMillis: $addedByDateMillis, totalPrice: $totalPrice, region: $region, route: $route)';
   }
-
 }

@@ -88,7 +88,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 0, ontap: () {
                     print("Pending tapped");
                   carePro.fetchActivityRegions();
-                  carePro.fetchInitalActivities("PENDING");                },
+                  carePro.fetchInitalActivities("Pending");                },
                 ),
                 _buildTab(
                   iconsize: 4,

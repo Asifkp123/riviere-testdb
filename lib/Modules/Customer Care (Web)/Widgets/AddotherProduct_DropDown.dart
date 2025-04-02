@@ -154,7 +154,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                     // Add product to order
                     Provider.of<CustomerCareWebMainProvider>(context,
                             listen: false)
-                        .addProductForCC(coupon.name, title, adminProvider);
+                        .addProductForCC(coupon.name, title, '', adminProvider);
 
                     // Close dropdown after selection
                     Provider.of<CustomerCareWebMainProvider>(context,
@@ -211,7 +211,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                       Provider.of<AdminProvider>(context, listen: false);
 
                   // Add product to order
-                  provider.addProductForCC(item, title, adminProvider);
+                  provider.addProductForCC(item, title, '', adminProvider);
 
                   // Close dropdown after selection
                   provider.toggleDropdown();
