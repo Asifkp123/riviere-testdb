@@ -331,7 +331,7 @@ class AdminProvider with ChangeNotifier {
 
     // Make sure regionNameController has value
     String regionName = regionNameController.text.trim();
-    print("Region Name from controller: $regionName"); // ഡീബഗ്ഗിംഗിനായി
+    print("Region Name from controller: $regionName");
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -347,18 +347,18 @@ class AdminProvider with ChangeNotifier {
         .set(addRegion, SetOptions(merge: true))
         .then(
           (value) {
-        // STOCKS collection update with explicit region name
+
         Map<String, dynamic> stockData = {
-          "TYPE": "Region",
-          "REGION_NAME": regionName, // Make sure this is set explicitly
+          "TYPE": "WAREHOUSE",
+          "REGION_NAME": regionName,
           "REGION_ID": id,
-          "TYPE_NAME": "Region",
+          "TYPE_NAME": "WAREHOUSE",
           "TYPE_ID": id,
           "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
         };
 
-        print("Stock data being saved: $stockData"); // ഡീബഗ്ഗിംഗിനായി
+        print("Stock data being saved: $stockData");
 
         // Use set with merge option to ensure all fields are updated
         db.collection("STOCKS")

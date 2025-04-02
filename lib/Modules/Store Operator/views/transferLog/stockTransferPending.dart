@@ -45,10 +45,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //   provider.fetchPendingTransfers();
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+      provider.getPendingData();
+    });
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context, value, child) {
