@@ -1,15 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'dart:html' as html;
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
 
 import '../../Admin(web)/models/adminModels.dart';
+import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import 'CustomerCareWebMainProvider.dart';
 
 class PendingTasksProvider with ChangeNotifier {
 
+  TextEditingController pendingSearchController=TextEditingController();
 
   PendingTasksProvider(){
     _generateDateRangesForCurrentMonth();
@@ -381,7 +386,7 @@ class PendingTasksProvider with ChangeNotifier {
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
-    try {
+    // try {
       // Base query for the collection
       var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
@@ -434,12 +439,12 @@ class PendingTasksProvider with ChangeNotifier {
         filterpendingTaskList.clear();
         print("No documents found with the applied filters for CALL_TYPE: $callType");
       }
-    } catch (e) {
-      print("Unable to fetch the activities with filters: $e");
-    } finally {
-      isLoadingFetchpendingTask = false;
-      notifyListeners();
-    }
+    // } catch (e) {
+    //   print("Unable to fetch the activities with filters: $e");
+    // } finally {
+    //   isLoadingFetchpendingTask = false;
+    //   notifyListeners();
+    // }
   }
   Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
     if (pageIndex < 0 ||
@@ -555,6 +560,7 @@ class PendingTasksProvider with ChangeNotifier {
     int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
 
     for(int i=0;i<docs.length;i++){
+      print(i.toString()+"sdcsdfsdcsdc");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -1045,6 +1051,89 @@ class PendingTasksProvider with ChangeNotifier {
     if (currentPage < totalPages) {
       currentPage++;
       notifyListeners();
+    }
+  }
+
+
+  Future<TicketResult> addCustomerMessageToFirestore({
+    required String customerId,
+    String? complaintBrief,
+    String? customerMessage,
+    required BuildContext context
+  }) async {
+    print("1111111");
+
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
+      }
+
+
+      CustomerCareWebMainProvider pro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      String message = pro.messageController.text.trim();
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'CUSTOMER_MESSAGE': message,
+        // 'ISSUE': selectedComplaint,
+        // 'ROLE': selectedRole,
+        // 'ASSIGNED_TO': selectedRole,
+
+        'CREATED_AT': FieldValue.serverTimestamp(),
+          'CALL_TYPE': "CALL_BACK",
+      };
+
+
+
+
+      db.collection("CALL_BACK").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // if(designationID==selectedJobRollID){
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }else{
+      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
     }
   }
 }

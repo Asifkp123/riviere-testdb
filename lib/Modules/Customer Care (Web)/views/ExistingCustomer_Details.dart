@@ -22,7 +22,9 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/pendingTasksProvider.dart';
 import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
@@ -172,6 +174,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                             width: width / 2.35,
                             decoration: BoxDecoration(
                               color: whiteFFFF,
+                              // color: Colors.amber,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Padding(
@@ -206,27 +209,67 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  InkWell(
-                                    onTap: () {
-                                      value.addCustomerMessage();
-                                    },
-                                    child: Container(
-                                      margin: const EdgeInsets.only(left: 420, top: 1),
-                                      width: width / 17,
-                                      height: height / 27,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        color: blue3F9D,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      InkWell(
+                                        onTap: () {
+                                          // value.addCustomerMessage();
+                                          markStorageDialog(context,customer);
+
+                                        },
+                                        child: Container(
+                                          // margin: const EdgeInsets.only(left: 420, top: 1),
+                                          // width: width / 17,
+
+                                          width:100,
+
+                                          height: height / 27,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: grey),
+                                            borderRadius: BorderRadius.circular(20),
+                                            // color: blue3F9D,
+                                            color: Colors.white,
+                                          ),
+                                          child: Center(
+                                              child: Text_Widget(
+                                                text: "Call Back",
+                                                fontSize: font10,
+                                                fontweight: wt500,
+                                                // color: whiteFFFF,
+                                                color: black0000,
+                                              )),
+                                        ),
                                       ),
-                                      child: Center(
-                                          child: Text_Widget(
-                                        text: "Save",
-                                        fontSize: font10,
-                                        fontweight: wt500,
-                                        color: whiteFFFF,
-                                      )),
-                                    ),
+                                      SizedBox(width: 5,),
+                                      InkWell(
+                                        onTap: () {
+                                          value.addCustomerMessage();
+                                        },
+                                        child: Container(
+                                          // width: width / 17,
+                                          width:100,
+                                          height: height / 27,
+                                          decoration: BoxDecoration(
+
+                                            borderRadius: BorderRadius.circular(20),
+                                            color: blue3F9D,
+                                            // color: Colors.greenAccent,
+
+                                          ),
+                                          child: Center(
+                                              child: Text_Widget(
+                                                text: "Save",
+                                                fontSize: font10,
+                                                fontweight: wt500,
+                                                color: whiteFFFF,
+                                              )),
+                                        ),
+                                      ),
+                                    ],
                                   ),
+
+
                                 ],
                               ),
                             ),
@@ -762,4 +805,53 @@ class ExistingCustomer_Details extends StatelessWidget {
       ),
     );
   }
+}
+void markStorageDialog(BuildContext context,String customer) {
+  var height = MediaQuery.of(context).size.height;
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: greyF3F3,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        content: Consumer<PendingTasksProvider>(
+          builder: (context1,value100,child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  onTap: () {
+                    value100.addCustomerMessageToFirestore(customerId: customer, context: context);
+                  },
+                  child: Container(
+                    // width: width / 17,
+                    width:100,
+                    height: height / 27,
+                    decoration: BoxDecoration(
+
+                      borderRadius: BorderRadius.circular(20),
+                      color: blue3F9D,
+                      // color: Colors.greenAccent,
+
+                    ),
+                    child: Center(
+                        child: Text_Widget(
+                          text: "Save",
+                          fontSize: font10,
+                          fontweight: wt500,
+                          color: whiteFFFF,
+                        )),
+                  ),
+                ),
+              ],
+            );
+          }
+        )
+      );
+    },
+  );
 }
