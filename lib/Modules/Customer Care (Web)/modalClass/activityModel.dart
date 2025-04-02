@@ -23,6 +23,28 @@ class ActivityModel{
   String customerRoomNo;
   String vacationFromDate;
   String vacationToDate;
+  String assignedTo;
+  String deliveryDay;
+  String dsrShift;
+  String landMark;
+  String shiftedDate;
+  String shiftedBuildingName;
+  String shiftedBuildingNumber;
+  String shiftedFloor;
+  String shiftedLandmark;
+  String shiftedRoomNo;
+  String shiftedStreet;
+  String shiftedRegion;
+  String shiftedRoute;
+  String dsrBottles;
+  //new customer
+  String location;
+  String streetName;
+  String mainRoad;
+  String fiveGallon;
+  String minidispenser;
+  String deliveryDate;
+
 
 
   // String image;
@@ -50,8 +72,28 @@ class ActivityModel{
       this.customerFloorNo,
       this.customerRoomNo,
       this.vacationFromDate,
-      this.vacationToDate
+      this.vacationToDate,
+      this.assignedTo,
+      this.deliveryDay,
+      this.dsrShift,
+      this.landMark,
+      this.shiftedDate,
+      this.shiftedBuildingName,
+      this.shiftedBuildingNumber,
+      this.shiftedFloor,
+      this.shiftedLandmark,
+      this.shiftedRoomNo,
+      this.shiftedStreet,
+      this.shiftedRegion,
+      this.shiftedRoute,
+      this.dsrBottles,
 
+      this.location,
+      this.streetName,
+      this.mainRoad,
+      this.fiveGallon,
+      this.minidispenser,
+      this.deliveryDate
       // this.image
 
       );

@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
@@ -51,6 +54,7 @@ class CustomTabsContent extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: _tabs.map((tab) => Expanded(
                         child: _buildTab(
+
                           context: context,
                           label: tab.label,
                           image: tab.icon,
@@ -124,6 +128,10 @@ class CustomTabsContent extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        print(index.toString()+"assdasdasdad");
+
+        mainProvider.setPageIndex(index);
+        _handleTabClick(context, index);
         mainProvider.setPageIndex(index);
       },
       child: Container(
@@ -205,13 +213,13 @@ class CustomTabsContent extends StatelessWidget {
   Widget _getContentForTab(int index,BuildContext context) {
     switch (index) {
       case 0:
-        return  TicketsRaisedForAssignedToTabs();
+        return  const TicketsRaisedForAssignedToTabs();
       case 1:
         return phoneOrdersForAssignedToCallCenterTab(context);
       case 2:
-        return  locationShiftedForAssignedTabs(context);
+        return  PendingTaskLocationTaskWidget();
       case 3:
-        return onVacationForAssignedTabs(context);
+        return PendingTaskOnvacations();
       case 4:
         return existingCustomersForAssignedTabs(context);
       case 5:
@@ -286,3 +294,38 @@ final List<TabInfo> _tabs1 = [
     index: 7,
   ),
 ];
+
+
+
+void _handleTabClick(BuildContext context, int index) {
+  final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+
+  switch (index) {
+    case 0:
+      pendingTasksProvider.fetchInitalPendingTasks("TICKET");
+      break;
+    case 1:
+      pendingTasksProvider.fetchInitalPendingTasks("PHONEORDER");
+      break;
+    case 2:
+      pendingTasksProvider.fetchInitalPendingTasks("SHIFT_LOCATION");
+      break;
+    case 3:
+      pendingTasksProvider.fetchInitalPendingTasks("MARK VACATION");
+      break;
+    case 4:
+      pendingTasksProvider.fetchInitalPendingTasks("EXISTINGCUSTOMER");
+      break;
+    case 5:
+      pendingTasksProvider.fetchInitalPendingTasks("SPLIT ACCOUNT");
+      break;
+    case 6:
+      pendingTasksProvider.fetchInitalPendingTasks("OTHER");
+      break;
+    case 7:
+      pendingTasksProvider.fetchInitalPendingTasks("NEW CUSTOMER");
+      break;
+    default:
+      print("Invalid index");
+  }
+}

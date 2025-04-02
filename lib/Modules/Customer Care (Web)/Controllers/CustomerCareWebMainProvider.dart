@@ -1,10 +1,11 @@
 import 'dart:math';
-
+import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:excel/excel.dart';
-import 'dart:io';
-import 'dart:html' as html;
+// import 'package:excel/excel.dart';
+// import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
@@ -42,6 +43,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getOffersForCC();
     getComplaintCategory();
     fetchJobRoles();
+    _generateDateRangesForCurrentMonth();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -253,9 +255,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "CUSTOMER_MESSAGE": customerMessageController.text,
       "ASSIGN_TO": assignedTo,
       "ORDER_TIME": DateTime.now(),
+      "CALL_TYPE": "PHONEORDER",
     };
     await FirebaseFirestore.instance
         .collection("PHONE_ORDER_CUSTOMER")
+        .doc(phoneOrderId)
+        .set(phoneOrderData);
+    await FirebaseFirestore.instance
+        .collection("CUSTOMER_CARE_LOGS")
         .doc(phoneOrderId)
         .set(phoneOrderData);
     // clearPhoneOrder();
@@ -1010,12 +1017,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
+      String? type = prefs.getString('Designation');
+      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
       Map<String, dynamic> map = Map();
       // Common fields
       map["CUSTOMER_ID"] = id;
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
+      map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "ACTIVE";
       map["CUSTOMER_MESSAGE"] = customerMsgController.text;
       map["NAME"] = customerNameController.text;
@@ -1450,17 +1460,310 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// pick Location lat long
-  double buildingLocationLatitude = 0;
-  double buildingLocationLongitude = 0;
-  pickLocationLatAndLongForCC(LatLng location, String address) {
-    buildingLocationLatitude = location.latitude;
-    buildingLocationLongitude = location.longitude;
-    buildingLocationController.text = address;
+  ///-----------------------------------------ACTIVITY-----------------
+
+  // Filter variables
+  DateTime? fromDate;
+  DateTime? toDate;
+  String? selectedWeek;
+  String? selectedActivityMonth;
+
+  // Date range for week/month filters
+  DateTime? weekStart;
+  DateTime? weekEnd;
+  DateTime? monthStart;
+  DateTime? monthEnd;
+
+  // Firestore instance
+
+  // Methods to set filter values
+  void setActivityFromDate(DateTime? date) {
+    fromDate = date;
     notifyListeners();
   }
 
-  int activityPageSize = 4;
+  void setActivityToDate(DateTime? date) {
+    toDate = date;
+    notifyListeners();
+  }
+
+  void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
+    selectedWeek = week;
+    weekStart = start;
+    weekEnd = end;
+    notifyListeners();
+  }
+
+  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
+    selectedActivityMonth = month;
+    monthStart = start;
+    monthEnd = end;
+    notifyListeners();
+  }
+
+  // Date picker methods
+  Future<void> selectCusFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setActivityFromDate(picked);
+    }
+  }
+
+  Future<void> selectCusToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setActivityToDate(picked);
+    }
+  }
+
+  void selectCusWeekDate(String option) {
+    print(option);
+    selectedWeek = option;
+    if (selectedWeek != "Select Week") {
+      List<String> dates = selectedWeek!.split(" To ");
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+      fromDate = dateFormat.parse(dates[0]);
+      DateTime parsedEndDate = dateFormat.parse(dates[1]);
+      toDate = DateTime(
+        parsedEndDate.year,
+        parsedEndDate.month,
+        parsedEndDate.day,
+        23,
+        59,
+        59,
+      );
+    } else {
+      fromDate = null;
+      toDate = null;
+    }
+    print(fromDate);
+    print(toDate);
+    print("wifhwfweuwe");
+    notifyListeners();
+    // fetchInitialCustomerReports();
+  }
+
+  void weekClear() {
+    selectedActivityMonth = "Select Month";
+
+    notifyListeners();
+  }
+
+  void monthClear() {
+    selectedWeek = "Select Week";
+
+    notifyListeners();
+  }
+
+  List<String> dateRanges = [];
+  String? _selectedDateRange;
+
+  String? get selectedDateRange => _selectedDateRange;
+
+  void _generateDateRangesForCurrentMonth() {
+    DateTime now = DateTime.now();
+    int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+
+    dateRanges = [];
+    for (int i = 1; i <= daysInMonth; i += 7) {
+      DateTime customerStartDate = DateTime(now.year, now.month, i);
+      DateTime customerEndDate = DateTime(
+        now.year,
+        now.month,
+        (i + 6 > daysInMonth) ? daysInMonth : i + 6,
+      );
+      dateRanges.add(
+        '${DateFormat('dd-MM-yyyy').format(customerStartDate)} To ${DateFormat('dd-MM-yyyy').format(customerEndDate)}',
+      );
+    }
+    dateRanges.insert(0, "Select Week");
+    notifyListeners();
+  }
+
+  void selectMonth(String month) {
+    selectedActivityMonth = month;
+    if (selectedActivityMonth == "Select Month") {
+      fromDate = null;
+      toDate = null;
+    } else {
+      int monthIndex = _getMonthIndex(month);
+      fromDate = DateTime(DateTime.now().year, monthIndex, 1);
+      toDate = DateTime(DateTime.now().year, monthIndex + 1, 0);
+    }
+
+    // showSelectedDate1=formatter.format(startDate!);
+    // showSelectedDate2=formatter.format(endDate!);
+
+    notifyListeners();
+  }
+
+  int _getMonthIndex(String month) {
+    List<String> months = [
+      // "Select Month",
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months.indexOf(month) + 1;
+  }
+
+  Future<void> selectCusMonthDate(BuildContext context) async {
+    // Define months
+    final months = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+    final now = DateTime.now();
+    final year = now.year;
+    List<String> monthOptions = [];
+    List<Map<String, DateTime>> monthRanges = [];
+
+    // Generate month options up to the current month
+    for (int i = 0; i < months.length; i++) {
+      DateTime monthStart = DateTime(year, i + 1, 1);
+      DateTime monthEnd = DateTime(year, i + 2, 0); // Last day of the month
+
+      // Only include months up to the current month
+      if (monthStart.isBefore(now) || monthStart.month == now.month) {
+        monthOptions.add("${months[i]} $year");
+        monthRanges.add({
+          'start': monthStart,
+          'end': monthEnd,
+        });
+      }
+    }
+
+    // Show dialog with dropdown
+    String? selected = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            String? tempSelectedMonth;
+            return AlertDialog(
+              title: const Text("Select Month"),
+              content: DropdownButton2<String>(
+                value: tempSelectedMonth,
+                hint: const Text("Select a month"),
+                isExpanded: true,
+                items: monthOptions.map((String month) {
+                  return DropdownMenuItem<String>(
+                    value: month,
+                    child: Text(month),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    tempSelectedMonth = newValue;
+                  });
+                },
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text("Cancel"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(tempSelectedMonth);
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (selected != null) {
+      int monthIndex = monthOptions.indexOf(selected);
+      setSelectedMonth(
+        selected,
+        start: monthRanges[monthIndex]['start'],
+        end: monthRanges[monthIndex]['end'],
+      );
+    }
+  }
+
+  /// Fetch regions
+  List<RegionModel> activityRegionList = [];
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityComplaint =
+      ValueNotifier<String?>(null);
+
+  String? selectedActivityRegionn;
+  String? selectedActivityRoutee;
+  String? selectedActivityComplaintt;
+
+  void fetchActivityRegions() {
+    db.collection("REGIONS").get().then((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        activityRegionList.clear();
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> regionData = doc.data();
+          activityRegionList.add(
+            RegionModel(
+                doc.id, regionData["REGION_NAME"].toString() ?? "", false),
+          );
+          print("activity region: ${regionData}");
+        }
+      }
+      notifyListeners();
+    });
+  }
+
+  /// Fetch routes based on the selected region
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedActivityRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  int activityPageSize = 6;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>> activityPages = [];
   int activityCurrentPageIndex = -1;
@@ -1469,29 +1772,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<ActivityModel> activityList = [];
   List<ActivityModel> filterActivityList = [];
 
+  TextEditingController activitySearchController = TextEditingController();
+
   void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     isLoadingFetchActivity = true;
     notifyListeners();
-    try {
-      dynamic collectionRef = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType);
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType)
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize);
 
-      print("Total documents found: ${activityDocCount}");
+    try {
+      dynamic collectionRef;
+
+      if (callType == "Pending") {
+        collectionRef = db.collection("CUSTOMER_CARE_LOGS");
+      } else {
+        collectionRef = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
+
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
       activityDocCount = snapshot.count!;
       notifyListeners();
 
+      // Modify query to avoid duplicate "where" condition
+      dynamic query = callType == "Pending"
+          ? db
+              .collection("CUSTOMER_CARE_LOGS")
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize)
+          : db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: callType)
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+
       final value1 = await query.get();
+
       if (value1.docs.isNotEmpty) {
-        print("uuuuuuuuuuuuuuuuu");
         activityPages.clear();
         activityList.clear();
         filterActivityList.clear();
@@ -1506,11 +1824,172 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("No documents found for CALL_TYPE: $callType");
       }
     } catch (e) {
-      print("Unable to fetch the activites $e");
+      print("Unable to fetch the activities: $e");
     } finally {
       isLoadingFetchActivity = false;
       notifyListeners();
     }
+  }
+
+  void fetchInitalActivitySearch(String type) {
+    print(type + "sadfds");
+    // Set some initial filter values
+
+    // Apply the filter and fetch data
+    applyInitialActivityFilter(type);
+  }
+
+  Future<void> applyInitialActivityFilter(String callType) async {
+    print("Applying initial pending filter for call type: $callType");
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Base query for the collection
+      var baseQuery;
+      if (callType == "Pending") {
+        baseQuery = db.collection("CUSTOMER_CARE_LOGS");
+      } else {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
+
+      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+      if (activitySearchController.text.isNotEmpty) {
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [activitySearchController.text]);
+      }
+
+      // Apply date range filters
+      if (fromDate != null) {
+        baseQuery =
+            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region and route filters if selected
+      if (selectedActivityRegionn != null &&
+          selectedActivityRegionn!.isNotEmpty &&
+          selectedActivityRegionn != "Select Region") {
+        print("Adding REGION filter: $selectedActivityRegionn");
+        baseQuery =
+            baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+      }
+
+      // Only add route if truly valid
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        print("Adding ROUTE filter with value: '$selectedActivityRoute.value'");
+        baseQuery =
+            baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+      }
+      print("Ticket selecting");
+      if (callType == "TICKET") {
+        print(selectedActivityComplaint.value);
+        print("cxxxxxxxxx");
+        if (selectedActivityComplaint.value != null) {
+          baseQuery = baseQuery.where("ISSUE",
+              isEqualTo: selectedActivityComplaint.value);
+        }
+      }
+
+      // Get total document count
+      final countQuery = baseQuery.count();
+      final snapshot = await countQuery.get();
+      activityDocCount = snapshot.count ?? 0;
+      print("Total documents found with filters: $activityDocCount");
+      notifyListeners();
+
+      // Execute final query with ordering and pagination
+      var finalQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
+
+      final querySnapshot = await finalQuery.get();
+
+      // Process results
+      if (querySnapshot.docs.isNotEmpty) {
+        activityPages.clear();
+        activityList.clear();
+        filterActivityList.clear();
+
+        List<QueryDocumentSnapshot> results = querySnapshot.docs;
+
+        activityPages = [results];
+        activityCurrentPageIndex = 1;
+        activityLastDocument = results.isNotEmpty ? results.last : null;
+        processFetchedActivities(results);
+      } else {
+        activityList.clear();
+        filterActivityList.clear();
+        print(
+            "No documents found with the applied filters for CALL_TYPE: $callType");
+      }
+    } catch (e) {
+      print("Error fetching activities: $e");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+    notifyListeners();
+  }
+
+  void resetActivityFilters() {
+    print("======= RESETTING FILTERS =======");
+
+    // Reset date filters
+    fromDate = null;
+    toDate = null;
+    selectedWeek = "Select Week";
+    selectedActivityMonth = "Select Month";
+
+    // Reset region and route selections
+    selectedActivityRegion.value = null;
+    selectedActivityRoute.value = null;
+    routeList.clear();
+
+    // Clear search text
+    activitySearchController.clear();
+
+    // Reset pagination
+    activityLastDocument = null;
+    activityPages.clear();
+    activityCurrentPageIndex = -1;
+
+    // Reset counters
+    activityDocCount = 0;
+
+    // Clear lists
+    activityList.clear();
+    filterActivityList.clear();
+
+    print("All activity filters have been reset");
+
+    // Print the state after reset
+    print("Search text: '${activitySearchController.text}'");
+    print("From date: ${fromDate?.toString() ?? 'null'}");
+    print("To date: ${toDate?.toString() ?? 'null'}");
+    print("Selected week: ${selectedWeek ?? 'null'}");
+    print("Selected month: ${selectedActivityMonth ?? 'null'}");
+    print("Selected region: ${selectedActivityRegion.value ?? 'null'}");
+    print("Selected route: ${selectedActivityRoute.value ?? 'null'}");
+
+    // Notify listeners to update UI
+    notifyListeners();
+    print("======= RESET COMPLETE =======");
+  }
+
+// You might want to add a function to re-fetch initial data after resetting
+  void resetAndFetchActivities(String callType) {
+    resetActivityFilters();
+    fetchInitalActivities(callType);
   }
 
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
@@ -1622,6 +2101,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void processFetchedActivities(List<DocumentSnapshot> docs) {
+    print("Fetch dataaa");
     activityList.clear();
     filterActivityList.clear();
 
@@ -1693,7 +2173,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
+      String shiftedDate = "-";
+      if (map["SHIFTING_DATE"] != null) {
+        if (map["SHIFTING_DATE"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+        } else if (map["SHIFTING_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+            formattedVacationToDate =
+                DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate =
+                map["SHIFTING_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
 
+      String deliveryDate = "-";
+      if (map["DELIVARY_DATE"] != null) {
+        deliveryDate = map["DELIVARY_DATE"] ?? "-";
+      }
+
+      String fiveGallonCount = "";
+
+      if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+        var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+        int bottleCount = fiveGallonData["COUNT"] ?? 0;
+
+        fiveGallonCount =
+            bottleCount.toString(); // Assign value to fiveGallonCount
+        print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      } else {
+        print("No Five Gallon Bottle data found.");
+      }
+      print("hhhhhhhhhh ${deliveryDate}");
       activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
           doc.id,
@@ -1718,13 +2232,526 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["FLOOR"] ?? "-",
           map["ROOM_NUMBER"] ?? "-",
           formattedVacationFromDate,
-          formattedVacationToDate));
+          formattedVacationToDate,
+          map["ASSIGNED_TO"] ?? "-",
+          map["DELIVERY_DAY"] ?? "-",
+          map["DSR_IN_SHIFT"] ?? "-",
+          map["LAND_MARK"] ?? "-",
+          shiftedDate,
+          map["SHIFTED_BUILDING_NAME"] ?? "-",
+          map["SHIFTED_BUILDING_NUMBER"] ?? "-",
+          map["SHIFTED_FLOOR"] ?? "-",
+          map["SHIFTED_LAND_MARK"] ?? "-",
+          map["SHIFTED_ROOM_NUMBER"] ?? "-",
+          map["SHIFTED_STREET_NAME"] ?? "-",
+          map["SHIFTED_REGION"] ?? "-",
+          map["SHIFTED_ROUTE"] ?? "-",
+          map["WEEKLY_CONSUMPTION"] ?? "-",
+          map["LOCATION"] ?? "-",
+          map["STREET_NAME"] ?? "-",
+          map["MAIN_ROAD"] ?? "-",
+          fiveGallonCount,
+          map["QUANTITY"] ?? "-",
+          deliveryDate));
+      print("dateeeee:     $deliveryDate");
 
       print("act=={$map}");
       notifyListeners();
     }
     filterActivityList = List.from(activityList);
     notifyListeners();
+  }
+
+  Future<void> exportActivityReportToExcel(String callType) async {
+    // Define headers and field mappings for each call type
+    Map<String, dynamic> callTypeConfigurations = {
+      "PENDING": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": 'route',
+          "Agent Name": "agentName",
+          "Customer Category": 'customerCategory',
+          "Customer Name": "customerName",
+          "Customer ID": 'customerId',
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+        }
+      },
+      "TICKET": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Ticket Raised Date",
+          "Ticket Raised Time",
+          "Issue",
+          "Complaint Brief",
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Ticket Raised Date": "date",
+          "Ticket Raised Time": "time",
+          "Issue": "issue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
+      "MARK VACATION": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Vacation Start Date",
+          "Vacation End Date",
+          "Next Delivery Date",
+          "Assigned To",
+          "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Vacation Start Date": "vacationFromDate",
+          "Vacation End Date": "vacationToDate",
+          "Next Delivery Date": "nextDeliveryDate",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "OTHERCALL": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "NEW CUSTOMER": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Date Of Enquiry",
+          "Follow Up Date",
+          "5 Gallon Water",
+          "Mini dispenser",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region": "region",
+          "Route": "route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date Of Enquiry": "date",
+          "Follow Up Date": "deliveryDate",
+          "5 Gallon Water": "fiveGallonBottle",
+          "Mini dispenser": "minidispenser",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus",
+        }
+      },
+      "EXISTING CUSTOMER": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "5 Gallon Bottle",
+          "Mini dispenser",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Customer Message",
+          "Assigned To",
+          "Date",
+          "Time",
+          "Customer Status",
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region": "region",
+          "Route": "route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "5 Gallon Water": "followUpDate",
+          "Mini dispenser": "minidispenser",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date": "date",
+          "Time": "time",
+          "Customer Status": "customerStatus"
+        }
+      },
+      "SPLITACCOUNT": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Existing Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "New Customer Name",
+          "Customer Message",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "New Customer Name": "newCustomerName",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus"
+        }
+      },
+      "LOCATIONSHIFT": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Previous Region",
+          "Prevoius Route",
+          "Previous Building",
+          "Previous Floor",
+          "Date",
+          "Time",
+          "Shifted Region",
+          "Shifted Route",
+          "Address",
+          "Location",
+          "Shifted Building",
+          "Shifted Floor",
+          "Shifted Room",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "DSR Bottles": "dsrShift",
+          "Previous Region": "region",
+          "Prevoius Route": "route",
+          "Previous Building": "customerBuildingName",
+          "Previous Floor": "customerFloorNo",
+          "shiftedDate": "shiftedDate",
+          "Time": "time",
+          "Shifted Region": "shiftedRegion",
+          "Shifted Route": "shiftedRoute",
+          "Address": "address",
+          "Location": "location",
+          "Shifted Building": "shiftedbuilding",
+          "Shifted Floor": "shiftedfloor",
+          "Shifted Room": "shiftedRoom",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus"
+        }
+      }
+    };
+
+    // Get configuration for the specific call type
+    var config = callTypeConfigurations[callType];
+    if (config == null) {
+      print("Invalid call type: $callType");
+      return;
+    }
+
+    List<String> headers = List<String>.from(config["headers"]);
+    Map<String, String> fieldMapping =
+        Map<String, String>.from(config["fieldMapping"]);
+
+    // Create a new Excel workbook and worksheet
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = callType; // Name based on callType
+
+    // Main Heading (Merged and Centered)
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('$callType Report');
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Header Row in Bold (Row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    // Set headers dynamically
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(
+          i + 1, 150); // Set each column to 200 pixels wide
+    }
+
+    // Populate data rows dynamically
+    for (int i = 0; i < activityList.length; i++) {
+      final rowData = activityList[i];
+      final rowIndex = i + 3;
+
+      for (int j = 0; j < headers.length; j++) {
+        String headerName = headers[j];
+        String modelField = fieldMapping[headerName] ?? "";
+
+        // Use reflection to get the value dynamically
+        dynamic value = _getValueByFieldName(rowData, modelField);
+
+        if (value is num) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+        } else {
+          sheet
+              .getRangeByIndex(rowIndex, j + 1)
+              .setText(value?.toString() ?? "");
+        }
+      }
+    }
+
+    // Save and download the Excel file
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+    //
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  }
+
+// Helper method to get value by field name using reflection
+  dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
+    switch (fieldName) {
+      case 'sl':
+        return model.sl;
+      case 'id':
+        return model.id;
+      case 'callType':
+        return model.callType;
+      case 'complaintBrief':
+        return model.complaintBrief;
+      case 'createdAt':
+        return model.createdAt;
+      case 'customerId':
+        return model.customerId;
+      case 'customerMessage':
+        return model.customerMessage;
+      case 'customerName':
+        return model.customerName;
+      case 'customerPhoneNumber':
+        return model.customerPhoneNumber;
+      case 'region':
+        return model.customerRegion;
+      case 'route':
+        return model.customerRoute;
+      case 'date':
+        return model.date;
+      case 'forwardedById':
+        return model.forwardedById;
+      case 'agentName':
+        return model.forwardedByName;
+      case 'issue':
+        return model.issue;
+      case 'role':
+        return model.role;
+      case 'time':
+        return model.time;
+      case 'customerBuildingName':
+        return model.customerBuildingName;
+      case 'customerCategory':
+        return model.customerCategory;
+      case 'deliveryDay':
+        return model.deliveryDay;
+      case 'deliveryDate':
+        return model.deliveryDate;
+      case 'customerFloorNo':
+        return model.customerFloorNo;
+      case 'customerRoomNo':
+        return model.customerRoomNo;
+      case 'vacationFromDate':
+        return model.vacationFromDate;
+      case 'vacationToDate':
+        return model.vacationToDate;
+      case 'assignedTo':
+        return model.assignedTo;
+      case 'deliveryDay':
+        return model.deliveryDay;
+      case 'dsrShift':
+        return model.dsrShift;
+      case 'shiftedDate':
+        return model.shiftedDate;
+      case 'dsrBottles':
+        return model.dsrBottles;
+      case 'streetName':
+        return model.streetName;
+      case 'mainRoad':
+        return model.mainRoad;
+      case 'landMark':
+        return model.landMark;
+      case 'address':
+        List<String> addressParts = [];
+        if (model.streetName?.isNotEmpty == true)
+          addressParts.add(model.streetName!);
+        if (model.mainRoad?.isNotEmpty == true)
+          addressParts.add(model.mainRoad!);
+        if (model.landMark?.isNotEmpty == true)
+          addressParts.add(model.landMark!);
+        return addressParts.join(", ");
+      // case 'followUpDate': return model.followUpDate;
+      case 'fiveGallonBottle':
+        return model.fiveGallon;
+      // case 'minidispenser': return model.minidispenser;
+      // case 'customerStatus': return model.customerStatus;
+      // case 'newCustomerName': return model.newCustomerName;
+      case 'shiftedRegion':
+        return model.shiftedRegion;
+      case 'shiftedRoute':
+        return model.shiftedRoute;
+      case 'shiftedbuilding':
+        return model.shiftedBuildingName;
+      case 'shiftedfloor':
+        return model.shiftedFloor;
+      case 'shiftedfloor':
+        return model.shiftedRoomNo;
+      case 'location':
+        return model.location;
+      default:
+        return "";
+    }
   }
 
   ///old fetch function
@@ -2238,6 +3265,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE': customerData['ROUTE'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [
+          customerData['NAME']?.toLowerCase(),
+          customerData['PHONE'],
+          customerId
+        ],
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2246,6 +3278,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
@@ -2264,18 +3297,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection("MARK VACATION")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
-      if (designationID == selectedJobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      }
-
+      // if (designationID == selectedJobRollID) {
+      db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      // } else {
+      db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      // }
+      //
       clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
@@ -2452,6 +3485,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [
+          customerData['NAME']?.toLowerCase(),
+          customerData['PHONE'],
+          customerId
+        ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -2570,9 +3608,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
+        'SEARCHABLE_FIELD': [
+          customerData['NAME']?.toLowerCase(),
+          customerData['PHONE'],
+          customerId
+        ],
       };
 
       // Handle image upload to Firebase Storage
@@ -2757,6 +3799,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+        'SEARCHABLE_FIELD': [
+          customerData['NAME']?.toLowerCase(),
+          customerData['PHONE'],
+          customerId
+        ],
       };
 
       // Handle image upload to Firebase Storage
@@ -3242,131 +4289,131 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void exportCustomersToExcel(List customers) {
-    final random = Random();
-    const minAscii = 65; // ASCII value of 'A'
-    const maxAscii = 90; // ASCII value of 'Z'
-    final randomUppercase =
-        String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
-
-    final excel = Excel.createExcel();
-    final sheet = excel['Customers']; // Sheet name
-
-    // Define headers matching the table columns
-    final headers = [
-      "SL.No",
-      "Region",
-      "Route",
-      "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
-      "Service Day",
-      "DSR Bottles",
-      "Address",
-      "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
-    ];
-
-    // Style for headers
-    final headerStyle = CellStyle(
-      bold: true,
-      backgroundColorHex: ExcelColor.blue,
-      fontColorHex: ExcelColor.white,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-
-    // Add headers
-    for (var i = 0; i < headers.length; i++) {
-      var cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
-      cell.value = TextCellValue(headers[i]);
-      cell.cellStyle = headerStyle;
-    }
-
-    // Style for data cells
-    final dataStyle = CellStyle(
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-    );
-
-    // Add data rows
-    for (var i = 0; i < customers.length; i++) {
-      final customer = customers[i];
-
-      // Format date as DD/MM/YYYY
-      final formattedJoinedDate = customer.addedDate != null
-          ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
-              "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
-              "${customer.addedDate!.year}"
-          : "";
-
-      // Prepare row data matching headers
-      List<dynamic> rowData = [
-        (i + 1).toString(),
-        customer.region,
-        customer.routeNumber,
-        customer.customerName,
-        customer.customerId,
-        formattedJoinedDate,
-        customer.mobileNumber,
-        "Monday", // Hardcoded service day as in the original table
-        customer.weeklyConsumption.toString(),
-        customer.location,
-        customer.buildingName,
-        customer.floor,
-        customer.roomNumber,
-        formattedJoinedDate,
-        formattedJoinedDate,
-        customer.status,
-      ];
-
-      // Add each cell in the row
-      for (var j = 0; j < rowData.length; j++) {
-        var cell = sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
-        cell.value = TextCellValue(rowData[j].toString());
-        cell.cellStyle = dataStyle;
-      }
-    }
-
-    // Adjust column widths
-    for (var i = 0; i < headers.length; i++) {
-      sheet.setColumnWidth(i, 20);
-    }
-
-    try {
-      // Save the excel file
-      final excelBytes = excel.encode();
-      if (excelBytes == null) {
-        print("Failed to generate Excel bytes");
-        return;
-      }
-
-      // Create download
-      final blob = html.Blob(
-        [excelBytes],
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      );
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      // Create anchor element and trigger download
-      final anchor = html.AnchorElement()
-        ..href = url
-        ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
-        ..click();
-
-      // Clean up
-      html.Url.revokeObjectUrl(url);
-      print("Customer Excel download initiated successfully");
-    } catch (e) {
-      print("Error during customer Excel save/download: $e");
-    }
-  }
+  // void exportCustomersToExcel(List customers) {
+  //   final random = Random();
+  //   const minAscii = 65; // ASCII value of 'A'
+  //   const maxAscii = 90; // ASCII value of 'Z'
+  //   final randomUppercase =
+  //       String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  //
+  //   final excel = Excel.createExcel();
+  //   final sheet = excel['Customers']; // Sheet name
+  //
+  //   // Define headers matching the table columns
+  //   final headers = [
+  //     "SL.No",
+  //     "Region",
+  //     "Route",
+  //     "Customer Name",
+  //     "Customer ID",
+  //     "Joined Date",
+  //     "Mobile Number",
+  //     "Service Day",
+  //     "DSR Bottles",
+  //     "Address",
+  //     "Building Name",
+  //     "Floor Number",
+  //     "Room Number",
+  //     "Date Of Enquiry",
+  //     "Follow Up Date",
+  //     "Customer Status",
+  //   ];
+  //
+  //   // Style for headers
+  //   final headerStyle = CellStyle(
+  //     bold: true,
+  //     backgroundColorHex: ExcelColor.blue,
+  //     fontColorHex: ExcelColor.white,
+  //     horizontalAlign: HorizontalAlign.Center,
+  //   );
+  //
+  //   // Add headers
+  //   for (var i = 0; i < headers.length; i++) {
+  //     var cell =
+  //         sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+  //     cell.value = TextCellValue(headers[i]);
+  //     cell.cellStyle = headerStyle;
+  //   }
+  //
+  //   // Style for data cells
+  //   final dataStyle = CellStyle(
+  //     horizontalAlign: HorizontalAlign.Center,
+  //     verticalAlign: VerticalAlign.Center,
+  //   );
+  //
+  //   // Add data rows
+  //   for (var i = 0; i < customers.length; i++) {
+  //     final customer = customers[i];
+  //
+  //     // Format date as DD/MM/YYYY
+  //     final formattedJoinedDate = customer.addedDate != null
+  //         ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+  //             "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+  //             "${customer.addedDate!.year}"
+  //         : "";
+  //
+  //     // Prepare row data matching headers
+  //     List<dynamic> rowData = [
+  //       (i + 1).toString(),
+  //       customer.region,
+  //       customer.routeNumber,
+  //       customer.customerName,
+  //       customer.customerId,
+  //       formattedJoinedDate,
+  //       customer.mobileNumber,
+  //       "Monday", // Hardcoded service day as in the original table
+  //       customer.weeklyConsumption.toString(),
+  //       customer.location,
+  //       customer.buildingName,
+  //       customer.floor,
+  //       customer.roomNumber,
+  //       formattedJoinedDate,
+  //       formattedJoinedDate,
+  //       customer.status,
+  //     ];
+  //
+  //     // Add each cell in the row
+  //     for (var j = 0; j < rowData.length; j++) {
+  //       var cell = sheet
+  //           .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i + 1));
+  //       cell.value = TextCellValue(rowData[j].toString());
+  //       cell.cellStyle = dataStyle;
+  //     }
+  //   }
+  //
+  //   // Adjust column widths
+  //   for (var i = 0; i < headers.length; i++) {
+  //     sheet.setColumnWidth(i, 20);
+  //   }
+  //
+  //   try {
+  //     // Save the excel file
+  //     final excelBytes = excel.encode();
+  //     if (excelBytes == null) {
+  //       print("Failed to generate Excel bytes");
+  //       return;
+  //     }
+  //
+  //     // Create download
+  //     final blob = html.Blob(
+  //       [excelBytes],
+  //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //     );
+  //     final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //     // Create anchor element and trigger download
+  //     final anchor = html.AnchorElement()
+  //       ..href = url
+  //       ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+  //       ..click();
+  //
+  //     // Clean up
+  //     html.Url.revokeObjectUrl(url);
+  //     print("Customer Excel download initiated successfully");
+  //   } catch (e) {
+  //     print("Error during customer Excel save/download: $e");
+  //   }
+  // }
 
   int _selectedIndex = 0;
 
@@ -3410,6 +4457,265 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _regionsList[i].isSelected = (i == index);
     }
     _regionsList = List.from(_regionsList); // Force new reference
+    notifyListeners();
+  }
+
+  final TextEditingController streetNameForShiftCustomerController =
+      TextEditingController();
+  final TextEditingController landmarkShiftCustomerController =
+      TextEditingController();
+  final TextEditingController buildingNameShiftCustomerController =
+      TextEditingController();
+  final TextEditingController buildingNumberShiftCustomerController =
+      TextEditingController();
+  final TextEditingController floorNumberShiftCustomerController =
+      TextEditingController();
+  final TextEditingController roomNumberShiftCustomerController =
+      TextEditingController();
+  final TextEditingController bottlesCarriedShiftCustomerController =
+      TextEditingController();
+  final TextEditingController bottlesNeededShiftCustomerController =
+      TextEditingController();
+
+  Future<TicketResult> addShiftLocation(String customerId) async {
+    print("asdasda");
+
+    final selectedJobRoll = jobRollsList.firstWhere(
+      (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+    String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
+
+    String selectedRegion = regionsList
+        .firstWhere(
+          (region) => region.isSelected,
+          orElse: () => RegionModel("", "", false), // Provide default values
+        )
+        .regionName;
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+          customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SHIFT_LOCATION",
+        'PAYMENT_TYPE': _radioVal,
+        'SHIFTING_DATE': _shiftingDate,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'SEARCHABLE_FIELD': [
+          customerData['NAME']?.toLowerCase(),
+          customerData['PHONE'],
+          customerId
+        ],
+      };
+
+// Add only non-empty values
+      if (streetNameForShiftCustomerController.text.isNotEmpty) {
+        ticketData['STREET_NAME'] = streetNameForShiftCustomerController.text;
+      }
+      if (landmarkShiftCustomerController.text.isNotEmpty) {
+        ticketData['LAND_MARK'] = landmarkShiftCustomerController.text;
+      }
+      if (buildingNameShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+      }
+      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['BUILDING_NUMBER'] =
+            buildingNumberShiftCustomerController.text;
+      }
+      if (floorNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['FLOOR'] = floorNumberShiftCustomerController.text;
+      }
+      if (roomNumberShiftCustomerController.text.isNotEmpty) {
+        ticketData['ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+      }
+      if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
+        ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
+      }
+      if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
+        ticketData['REQUIRED_BOTTLES'] =
+            bottlesNeededShiftCustomerController.text;
+      }
+      if (selectedRegion != null) {
+        ticketData['REGION'] = selectedRegion;
+      }
+
+      // Handle image upload to Firebase Storage
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+      print(customerId);
+
+      print("asfvsdfafsdfds");
+
+      db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(ticketData, SetOptions(merge: true));
+
+      if (designationID == selectedJobRollID) {
+        db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+      } else {
+        db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+      }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
+    }
+  }
+
+  void clearShiftCustomer() {
+    streetNameForShiftCustomerController.clear();
+    landmarkShiftCustomerController.clear();
+    buildingNameShiftCustomerController.clear();
+    buildingNumberShiftCustomerController.clear();
+    floorNumberShiftCustomerController.clear();
+    roomNumberShiftCustomerController.clear();
+    bottlesCarriedShiftCustomerController.clear();
+    bottlesNeededShiftCustomerController.clear();
+
+    // Reset dropdown selections if needed
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    for (var region in regionsList) {
+      region.isSelected = false;
+    }
+
+    // Reset date and payment type if applicable
+    _shiftingDate = null;
+    _radioVal = ''; // Same here
+    notifyListeners();
+  }
+
+  DateTime? _shiftingDate;
+
+  // Getters
+  DateTime? get shiftingDate => _shiftingDate;
+
+  // Setter for date
+  void setShiftingDate(DateTime value) {
+    _shiftingDate = value;
+    notifyListeners();
+  }
+
+  String dsrBottle = "0";
+  Future<void> fetchDSRbottle(String userID) async {
+    try {
+      // Query the CUSTOMERS collection where CUSTOMER_ID matches userID
+      QuerySnapshot querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: userID)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Assuming the DSR bottles are stored in a field named "REQUIRED_BOTTLES"
+        // Adjust the field name based on your Firestore schema
+        var customerData =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+      } else {
+        dsrBottle = "0"; // Default value if no customer is found
+      }
+    } catch (e) {
+      print("Error fetching DSR bottles: $e");
+      dsrBottle = "0"; // Default value in case of error
+    }
+
+    notifyListeners(); // Notify listeners to update the UI
+  }
+
+  // New controllers for SplitAccount_showDialogue
+  final customerNameSplitAccountController = TextEditingController();
+  final mobileNumberSplitAccountController = TextEditingController();
+  final whatsAppNumberSplitAccountController = TextEditingController();
+  final emailSplitAccountController = TextEditingController();
+  final locationSplitAccountController = TextEditingController();
+  final streetSplitAccountNameController = TextEditingController();
+  final roadNameSplitAccountController = TextEditingController();
+  final landmarkSplitAccountController = TextEditingController();
+  final buildingSplitAccountNameController = TextEditingController();
+  final routeSplitAccountController = TextEditingController();
+  final buildingSplitAccountNumberController = TextEditingController();
+  final floorSplitAccountController = TextEditingController();
+  final roomNumberSplitAccountController = TextEditingController();
+  final currentlySharingWithSplitAccountController = TextEditingController();
+  final currentWeeklyConsumptionSplitAccountController =
+      TextEditingController();
+  final weeklyConsumptionSplitAccountController = TextEditingController();
+  final bottlePriceSplitAccountController = TextEditingController();
+  final numberOfDispensersSplitAccountController = TextEditingController();
+  final remarksSplitAccountController = TextEditingController();
+  DateTime? followUpDate;
+  void setFollowUpDate(DateTime date) {
+    followUpDate = date;
+    notifyListeners();
+  }
+
+  void clearSplitAccount() {
+    customerNameSplitAccountController.clear();
+    mobileNumberSplitAccountController.clear();
+    whatsAppNumberSplitAccountController.clear();
+    emailSplitAccountController.clear();
+    locationSplitAccountController.clear();
+    streetSplitAccountNameController.clear();
+    roadNameSplitAccountController.clear();
+    landmarkSplitAccountController.clear();
+    buildingSplitAccountNameController.clear();
+    routeSplitAccountController.clear();
+    buildingSplitAccountNumberController.clear();
+    floorSplitAccountController.clear();
+    roomNumberSplitAccountController.clear();
+    currentlySharingWithSplitAccountController.clear();
+    currentWeeklyConsumptionSplitAccountController.clear();
+    weeklyConsumptionSplitAccountController.clear();
+    bottlePriceSplitAccountController.clear();
+    numberOfDispensersSplitAccountController.clear();
+    remarksSplitAccountController.clear();
+    followUpDate = null; // Reset date if applicable
     notifyListeners();
   }
 }

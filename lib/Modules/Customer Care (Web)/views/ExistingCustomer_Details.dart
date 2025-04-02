@@ -298,11 +298,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       sizedBoxWT25,
                                       /****** remove sizedbox********/
                                       InkWell(
-                                        onTap: () {
+                                        onTap: ()  {
+
+                                          value.fetchDSRbottle(customer);
+
+
                                           showDialog(
                                             context: context,
                                             builder: (context) {
-                                              return const ShiftCustomer_showDialogue();
+                                              return  ShiftCustomer_showDialogue(cusID: customer,);
                                             },
                                           );
                                         },

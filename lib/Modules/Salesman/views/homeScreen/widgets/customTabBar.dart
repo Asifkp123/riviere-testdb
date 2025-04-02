@@ -129,8 +129,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phoneOrderValue = Provider.of<SalesmenHomescreenProvider>(context);
-    String selectedStatusCategory = phoneOrderValue.currentTabPhoneOrder;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -143,64 +142,57 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            BasicButton_Widget_PhoneOrder(
-              text: "Pending",
-              fontSize: font14,
-              fontweight: FontWeight.w400,
-              text1: '5',
-              onPressed: () {
-                phoneOrderValue.selectCategoryPhoneOrder("Pending");
-                onCategorySelected("Pending");
-              },
-              backgroundColor: selectedStatusCategory == "Pending"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedStatusCategory == "Pending" ? Colors.white : Colors.black,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+              builder: (context33,salesmanPro,salesHomePro,child) {
+                return BasicButton_Widget_PhoneOrder(
+                  text: "Pending",
+                  fontSize: font14,
+                  fontweight: FontWeight.w400,
+                  text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
+                  onPressed: () {
+                    salesHomePro.selectCategoryPhoneOrder("Pending");
+                    onCategorySelected("Pending");
+                  },
+                  backgroundColor:salesHomePro.currentTabPhoneOrder == "Pending"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor: salesHomePro.currentTabPhoneOrder == "Pending" ? Colors.white : Colors.black,
+                );
+              }
             ),
             sizedBoxWT10,
-            // if (showServiceTab == true)
-            //   BasicButton_Widget_PhoneOrder(
-            //     text: "Service Requests",
-            //     text1: '1',
-            //     onPressed: () {
-            //       phoneOrderValue.selectCategoryPhoneOrder("Service Requests");
-            //       onCategorySelected("Service Requests");
-            //     },
-            //     backgroundColor: selectedStatusCategory == "Service Requests"
-            //         ? blue3F9D
-            //         : const Color.fromRGBO(243, 243, 243, 1),
-            //     textColor: selectedStatusCategory == "Service Requests"
-            //         ? Colors.white
-            //         : Colors.black,
-            //   ),
-            sizedBoxWT10,
-            BasicButton_Widget_PhoneOrder(
-              text: "Completed",
-              text1: '3',
-              onPressed: () {
-                phoneOrderValue.selectCategoryPhoneOrder("Completed");
-                onCategorySelected("Completed");
-              },
-              backgroundColor: selectedStatusCategory == "Completed"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedStatusCategory == "Completed" ? Colors.white : Colors.black,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                builder: (context33,salesmanPro,salesHomePro,child) {
+                return BasicButton_Widget_PhoneOrder(
+                  text: "Completed",
+                  text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
+                  onPressed: () {
+                    salesHomePro.selectCategoryPhoneOrder("Completed");
+                    onCategorySelected("Completed");
+                  },
+                  backgroundColor: salesHomePro.currentTabPhoneOrder == "Completed"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor: salesHomePro.currentTabPhoneOrder == "Completed" ? Colors.white : Colors.black,
+                );
+              }
             ),
             sizedBoxWT10,
-            BasicButton_Widget_PhoneOrder(
-              text: "Cancelled",
-              text1: "4",
-              onPressed: () {
-                phoneOrderValue.selectCategoryPhoneOrder("Cancelled");
-                onCategorySelected("Cancelled");
-              },
-              backgroundColor: selectedStatusCategory == "Cancelled"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedStatusCategory == "Cancelled" ? Colors.white : Colors.black,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                builder: (context33,salesmanPro,salesHomePro,child) {
+                return BasicButton_Widget_PhoneOrder(
+                  text: "Cancelled",
+                  text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
+                  onPressed: () {
+                    salesHomePro.selectCategoryPhoneOrder("Cancelled");
+                    onCategorySelected("Cancelled");
+                  },
+                  backgroundColor:salesHomePro.currentTabPhoneOrder == "Cancelled"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor: salesHomePro.currentTabPhoneOrder == "Cancelled" ? Colors.white : Colors.black,
+                );
+              }
             ),
           ],
         ),

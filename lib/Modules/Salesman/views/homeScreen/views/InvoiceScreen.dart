@@ -1186,7 +1186,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                         await AgreementPdfExport.generateAndShareAgreementPdf(
                           customerData: customerData,
                           totalAmount: totalAmount,
-                          userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                          userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(),
                         );
                       }
 
@@ -1846,6 +1846,7 @@ class ServiceAgreementContainer extends StatelessWidget {
     );
   }
 }
+
 class CustomIconButton extends StatelessWidget {
   final double? size;
   final int index;

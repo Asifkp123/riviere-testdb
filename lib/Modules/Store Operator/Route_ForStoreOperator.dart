@@ -29,7 +29,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
 // In DetailsPageStockTransfer
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      provider.selectStaffType("SalesExecutive");
+      provider.selectStaffType("Sales Executive");
       provider.selectExecutive(executivename ?? "");
     });
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
@@ -125,6 +125,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                             ? value.fiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId:value.fiveGallonList.first.productId  ,
                       ),
 
                       sizedBoxHT10,
@@ -135,6 +136,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         quantityBoxColor: greenFFD9,
                         bottleText: 'Empty Five Gallon Bottle',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId: '',
                       ),
                       sizedBoxHT20,
                       InkWell(
@@ -266,13 +268,14 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       sizedBoxHT15,
                       BottleInputWidget(
                         controller: value.unloadedFiveGallonBottleController,
-                        backgroundColor: greenFFBA,
+                        backgroundColor: redD0CA,
                         bottleImagePath: 'assets/bottleFilled_Img.png',
-                        quantityBoxColor: greenFFD9,
+                        quantityBoxColor: redDFDB,
                         bottleText: value.fiveGallonList.isNotEmpty
                             ? value.fiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId:value.fiveGallonList.first.productId  ,
                       ),
                       sizedBoxHT10,
                       BottleInputWidget(
@@ -282,6 +285,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         quantityBoxColor: redDFDB,
                         bottleText: 'Empty Five Gallon Bottle',
                         packageImagePath: 'assets/icons/package-received.png',
+                        // productId: '',
                       ),
                       sizedBoxHT10,
                       InkWell(
@@ -575,8 +579,11 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1,value,child) {
           if (routeNumber != null && routeNumber!.isNotEmpty) {
-            value.setCurrentRouteNumber(routeNumber!);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              value.setCurrentRouteNumber(routeNumber!);
+            });
           }
+
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(
@@ -664,6 +671,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                   ? value.fiveGallonList.first.productName
                                   : 'loading.....',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId:value.fiveGallonList.first.productId  ,
                             ),
 
                             sizedBoxHT10,
@@ -674,6 +682,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               quantityBoxColor: greenFFD9,
                               bottleText: 'Empty Five Gallon Bottle',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId: '',
                             ),
                             sizedBoxHT20,
                             InkWell(
@@ -805,13 +814,14 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                             sizedBoxHT15,
                             BottleInputWidget(
                               controller: value.unloadedFiveGallonBottleController,
-                              backgroundColor: greenFFBA,
+                              backgroundColor: redD0CA,
                               bottleImagePath: 'assets/bottleFilled_Img.png',
-                              quantityBoxColor: greenFFD9,
+                              quantityBoxColor: redDFDB,
                               bottleText: value.fiveGallonList.isNotEmpty
                                   ? value.fiveGallonList.first.productName
                                   : 'loading.....',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId:value.fiveGallonList.first.productId  ,
                             ),
                             sizedBoxHT10,
                             BottleInputWidget(
@@ -821,6 +831,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               quantityBoxColor: redDFDB,
                               bottleText: 'Empty Five Gallon Bottle',
                               packageImagePath: 'assets/icons/package-received.png',
+                              productId: '',
                             ),
                             sizedBoxHT10,
                             InkWell(

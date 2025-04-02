@@ -86,8 +86,9 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/pending_actions.png",
                   label: "Pending",
                   index: 0, ontap: () {
-                  // carePro.fetchActivities("TICKET");
-                },
+                    print("Pending tapped");
+                  carePro.fetchActivityRegions();
+                  carePro.fetchInitalActivities("Pending");                },
                 ),
                 _buildTab(
                   iconsize: 4,
@@ -96,6 +97,7 @@ class _ActivitiesCustomTabCareWebState
                   index: 1,
                   ontap: () {
                     print("Tapppppppp");
+                    carePro.fetchActivityRegions();
                   carePro.fetchInitalActivities("TICKET");
                 },
                 ),
@@ -103,17 +105,24 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/phoneordericon.png",
                   label: "Phone Orders",
-                  index: 2, ontap: () {  },
+                  index: 2, ontap: () {
+                  carePro.fetchActivityRegions();
+                  carePro.fetchInitalActivities("PHONEORDER");
+                },
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/location icon.png",
                   label: "Location Shifted",
                   index: 3,
-                    ontap: () {  }
+                    ontap: () {
+                      carePro.fetchActivityRegions();
+                      carePro.fetchInitalActivities("SHIFT_LOCATION");
+                    }
                 ),
                 _buildTab(
                   ontap: () {
+                    carePro.fetchActivityRegions();
                     carePro.fetchInitalActivities("MARK VACATION");
                   },
                   iconsize: 4,
@@ -122,7 +131,10 @@ class _ActivitiesCustomTabCareWebState
                   index: 4,
                 ),
                 _buildTab(
-                  ontap: () {  },
+                  ontap: () {
+                    carePro.fetchActivityRegions();
+                    carePro.fetchInitalActivities("SPLITACCOUNT");
+                  },
                   iconsize: 4,
                   image: "assets/images/spliticon.png",
                   label: "Split Account",
@@ -134,6 +146,7 @@ class _ActivitiesCustomTabCareWebState
                   label: "Other",
                   index: 6,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("OTHERCALL");
                     }
                 ),
@@ -143,8 +156,9 @@ class _ActivitiesCustomTabCareWebState
                   label: "New Customer",
                   index: 7,
                     ontap: () {
+                      carePro.fetchActivityRegions();
                       print("Clciked new customer");
-                      carePro.fetchInitalActivities("NEWCUSTOMER");
+                      carePro.fetchInitalActivities("NEW CUSTOMER");
                     }
                 ),
                 _buildTab(
@@ -152,7 +166,10 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/person.png",
                   label: "Existing Customer",
                   index: 8,
-                    ontap: () {  }
+                    ontap: () {
+                      carePro.fetchActivityRegions();
+                      carePro.fetchInitalActivities("EXISTING CUSTOMER");
+                    }
                 ),
               ],
             ),

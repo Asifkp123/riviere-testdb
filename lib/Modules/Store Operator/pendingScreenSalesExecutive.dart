@@ -638,7 +638,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 onPressed: () {
                                   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                   provider.resetSelections();
-                                  provider.selectStaffType("SalesExecutive");
+                                  provider. reloadStockTransferDataLists();();
+                                  provider.selectStaffType("Sales Executive");
                                   provider.setSelectedRoute(executiveName);
                                   Navigator.push(
                                       context,

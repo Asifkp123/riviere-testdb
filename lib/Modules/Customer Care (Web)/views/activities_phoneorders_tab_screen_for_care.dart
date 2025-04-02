@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -355,123 +356,132 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
             ],
           ),
           sizedBoxHT16,
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                height: height/12.5,
-                width: width/4.8,
-                decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(text: "Total Orders", fontSize: width/138,fontweight: FontWeight.w500,),
-                      sizedBoxHT5,
-                      Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              Container(
-                height: height/12.5,
-                width: width/4.8,
-                decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(text: "Delivered Orders", fontSize: width/138,fontweight: FontWeight.w500,),
-                      sizedBoxHT5,
-                      Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              Container(
-                height: height/12.5,
-                width: width/4.8,
-                decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(text: "Pending Orders", fontSize: width/138,fontweight: FontWeight.w500,),
-                      sizedBoxHT5,
-                      Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              Container(
-                height: height/12.5,
-                width: width/4.8,
-                decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(text: "Cancelled Orders", fontSize: width/138,fontweight: FontWeight.w500,),
-                      sizedBoxHT5,
-                      Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              Container(
-                height: height/12.5,
-                width: width/7.5,
-                decoration: BoxDecoration(
-                  color: blue3F9D,
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context,value,child) {
+              return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    height: height/12.5,
+                    width: width/4.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
                     ),
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 6,
-                      spreadRadius: -0.25,
-                      offset: const Offset(0, 4),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(text: "Total Orders", fontSize: width/138,fontweight: FontWeight.w500,),
+                          sizedBoxHT5,
+                          Text_Widget(text: value.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset("assets/images/excel icon.png",scale:4.5,),
-                    sizedBoxWT5,
-                    Text_Widget(
-                      text: "Download",
-                      fontSize: width/108,
-                      fontweight: wt500,
-                      color: Colors.white,
+                  ),
+                  sizedBoxWT5,
+                  Container(
+                    height: height/12.5,
+                    width: width/4.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
                     ),
-                  ],
-                ),
-              ),
-            ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(text: "Delivered Orders", fontSize: width/138,fontweight: FontWeight.w500,),
+                          sizedBoxHT5,
+                          Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  Container(
+                    height: height/12.5,
+                    width: width/4.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(text: "Pending Orders", fontSize: width/138,fontweight: FontWeight.w500,),
+                          sizedBoxHT5,
+                          Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  Container(
+                    height: height/12.5,
+                    width: width/4.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(text: "Cancelled Orders", fontSize: width/138,fontweight: FontWeight.w500,),
+                          sizedBoxHT5,
+                          Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  InkWell(
+                    onTap: () {
+                      value.exportActivityReportToExcel("PHONEORDER",);
+                    },
+                    child: Container(
+                      height: height/12.5,
+                      width: width/7.5,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/images/excel icon.png",scale:4.5,),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Download",
+                            fontSize: width/108,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
           ),
           sizedBoxHT20,
           Flexible(
@@ -868,7 +878,8 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                   fit: FlexFit.tight,
                                   child: SingleChildScrollView(
                                       scrollDirection: Axis.vertical,
-                                      child: Consumer<MainProvider>(builder: (context, val, _) {
+                                      child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, tValue, _) {
                                         return Table(
                                           columnWidths: {
                                             0: FixedColumnWidth(width / 19),
@@ -901,146 +912,23 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                             27:FixedColumnWidth(width/9),
                                             28:FixedColumnWidth(width/10),
                                           },
-                                          children:List.generate(10, (index) {
+                                          children:List.generate(tValue.activityList.length, (index) {
+                                            var activity=tValue.activityList[index];
                                             Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                             return TableRow(
                                               decoration: BoxDecoration(
                                                 color: colorRow,
                                               ),
                                               children: [
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 20,
-                                                    child: Text(
-                                                      "1",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Dubai",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height:height / 15,
-                                                    child: Text(
-                                                      "106",
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Muhammed Faris",
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height:height / 15,
-                                                    child: Text(
-                                                      "Residence Customer",
-                                                      // DateFormat('dd-MM-yyyy hh:mm a').format("f"),
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Asif Rahman",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "10265",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.center,
-                                                    height: height / 15,
-                                                    child: Align(
-                                                      alignment: Alignment.centerLeft,
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.only(right: 10),
-                                                        child: Text(
-                                                          "+91345-67584",
-                                                          style: GoogleFonts.poppins(
-                                                            color:Colors.black,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize:  width/ 135,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Monday",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                tableCellText(activity.customerRegion, width, height),
+                                                tableCellText(activity.customerRoute, width, height),
+                                                tableCellText(activity.forwardedByName, width, height),
+                                                tableCellText(activity.customerCategory, width, height),
+                                                tableCellText(activity.customerName, width, height),
+                                                tableCellText(activity.customerId, width, height),
+                                                tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                tableCellText(activity.customerDeliveryDay, width, height),
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.centerLeft,
@@ -1055,48 +943,9 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "Shadiya STC",
-                                                      style: GoogleFonts.poppins(
-                                                        color:Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "12",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "52",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 135,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                tableCellText(activity.customerBuildingName, width, height),
+                                                tableCellText(activity.customerFloorNo, width, height),
+                                                tableCellText(activity.customerRoomNo, width, height),
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.centerLeft,
@@ -1344,8 +1193,10 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                         }
                     ),
                   ),
-                  Consumer<MainProvider>(
+                  Consumer<CustomerCareWebMainProvider>(
                       builder: (context,val,child) {
+                        int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
+
                         return Container(
                           height: height / 12,
                           padding: EdgeInsets.only(left: height / 97),
@@ -1357,62 +1208,63 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  val.previousPage();
+                                  print("Pevioussss");
+                                  val.fetchPreviousActivity();
                                 },
                                 child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
                               ),
                               SizedBox(width: 20),
                               Row(
                                 children: [
-                                  if (val.currentPage > 1)
+                                  if (val.activityCurrentPageIndex > 1)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
                                         '1',
                                         style: TextStyle(
-                                          fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: 1 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: 1 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
-                                  if (val.currentPage > 2)
+                                  if (val.activityCurrentPageIndex > 2)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
                                         '2',
                                         style: TextStyle(
-                                          fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: 2 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: 2 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
 
-                                  if (val.currentPage > 3 && val.totalPages > 5)
+                                  if (val.activityCurrentPageIndex > 3 && totalPages > 5)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text("..."),
                                     ),
 
                                   // This condition ensures we only show the previous pages relevant to the current page
-                                  if (val.currentPage > 3)
+                                  if (val.activityCurrentPageIndex > 3)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage - 2).toString(),
+                                        (val.activityCurrentPageIndex - 2).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
-                                  if (val.currentPage > 2)
+                                  if (val.activityCurrentPageIndex > 2)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage - 1).toString(),
+                                        (val.activityCurrentPageIndex - 1).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
@@ -1420,7 +1272,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                   Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                     child: Text(
-                                      val.currentPage.toString(),
+                                      val.activityCurrentPageIndex.toString(),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: Color(0xffEE2724),
@@ -1429,53 +1281,57 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                   ),
 
                                   // Make sure to check totalPages to prevent index out of bounds
-                                  if (val.currentPage < val.totalPages)
+                                  if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage + 1).toString(),
+                                        (val.activityCurrentPageIndex + 1).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
 
-                                  if (val.currentPage < val.totalPages - 1)
+                                  if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        (val.currentPage + 2).toString(),
+                                        (val.activityCurrentPageIndex + 2).toString(),
                                         style: TextStyle(
-                                          fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
 
-                                  if (val.currentPage < val.totalPages - 3)
+                                  if (val.activityCurrentPageIndex < totalPages - 3)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text("..."),
                                     ),
-                                  if (val.totalPages > 5)
+                                  if (val.activityCurrentPageIndex > 5)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        val.totalPages.toString(),
+                                        val.activityCurrentPageIndex.toString(),
                                         style: TextStyle(
-                                          fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
-                                          color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
+                                          fontWeight: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                          color: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
                                         ),
                                       ),
                                     ),
                                 ],
                               ),
+
                               SizedBox(width: 20),
 
                               InkWell(
                                 onTap: () {
-                                  val.nextPage();
+                                  print("NEXTtTTTT");
+                                  val.fetchNextActivity("TICKET");
+
+
                                 },
                                 child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
                               ),
@@ -1492,4 +1348,21 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
       ),
     );
   }
+  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15, // Default height if not provided
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
+            fontSize: width / 135,
+          ),
+        ),
+      ),
+    );
+  }
+
 }

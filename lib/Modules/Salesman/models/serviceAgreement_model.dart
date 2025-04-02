@@ -1,6 +1,6 @@
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
-class ServiceAgreementModelForSm{
+class ServiceAgreementModelForSalesman{
   String billId;
   String customerId;
   String customerName;
@@ -8,14 +8,19 @@ class ServiceAgreementModelForSm{
   String agreementType;
   String buildingName;
   String buildingNumber;
+  String landMark;
   String region;
   String roomNumber;
   String route;
   String floor;
   DateTime addedDate;
+  double totalPrice;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
-  ServiceAgreementModelForSm({
+  bool isExpanded;
+  String  serviceDay;
+  String  email;
+  ServiceAgreementModelForSalesman({
       required this.billId,
       required this.customerId,
       required this.customerName,
@@ -24,12 +29,17 @@ class ServiceAgreementModelForSm{
       required this.buildingName,
       required this.buildingNumber,
       required this.region,
+      required this.landMark,
       required this.roomNumber,
       required this.route,
       required this.floor,
       required this.addedDate,
   FiveGallonBottleModel? fiveGallonBottle,
   required this.products,
+  required this.isExpanded,
+  required this.totalPrice,
+  required this.serviceDay,
+  required this.email,
 }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
 deposit: 0,
 facility: 0,
