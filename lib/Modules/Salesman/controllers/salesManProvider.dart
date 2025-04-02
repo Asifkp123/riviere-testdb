@@ -14,6 +14,7 @@ import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
@@ -81,8 +82,8 @@ class SalesManProvider extends ChangeNotifier{
     // Only notify listeners once
     notifyListeners();
   }
-  bool isFloorExpanded(String buildingName, String floorName) {
 
+  bool isFloorExpanded(String buildingName, String floorName) {
     return buildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
   }
   void toggleFloor(String buildingName, String floorName) {
@@ -2275,6 +2276,37 @@ clearExtraAgreementControllers(){
 
      return types.isNotEmpty ? types.join(", ") : "None";
    }
+List<InformationModelForSalesman>informationListForSaleMan=[];
+   Future<void> fetchInformationForSalesman() async {
+     informationListForSaleMan.clear();
+     try {
+       var value = await db.collection("INFORMATIONS").get();
+
+       if (value.docs.isNotEmpty) {
+         informationListForSaleMan.clear();
+         for (var element in value.docs) {
+           Map<String, dynamic> map = element.data();
+           DateTime addedDate = DateTime.now();
+           if (map['ADDED_BY_DATE'] is Timestamp) {
+             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+           }
+
+           informationListForSaleMan.add(InformationModelForSalesman(
+             map["TITLE"] ?? "",
+             map["DESCRIPTION"] ?? "",
+             map["PHOTO"] ?? "",
+             map["INFORMATION_FOR"] ?? "",
+             addedDate,
+           ));
+         }
+
+         notifyListeners();
+       }
+     } catch (e) {
+       debugPrint("Error fetching information: $e");
+     }
+   }
+
 
 }
 

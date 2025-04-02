@@ -182,6 +182,9 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                   filled: true,
                                   prefixIcon: const Icon(Icons.search),
                                 ),
+                                onChanged: (value){
+
+                                },
                               ),
                             ),
                             sizedBoxWT10,
@@ -226,10 +229,10 @@ class HomeScreenForSalesMan extends StatelessWidget {
         // return ExpandedModeCancelDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
 
       default:
-        if (provider.selectedMode == "Compact") {
+        // if (provider.selectedMode == "Compact") {
           return  BuildingWithFloorsCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
-        }
-        return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
+        // }
+        // return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
     }
   }
 }
