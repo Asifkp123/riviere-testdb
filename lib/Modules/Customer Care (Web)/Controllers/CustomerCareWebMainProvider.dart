@@ -157,14 +157,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void increment(int index) {
     _counters[index]++;
 
-    selectedProducts[index].quantity = _counters[index];
+    selectedProducts[index].quantity = _counters[index].toDouble();
     notifyListeners();
   }
 
   void decrement(int index) {
     if (_counters[index] > 0) {
       _counters[index]--;
-      selectedProducts[index].quantity = _counters[index];
+      selectedProducts[index].quantity = _counters[index].toDouble();
       notifyListeners();
     }
   }
@@ -199,15 +199,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         product.productName == name && product.productCategory == category);
 
     if (existingIndex != -1) {
-      selectedProducts[existingIndex].quantity =
-          (selectedProducts[existingIndex].quantity ?? 0) + 1;
+      selectedProducts[existingIndex].quantity++;
       _counters[existingIndex]++;
     } else {
       selectedProducts.add(SelectedProduct(
         productName: name,
         productCategory: category,
         price: price,
-        productPlan: '',
       ));
       _counters[selectedProducts.length - 1] = 1;
     }
@@ -227,7 +225,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     Map<String, Map<String, dynamic>> productsMap = {};
     for (var product in selectedProducts) {
-      productsMap[product.productName!] = {
+      productsMap[product.productName] = {
         'NAME': product.productName,
         'PRICE': product.productPrice,
         'TOTAL_PRICE': product.priceForFirebase,
@@ -907,14 +905,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void increaseProductQuantity(int index) {
     _productQuantities[index]++;
-    selectedProductsForCC[index].quantity = _productQuantities[index];
+    selectedProductsForCC[index].quantity =
+        _productQuantities[index].toDouble();
     notifyListeners();
   }
 
   void decreaseProductQuantity(int index) {
     if (_productQuantities[index] > 0) {
       _productQuantities[index]--;
-      selectedProductsForCC[index].quantity = _productQuantities[index];
+      selectedProductsForCC[index].quantity =
+          _productQuantities[index].toDouble();
       notifyListeners();
     }
   }
@@ -922,8 +922,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // List to store selected products in the cart
   List<SelectedProduct> selectedProductsForCC = [];
 
-  void addProductForCC(
-      String productName, String category, AdminProvider adminProvider) {
+  void addProductForCC(String productName, String category, String? productPlan,
+      AdminProvider adminProvider) {
     String productPrice = '0.0';
     int productIndex = -1;
 
@@ -947,18 +947,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     int existingProductIndex = selectedProductsForCC.indexWhere((product) =>
         product.productName == productName &&
+        product.productPlan == productPlan &&
         product.productCategory == category);
 
     if (existingProductIndex != -1) {
-      selectedProductsForCC[existingProductIndex].quantity =
-          (selectedProductsForCC[existingProductIndex].quantity ?? 0) + 1;
+      selectedProductsForCC[existingProductIndex].quantity++;
       _productQuantities[existingProductIndex]++;
     } else {
       selectedProductsForCC.add(SelectedProduct(
         productName: productName,
         productCategory: category,
+        productPlan: productPlan,
         price: productPrice,
-        productPlan: '',
       ));
       _productQuantities[selectedProductsForCC.length - 1] = 1;
     }
@@ -971,7 +971,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     Map<String, Map<String, dynamic>> orderedProducts = {};
     for (var product in selectedProductsForCC) {
-      orderedProducts[product.productName!] = {
+      orderedProducts[product.productName] = {
         'NAME': product.productName,
         'PRICE': product.productPrice,
         'PLAN': "",
@@ -1004,6 +1004,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners(); // If using Provider
   }
 
+  String selectedPlan = '';
   Future<void> addNewCustomerForCC(BuildContext context) async {
     try {
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
@@ -1060,22 +1061,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Products with only sale quantities
         for (var product in selectedProductsForCC) {
-          productsMap[product.productName ?? ''] = {
+          productsMap[product.productName] = {
             'NAME': product.productName,
-            'PRICE': product.productPrice,
+            'PRICE': product.productPrice.toString(),
             'PLAN': product.productPlan,
-            'TOTAL_PRICE': product.priceForFirebase,
+            'TOTAL_PRICE': product.priceForFirebase.toString(),
             'CATEGORY': product.productCategory,
-            'QUANTiTY': product.quantity,
+            'QUANTITY': product.quantity.toString(),
           };
         }
 
         // Five Gallon with only sale count
         map["FIVE_GALLON_BOTTLE"] = {
           "PRICE": bottlePriceController.text,
-          "SALE_COUNT": _bottleCount,
-          "DEPOSIT_COUNT": 0,
-          "FACILITY_COUNT": 0,
+          "SALE_COUNT": _bottleCount.toString(),
+          "DEPOSIT_COUNT": '',
+          "FACILITY_COUNT": '',
           "TOTAL_PRICE":
               (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCount
         };
@@ -1085,130 +1086,146 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
 
-        // Products with both sale and facility counts
-        for (var product in selectedProductsForCC) {
-          // String quantity = '0';
-          // String plan = '';
+        //Products with both sale and facility counts
+        Map<String, Map<String, dynamic>> saleProductsMap = {};
+        Map<String, Map<String, dynamic>> facilityProductsMap = {};
 
-          switch (product.productName!.toLowerCase()) {
+        for (var product in selectedProductsForCC) {
+          switch (product.productName) {
             case 'Mini Water Dispenser':
-              if (miniDispenserSaleController.text.isNotEmpty) {
+              if (product.productPlan == 'Sale' &&
+                  miniDispenserSaleController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(miniDispenserSaleController.text) ?? 0;
-                product.productPlan = 'Sale';
-              } else if (miniDispenserFacilityController.text.isNotEmpty) {
+                    double.tryParse(miniDispenserSaleController.text) ?? 0.0;
+                saleProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
+              } else if (product.productPlan == 'Facility' &&
+                  miniDispenserFacilityController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(miniDispenserFacilityController.text) ?? 0;
-                product.productPlan = 'Facility';
+                    double.tryParse(miniDispenserFacilityController.text) ??
+                        0.0;
+                facilityProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
               }
               break;
+
             case 'Hot & Cool Dispenser':
-              if (hotCoolDispenserSaleController.text.isNotEmpty) {
+              if (product.productPlan == 'Sale' &&
+                  hotCoolDispenserSaleController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(hotCoolDispenserSaleController.text) ?? 0;
-                product.productPlan = 'Sale';
-              } else if (hotCoolDispenserFacilityController.text.isNotEmpty) {
+                    double.tryParse(hotCoolDispenserSaleController.text) ?? 0.0;
+                saleProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
+              } else if (product.productPlan == 'Facility' &&
+                  hotCoolDispenserFacilityController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(hotCoolDispenserFacilityController.text) ?? 0;
-                product.productPlan = 'Facility';
+                    double.tryParse(hotCoolDispenserFacilityController.text) ??
+                        0.0;
+                facilityProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
               }
               break;
+
             case 'Manual Pump':
-              if (manualPumpSaleController.text.isNotEmpty) {
+              if (product.productPlan == 'Sale' &&
+                  manualPumpSaleController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(manualPumpSaleController.text) ?? 0;
-                product.productPlan = 'Sale';
-              } else if (manualPumpFacilityController.text.isNotEmpty) {
+                    double.tryParse(manualPumpSaleController.text) ?? 0.0;
+                saleProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
+              } else if (product.productPlan == 'Facility' &&
+                  manualPumpFacilityController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(manualPumpFacilityController.text) ?? 0;
-                product.productPlan = 'Facility';
+                    double.tryParse(manualPumpFacilityController.text) ?? 0.0;
+                facilityProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
               }
               break;
+
             case 'Bottle Rack':
-              if (bottleRackSaleController.text.isNotEmpty) {
+              if (product.productPlan == 'Sale' &&
+                  bottleRackSaleController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(bottleRackSaleController.text) ?? 0;
-                product.productPlan = 'Sale';
-              } else if (bottleRackFacilityController.text.isNotEmpty) {
+                    double.tryParse(bottleRackSaleController.text) ?? 0.0;
+                saleProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
+              } else if (product.productPlan == 'Facility' &&
+                  bottleRackFacilityController.text.isNotEmpty) {
                 product.quantity =
-                    int.tryParse(bottleRackFacilityController.text) ?? 0;
-                product.productPlan = 'Facility';
+                    double.tryParse(bottleRackFacilityController.text) ?? 0.0;
+                facilityProductsMap[product.productName] = {
+                  'NAME': product.productName,
+                  'PRICE': product.productPrice.toString(),
+                  'PLAN': product.productPlan,
+                  'TOTAL_PRICE': product.priceForFirebase.toString(),
+                  'CATEGORY': product.productCategory,
+                  'QUANTITY': product.quantity.toString(),
+                };
               }
               break;
           }
 
-          // Calculate total price
-          double price = double.tryParse(product.productPrice as String) ?? 0;
-          //product.totalPrice = price * product.quantity!;
-
-          // for (var product in selectedProductsForCC) {
-          //   String quantity = '0';
-          //   switch (product.productName.toLowerCase()) {
-          //     case 'Mini Water Dispenser':
-          //       if (product.productPlan == 'Sale') {
-          //         quantity = miniDispenserSaleController.text;
-          //       } else if (product.productPlan == 'Facility') {
-          //         quantity = miniDispenserFacilityController.text;
-          //       } else {
-          //         quantity = product.quantity.toString();
-          //       }
-
-          //       break;
-          //     case 'Hot & Cool Dispenser':
-          //       if (product.productPlan == 'Sale') {
-          //         quantity = hotCoolDispenserSaleController.text;
-          //       } else if (product.productPlan == 'Facility') {
-          //         quantity = hotCoolDispenserFacilityController.text;
-          //       } else {
-          //         quantity = product.quantity.toString();
-          //       }
-          //       break;
-          //     case 'Manual Pump':
-          //       if (product.productPlan == 'Sale') {
-          //         quantity = manualPumpSaleController.text;
-          //       } else if (product.productPlan == 'Facility') {
-          //         quantity = manualPumpFacilityController.text;
-          //       } else {
-          //         quantity = product.quantity.toString();
-          //       }
-          //       break;
-          //     case 'Bottle Rack':
-          //       if (product.productPlan == 'Sale') {
-          //         quantity = bottleRackSaleController.text;
-          //       } else if (product.productPlan == 'Facility') {
-          //         quantity = bottleRackFacilityController.text;
-          //       } else {
-          //         quantity = product.quantity.toString();
-          //       }
-          //       break;
-          //     default:
-          //       quantity = product.quantity.toString();
-          //       break;
-          //   }
-
-          productsMap[product.productName ?? ''] = {
-            'NAME': product.productName,
-            'PRICE': product.productPrice,
-            'TOTAL_PRICE': product.priceForFirebase,
-            'PLAN': product.productPlan,
-            'CATEGORY': product.productCategory,
-            'QUANTITY': product.quantity,
-          };
+          map["PRODUCTS"] = selectedIndex == 0
+              ? productsMap
+              : product.productPlan == 'Sale' && selectedIndex == 1
+                  ? saleProductsMap
+                  : product.productPlan == 'Facility' && selectedIndex == 1
+                      ? facilityProductsMap
+                      : [];
         }
-
         // Five Gallon with deposit and facility counts
         map["FIVE_GALLON_BOTTLE"] = {
           "PRICE": bottlePriceController.text,
-          "SALE_COUNT": _bottleCount,
-          "DEPOSIT_COUNT": int.tryParse(fiveGallonDepositController.text) ?? 0,
-          "FACILITY_COUNT":
-              int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          "TOTAL_PRICE":
-              (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCount
+          "SALE_COUNT": _bottleCount.toString(),
+          "DEPOSIT_COUNT": fiveGallonDepositController.text,
+          "FACILITY_COUNT": fiveGallonFacilityController.text,
+          "TOTAL_PRICE": ((double.tryParse(bottlePriceController.text) ?? 0) *
+                  _bottleCount)
+              .toString()
         };
       }
-
-      map["PRODUCTS"] = productsMap;
 
       // Save to database
       await db

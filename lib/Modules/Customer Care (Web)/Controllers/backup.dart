@@ -126,14 +126,14 @@ class CustomerCareWebProvider with ChangeNotifier {
   void increment(int index) {
     _counters[index]++;
 
-    selectedProducts[index].quantity = _counters[index];
+    selectedProducts[index].quantity = _counters[index].toDouble();
     notifyListeners();
   }
 
   void decrement(int index) {
     if (_counters[index] > 0) {
       _counters[index]--;
-      selectedProducts[index].quantity = _counters[index];
+      selectedProducts[index].quantity = _counters[index].toDouble();
       notifyListeners();
     }
   }

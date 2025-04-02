@@ -1548,7 +1548,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             children: [
                                               Expanded(
                                                 child: _buildFormField(
-                                                  onEditingComplete: () {},
                                                   controller: log
                                                       .fiveGallonDepositController,
                                                   // _customerFormData
@@ -1581,6 +1580,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             children: [
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Mini Water Dispenser",
+                                                        "Accessories",
+                                                        "Sale",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .miniDispenserSaleController,
                                                   // _customerFormData
@@ -1598,6 +1609,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Mini Water Dispenser",
+                                                        "Accessories",
+                                                        "Facility",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .miniDispenserFacilityController,
                                                   // _customerFormData.floorController,
@@ -1616,6 +1639,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             children: [
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Hot & Cool Dispenser",
+                                                        "Accessories",
+                                                        "Sale",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .hotCoolDispenserSaleController,
                                                   // _customerFormData
@@ -1633,6 +1668,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Hot & Cool Dispenser",
+                                                        "Accessories",
+                                                        "Facility",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .hotCoolDispenserFacilityController,
                                                   // _customerFormData.floorController,
