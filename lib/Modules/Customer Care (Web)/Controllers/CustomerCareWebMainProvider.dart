@@ -2080,7 +2080,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["MAIN_ROAD"]??"-",
           fiveGallonCount,
           map["QUANTITY"]??"-",
-          deliveryDate
+          deliveryDate,
+          map["CUSTOMER_STATUS"]??"-"
 
       ));
       print("dateeeee:     $deliveryDate");
@@ -2095,7 +2096,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> exportActivityReportToExcel(String callType) async {
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
-      "PENDING": {
+      "Pending": {
         "headers": ["Sl. No","Region" ,"Route","Agent Name","Customer Category", "Customer Name","Customer ID",
           "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
         "fieldMapping": {

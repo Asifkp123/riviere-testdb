@@ -34,13 +34,13 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  buildDropdownField( 'All Enquiries',
-                      ['Status 1', 'Status 2', 'Status 3'],
-                      selectedRouteNotifier,
-                          (value) {
-                        print("Selected status: $value");
-                      },width/9.3,height/17,baseIconSize,baseFontSize),
-                  sizedBoxWT5,
+                  // buildDropdownField( 'All Enquiries',
+                  //     ['Status 1', 'Status 2', 'Status 3'],
+                  //     selectedRouteNotifier,
+                  //         (value) {
+                  //       print("Selected status: $value");
+                  //     },width/9.3,height/17,baseIconSize,baseFontSize),
+                  // sizedBoxWT5,
                   Container(
                     width: width/5.5,
                     height: height/17,
@@ -247,7 +247,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
 
                   sizedBoxWT5,
                   buildDropdownField( 'Status',
-                      ['Status 1', 'Status 2', 'Status 3'],
+                      ['ACTIVE', 'NOT ACTIVE'],
                       selectedRouteNotifier,
                           (value) {
                         print("Selected status: $value");
