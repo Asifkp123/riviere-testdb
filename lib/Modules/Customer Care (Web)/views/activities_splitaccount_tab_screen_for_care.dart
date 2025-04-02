@@ -527,46 +527,8 @@ class ActivitiesSplitaccountTabScreenForCare extends StatelessWidget {
                           ),
                         ),
                       ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/3.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/3.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
+
+
                       sizedBoxWT5,
                       InkWell(
                         onTap: () {

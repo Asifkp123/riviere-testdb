@@ -260,7 +260,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return raise_a_ticket();
+                      return raise_a_ticket(id: '', customerMessage: '', issue: '', briefComplaint: '', assignedTo: '',);
                     },
                   );
                 },

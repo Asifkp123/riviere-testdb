@@ -3,17 +3,26 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class raise_a_ticket extends StatefulWidget {
-  const raise_a_ticket({super.key});
+class raise_a_ticket extends StatelessWidget {
+ String id;
+   String customerMessage;
+   String issue;
+   String briefComplaint;
+   String assignedTo;
 
-  @override
-  State<raise_a_ticket> createState() => _raise_a_ticketState();
-}
+ raise_a_ticket({
+    super.key,
+    required this.id,
+    required this.customerMessage,
+    required this.issue,
+    required this.briefComplaint,
+    required this.assignedTo,
+  });
 
-class _raise_a_ticketState extends State<raise_a_ticket> {
   final List<String> options = [
     "Quality",
     "Service",
@@ -24,9 +33,13 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
 
   int selectedValue = 1;
 
-  @override
+
+ @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
+   TextEditingController messageController = TextEditingController(text:customerMessage );
+   TextEditingController complaintController = TextEditingController(text:customerMessage );
+
+   var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return AlertDialog(
       backgroundColor: whiteF7F7,
@@ -42,6 +55,38 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
             fontweight: wt600,
             color: black1111,
           ),
+          sizedBoxHT10,
+          Container(
+            height: height / 8,
+            width: width / 2.55,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 10, top: 7),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Customer Message",
+                    fontSize: font11,
+                    fontweight: wt400,
+                    color: black1111,
+                  ),
+                  TextField(
+                    controller: messageController,
+                    decoration: InputDecoration(
+                      hintText: "Customer Message",
+                      border: InputBorder.none,
+                    ),
+                    maxLines: 2,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           sizedBoxHT5,
           Row(
             children: [
@@ -67,9 +112,9 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
                         groupValue: selectedValue,
                         activeColor: blue3F9D,
                         onChanged: (value) {
-                          setState(() {
-                            selectedValue = value!;
-                          });
+                          // setState(() {
+                          //   selectedValue = value!;
+                          // });
                         },
                       ),
                     ),
@@ -99,9 +144,9 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
                         groupValue: selectedValue,
                         activeColor: blue3F9D,
                         onChanged: (value) {
-                          setState(() {
-                            selectedValue = value!;
-                          });
+                          // setState(() {
+                          //   selectedValue = value!;
+                          // });
                         },
                       ),
                     ),
@@ -131,9 +176,9 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
                         groupValue: selectedValue,
                         activeColor: blue3F9D,
                         onChanged: (value) {
-                          setState(() {
-                            selectedValue = value!;
-                          });
+                          // setState(() {
+                          //   selectedValue = value!;
+                          // });
                         },
                       ),
                     ),
@@ -163,9 +208,9 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
                         groupValue: selectedValue,
                         activeColor: blue3F9D,
                         onChanged: (value) {
-                          setState(() {
-                            selectedValue = value!;
-                          });
+                          // setState(() {
+                          //   selectedValue = value!;
+                          // });
                         },
                       ),
                     ),
@@ -195,9 +240,9 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
                         groupValue: selectedValue,
                         activeColor: blue3F9D,
                         onChanged: (value) {
-                          setState(() {
-                            selectedValue = value!;
-                          });
+                          // setState(() {
+                          //   selectedValue = value!;
+                          // });
                         },
                       ),
                     ),
@@ -207,6 +252,7 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
             ],
           ),
           sizedBoxHT10,
+
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10),
             height: height / 23,
@@ -234,7 +280,7 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
           ),
           sizedBoxHT10,
           Container(
-            height: height / 14,
+            height: height /8,
             width: width / 2.55,
             decoration: BoxDecoration(
               color: whiteFFFF,
@@ -242,32 +288,30 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
             ),
             child: Padding(
               padding: const EdgeInsets.only(left: 10, top: 7),
-              child: Text_Widget(
-                text: "Brief the Complaint",
-                fontSize: font11,
-                fontweight: wt400,
-                color: grey5454,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Brief the Complaint",
+                    fontSize: font11,
+                    fontweight: wt400,
+                    color: grey5454,
+                  ),
+                  TextField(
+                    controller: complaintController,
+                    decoration: InputDecoration(
+                      hintText: "Brief the Complaint",
+                      border: InputBorder.none,
+
+                    ),
+                    maxLines: 2,
+                  ),
+                ],
               ),
             ),
           ),
-          sizedBoxHT10,
-          Container(
-            height: height / 14,
-            width: width / 2.55,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10, top: 7),
-              child: Text_Widget(
-                text: "Customer Message",
-                fontSize: font11,
-                fontweight: wt400,
-                color: black1111,
-              ),
-            ),
-          ),
+
+
           sizedBoxHT10,
           Row(
             children: [
@@ -285,23 +329,28 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                height: height / 23,
-                width: width / 5.2,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(25),
-                  border: Border.all(
-                    color: black0000.withAlpha(20),
+              InkWell(
+                onTap: () {
+                  back(context);
+                },
+                child: Container(
+                  height: height / 23,
+                  width: width / 5.2,
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(25),
+                    border: Border.all(
+                      color: black0000.withAlpha(20),
+                    ),
                   ),
+                  child: Center(
+                      child: Text_Widget(
+                    text: "Cancel",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  )),
                 ),
-                child: Center(
-                    child: Text_Widget(
-                  text: "Cancel",
-                  fontSize: font11,
-                  fontweight: wt600,
-                  color: blue3F9D,
-                )),
               ),
               Container(
                 height: height / 23,

@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -506,6 +507,8 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
               sizedBoxHT16,
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context,val,child) {
+                  int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "verified").length;
+                  int pendingCount = val.activityList.length - verifiedCustomerCount;
                   return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
@@ -542,7 +545,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Verified", fontSize: width/138,fontweight: FontWeight.w500,),
                               sizedBoxHT5,
-                              Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              Text_Widget(text:verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
                         ),
@@ -562,7 +565,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
                               sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              Text_Widget(text: pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
                         ),
@@ -1044,18 +1047,30 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                     // ),
                                                     tableCellText(activity.assignedTo, width, height),
                                                     TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                      child: InkWell(
+                                                        onTap: () {
+                                                          print("Tapped  shiftlocation ");
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (BuildContext context) {
+                                                              return ShiftCustomer_showDialogue(cusID: activity.id);
+                                                            },
+                                                          );
+
+                                                        },
                                                         child: Container(
-                                                          width: width/18,
-                                                          height: height/26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                              child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Container(
+                                                            width: width/18,
+                                                            height: height/26,
+                                                            decoration: BoxDecoration(
+                                                              color: Colors.blueAccent,
+                                                              borderRadius: BorderRadius.circular(8),
+                                                            ),
+                                                            child: Center(
+                                                                child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -1068,11 +1083,12 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                           width: width/18,
                                                           height: height/26,
                                                           decoration: BoxDecoration(
-                                                            color: index==1||index==2?webBC8:webFC7,
+                                                            color:activity.customerStatus.trim().toLowerCase() == "verified" ?   webFC7:webBC8,
+                                                            // color:activity.customerStatus.toLowerCase() == "Verified" ?   webFC7:webBC8,
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
-                                                              child: Text_Widget(text:index==1||index==2? "Pending":"Verified", fontSize:  width/ 135,color: Colors.black,)
+                                                              child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                           ),
                                                         ),
                                                       ),

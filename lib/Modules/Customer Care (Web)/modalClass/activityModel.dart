@@ -45,6 +45,7 @@ class ActivityModel{
   String minidispenser;
   String deliveryDate;
   String customerStatus;
+  String customerNextDeliveryDate;
 
 
 
@@ -96,6 +97,7 @@ class ActivityModel{
       this.minidispenser,
       this.deliveryDate,
       this.customerStatus,
+      this.customerNextDeliveryDate,
       // this.image
 
       );

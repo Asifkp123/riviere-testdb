@@ -1026,7 +1026,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
       map["DATE"] = formattedDate;
-      map["CUSTOMER_STATUS"] = "ACTIVE";
+      map["CUSTOMER_STATUS"] = "PENDING";
       map["CUSTOMER_MESSAGE"] = customerMsgController.text;
       map["NAME"] = customerNameController.text;
       map["PHONE"] = mobileNumberController.text;
@@ -1054,6 +1054,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
 
       map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
+      map['SEARCHABLE_FIELD']= [
+        map['NAME']?.toLowerCase(),
+        map['PHONE'], id
+    ];
 
       // Handle products differently based on selectedIndex
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -1067,6 +1071,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             currentWeeklyConsumptionAmountController.text;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
+        map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
 
         // Products with only sale quantities
@@ -1092,9 +1097,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
       } else {
         // Existing Customer
+        DateTime now = DateTime.now();
+        String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
+        map["CUSTOMER_STATUS"] = "PENDING";
+        map["TIME"] = formattedTime;
+        map['SEARCHABLE_FIELD']= [
+          map['NAME']?.toLowerCase(),
+          map['PHONE'], id
+        ];
 
         //Products with both sale and facility counts
         Map<String, Map<String, dynamic>> saleProductsMap = {};
@@ -1359,6 +1372,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController messageController = TextEditingController();
 
   Future<void> addCustomerMessage() async {
+    print("Add message started");
     try {
       if (customerDetails == null || searchController.text.isEmpty) {
         errorMessage = "No customer selected.";
@@ -1387,7 +1401,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMERS")
             .doc(docId)
             .update({"CUSTOMER_MESSAGE": message});
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(docId)
+            .update({"CUSTOMER_MESSAGE": message});
 
+        print("Customer Message Added: $message");
         // Clear the message field after successful update
         messageController.clear();
 
@@ -1486,21 +1505,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     toDate = date;
     notifyListeners();
   }
-
-  void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
-    selectedWeek = week;
-    weekStart = start;
-    weekEnd = end;
-    notifyListeners();
-  }
-
-  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
-    selectedActivityMonth = month;
-    monthStart = start;
-    monthEnd = end;
-    notifyListeners();
-  }
-
   // Date picker methods
   Future<void> selectCusFromDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -1525,6 +1529,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       setActivityToDate(picked);
     }
   }
+
+
+  void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
+    selectedWeek = week;
+    weekStart = start;
+    weekEnd = end;
+    notifyListeners();
+  }
+
+  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
+    selectedActivityMonth = month;
+    monthStart = start;
+    monthEnd = end;
+    notifyListeners();
+  }
+
 
   void selectCusWeekDate(String option) {
     print(option);
@@ -1838,6 +1858,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Apply the filter and fetch data
     applyInitialActivityFilter(type);
   }
+// String SelectedNewStatus="ACTIVE";
+  ValueNotifier<String?> SelectedNewStatus = ValueNotifier<String?>("Select Status");
+
 
   Future<void> applyInitialActivityFilter(String callType) async {
     print("Applying initial pending filter for call type: $callType");
@@ -1897,6 +1920,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (selectedActivityComplaint.value != null) {
           baseQuery = baseQuery.where("ISSUE",
               isEqualTo: selectedActivityComplaint.value);
+        }
+      }
+
+      if(callType=="NEW CUSTOMER"){
+        print("Clicking status");
+        if(SelectedNewStatus.value!=null && SelectedNewStatus.value!.isNotEmpty){
+          baseQuery=baseQuery.where("CUSTOMER_STATUS",isEqualTo:SelectedNewStatus.value);
         }
       }
 
@@ -2156,7 +2186,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
-
+      String formattedNextDeliveryDate = "-";
+      if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
+        if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
+          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+        } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+            formattedNextDeliveryDate =
+                DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedNextDeliveryDate =
+            map["VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
       String formattedVacationToDate = "-";
       if (map["VACATION_TO"] != null) {
         if (map["VACATION_TO"] is Timestamp) {
@@ -2253,7 +2298,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fiveGallonCount,
           map["QUANTITY"]??"-",
           deliveryDate,
-          map["CUSTOMER_STATUS"]??"-"
+          map["CUSTOMER_STATUS"]??"-",
+          formattedNextDeliveryDate
 
       ));
       print("dateeeee:     $deliveryDate");
@@ -2840,6 +2886,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
+  ///for update mark vacation
+
+  Future<void> updateVacationDetails(
+      String key, String customerMessage, String fromDate, String toDate,String nextDeliveryDate,String calltype) async {
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('id') ?? 'Unknown';
+    String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+
+
+    try {
+
+      // Check if document exists in Firestore
+      DocumentSnapshot docSnapshot = await db.collection("MARK VACATION").doc(key).get();
+
+      if (!docSnapshot.exists) {
+        print("Document with key $key does not exist! Cannot update.");
+        return; // Stop execution if the document does not exist
+      } else {
+        print("✅ Existing Document Data: ${docSnapshot.data()}");
+      }
+      String formattedTime = DateFormat('h:mm a').format(DateTime.now());
+      // Construct updated data
+      Map<String, dynamic> updatedData = {
+        "CUSTOMER_MESSAGE": customerMessage,
+        "VACATION_FROM": fromDate,
+        "VACATION_TO": toDate,
+        'VACATION_NEXT_DELIVERY_DATE': nextDeliveryDate,
+        "EDITED_BY_NAME":forwardedByName,
+        "EDITED_BY_ID":forwardedById,
+        "EDITED_TIME":formattedTime,
+
+      };
+
+      //  Ensure the same ID is updated
+      await db.collection("MARK VACATION").doc(key).update(updatedData);
+
+      // Also update the other collections
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).update(updatedData);
+      await db.collection("CUSTOMER_CARE_LOGS").doc(key).update(updatedData);
+
+      // Fetch updated data for verification
+      DocumentSnapshot updatedDoc = await db.collection("MARK VACATION").doc(key).get();
+      fetchInitalActivities(calltype);
+      print("Updated Firestore Data: ${updatedDoc.data()}");
+
+      print("Vacation details updated successfully!");
+    } catch (e) {
+      print("Error updating vacation details: $e");
+    }
+  }
+
+
+
   ///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
@@ -3197,8 +3296,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   DateTime? vacationFromDate;
   DateTime? vacationToDate;
+  DateTime? vacationNextDeliveryDate;
   TextEditingController vacationRemarkController = TextEditingController();
 
+  void setVacationNextDeliveryDate(DateTime date) {
+    vacationNextDeliveryDate = date;
+    notifyListeners();
+  }
   void setVacationFromDate(DateTime date) {
     vacationFromDate = date;
     notifyListeners();
@@ -3224,7 +3328,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     Uint8List? compressedImage,
     String? selectedJobRollID,
   }) async {
-    if (vacationFromDate == null || vacationToDate == null) {
+    if (vacationFromDate == null || vacationToDate == null || vacationNextDeliveryDate==null) {
       debugPrint('Vacation dates not set');
       return false;
     }
@@ -3240,6 +3344,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
@@ -3286,6 +3391,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_STATUS': 'On Vacation',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         '-doneVACATION_UPDATED_BY':
@@ -3504,6 +3610,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
+        'CUSTOMER_STATUS':"PENDING"
       };
 
       // Handle image upload to Firebase Storage
@@ -4546,6 +4653,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerData['PHONE'],
           customerId
         ],
+        'CUSTOMER_STATUS':"PENDING"
       };
 
 // Add only non-empty values
