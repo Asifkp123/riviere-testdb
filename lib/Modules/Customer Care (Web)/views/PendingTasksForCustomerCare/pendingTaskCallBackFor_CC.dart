@@ -498,28 +498,34 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                             }
                         ),
                         SizedBox(width: 5),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                          ),
-                          onPressed: () {
-                            // Reset filters or reload data
-                          },
-                          child: Container(
-                            width: width / 38,
-                            height: height / 17,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.blue, // Replace with `blue3F9D`
-                              boxShadow: [
-                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                              ],
-                            ),
-                            child: Icon(Icons.replay, color: Colors.white, size: width / 50),
-                          ),
+                        Consumer<PendingTasksProvider>(
+                          builder: (context,value10,child) {
+                            return ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              ),
+                              onPressed: () {
+
+                                value10.resetAndFetchPendingTaskProvider("CALL_BACK");
+                                // Reset filters or reload data
+                              },
+                              child: Container(
+                                width: width / 38,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.blue, // Replace with `blue3F9D`
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                  ],
+                                ),
+                                child: Icon(Icons.replay, color: Colors.white, size: width / 50),
+                              ),
+                            );
+                          }
                         ),
                       ],
                     );
@@ -582,10 +588,163 @@ SizedBox(height: 20,),
               );
             },
           ),
-        ],
+
+                Consumer<PendingTasksProvider>(
+                    builder: (context,val,child) {
+                      int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
+
+                      return Container(
+                        height: height / 12,
+                        padding: EdgeInsets.only(left: height / 97),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                print("Pevioussss");
+                                val.fetchPreviousActivity();
+                              },
+                              child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
+                            ),
+                            SizedBox(width: 20),
+                            Row(
+                              children: [
+                                if (val.pendingTaskCurrentPageIndex > 1)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      '1',
+                                      style: TextStyle(
+                                        fontWeight: 1 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: 1 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+                                if (val.pendingTaskCurrentPageIndex > 2)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      '2',
+                                      style: TextStyle(
+                                        fontWeight: 2 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: 2 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+
+                                if (val.pendingTaskCurrentPageIndex > 3 && totalPages > 5)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text("..."),
+                                  ),
+
+                                // This condition ensures we only show the previous pages relevant to the current page
+                                if (val.pendingTaskCurrentPageIndex > 3)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      (val.pendingTaskCurrentPageIndex - 2).toString(),
+                                      style: TextStyle(
+                                        fontWeight: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+                                if (val.pendingTaskCurrentPageIndex > 2)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      (val.pendingTaskCurrentPageIndex - 1).toString(),
+                                      style: TextStyle(
+                                        fontWeight: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                  child: Text(
+                                    val.pendingTaskCurrentPageIndex.toString(),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xffEE2724),
+                                    ),
+                                  ),
+                                ),
+
+                                // Make sure to check totalPages to prevent index out of bounds
+                                if (val.pendingTaskCurrentPageIndex < val.pendingTaskCurrentPageIndex)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      (val.pendingTaskCurrentPageIndex + 1).toString(),
+                                      style: TextStyle(
+                                        fontWeight: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+
+                                if (val.pendingTaskCurrentPageIndex < val.pendingTaskCurrentPageIndex - 1)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      (val.pendingTaskCurrentPageIndex + 2).toString(),
+                                      style: TextStyle(
+                                        fontWeight: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+
+                                if (val.pendingTaskCurrentPageIndex < totalPages - 3)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text("..."),
+                                  ),
+                                if (val.pendingTaskCurrentPageIndex > 5)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(
+                                      val.pendingTaskCurrentPageIndex.toString(),
+                                      style: TextStyle(
+                                        fontWeight: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                                        color: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+
+                            SizedBox(width: 20),
+
+                            InkWell(
+                              onTap: () {
+                                print("NEXTtTTTT");
+                                val.fetchNextActivity("TICKET");
+
+
+                              },
+                              child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                )
+
+              ],
             ),
           ),
-        )));
+        ),
+            ),
+        );
+
+
       },
     );
   }
