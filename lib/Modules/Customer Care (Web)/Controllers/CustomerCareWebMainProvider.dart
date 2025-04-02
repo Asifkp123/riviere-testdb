@@ -3623,17 +3623,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      if (designationID == selectedJobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      }
+      // if(designationID==selectedJobRollID){
+         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       // }else{
+         db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+       // }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -3714,7 +3710,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // 'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
-
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -3737,20 +3732,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      if (designationID == selectedJobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      }
-      return TicketResult(
-          success: true, message: 'Other call raised successfully');
-    } catch (e) {
+      // if(designationID==selectedJobRollID){
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }else{
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }
+      return TicketResult(success: true, message: 'Other call raised successfully');
+    }
+
+    catch (e) {
       return TicketResult(success: false, message: 'Failed Other call: $e');
     }
   }
