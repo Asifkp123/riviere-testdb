@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
 import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Report/inventory_report_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_transfer_home_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_transfer_for_sm_web.dart';
@@ -33,8 +34,8 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final otherProvider = Provider.of<StoreManagerWebProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -53,7 +54,8 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
                   ? DailyClosingPageStoreManagerWeb():
               sidebarProvider.showRouteBottleStoreWeb == true &&
                       sidebarProvider.selectedIndex == 0
-                  ? RouteBottleStoreweb()
+                  ? RouteBottleStoreweb(  executiveName: otherProvider.selectedExecutiveName?.executiveName,
+                executive: sidebarProvider.isExecutive,)
 
                   : sidebarProvider.showEditMOQ == true &&
                           sidebarProvider.selectedIndex == 4

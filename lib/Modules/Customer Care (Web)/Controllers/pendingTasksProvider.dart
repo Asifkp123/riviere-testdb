@@ -5,6 +5,7 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
 
+import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/activityModel.dart';
 
 class PendingTasksProvider with ChangeNotifier {
@@ -12,8 +13,56 @@ class PendingTasksProvider with ChangeNotifier {
 
   PendingTasksProvider(){
     _generateDateRangesForCurrentMonth();
+    getRegionsForAdmin();
   }
 
+
+
+  ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
+
+
+  List<String> routeList = [];
+
+  /// Fetch routes based on the selected region
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedPendingTaskRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
+  List<RegionModel> regionModelList = [];
+  Future<void> getRegionsForAdmin() async {
+    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          regionModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionModelList.add(
+                RegionModel(
+                    element.id, reg["REGION_NAME"].toString() ?? "", false));
+          }}});
+  }
   int pendingTaskPageSize=4;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
@@ -274,48 +323,121 @@ class PendingTasksProvider with ChangeNotifier {
 
 
 
-  void fetchInitalPendingTasks(String callType)async{
-    print("Activity fetch started for call type: $callType");
-    isLoadingFetchpendingTask=true;
-    notifyListeners();
-    try{
+  // void fetchInitalPendingTasks(String callType)async{
+  //   print("Activity fetch started for call type: $callType");
+  //   isLoadingFetchpendingTask=true;
+  //   notifyListeners();
+  //   try{
+  //
+  //     dynamic collectionRef=db.collection("CUSTOMER_CARE_PENDING_TASKS").where("CALL_TYPE",isEqualTo: callType);
+  //     dynamic query =db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE",isEqualTo: callType)
+  //         .orderBy("CREATED_AT",descending: true)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     print("Total documents found: ${pendingTaskDocCount}");
+  //     final countQuery = collectionRef.count();
+  //     final snapshot = await countQuery.get();
+  //     pendingTaskDocCount=snapshot.count!;
+  //     notifyListeners();
+  //
+  //     final value1 = await query.get();
+  //     if(value1.docs.isNotEmpty){
+  //       print("uuuuuuuuuuuuuuuuu");
+  //       pendingTaskPages.clear();
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       pendingTaskPages=[value1.docs];
+  //       pendingTaskCurrentPageIndex=1;
+  //       pendingTaskLastDocument=value1.docs.last;
+  //       processFetchedActivities(value1.docs);
+  //       print("Fetched ${value1.docs.length} documents");
+  //
+  //     }
+  //     else {
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       print("No documents found for CALL_TYPE: $callType");
+  //     }
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch the activites $e");
+  //   }
+  //   finally{
+  //     isLoadingFetchpendingTask=false;
+  //     notifyListeners();
+  //   }
+  // }
 
-      dynamic collectionRef=db.collection("CUSTOMER_CARE_PENDING_TASKS").where("CALL_TYPE",isEqualTo: callType);
-      dynamic query =db.collection("CUSTOMER_CARE_PENDING_TASKS")
-          .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("CREATED_AT",descending: true)
+  void fetchInitalPendingTasks(String type) {
+    // Set some initial filter values
+
+
+    // Apply the filter and fetch data
+    applyInitialPendingFilter(type);
+  }
+  Future<void> applyInitialPendingFilter(String callType) async {
+    print("Applying initial pending filter for call type: $callType");
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      // Base query for the collection
+      var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      // Apply date range filters if they exist
+      if (fromDate != null) {
+        collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        // Ensure toDate includes the full day by setting it to 23:59:59
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region filter if set
+      if (selectedRegion != null && selectedRegion!.isNotEmpty && selectedRegion != "Select Region") {
+        collectionRef = collectionRef.where("REGION", isEqualTo: selectedRegion);
+      }
+
+      // Apply route filter if set
+      if (selectedRoute != null && selectedRoute!.isNotEmpty && selectedRoute != "Select Route") {
+        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedRoute);
+      }
+
+      // Final query with ordering and pagination
+      var query = collectionRef
+          .orderBy("CREATED_AT", descending: true)
           .limit(pendingTaskPageSize);
 
-      print("Total documents found: ${pendingTaskDocCount}");
+      // Get the total count of documents matching the filter
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
-      pendingTaskDocCount=snapshot.count!;
+      pendingTaskDocCount = snapshot.count!;
+      print("Total documents found with filters: $pendingTaskDocCount");
       notifyListeners();
 
+      // Execute the query
       final value1 = await query.get();
-      if(value1.docs.isNotEmpty){
-        print("uuuuuuuuuuuuuuuuu");
+      if (value1.docs.isNotEmpty) {
+        print("Fetched ${value1.docs.length} documents with applied filters");
         pendingTaskPages.clear();
         pendingTaskList.clear();
         filterpendingTaskList.clear();
-        pendingTaskPages=[value1.docs];
-        pendingTaskCurrentPageIndex=1;
-        pendingTaskLastDocument=value1.docs.last;
+        pendingTaskPages = [value1.docs];
+        pendingTaskCurrentPageIndex = 1;
+        pendingTaskLastDocument = value1.docs.last;
         processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documents");
-
-      }
-      else {
+      } else {
         pendingTaskList.clear();
         filterpendingTaskList.clear();
-        print("No documents found for CALL_TYPE: $callType");
+        print("No documents found with the applied filters for CALL_TYPE: $callType");
       }
-    }
-    catch(e){
-      print("Unable to fetch the activites $e");
-    }
-    finally{
-      isLoadingFetchpendingTask=false;
+    } catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
       notifyListeners();
     }
   }
@@ -589,272 +711,272 @@ class PendingTasksProvider with ChangeNotifier {
   }
   Future<void> exportActivityReportToExcel(String callType) async {
     // Define headers and field mappings for each call type
-    // Map<String, dynamic> callTypeConfigurations = {
-    //   "PENDING": {
-    //     "headers": ["Sl. No","Region" ,"Route","Agent Name","Customer Category", "Customer Name","Customer ID",
-    //       "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Region": "region",
-    //       "Route": 'route',
-    //       "Agent Name": "agentName",
-    //       "Customer Category": 'customerCategory',
-    //       "Customer Name": "customerName",
-    //       "Customer ID": 'customerId',
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day": "customerDeliveryDay",
-    //       "Date": "date",
-    //       "Time": "time",
-    //       "Customer Message": "customerMessage",
-    //     }
-    //   },
-    //   "TICKET": {
-    //     "headers": [
-    //       "Sl. No", "Region", "Route", "Agent Name",
-    //       "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
-    //       "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
-    //           "Assigned To"
-    //     ],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Region": "region",
-    //       "Route": "route",
-    //       "Agent Name":"agentName",
-    //       "Customer Category": "customerCategory",
-    //       "Customer Name": "customerName",
-    //       "Customer ID": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Delivery Day": "customerDeliveryDay",
-    //       "Building Name": "customerBuildingName",
-    //       "Floor": "customerFloorNo",
-    //       "Room No": "customerRoomNo",
-    //       "Date": "date",
-    //       "Time": "time",
-    //       "Ticket Raised Date":"ticketRaisedDate",
-    //       "Ticket Raised Time":"ticketRaisedTime",
-    //       "Issue": "issue",
-    //       "Complaint Brief": "complaintBrief",
-    //       "Assigned To": "assignedTo"
-    //     }
-    //   },
-    //   "ONVACATION": {
-    //     "headers": [
-    //       "Sl. No", "Region", "Route", "Agent Name",
-    //       "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
-    //       "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
-    //           "Assigned To", "Customer Message"
-    //     ],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Region": "region",
-    //       "Route": "route",
-    //       "Agent Name": "agentName",
-    //       "Customer Category": "customerCategory",
-    //       "Customer Name": "customerName",
-    //       "Customer ID": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day": "customerDeliveryDay",
-    //       "Date": "date",
-    //       "Time": "time",
-    //       "Vacation Start Date": "vacationFromDate",
-    //       "Vacation End Date": "vacationToDate",
-    //       "Next Delivery Date": "nextDeliveryDate",
-    //       "Assigned To": "assignedTo",
-    //       "Customer Message": "customerMessage"
-    //     }
-    //   },
-    //   "OTHERCALL": {
-    //     "headers": ["Sl. No", "Region","Route","Agent Name","Customer Name","Customer ID",
-    //       "Mobile Number", "Service Day","Date", "Time","Customer Message"],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Region":"region",
-    //       "Route":"route",
-    //       "Agent Name": "agentName",
-    //       "Customer Name": "customerName",
-    //       "Customer Id": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day": "customerDeliveryDay",
-    //       "Date": "date",
-    //       "Time": "time",
-    //       "Customer Message": "customerMessage"
-    //     }
-    //   },
-    //   "NEW CUSTOMER": {
-    //     "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
-    //       "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
-    //       "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
-    //       "Assigned To","Customer Status"
-    //     ],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Agent Name": "agentName",
-    //       "Region":"region",
-    //       "Route":"route",
-    //       "Customer Name": "customerName",
-    //       "Customer ID": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day": "customerDeliveryDay",
-    //       "DSR Bottles": "dsrBottles",
-    //       "Address": "address",
-    //       "Building Name": "customerBuildingName",
-    //       "Floor":"customerFloorNo",
-    //       "Room No":"customerRoomNo",
-    //       "Date of Enquiry":"createdAt",
-    //       "Follow Up Date":"followUpDate",
-    //       "5 Gallon Water":"followUpDate",
-    //       "Mini dispenser":"minidispenser",
-    //       "Assigned To":"assignedTo",
-    //       "Customer Status":"customerStatus",
-    //     }
-    //   },
-    //   "EXISTING CUSTOMER": {
-    //     "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
-    //       "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
-    //       "Customer Message","Assigned To","Date","Time","Customer Status"
-    //           "Assigned To"],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Agent Name": "agentName",
-    //       "Region":"region",
-    //       "Route":"route",
-    //       "Customer Name": "customerName",
-    //       "Customer ID": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day":"customerDeliveryDay",
-    //       "DSR Bottles": "dsrBottles",
-    //       "5 Gallon Water":"followUpDate",
-    //       "Mini dispenser":"minidispenser",
-    //       "Address": "address",
-    //       "Building Name": "customerBuildingName",
-    //       "Floor":"customerFloorNo",
-    //       "Room No":"customerRoomNo",
-    //       "Customer Message": "customerMessage",
-    //       "Assigned To": "assignedTo",
-    //       "Date": "date",
-    //       "Time": "time",
-    //       "Customer Status":"customerStatus"
-    //     }
-    //   },
-    //   "SPLITACCOUNT": {
-    //     "headers": ["Sl. No", "Region","Route","Agent Name","Customer Category",
-    //       "Existing Customer Name", "Customer ID", "Mobile Number", "Service Day",
-    //       "Building Name","Floor","Room No","New Customer Name",
-    //       "Customer Message","Assigned To","Customer Status"
-    //     ],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Region":"region",
-    //       "Route":"route",
-    //       "Agent Name": "agentName",
-    //       "Customer Category": "customerCategory",
-    //       "Customer Name": "customerName",
-    //       "Customer ID": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day":"customerDeliveryDay",
-    //       "Building Name": "customerBuildingName",
-    //       "Floor":"customerFloorNo",
-    //       "Room No":"customerRoomNo",
-    //       "New Customer Name": "newCustomerName",
-    //       "Customer Message": "customerMessage",
-    //       "Assigned To": "assignedTo",
-    //       "Customer Status":"customerStatus"
-    //     }
-    //   },
-    //   "LOCATIONSHIFT": {
-    //     "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
-    //       "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
-    //       "Prevoius Route","Previous Building","Previous Floor","Date","Time",
-    //       "Shifted Region","Shifted Route","Address","Location",
-    //       "Shifted Building","Shifted Floor","Shifted Room",
-    //       "Assigned To","Customer Status"
-    //     ],
-    //     "fieldMapping": {
-    //       "Sl. No": "sl",
-    //       "Agent Name": "agentName",
-    //       "Customer Category": "customerCategory",
-    //       "Customer Name": "customerName",
-    //       "Customer ID": "customerId",
-    //       "Mobile Number": "customerPhoneNumber",
-    //       "Service Day":"customerDeliveryDay",
-    //       "DSR Bottles": "dsrShift",
-    //       "Previous Region": "region",
-    //       "Prevoius Route": "route",
-    //       "Previous Building": "customerBuildingName",
-    //       "Previous Floor": "customerFloorNo",
-    //       "Date": "date",
-    //       "Time": "time",
-    //       "Shifted Region":"shiftedRegion",
-    //       "Shifted Route":"shiftedRoute",
-    //       "Address":"address",
-    //       "Location":"location",
-    //       "Shifted Building":"shiftedbuilding",
-    //       "Shifted Floor":"shiftedfloor",
-    //       "Shifted Room":"shiftedRoom",
-    //       "Assigned To": "assignedTo",
-    //       "Customer Status":"customerStatus"
-    //     }
-    //   }
-    // };
-    //
-    // // Get configuration for the specific call type
-    // var config = callTypeConfigurations[callType];
-    // if (config == null) {
-    //   print("Invalid call type: $callType");
-    //   return;
-    // }
-    //
-    // List<String> headers = List<String>.from(config["headers"]);
-    // Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
-    //
-    // // Create a new Excel workbook and worksheet
-    // final workbook = xlsio.Workbook();
-    // final sheet = workbook.worksheets[0];
-    // sheet.name = callType; // Name based on callType
-    //
-    // // Main Heading (Merged and Centered)
-    // sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
-    // final mainHeading = sheet.getRangeByIndex(1, 1);
-    // mainHeading.setText('$callType Report');
-    // mainHeading.cellStyle.fontSize = 20;
-    // mainHeading.cellStyle.bold = true;
-    // mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
-    //
-    // // Header Row in Bold (Row 2)
-    // final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
-    // headerRow.cellStyle.bold = true;
-    //
-    // // Set headers dynamically
-    // for (int i = 0; i < headers.length; i++) {
-    //   sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
-    //   sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 200 pixels wide
-    //
-    // }
-    //
-    // // Populate data rows dynamically
-    // for (int i = 0; i < pendingTaskList.length; i++) {
-    //   final rowData = pendingTaskList[i];
-    //   final rowIndex = i + 3;
-    //
-    //   for (int j = 0; j < headers.length; j++) {
-    //     String headerName = headers[j];
-    //     String modelField = fieldMapping[headerName] ?? "";
-    //
-    //     // Use reflection to get the value dynamically
-    //     dynamic value = _getValueByFieldName(rowData, modelField);
-    //
-    //     if (value is num) {
-    //       sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
-    //     } else {
-    //       sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
-    //     }
-    //   }
-    // }
-    //
-    // // Save and download the Excel file
-    // final List<int> bytes = workbook.saveAsStream();
-    // workbook.dispose();
-    //
+    Map<String, dynamic> callTypeConfigurations = {
+      "PENDING": {
+        "headers": ["Sl. No","Region" ,"Route","Agent Name","Customer Category", "Customer Name","Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": 'route',
+          "Agent Name": "agentName",
+          "Customer Category": 'customerCategory',
+          "Customer Name": "customerName",
+          "Customer ID": 'customerId',
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+        }
+      },
+      "TICKET": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
+          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
+              "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name":"agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Delivery Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date": "date",
+          "Time": "time",
+          "Ticket Raised Date":"ticketRaisedDate",
+          "Ticket Raised Time":"ticketRaisedTime",
+          "Issue": "issue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
+      "ONVACATION": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
+              "Assigned To", "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Vacation Start Date": "vacationFromDate",
+          "Vacation End Date": "vacationToDate",
+          "Next Delivery Date": "nextDeliveryDate",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "OTHERCALL": {
+        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Name","Customer ID",
+          "Mobile Number", "Service Day","Date", "Time","Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region":"region",
+          "Route":"route",
+          "Agent Name": "agentName",
+          "Customer Name": "customerName",
+          "Customer Id": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "NEW CUSTOMER": {
+        "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
+          "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
+          "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
+          "Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region":"region",
+          "Route":"route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "Date of Enquiry":"createdAt",
+          "Follow Up Date":"followUpDate",
+          "5 Gallon Water":"followUpDate",
+          "Mini dispenser":"minidispenser",
+          "Assigned To":"assignedTo",
+          "Customer Status":"customerStatus",
+        }
+      },
+      "EXISTING CUSTOMER": {
+        "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
+          "Customer Message","Assigned To","Date","Time","Customer Status"
+              "Assigned To"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region":"region",
+          "Route":"route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "5 Gallon Water":"followUpDate",
+          "Mini dispenser":"minidispenser",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date": "date",
+          "Time": "time",
+          "Customer Status":"customerStatus"
+        }
+      },
+      "SPLITACCOUNT": {
+        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Category",
+          "Existing Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "Building Name","Floor","Room No","New Customer Name",
+          "Customer Message","Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region":"region",
+          "Route":"route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor":"customerFloorNo",
+          "Room No":"customerRoomNo",
+          "New Customer Name": "newCustomerName",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Customer Status":"customerStatus"
+        }
+      },
+      "LOCATIONSHIFT": {
+        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
+          "Prevoius Route","Previous Building","Previous Floor","Date","Time",
+          "Shifted Region","Shifted Route","Address","Location",
+          "Shifted Building","Shifted Floor","Shifted Room",
+          "Assigned To","Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day":"customerDeliveryDay",
+          "DSR Bottles": "dsrShift",
+          "Previous Region": "region",
+          "Prevoius Route": "route",
+          "Previous Building": "customerBuildingName",
+          "Previous Floor": "customerFloorNo",
+          "Date": "date",
+          "Time": "time",
+          "Shifted Region":"shiftedRegion",
+          "Shifted Route":"shiftedRoute",
+          "Address":"address",
+          "Location":"location",
+          "Shifted Building":"shiftedbuilding",
+          "Shifted Floor":"shiftedfloor",
+          "Shifted Room":"shiftedRoom",
+          "Assigned To": "assignedTo",
+          "Customer Status":"customerStatus"
+        }
+      }
+    };
+
+    // Get configuration for the specific call type
+    var config = callTypeConfigurations[callType];
+    if (config == null) {
+      print("Invalid call type: $callType");
+      return;
+    }
+
+    List<String> headers = List<String>.from(config["headers"]);
+    Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
+
+    // Create a new Excel workbook and worksheet
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = callType; // Name based on callType
+
+    // Main Heading (Merged and Centered)
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('$callType Report');
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Header Row in Bold (Row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    // Set headers dynamically
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 200 pixels wide
+
+    }
+
+    // Populate data rows dynamically
+    for (int i = 0; i < pendingTaskList.length; i++) {
+      final rowData = pendingTaskList[i];
+      final rowIndex = i + 3;
+
+      for (int j = 0; j < headers.length; j++) {
+        String headerName = headers[j];
+        String modelField = fieldMapping[headerName] ?? "";
+
+        // Use reflection to get the value dynamically
+        dynamic value = _getValueByFieldName(rowData, modelField);
+
+        if (value is num) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+        } else {
+          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+        }
+      }
+    }
+
+    // Save and download the Excel file
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     // final anchor = html.AnchorElement(href: url)
@@ -908,4 +1030,21 @@ class PendingTasksProvider with ChangeNotifier {
     }
   }
 
+
+  int currentPage = 1;
+  int totalPages = 10;
+
+  void previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      notifyListeners();
+    }
+  }
+
+  void nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      notifyListeners();
+    }
+  }
 }

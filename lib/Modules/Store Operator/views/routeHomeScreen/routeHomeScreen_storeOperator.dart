@@ -656,33 +656,44 @@ class RouteListWidget extends StatelessWidget {
 
   Future<String> getRouteStatus(String routeName) async {
     try {
-
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeName)
           .get();
 
-      // Default status if no documents or mixed statuses
-      String status = "Pending";
-      if (querySnapshot.docs.isNotEmpty) {
-        String firstStatus = (querySnapshot.docs.first.data()
-        as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+      if (querySnapshot.docs.isEmpty) {
+        return "Pending";
+      }
 
-        // Check if all documents have the same status
-        bool allSameStatus = querySnapshot.docs.every((doc) {
-          String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-          return docStatus == firstStatus;
-        });
 
-        if (allSameStatus) {
-          status = firstStatus;
+      bool hasPending = false;
+      bool hasApprovalPending = false;
+      bool hasClosed = false;
+
+      for (var doc in querySnapshot.docs) {
+        String status = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+        if (status == "Pending") {
+          hasPending = true;
+        } else if (status == "Approval Pending") {
+          hasApprovalPending = true;
+        } else if (status == "Closed") {
+          hasClosed = true;
         }
       }
 
-      return status;
+
+      if (hasPending) {
+        return "Pending";
+      } else if (hasApprovalPending) {
+        return "Approval Pending";
+      } else if (hasClosed) {
+        return "Closed";
+      }
+
+      return "Pending";
     } catch (e) {
       print("Error getting route status: $e");
-      return "Pending"; // Default fallback
+      return "Pending";
     }
   }
 

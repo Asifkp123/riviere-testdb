@@ -327,13 +327,18 @@ class AdminProvider with ChangeNotifier {
   void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
+    String stockId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    // Make sure regionNameController has value
+    String regionName = regionNameController.text.trim();
+    print("Region Name from controller: $regionName");
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
-      addRegion["REGION_ID"] = "R" + id;
+      addRegion["REGION_ID"] = id;
       addRegion["ADDED_DATE"] = DateTime.now();
     }
-    addRegion["REGION_NAME"] = regionNameController.text;
+    addRegion["REGION_NAME"] = regionName;
     addRegion["ADDED_BY"] = "";
 
     db
@@ -341,7 +346,30 @@ class AdminProvider with ChangeNotifier {
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then(
-      (value) {
+          (value) {
+
+        Map<String, dynamic> stockData = {
+          "TYPE": "WAREHOUSE",
+          "REGION_NAME": regionName,
+          "REGION_ID": id,
+          "TYPE_NAME": "WAREHOUSE",
+          "TYPE_ID": id,
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        };
+
+        print("Stock data being saved: $stockData");
+
+        // Use set with merge option to ensure all fields are updated
+        db.collection("STOCKS")
+            .doc(stockId)
+            .set(stockData, SetOptions(merge: true))
+            .then((_) {
+          print("Region stock updated with ID: $stockId");
+        }).catchError((error) {
+          print("Error updating stock data: $error");
+        });
+
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Successfully Added New Region"),
@@ -351,12 +379,14 @@ class AdminProvider with ChangeNotifier {
           HashMap<String, Object> logmap = HashMap();
           logmap["EDITED_BY"] = "";
           logmap["EDITED_TIME"] = DateTime.now();
+
           db
               .collection("REGIONS")
               .doc(oldId)
               .collection("LOGS")
               .doc(id)
               .set(logmap, SetOptions(merge: true));
+
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Region Edited Successfully"),
             backgroundColor: Colors.green,
@@ -379,11 +409,12 @@ class AdminProvider with ChangeNotifier {
           regionModelList.clear();
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
-            regionModelList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
+            regionModelList.add(RegionModel(
+                element.id, reg["REGION_NAME"].toString() ?? "", false));
           }
           if (selectedRegion != null &&
-              regionModelList.any((region) => region.regionId == selectedRegion)) {
+              regionModelList
+                  .any((region) => region.regionId == selectedRegion)) {
             selectedRegionId = selectedRegion;
           }
         }
@@ -1273,7 +1304,6 @@ class AdminProvider with ChangeNotifier {
       Future.microtask(() {
         db.collection("DELETED_BUILDINGS").doc(buildingId).set({
           ...buildingData,
-
           "DELETED_BY": "",
           "DELETED_TIME": DateTime.now(),
         });
@@ -1310,6 +1340,7 @@ class AdminProvider with ChangeNotifier {
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
       String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+      String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Get region ID
       String regionId = '';
@@ -1338,8 +1369,6 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-
-
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
         "STAFF_JOB_ROLE_ID": joroleId,
@@ -1360,6 +1389,18 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
       };
+
+      Map<String, dynamic> stockData = {
+        "TYPE": _selectedJobRole,
+        "REGION_NAME": _selectedRegion,
+        "REGION_ID": regionId,
+        "TYPE_NAME":staffNameController.text ,
+        "TYPE_ID": staffId,
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK":0,
+        "EMPTY_FIVE_GALLON_BOTTLE_STOCK":0,
+      };
+
+      db.collection("STOCKS").doc(stockId).set(stockData);
 
       await db
           .collection("STAFF_DETAILS")
@@ -2101,28 +2142,44 @@ class AdminProvider with ChangeNotifier {
     };
 
 
-    Future.microtask(() {
+    Future.microtask(() async {
       db
           .collection("PRODUCTS")
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
 
+      List<String> stockDocIds = [];
+      try {
 
+        QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
 
-      for (var region in _regionsList) {
-        String regionId = region.regionId;
+        for (var doc in stockSnapshot.docs) {
+          stockDocIds.add(doc.id);
+        }
+
+        print("Fetched ${stockDocIds.length} stock document IDs");
+      } catch (e) {
+        print("Error fetching stock document IDs: $e");
+      }
+
 
 
         Map<String, dynamic> regionProductData = {
           "NAME": productNameController.text,
           "PRODUCT_ID":productId,
           "STOCK": 0,
-          "LAST_UPDATE": null,
+          "LAST_UPDATE": "",
         };
 
-        db.collection("STOCKS").doc(regionId).collection("PRODUCTS").
-        doc(productId).set(regionProductData, SetOptions(merge: true));
+      for (String stockDocId in stockDocIds) {
+        await db
+            .collection("STOCKS")
+            .doc(stockDocId)
+            .collection("PRODUCTS")
+            .doc(productId)
+            .set(regionProductData);
       }
+
 
     });
 
@@ -2319,7 +2376,8 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
           return RegionModel(
             doc.id,
-            data['REGION_NAME'] ?? '',false,
+            data['REGION_NAME'] ?? '',
+            false,
           );
         }).toList();
 
@@ -2779,7 +2837,7 @@ class AdminProvider with ChangeNotifier {
           for (var element in value.docs) {
             Map<String, dynamic> complaint = element.data();
             complaintCategoryList.add(ComplaintModel(
-                element.id, complaint["COMPLAINT"].toString() ?? "",false));
+                element.id, complaint["COMPLAINT"].toString() ?? "", false));
           }
           notifyListeners();
         }
@@ -3344,7 +3402,8 @@ class AdminProvider with ChangeNotifier {
   // Add Notification................
 
   TextEditingController notificationTitleController = TextEditingController();
-  TextEditingController notificationDescriptionController = TextEditingController();
+  TextEditingController notificationDescriptionController =
+      TextEditingController();
 
   void addNotification(BuildContext context) {
     String notificationId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -3838,8 +3897,8 @@ class AdminProvider with ChangeNotifier {
           regionList.clear();
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
-            regionList.add(
-                RegionModel(element.id, reg["REGION_NAME"].toString() ?? "",false));
+            regionList.add(RegionModel(
+                element.id, reg["REGION_NAME"].toString() ?? "", false));
           }
         }
         notifyListeners();
@@ -3850,7 +3909,7 @@ class AdminProvider with ChangeNotifier {
   String _getRegionId(String regionName) {
     final region = regionList.firstWhere(
       (r) => r.regionName == regionName,
-      orElse: () => RegionModel('', '',false),
+      orElse: () => RegionModel('', '', false),
     );
     return region.regionId;
   }
@@ -3941,7 +4000,8 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
           _regionsList.add(RegionModel(
             doc.id,
-            data['REGION_NAME'] ?? '',false,
+            data['REGION_NAME'] ?? '',
+            false,
           ));
         }
         notifyListeners();
@@ -3958,7 +4018,6 @@ class AdminProvider with ChangeNotifier {
     String stockId = DateTime.now().millisecondsSinceEpoch.toString();
     String regionId = '';
     for (RegionModel region in regionList) {
-      // region id matches the selected region name
       if (region.regionName == _selectedRegionForAddRoute) {
         regionId = region.regionId;
         break;
@@ -3985,8 +4044,8 @@ class AdminProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK":0,
     };
 
-    db.collection("ROUTES").doc(routeId).set(RouteData);
     db.collection("STOCKS").doc(stockId).set(stockData);
+    db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
     notifyListeners();
   }
@@ -4201,37 +4260,37 @@ class AdminProvider with ChangeNotifier {
 
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
-            _customersList.add(CustomerDetails(
-            customerId: doc.id,
-            customerName: data['NAME'] ?? '',
-            region: data['REGION'] ?? '',
-            routeNumber: data['ROUTE'] ?? '',
-            location: data['LOCATION'] ?? '',
-            streetName: data['STREET_NAME'] ?? '',
-            mainRoad: data['MAIN_ROAD'] ?? '',
-            mobileNumber: data['PHONE'] ?? '',
-            whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
-            buildingName: data['BUILDING_NAME'] ?? '',
-            buildingNumber: data['BUILDING_NUMBER'] ?? '',
-            floor: data['FLOOR'] ?? '',
-            roomNumber: data['ROOM_NUMBER'] ?? '',
-            email: data['EMAIL_ID'] ?? '',
-            currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-            weeklyConsumption: data['REQUIRED_BOTTLES'] ?? 0,
-            currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
-            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(), 
-            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
-            landMark: data['LAND_MARK'] ?? '',
-            remark: data['REMARKS'] ?? '',
-            isBachelor: data['BACHELOR'] == 'YES',
-            isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
-            doNotDisturb: data['DND_STATUS'] == 'YES',
-            addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-            buildingLocation: data['BUILDING_LOCATION'] ?? '',
-            customerType: data['CUSTOMER_CATEGORY'] ?? '',
-            status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
-            addedAdminType: data['ADDED_ADMIN_TYPE'] ?? ''
-            ));
+          _customersList.add(CustomerDetails(
+              customerId: doc.id,
+              customerName: data['NAME'] ?? '',
+              region: data['REGION'] ?? '',
+              routeNumber: data['ROUTE'] ?? '',
+              location: data['LOCATION'] ?? '',
+              streetName: data['STREET_NAME'] ?? '',
+              mainRoad: data['MAIN_ROAD'] ?? '',
+              mobileNumber: data['PHONE'] ?? '',
+              whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+              buildingName: data['BUILDING_NAME'] ?? '',
+              buildingNumber: data['BUILDING_NUMBER'] ?? '',
+              floor: data['FLOOR'] ?? '',
+              roomNumber: data['ROOM_NUMBER'] ?? '',
+              email: data['EMAIL_ID'] ?? '',
+              currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+              weeklyConsumption: data['REQUIRED_BOTTLES'] ?? 0,
+              currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+              bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(),
+              numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
+              landMark: data['LAND_MARK'] ?? '',
+              remark: data['REMARKS'] ?? '',
+              isBachelor: data['BACHELOR'] == 'YES',
+              isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
+              doNotDisturb: data['DND_STATUS'] == 'YES',
+              addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ??
+                  DateTime.now(),
+              buildingLocation: data['BUILDING_LOCATION'] ?? '',
+              customerType: data['CUSTOMER_CATEGORY'] ?? '',
+              status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
+              addedAdminType: data['ADDED_ADMIN_TYPE'] ?? ''));
         }
         _filterCustomers();
         print('Fetched ${_customersList.length} customers');
@@ -4789,7 +4848,7 @@ class AdminProvider with ChangeNotifier {
     super.dispose();
   }
 
-///addCustomer Complaint
+  ///addCustomer Complaint
   void addCustomerComplaint(
       String userId,
       String userName,
@@ -4797,9 +4856,9 @@ class AdminProvider with ChangeNotifier {
       String bottleType,
       int bottleCount,
       String complaintDetails,
-      {Map<String, dynamic>? additionalData}
-      ) {
-    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+      {Map<String, dynamic>? additionalData}) {
+    String complaintId =
+        'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
 
     // Create the complaint data map
     Map<String, dynamic> complaintData = {
@@ -4822,29 +4881,38 @@ class AdminProvider with ChangeNotifier {
 
     // For specific complaint types, include the appropriate issues lists
     if (bottleType == 'Water Quality') {
-      complaintData['WATER_QUALITY_ISSUES'] = additionalData?['waterQualityIssues'] ?? [];
+      complaintData['WATER_QUALITY_ISSUES'] =
+          additionalData?['waterQualityIssues'] ?? [];
     } else if (bottleType == 'Bottle Quality') {
-      complaintData['BOTTLE_QUALITY_ISSUES'] = additionalData?['bottleQualityIssues'] ?? [];
+      complaintData['BOTTLE_QUALITY_ISSUES'] =
+          additionalData?['bottleQualityIssues'] ?? [];
     } else if (bottleType == 'Delivery Problems') {
-      complaintData['DELIVERY_PROBLEMS'] = additionalData?['deliveryProblems'] ?? [];
+      complaintData['DELIVERY_PROBLEMS'] =
+          additionalData?['deliveryProblems'] ?? [];
     } else if (bottleType == 'Salesman Behavior') {
-      complaintData['SALESMAN_BEHAVIOR_ISSUES'] = additionalData?['salesmanBehavior'] ?? [];
+      complaintData['SALESMAN_BEHAVIOR_ISSUES'] =
+          additionalData?['salesmanBehavior'] ?? [];
     } else if (bottleType == 'Subscription Issues') {
-      complaintData['SUBSCRIPTION_ISSUES'] = additionalData?['subscriptionIssues'] ?? [];
+      complaintData['SUBSCRIPTION_ISSUES'] =
+          additionalData?['subscriptionIssues'] ?? [];
     } else if (bottleType == 'Cooler Problems') {
-      complaintData['COOLER_PROBLEMS'] = additionalData?['coolerProblems'] ?? [];
+      complaintData['COOLER_PROBLEMS'] =
+          additionalData?['coolerProblems'] ?? [];
     } else if (bottleType == 'Bottle Dispenser Issues') {
-      complaintData['BOTTLE_DISPENSER_ISSUES'] = additionalData?['bottleDispenserIssue'] ?? [];
+      complaintData['BOTTLE_DISPENSER_ISSUES'] =
+          additionalData?['bottleDispenserIssue'] ?? [];
     }
 
-    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_COMPLAINTS")
+        .doc(complaintId)
+        .set(complaintData, SetOptions(merge: true));
 
     // getCustomerComplaints();
     notifyListeners();
   }
 
-
-///fetch CustomerComplaint
+  ///fetch CustomerComplaint
 
   List<CustomerComplaintModel> customerComplaints = [];
   bool isLoadingComplaints = false;
@@ -4863,7 +4931,8 @@ class AdminProvider with ChangeNotifier {
         String complaintId = map["COMPLAINT_ID"] ?? "-";
         String customerId = map["CUSTOMER_ID"] ?? "-";
         String customerName = map["CUSTOMER_NAME"] ?? "-";
-        List<String> complaintTypes = List<String>.from(map["COMPLAINT_TYPES"] ?? []);
+        List<String> complaintTypes =
+            List<String>.from(map["COMPLAINT_TYPES"] ?? []);
         String bottleType = map["BOTTLE_TYPE"] ?? "-";
         int bottleCount = map["BOTTLE_COUNT"] ?? 0;
         String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
@@ -4880,20 +4949,32 @@ class AdminProvider with ChangeNotifier {
         List<String> coolerProblems = [];
         List<String> bottleDispenserIssues = [];
 
-        if (bottleType == 'Water Quality' && map.containsKey('WATER_QUALITY_ISSUES')) {
-          waterQualityIssues = List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
-        } else if (bottleType == 'Bottle Quality' && map.containsKey('BOTTLE_QUALITY_ISSUES')) {
-          bottleQualityIssues = List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
-        } else if (bottleType == 'Delivery Problems' && map.containsKey('DELIVERY_PROBLEMS')) {
+        if (bottleType == 'Water Quality' &&
+            map.containsKey('WATER_QUALITY_ISSUES')) {
+          waterQualityIssues =
+              List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Bottle Quality' &&
+            map.containsKey('BOTTLE_QUALITY_ISSUES')) {
+          bottleQualityIssues =
+              List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Delivery Problems' &&
+            map.containsKey('DELIVERY_PROBLEMS')) {
           deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
-        } else if (bottleType == 'Salesman Behavior' && map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
-          salesmanBehavior = List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
-        } else if (bottleType == 'Subscription Issues' && map.containsKey('SUBSCRIPTION_ISSUES')) {
-          subscriptionIssues = List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
-        } else if (bottleType == 'Cooler Problems' && map.containsKey('COOLER_PROBLEMS')) {
+        } else if (bottleType == 'Salesman Behavior' &&
+            map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
+          salesmanBehavior =
+              List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
+        } else if (bottleType == 'Subscription Issues' &&
+            map.containsKey('SUBSCRIPTION_ISSUES')) {
+          subscriptionIssues =
+              List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
+        } else if (bottleType == 'Cooler Problems' &&
+            map.containsKey('COOLER_PROBLEMS')) {
           coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
-        } else if (bottleType == 'Bottle Dispenser Issues' && map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
-          bottleDispenserIssues = List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
+        } else if (bottleType == 'Bottle Dispenser Issues' &&
+            map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
+          bottleDispenserIssues =
+              List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
         }
 
         CustomerComplaintModel complaintModel = CustomerComplaintModel(
@@ -4926,7 +5007,4 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-
-
 }

@@ -20,416 +20,439 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<AdminProvider>(
-      builder: (context2,admin,child) {
-        return Consumer<CustomerCareWebMainProvider>(
-          builder: (context1,value,child) {
-            return Scaffold(
-              backgroundColor: whiteF7F7,
-              body: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    sizedBoxHT10,
-                    Container(
-                      height: 70,
-                      padding: EdgeInsets.symmetric(),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
+    return Consumer<AdminProvider>(builder: (context2, admin, child) {
+      return Consumer<CustomerCareWebMainProvider>(
+          builder: (context1, value, child) {
+        return Scaffold(
+          backgroundColor: whiteF7F7,
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                sizedBoxHT10,
+                Container(
+                  height: 70,
+                  padding: EdgeInsets.symmetric(),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            back(context);
+                          },
+                          child: Icon(
+                            Icons.arrow_back_ios_new,
+                            color: grey4F4F,
+                            size: 17,
+                          ),
+                        ),
+                        SizedBox(width: 20),
+                        Expanded(
+                          child: Text_Widget(
+                            text: "PhoneOrder",
+                            fontSize: 12,
+                            fontweight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxHT20,
+                Container(
+                  width: 860,
+                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  decoration: BoxDecoration(
+                      color: Color(0xffF4F4F4),
+                      borderRadius: BorderRadius.circular(23)),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      sizedBoxHT5,
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: "Delivery Date",
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: grey9B9B,
+                          ),
+                        ],
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 12),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                back(context);
-                              },
-                              child: Icon(
-                                Icons.arrow_back_ios_new,
-                                color: grey4F4F,
-                                size: 17,
+                      sizedBoxHT10,
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: 13),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                value.selectedDate != null
+                                    ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
+                                    : "Delivery Date",
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black),
                               ),
+                              GestureDetector(
+                                onTap: () async {
+                                  DateTime? pickedDate = await showDatePicker(
+                                    context: context,
+                                    initialDate: DateTime.now(),
+                                    firstDate: DateTime(2000),
+                                    lastDate: DateTime(2101),
+                                  );
+                                  if (pickedDate != null) {
+                                    value.updateDate(pickedDate);
+                                  }
+                                },
+                                child: Icon(
+                                  Icons.calendar_month,
+                                  color: Colors.blue,
+                                  size: 15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      // Products list......
+
+                      sizedBoxHT5,
+                      value.selectedProducts.isNotEmpty
+                          ? ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: value.selectedProducts.length,
+                              itemBuilder: (context, index) {
+                                final product = value.selectedProducts[index];
+                                return Container(
+                                  padding: EdgeInsets.symmetric(vertical: 4),
+                                  margin: EdgeInsets.symmetric(vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 12),
+                                    child: Column(
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: product.productName!,
+                                              fontSize: font12,
+                                              fontweight: wt400,
+                                              color: blue3F9D,
+                                            ),
+                                            Text_Widget(
+                                              text: product.displayPrice,
+                                              fontSize: font12,
+                                              fontweight: wt400,
+                                              color: blue3F9D,
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT15,
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Icon(Icons.sell_outlined,
+                                                    size: 17),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text: "Sales",
+                                                  fontSize: font12,
+                                                  fontweight: wt600,
+                                                  color: black1111,
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    value.decrement(index);
+                                                  },
+                                                  child: CircleAvatar(
+                                                    backgroundColor: blueF3FF,
+                                                    radius: 12,
+                                                    child: Icon(
+                                                      Icons.remove,
+                                                      color: blue3F9D,
+                                                      size: 15,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text:
+                                                      "${value.getCount(index)}",
+                                                  fontSize: font14,
+                                                  fontweight: wt500,
+                                                  color: black1111,
+                                                ),
+                                                sizedBoxWT10,
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    value.increment(index);
+                                                  },
+                                                  child: CircleAvatar(
+                                                    radius: 12,
+                                                    backgroundColor: blueF3FF,
+                                                    child: Icon(
+                                                      Icons.add,
+                                                      color: blue3F9D,
+                                                      size: 15,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            )
+                          : Text("No Products"),
+
+                      sizedBoxHT10,
+                      AddOtherProductDropDown(),
+
+                      // Customer message...
+                      sizedBoxHT10,
+                      Container(
+                        height: 70,
+                        width: width,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 13),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: TextFormField(
+                          controller: value.customerMessageController,
+                          style: GoogleFonts.poppins(
+                            color: Colors.black,
+                            fontSize: 12,
+                          ),
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            hintText: "Customer Message",
+                            hintStyle: TextStyle(color: Colors.black),
+                            contentPadding: EdgeInsets.only(top: 0, left: 0),
+                          ),
+                        ),
+                      ),
+
+                      // urgent botton..........
+                      sizedBoxHT20,
+                      GestureDetector(
+                        onTap: () {
+                          value.toggleUrgentOrder();
+                        },
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 22,
+                              width: 22,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.grey),
+                                color: value.isUrgentOrderSelected
+                                    ? Colors.green
+                                    : Colors.transparent,
+                              ),
+                              child: value.isUrgentOrderSelected
+                                  ? Icon(Icons.check,
+                                      color: Colors.white, size: 16)
+                                  : null,
                             ),
-                            SizedBox(width: 20),
-                            Expanded(
-                              child: Text_Widget(
-                                text: "PhoneOrder",
-                                fontSize: 12,
-                                fontweight: FontWeight.w600,
+                            SizedBox(width: 8),
+                            Text(
+                              "Very Urgent Order",
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
                                 color: Colors.black,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    sizedBoxHT20,
-                    Container(
-                      width: 860,
-                      padding: EdgeInsets.symmetric(horizontal: 15,vertical: 12),
-                      decoration: BoxDecoration(
-                          color: Color(0xffF4F4F4),
-                        borderRadius: BorderRadius.circular(23)
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          sizedBoxHT5,
-                          Row(
+
+                      sizedBoxHT20,
+                      PaymentType_Widget(),
+
+                      // Uplode Document....
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: width / 2.3,
+                          height: height / 13,
+                          decoration: BoxDecoration(
+                              color: greyF4F4,
+                              borderRadius: BorderRadius.circular(15)),
+                          child: Row(
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: "Delivery Date",
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: grey9B9B,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Container(
-                            padding: EdgeInsets.symmetric(vertical: 13),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    value.selectedDate != null
-                                        ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
-                                        : "Delivery Date",
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Colors.black),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () async {
-                                      DateTime? pickedDate = await showDatePicker(
-                                        context: context,
-                                        initialDate: DateTime.now(),
-                                        firstDate: DateTime(2000),
-                                        lastDate: DateTime(2101),
-                                      );
-                                      if (pickedDate != null) {
-                                        value.updateDate(pickedDate);
-                                      }
-                                    },
-                                    child: Icon(
-                                      Icons.calendar_month,
-                                      color: Colors.blue,
-                                      size: 15,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-
-                       // Products list......
-
-                          sizedBoxHT5,
-                          value.selectedProducts.isNotEmpty?
-                          ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: value.selectedProducts.length,
-                            itemBuilder: (context, index) {
-                              final product = value.selectedProducts[index];
-                              return Container(
-                                padding: EdgeInsets.symmetric(vertical: 4),
-                                margin: EdgeInsets.symmetric(vertical: 4),
+                              Container(
+                                margin: EdgeInsets.symmetric(vertical: 5),
+                                width: width / 5.8,
+                                height: height / 10,
                                 decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10)),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                                  child: Column(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: product.productName,
-                                            fontSize: font12,
-                                            fontweight: wt400,
-                                            color: blue3F9D,
-                                          ),
-                                          Text_Widget(
-                                            text: product.displayPrice,
-                                            fontSize: font12,
-                                            fontweight: wt400,
-                                            color: blue3F9D,
-                                          ),
-                                        ],
+                                      Text_Widget(
+                                        text: "Upload Transaction Document",
+                                        fontSize: font11,
+                                        fontweight: wt400,
+                                        color: black1111,
                                       ),
-                                      sizedBoxHT15,
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Icon(Icons.sell_outlined, size: 17),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "Sales",
-                                                fontSize: font12,
-                                                fontweight: wt600,
-                                                color: black1111,
-                                              ),
-                                            ],
-                                          ),
-                                          Row(
-                                            children: [
-                                              GestureDetector(
-                                                onTap: () {
-                                                  value.decrement(index);
-                                                },
-                                                child: CircleAvatar(
-                                                  backgroundColor: blueF3FF,
-                                                  radius: 12,
-                                                  child: Icon(
-                                                    Icons.remove,
-                                                    color: blue3F9D,
-                                                    size: 15,
-                                                  ),
-                                                ),
-                                              ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "${value.getCount(index)}",
-                                                fontSize: font14,
-                                                fontweight: wt500,
-                                                color: black1111,
-                                              ),
-                                              sizedBoxWT10,
-                                              GestureDetector(
-                                                onTap: () {
-                                                  value.increment(index);
-                                                },
-                                                child: CircleAvatar(
-                                                  radius: 12,
-                                                  backgroundColor: blueF3FF,
-                                                  child: Icon(
-                                                    Icons.add,
-                                                    color: blue3F9D,
-                                                    size: 15,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
+                                      Icon(
+                                        Icons.add_photo_alternate,
+                                        color: blue3F9D,
+                                        size: 21,
                                       ),
                                     ],
                                   ),
                                 ),
-                              );
-                            },
-                          ):Text("No Products"),
-
-                          sizedBoxHT10,
-                          AddOtherProductDropDown(),
-                          
-                          // Customer message...
-                          sizedBoxHT10,
-                          Container(
-                            height: 70,
-                            width: width,
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(13),
-                            ),
-                            child: TextFormField(
-                              controller: value.customerMessageController,
-                              style: GoogleFonts.poppins(
-                                color: Colors.black,
-                                fontSize: 12,
-                              ),
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
-                                hintText: "Customer Message",
-                                hintStyle: TextStyle(color: Colors.black),
-                                contentPadding: EdgeInsets.only(top: 0, left: 0),
-                              ),
-                            ),
-                          ),
-
-                          // urgent botton..........
-                          sizedBoxHT20,
-                          GestureDetector(
-                            onTap: () {
-                              value.toggleUrgentOrder();
-                            },
-                            child: Row(
-                              children: [
-                                Container(
-                                  height: 22,
-                                  width: 22,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.grey),
-                                    color: value.isUrgentOrderSelected ? Colors.green : Colors.transparent,
-                                  ),
-                                  child: value.isUrgentOrderSelected
-                                      ?  Icon(Icons.check, color: Colors.white, size: 16)
-                                      : null,
-                                ),
-                                 SizedBox(width: 8),
-                                Text(
-                                  "Very Urgent Order",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 13,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          sizedBoxHT20,
-                          PaymentType_Widget(),
-
-                          // Uplode Document....
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Container(
-                              width: width / 2.3,
-                              height: height / 13,
-                              decoration: BoxDecoration(
-                                  color: greyF4F4,
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    margin: EdgeInsets.symmetric(
-                                         vertical: 5),
-                                    width: width / 5.8,
-                                    height: height / 10,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(10)),
-                                    child: Padding(
-                                      padding:
-                                      const EdgeInsets.symmetric(horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Upload Transaction Document",
-                                            fontSize: font11,
-                                            fontweight: wt400,
-                                            color: black1111,
-                                          ),
-                                          Icon(
-                                            Icons.add_photo_alternate,
-                                            color: blue3F9D,
-                                            size: 21,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-
-                          sizedBoxHT10,
-                          AssignToCheckbox(),
-                          sizedBoxHT15,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(
-                                      color: black0000.withAlpha(20),
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Cancel",
-                                      fontSize: font11,
-                                      fontweight: wt600,
-                                      color: blue3F9D,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              sizedBoxWT10,
-                              Expanded(
-                                child: InkWell(
-                                  onTap: () {
-                                    if (!value.isSalesmanSelected &&
-                                        !value.isSalesManagerSelected &&
-                                        !value.isSalesExecutiveSelected &&
-                                        !value.isBranchManagerSelected &&
-                                        !value.isCallCenterSelected) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text("Please select a user type"),backgroundColor: Colors.red,),
-                                      );
-                                    } else if (value.selectedProducts.isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text("Please add at least one product"),backgroundColor: Colors.red),
-                                      );
-                                    } else if (value.selectedDate == null || value.selectedDate.toString().isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text("Please select a date"),backgroundColor: Colors.red),
-                                      );
-                                    } else if (value.radioVal.isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text("Please select a payment method"),backgroundColor: Colors.red),
-                                      );
-                                    } else {
-                                      value.addCustomerPhoneOrder();
-                                      value.clearPhoneOrder();
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text("Order placed successfully"),backgroundColor: Colors.green),
-                                      );
-                                      back(context);
-                                    }
-                                  },
-
-                                  child: Container(
-                                    height:40,
-                                    decoration: BoxDecoration(
-                                      color: blue3F9D,
-                                      borderRadius: BorderRadius.circular(25),
-                                    ),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: "Submit",
-                                        fontSize: font11,
-                                        fontweight: wt600,
-                                        color: whiteFFFF,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                               ),
                             ],
                           ),
+                        ),
+                      ),
+
+                      sizedBoxHT10,
+                      AssignToCheckbox(),
+                      sizedBoxHT15,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(
+                                  color: black0000.withAlpha(20),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: "Cancel",
+                                  fontSize: font11,
+                                  fontweight: wt600,
+                                  color: blue3F9D,
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                if (!value.isSalesmanSelected &&
+                                    !value.isSalesManagerSelected &&
+                                    !value.isSalesExecutiveSelected &&
+                                    !value.isBranchManagerSelected &&
+                                    !value.isCallCenterSelected) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content:
+                                          Text("Please select a user type"),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                } else if (value.selectedProducts.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(
+                                            "Please add at least one product"),
+                                        backgroundColor: Colors.red),
+                                  );
+                                } else if (value.selectedDate == null ||
+                                    value.selectedDate.toString().isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text("Please select a date"),
+                                        backgroundColor: Colors.red),
+                                  );
+                                } else if (value.radioVal.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(
+                                            "Please select a payment method"),
+                                        backgroundColor: Colors.red),
+                                  );
+                                } else {
+                                  value.addCustomerPhoneOrder();
+                                  value.clearPhoneOrder();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content:
+                                            Text("Order placed successfully"),
+                                        backgroundColor: Colors.green),
+                                  );
+                                  back(context);
+                                }
+                              },
+                              child: Container(
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: blue3F9D,
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: "Submit",
+                                    fontSize: font11,
+                                    fontweight: wt600,
+                                    color: whiteFFFF,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }
+              ],
+            ),
+          ),
         );
-      }
-    );
+      });
+    });
   }
 }
