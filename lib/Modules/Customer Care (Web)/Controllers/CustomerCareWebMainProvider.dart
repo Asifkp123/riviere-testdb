@@ -1057,7 +1057,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       map["DELIVERY_DAY"]=DateFormat('EEEE').format(selectedDeliveryDate);
       map['CALL_TYPE']= "NEW CUSTOMER";
-      Map<String, Map<String, dynamic>> productsMap = {};
+      map['SEARCHABLE_FIELD']=[  map['NAME']?.toLowerCase(),map['PHONE'],id];
+
+
+    Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
           'NAME': product.productName,
@@ -1090,6 +1093,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "FACILITY": "",
         "TOTAL_PRICE": ""
       };
+
 
 
       db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
@@ -1616,53 +1620,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   TextEditingController activitySearchController=TextEditingController();
 
-  void fetchInitalActivities(String callType)async{
+  void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
-    isLoadingFetchActivity=true;
+    isLoadingFetchActivity = true;
     notifyListeners();
-    try{
 
-      // Get total count for paginationCUSTOMER_CARE_LOGS
-      dynamic collectionRef=db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE",isEqualTo: callType);
+    try {
+      dynamic collectionRef;
 
-      dynamic query =db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE",isEqualTo: callType)
-          .orderBy("CREATED_AT",descending: true)
-          .limit(activityPageSize);
+      if (callType == "Pending") {
+        collectionRef = db.collection("CUSTOMER_CARE_LOGS");
+      } else {
+        collectionRef = db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE", isEqualTo: callType);
+      }
 
-
-
-
-      print("Total documents found: ${activityDocCount}");
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
-      activityDocCount=snapshot.count!;
+      activityDocCount = snapshot.count!;
       notifyListeners();
 
-      final value1 = await query.get();
-      if(value1.docs.isNotEmpty){
+      // Modify query to avoid duplicate "where" condition
+      dynamic query = callType == "Pending"
+          ? db.collection("CUSTOMER_CARE_LOGS").orderBy("CREATED_AT", descending: true).limit(activityPageSize)
+          : db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: callType)
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
 
+      final value1 = await query.get();
+
+      if (value1.docs.isNotEmpty) {
         activityPages.clear();
         activityList.clear();
         filterActivityList.clear();
-        activityPages=[value1.docs];
-        activityCurrentPageIndex=1;
-        activityLastDocument=value1.docs.last;
+        activityPages = [value1.docs];
+        activityCurrentPageIndex = 1;
+        activityLastDocument = value1.docs.last;
         processFetchedActivities(value1.docs);
         print("Fetched ${value1.docs.length} documents");
-
-      }
-      else {
+      } else {
         activityList.clear();
         filterActivityList.clear();
         print("No documents found for CALL_TYPE: $callType");
       }
-    }
-    catch(e){
-      print("Unable to fetch the  activites $e");
-    }
-    finally{
-      isLoadingFetchActivity=false;
+    } catch (e) {
+      print("Unable to fetch the activities: $e");
+    } finally {
+      isLoadingFetchActivity = false;
       notifyListeners();
     }
   }
@@ -3426,18 +3430,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_NAME': forwardedByName,
 
 
-
-
-
-
-
-
-
-
-
-
-
-
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -4469,6 +4461,8 @@ print("asdasda");
         'PAYMENT_TYPE': _radioVal,
         'SHIFTING_DATE': _shiftingDate,
         'CREATED_AT': FieldValue.serverTimestamp(),
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+
 
       };
 
