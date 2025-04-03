@@ -61,7 +61,7 @@ class Sidebar extends StatelessWidget {
           SidebarItem(
             unselectedicon: "assets/storeManager/unselectedinventoryreport.png",
             selectedicon: "assets/storeManager/selectedinventoryreport.png",
-            label: 'Inventory Report',
+            label: 'Transfer Report',
             selected: sidebarProvider.selectedIndex == 3,
             onTap: () => sidebarProvider.setSelectedIndex(3),
           ),

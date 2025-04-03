@@ -51,7 +51,7 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
               child:
               sidebarProvider.showDailyClosing == true &&
                   sidebarProvider.selectedIndex == 0
-                  ? DailyClosingPageStoreManagerWeb():
+                  ? DailyClosingPageStoreManagerWeb(executive: sidebarProvider.isExecutiveClosing):
               sidebarProvider.showRouteBottleStoreWeb == true &&
                       sidebarProvider.selectedIndex == 0
                   ? RouteBottleStoreweb(  executiveName: otherProvider.selectedExecutiveName?.executiveName,
