@@ -132,8 +132,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
       final dio = Dio();
       // final response = await dio.get(apiUrl);
       final response = await dio
-          // .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
-          .get(apiUrl);
+          .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
+          // .get(apiUrl);
 
       if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
