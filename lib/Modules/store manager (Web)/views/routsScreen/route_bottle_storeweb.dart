@@ -439,13 +439,14 @@ class RouteBottleStoreweb extends StatelessWidget {
                                     text: 'Stock Transfer',
                                     height: height / 16,
                                     onPressed: () {
-                                      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                     executive == true? provider.selectStaffType("Sales Executive"):
-                                     provider.selectStaffType("Route");
+                                      final providerrr = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                     executive == true? providerrr.selectStaffType("Sales Executive"):
+                                     providerrr.selectStaffType("Route");
                                       executive == true?
-                                      provider.setSelectedRouteee(StockTransferClass(id: routeNumber)):
-                                      provider.setSelectedRouteee(StockTransferClass(id: executiveName));
-                                      callNext(TransferStoreWeb(routeVisible: true,), context);
+                                      providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
+                                      providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
+                                      // callNext(TransferStoreWeb(routeVisible: true,), context);
+                                      provider.showTransferStatusScreen();
                                     }),
                               ),
                               sizedBoxWT15,

@@ -103,7 +103,8 @@ class BottleInputWidget extends StatelessWidget {
                           bool isValid = await provider.validateStockQuantity(
                               productId??'',
                               value,
-                              bottleText
+                              bottleText,
+                            context,
                           );
 
                           if (!isValid) {

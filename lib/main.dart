@@ -381,6 +381,7 @@ class MyApp extends StatelessWidget {
         // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(
+            scrollBehavior: NoBouncingScrollBehavior(),
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
@@ -395,8 +396,9 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
+            // home: LoginScreen(),
             // home: SplashScreen(),
-            // home: LoginScreenForCustomerCare()
+            // home: SplashScreenForDriver(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             home: SplashScreenForSalesMan(),

@@ -56,7 +56,9 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
                       sidebarProvider.selectedIndex == 0
                   ? RouteBottleStoreweb(  executiveName: otherProvider.selectedExecutiveName?.executiveName,
                 executive: sidebarProvider.isExecutive,)
-
+                  : sidebarProvider.showTransferStatus == true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? TransferStoreWeb()
                   : sidebarProvider.showEditMOQ == true &&
                           sidebarProvider.selectedIndex == 4
                       ? EditMoqScreen_storeManager()
