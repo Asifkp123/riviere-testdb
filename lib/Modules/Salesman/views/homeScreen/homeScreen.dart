@@ -24,8 +24,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
    HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
   @override
   Widget build(BuildContext context) {
-    int phoneOrderCount = 1;
-    bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -38,7 +36,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                     stream: salesManPro.getNotViewedPendingOrdersStream(route),
                     initialData: 0,
                     builder: (context, snapshot) {
-                      print("jnjdnsnvunduv");
                       int notViewedCount = snapshot.data ?? 0;
                     return Stack(
                       children: [

@@ -56,7 +56,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset("assets/images/no-data.png",scale: 8,),
+                // Image.asset("assets/images/no-data.png",scale: 8,),
                 sizedBoxHT10,
                 const Text_Widget(text: "No Orders Completed!", fontSize: 13,fontweight: FontWeight.w500,),
                 sizedBoxHT5,
@@ -68,11 +68,11 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  backgroundColor: Colors.white,
-                  radius: 32,
-                  child: Image.asset("assets/images/Vector (5).png",scale: 4,),
-                ),
+                // CircleAvatar(
+                //   backgroundColor: Colors.white,
+                //   radius: 32,
+                //   child: Image.asset("assets/images/Vector (5).png",scale: 4,),
+                // ),
                 sizedBoxHT10,
                 const Text_Widget(text: "No Orders Cancelled!", fontSize: 13,fontweight: FontWeight.w500,),
                 sizedBoxHT5,
