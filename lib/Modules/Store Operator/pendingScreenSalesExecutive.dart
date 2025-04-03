@@ -215,8 +215,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           Bottlestatus_Widget(
                               showDamagedSection: true,
                               title: '5 Gallon Bottles',
-                              filledCount: '$loadedFiveGallon',
-                              emptyCount: '$loadedEmptyFiveGallon',
+                              filledCount: '${loadedFiveGallon.abs()}',
+                              emptyCount: '${loadedEmptyFiveGallon.abs()}',
                               damagedCount: '0'
                           ),
 

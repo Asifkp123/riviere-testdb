@@ -710,6 +710,7 @@ class RouteListWidget extends StatelessWidget {
         ),
       );
     } else if (status == "Approval Pending") {
+      await provider.getStockTransferForRouteStock(routeName);
       // Approval Pending status => DialyClosingScreen
       Navigator.push(
         context,
@@ -721,6 +722,7 @@ class RouteListWidget extends StatelessWidget {
         ),
       );
     } else if (status == "Closed") {
+      await provider.getStockTransferForRouteStock(routeName);
       // Closed status => ClosedScreen
       Navigator.push(
         context,
