@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
+import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
@@ -31,18 +36,20 @@ List<String>images=[
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text_Widget(
-                text: 'Offers',
-                fontSize: font13,
-                fontweight: wt600,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text_Widget(
+                  text: 'Offers',
+                  fontSize: font13,
+                  fontweight: wt600,
+                ),
               ),
-            ),
-            Expanded(
-              child: ListView.builder(
+              ListView.builder(
+               shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: images.length,
                   itemBuilder: (context56, index) {
                     return Container(
@@ -57,8 +64,72 @@ List<String>images=[
                           )),
                     );
                   }),
-            ),
-          ],
+              sizedBoxHT10,
+              Consumer<SalesManProvider>(
+                builder: (context32,salesmanPro,child) {
+                  return ListView.builder(
+                    itemCount: salesmanPro.informationListForSaleMan.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context58, index) {
+                      final item = salesmanPro.informationListForSaleMan[index];
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(23),
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.10),
+                              blurRadius: 8,
+                              spreadRadius: 1,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.title,
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                fontWeight: wt500,
+                                color: Colors.black,
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            Padding(
+                              padding: const EdgeInsets.only(right: 23),
+                              child: Text(
+                                item.description,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 11,
+                                  fontWeight: wt400,
+                                  color: black5454,
+                                ),
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            Text(
+                              DateFormat('dd/MM/yyyy h:mm a').format(item.addedDate),
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt400,
+                                color: grey8585,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                }
+              )
+            ],
+          ),
         ),
       ),
     );

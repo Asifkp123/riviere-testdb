@@ -20,11 +20,11 @@ class PendingOrdersList extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (context, index) => PendingOrderDetailCard_PhoneOrder(
-              customerName: salesmanPro.saleManPhoneOrdersList[index].customerName,
+              customerName: salesmanPro.filterSaleManPhoneOrdersList[index].customerName,
               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-              customerData: salesmanPro.saleManPhoneOrdersList[index],),
+              customerData: salesmanPro.filterSaleManPhoneOrdersList[index],),
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount:salesmanPro.saleManPhoneOrdersList.length
+            itemCount:salesmanPro.filterSaleManPhoneOrdersList.length
         );
       }
     );

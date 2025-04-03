@@ -82,7 +82,7 @@ class BottomNavigation extends StatelessWidget {
                     elevation: 0,
                     leading: InkWell(
                       onTap: (){
-                        callNext(ProfileScreen(userId: userId, userPhone: userPhone, userName: userName,), context);
+                        callNext(ProfileScreenForSalesExecutive(userId: userId, userPhone: userPhone, userName: userName,), context);
                       },
                       child: const CircleAvatar(
                         radius: 0.1,

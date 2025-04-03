@@ -81,7 +81,7 @@ class EnquiryModel {
       order.buildingNumber,         // buildingNumber
       order.dndStatus,              // dndStatus
       "NO",                         // recentlyAdded (default)
-      order.customerStatus,                         // vacationStatus (default)
+      order.customerStatus,             // vacationStatus (default)
       "",                      // enquiryStatus (default)
       "",                 // followUpStatus (default)
       order.roomNumber,             // roomNumber
@@ -116,7 +116,6 @@ class EnquiryModel {
       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
-
   // Convert the model to a Map (for Firestore)
   Map<String, dynamic> toMap() {
     return {

@@ -27,22 +27,28 @@ class CancelledModel {
 
 
 class SummaryDetailsModel {
+  String billId;
   String agreementType;
   int dsrBottles;
   int returnBottles;
   double grandTotal;
   double customerPrice;
+  double agreementPrice;
+  DateTime addedDate;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
 
   SummaryDetailsModel({
+    required this.billId,
     required this.agreementType,
     required this.dsrBottles,
     required this.returnBottles,
     required this.grandTotal,
     required this.customerPrice,
+    required this.agreementPrice,
     FiveGallonBottleModel? fiveGallonBottle,
     required this.products,
+    required this.addedDate,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -81,6 +87,7 @@ class SummaryDetailsModel {
       }
     }
     return SummaryDetailsModel(
+      billId: map['BILL_ID'] ?? '',
       agreementType: map['AGREEMENT_TYPE'] ?? '',
       dsrBottles: map['DSR_BOTTLES'] ?? 0,
       returnBottles: map['RETURN_BOTTLES'] ?? 0,
@@ -91,12 +98,16 @@ class SummaryDetailsModel {
           ? double.tryParse(map['CUSTOMER_PRICE'] ?? '0') ?? 0.0
           : (map['CUSTOMER_PRICE'] ?? 0.0),
       fiveGallonBottle:fiveGallonBottle,
-      products:products, // Default empty map
+      products:products, agreementPrice: (map['TOTAL_PRICE'] is String)
+        ? double.tryParse(map['TOTAL_PRICE'] ?? '0') ?? 0.0
+        : (map['TOTAL_PRICE'] ?? 0.0),
+      addedDate:map['ADDED_DATE'].toDate() ?? DateTime.now(),
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
+      'BILL_ID': billId,
       'AGREEMENT_TYPE': agreementType,
       'DSR_BOTTLES': dsrBottles,
       'RETURN_BOTTLES': returnBottles,
@@ -104,6 +115,7 @@ class SummaryDetailsModel {
       'CUSTOMER_PRICE': customerPrice,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
+      'TOTAL_PRICE': agreementPrice,
     };
   }
 }

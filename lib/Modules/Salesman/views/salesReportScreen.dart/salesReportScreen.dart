@@ -34,70 +34,80 @@ class SalesReportScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
               child: Consumer<SaleReportScreenProvider>(
                   builder: (context45, provider, child) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    ContainerButton_Widget(
-                      label: 'Dashboard',
-                      fontweight: wt400,
-                      fontSize: font14,
-                      borderRadius: 8,
-                      height: 40,
-                      width: width / 3.45,
-                      backgroundColor: provider.selectedCategory == 'Dashboard'
-                          ? blue3F9D
-                          : whiteFFFF,
-                      labelColor: provider.selectedCategory == 'Dashboard'
-                          ? whiteFFFF
-                          : grey5454,
-                      onPressed: () => provider.selectCategory('Dashboard'),
-                    ),
-                    ContainerButton_Widget(
-                      label: 'Sales Reports',
-                      fontweight: wt400,
-                      fontSize: font14,
-                      borderRadius: 8,
-                      height: 40,
-                      width: width / 3.45,
-                      backgroundColor:
-                          provider.selectedCategory == 'Sales Reports'
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: ContainerButton_Widget(
+                          label: 'Dashboard',
+                          fontweight: wt400,
+                          fontSize: font14,
+                          borderRadius: 8,
+                          height: 40,
+                          // width: width / 3.45,
+                          backgroundColor: provider.selectedCategory == 'Dashboard'
                               ? blue3F9D
                               : whiteFFFF,
-                      labelColor: provider.selectedCategory == 'Sales Reports'
-                          ? whiteFFFF
-                          : grey5454,
-                      onPressed: () {
-                        provider.selectCategory('Sales Reports');
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        provider.fetchSalesReportForSalesman(userId,firstDate,endDate);
-                        provider.resetToToday();
-                    }
-                    ),
-                    ContainerButton_Widget(
-                      label: 'Credit Report',
-                      fontweight: wt400,
-                      fontSize: font14,
-                      borderRadius: 8,
-                      height: 40,
-                      width: width / 3.45,
-                      backgroundColor:
-                          provider.selectedCategory == 'Credit Report'
-                              ? blue3F9D
-                              : whiteFFFF,
-                      labelColor: provider.selectedCategory == 'Credit Report'
-                          ? whiteFFFF
-                          : grey5454,
-                      onPressed: () {
+                          labelColor: provider.selectedCategory == 'Dashboard'
+                              ? whiteFFFF
+                              : grey5454,
+                          onPressed: () => provider.selectCategory('Dashboard'),
+                        ),
+                      ),
+                      const SizedBox(width: 10,),
+                      Expanded(
+                        flex: 1,
+                        child: ContainerButton_Widget(
+                          label: 'Sales Reports',
+                          fontweight: wt400,
+                          fontSize: font14,
+                          borderRadius: 8,
+                          height: 40,
+                          // width: width / 3.45,
+                          backgroundColor:
+                              provider.selectedCategory == 'Sales Reports'
+                                  ? blue3F9D
+                                  : whiteFFFF,
+                          labelColor: provider.selectedCategory == 'Sales Reports'
+                              ? whiteFFFF
+                              : grey5454,
+                          onPressed: () {
+                            provider.selectCategory('Sales Reports');
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        provider.selectCategory('Credit Report');
-                        provider.fetchCreditReportForSalesman(userId,firstDate,endDate);
-                    }
-                    ),
-                  ],
+                            provider.fetchSalesReportForSalesman(userId,firstDate,endDate);
+                            provider.resetToToday();
+                        }
+                        ),
+                      ),
+                      // ContainerButton_Widget(
+                      //   label: 'Credit Report',
+                      //   fontweight: wt400,
+                      //   fontSize: font14,
+                      //   borderRadius: 8,
+                      //   height: 40,
+                      //   width: width / 3.45,
+                      //   backgroundColor:
+                      //       provider.selectedCategory == 'Credit Report'
+                      //           ? blue3F9D
+                      //           : whiteFFFF,
+                      //   labelColor: provider.selectedCategory == 'Credit Report'
+                      //       ? whiteFFFF
+                      //       : grey5454,
+                      //   onPressed: () {
+                      //     DateTime day = DateTime.now();
+                      //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      //     provider.selectCategory('Credit Report');
+                      //     provider.fetchCreditReportForSalesman(userId,firstDate,endDate);
+                      // }
+                      // ),
+                    ],
+                  ),
                 );
               }),
             ),

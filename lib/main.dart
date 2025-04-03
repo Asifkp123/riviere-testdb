@@ -28,7 +28,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
@@ -70,6 +69,7 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -100,7 +100,6 @@ import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
-import 'Modules/store manager (Web)/views/routsScreen/route_storeweb.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -403,11 +402,9 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: SplashScreenForStoreOperator(),
+            home: SplashScreenForSalesMan(),
+            // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
-            home: LoginScreenForStoreManager(),
-            // home: HomeScreenForAdmin(),
-
           );
         });
   }
