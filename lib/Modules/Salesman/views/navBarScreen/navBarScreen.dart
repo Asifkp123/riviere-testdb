@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -170,11 +171,12 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       homeProvider.onItemTapped(index);
                       switch(index){
                         case 0:
+                          homeProvider.selectCategory("Pending");
                           homeProvider.toggleModeBuildingList();
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          salesManPro.updateHomeDate('E,dd MMM',day);
+                          salesManPro.updateHomeDate(DateFormat('E,dd MMM').format(day),day);
                           salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                           break;
                           case 1:
