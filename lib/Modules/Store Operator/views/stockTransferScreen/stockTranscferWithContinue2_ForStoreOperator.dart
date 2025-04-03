@@ -975,7 +975,8 @@ class ProductsWidget extends StatelessWidget {
                           bool isValid = await provider.validateStockQuantity(
                               productId,  // Use the null assertion operator (!)
                               value,
-                              bottleText
+                              bottleText,
+                            context,
                           );
 
                           if (!isValid) {

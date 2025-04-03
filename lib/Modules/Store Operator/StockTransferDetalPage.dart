@@ -478,7 +478,7 @@ import 'modals/class.dart';
                                       );
                                     },
                                   )
-                                :Center(child: Text("No Accessories Available")),)),
+                                :SizedBox())),
                     // sizedBoxHT15,
 
                     // if (showUnloaded || showBoth)

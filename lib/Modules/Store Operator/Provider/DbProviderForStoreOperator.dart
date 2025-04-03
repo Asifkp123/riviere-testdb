@@ -777,31 +777,28 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
 
-  // add function end .....
+  //  function end .....
+
 //.........................................................................................
 
   // out of stock function .................
-  Future<bool> validateStockQuantity(String productId, String enteredQuantity, String productName) async {
-    // Skip validation if input is empty
+  Future<bool> validateStockQuantity(String productId, String enteredQuantity, String productName,BuildContext context) async {
     if (enteredQuantity.isEmpty) {
       return true;
     }
 
     int quantityEntered = int.tryParse(enteredQuantity) ?? 0;
 
-    // Get available stock from inventory
     int availableStock = await getAvailableStockForProduct(productId);
 
-    // If entered quantity exceeds available stock
+
     if (quantityEntered > availableStock) {
-      // Show snack bar (will be called from UI)
       return false;
     }
 
     return true;
   }
 
-// Helper to get current stock for a product
   Future<int> getAvailableStockForProduct(String productId) async {
     try {
       // Query the inventory document
@@ -814,16 +811,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
         var inventoryDoc = inventoryQuery.docs.first;
         List<dynamic> otherProducts = inventoryDoc.get("OTHER_PRODUCTS") ?? [];
 
-        // Find the product in other products
+
         int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
 
         if (productIndex >= 0) {
-          // Return the current quantity
+
           return otherProducts[productIndex]['quantity'] ?? 0;
         }
       }
 
-      // If product not found or no inventory document
+
       return 0;
     } catch (e) {
       print("Error getting available stock: $e");
@@ -831,7 +828,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-// Function to show the snack bar (Add this to your UI files where needed)
+
   void showOutOfStockSnackBar(BuildContext context, String productName, int availableStock) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
