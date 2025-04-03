@@ -686,7 +686,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
+   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone) async {
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
   phoneMap["PHONE_ORDER_ID"]=key;
@@ -719,7 +719,10 @@ bool customerDetailsLoading=false;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
   phoneMap["DND_STATUS"]=customerData.dndStatus;
   phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
- db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
+  await db.collection("PHONE_ORDERS").doc(key).set({
+    ...phoneMap,
+    "VIEWED_BY": null,
+  });
 notifyListeners();
 }
    Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
@@ -849,6 +852,7 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
     "RESCHEDULE_ADDED_BY_NAME":userData["userName"]??"",
     "RESCHEDULE_ADDED_BY_PHONE":userData["phoneNumber"]??"",
     "PHONE_ORDER_STATUS":"PENDING",
+    "VIEWED_BY":null,
     "STATUS":"PENDING",
     "ADDED_DATE":rescheduleDate,
     "ADDED_DATE_MILLI":rescheduleDate.microsecondsSinceEpoch,
@@ -944,6 +948,38 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
   }
     
 }
+
+   Stream<int> getNotViewedPendingOrdersStream(String routeNumber) {
+     DateTime now = DateTime.now();
+     DateTime firstDate = DateTime(now.year, now.month, now.day);
+     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+     return db
+         .collection("PHONE_ORDERS")
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .where("VIEWED_BY", isNull: true)
+         .snapshots()
+         .map((snapshot) {
+       return snapshot.size;
+     });
+   }
+
+
+   Future<void> markOrdersAsViewed(String userId) async {
+
+     WriteBatch batch = FirebaseFirestore.instance.batch();
+     for (var order in filterSaleManPhoneOrdersList) {
+       DocumentReference orderRef =
+      db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
+       batch.update(orderRef, {
+         "VIEWED_BY": FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+       });
+     }
+     await batch.commit();
+   }
+
    searchPhoneOrdersList(String item){
      filterSaleManPhoneOrdersList = saleManPhoneOrdersList.where((element) =>
      element.buildingName.toLowerCase().contains(item.toLowerCase()) ||

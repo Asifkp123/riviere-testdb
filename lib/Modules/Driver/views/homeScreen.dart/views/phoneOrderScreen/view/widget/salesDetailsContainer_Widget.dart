@@ -82,19 +82,26 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                  SizedBox(
                   child: Row(
                     children: [
-                      customerData.dndStatus=="YES"? const Icon(
-                        Icons.remove_circle,
-                        size: 14,
-                        color: red30000,
-                      ):const SizedBox.shrink(),
-                      const CircleAvatar(
-                        backgroundColor: yellowD200,
-                        radius: 6,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/markVacation_Img.png'),
-                            color: whiteFFFF,
-                            size: 4),
-                      ),
+                      if (customerData.dndStatus == "YES")
+                        const Icon(
+                          Icons.remove_circle,
+                          size: 13.5,
+                          color: red30000,
+                        ),
+
+                      if (customerData.customerStatus == "VACATION")
+                        CircleAvatar(
+                          radius: 6,
+                          backgroundColor: yellowD200,
+                          child: Center(
+                            child: Image.asset(
+                              'assets/icons/markVacation_Img.png',
+                              color: whiteFFFF,
+                              fit: BoxFit.cover,
+                              scale: 6,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
