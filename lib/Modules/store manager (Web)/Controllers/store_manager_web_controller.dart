@@ -591,6 +591,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     loadedEmptyFiveGallonBottleWareHouseController.clear();
     unloadedFiveGallonBottleWareHouseController.clear();
     unloadedEmptyFiveGallonBottleWareHouseController.clear();
+    loadedEmptyFiveGallonBottleController.clear();
+    loadingFiveGallonBottleController.clear();
+    loadingFiveGallonBottleController.clear();
+    unloadedEmptyFiveGallonBottleController.clear();
 
     for (var product in warehouseLoadedList) {
       product.controller.clear();
@@ -1302,6 +1306,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     getStoreManagerApprovalPendingRoute();
     getStoreManagerApprovalPendingExecutive();
+    fetchTransferData();
     notifyListeners();
   }
 
@@ -1569,17 +1574,17 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
           .get();
 
-      print("Inventory documents found: ${inventoryQuery.docs.length}");
+
 
       if (inventoryQuery.docs.isNotEmpty) {
         var doc = inventoryQuery.docs.first;
         print("Inventory document ID: ${doc.id}");
 
         List<dynamic> otherProducts = doc.get("OTHER_PRODUCTS") ?? [];
-        print("Current OTHER_PRODUCTS count: ${otherProducts.length}");
+
 
         int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
-        print("Product found at index: $productIndex");
+
 
         if (productIndex >= 0) {
           Map<String, dynamic> productData = otherProducts[productIndex];
@@ -1587,7 +1592,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           int newQuantity = currentQuantity + quantityChange;
           print("Inventory quantity before: $currentQuantity, after: $newQuantity");
 
-          // FIXED: Using runTransaction for atomic updates
           await db.runTransaction((transaction) async {
             DocumentReference inventoryRef = db.collection("STOCK_TRANSFER").doc(doc.id);
             DocumentSnapshot snapshot = await transaction.get(inventoryRef);
@@ -1605,21 +1609,20 @@ class StoreManagerWebProvider with ChangeNotifier {
                 updatedProducts[index] = product;
 
                 transaction.update(inventoryRef, {"OTHER_PRODUCTS": updatedProducts});
-                print("Transaction updating inventory product at index $index");
+
               }
             }
           });
 
-          // FIXED: Verify the update
+
           DocumentSnapshot verifyDoc = await db.collection("STOCK_TRANSFER").doc(doc.id).get();
           List<dynamic> updatedProducts = verifyDoc.get("OTHER_PRODUCTS") ?? [];
           int updatedIndex = updatedProducts.indexWhere((item) => item['productId'] == productId);
           if (updatedIndex >= 0) {
-            print("After update - Inventory quantity: ${updatedProducts[updatedIndex]['quantity']}");
+
           }
 
         } else if (quantityChange > 0) {
-          // Only add new product if adding stock
           List<dynamic> updatedProducts = List.from(otherProducts);
           updatedProducts.add({
             'productName': productName,
@@ -1741,7 +1744,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     int fiveGallonQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
     if (fiveGallonQuantity <= 0) return;
 
-    print("Updating Loaded Five Gallon Bottle Stock - Quantity: $fiveGallonQuantity");
+
 
     // Update Production Unit and Warehouse
     await _updateFiveGallonStock("Production Unit DXB", null, -fiveGallonQuantity);
@@ -1776,7 +1779,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 // Generic function to update five gallon bottle stock - FIXED
   Future<void> _updateFiveGallonStock(String? unitName, String? type, int quantityChange, {String? typeName}) async {
-    print("Updating Five Gallon Stock - UnitName: $unitName, Type: $type, TypeName: $typeName, Change: $quantityChange");
 
     QuerySnapshot query;
 
@@ -1789,10 +1791,10 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("TYPE", isEqualTo: type)
             .where("TYPE_NAME", isEqualTo: typeName)
             .get();
-        print("Type with name query results: ${query.docs.length}");
+
       } else {
         query = await db.collection("STOCKS").where("TYPE", isEqualTo: type).get();
-        print("Type query results: ${query.docs.length}");
+
       }
     }
 
@@ -1810,13 +1812,13 @@ class StoreManagerWebProvider with ChangeNotifier {
               "FILLED_FIVE_GALLON_BOTTLE_STOCK": currentFilled + quantityChange,
               "LAST_UPDATED": DateTime.now(),
             });
-            print("Transaction updating five gallon stock from $currentFilled to ${currentFilled + quantityChange}");
+
           }
         });
 
         // FIXED: Verify the update
         DocumentSnapshot verifyDoc = await db.collection("STOCKS").doc(docId).get();
-        print("After update - Five gallon stock: ${verifyDoc.get('FILLED_FIVE_GALLON_BOTTLE_STOCK')}");
+
 
         String location = unitName ?? type ?? "Unknown";
         print("$location five gallon update complete");
@@ -1839,10 +1841,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       storeManagerAprovePendingListRoute.clear();
       String regionId = currentStaffDetails?.staffRegionId ?? '';
 
-      // Map to store grouped transfers by route
+
       Map<String, Map<String, dynamic>> routeTransfersMap = {};
 
-      // STOCK_TRANSFER collection query
+
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending", "Closed"])
@@ -1851,23 +1853,19 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('TRANSFER_TO', isEqualTo: "Route")
           .get();
 
-      print("STOCK_TRANSFER docs: ${stockTransferSnapshot.docs.length}");
+
 
       // Process each document
       for (var doc in stockTransferSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         String routeNumber = data['ROUTE_NUMBER'] ?? '';
 
-        // Fix: Properly identify UNLOAD vs LOADED operations
-        // Check if transfer type is explicitly "UNLOAD" (case insensitive)
         bool isUnload = (data['TRANSFER_TYPE'] ?? '').toUpperCase() == 'UNLOADED';
 
-        print("Processing doc: ${doc.id}, Route: $routeNumber, Type: ${data['TRANSFER_TYPE']}, isUnload: $isUnload");
 
         if (routeNumber.isNotEmpty) {
-          // For the first transfer of a route
           if (!routeTransfersMap.containsKey(routeNumber)) {
-            // Calculate initial quantities correctly based on transfer type
+
             int fiveGallonQty = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
             int emptyFiveGallonQty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
 
@@ -1876,8 +1874,6 @@ class StoreManagerWebProvider with ChangeNotifier {
               fiveGallonQty = -fiveGallonQty;
               emptyFiveGallonQty = -emptyFiveGallonQty;
             }
-
-            print("New route $routeNumber: Initial filled bottles: $fiveGallonQty, Empty bottles: $emptyFiveGallonQty");
 
             // Process other products
             List<dynamic> processedProducts = [];
@@ -1898,14 +1894,14 @@ class StoreManagerWebProvider with ChangeNotifier {
               'otherProducts': data['OTHER_PRODUCTS'] ?? [],
               'addedBy': data['ADDED_BY'] ?? '',
               'addedByType': data['ADDED_BY_TYPE'] ?? '',
-              'addedDate': data['ADDED_DATE'], // Store the original Timestamp object
+              'addedDate': data['ADDED_DATE'],
               'transferTo': data['TRANSFER_TO'] ?? '',
               'transferStatus': data['TRANSFER_STATUS'] ?? '',
-              'approvedDate': data['APPROVED_DATE'], // Store the original Timestamp object
+              'approvedDate': data['APPROVED_DATE'],
               'approvedBy': data['APPROVED_BY'] ?? '',
               'approvedUserType': data['APPROVED_USER_TYPE'] ?? '',
-              'documentIds': [doc.id], // Store all document IDs related to this route
-              'items': processedProducts, // Changed from 'allProducts' to 'items'
+              'documentIds': [doc.id],
+              'items': processedProducts,
             };
           } else {
             // For subsequent transfers of the same route
@@ -1926,15 +1922,13 @@ class StoreManagerWebProvider with ChangeNotifier {
               emptyFiveGallonChange = -emptyFiveGallonChange;
             }
 
-            // Debug log for quantity changes
-            print("Existing route $routeNumber: Before update - filled: ${existingRouteData['fiveGallonBottle']}, empty: ${existingRouteData['emptyFiveGallonBottle']}");
-            print("Adding: filled bottles: $fiveGallonChange, empty bottles: $emptyFiveGallonChange");
+
 
             // Update quantities
             existingRouteData['fiveGallonBottle'] = (existingRouteData['fiveGallonBottle'] ?? 0) + fiveGallonChange;
             existingRouteData['emptyFiveGallonBottle'] = (existingRouteData['emptyFiveGallonBottle'] ?? 0) + emptyFiveGallonChange;
 
-            print("After update: filled: ${existingRouteData['fiveGallonBottle']}, empty: ${existingRouteData['emptyFiveGallonBottle']}");
+
 
             // Merge products with proper quantity handling
             if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
@@ -1959,11 +1953,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 }
               }
 
-              // Now, process new products and merge quantities
               for (var product in newProducts) {
                 String productId = product['productId'] ?? '';
                 if (productId.isEmpty) {
-                  // Fallback to PRODUCT_ID if productId is empty
+
                   productId = product['PRODUCT_ID'] ?? '';
                 }
 
@@ -1973,15 +1966,12 @@ class StoreManagerWebProvider with ChangeNotifier {
                     int existingQty = productMap[productId]['quantity'] ?? 0;
                     int newQty = product['quantity'] ?? 0;
 
-                    print("Merging product $productId: Existing qty: $existingQty, New qty: $newQty");
 
                     productMap[productId]['quantity'] = existingQty + newQty;
 
-                    print("After merge: ${productMap[productId]['quantity']}");
                   } else {
                     // New product, add to map
                     productMap[productId] = product;
-                    print("New product added: $productId with quantity: ${product['quantity']}");
                   }
                 }
               }
@@ -2033,7 +2023,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // Create StockTransferClass object with the aggregated data
         StockTransferClass transfer = StockTransferClass(
           id: data['id'],
           routeNumber: data['routeNumber'],
@@ -2049,20 +2038,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           },
           addedBy: data['addedBy'],
           addedByType: data['addedByType'],
-          addedDate: addedDateStr,  // Use the properly converted string
+          addedDate: addedDateStr,
           transferTo: data['transferTo'],
           transferStatus: data['transferStatus'],
-          approvedDate: approvedDateStr,  // Use the properly converted string
+          approvedDate: approvedDateStr,
           approvedBy: data['approvedBy'],
           approvedUserType: data['approvedUserType'],
         );
 
         storeManagerAprovePendingListRoute.add(transfer);
 
-        print("Added route $routeNumber with filled bottles: ${data['fiveGallonBottle']}, empty: ${data['emptyFiveGallonBottle']}");
-      });
 
-      print("Total unique routes found: ${storeManagerAprovePendingListRoute.length}");
+      });
       notifyListeners();
     } catch (e) {
       print("Error fetching transfers: ${e.toString()}");
@@ -2316,13 +2303,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 
-// Implementation of processProducts function
+
   List<dynamic> processProducts(List<dynamic> products, bool isUnload) {
     List<dynamic> processedProducts = [];
 
     for (var product in products) {
       if (product is Map<String, dynamic>) {
-        // Create a copy of the product to avoid modifying the original
+
         Map<String, dynamic> processedProduct = Map<String, dynamic>.from(product);
 
         // Get the quantity
@@ -2336,17 +2323,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         // Set the processed quantity
         processedProduct['quantity'] = quantity;
 
-        // FIX: Make sure we keep the original productId key
+
         if (product['productId'] != null) {
           processedProduct['productId'] = product['productId'];
         }
 
-        // For backward compatibility, also set PRODUCT_ID
+
         processedProduct['PRODUCT_ID'] = product['productId'] ?? '';
 
         processedProducts.add(processedProduct);
 
-        print("Processed product ${processedProduct['productId'] ?? processedProduct['PRODUCT_ID']} with quantity: $quantity (isUnload: $isUnload)");
       }
     }
 
@@ -2365,54 +2351,109 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> loadedAndUnloadedList = [];
 
   Future<void> fetchTransferData() async {
-    // Clear previous data
-    loadedOnlyPendingList.clear();
-    unloadedOnlyPendingList.clear();
-    loadedAndUnloadedList.clear();
+    try {
+      print("Fetching transfer data...");
 
-    // Temporary maps to help identify pairs
-    Map<String, TransferModel> loadedItems = {};
-    Map<String, TransferModel> unloadedItems = {};
+      try {
+        loadedOnlyPendingList.clear();
+        unloadedOnlyPendingList.clear();
+        loadedAndUnloadedList.clear();
 
-    // Get all transfer documents
-    QuerySnapshot snapshot = await FirebaseFirestore.instance.
-    collection('STOCK_TRANSFER')
-        .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("ADDED_BY_TYPE", isEqualTo: "Store Manager").
-    get();
-
-    for (var doc in snapshot.docs) {
-      TransferModel transfer = TransferModel.fromJson(
-          doc.data() as Map<String, dynamic>);
-
-      if (transfer.transferType == "LOADED") {
-        if (unloadedItems.containsKey(transfer.transferId)) {
-          loadedAndUnloadedList.add(transfer);
-          loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
-
-
-          unloadedItems.remove(transfer.transferId);
-        } else {
-          loadedItems[transfer.transferId!] = transfer;
-        }
-      } else if (transfer.transferType == "UNLOADED") {
-        if (loadedItems.containsKey(transfer.transferId)) {
-          loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
-          loadedAndUnloadedList.add(transfer);
-
-          loadedItems.remove(transfer.transferId);
-        } else {
-          unloadedItems[transfer.transferId!] = transfer;
-        }
+      } catch (e) {
+        print("Error clearing previous data: $e");
+        loadedOnlyPendingList = [];
+        unloadedOnlyPendingList = [];
+        loadedAndUnloadedList = [];
       }
+
+      // Temporary maps to help identify pairs
+      Map<String, TransferModel> loadedItems = {};
+      Map<String, TransferModel> unloadedItems = {};
+
+      // Get all transfer documents
+      try {
+        QuerySnapshot snapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+            .get();
+
+        print("Fetched ${snapshot.docs.length} documents from Firebase");
+
+        for (var doc in snapshot.docs) {
+          try {
+            print("Processing document ID: ${doc.id}");
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+            print("Document data: $data");
+
+            TransferModel transfer = TransferModel.fromJson(data);
+
+            print("Transfer Type: ${transfer.transferType}, ID: ${transfer.transferId}");
+
+            if (transfer.transferType == "LOADED") {
+              if (unloadedItems.containsKey(transfer.transferId)) {
+                print("Found matching UNLOADED item for ${transfer.transferId}");
+                loadedAndUnloadedList.add(transfer);
+                loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
+                unloadedItems.remove(transfer.transferId);
+              } else {
+                print("Adding to loadedItems: ${transfer.transferId}");
+                loadedItems[transfer.transferId!] = transfer;
+              }
+            } else if (transfer.transferType == "UNLOADED") {
+              if (loadedItems.containsKey(transfer.transferId)) {
+                print("Found matching LOADED item for ${transfer.transferId}");
+                loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
+                loadedAndUnloadedList.add(transfer);
+                loadedItems.remove(transfer.transferId);
+              } else {
+                print("Adding to unloadedItems: ${transfer.transferId}");
+                unloadedItems[transfer.transferId!] = transfer;
+              }
+            }
+          } catch (e, stackTrace) {
+            print("Error processing document ${doc.id}: $e");
+            print("Stack trace: $stackTrace");
+            // Continue with next document instead of breaking the entire function
+          }
+        }
+      } catch (e, stackTrace) {
+        print("Error fetching documents from Firebase: $e");
+        print("Stack trace: $stackTrace");
+        throw e; // Re-throw to be caught by outer try-catch
+      }
+
+      try {
+        loadedOnlyPendingList.addAll(loadedItems.values);
+        print("loadedOnlyPendingList count: ${loadedOnlyPendingList.length}");
+
+        unloadedOnlyPendingList.addAll(unloadedItems.values);
+        print("unloadedOnlyPendingList count: ${unloadedOnlyPendingList.length}");
+
+        print("loadedAndUnloadedList count: ${loadedAndUnloadedList.length}");
+      } catch (e, stackTrace) {
+        print("Error adding items to lists: $e");
+        print("Stack trace: $stackTrace");
+        throw e;
+      }
+
+      try {
+        notifyListeners();
+        print("Notified listeners");
+      } catch (e, stackTrace) {
+        print("Error notifying listeners: $e");
+        print("Stack trace: $stackTrace");
+        throw e;
+      }
+
+    } catch (e, stackTrace) {
+      print("Overall error in fetchTransferData: $e");
+      print("Stack trace: $stackTrace");
+      // Consider showing an error message to the user
+    } finally {
+      print("fetchTransferData function completed");
     }
-
-    loadedOnlyPendingList.addAll(loadedItems.values);
-
-
-    unloadedOnlyPendingList.addAll(unloadedItems.values);
-
-    notifyListeners();
   }
 
 
@@ -2713,9 +2754,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
               });
 
-              print("Stock updated for product $productId. New stock: ${currentStock + quantityToAdd}");
             } else {
-              print("Product $productId not found in warehouse $warehouseId - creating new entry");
+
 
 
               await db.collection("STOCKS")
@@ -2729,7 +2769,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
               });
 
-              print("Created new product in warehouse. Product: $productId, Stock: $quantityToAdd");
+
             }
           } catch (e) {
             print("Error updating product $productId in STOCKS: $e");
@@ -2742,7 +2782,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantityToAdd = product["quantity"];
 
           try {
-            print("Updating PRODUCTS collection for product: $productId");
+
             DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
 
             if (productDoc.exists) {
@@ -2750,16 +2790,15 @@ class StoreManagerWebProvider with ChangeNotifier {
               int currentStock = data != null && data.containsKey("STOCK") ?
               (data["STOCK"] is int ? data["STOCK"] : int.tryParse(data["STOCK"].toString()) ?? 0) : 0;
 
-              print("Current PRODUCTS stock for product $productId: $currentStock");
 
               await db.collection("PRODUCTS").doc(productId).update({
                 "STOCK": FieldValue.increment(quantityToAdd),
                 "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
               });
 
-              print("PRODUCTS stock updated for product $productId. New stock: ${currentStock + quantityToAdd}");
+
             } else {
-              print("Product $productId not found in PRODUCTS collection - cannot update");
+
               throw Exception("Product with ID $productId not found in the PRODUCTS collection");
 
             }
@@ -3066,12 +3105,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getWarehousePending() async {
     try {
-      // Clear previous data
+
       loadedOnlyPendingListForInventory.clear();
       unloadedOnlyPendingListForInventory.clear();
       loadedAndUnloadedListForInventory.clear();
 
-      // Temporary maps to help identify pairs
+
       Map<String, TransferModel2> loadedItemsForInventory = {};
       Map<String, TransferModel2> unloadedItemsForInventory = {};
 
@@ -3083,10 +3122,23 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("PARTICIPANTS", arrayContains: currentStaffDetails?.staffRegionId)
           .get();
 
-      // Process each document
       for (var doc in snapshot.docs) {
         try {
           Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
+
+          // Fix for the routeNumber and participants fields before creating the model
+          if (docData['ROUTE_NUMBER'] is String) {
+            docData['ROUTE_NUMBER'] = [docData['ROUTE_NUMBER']];
+          }
+
+          if (docData['PARTICIPANTS'] is String) {
+            docData['PARTICIPANTS'] = [docData['PARTICIPANTS']];
+          }
+
+          if (docData['OTHER_PRODUCTS'] is String) {
+            docData['OTHER_PRODUCTS'] = [docData['OTHER_PRODUCTS']];
+          }
+
           TransferModel2 transferForInventory = TransferModel2.fromJson(docData);
 
           // Process based on transfer type
@@ -3108,17 +3160,17 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
         } catch (e, stackTrace) {
-          print("Error processing document ${doc.id}: $e");
+
           print("Stack trace: $stackTrace");
         }
       }
 
-      // Add remaining single items to their respective lists
+
       loadedOnlyPendingListForInventory.addAll(loadedItemsForInventory.values);
       unloadedOnlyPendingListForInventory.addAll(unloadedItemsForInventory.values);
     } catch (e, stackTrace) {
       print("Error in getInventoryPending: $e");
-      print("Stack trace: $stackTrace");
+
     } finally {
       // Notify listeners even if there was an error
       notifyListeners();
@@ -3819,35 +3871,119 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     try {
-      // Query to find the document with the specified TRANSFER_ID
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
+      QuerySnapshot transferSnapshot = await db.collection('STOCK_TRANSFER')
           .where('TRANSFER_ID', isEqualTo: transferId)
           .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        DocumentSnapshot document = querySnapshot.docs.first;
-
-
-        await document.reference.update({
-          "TRANSFER_STATUS": 'Closed',
-        });
-
-        for (var item in storeManagerAprovePendingListRoute) {
-          if (item.transferId == transferId) {
-            item.transferStatus = "Closed";
-            break;
-          }
-        }
-
-        notifyListeners();
-      } else {
+      if (transferSnapshot.docs.isEmpty) {
         print("No document found with TRANSFER_ID: $transferId");
+        return;
       }
+
+      DocumentSnapshot transferDoc = transferSnapshot.docs.first;
+      String routeNumber = transferDoc['ROUTE_NUMBER'];
+
+      DateTime today = DateTime.now();
+      DateTime startOfDay = DateTime(today.year, today.month, today.day);
+
+      QuerySnapshot routeTransfers = await db.collection('STOCK_TRANSFER')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('TRANSFER_STATUS', whereIn: ['Pending', 'Approval Pending'])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .get();
+
+      WriteBatch batch = db.batch();
+      getStoreManagerApprovalPendingRoute();
+      List<String> updatedTransferIds = [];
+
+      for (var doc in routeTransfers.docs) {
+        batch.update(doc.reference, {"TRANSFER_STATUS": 'Closed'});
+        updatedTransferIds.add(doc['TRANSFER_ID']);
+        print("Updating document with ID: ${doc['TRANSFER_ID']}");
+      }
+
+      await batch.commit();
+
+      for (var item in storeManagerAprovePendingListRoute) {
+        if (updatedTransferIds.contains(item.transferId)) {
+          item.transferStatus = "Closed";
+        }
+      }
+
+      notifyListeners();
+      print("Updated ${routeTransfers.docs.length} documents for route $routeNumber");
+
     } catch (e) {
       print("Firestore Error: $e");
     }
   }
+
+  // executive closing function ...
+
+  Future<void> closedExecutiveStockTranfer(String? transferId) async {
+    if (transferId == null || transferId.isEmpty) {
+      print("Error: transferId is null or empty");
+      return;
+    }
+
+    try {
+
+      QuerySnapshot transferSnapshot = await db.collection('STOCK_TRANSFER')
+          .where('TRANSFER_ID', isEqualTo: transferId)
+          .get();
+
+      if (transferSnapshot.docs.isEmpty) {
+        print("No document found with TRANSFER_ID: $transferId");
+        return;
+      }
+
+
+      DocumentSnapshot transferDoc = transferSnapshot.docs.first;
+      String executiveName = transferDoc['SALES_EXECUTIVE_NAME'];
+
+
+      DateTime today = DateTime.now();
+      DateTime startOfDay = DateTime(today.year, today.month, today.day);
+
+
+      QuerySnapshot executiveTransfers = await db.collection('STOCK_TRANSFER')
+          .where('SALES_EXECUTIVE_NAME', isEqualTo: executiveName)
+          .where('TRANSFER_STATUS', whereIn: ['Pending', 'Approval Pending'])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .get();
+
+      // Use batch update for better performance
+      WriteBatch batch = db.batch();
+      getStoreManagerApprovalPendingExecutive();
+
+      // List to store updated transferIds
+      List<String> updatedTransferIds = [];
+
+      // Update all matching documents
+      for (var doc in executiveTransfers.docs) {
+        batch.update(doc.reference, {"TRANSFER_STATUS": 'Closed'});
+        updatedTransferIds.add(doc['TRANSFER_ID']);
+        print("Updating document with ID: ${doc['TRANSFER_ID']}");
+      }
+
+      // Commit the batch update
+      await batch.commit();
+
+      // Update local UI list
+      for (var item in storeManagerAprovePendingListExecutive) {
+        if (updatedTransferIds.contains(item.transferId)) {
+          item.transferStatus = "Closed";
+        }
+      }
+
+      notifyListeners();
+      print("Updated ${executiveTransfers.docs.length} documents for executive $executiveName");
+
+    } catch (e) {
+      print("Firestore Error: $e");
+    }
+  }
+
 
 
 // salesExecutive names for stocktransfer,,,,,,,,

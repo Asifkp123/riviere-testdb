@@ -729,7 +729,6 @@ class TransferStoreWeb extends StatelessWidget {
                               onPressed: () {
                                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                 final dash = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
-
                                 // Process loaded pet bottles
                                 List<Map<String, dynamic>> loadedPetBottleData = value1.loadingList
                                     .where((item) => item.productCategory == "Pet Bottles" &&
@@ -821,8 +820,17 @@ class TransferStoreWeb extends StatelessWidget {
                             text: 'Continue',
                             onPressed: () {
                               final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                              if (value1.staffType == null || value1.staffType.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Please select a staff type"),
+                                    duration: Duration(seconds: 3),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
 
-                              // Check if at least one item has a count
                               bool hasAtLeastOneCount = false;
 
                               // Check loading five gallon bottles
@@ -953,7 +961,7 @@ class TransferStoreWeb extends StatelessWidget {
                                     MaterialPageRoute(
                                         builder: (_) => TransferPreviewStoreweb()));
                               } else {
-                                // Show snackbar in dMalayalam
+
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text("Please enter at least one Stock"),
