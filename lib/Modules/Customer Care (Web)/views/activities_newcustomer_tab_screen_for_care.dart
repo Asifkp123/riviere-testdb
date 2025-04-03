@@ -62,6 +62,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                       ],
                     ),
                     child: TextField(
+                      controller: provider.activitySearchController,
                       decoration: InputDecoration(
                         prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
                         hintText: "Search Customer Name, ID",
@@ -243,6 +244,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                         print("Selected status: $value");
                       },width/9.3,height/17,baseIconSize,baseFontSize),
 
+
                   sizedBoxWT5,
                   buildDropdownField( 'Status',
                       ['Status 1', 'Status 2', 'Status 3'],
@@ -260,6 +262,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
+                      print("Newcustomer search clicked");
                       provider.fetchInitalActivitySearch("NEW CUSTOMER");
                     },
 

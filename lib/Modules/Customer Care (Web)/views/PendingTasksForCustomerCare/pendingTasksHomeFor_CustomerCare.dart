@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Constants/myColors.dart' as myColors; // Added in previous step
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksCancelledOrdersFor_CC.dart';
 
 import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Widgets/textWidget/texts_widget.dart';
 import '../../../Customer Care Manager(web)/widgets/CustomPendingTaskTabBar.dart';
 import '../../../Customer Care Manager(web)/widgets/customTabsWithSpacesForAssignedtoCallCenter.dart';
 
+
 class PendingTasksHomeForCustomerCare extends StatelessWidget {
-  const PendingTasksHomeForCustomerCare({super.key});
+  const   PendingTasksHomeForCustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +57,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                   vertical: standardPadding / 2,
                 ),
                 decoration: BoxDecoration(
-                  color: whiteFFFF,
+                  color: myColors.whiteFFFF,
                   borderRadius: BorderRadius.circular(standardBorderRadius),
                 ),
                 child: Row(
@@ -70,7 +71,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                         },
                         child: Icon(
                           Icons.arrow_back_ios_new,
-                          color: grey4F4F,
+                          color: myColors.grey4F4F,
                           size: standardIconSize,
                         ),
                       ),
@@ -80,10 +81,10 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text_Widget(
-                        text: "Pending Tasksss",
+                        text: "Pending Tasks",
                         fontSize: standardFontSize * 1.2,
                         fontweight: FontWeight.w600,
-                        color: black1111,
+                        color: myColors.black1111,
                       ),
                     ),
                   ],
@@ -96,130 +97,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                 pendingTasksFrom: true,
               ),
               if (selectedCategory != 'Assigned to Call Center') sizedBoxHT20,
-              if (selectedCategory != 'Assigned to Call Center')
-                Consumer<MainProvider>(builder: (context, mProvider, child) {
-                  final selectedCategory = mProvider.selectedPTCategory;
-                  if (selectedCategory == 'Assigned to Call Center') {
-                    return const SizedBox.shrink();
-                  }
-
-                  return Column(
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        constraints: BoxConstraints(
-                          maxWidth:
-                              constraints.maxWidth - (standardPadding * 2),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Search field
-                            Flexible(
-                              flex: 3,
-                              child: buildSearchField(
-                                45,
-                                30,
-                                constraints.maxWidth * 0.011,
-                                constraints.maxWidth * 0.012,
-                              ),
-                            ),
-
-                            // Date fields group
-                            Flexible(
-                              flex: 8,
-                              child: Row(
-                                children: buildDateFields(
-                                  context,
-                                  mProvider,
-                                  41.0, // height
-                                  30.0, // borderRadius
-                                  18.0, // iconSize
-                                  14.0, // fontSize
-                                  0.0, // width
-                                )
-                                    .map((widget) => Expanded(
-                                          child: widget,
-                                        ))
-                                    .toList(),
-                              ),
-                            ),
-
-                            // Region Dropdown
-                            Flexible(
-                              flex: 2,
-                              child: Consumer<MainProvider>(
-                                builder: (context, value1, child) {
-                                  return buildDropdownField(
-                                    'Select Region',
-                                    ['Region 1', 'Region 2', 'Region 3'],
-                                    value1.selectedRegionNotifier,
-                                    (value) {},
-                                    double.infinity,
-                                    41.0, // height
-                                    14.0, // fontSize (though we're using fixed size now)
-                                    18.0, // iconSize
-                                  );
-                                },
-                              ),
-                            ),
-
-                            // Route Dropdown
-                            Flexible(
-                              flex: 2,
-                              child: Container(
-                                margin: const EdgeInsets.only(right: 8),
-                                child: Consumer<MainProvider>(
-                                  builder: (context, value2, child) {
-                                    return buildDropdownField(
-                                      'Select Route',
-                                      ['Route 1', 'Route 2', 'Route 3'],
-                                      value2.selectedRouteNotifier,
-                                      (value) {},
-                                      double.infinity,
-                                      41.0, // height
-                                      14.0, // fontSize (though we're using fixed size now)
-                                      18.0, // iconSize
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-
-                            // Search Button
-                            Flexible(
-                              flex: 2,
-                              child: Container(
-                                margin: const EdgeInsets.only(right: 8),
-                                child: buildSearchButton(
-                                  41,
-                                  30,
-                                  14.0,
-                                  18.0,
-                                ),
-                              ),
-                            ),
-
-                            // Replay Button
-                            Flexible(
-                              flex: 1,
-                              child: Consumer<MainProvider>(
-                                builder: (context, value, child) {
-                                  return buildReplayButton(
-                                    value,
-                                    41,
-                                    constraints.maxWidth *
-                                        0.011, // Dynamic icon size
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
-                  );
-                }),
+              //
               sizedBoxHT20,
               _getContentForSelectedCategory(
                 Provider.of<MainProvider>(context).selectedPTCategory,
@@ -254,8 +132,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        color: whiteFFFF,
-        border: Border.all(color: grey9B9B),
+        color: myColors.whiteFFFF,
+        border: Border.all(color: myColors.grey9B9B),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -280,17 +158,17 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
               hint,
               style: const TextStyle(
                 fontSize: fixedFontSize, // Fixed font size
-                color: grey5454,
+                color: myColors.grey5454,
               ),
               overflow: TextOverflow.ellipsis,
             ),
             icon: Icon(Icons.keyboard_arrow_down,
-                size: iconSize, color: grey5454),
+                size: iconSize, color: myColors.grey5454),
             style: const TextStyle(
               fontSize: fixedFontSize, // Fixed font size
-              color: grey5454,
+              color: myColors.grey5454,
             ),
-            dropdownColor: whiteFFFF,
+            dropdownColor: myColors.whiteFFFF,
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             items: items.map((String item) {
               return DropdownMenuItem<String>(
@@ -299,7 +177,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                   item,
                   style: const TextStyle(
                     fontSize: fixedFontSize, // Fixed font size
-                    color: grey5454,
+                    color: myColors.grey5454,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -394,8 +272,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        color: whiteFFFF,
-        border: Border.all(color: grey9B9B),
+        color: myColors.whiteFFFF,
+        border: Border.all(color: myColors.grey9B9B),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -421,14 +299,14 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.calendar_month_outlined,
-                    size: iconSize, color: grey5454),
+                    size: iconSize, color: myColors.grey5454),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     dateText,
                     style: const TextStyle(
                       fontSize: 14.0, // Hardcoded to exactly 14
-                      color: grey5454,
+                      color: myColors.grey5454,
                     ),
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center, // Center align the text
@@ -449,7 +327,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       height: height,
       // padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: blue3F9D,
+        color: myColors.blue3F9D,
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: [
           BoxShadow(
@@ -491,7 +369,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: blue3F9D,
+          color: myColors.blue3F9D,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.1),
@@ -517,7 +395,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       case "Call Back":
         return const PendingTaskCallBackForCC();
       case "Assigned to Call Center":
-        return Expanded(child: CustomTabsForAssignedToCallCenter());
+        return const Expanded(child: CustomTabsForAssignedToCallCenter());
       case "Cancelled Orders":
         return const PendingTaskCancelledOrdersForCC();
       default:
@@ -533,7 +411,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
         color: whiteFFFF,
-        border: Border.all(color: grey9B9B),
+        border: Border.all(color: myColors.grey9B9B),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -551,9 +429,9 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       child: TextField(
         style: TextStyle(fontSize: fontSize),
         decoration: InputDecoration(
-          prefixIcon: Icon(Icons.search, color: grey9B9B, size: iconSize),
+          prefixIcon: Icon(Icons.search, color: myColors.grey9B9B, size: iconSize),
           hintText: "Search Customer Name , Id",
-          hintStyle: TextStyle(color: grey9B9B, fontSize: fontSize),
+          hintStyle: TextStyle(color: myColors.grey9B9B, fontSize: fontSize),
           filled: true,
           fillColor: Colors.white,
           contentPadding:
@@ -572,8 +450,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     return Consumer<MainProvider>(
       builder: (context, val, child) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          decoration: const BoxDecoration(
+          padding:  EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration:  BoxDecoration(
             color: whiteFFFF,
           ),
           child: Row(

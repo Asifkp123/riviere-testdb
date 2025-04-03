@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_for_add_custo
 import 'package:riviere/Modules/Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
@@ -156,6 +157,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     Widget? suffix,
     bool readOnly = false,
     VoidCallback? onTap,
+    VoidCallback? onEditingComplete,
     int? maxLength, // Optional: Limit input length
     bool isNumeric = false, // NEW: Option to allow only numbers
   }) {
@@ -202,6 +204,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               ],
             ),
             child: TextFormField(
+              onEditingComplete: onEditingComplete,
               controller: controller,
               focusNode: focusNode,
               keyboardType: keyboardType,
@@ -1577,6 +1580,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             children: [
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Mini Water Dispenser",
+                                                        "Accessories",
+                                                        "Sale",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .miniDispenserSaleController,
                                                   // _customerFormData
@@ -1594,6 +1609,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Mini Water Dispenser",
+                                                        "Accessories",
+                                                        "Facility",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .miniDispenserFacilityController,
                                                   // _customerFormData.floorController,
@@ -1612,6 +1639,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             children: [
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Hot & Cool Dispenser",
+                                                        "Accessories",
+                                                        "Sale",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .hotCoolDispenserSaleController,
                                                   // _customerFormData
@@ -1629,6 +1668,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: _buildFormField(
+                                                  onEditingComplete: () {
+                                                    final adminProvider =
+                                                        Provider.of<
+                                                                AdminProvider>(
+                                                            context,
+                                                            listen: false);
+                                                    log.addProductForCC(
+                                                        "Hot & Cool Dispenser",
+                                                        "Accessories",
+                                                        "Facility",
+                                                        adminProvider);
+                                                  },
                                                   controller: log
                                                       .hotCoolDispenserFacilityController,
                                                   // _customerFormData.floorController,
@@ -2023,8 +2074,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             .spaceBetween,
                                                     children: [
                                                       Text_Widget(
-                                                        text:
-                                                            product.productName,
+                                                        text: product
+                                                            .productName!,
                                                         fontSize: font12,
                                                         fontweight: wt400,
                                                         color: blue3F9D,

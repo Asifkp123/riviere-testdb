@@ -86,8 +86,9 @@ class _ActivitiesCustomTabCareWebState
                   image: "assets/images/pending_actions.png",
                   label: "Pending",
                   index: 0, ontap: () {
+                    print("Pending tapped");
                   carePro.fetchActivityRegions();
-                  carePro.fetchInitalActivities("PENDING");                },
+                  carePro.fetchInitalActivities("Pending");                },
                 ),
                 _buildTab(
                   iconsize: 4,

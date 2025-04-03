@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Information_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
@@ -41,8 +42,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                   image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover),
               color: red30000.withAlpha(5),
             ),
-            child: Consumer<CustomerCareWebMainProvider>(
-              builder: (context,carePro,value) {
+            child: Consumer2<CustomerCareWebMainProvider,PendingTasksProvider>(
+              builder: (context,carePro,pendingTaskPro,value) {
                 return Column(
                   children: [
                     // 1st container
@@ -251,6 +252,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
+                                          ///asif
+                                          pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
+
                                           callNext(
                                               const PendingTasksHomeForCustomerCare(),
                                               context);
