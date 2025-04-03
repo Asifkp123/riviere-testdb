@@ -466,24 +466,20 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text("Customer Details",
-                                        style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: wt500,
-                                            color: blue3F9D)),
-                                    const Icon(
-                                      Icons.keyboard_arrow_right,
-                                      color: blue3F9D,
-                                    )
-                                  ],
-                                ),
-                              ]),
+                          child:  Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text("Customer Details",
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: wt500,
+                                      color: blue3F9D)),
+                              const Icon(
+                                Icons.keyboard_arrow_right,
+                                color: blue3F9D,
+                              )
+                            ],
+                          ),
                         ),
                       );
                     }

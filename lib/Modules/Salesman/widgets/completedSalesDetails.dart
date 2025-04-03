@@ -151,7 +151,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         agreementType: summaryData.agreementType.isNotEmpty?summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():'',
                                         customerData:customerData,
                                         totalAmount: summaryData.grandTotal,
-                                        context: context, billId: summaryData.billId,summaryData: summaryData,
+                                        context: context,
+                                        billId: summaryData.billId,
+                                        summaryData: summaryData,
                                       );
                                     },
                                     child: Container(

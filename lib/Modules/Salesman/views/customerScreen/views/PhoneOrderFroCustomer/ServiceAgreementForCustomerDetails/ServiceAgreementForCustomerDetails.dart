@@ -5,7 +5,10 @@ import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../controllers/customerDetailScreenController.dart';
+import '../../../../../controllers/serviceAgreementController.dart';
+import 'AgreementsScreenForCustomer.dart';
 import 'Widgets/CancelListSalesMen.dart';
 import 'Widgets/ExtraListSalesMen.dart';
 import 'Widgets/LostListSalesMen.dart';
@@ -13,12 +16,13 @@ import 'Widgets/NewListSalesMen.dart';
 import 'Widgets/RetrunListSalesMen.dart';
 
 class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
-  const ServiceAgreementsScreenCustomerDetails({super.key});
+  CustomerDetailsModel customerData;
+   ServiceAgreementsScreenCustomerDetails({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<CustomerdetailscreenProvider>(
-        builder: (context, categoryProvider, child) {
+        builder: (context58, categoryProvider, child) {
           return Scaffold(
             backgroundColor: whiteF7F7,
             appBar: Appbar_Widget(
@@ -33,20 +37,29 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
               child: Column(
                 children: [
-                  ServiceScreenTabbarCustomer(
-                    onCategorySelected: (category) {
-                      categoryProvider.setSelectedCategory(category);
-                    },
-                    ServiceNew: 1,
-                    SerivceExtra: 6,
-                    ServiceReturn: 5,
-                    ServiceLost: 2,
-                    ServiceCancel: 3,
+                  Consumer<ServiceAgreementProviderForSalesMan>(
+                      builder: (context58, serviceProvider, child) {
+                      return ServiceScreenTabbarCustomer(
+                        onCategorySelected: (category) {
+                          categoryProvider.setSelectedCategory(category);
+                          DateTime day=DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                          serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,category.toUpperCase(),firstDate,endDate);
+                          serviceProvider.updateSelectDateExtra(day);
+                        },
+                        ServiceNew:serviceProvider.serviceAgreementsBySalesMan.length,
+                        SerivceExtra:serviceProvider.serviceAgreementsBySalesMan.length,
+                        ServiceReturn:serviceProvider.serviceAgreementsBySalesMan.length,
+                        ServiceLost:serviceProvider.serviceAgreementsBySalesMan.length,
+                        ServiceCancel:serviceProvider.serviceAgreementsBySalesMan.length,
+                      );
+                    }
                   ),
                   sizedBoxHT10,
+                  // categoryProvider.selectedCategory
                   Expanded(
-                    child: getContentForSelectedCategoryDriver(
-                        categoryProvider.selectedCategory),
+                    child: AgreementsScreenForCustomer(customerData: customerData,),
                   ),
                 ],
               ),

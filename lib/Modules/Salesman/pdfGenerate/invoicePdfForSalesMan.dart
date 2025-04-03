@@ -66,7 +66,7 @@ class InvoicePdfExport {
                           ),
                           pw.SizedBox(height: 3),
                           pw.Text(
-                            "TRN: ${customerData.route}_$billId",
+                            "TRN: $billId",
                             style: pw.TextStyle(
                               fontSize: 11,
                               color: PdfColors.black,
@@ -139,7 +139,7 @@ class InvoicePdfExport {
                             ),
                             pw.SizedBox(height: 5),
                             pw.Text(
-                              'Invoice No          : ${customerData.route}_$billId',
+                              'Invoice No          : $billId',
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
@@ -1358,7 +1358,7 @@ class ServiceAgreementsPdfExportInDb {
                           ),
                           pw.SizedBox(height: 3),
                           pw.Text(
-                            "TRN: ${customerData.route}_$billId",
+                            "TRN: $billId",
                             style: pw.TextStyle(
                               fontSize: 11,
                               color: PdfColors.black,
@@ -1431,7 +1431,7 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                             pw.SizedBox(height: 5),
                             pw.Text(
-                              'Invoice No          : ${customerData.route}_$billId',
+                              'Invoice No          : $billId',
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(

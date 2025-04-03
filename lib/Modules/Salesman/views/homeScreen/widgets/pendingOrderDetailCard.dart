@@ -80,12 +80,13 @@ class PendingOrderDetailCard extends StatelessWidget {
                     );
                   }
                   break;
-
                 case "Completed":
                   await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                   break;
-                default:
+                case "Cancelled":
                   await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  break;
+                default:
                   break;
               }
             } catch (error) {

@@ -63,7 +63,8 @@ class BuildingWithFloorsCardList extends StatelessWidget {
                 const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
               ],
-            ):Column(
+            ):
+            Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
