@@ -350,6 +350,7 @@ class AdminProvider with ChangeNotifier {
 
         Map<String, dynamic> stockData = {
           "TYPE": "WAREHOUSE",
+          "UNIT_NAME": "Production Unit DXB",
           "REGION_NAME": regionName,
           "REGION_ID": id,
           "TYPE_NAME": "WAREHOUSE",
