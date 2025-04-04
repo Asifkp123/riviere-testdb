@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -121,4 +122,33 @@ Future<bool?> showExitDialog(BuildContext context) {
       actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
     ),
   );
+}
+
+class CapitalizeFirstLetterFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+
+    String capitalizedText = newValue.text;
+
+    // Find the first non-space character and capitalize it
+    final trimmedText = newValue.text.trimLeft();
+    if (trimmedText.isNotEmpty) {
+      final leadingSpaces = newValue.text.length - trimmedText.length;
+      if (leadingSpaces < newValue.text.length) {
+        capitalizedText =
+            newValue.text.substring(0, leadingSpaces) +
+                trimmedText[0].toUpperCase() +
+                (trimmedText.length > 1 ? trimmedText.substring(1) : '');
+      }
+    }
+
+    return TextEditingValue(
+      text: capitalizedText,
+      selection: newValue.selection,
+    );
+  }
 }

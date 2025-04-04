@@ -691,7 +691,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 children: [
                                   buildPaymentCheckbox(context, 'Cash'),
                                   buildPaymentCheckbox(context, 'Card'),
-                                  buildPaymentCheckbox(context, 'Coupon'),
+                                  // buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),
 
@@ -699,7 +699,6 @@ class SalesDetailsScreen extends StatelessWidget {
                               if (salesmanPro.selectedPaymentTypes.length > 1)
                                 Column(
                                   children: salesmanPro.selectedPaymentTypes.map((payment) {
-                                    print("dchbusbcbjbchejb  "+payment);
                                     return Padding(
                                       padding: const EdgeInsets.only(top:10),
                                       child:  DecoratedBox(

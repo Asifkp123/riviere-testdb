@@ -16,7 +16,11 @@ class LoginScreenForStoreOperator extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   LoginScreenForStoreOperator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  LoginScreenForStoreOperator(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -112,19 +116,26 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Container(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        width: double.infinity,
+        height: 50,
         child: PrimaryButton_Widget_AddProduct(
-          text: "Verify",
+          text: "Send OTP",
           fontSize: 16,
           width: double.infinity,
           height: 50,
           onPressed: authProvider.isLoading
               ? null
               : () {
-            value.checkStoreOperatorLogin(context,);
-                  authProvider.updateMobileNumber(authProvider.mobileController.text);
-                  authProvider.sendOTP(context,addedById,addedByName,addedByPhone);
+                  value.checkStoreOperatorLogin(
+                    context,
+                  );
+                  authProvider
+                      .updateMobileNumber(authProvider.mobileController.text);
+                  authProvider.sendOTP(
+                      context, addedById, addedByName, addedByPhone);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

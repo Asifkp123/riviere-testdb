@@ -30,20 +30,6 @@ class salesReport_dashboardScreen extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // TextEditingController datePickerController = TextEditingController();
-    //
-    // void onTapFunction(BuildContext context) async {
-    //   DateTime? pickedDate = await showDatePicker(
-    //     context: context,
-    //     lastDate: DateTime.now(),
-    //     firstDate: DateTime(2015),
-    //     initialDate: DateTime.now(),
-    //   );
-    //
-    //   if (pickedDate != null) {
-    //     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-    //   }
-    // }
     return Column(
       children: [
         Row(
@@ -60,7 +46,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text_Widget(text: 'Root No :', 
+                  Text_Widget(text: 'Route No :',
                       fontSize: font13,
                   fontweight: wt600,
                    color: blue3F9D,),
@@ -71,7 +57,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
               ),
             ),
             Container(
-              padding: const EdgeInsets.only(left: 12,top: 4),
+              padding: const EdgeInsets.only(left: 12,top: 3),
               height:height/17.5,
               width: width/2.2,
               decoration: BoxDecoration(

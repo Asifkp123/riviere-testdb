@@ -19,7 +19,6 @@ class CustomTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -41,6 +40,7 @@ class CustomTabBar extends StatelessWidget {
                   fontweight: FontWeight.w400,
                   text1: listLength,
                   onPressed: () {
+                    salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Pending");
                     onCategorySelected("Pending");
                     homeProvider.toggleModeBuildingList();
@@ -68,6 +68,7 @@ class CustomTabBar extends StatelessWidget {
                   fontSize: font12,
                   text1: listLength,
                   onPressed: () {
+                    salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Completed");
                     onCategorySelected("Completed");
                     homeProvider.toggleModeBuildingList();
@@ -95,6 +96,7 @@ class CustomTabBar extends StatelessWidget {
                   fontSize: font12,
                   text1: listLength,
                   onPressed: () async {
+                    salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
                     homeProvider.toggleModeBuildingList();

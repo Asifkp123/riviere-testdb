@@ -335,6 +335,7 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                            serviceProvider: serviceProvider,
                                           totalAmount: item.totalPrice,
                                           userPhone: userPhone,
+                                            context: context
                                         );
                                       },
                                       child: Container(
