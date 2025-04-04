@@ -34,13 +34,13 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  buildDropdownField( 'All Enquiries',
-                      ['Status 1', 'Status 2', 'Status 3'],
-                      selectedRouteNotifier,
-                          (value) {
-                        print("Selected status: $value");
-                      },width/9.3,height/17,baseIconSize,baseFontSize),
-                  sizedBoxWT5,
+                  // buildDropdownField( 'All Enquiries',
+                  //     ['Status 1', 'Status 2', 'Status 3'],
+                  //     selectedRouteNotifier,
+                  //         (value) {
+                  //       print("Selected status: $value");
+                  //     },width/9.3,height/17,baseIconSize,baseFontSize),
+                  // sizedBoxWT5,
                   Container(
                     width: width/5.5,
                     height: height/17,
@@ -226,7 +226,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                     },
                   ),
                   sizedBoxWT5,
-                  buildDropdownField( 'Select region',
+                  buildDropdownField( 'Select Region',
                       provider.activityRegionList.map((e) => e.regionName,).toList(),
                       provider.selectedActivityRegion,
                           (value) {
@@ -247,9 +247,10 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
 
                   sizedBoxWT5,
                   buildDropdownField( 'Status',
-                      ['Status 1', 'Status 2', 'Status 3'],
-                      selectedRouteNotifier,
+                      ['Select Status','ACTIVE', 'PENDING'],
+                      provider.SelectedNewStatus,
                           (value) {
+                            provider.SelectedNewStatus.value= value;
                         print("Selected status: $value");
                       },width/9.3,height/17,baseIconSize,baseFontSize),
                   sizedBoxWT5,
@@ -340,132 +341,115 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                 ],
               ),
               sizedBoxHT16,
+
               Consumer<CustomerCareWebMainProvider>(
-                builder: (context,value,child) {
-                  return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        height: height/12.5,
-                        width: width/4.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Total Enquiries", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: value.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/4.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/4.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/4.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Not Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      InkWell(
-                        onTap: () {
-                          value.exportActivityReportToExcel("NEW CUSTOMER",);
-                        },
-                        child: Container(
+                  builder: (context,value,child) {
+                    int activeCustomerCount = value.activityList.where((activity) => activity.customerStatus.toLowerCase() == "active").length;
+                        int pendingCount = value.activityList.length - activeCustomerCount;
+                    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
                           height: height/12.5,
-                          width: width/7.5,
+                          width: width/3.8,
                           decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset("assets/images/excel icon.png",scale:4.5,),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Download",
-                                fontSize: width/108,
-                                fontweight: wt500,
-                                color: Colors.white,
-                              ),
-                            ],
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Total Enquiries", fontSize: width/138,fontweight: FontWeight.w500,),
+                                sizedBoxHT5,
+                                Text_Widget(text: value.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                }
+                        sizedBoxWT5,
+                        Container(
+                          height: height/12.5,
+                          width: width/3.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
+                                sizedBoxHT5,
+                                Text_Widget(text:  activeCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Container(
+                          height: height/12.5,
+                          width: width/3.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                                sizedBoxHT5,
+                                Text_Widget(text: pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        InkWell(
+                          onTap: () {
+                            value.exportActivityReportToExcel("NEW CUSTOMER",);
+                          },
+                          child: Container(
+                            height: height/12.5,
+                            width: width/7.5,
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset("assets/images/excel icon.png",scale:4.5,),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: "Download",
+                                  fontSize: width/108,
+                                  fontweight: wt500,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
               ),
               sizedBoxHT20,
               Flexible(
@@ -823,6 +807,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                                     tableCellText( "0", width, height),
                                                     tableCellText(activity.assignedTo, width, height),
 
+
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
@@ -831,15 +816,32 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                                           width: width/18,
                                                           height: height/26,
                                                           decoration: BoxDecoration(
-                                                            color: index==1||index==2?webBC8:webFC7,
+                                                            color:activity.customerStatus.toLowerCase() == "active" ?   webFC7:webBC8,
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
-                                                              child: Text_Widget(text:index==1||index==2? "Not Active":"Active", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                              child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                           ),
                                                         ),
                                                       ),
                                                     ),
+                                                    // TableCell(
+                                                    //   child: Container(
+                                                    //     alignment: Alignment.centerLeft,
+                                                    //     height: height / 15,
+                                                    //     child: Container(
+                                                    //       width: width/18,
+                                                    //       height: height/26,
+                                                    //       decoration: BoxDecoration(
+                                                    //         color: index==1||index==2?webBC8:webFC7,
+                                                    //         borderRadius: BorderRadius.circular(12),
+                                                    //       ),
+                                                    //       child: Center(
+                                                    //           child: Text_Widget(text:index==1||index==2? "Not Active":"Active", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,

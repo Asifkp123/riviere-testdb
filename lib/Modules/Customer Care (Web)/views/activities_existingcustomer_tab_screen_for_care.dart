@@ -510,7 +510,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                     children: [
                       Container(
                         height: height/12.5,
-                        width:width/6.2,
+                        width: width/3.8,
                         decoration: BoxDecoration(
                             color: blueF3FF,
                             borderRadius: BorderRadius.circular(8)
@@ -528,85 +528,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width:width/6.2,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/6.2,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width: width/6.2,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Not Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height/12.5,
-                        width:width/6.2,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Deactivated", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                            ],
-                          ),
-                        ),
-                      ),
+
                       sizedBoxWT5,
                       InkWell(
                         onTap: () {
@@ -798,7 +720,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                             child: Row(
                                               children: [
                                                 Text(
-                                                  "5 Ballon Bottle",
+                                                  "5 Gallon Bottle",
                                                   style: GoogleFonts.poppins(
                                                     color: Colors.black,
                                                     fontWeight: FontWeight.w500,
@@ -1046,11 +968,11 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                           width: width/18,
                                                           height: height/26,
                                                           decoration: BoxDecoration(
-                                                            color: index==1||index==2?webBC8:webFC7,
+                                                            color:activity.customerStatus.toLowerCase() == "active" ?   webFC7:webBC8,
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
-                                                              child: Text_Widget(text:index==1||index==2? "Pending":"Completed", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                              child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                           ),
                                                         ),
                                                       ),
