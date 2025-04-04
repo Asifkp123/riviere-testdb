@@ -980,6 +980,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 // Helper function to update warehouse stock
   Future<void> _updateWarehouseStock(String docId, String productId, int quantityChange) async {
     try {
+      // Update the warehouse stock using increment/decrement
       DocumentSnapshot doc = await db.collection("STOCKS")
           .doc(docId)
           .collection("PRODUCTS")
@@ -987,21 +988,19 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (doc.exists) {
-        // Use FieldValue.increment() which works for both positive and negative values
-        // This is atomic and handles concurrency issues properly
+        // Use FieldValue.increment instead of setting absolute value
         await db.collection("STOCKS")
             .doc(docId)
             .collection("PRODUCTS")
             .doc(productId)
-            .update({"STOCK": FieldValue.increment(quantityChange)});
+            .update({
+          "STOCK": FieldValue.increment(quantityChange),
+          "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
+        });
 
-        // Just for logging purposes, we can calculate before and after
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        int currentStock = data["STOCK"] ?? 0;
-        int newStock = currentStock + quantityChange;
-        print("Warehouse stock updating from $currentStock to expected $newStock for product $productId");
+        print("Warehouse stock updated with increment/decrement: $quantityChange for product $productId");
       } else if (quantityChange > 0) {
-        // Only create new document if adding stock
+        // Only create new document if adding stock (no change needed here)
         QuerySnapshot productQuery = await db.collection("PRODUCTS").where("PRODUCT_ID", isEqualTo: productId).get();
         String productName = "";
         String productCategory = "";
@@ -1018,22 +1017,26 @@ class StoreManagerWebProvider with ChangeNotifier {
             .set({
           "STOCK": quantityChange,
           "PRODUCT_NAME": productName,
-          "PRODUCT_CATEGORY": productCategory
+          "PRODUCT_CATEGORY": productCategory,
+          "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
         });
 
         print("New warehouse product created with stock: $quantityChange");
       } else {
-        // This handles the case where we're trying to decrement a product that doesn't exist
         print("Cannot decrement stock for non-existent product: $productId");
       }
+
+      // Remove the inventory synchronization code to prevent overwriting
+      // Just let inventory and warehouse update independently with increment/decrement
     } catch (e) {
-      print("Error updating warehouse stock: $e");
+      print("Error updating warehouse: $e");
     }
   }
 
 // Helper function to update inventory documents
   Future<void> _updateInventoryDocuments(String productId, int quantityChange, String productName) async {
     try {
+      // Update the inventory document
       QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
@@ -1045,13 +1048,20 @@ class StoreManagerWebProvider with ChangeNotifier {
         int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
 
         if (productIndex >= 0) {
-          Map<String, dynamic> productData = otherProducts[productIndex];
-          int currentQuantity = productData['quantity'] ?? 0;
+          // Use a temporary list to avoid direct modification
+          List<dynamic> updatedProducts = List.from(otherProducts);
+
+          // Get current quantity and add the change
+          int currentQuantity = updatedProducts[productIndex]['quantity'] ?? 0;
           int newQuantity = currentQuantity + quantityChange;
 
-          List<dynamic> updatedProducts = List.from(otherProducts);
-          updatedProducts[productIndex] = {...productData, 'quantity': newQuantity};
+          // Update the quantity
+          updatedProducts[productIndex] = {
+            ...updatedProducts[productIndex],
+            'quantity': newQuantity
+          };
 
+          // Update the document
           await db.collection("STOCK_TRANSFER").doc(doc.id).update({
             "OTHER_PRODUCTS": updatedProducts
           });
@@ -1070,9 +1080,64 @@ class StoreManagerWebProvider with ChangeNotifier {
           });
           print("New product added to inventory with quantity: $quantityChange");
         }
+
+        // IMPORTANT: Also update warehouse with the same change
+        // Find the warehouse document
+        QuerySnapshot warehouseQuery = await db.collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+            .get();
+
+        if (warehouseQuery.docs.isNotEmpty) {
+          String warehouseDocId = warehouseQuery.docs.first.id;
+
+          // Update the warehouse product with the same quantity change
+          DocumentSnapshot warehouseProductDoc = await db.collection("STOCKS")
+              .doc(warehouseDocId)
+              .collection("PRODUCTS")
+              .doc(productId)
+              .get();
+
+          if (warehouseProductDoc.exists) {
+            // Update existing product
+            await db.collection("STOCKS")
+                .doc(warehouseDocId)
+                .collection("PRODUCTS")
+                .doc(productId)
+                .update({
+              "STOCK": FieldValue.increment(quantityChange),
+              "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
+            });
+
+            print("Warehouse stock synchronized with inventory: $quantityChange for product $productId");
+          } else if (quantityChange > 0) {
+            // Create new product entry if it doesn't exist
+            QuerySnapshot productQuery = await db.collection("PRODUCTS").where("PRODUCT_ID", isEqualTo: productId).get();
+            String productName = "";
+            String productCategory = "";
+
+            if (productQuery.docs.isNotEmpty) {
+              productName = productQuery.docs.first.get("NAME") ?? "";
+              productCategory = productQuery.docs.first.get("PRODUCT_CATEGORY") ?? "";
+            }
+
+            await db.collection("STOCKS")
+                .doc(warehouseDocId)
+                .collection("PRODUCTS")
+                .doc(productId)
+                .set({
+              "STOCK": quantityChange,
+              "PRODUCT_NAME": productName,
+              "PRODUCT_CATEGORY": productCategory,
+              "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
+            });
+
+            print("New warehouse product created and synchronized with inventory: $quantityChange");
+          }
+        }
       }
     } catch (e) {
-      print("Error updating inventory: $e");
+      print("Error updating inventory and warehouse: $e");
     }
   }
 
