@@ -875,6 +875,7 @@ class ServiceAgreementsPdfExportInDb {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
+    required BuildContext context,
   }) async {
     // Create a PDF document
     try{
@@ -1230,9 +1231,11 @@ class ServiceAgreementsPdfExportInDb {
       int randomNumber = random.nextInt(99);
       final pdfBytes = await pdf.save();
       await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
-      serviceProvider.isLoadingPdf(false);
+      SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+      salesManProvider.agreementLoader(true);
     }catch(e){
-      serviceProvider.isLoadingPdf(false);
+      SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+      salesManProvider.agreementLoader(true);
     }
   }
 
@@ -1241,20 +1244,20 @@ class ServiceAgreementsPdfExportInDb {
 
     List<List<String>> tableData = [];
     // Add table headers
-    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY"]);
+    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
+        '--',
         'Deposit',
-        (agreementData.fiveGallonBottle.deposit).toStringAsFixed(2),
         agreementData.fiveGallonBottle.deposit.toString(),
       ]);
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
         'Five Gallon',
+        '--',
         'Facility',
-        '0',
         agreementData.fiveGallonBottle.facility.toString(),
       ]);
     }
@@ -1263,8 +1266,8 @@ class ServiceAgreementsPdfExportInDb {
       tableData.add([
         item.productName,
         // item.plans,
+        "--",
         "Sale",
-        item.plans!="Facility"?item.price.toStringAsFixed(2):"0",
         item.quantity.toString(),
       ]);
     }
@@ -1574,7 +1577,7 @@ class ServiceAgreementsPdfExportInDb {
     for (var item in summaryData.products.values) {
       tableData.add([
         item.productName,
-        item.plans,
+        item.productCategory=="Accessories"? item.plans:"Sale",
         item.price.toStringAsFixed(2),
         item.quantity.toString(),
         (item.price * item.quantity).toStringAsFixed(2)
