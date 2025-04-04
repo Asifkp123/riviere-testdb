@@ -85,16 +85,17 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                   List<Map<String, dynamic>> accessoriesUnloaded = value.accessoriesUnloadingList;
 
                   // Loaded gallon bottles data
-                  int loadedFiveGallon = value.stockTransferData?.fiveGallonBottle ?? 0;
-                  int loadedEmptyFiveGallon = value.stockTransferData?.emptyFiveGallonBottle ?? 0;
+                  int loadedFiveGallon = (value.stockTransferData?.fiveGallonBottle ?? 0).abs();
+                  int loadedEmptyFiveGallon = (value.stockTransferData?.emptyFiveGallonBottle ?? 0).abs();
 
                   // Unloaded gallon bottles data
-                  int unloadedFiveGallon = value.stockTransferData?.unloadedFiveGallonBottle ?? 0;
-                  int unloadedEmptyFiveGallon = value.stockTransferData?.unloadedEmptyFiveGallonBottle ?? 0;
+                  int unloadedFiveGallon = (value.stockTransferData?.unloadedFiveGallonBottle ?? 0).abs();
+                  int unloadedEmptyFiveGallon = (value.stockTransferData?.unloadedEmptyFiveGallonBottle ?? 0).abs();
+
 
                   // Calculate balances
-                  int balanceFiveGallon = loadedFiveGallon - unloadedFiveGallon;
-                  int balanceEmptyFiveGallon = loadedEmptyFiveGallon - unloadedEmptyFiveGallon;
+                  int balanceFiveGallon = (loadedFiveGallon - unloadedFiveGallon).abs();
+                  int balanceEmptyFiveGallon = (loadedEmptyFiveGallon - unloadedEmptyFiveGallon).abs();
 
 
                   bool showLoaded = value.showLoaded;
@@ -493,8 +494,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           Bottlestatus_Widget(
                               showDamagedSection: true,
                               title: '5 Gallon Bottles',
-                              filledCount: '$balanceFiveGallon',
-                              emptyCount: '$balanceEmptyFiveGallon',
+                              filledCount: '${balanceFiveGallon.abs()}',
+                              emptyCount: '${balanceEmptyFiveGallon.abs()}',
                               damagedCount: '0'
                           ),
                           sizedBoxHT15,

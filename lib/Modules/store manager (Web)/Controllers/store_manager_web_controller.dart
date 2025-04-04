@@ -2375,7 +2375,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         QuerySnapshot snapshot = await FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("TRANSFER_STATUS", isEqualTo: "Pending")
-            .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
             .get();
 
         print("Fetched ${snapshot.docs.length} documents from Firebase");

@@ -3,9 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 import 'package:riviere/Modules/Store%20Operator/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+
+import 'DbProviderForStoreOperator.dart';
 
 class AuthProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -271,7 +274,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         ),
       );
     }
-
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    provider.loginWithMobile(mobileNumber);
     _isLoading = false;
     notifyListeners();
   }
