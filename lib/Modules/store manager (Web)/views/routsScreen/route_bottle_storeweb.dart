@@ -447,8 +447,8 @@ class RouteBottleStoreweb extends StatelessWidget {
                                       executive == true?
                                       providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
                                       providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
-                                      callNext(TransferStoreWeb(routeVisible: true,), context);
-                                      // provider.showTransferStatusScreen();
+                                      //callNext(TransferStoreWeb(routeVisible: true,), context);
+                                       provider.showTransferStatusScreenForRoute(executive: true);
                                     }),
                               ),
                               sizedBoxWT15,
