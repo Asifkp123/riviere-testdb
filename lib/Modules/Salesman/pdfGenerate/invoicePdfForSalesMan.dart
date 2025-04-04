@@ -143,7 +143,7 @@ class InvoicePdfExport {
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
-                              'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
+                              'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
@@ -1232,10 +1232,10 @@ class ServiceAgreementsPdfExportInDb {
       final pdfBytes = await pdf.save();
       await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-      salesManProvider.agreementLoader(true);
+      salesManProvider.agreementLoader(false);
     }catch(e){
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-      salesManProvider.agreementLoader(true);
+      salesManProvider.agreementLoader(false);
     }
   }
 
@@ -1437,7 +1437,7 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                             pw.Text(
                               // 'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
-                              'Payment Mode  : -----',
+                              'Payment Mode  : ${summaryData.paymentsTypes.join(", ")}',
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
@@ -1526,8 +1526,7 @@ class ServiceAgreementsPdfExportInDb {
         },
       ),
     );
-    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-    salesManProvider.invoiceLoader(false);
+
     // Generate random number for the filename
     var random = Random();
     int randomNumber = random.nextInt(99);
@@ -1537,6 +1536,8 @@ class ServiceAgreementsPdfExportInDb {
 
     // Share the PDF using Printing package
     await Printing.sharePdf(bytes: pdfBytes, filename: 'invoice$randomNumber.pdf');
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+    salesManProvider.invoiceLoader(false);
   }
 
   static pw.Widget invoiceItemsTable(SummaryDetailsModel summaryData,CustomerDetailsModel customerData,String agreementType) {

@@ -1237,6 +1237,7 @@ notifyAgreementPdf(bool value){
        selectedPaymentTypes.add(value);
        paymentControllers[value] = TextEditingController();
      }
+     print("nhcbdfubfuvbdgb ${selectedPaymentTypes}");
      notifyListeners();
    }
 
