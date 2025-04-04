@@ -28,7 +28,6 @@ class InventoryStoreOperator extends StatelessWidget {
         final DateTime today = DateTime.now();
         provider.fromDate = today;
         provider.toDate = today;
-        provider.getTransferReport();
         isInitialized = true;
       }
     });
@@ -78,78 +77,44 @@ class InventoryStoreOperator extends StatelessWidget {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Autocomplete<String>(
-                                optionsBuilder: (TextEditingValue textEditingValue) {
-                                  if (textEditingValue.text.isEmpty) {
-                                    return productProvider.productNamesListForReport;
-                                  }
-                                  return productProvider.productNamesListForReport
-                                      .where((productName) =>
-                                      productName.toLowerCase().contains(textEditingValue.text.toLowerCase()))
-                                      .toList();
-                                },
-                                displayStringForOption: (String option) => option,
-                                fieldViewBuilder: (BuildContext context, TextEditingController fieldTextEditingController,
-                                    FocusNode fieldFocusNode, VoidCallback onFieldSubmitted) {
-                                  // Ensure default value persists
-                                  fieldTextEditingController.text = productProvider.productController.text;
+                              child: DropdownButtonHideUnderline(
+                                child: Theme(
+                                  data: Theme.of(context).copyWith(
 
-                                  return TextField(
-                                    textAlign: TextAlign.left,
-                                    focusNode: fieldFocusNode,
-                                    controller: fieldTextEditingController,
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
-                                      border: const OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      hintText: "Select Product",
-                                      suffixIcon: GestureDetector(
-                                        onTap: () {
-                                          fieldTextEditingController.clear();
-                                          fieldFocusNode.requestFocus();
-                                        },
-                                        child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                                      ),
+                                    canvasColor: Colors.white,
+                                  ),
+                                  child: DropdownButton<String>(
+                                    isExpanded: true,
+                                    value: productProvider.productController.text.isEmpty ? null : productProvider.productController.text,
+                                    hint: Padding(
+                                      padding: const EdgeInsets.only(left: 20),
+                                      child: Text("Select Product"),
                                     ),
-                                    style: const TextStyle(fontSize: 14),
-                                  );
-                                },
-                                onSelected: (String selection) {
-                                  productProvider.setSelectedProduct(selection);
-                                },
-                                optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<String> onSelected,
-                                    Iterable<String> options) {
-                                  return Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Material(
-                                      child: Container(
-                                        width: MediaQuery.of(context).size.width - 30,
-                                        height: 200,
-                                        color: Colors.white,
-                                        child: ListView.builder(
-                                          padding: const EdgeInsets.all(10.0),
-                                          itemCount: options.length,
-                                          itemBuilder: (BuildContext context, int index) {
-                                            final String option = options.elementAt(index);
-                                            return ListTile(
-                                              title: Text(option, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                              onTap: () {
-                                                onSelected(option);
-                                              },
-                                            );
-                                          },
-                                        ),
-                                      ),
+                                    icon: Icon(
+                                      Icons.keyboard_arrow_down,
+                                      color: Colors.grey,
                                     ),
-                                  );
-                                },
+                                    style: const TextStyle(fontSize: 14, color: Colors.black),
+                                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                                    items: productProvider.productNamesListForReport.map<DropdownMenuItem<String>>((String value) {
+                                      return DropdownMenuItem<String>(
+                                        value: value,
+                                        child: Text(value),
+                                      );
+                                    }).toList(),
+                                    onChanged: (String? newValue) {
+                                      if (newValue != null) {
+                                        productProvider.setSelectedProduct(newValue);
+                                      }
+                                    },
+                                  ),
+                                ),
                               ),
                             );
                           },
                         ),
                       ),
+
 
                       // Route or Executive ......
                       sizedBoxWT10,
@@ -161,98 +126,62 @@ class InventoryStoreOperator extends StatelessWidget {
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Autocomplete<String>(
-                            optionsBuilder: (TextEditingValue textEditingValue) {
-                              return value1.assignedRoutesForReport
-                                  .where((String item) => item
-                                  .toLowerCase()
-                                  .contains(textEditingValue.text.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption: (String option) => option,
-                            fieldViewBuilder: (BuildContext context,
-                                TextEditingController fieldTextEditingController,
-                                FocusNode fieldFocusNode,
-                                VoidCallback onFieldSubmitted) {
-                              // Set default value
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (fieldTextEditingController.text.isEmpty) {
-                                  fieldTextEditingController.text = value1.selectedOptionForReport;
-                                }
-                              });
+                          child: DropdownButtonHideUnderline(
+                          child: Theme(
+                          data: Theme.of(context).copyWith(
 
-                              return TextField(
-                                textAlign: TextAlign.left,
-                                focusNode: fieldFocusNode,
-                                controller: fieldTextEditingController,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 7),
-                                  border: const OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  hintText: value1.selectedOptionForReport.isEmpty
-                                      ? "Select Item"
-                                      : value1.selectedOptionForReport,
-                                  hintStyle: TextStyle(
+                           canvasColor: Colors.white,
+                                    ),
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value: value1.selectedOptionForReport.isEmpty ? null : value1.selectedOptionForReport,
+                              hint: Padding(
+                                padding: const EdgeInsets.only(left: 20),
+                                child: Text(
+                                  "Select Item",
+                                  style: TextStyle(
                                     color: grey5454,
                                     fontSize: 14,
                                     fontFamily: 'Poppins',
                                     fontWeight: wt500,
                                     height: 0,
                                   ),
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      fieldTextEditingController.clear();
-                                      fieldFocusNode.requestFocus();
-                                    },
-                                    child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                                  ),
                                 ),
-                                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
-                              );
-                            },
-                            onSelected: (String selection) {
-                              value1.selectTypeReport(selection);
-                              // Clear route selection when switching between Route and SalesExecutive
-                              if (value1.selected != null && value1.selected.isNotEmpty) {
-                                value1.selectType('');
-                                routeController.clear();
-                              }
-                              FocusScope.of(context).unfocus();
-                            },
-                            optionsViewBuilder: (BuildContext context,
-                                AutocompleteOnSelected<String> onSelected,
-                                Iterable<String> options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  child: Container(
-                                    width: MediaQuery.of(context).size.width - 30,
-                                    height: 150,
-                                    color: Colors.white,
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.all(10.0),
-                                      itemCount: options.length,
-                                      itemBuilder: (BuildContext context, int index) {
-                                        final String option = options.elementAt(index);
-                                        return ListTile(
-                                          title: Text(option,
-                                              style:
-                                              TextStyle(fontWeight: wt500, color: grey5454,fontSize: 15)),
-                                          onTap: () {
-                                            onSelected(option);
-                                          },
-                                        );
-                                      },
+                              ),
+                              icon: Icon(
+                                Icons.keyboard_arrow_down,
+                                color: Colors.grey,
+                              ),
+                              style: TextStyle(
+                                  fontSize: 14, color: Colors.black
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              items: value1.assignedRoutesForReport.map<DropdownMenuItem<String>>((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(
+                                    value,
+                                    style: TextStyle(
+                                        fontSize: 14, color: Colors.black
                                     ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              }).toList(),
+                              onChanged: (String? newValue) {
+                                if (newValue != null) {
+                                  value1.selectTypeReport(newValue);
+                                  // Clear route selection when switching between Route and SalesExecutive
+                                  if (value1.selected != null && value1.selected.isNotEmpty) {
+                                    value1.selectType('');
+                                    routeController.clear();
+                                  }
+                                  FocusScope.of(context).unfocus();
+                                }
+                              },
+                            ),
                           ),
                         ),
+                      ),
                       ),
                     ],
                   ),
@@ -266,137 +195,87 @@ class InventoryStoreOperator extends StatelessWidget {
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(14),
                     ),
-
                     child: Consumer<DbProviderForStoreOperator>(
                       builder: (context, provider, child) {
-                        // Initialize route list if empty
+
                         if (provider.assignedRoutes.isEmpty) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             provider.getAssignedRoutesForReport();
                           });
                         }
 
-                        return Autocomplete<String>(
-                          optionsBuilder: (TextEditingValue textEditingValue) {
-                            if (provider.assignedRoutes.isEmpty) {
-                              return ['No assigned routes'];
-                            }
-                            return provider.assignedRoutes
-                                .where((String route) => route.toLowerCase().contains(
-                                textEditingValue.text.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption: (String option) => option,
-                          fieldViewBuilder: (BuildContext context,
-                              TextEditingController fieldTextEditingController,
-                              FocusNode fieldFocusNode,
-                              VoidCallback onFieldSubmitted) {
-                            routeController = fieldTextEditingController;
+                        // Set default value from assignedRoutes if available
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (routeController.text.isEmpty && provider.assignedRoutes.isNotEmpty) {
+                            routeController.text = provider.assignedRoutes.first;
+                            provider.selectType(provider.assignedRoutes.first);
+                          }
+                        });
 
-                            // Set default value from assignedRoutes if available
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (fieldTextEditingController.text.isEmpty &&
-                                  provider.assignedRoutes.isNotEmpty) {
-                                fieldTextEditingController.text = provider.assignedRoutes.first;
-                                provider.selectType(provider.assignedRoutes.first);
-                              }
-                            });
+                        String dropdownValue = provider.selectedRoute ??
+                            (provider.assignedRoutes.isNotEmpty ? provider.assignedRoutes.first : '');
 
-                            return TextField(
-                              textAlign: TextAlign.left,
-                              focusNode: fieldFocusNode,
-                              controller: fieldTextEditingController,
-                              onTap: () {
-                                if (fieldTextEditingController.text.isEmpty) {
-                                  fieldFocusNode.requestFocus();
-                                }
-                              },
-                              decoration: InputDecoration(
-                                contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                                border: const OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide.none,
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 23),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.transparent),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: dropdownValue.isEmpty ? null : dropdownValue,
+                                hint: Text(
+                                  "Select Routes",
+                                  style: TextStyle(
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontFamily: 'Poppins',
+                                    fontWeight: wt500,
+                                    height: 0,
+                                  ),
                                 ),
-                                hintText: "Select Routes",
-                                hintStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                  fontWeight: wt500,
-                                  height: 0,
-                                ),
-                                suffixIcon: provider.selected == null || provider.selected.isEmpty
-                                    ? GestureDetector(
-                                  onTap: () async {
-                                    fieldFocusNode.requestFocus();
-                                  },
-                                  child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
-                                )
+                                icon: provider.selected == null || provider.selected.isEmpty
+                                    ? const Icon(Icons.keyboard_arrow_down, color: grey5454)
                                     : GestureDetector(
                                   onTap: () {
                                     provider.selectType('');
-                                    fieldTextEditingController.clear();
+                                    routeController.clear();
                                   },
                                   child: const Icon(Icons.clear, size: 19, color: grey5454),
                                 ),
+                                isExpanded: true,
+                                style: TextStyle(fontWeight: wt400, fontSize: 14, color: grey5454),
+                                dropdownColor: Colors.white,
+                                items: provider.assignedRoutes.isEmpty
+                                    ? [const DropdownMenuItem<String>(
+                                  value: 'No assigned routes',
+                                  child: Text('No assigned routes'),
+                                )]
+                                    : provider.assignedRoutes.map<DropdownMenuItem<String>>((String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(
+                                      value,
+                                      style: TextStyle(fontWeight: wt500, color: grey5454),
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (String? newValue) {
+                                  if (newValue != null) {
+                                    provider.selectType(newValue);
+                                    routeController.text = newValue;
+                                  }
+                                  FocusScope.of(context).unfocus();
+                                },
                               ),
-                              style: TextStyle(fontWeight: wt400, fontSize: 14),
-                            );
-                          },
-                          onSelected: (String selection) {
-                            provider.selectType(selection);
-                            FocusScope.of(context).unfocus();
-                          },
-                          optionsViewBuilder: (BuildContext context,
-                              AutocompleteOnSelected<String> onSelected,
-                              Iterable<String> options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Colors.white,
-                                  ),
-                                  width: MediaQuery.of(context).size.width - 20,
-                                  height: 200,
-                                  child: ListView.builder(
-                                    padding: const EdgeInsets.all(10.0),
-                                    itemCount: options.length,
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final String option = options.elementAt(index);
-
-                                      return GestureDetector(
-                                        onTap: () {
-                                          onSelected(option);
-                                        },
-                                        child: Container(
-                                          color: Colors.white,
-                                          height: 50,
-                                          width: MediaQuery.of(context).size.width - 30,
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(option,
-                                                  style: TextStyle(
-                                                      fontWeight: wt500, color: grey5454)),
-                                              const SizedBox(height: 10),
-                                            ],
-                                             ),
-                                           ),
-                                         );
-                                       },
-                                     ),
-                                   ),
-                                 ),
-                               );
-                             },
-                           );
-                         },
-                       ),
-
-                     ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
 
                 sizedBoxHT10,
                   Consumer<DbProviderForStoreOperator>(builder: (context, filterProvider, child) {
@@ -609,18 +488,26 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
 
 
 
-
-
-// dropDown
 class SalesExecutiveDropdown extends StatefulWidget {
   const SalesExecutiveDropdown({Key? key}) : super(key: key);
-
   @override
   State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
 }
 
 class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   final TextEditingController controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Set controller text to match the provider's selected executive
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      if (provider.selectedExecutive.isNotEmpty) {
+        controller.text = provider.selectedExecutive;
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -632,114 +519,65 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white, // whiteFFFF
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Consumer<StoreManagerWebProvider>(
+      child: Consumer<DbProviderForStoreOperator>(
         builder: (context, provider, child) {
-          return Autocomplete<String>(
-            optionsBuilder: (TextEditingValue textEditingValue) {
-              if (provider.salesExecutiveNames.isEmpty) {
-                return ['No sales executives found'];
-              }
-              return provider.salesExecutiveNames
-                  .where((String name) =>
-                  name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
-                  .toList();
-            },
-            displayStringForOption: (String option) => option,
-            fieldViewBuilder: (BuildContext context,
-                TextEditingController fieldTextEditingController,
-                FocusNode fieldFocusNode,
-                VoidCallback onFieldSubmitted) {
-              return TextField(
-                textAlign: TextAlign.left,
-                focusNode: fieldFocusNode,
-                controller: fieldTextEditingController,
-                onTap: () {
-                  if (fieldTextEditingController.text.isEmpty) {
-                    fieldFocusNode.requestFocus();
-                  }
-                },
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide: BorderSide.none,
-                  ),
-                  hintText: "Select Sales Executive",
-                  hintStyle: TextStyle(
-                    color: const Color(0xFF545454),
+
+          String dropdownValue = provider.selectedExecutive;
+
+
+          if (dropdownValue.isEmpty && provider.salesExecutiveNames.isNotEmpty) {
+            dropdownValue = provider.salesExecutiveNames.first;
+          }
+
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.transparent),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: dropdownValue.isEmpty ? null : dropdownValue,
+                hint: const Text(
+                  "Select Sales Executive",
+                  style: TextStyle(
+                    color: Color(0xFF545454),
                     fontSize: 14,
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w500,
-                    height: 0,
-                  ),
-                  suffixIcon: provider.selectedExecutive.isEmpty
-                      ? GestureDetector(
-                    onTap: () async {
-                      fieldFocusNode.requestFocus();
-                    },
-                    child: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF545454)),
-                  )
-                      : GestureDetector(
-                    onTap: () {
-                      provider.selectExecutive('');
-                      fieldTextEditingController.clear();
-                    },
-                    child: const Icon(Icons.clear, size: 19, color: Color(0xFF545454)),
                   ),
                 ),
-                style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
-              );
-            },
-            onSelected: (String selection) {
-              provider.selectExecutive(selection);
-              FocusScope.of(context).unfocus();
-            },
-            optionsViewBuilder: (BuildContext context,
-                AutocompleteOnSelected<String> onSelected,
-                Iterable<String> options) {
-              return Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: Colors.white,
+                icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF545454)),
+                isExpanded: true,
+                style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14, color: Color(0xFF545454)),
+                dropdownColor: Colors.white,
+                items: provider.salesExecutiveNames.isEmpty
+                    ? [const DropdownMenuItem<String>(
+                  value: 'No sales executives found',
+                  child: Text('No sales executives found'),
+                )]
+                    : provider.salesExecutiveNames.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(
+                      value,
+                      style: const TextStyle(fontWeight: FontWeight.w500, color: Color(0xFF545454)),
                     ),
-                    width: MediaQuery.of(context).size.width - 20,
-                    height: 200,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(10.0),
-                      itemCount: options.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final String option = options.elementAt(index);
-                        return GestureDetector(
-                          onTap: () {
-                            onSelected(option);
-                          },
-                          child: Container(
-                            color: Colors.white,
-                            height: 50,
-                            width: MediaQuery.of(context).size.width - 30,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(option,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w500, color: Color(0xFF545454))),
-                                const SizedBox(height: 10),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              );
-            },
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    print("Dropdown changed to: $newValue");
+                    provider.selectExecutive(newValue);
+                    controller.text = newValue;
+                  }
+                  FocusScope.of(context).unfocus();
+                },
+              ),
+            ),
           );
         },
       ),

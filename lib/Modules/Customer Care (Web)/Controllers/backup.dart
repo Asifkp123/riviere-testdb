@@ -849,4 +849,86 @@ class CustomerCareWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<Map<String, List<ServiceAgreementModel>>> fetchCustomerAgreements(
+      String customerId) async {
+    Map<String, List<ServiceAgreementModel>> agreements = {
+      'EXTRA': [],
+      'LOST': [],
+      'RETURN': [],
+      'CANCEL': []
+    };
+
+    try {
+      final QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final agreement = ServiceAgreementModel(
+          agreementId: data['AGREEMENT_ID'] ?? '',
+          agreementType: data['AGREEMENT_TYPE'] ?? '',
+          customerId: data['CUSTOMER_ID'] ?? '',
+          customerName: data['CUSTOMER_NAME'] ?? '',
+          customerPhone: data['CUSTOMER_PHONE'] ?? '',
+          customerType: data['CUSTOMER_TYPE'] ?? '',
+          route: data['ROUTE'] ?? '',
+          region: data['REGION'] ?? '',
+          buildingName: data['BUILDING_NAME'] ?? '',
+          buildingNumber: data['BUILDING_NUMBER'] ?? '',
+          addedById: data['ADDED_BY_ID'] ?? '',
+          addedByName: data['ADDED_BY_NAME'] ?? '',
+          totalPrice: (data['TOTAL_PRICE'] ?? 0.0).toDouble(),
+          dsrBottle: data['DSR_BOTTLES'] ?? 0,
+          requiredBottle: data['REQUIRED_BOTTLES'] ?? 0,
+          addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+          products: data['PRODUCTS'],
+          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'],
+        );
+
+        if (agreements.containsKey(agreement.agreementType)) {
+          agreements[agreement.agreementType]!.add(agreement);
+        }
+      }
+
+      // Sort each list by date
+      agreements.forEach((key, list) {
+        list.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+      });
+
+      notifyListeners();
+      return agreements;
+    } catch (e) {
+      print('Error fetching agreements: $e');
+      return agreements;
+    }
+  }
+
+  bool _isLoadingAgreements = false;
+  String? _agreementError;
+  Map<String, List<ServiceAgreementModel>> _customerAgreements = {};
+
+  bool get isLoadingAgreements => _isLoadingAgreements;
+  String? get agreementError => _agreementError;
+  Map<String, List<ServiceAgreementModel>> get customerAgreements =>
+      _customerAgreements;
+
+  Future<void> loadCustomerAgreements(String customerId) async {
+    _isLoadingAgreements = true;
+    _agreementError = null;
+    notifyListeners();
+
+    try {
+      _customerAgreements = await fetchCustomerAgreements(customerId);
+      _agreementError = null;
+    } catch (e) {
+      _agreementError = e.toString();
+      _customerAgreements = {};
+    } finally {
+      _isLoadingAgreements = false;
+      notifyListeners();
+    }
+  }
 }

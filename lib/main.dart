@@ -124,8 +124,7 @@ void main() async {
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"
-          ));
+              measurementId: "G-1QNGDN12YY"));
     }
   } else {
     await Firebase.initializeApp();
@@ -376,7 +375,8 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => DBProviderForStoreManager(),
-    ),ChangeNotifierProvider(
+    ),
+    ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
     ),
   ], child: const MyApp()));
@@ -415,6 +415,8 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForStoreManager(),
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
+            // home: LoginScreenForStoreManager(),
+            // home: HomeScreenForAdmin(),
           );
         });
   }

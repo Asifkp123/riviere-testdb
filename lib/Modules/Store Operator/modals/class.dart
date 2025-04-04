@@ -358,6 +358,7 @@ class TransferReportClass {
       this.total,
       );
   }
+
 class ReportClass {
   final String date;
   final String time;

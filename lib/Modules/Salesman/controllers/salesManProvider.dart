@@ -163,11 +163,48 @@ class SalesManProvider extends ChangeNotifier{
      selectedCancelReason = reason;
      notifyListeners();
    }
+
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
     HashMap<String, Object> phoneOrderMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
+    final cancelMapForCustomerCare = {
+      'CUSTOMER_ID': customerData.customerId,
+      'BUILDING_NAME': customerData.buildingName,
+      'CUSTOMER_CATEGORY': customerData.classification,
+      'DELIVERY_DAY': customerData.serviceDay,
+      'FLOOR': customerData.floor,
+      'NAME': customerData.customerName,
+      'PHONE': customerData.customerPhone,
+      'REGION': customerData.region,
+      'ROOM_NUMBER': customerData.roomNumber,
+      'ROUTE':customerData.route,
+      'ADDED_BY_NAME':userData["userName"]??"",
+      'ADDED_BY_ID':userData["userId"]??"",
+      'SEARCHABLE_FIELD': [
+        customerData.customerName.toLowerCase(),
+        customerData.customerPhone,
+        customerData.customerId,
+      ],
+      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+
+
+      'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALL_TYPE': "CANCELLED_ORDER",
+    };
+
+
+
+
+
+
+
+
+
+
+
     cancelMap["BILL_ID"]="${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
     cancelMap["ADDED_BY_NAME"]=userData["userName"]??"";
@@ -218,6 +255,11 @@ class SalesManProvider extends ChangeNotifier{
     }else{
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
     }
+
+    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(cancelMapForCustomerCare,SetOptions(merge: true));
+
+
+
 notifyListeners();
   }
 

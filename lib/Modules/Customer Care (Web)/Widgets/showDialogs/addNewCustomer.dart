@@ -1586,11 +1586,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                                 AdminProvider>(
                                                             context,
                                                             listen: false);
-                                                    log.addProductForCC(
-                                                        "Mini Water Dispenser",
-                                                        "Accessories",
-                                                        "Sale",
-                                                        adminProvider);
+                                                    // log.addProductForCC(
+                                                    //     "Mini Water Dispenser",
+                                                    //     "Accessories",
+                                                    //     "Sale",
+                                                    //     adminProvider);
                                                   },
                                                   controller: log
                                                       .miniDispenserSaleController,
@@ -1615,11 +1615,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                                 AdminProvider>(
                                                             context,
                                                             listen: false);
-                                                    log.addProductForCC(
-                                                        "Mini Water Dispenser",
-                                                        "Accessories",
-                                                        "Facility",
-                                                        adminProvider);
+                                                    // log.addProductForCC(
+                                                    //     "Mini Water Dispenser",
+                                                    //     "Accessories",
+                                                    //     "Facility",
+                                                    //     adminProvider);
                                                   },
                                                   controller: log
                                                       .miniDispenserFacilityController,
@@ -1645,11 +1645,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                                 AdminProvider>(
                                                             context,
                                                             listen: false);
-                                                    log.addProductForCC(
-                                                        "Hot & Cool Dispenser",
-                                                        "Accessories",
-                                                        "Sale",
-                                                        adminProvider);
+                                                    // log.addProductForCC(
+                                                    //     "Hot & Cool Dispenser",
+                                                    //     "Accessories",
+                                                    //     "Sale",
+                                                    //     adminProvider);
                                                   },
                                                   controller: log
                                                       .hotCoolDispenserSaleController,
@@ -1674,11 +1674,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                                 AdminProvider>(
                                                             context,
                                                             listen: false);
-                                                    log.addProductForCC(
-                                                        "Hot & Cool Dispenser",
-                                                        "Accessories",
-                                                        "Facility",
-                                                        adminProvider);
+                                                    // log.addProductForCC(
+                                                    //     "Hot & Cool Dispenser",
+                                                    //     "Accessories",
+                                                    //     "Facility",
+                                                    //     adminProvider);
                                                   },
                                                   controller: log
                                                       .hotCoolDispenserFacilityController,

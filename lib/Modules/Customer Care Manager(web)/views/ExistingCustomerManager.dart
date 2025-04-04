@@ -21,8 +21,8 @@ import '../../Customer Care (Web)/Widgets/raise_a_ticket_for_customer.dart';
 import '../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomerManager extends StatelessWidget {
-String cusID;
-   ExistingCustomerManager({super.key,required this.cusID});
+  String cusID;
+  ExistingCustomerManager({super.key, required this.cusID});
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +369,9 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return ShiftCustomer_showDialogue(cusID: cusID,);
+                                        return ShiftCustomer_showDialogue(
+                                          cusID: cusID,
+                                        );
                                       },
                                     );
                                   },
@@ -493,7 +495,9 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return MarkVacation_showDialog(customer: cusID,);
+                                        return MarkVacation_showDialog(
+                                          customer: cusID,
+                                        );
                                       },
                                     );
                                   },
@@ -558,7 +562,9 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return RaiseATicketForCustomer(cusId: cusID,);
+                                        return RaiseATicketForCustomer(
+                                          cusId: cusID,
+                                        );
                                       },
                                     );
                                   },
@@ -738,7 +744,7 @@ String cusID;
                       ConsumptionHistory_Widget(),
                       sizedBoxHT25,
                       //Service Agreements
-                      ServiceAgreement_Widget(),
+                      // ServiceAgreement_Widget(),
                       sizedBoxHT25,
                       //Credit History
                       CreditHistory_Widget(),
