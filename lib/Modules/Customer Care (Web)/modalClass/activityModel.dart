@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+
 class ActivityModel{
   int sl;
   String id;
@@ -46,6 +49,9 @@ class ActivityModel{
   String deliveryDate;
   String customerStatus;
   String customerNextDeliveryDate;
+  Uint8List? photo;
+  String paymentType;
+  String requiredBottles;
 
 
 
@@ -98,7 +104,9 @@ class ActivityModel{
       this.deliveryDate,
       this.customerStatus,
       this.customerNextDeliveryDate,
-      // this.image
+      this.photo,
+      this.paymentType,
+      this.requiredBottles,
 
       );
 

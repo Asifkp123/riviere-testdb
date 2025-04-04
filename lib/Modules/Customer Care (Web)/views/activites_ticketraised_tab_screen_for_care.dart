@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
@@ -993,12 +994,16 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                             context: context,
                                                             builder: (context) {
                                                               print("Customer message+${activity .customerMessage}");
+                                                              print("Customer complaint+${activity .complaintBrief}");
+                                                              print("Customer issue+${activity .issue}");
+                                                              print("Assigned to+${activity .assignedTo}");
                                                               return raise_a_ticket(
                                                                 id: activity.id,
                                                                 customerMessage: activity.customerMessage,
                                                                 issue: activity.issue,
                                                                 briefComplaint: activity.complaintBrief,
                                                                 assignedTo: activity.assignedTo,
+
                                                               );
                                                             },
                                                           );

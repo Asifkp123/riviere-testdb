@@ -1001,12 +1001,14 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                               },
                                               children:List.generate(tval.activityList.length, (index) {
                                                 var activity=tval.activityList[index];
+                                                print("shiffff:  ${activity.shiftedDate}");
                                                 Color colorRow = index.isEven? Colors.white : whiteF4F4;
                                                 return TableRow(
                                                   decoration: BoxDecoration(
                                                     color: colorRow,
                                                   ),
                                                   children: [
+
                                                     tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
                                                     tableCellText(activity. forwardedByName, width, height),
                                                     tableCellText(activity.customerCategory, width, height),
@@ -1022,6 +1024,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.customerFloorNo, width, height),
                                                     tableCellText(activity.customerRoomNo, width, height),
                                                     tableCellText(activity.shiftedDate, width, height),
+
                                                     tableCellText(activity.time, width, height),
                                                     tableCellText(activity.shiftedRegion, width, height),
                                                     tableCellText(activity.shiftedRoute, width, height),
@@ -1031,29 +1034,19 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.shiftedFloor, width, height),
                                                     tableCellText(activity.shiftedRoomNo, width, height),
 
-                                                    // TableCell(
-                                                    //   child: Container(
-                                                    //     alignment: Alignment.centerLeft,
-                                                    //     height: height / 15,
-                                                    //     child: Text(
-                                                    //       "----------",
-                                                    //       style: GoogleFonts.poppins(
-                                                    //         color: Colors.black,
-                                                    //         fontWeight: FontWeight.w500,
-                                                    //         fontSize:  width/ 135,
-                                                    //       ),
-                                                    //     ),
-                                                    //   ),
-                                                    // ),
                                                     tableCellText(activity.assignedTo, width, height),
                                                     TableCell(
                                                       child: InkWell(
                                                         onTap: () {
                                                           print("Tapped  shiftlocation ");
+                                                          tval.updateShiftLocation(activity);
                                                           showDialog(
                                                             context: context,
                                                             builder: (BuildContext context) {
-                                                              return ShiftCustomer_showDialogue(cusID: activity.id);
+                                                              return ShiftCustomer_showDialogue(
+                                                                cusID: activity.id,
+
+                                                              );
                                                             },
                                                           );
 

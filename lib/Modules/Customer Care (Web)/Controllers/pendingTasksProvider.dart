@@ -713,7 +713,10 @@ class PendingTasksProvider with ChangeNotifier {
           map["QUANTITY"]??"-",
           deliveryDate,
           map["CUSTOMER_STATUS"]??"-",
-          map["VACATION_NEXT_DELIVERY_DATE"]??"-"
+          map["VACATION_NEXT_DELIVERY_DATE"]??"-",
+          map["image"],
+        map["PAYMENT_TYPE"]??"-",
+        map["REQUIRED_BOTTLES"]??"-",
 
       ));
 

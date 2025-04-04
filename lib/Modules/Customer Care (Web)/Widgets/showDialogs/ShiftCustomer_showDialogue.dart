@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
@@ -16,7 +17,10 @@ import '../route_dropdown_widget.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
   String cusID;
-   ShiftCustomer_showDialogue({super.key,required this.cusID});
+
+  ShiftCustomer_showDialogue({super.key,required this.cusID,
+
+   });
 
   Future<void> _selectDate(BuildContext context) async {
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -490,7 +494,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: TextFormField(
-
+                               // controller: provider.messageController,
                             initialValue: "Customer Message",
                             decoration: textFieldDecoration,
                             style: textFieldStyle,
@@ -513,7 +517,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 10, top: 7),
                         child: TextFormField(
-                          initialValue: "Customer Message",
+                          // controller: provider.messageController,
+                          initialValue: provider.dsrBottle,
                           decoration: textFieldDecoration.copyWith(
                             contentPadding: const EdgeInsets.only(top: 5),
                           ),
