@@ -4,6 +4,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/myColors.dart' as myColors; // Added in previous step
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksCancelledOrdersFor_CC.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_cancelled_orderForCustomerCare.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Providers/MainProvider.dart';
@@ -42,7 +43,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       const double standardBorderRadius = 30.0;
 
       return Scaffold(
-        backgroundColor: whiteF4F4,
+        backgroundColor: myColors.whiteF4F4,
         body: Padding(
           padding: EdgeInsets.all(standardPadding),
           child: Column(
@@ -346,7 +347,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search, color: whiteFFFF, size: iconSize),
+          Icon(Icons.search, color: myColors.whiteFFFF, size: iconSize),
           const SizedBox(width: 4),
           const Text_Widget(
             text: "Search",
@@ -384,7 +385,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(Icons.replay, color: whiteFFFF, size: iconSize),
+        child: Icon(Icons.replay, color: myColors.whiteFFFF, size: iconSize),
       ),
     );
   }
@@ -397,7 +398,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       case "Assigned to Call Center":
         return const Expanded(child: CustomTabsForAssignedToCallCenter());
       case "Cancelled Orders":
-        return const PendingTaskCancelledOrdersForCC();
+        return const PendingCancelledOrderforcustomercare();
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -410,7 +411,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        color: whiteFFFF,
+        color: myColors.whiteFFFF,
         border: Border.all(color: myColors.grey9B9B),
         boxShadow: [
           BoxShadow(
@@ -452,7 +453,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         return Container(
           padding:  EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration:  BoxDecoration(
-            color: whiteFFFF,
+            color: myColors.whiteFFFF,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

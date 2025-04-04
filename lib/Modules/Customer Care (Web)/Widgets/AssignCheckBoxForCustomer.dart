@@ -61,9 +61,10 @@ class Assigncheckboxforcustomer extends StatelessWidget {
             value: provider.jobRollsList[index].isJobRollSelected,
             activeColor: blue8ED0,
             onChanged: (bool? newValue) {
-              if (newValue != null) {
-                provider.toggleRole(index);
-              }
+              // if (newValue != null) {
+              //   provider.toggleRole(index);
+              // }
+              provider.toggleRole(index);
             },
           ),
         ),

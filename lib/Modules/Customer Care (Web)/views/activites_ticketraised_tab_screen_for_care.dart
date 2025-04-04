@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,6 +14,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../Widgets/showDialogs/raise_a_ticket.dart';
 import 'PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
 class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
@@ -530,6 +532,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
               sizedBoxHT16,
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context1,val,child) {
+                  int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
+                  int pendingCount = val.activityList.length - verifiedCustomerCount;
                   return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
@@ -566,7 +570,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Resolved", fontSize: width/138,fontweight: FontWeight.w500,),
                               sizedBoxHT5,
-                              Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
                         ),
@@ -586,7 +590,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
                               sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              Text_Widget(text:  pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
                         ),
@@ -984,18 +988,39 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.assignedTo, width, height),
                                                     ///edit
                                                     TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                      child: InkWell(
+                                                        onTap: () {
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (context) {
+                                                              print("Customer message+${activity .customerMessage}");
+                                                              print("Customer complaint+${activity .complaintBrief}");
+                                                              print("Customer issue+${activity .issue}");
+                                                              print("Assigned to+${activity .assignedTo}");
+                                                              return raise_a_ticket(
+                                                                id: activity.id,
+                                                                customerMessage: activity.customerMessage,
+                                                                issue: activity.issue,
+                                                                briefComplaint: activity.complaintBrief,
+                                                                assignedTo: activity.assignedTo,
+
+                                                              );
+                                                            },
+                                                          );
+                                                        },
                                                         child: Container(
-                                                          width: width/18,
-                                                          height: height/26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                              child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Container(
+                                                            width: width/18,
+                                                            height: height/26,
+                                                            decoration: BoxDecoration(
+                                                              color: Colors.blueAccent,
+                                                              borderRadius: BorderRadius.circular(8),
+                                                            ),
+                                                            child: Center(
+                                                                child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -1009,11 +1034,11 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                           width: width/18,
                                                           height: height/26,
                                                           decoration: BoxDecoration(
-                                                            color: index==1||index==2?webBC8:webFC7,
+                                                            color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
-                                                              child: Text_Widget(text:index==1||index==2? "Pending":"Resolved", fontSize:  width/ 135,color: Colors.black,)
+                                                              child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                           ),
                                                         ),
                                                       ),

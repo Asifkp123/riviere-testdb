@@ -36,3 +36,34 @@ class VacationStartDateWidget extends StatelessWidget {
     );
   }
 }
+class VacationNextDeliveryDateWidget extends StatelessWidget {
+  const VacationNextDeliveryDateWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        return TextFormField(
+          readOnly: true,
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            hintText: provider.vacationNextDeliveryDate!= null
+                ? DateFormat('dd-MM-yyyy').format(provider.vacationNextDeliveryDate!)
+                : 'Select Next Delivery Date',
+          ),
+          onTap: () async {
+            final DateTime? picked = await showDatePicker(
+              context: context,
+              initialDate: DateTime.now(),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(Duration(days: 365)),
+            );
+            if (picked != null) {
+              provider.setVacationNextDeliveryDate(picked);
+            }
+          },
+        );
+      },
+    );
+  }
+}

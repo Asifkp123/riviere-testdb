@@ -20,10 +20,10 @@ class InventoryStoreOperator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!isInitialized) {
-        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        final provider =
+            Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
         final DateTime today = DateTime.now();
         provider.fromDate = today;
@@ -33,92 +33,117 @@ class InventoryStoreOperator extends StatelessWidget {
     });
     final width = MediaQuery.of(context).size.width;
     return Consumer<DbProviderForStoreOperator>(
-      builder: (context1,value1,child) {
-        List<String> allColumns = [
-          'Date',
-          'Time',
-          if (value1.selectedOptionForReport == 'Sales Executive') "Sales Executive",
-          'Loaded',
-          'Unloaded',
-        ];
-        return Scaffold(
-          backgroundColor: whiteF4F4,
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _buildDateField('From Date', true, context),
-                      ),
-                      sizedBoxWT10,
-                      Expanded(
-                        child: _buildDateField('To Date', false, context),
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+        builder: (context1, value1, child) {
+      List<String> allColumns = [
+        'Date',
+        'Time',
+        if (value1.selectedOptionForReport == 'Sales Executive')
+          "Sales Executive",
+        'Loaded',
+        'Unloaded',
+      ];
+      return Scaffold(
+        backgroundColor: whiteF4F4,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                sizedBoxHT10,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: _buildDateField('From Date', true, context),
+                    ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: _buildDateField('To Date', false, context),
+                    ),
+                  ],
+                ),
+                sizedBoxHT10,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Products DropDown ..............
 
-                      // Products DropDown ..............
-
-                      Expanded(
-                        flex: 3,
-                        child: Consumer<DbProviderForStoreOperator>(
-                          builder: (context, productProvider, _) {
-                            return Container(
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: DropdownButtonHideUnderline(
-                                child: Theme(
-                                  data: Theme.of(context).copyWith(
-
-                                    canvasColor: Colors.white,
+                    Expanded(
+                      flex: 3,
+                      child: Consumer<DbProviderForStoreOperator>(
+                        builder: (context, productProvider, _) {
+                          return Container(
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: Theme(
+                                data: Theme.of(context).copyWith(
+                                  canvasColor: Colors.white,
+                                ),
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value: productProvider
+                                          .productController.text.isEmpty
+                                      ? null
+                                      : productProvider.productController.text,
+                                  hint: Padding(
+                                    padding: const EdgeInsets.only(left: 20),
+                                    child: Text("Select Product"),
                                   ),
-                                  child: DropdownButton<String>(
-                                    isExpanded: true,
-                                    value: productProvider.productController.text.isEmpty ? null : productProvider.productController.text,
-                                    hint: Padding(
-                                      padding: const EdgeInsets.only(left: 20),
-                                      child: Text("Select Product"),
-                                    ),
-                                    icon: Icon(
-                                      Icons.keyboard_arrow_down,
-                                      color: Colors.grey,
-                                    ),
-                                    style: const TextStyle(fontSize: 14, color: Colors.black),
-                                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                                    items: productProvider.productNamesListForReport.map<DropdownMenuItem<String>>((String value) {
-                                      return DropdownMenuItem<String>(
-                                        value: value,
-                                        child: Text(value),
-                                      );
-                                    }).toList(),
-                                    onChanged: (String? newValue) {
-                                      if (newValue != null) {
-                                        productProvider.setSelectedProduct(newValue);
-                                      }
-                                    },
+                                  icon: Icon(
+                                    Icons.keyboard_arrow_down,
+                                    color: Colors.grey,
                                   ),
+                                  style: const TextStyle(
+                                      fontSize: 14, color: Colors.black),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 20),
+                                  borderRadius: BorderRadius.circular(
+                                      8), // Added border radius to dropdown menu
+                                  dropdownColor: Colors.white,
+                                  items: productProvider
+                                      .productNamesListForReport
+                                      .map<DropdownMenuItem<String>>(
+                                          (String value) {
+                                    return DropdownMenuItem<String>(
+                                      value: value,
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding:
+                                            EdgeInsets.symmetric(vertical: 6),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                              8), // Added border radius to each item
+                                        ),
+                                        child: Text(
+                                          value,
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.black),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: (String? newValue) {
+                                    if (newValue != null) {
+                                      productProvider
+                                          .setSelectedProduct(newValue);
+                                    }
+                                  },
                                 ),
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          );
+                        },
                       ),
+                    ),
 
-
-                      // Route or Executive ......
-                      sizedBoxWT10,
-                      Expanded(
+                    // Route or Executive ......
+                    sizedBoxWT10,
+                    Expanded(
                         flex: 2,
                         child: Container(
                           height: 46,
@@ -127,310 +152,361 @@ class InventoryStoreOperator extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: DropdownButtonHideUnderline(
-                          child: Theme(
-                          data: Theme.of(context).copyWith(
-
-                           canvasColor: Colors.white,
-                                    ),
-                            child: DropdownButton<String>(
-                              isExpanded: true,
-                              value: value1.selectedOptionForReport.isEmpty ? null : value1.selectedOptionForReport,
-                              hint: Padding(
-                                padding: const EdgeInsets.only(left: 20),
-                                child: Text(
-                                  "Select Item",
-                                  style: TextStyle(
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontFamily: 'Poppins',
-                                    fontWeight: wt500,
-                                    height: 0,
-                                  ),
-                                ),
+                            child: Theme(
+                              data: Theme.of(context).copyWith(
+                                canvasColor: Colors.white,
                               ),
-                              icon: Icon(
-                                Icons.keyboard_arrow_down,
-                                color: Colors.grey,
-                              ),
-                              style: TextStyle(
-                                  fontSize: 14, color: Colors.black
-                              ),
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
-                              items: value1.assignedRoutesForReport.map<DropdownMenuItem<String>>((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(
-                                    value,
-                                    style: TextStyle(
-                                        fontSize: 14, color: Colors.black
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                              onChanged: (String? newValue) {
-                                if (newValue != null) {
-                                  value1.selectTypeReport(newValue);
-                                  // Clear route selection when switching between Route and SalesExecutive
-                                  if (value1.selected != null && value1.selected.isNotEmpty) {
-                                    value1.selectType('');
-                                    routeController.clear();
-                                  }
-                                  FocusScope.of(context).unfocus();
-                                }
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                      ),
-                    ],
-                  ),
-
-                  sizedBoxHT10,
-                  value1.selectedOptionForReport == 'Sales Executive'
-                      ? SalesExecutiveDropdown()
-                      :
-                  Container(
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Consumer<DbProviderForStoreOperator>(
-                      builder: (context, provider, child) {
-
-                        if (provider.assignedRoutes.isEmpty) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            provider.getAssignedRoutesForReport();
-                          });
-                        }
-
-                        // Set default value from assignedRoutes if available
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (routeController.text.isEmpty && provider.assignedRoutes.isNotEmpty) {
-                            routeController.text = provider.assignedRoutes.first;
-                            provider.selectType(provider.assignedRoutes.first);
-                          }
-                        });
-
-                        String dropdownValue = provider.selectedRoute ??
-                            (provider.assignedRoutes.isNotEmpty ? provider.assignedRoutes.first : '');
-
-                        return Padding(
-                          padding: const EdgeInsets.only(left: 23),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.transparent),
-                            ),
-                            child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
-                                value: dropdownValue.isEmpty ? null : dropdownValue,
-                                hint: Text(
-                                  "Select Routes",
-                                  style: TextStyle(
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontFamily: 'Poppins',
-                                    fontWeight: wt500,
-                                    height: 0,
+                                isExpanded: true,
+                                value: value1.selectedOptionForReport.isEmpty
+                                    ? null
+                                    : value1.selectedOptionForReport,
+                                hint: Padding(
+                                  padding: const EdgeInsets.only(left: 20),
+                                  child: Text(
+                                    "Select Item",
+                                    style: TextStyle(
+                                      color: grey5454,
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                      fontWeight: wt500,
+                                      height: 0,
+                                    ),
                                   ),
                                 ),
-                                icon: provider.selected == null || provider.selected.isEmpty
-                                    ? const Icon(Icons.keyboard_arrow_down, color: grey5454)
-                                    : GestureDetector(
-                                  onTap: () {
-                                    provider.selectType('');
-                                    routeController.clear();
-                                  },
-                                  child: const Icon(Icons.clear, size: 19, color: grey5454),
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: Colors.grey,
                                 ),
-                                isExpanded: true,
-                                style: TextStyle(fontWeight: wt400, fontSize: 14, color: grey5454),
+                                style: TextStyle(
+                                    fontSize: 14, color: Colors.black),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 20),
                                 dropdownColor: Colors.white,
-                                items: provider.assignedRoutes.isEmpty
-                                    ? [const DropdownMenuItem<String>(
-                                  value: 'No assigned routes',
-                                  child: Text('No assigned routes'),
-                                )]
-                                    : provider.assignedRoutes.map<DropdownMenuItem<String>>((String value) {
+                                borderRadius: BorderRadius.circular(
+                                    8), // Main dropdown border radius
+                                menuMaxHeight: 300,
+                                items: value1.assignedRoutesForReport
+                                    .map<DropdownMenuItem<String>>(
+                                        (String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
-                                    child: Text(
-                                      value,
-                                      style: TextStyle(fontWeight: wt500, color: grey5454),
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        // Optional: Add background color for better visibility
+                                        // color: Colors.grey[50],
+                                      ),
+                                      padding:
+                                          EdgeInsets.symmetric(vertical: 6),
+                                      child: Text(
+                                        value,
+                                        style: TextStyle(
+                                            fontSize: 14, color: Colors.black),
+                                      ),
                                     ),
                                   );
                                 }).toList(),
                                 onChanged: (String? newValue) {
                                   if (newValue != null) {
-                                    provider.selectType(newValue);
-                                    routeController.text = newValue;
+                                    value1.selectTypeReport(newValue);
+                                    // Clear route selection when switching between Route and SalesExecutive
+                                    if (value1.selected != null &&
+                                        value1.selected.isNotEmpty) {
+                                      value1.selectType('');
+                                      routeController.clear();
+                                    }
+                                    FocusScope.of(context).unfocus();
                                   }
-                                  FocusScope.of(context).unfocus();
                                 },
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-
+                        )),
+                  ],
+                ),
                 sizedBoxHT10,
-                  Consumer<DbProviderForStoreOperator>(builder: (context, filterProvider, child) {
-                    return Column(
-                      children: [
-                        InkWell(
-                          onTap: () {
-                            print("Manual search - From: ${value1.fromDate} To: ${value1.toDate}");
-                            value1.getTransferReport();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: value1.selectedOptionForReport == 'Sales Executive'
+                          ? SalesExecutiveDropdown()
+                          : Container(
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Consumer<DbProviderForStoreOperator>(
+                                builder: (context, provider, child) {
+                                  if (provider.assignedRoutes.isEmpty) {
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
+                                      provider.getAssignedRoutesForReport();
+                                    });
+                                  }
+
+                                  // Set default value from assignedRoutes if available
+                                  WidgetsBinding.instance
+                                      .addPostFrameCallback((_) {
+                                    if (routeController.text.isEmpty &&
+                                        provider.assignedRoutes.isNotEmpty) {
+                                      routeController.text =
+                                          provider.assignedRoutes.first;
+                                      provider.selectType(
+                                          provider.assignedRoutes.first);
+                                    }
+                                  });
+
+                                  String dropdownValue =
+                                      provider.selectedRoute ??
+                                          (provider.assignedRoutes.isNotEmpty
+                                              ? provider.assignedRoutes.first
+                                              : '');
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(left: 23),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: Colors.transparent),
+                                      ),
+                                      child: DropdownButtonHideUnderline(
+                                        child: DropdownButton<String>(
+                                          value: dropdownValue.isEmpty
+                                              ? null
+                                              : dropdownValue,
+                                          hint: Text(
+                                            "Select Routes",
+                                            style: TextStyle(
+                                              color: grey5454,
+                                              fontSize: 14,
+                                              fontFamily: 'Poppins',
+                                              fontWeight: wt500,
+                                              height: 0,
+                                            ),
+                                          ),
+                                          icon: provider.selected == null ||
+                                                  provider.selected.isEmpty
+                                              ? const Icon(
+                                                  Icons.keyboard_arrow_down,
+                                                  color: grey5454)
+                                              : GestureDetector(
+                                                  onTap: () {
+                                                    provider.selectType('');
+                                                    routeController.clear();
+                                                  },
+                                                  child: const Icon(Icons.clear,
+                                                      size: 19,
+                                                      color: grey5454),
+                                                ),
+                                          isExpanded: true,
+                                          style: TextStyle(
+                                              fontWeight: wt400,
+                                              fontSize: 14,
+                                              color: grey5454),
+                                          dropdownColor: Colors.white,
+                                          items: provider.assignedRoutes.isEmpty
+                                              ? [
+                                                  const DropdownMenuItem<
+                                                      String>(
+                                                    value: 'No assigned routes',
+                                                    child: Text(
+                                                        'No assigned routes'),
+                                                  )
+                                                ]
+                                              : provider.assignedRoutes.map<
+                                                      DropdownMenuItem<String>>(
+                                                  (String value) {
+                                                  return DropdownMenuItem<
+                                                      String>(
+                                                    value: value,
+                                                    child: Text(
+                                                      value,
+                                                      style: TextStyle(
+                                                          fontWeight: wt500,
+                                                          color: grey5454),
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                          onChanged: (String? newValue) {
+                                            if (newValue != null) {
+                                              provider.selectType(newValue);
+                                              routeController.text = newValue;
+                                            }
+                                            FocusScope.of(context).unfocus();
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.search_sharp, color: whiteFFFF),
-                                sizedBoxWT5,
-                                Text(
-                                  "Search",
-                                  style: TextStyle(
-                                      fontSize: font16,
-                                      fontWeight: FontWeight.w500,
-                                      color: whiteFFFF),
-                                ),
-                              ],
-                            ),
-                          ),
+                    ),
+                    sizedBoxWT10,
+                    InkWell(
+                      onTap: () {
+                        print(
+                            "Manual search - From: ${value1.fromDate} To: ${value1.toDate}");
+                        value1.getTransferReport();
+                      },
+                      child: Container(
+                        height: 50,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        if (value1.isLoadinggg)
-                          const Center(child: CircularProgressIndicator())
-                        else if (value1.hasError)
-                          Center(child: Text("Error: ${value1.errorMessage}"))
-                        else if (value1.tableData.isEmpty)
-                            Center(child: Text("No data available"))
-                          else
-                            _buildDataTable(value1.getTableColumns(), value1.tableData)
-                      ],
-                    );
-                  }),
-                ],
-              ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.search_sharp, color: whiteFFFF),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT10,
+                Consumer<DbProviderForStoreOperator>(
+                    builder: (context, filterProvider, child) {
+                  return Column(
+                    children: [
+                      if (value1.isLoadinggg)
+                        Center(
+                            child: Image.asset(
+                          "assets/loading.gif",
+                          scale: 5,
+                        ))
+                      else if (value1.hasError)
+                        Center(child: Text("Error: ${value1.errorMessage}"))
+                      else if (value1.tableData.isEmpty)
+                        Center(child: Text("No data available"))
+                      else
+                        _buildDataTable(
+                            value1.getTableColumns(), value1.tableData)
+                    ],
+                  );
+                }),
+              ],
             ),
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
-
 }
-
-
 
 Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
   return Consumer<DbProviderForStoreOperator>(
       builder: (context, value1, child) {
-        return GestureDetector(
-          onTap: () async {
-            final DateTime? picked = await showDatePicker(
-              context: context,
-              initialDate: isFromDate ? value1.fromDate ?? DateTime.now() : value1.toDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime(2025),
-            );
-            if (picked != null) {
-              if (isFromDate) {
-                value1.fromDate = picked;
-              } else {
-                value1.toDate = picked;
-              }
-              value1.notifyListeners();
-
-
-              if (!isFromDate || (isFromDate && value1.toDate != null)) {
-                // Print dates to debug
-                print("Selected date range - From: ${value1.fromDate} To: ${value1.toDate}");
-                value1.getTransferReport();
-              }
-            }
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: whiteFFFF,
-            ),
-            child: LeftCalendarTextFieldWidget(
-              label: label,
-              iconColor: blue3F9D,
-              isFromDate: isFromDate,
-            ),
-          ),
+    return GestureDetector(
+      onTap: () async {
+        final DateTime? picked = await showDatePicker(
+          context: context,
+          initialDate: isFromDate
+              ? value1.fromDate ?? DateTime.now()
+              : value1.toDate ?? DateTime.now(),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2025),
         );
-      }
-  );
+        if (picked != null) {
+          if (isFromDate) {
+            value1.fromDate = picked;
+          } else {
+            value1.toDate = picked;
+          }
+          value1.notifyListeners();
+
+          if (!isFromDate || (isFromDate && value1.toDate != null)) {
+            // Print dates to debug
+            print(
+                "Selected date range - From: ${value1.fromDate} To: ${value1.toDate}");
+            value1.getTransferReport();
+          }
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: whiteFFFF,
+        ),
+        child: LeftCalendarTextFieldWidget(
+          label: label,
+          iconColor: blue3F9D,
+          isFromDate: isFromDate,
+        ),
+      ),
+    );
+  });
 }
 
 List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
-  return rowData.asMap().map((index, row) {
-    // Print for debugging
-    print("Processing row: $row with length ${row.length}, columnCount: $columnCount");
+  return rowData
+      .asMap()
+      .map((index, row) {
+        // Print for debugging
+        print(
+            "Processing row: $row with length ${row.length}, columnCount: $columnCount");
 
-    List<String> displayRow = List.from(row);
+        List<String> displayRow = List.from(row);
 
-    // Check if this is a footer row (Total row)
-    bool isFooterRow = row.isNotEmpty && row[0] == 'Total';
+        // Check if this is a footer row (Total row)
+        bool isFooterRow = row.isNotEmpty && row[0] == 'Total';
 
-    // Add serial number column (SL)
-    if (isFooterRow) {
-      displayRow.insert(0, ""); // Empty SL cell for Total row
-    } else {
-      displayRow.insert(0, (index + 1).toString());
-    }
+        // Add serial number column (SL)
+        if (isFooterRow) {
+          displayRow.insert(0, ""); // Empty SL cell for Total row
+        } else {
+          displayRow.insert(0, (index + 1).toString());
+        }
 
-    // Ensure row has the correct number of cells
-    while (displayRow.length < columnCount) {
-      displayRow.add('');
-    }
+        // Ensure row has the correct number of cells
+        while (displayRow.length < columnCount) {
+          displayRow.add('');
+        }
 
-    // Create cells for the row
-    List<DataCell> cells = displayRow.map((cellData) {
-      return DataCell(
-        Text_Widget(
-          text: cellData,
-          fontSize: font14,
-          color: isFooterRow ? black2129 : black2129,
-        ),
-      );
-    }).toList();
+        // Create cells for the row
+        List<DataCell> cells = displayRow.map((cellData) {
+          return DataCell(
+            Text_Widget(
+              text: cellData,
+              fontSize: font14,
+              color: isFooterRow ? black2129 : black2129,
+            ),
+          );
+        }).toList();
 
-    return MapEntry(
-      index,
-      DataRow(
-        color: MaterialStateProperty.resolveWith(
+        return MapEntry(
+          index,
+          DataRow(
+            color: MaterialStateProperty.resolveWith(
               (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
-        ),
-        cells: cells,
-      ),
-    );
-  }).values.toList();
+            ),
+            cells: cells,
+          ),
+        );
+      })
+      .values
+      .toList();
 }
-
-
-
 
 List<DataColumn> buildDataColumns(List<String> columnLabels) {
   print("Building columns: $columnLabels");
 
   return [
     DataColumn(
-        label: Text_Widget(text: "SL", fontSize: 16, fontweight: FontWeight.w500, color: whiteFFFF)
-    ),
+        label: Text_Widget(
+            text: "SL",
+            fontSize: 16,
+            fontweight: FontWeight.w500,
+            color: whiteFFFF)),
     ...columnLabels.map((label) {
       return DataColumn(
         label: Text_Widget(
@@ -443,7 +519,6 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
     }).toList(),
   ];
 }
-
 
 Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
   // Add SL column to the column count
@@ -485,9 +560,6 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
   );
 }
 
-
-
-
 class SalesExecutiveDropdown extends StatefulWidget {
   const SalesExecutiveDropdown({Key? key}) : super(key: key);
   @override
@@ -502,7 +574,8 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
     super.initState();
     // Set controller text to match the provider's selected executive
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      final provider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
       if (provider.selectedExecutive.isNotEmpty) {
         controller.text = provider.selectedExecutive;
       }
@@ -524,11 +597,10 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
       ),
       child: Consumer<DbProviderForStoreOperator>(
         builder: (context, provider, child) {
-
           String dropdownValue = provider.selectedExecutive;
 
-
-          if (dropdownValue.isEmpty && provider.salesExecutiveNames.isNotEmpty) {
+          if (dropdownValue.isEmpty &&
+              provider.salesExecutiveNames.isNotEmpty) {
             dropdownValue = provider.salesExecutiveNames.first;
           }
 
@@ -550,24 +622,33 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF545454)),
+                icon: const Icon(Icons.keyboard_arrow_down,
+                    color: Color(0xFF545454)),
                 isExpanded: true,
-                style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14, color: Color(0xFF545454)),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14,
+                    color: Color(0xFF545454)),
                 dropdownColor: Colors.white,
                 items: provider.salesExecutiveNames.isEmpty
-                    ? [const DropdownMenuItem<String>(
-                  value: 'No sales executives found',
-                  child: Text('No sales executives found'),
-                )]
-                    : provider.salesExecutiveNames.map<DropdownMenuItem<String>>((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(
-                      value,
-                      style: const TextStyle(fontWeight: FontWeight.w500, color: Color(0xFF545454)),
-                    ),
-                  );
-                }).toList(),
+                    ? [
+                        const DropdownMenuItem<String>(
+                          value: 'No sales executives found',
+                          child: Text('No sales executives found'),
+                        )
+                      ]
+                    : provider.salesExecutiveNames
+                        .map<DropdownMenuItem<String>>((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(
+                            value,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF545454)),
+                          ),
+                        );
+                      }).toList(),
                 onChanged: (String? newValue) {
                   if (newValue != null) {
                     print("Dropdown changed to: $newValue");

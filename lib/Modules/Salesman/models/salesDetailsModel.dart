@@ -35,6 +35,7 @@ class SummaryDetailsModel {
   double customerPrice;
   double agreementPrice;
   DateTime addedDate;
+  List<dynamic>paymentsTypes;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
 
@@ -49,6 +50,8 @@ class SummaryDetailsModel {
     FiveGallonBottleModel? fiveGallonBottle,
     required this.products,
     required this.addedDate,
+    required this.paymentsTypes,
+
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -102,6 +105,7 @@ class SummaryDetailsModel {
         ? double.tryParse(map['TOTAL_PRICE'] ?? '0') ?? 0.0
         : (map['TOTAL_PRICE'] ?? 0.0),
       addedDate:map['ADDED_DATE'].toDate() ?? DateTime.now(),
+      paymentsTypes: map['PAYMENT_TYPE']??[],
     );
   }
 
@@ -116,6 +120,7 @@ class SummaryDetailsModel {
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
       'TOTAL_PRICE': agreementPrice,
+      'PAYMENT_TYPE': paymentsTypes,
     };
   }
 }

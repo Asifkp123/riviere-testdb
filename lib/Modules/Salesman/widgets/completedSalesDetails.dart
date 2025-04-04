@@ -84,6 +84,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         serviceProvider: serviceProvider,
                                         totalAmount: summaryData.agreementPrice,
                                         userPhone: addedByPhone,
+                                          context: context
                                       );
                                     },
                                     child: Container(

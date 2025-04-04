@@ -566,7 +566,11 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   routeHomeScreen_storeOperator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  routeHomeScreen_storeOperator(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -580,47 +584,51 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
           backgroundColor: whiteF7F7,
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(200),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 0,horizontal: 12),
-              child: Container(
-                color: Colors.white,
-                width: double.infinity,
-                child: Consumer<StoreOperator_provider>(
-                  builder: (context, tabProvider, child) {
-
-                    return TabBar(
-                      onTap: (index) {
-                        tabProvider.updateTabIndex(index);
-                      },
-                      indicatorColor: blue8ED0,
-                      indicatorWeight: 4.0,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      labelColor: black1111,
-                      unselectedLabelColor: Colors.grey,
-                      labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
-                      unselectedLabelStyle:
-                      TextStyle(fontSize: font18, fontWeight: wt500),
-                      dividerColor: Colors.transparent,
-                      isScrollable: false,
-                      tabs: const [
-                        Tab(text: 'Route '),
-                        Tab(text: 'Sales Executive'),
-                      ],
-                    );
-                  },
-                ),
+            child: Container(
+              color: Colors.white,
+              width: double.infinity,
+              child: Consumer<StoreOperator_provider>(
+                builder: (context, tabProvider, child) {
+                  return TabBar(
+                    onTap: (index) {
+                      tabProvider.updateTabIndex(index);
+                    },
+                    indicatorColor: blue8ED0,
+                    indicatorWeight: 4.0,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelColor: black1111,
+                    unselectedLabelColor: Colors.grey,
+                    labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
+                    unselectedLabelStyle:
+                        TextStyle(fontSize: font18, fontWeight: wt500),
+                    dividerColor: Colors.transparent,
+                    isScrollable: false,
+                    tabs: const [
+                      Tab(text: 'Route '),
+                      Tab(text: 'Sales Executive'),
+                    ],
+                  );
+                },
               ),
             ),
           ),
           body: Column(
             children: [
-
               // Expanded TabBarView
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListWidget( addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,currentStaffDetails:value.currentStaffDetails,),
-                    SalesExecutiveList(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+                    RouteListWidget(
+                      addedById: addedById,
+                      addedByName: addedByName,
+                      addedByPhone: addedByPhone,
+                      currentStaffDetails: value.currentStaffDetails,
+                    ),
+                    SalesExecutiveList(
+                      addedByName: addedByName,
+                      addedById: addedById,
+                      addedByPhone: addedByPhone,
+                    ),
                   ],
                 ),
               ),
@@ -632,13 +640,11 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
   }
 }
 
-
 class RouteListWidget extends StatelessWidget {
   final StaffDetailsClass? currentStaffDetails;
   String addedById;
   String addedByName;
   String addedByPhone;
-
 
   final TextEditingController searchController = TextEditingController();
   final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
@@ -665,13 +671,14 @@ class RouteListWidget extends StatelessWidget {
         return "Pending";
       }
 
-
       bool hasPending = false;
       bool hasApprovalPending = false;
       bool hasClosed = false;
 
       for (var doc in querySnapshot.docs) {
-        String status = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+        String status =
+            (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ??
+                "Pending";
         if (status == "Pending") {
           hasPending = true;
         } else if (status == "Approval Pending") {
@@ -680,7 +687,6 @@ class RouteListWidget extends StatelessWidget {
           hasClosed = true;
         }
       }
-
 
       if (hasPending) {
         return "Pending";
@@ -697,15 +703,20 @@ class RouteListWidget extends StatelessWidget {
     }
   }
 
-
-  void _navigateToScreen(BuildContext context, String routeName, String status)async {
-    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+  void _navigateToScreen(
+      BuildContext context, String routeName, String status) async {
+    final provider =
+        Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == "Pending") {
       await provider.getStockTransferForRouteStock(routeName);
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => RoutePendingScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
+          builder: (context) => RoutePendingScreen(
+            addedById: addedById,
+            addedByName: addedByName,
+            addedByPhone: addedByPhone,
+          ),
           settings: RouteSettings(arguments: routeName),
         ),
       );
@@ -716,8 +727,12 @@ class RouteListWidget extends StatelessWidget {
         context,
         MaterialPageRoute(
           builder: (context) => DailyfinalclosingscreenForRoute(
-            routeName: routeName,addedByPhone: addedByPhone,
-            addedById: addedById,addedByName: addedByName, isApprovalPending: status == "Approval Pending",),
+            routeName: routeName,
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
+            isApprovalPending: status == "Approval Pending",
+          ),
           settings: RouteSettings(arguments: routeName),
         ),
       );
@@ -737,313 +752,352 @@ class RouteListWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<DbProviderForStoreOperator>(
-      builder: (context1,value,child) {
-        return FutureBuilder<Map<String, int>>(
-            future: value.getStatusCountsRoute((currentStaffDetails?.staffRoute ?? [])),
-            builder: (context, statusSnapshot) {
+        builder: (context1, value, child) {
+      return FutureBuilder<Map<String, int>>(
+          future: value
+              .getStatusCountsRoute((currentStaffDetails?.staffRoute ?? [])),
+          builder: (context, statusSnapshot) {
             return filteredRoutesNotifier.value.isEmpty
                 ? Center(child: Text("No Routes"))
                 : Consumer<DbProviderForStoreOperator>(
-              builder: (context, value, child) {
-                if (!statusSnapshot.hasData) {
-                  return Center(child: CircularProgressIndicator());
-                }
-                Map<String, int> statusCounts = statusSnapshot.data!;
-                return SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      sizedBoxHT15,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Container(
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                          ),
-                          child: TextField(
-                            controller: searchController,
-                            decoration: InputDecoration(
-                              hintText: "Search Routes",
-                              prefixIcon: Icon(Icons.search),
-                              suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                                valueListenable: searchController,
-                                builder: (context, value, child) {
-                                  return value.text.isNotEmpty
-                                      ? IconButton(
-                                    icon: Icon(Icons.close, color: Colors.grey),
-                                    onPressed: () {
-                                      searchController.clear();
-                                      FocusScope.of(context).unfocus();
-                                      filteredRoutesNotifier.value = currentStaffDetails?.staffRoute ?? [];
-                                    },
-                                  )
-                                      : SizedBox();
-                                },
-                              ),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            onChanged: (searchText) {
-                              final userRoutes = currentStaffDetails?.staffRoute ?? [];
-                              filteredRoutesNotifier.value = searchText.isEmpty
-                                  ? userRoutes
-                                  : userRoutes
-                                  .where((route) =>
-                                  route.toLowerCase().contains(searchText.toLowerCase()))
-                                  .toList();
-                            },
-                          ),
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color.fromRGBO(44, 63, 157, 1),
-                                Color.fromRGBO(0, 127, 230, 1),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                "Store Status",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Container(
-                                height: 0.5,
+                    builder: (context, value, child) {
+                      if (!statusSnapshot.hasData) {
+                        return Center(
+                            child: Image.asset(
+                          'assets/loading.gif',
+                          scale: 5,
+                        ));
+                      }
+                      Map<String, int> statusCounts = statusSnapshot.data!;
+                      return SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            sizedBoxHT15,
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
                                 decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
                                   gradient: LinearGradient(
                                     colors: [
-                                      Color.fromRGBO(255, 255, 255, 0), // Pure white
-                                      Color.fromRGBO(
-                                          245, 245, 245, 1), // Slightly off-white
-                                      Color.fromRGBO(
-                                          235, 235, 235, 0), // Light grayish-white
+                                      Color.fromRGBO(44, 63, 157, 1),
+                                      Color.fromRGBO(0, 127, 230, 1),
                                     ],
-                                    stops: [
-                                      0.0,
-                                      0.5,
-                                      1.0
-                                    ], // Color stops for equal distribution
-                                    begin: Alignment.topLeft, // Gradient starts here
-                                    end: Alignment.bottomRight, // Gradient ends here
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
                                   ),
                                 ),
-                              ),
-                              SizedBox(height: 10),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                children: [
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Total Routes'] ?? 0,
-                                    label: "Total Routes",
-                                    colors: [
-                                      Color.fromARGB(255, 5, 150, 253),
-                                      Color.fromARGB(255, 0, 127, 230),
-                                    ],
-                                  ),
-                                  sizedBoxWT5,
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Closed'] ?? 0,
-                                    label: "Closed",
-                                    colors: [
-                                      Color.fromARGB(255, 0, 207, 117),
-                                      Color.fromARGB(255, 0, 188, 94),
-                                    ],
-                                  ),
-                                  sizedBoxWT5,
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Pending'] ?? 0,
-                                    label: "Pending",
-                                    colors: [
-                                      Color.fromARGB(255, 255, 0, 0),
-                                      Color.fromARGB(255, 220, 0, 0),
-                                    ],
-                                  ),
-                                  sizedBoxWT5,
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Approval Pending'] ?? 0,
-                                    label: "Approval Pending",
-                                    colors: [
-                                      Color.fromARGB(255, 248, 186, 0),
-                                      Color.fromARGB(255, 246, 169, 0),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(height: 10),
-                      ValueListenableBuilder<List<String>>(
-                        valueListenable: filteredRoutesNotifier,
-                        builder: (context, filteredRoutes, _) {
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            physics: NeverScrollableScrollPhysics(),
-                            itemCount: filteredRoutes.length,
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index) {
-                              final routeName = filteredRoutes[index];
-
-
-                              return FutureBuilder<String>(
-                                  future: getRouteStatus(routeName),
-                                  builder: (context, snapshot) {
-
-                                    String status = snapshot.data ?? "Pending";
-
-                                    Color statusColor = Colors.red;
-                                    if (status == "Approval Pending") {
-                                      statusColor = Colors.orange;
-                                    } else if (status == "Closed") {
-                                      statusColor = Colors.green;
-                                    }
-
-                                    return Padding(
-                                      padding: EdgeInsets.only(bottom: 10),
-                                      child: InkWell(
-                                        onTap: () {
-
-                                          _navigateToScreen(context, routeName, status);
-                                        },
-                                        child: Container(
-                                          margin: EdgeInsets.symmetric(horizontal: 12),
-                                          width: double.infinity,
-                                          height: 53,
-                                          padding: EdgeInsets.symmetric(horizontal: 16),
-                                          decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius: BorderRadius.circular(12),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.10),
-                                                blurRadius: 2,
-                                                offset: Offset(2, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  CircleAvatar(
-                                                    radius: 14,
-                                                    backgroundColor: const Color(0x26008ED0),
-                                                    child: Image.asset(
-                                                      "assets/icons/route-03New.png",
-                                                      scale: 4,
-                                                      color: black0000,
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  FittedBox(
-                                                    child: Text_Widget(
-                                                      text: routeName,
-                                                      fontSize: font14,
-                                                      fontweight: FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              FittedBox(
-                                                child: Text_Widget(
-                                                  text: status,
-                                                  fontSize: font14,
-                                                  fontweight: FontWeight.w600,
-                                                  color: statusColor,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      "Status",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Container(
+                                      height: 0.5,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Color.fromRGBO(
+                                                255, 255, 255, 0), // Pure white
+                                            Color.fromRGBO(245, 245, 245,
+                                                1), // Slightly off-white
+                                            Color.fromRGBO(235, 235, 235,
+                                                0), // Light grayish-white
+                                          ],
+                                          stops: [
+                                            0.0,
+                                            0.5,
+                                            1.0
+                                          ], // Color stops for equal distribution
+                                          begin: Alignment
+                                              .topLeft, // Gradient starts here
+                                          end: Alignment
+                                              .bottomRight, // Gradient ends here
                                         ),
                                       ),
-                                    );
-                                  }
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          }
-        );
-      }
-    );
+                                    ),
+                                    SizedBox(height: 10),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                      children: [
+                                        _buildStatusContainer(
+                                          context,
+                                          value:
+                                              statusCounts['Total Routes'] ?? 0,
+                                          label: "Total Routes",
+                                          colors: [
+                                            Color.fromARGB(255, 5, 150, 253),
+                                            Color.fromARGB(255, 0, 127, 230),
+                                          ],
+                                        ),
+                                        sizedBoxWT5,
+                                        _buildStatusContainer(
+                                          context,
+                                          value: statusCounts['Closed'] ?? 0,
+                                          label: "Closed",
+                                          colors: [
+                                            Color.fromARGB(255, 0, 207, 117),
+                                            Color.fromARGB(255, 0, 188, 94),
+                                          ],
+                                        ),
+                                        sizedBoxWT5,
+                                        _buildStatusContainer(
+                                          context,
+                                          value: statusCounts['Pending'] ?? 0,
+                                          label: "Pending",
+                                          colors: [
+                                            Color.fromARGB(255, 255, 0, 0),
+                                            Color.fromARGB(255, 220, 0, 0),
+                                          ],
+                                        ),
+                                        sizedBoxWT5,
+                                        _buildStatusContainer(
+                                          context,
+                                          value: statusCounts[
+                                                  'Approval Pending'] ??
+                                              0,
+                                          label: "Approval Pending",
+                                          colors: [
+                                            Color.fromARGB(255, 248, 186, 0),
+                                            Color.fromARGB(255, 246, 169, 0),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 10),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Container(
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                      color: Colors.grey.withOpacity(0.34)),
+                                ),
+                                child: TextField(
+                                  controller: searchController,
+                                  decoration: InputDecoration(
+                                    hintText: "Search Routes",
+                                    prefixIcon: Icon(Icons.search),
+                                    suffixIcon: ValueListenableBuilder<
+                                        TextEditingValue>(
+                                      valueListenable: searchController,
+                                      builder: (context, value, child) {
+                                        return value.text.isNotEmpty
+                                            ? IconButton(
+                                                icon: Icon(Icons.close,
+                                                    color: Colors.grey),
+                                                onPressed: () {
+                                                  searchController.clear();
+                                                  FocusScope.of(context)
+                                                      .unfocus();
+                                                  filteredRoutesNotifier.value =
+                                                      currentStaffDetails
+                                                              ?.staffRoute ??
+                                                          [];
+                                                },
+                                              )
+                                            : SizedBox();
+                                      },
+                                    ),
+                                    border: InputBorder.none,
+                                    contentPadding:
+                                        EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                  onChanged: (searchText) {
+                                    final userRoutes =
+                                        currentStaffDetails?.staffRoute ?? [];
+                                    filteredRoutesNotifier.value = searchText
+                                            .isEmpty
+                                        ? userRoutes
+                                        : userRoutes
+                                            .where((route) => route
+                                                .toLowerCase()
+                                                .contains(
+                                                    searchText.toLowerCase()))
+                                            .toList();
+                                  },
+                                ),
+                              ),
+                            ),
+                            sizedBoxHT10,
+                            ValueListenableBuilder<List<String>>(
+                              valueListenable: filteredRoutesNotifier,
+                              builder: (context, filteredRoutes, _) {
+                                return ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: NeverScrollableScrollPhysics(),
+                                  itemCount: filteredRoutes.length,
+                                  padding: EdgeInsets.zero,
+                                  itemBuilder: (context, index) {
+                                    final routeName = filteredRoutes[index];
+
+                                    return FutureBuilder<String>(
+                                        future: getRouteStatus(routeName),
+                                        builder: (context, snapshot) {
+                                          String status =
+                                              snapshot.data ?? "Pending";
+
+                                          Color statusColor = Colors.red;
+                                          if (status == "Approval Pending") {
+                                            statusColor = Colors.orange;
+                                          } else if (status == "Closed") {
+                                            statusColor = Colors.green;
+                                          }
+
+                                          return Padding(
+                                            padding:
+                                                EdgeInsets.only(bottom: 10),
+                                            child: InkWell(
+                                              onTap: () {
+                                                _navigateToScreen(
+                                                    context, routeName, status);
+                                              },
+                                              child: Container(
+                                                margin: EdgeInsets.symmetric(
+                                                    horizontal: 12),
+                                                width: double.infinity,
+                                                height: 53,
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal: 16),
+                                                decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.grey
+                                                          .withOpacity(0.10),
+                                                      blurRadius: 2,
+                                                      offset: Offset(2, 4),
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Row(
+                                                      children: [
+                                                        CircleAvatar(
+                                                          radius: 14,
+                                                          backgroundColor:
+                                                              const Color(
+                                                                  0x26008ED0),
+                                                          child: Image.asset(
+                                                            "assets/icons/route-03New.png",
+                                                            scale: 4,
+                                                            color: black0000,
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: 8),
+                                                        FittedBox(
+                                                          child: Text_Widget(
+                                                            text: routeName,
+                                                            fontSize: font14,
+                                                            fontweight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    FittedBox(
+                                                      child: Text_Widget(
+                                                        text: status,
+                                                        fontSize: font14,
+                                                        fontweight:
+                                                            FontWeight.w600,
+                                                        color: statusColor,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        });
+                                  },
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+          });
+    });
   }
 }
-
-
 
 class SalesExecutiveList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
 
-  SalesExecutiveList({Key? key,required this.addedById,required this.addedByPhone,required this.addedByName}) : super(key: key);
+  SalesExecutiveList(
+      {Key? key,
+      required this.addedById,
+      required this.addedByPhone,
+      required this.addedByName})
+      : super(key: key);
 
   final TextEditingController _searchController = TextEditingController();
 
-  final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
+  final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier =
+      ValueNotifier([]);
 
   // In SalesExecutiveList class
-  void _navigateToScreen(BuildContext context, String status, String executiveName) async {
-    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+  void _navigateToScreen(
+      BuildContext context, String status, String executiveName) async {
+    final provider =
+        Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
     if (status == "Pending") {
       await provider.getStockTransferForExecutive(executiveName);
       Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => pendingScreenSaleseExecutive(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-              settings: RouteSettings(arguments: executiveName)
-          )
-      );
+              builder: (context) => pendingScreenSaleseExecutive(
+                    addedByPhone: addedByPhone,
+                    addedById: addedById,
+                    addedByName: addedByName,
+                  ),
+              settings: RouteSettings(arguments: executiveName)));
     } else if (status == "Approval Pending") {
       await provider.getStockTransferForExecutive(executiveName);
       Navigator.push(
           context,
           MaterialPageRoute(
-            // Pass executiveName directly to the constructor
-              builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
-              settings: RouteSettings(arguments: executiveName)
-          )
-      );
+              // Pass executiveName directly to the constructor
+              builder: (context) => AprovalForPendingSalesExecutive(
+                  salesExecutiveName: executiveName),
+              settings: RouteSettings(arguments: executiveName)));
     } else if (status == "Closed") {
       await provider.getStockTransferForExecutive(executiveName);
       Navigator.push(
           context,
           MaterialPageRoute(
-            // Pass executiveName directly to the constructor
-              builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
-              settings: RouteSettings(arguments: executiveName)
-          )
-      );
+              // Pass executiveName directly to the constructor
+              builder: (context) => AprovalForPendingSalesExecutive(
+                  salesExecutiveName: executiveName),
+              settings: RouteSettings(arguments: executiveName)));
     }
   }
 
@@ -1058,10 +1112,13 @@ class SalesExecutiveList extends StatelessWidget {
       }
 
       String firstStatus = (querySnapshot.docs.first.data()
-      as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+              as Map<String, dynamic>)["TRANSFER_STATUS"] ??
+          "Pending";
 
       bool allSameStatus = querySnapshot.docs.every((doc) {
-        String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+        String docStatus =
+            (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ??
+                "Pending";
         return docStatus == firstStatus;
       });
 
@@ -1074,7 +1131,8 @@ class SalesExecutiveList extends StatelessWidget {
     return Consumer<DbProviderForStoreOperator>(
       builder: (context, value, child) {
         String currentRegion = value.currentStaffDetails?.staffRegion ?? '';
-        List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
+        List<StaffDetailsClass> regionExecutives =
+            value.regionSalesExecutives[currentRegion] ?? [];
 
         // Set initial value
         filteredExecutivesNotifier.value = regionExecutives;
@@ -1083,280 +1141,306 @@ class SalesExecutiveList extends StatelessWidget {
             future: value.getStatusCounts(currentRegion),
             builder: (context, statusSnapshot) {
               if (!statusSnapshot.hasData) {
-                return Center(child: CircularProgressIndicator());
+                return Center(
+                    child: Image.asset('assets/loading.gif', scale: 5));
               }
 
               Map<String, int> statusCounts = statusSnapshot.data!;
 
-
               return regionExecutives.isEmpty
-                ? Center(child: Text('No sales executives found for this region'))
-                : SingleChildScrollView(
-              child: Column(
-                children: [
-                  // Search Bar
-                  Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: "Search executive name",
-                          prefixIcon: Icon(Icons.search),
-                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _searchController,
-                            builder: (context, value, child) {
-                              return value.text.isNotEmpty
-                                  ? IconButton(
-                                icon: Icon(Icons.close, color: Colors.grey),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  FocusScope.of(context).unfocus();
-                                  filteredExecutivesNotifier.value = regionExecutives;
-                                },
-                              )
-                                  : SizedBox();
-                            },
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onChanged: (searchText) {
-                          if (searchText.isEmpty) {
-                            filteredExecutivesNotifier.value = regionExecutives;
-                          } else {
-                            filteredExecutivesNotifier.value = regionExecutives
-                                .where((exec) => exec.staffName
-                                .toLowerCase()
-                                .contains(searchText.toLowerCase()))
-                                .toList();
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        gradient: LinearGradient(
-                          colors: [
-                            Color.fromRGBO(44, 63, 157, 1),
-                            Color.fromRGBO(0, 127, 230, 1),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
+                  ? Center(
+                      child: Text('No sales executives found for this region'))
+                  : SingleChildScrollView(
                       child: Column(
                         children: [
-                          Text(
-                            "Store Status",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Container(
-                            height: 0.5,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Color.fromRGBO(255, 255, 255, 0), // Pure white
-                                  Color.fromRGBO(
-                                      245, 245, 245, 1), // Slightly off-white
-                                  Color.fromRGBO(
-                                      235, 235, 235, 0), // Light grayish-white
-                                ],
-                                stops: [
-                                  0.0,
-                                  0.5,
-                                  1.0
-                                ], // Color stops for equal distribution
-                                begin: Alignment.topLeft, // Gradient starts here
-                                end: Alignment.bottomRight, // Gradient ends here
+                          sizedBoxHT10,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color.fromRGBO(44, 63, 157, 1),
+                                    Color.fromRGBO(0, 127, 230, 1),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
                               ),
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              _buildStatusContainer(
-                                context,
-                                value: statusCounts['Total Routes'] ?? 0,
-                                label: "Total Executive",
-                                colors: [
-                                  Color.fromARGB(255, 5, 150, 253),
-                                  Color.fromARGB(255, 0, 127, 230),
-                                ],
-                              ),
-                              sizedBoxWT5,
-                              _buildStatusContainer(
-                                context,
-                                value: statusCounts['Closed'] ?? 0,
-                                label: "Closed",
-                                colors: [
-                                  Color.fromARGB(255, 0, 207, 117),
-                                  Color.fromARGB(255, 0, 188, 94),
-                                ],
-                              ),
-                              sizedBoxWT5,
-                              _buildStatusContainer(
-                                context,
-                                value: statusCounts['Pending'] ?? 0,
-                                label: "Pending",
-                                colors: [
-                                  Color.fromARGB(255, 255, 0, 0),
-                                  Color.fromARGB(255, 220, 0, 0),
-                                ],
-                              ),
-                              sizedBoxWT5,
-                              _buildStatusContainer(
-                                context,
-                                value: statusCounts['Approval Pending'] ?? 0,
-                                label: "Approval Pending",
-                                colors: [
-                                  Color.fromARGB(255, 248, 186, 0),
-                                  Color.fromARGB(255, 246, 169, 0),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxHT10,
-                  // Executive List
-                  ValueListenableBuilder<List<StaffDetailsClass>>(
-                    valueListenable: filteredExecutivesNotifier,
-                    builder: (context, filteredExecutives, _) {
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount: filteredExecutives.length,
-                        padding: EdgeInsets.zero,
-                        itemBuilder: (context, index) {
-
-                          final executive = filteredExecutives[index];
-
-                          return StreamBuilder<String>(
-                              stream: salesExecutiveStatusStream(executive.staffName),
-                              builder: (context, snapshot) {
-
-                                String status = snapshot.data ?? "Pending";
-
-
-                                Color statusColor;
-                                if (status == "Approval Pending") {
-                                  statusColor = Colors.orange;
-                                } else if (status == "Closed") {
-                                  statusColor = Colors.green;
-                                } else {
-                                  statusColor = Colors.red;
-                                }
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: InkWell(
-                                    onTap: () {
-                                      _navigateToScreen(context, status, executive.staffName);
-                                    },
-                                    child: Container(
-                                      margin: EdgeInsets.symmetric(horizontal: 12),
-                                      width: double.infinity,
-                                      height: 53,
-                                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.10),
-                                            blurRadius: 2,
-                                            offset: Offset(2, 4),
-                                          ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    "Status",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Container(
+                                    height: 0.5,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Color.fromRGBO(
+                                              255, 255, 255, 0), // Pure white
+                                          Color.fromRGBO(245, 245, 245,
+                                              1), // Slightly off-white
+                                          Color.fromRGBO(235, 235, 235,
+                                              0), // Light grayish-white
                                         ],
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 14,
-                                                backgroundColor: const Color(0x26008ED0),
-                                                child: Image.asset(
-                                                  "assets/images/salesExecutiveIcon.png",
-                                                  scale: 4,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              SizedBox(width: 8),
-                                              FittedBox(
-                                                child: Text_Widget(
-                                                  text: executive.staffName,
-                                                  fontSize: font14,
-                                                  fontweight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          FittedBox(
-                                            child: Text_Widget(
-                                              text: status,
-                                              fontSize: font14,
-                                              fontweight: FontWeight.w600,
-                                              color: statusColor, // Using the dynamic statusColor variable
-                                            ),
-                                          ),
-                                        ],
+                                        stops: [
+                                          0.0,
+                                          0.5,
+                                          1.0
+                                        ], // Color stops for equal distribution
+                                        begin: Alignment
+                                            .topLeft, // Gradient starts here
+                                        end: Alignment
+                                            .bottomRight, // Gradient ends here
                                       ),
                                     ),
                                   ),
-                                );
-                              }
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ],
-              ),
-            );
-          }
-        );
+                                  SizedBox(height: 10),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceAround,
+                                    children: [
+                                      _buildStatusContainer(
+                                        context,
+                                        value:
+                                            statusCounts['Total Routes'] ?? 0,
+                                        label: "Total Executive",
+                                        colors: [
+                                          Color.fromARGB(255, 5, 150, 253),
+                                          Color.fromARGB(255, 0, 127, 230),
+                                        ],
+                                      ),
+                                      sizedBoxWT5,
+                                      _buildStatusContainer(
+                                        context,
+                                        value: statusCounts['Closed'] ?? 0,
+                                        label: "Closed",
+                                        colors: [
+                                          Color.fromARGB(255, 0, 207, 117),
+                                          Color.fromARGB(255, 0, 188, 94),
+                                        ],
+                                      ),
+                                      sizedBoxWT5,
+                                      _buildStatusContainer(
+                                        context,
+                                        value: statusCounts['Pending'] ?? 0,
+                                        label: "Pending",
+                                        colors: [
+                                          Color.fromARGB(255, 255, 0, 0),
+                                          Color.fromARGB(255, 220, 0, 0),
+                                        ],
+                                      ),
+                                      sizedBoxWT5,
+                                      _buildStatusContainer(
+                                        context,
+                                        value:
+                                            statusCounts['Approval Pending'] ??
+                                                0,
+                                        label: "Approval Pending",
+                                        colors: [
+                                          Color.fromARGB(255, 248, 186, 0),
+                                          Color.fromARGB(255, 246, 169, 0),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Search Bar
+                          Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Container(
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                    color: Colors.grey.withOpacity(0.34)),
+                              ),
+                              child: TextField(
+                                controller: _searchController,
+                                decoration: InputDecoration(
+                                  hintText: "Search executive name",
+                                  prefixIcon: Icon(Icons.search),
+                                  suffixIcon:
+                                      ValueListenableBuilder<TextEditingValue>(
+                                    valueListenable: _searchController,
+                                    builder: (context, value, child) {
+                                      return value.text.isNotEmpty
+                                          ? IconButton(
+                                              icon: Icon(Icons.close,
+                                                  color: Colors.grey),
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                FocusScope.of(context)
+                                                    .unfocus();
+                                                filteredExecutivesNotifier
+                                                    .value = regionExecutives;
+                                              },
+                                            )
+                                          : SizedBox();
+                                    },
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding:
+                                      EdgeInsets.symmetric(vertical: 12),
+                                ),
+                                onChanged: (searchText) {
+                                  if (searchText.isEmpty) {
+                                    filteredExecutivesNotifier.value =
+                                        regionExecutives;
+                                  } else {
+                                    filteredExecutivesNotifier.value =
+                                        regionExecutives
+                                            .where((exec) => exec.staffName
+                                                .toLowerCase()
+                                                .contains(
+                                                    searchText.toLowerCase()))
+                                            .toList();
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+
+                          // Executive List
+                          ValueListenableBuilder<List<StaffDetailsClass>>(
+                            valueListenable: filteredExecutivesNotifier,
+                            builder: (context, filteredExecutives, _) {
+                              return ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount: filteredExecutives.length,
+                                padding: EdgeInsets.zero,
+                                itemBuilder: (context, index) {
+                                  final executive = filteredExecutives[index];
+
+                                  return StreamBuilder<String>(
+                                      stream: salesExecutiveStatusStream(
+                                          executive.staffName),
+                                      builder: (context, snapshot) {
+                                        String status =
+                                            snapshot.data ?? "Pending";
+
+                                        Color statusColor;
+                                        if (status == "Approval Pending") {
+                                          statusColor = Colors.orange;
+                                        } else if (status == "Closed") {
+                                          statusColor = Colors.green;
+                                        } else {
+                                          statusColor = Colors.red;
+                                        }
+
+                                        return Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 10),
+                                          child: InkWell(
+                                            onTap: () {
+                                              _navigateToScreen(context, status,
+                                                  executive.staffName);
+                                            },
+                                            child: Container(
+                                              margin: EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                              width: double.infinity,
+                                              height: 53,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.grey
+                                                        .withOpacity(0.10),
+                                                    blurRadius: 2,
+                                                    offset: Offset(2, 4),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      CircleAvatar(
+                                                        radius: 14,
+                                                        backgroundColor:
+                                                            const Color(
+                                                                0x26008ED0),
+                                                        child: Image.asset(
+                                                          "assets/images/salesExecutiveIcon.png",
+                                                          scale: 4,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      FittedBox(
+                                                        child: Text_Widget(
+                                                          text: executive
+                                                              .staffName,
+                                                          fontSize: font14,
+                                                          fontweight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  FittedBox(
+                                                    child: Text_Widget(
+                                                      text: status,
+                                                      fontSize: font14,
+                                                      fontweight:
+                                                          FontWeight.w600,
+                                                      color:
+                                                          statusColor, // Using the dynamic statusColor variable
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      });
+                                },
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+            });
       },
     );
   }
 }
 
-
-
-
 // your widget code
 Widget _buildStatusContainer(
-    BuildContext context, {
-      required int value,
-      required String label,
-      required List<Color> colors,
-    }) {
+  BuildContext context, {
+  required int value,
+  required String label,
+  required List<Color> colors,
+}) {
   return Expanded(
     child: Container(
       height: 66,
-      padding: EdgeInsets.symmetric(vertical: 1, horizontal: 12),
+      padding: EdgeInsets.symmetric(vertical: 1, horizontal: 0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -1369,7 +1453,8 @@ Widget _buildStatusContainer(
               colors: colors,
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-            ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+            ).createShader(
+                Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
             blendMode: BlendMode.srcIn,
             child: Text(
               "$value",
@@ -1387,15 +1472,9 @@ Widget _buildStatusContainer(
                   Colors.white, Colors.grey[300]!,
                   Colors.white // Light grayish-white
                 ],
-                stops: [
-                  0.0,
-                  0.5,
-                  1.0
-                ], // Color stops for equal distribution
-                begin: Alignment
-                    .topLeft, // Gradient starts here
-                end: Alignment
-                    .bottomRight, // Gradient ends here
+                stops: [0.0, 0.5, 1.0], // Color stops for equal distribution
+                begin: Alignment.topLeft, // Gradient starts here
+                end: Alignment.bottomRight, // Gradient ends here
               ),
             ),
           ),
@@ -1404,15 +1483,15 @@ Widget _buildStatusContainer(
               colors: colors,
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-            ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+            ).createShader(
+                Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
             blendMode: BlendMode.srcIn,
-            child: FittedBox(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                ),
+            child: Text(
+              textAlign: TextAlign.center,
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),

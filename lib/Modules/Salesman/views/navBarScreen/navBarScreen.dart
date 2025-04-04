@@ -171,6 +171,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       homeProvider.onItemTapped(index);
                       switch(index){
                         case 0:
+                          salesManPro.buildingSearchClear();
                           homeProvider.selectCategory("Pending");
                           homeProvider.toggleModeBuildingList();
                           DateTime day = DateTime.now();
