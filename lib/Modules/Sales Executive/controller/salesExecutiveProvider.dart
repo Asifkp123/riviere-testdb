@@ -9,6 +9,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
@@ -1109,11 +1110,32 @@ if(fromWhere == "NEW"){
     isContinueEnquiry=false;
     notifyListeners();
   }
+  Future<Map<String, String?>> getUserData() async {
+    final prefs = await SharedPreferences.getInstance();
 
-  addEnquiryFromContinue(String key,String customerId) async {
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? phoneNumber = prefs.getString('phoneNumber');
+    String? route =  prefs.getString('route');
+    String? region =   prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+
+    return {
+      'userId': userId,
+      'userName': userName,
+      'phoneNumber': phoneNumber,
+      'route': route,
+      'region': region,
+      'regionId': regionId,
+    };
+  }
+  addEnquiryFromContinue(String key,String customerId,String loginUserType,CustomerDetailsModel customerData) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
+    Map<String, dynamic> salesMap = {};
+    String documentId=DateTime.now().microsecondsSinceEpoch.toString();
+    final userData = await getUserData();
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
@@ -1129,14 +1151,20 @@ if(fromWhere == "NEW"){
         "DEPOSIT_PRICE":fiveGallonBottlePrice,
         "FACILITY_PRICE":waterPrice,
       };
-
+    salesMap["FIVE_GALLON_BOTTLE"]={
+        "DEPOSIT":depositQuantity,
+        "FACILITY":facilityQuantity,
+        "TOTAL_PRICE":totalFiveGallonPrice,
+        "TOTAL_COUNT":facilityQuantity+depositQuantity,
+        "DEPOSIT_PRICE":fiveGallonBottlePrice,
+        "FACILITY_PRICE":waterPrice,
+      };
       // enquiryMap["PRODUCTS"]={
       //   "DEPOSIT":depositQuantity,
       //   "FACILITY":facilityQuantity,
       //   "TOTAL_PRICE":fiveGallonTotalPrize,
       //   "TOTAL_COUNT":facilityQuantity+depositQuantity,
       // };
-
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[petBottle.productName] = {
           'PRODUCT_ID': petBottle.productId,
@@ -1146,6 +1174,7 @@ if(fromWhere == "NEW"){
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
+
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
@@ -1176,6 +1205,48 @@ if(fromWhere == "NEW"){
       enquiryMap["COUPON_COUNT"]=manualCouponList.where((product) => product.isSelected!).length;
       enquiryMap["COUPONS"]=couponMap;
       enquiryMap["PRODUCTS"]=productsMap;
+    salesMap["PRODUCTS"]=productsMap;
+
+    salesMap.addAll({
+      "ADDED_BY_ID": userData["userId"] ?? "",
+      "ADDED_BY_NAME": userData["userName"] ?? "",
+      "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+      "ADDED_ADMIN_TYPE": loginUserType,
+      "ADDED_BY_DESIGNATION": loginUserType,
+      "CASH": 0,
+      "CREDIT": 0,
+      "CARD": 0,
+      "COUPON": 0,
+      "BILL_ID": "${customerData.route}_$documentId",
+      "DSR_BOTTLES": (depositQuantity+facilityQuantity),
+      "LAST_SERVICE_QUANTITY": (depositQuantity+facilityQuantity),
+      "RETURN_BOTTLES": 0,
+      "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * (depositQuantity+facilityQuantity),
+      "CUSTOMER_ID": customerData.customerId,
+      "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_NAME": customerData.customerName,
+      "CUSTOMER_CATEGORY": customerData.classification,
+      "ROUTE_NUMBER": customerData.route,
+      "BUILDING_NAME": customerData.buildingName,
+      "BUILDING_NUMBER": customerData.buildingNumber,
+      "BUILDING_LOCATION": customerData.buildingLocation,
+      "CUSTOMER_PRICE": customerData.customerPrice,
+      "REGION": customerData.region,
+      "REGION_ID": customerData.regionId,
+      "ROOM_NUMBER": customerData.roomNumber,
+      "FLOOR": customerData.floor,
+      "ADDED_DATE": FieldValue.serverTimestamp(),
+      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      "GRAND_TOTAL": calculateOrderTotal(),
+      "TOTAL_PRICE": calculateOrderTotal(),
+      "AGREEMENT_TYPE": "NEW",
+      "AGREEMENT_ID": "Nw$documentId"
+    });
+
+    await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
+    await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(salesMap);
 
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
@@ -1774,6 +1845,29 @@ homeListLoaderOn(){
   }
   /// fetch customer details
   Future<CustomerDetailsModel?> getCustomerDetails(String enquiryId) async {
+    debugPrint('Customer enquiryid $enquiryId');
+    try {
+      final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      if (docSnapshot.exists) {
+        debugPrint('Customer with phone $enquiryId exist');
+        try{
+          return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+        }
+        catch(e){
+          debugPrint(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone $enquiryId does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
+  Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiries(String enquiryId) async {
     debugPrint('Customer enquiryid $enquiryId');
     try {
       final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();

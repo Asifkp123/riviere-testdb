@@ -1420,9 +1420,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     'Continue',
                                     fromWhere,
                                     loginUserType);
-                                await provider.addEnquiryFromContinue(docId,customerId);
-                                await provider.getCustomerDetails(docId).then((customerDetailsModel) {
+print("jnshnchunhuncduhnvuh "+docId);
+                                await provider.getCustomerDetailsFromEnquiries(docId).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
+                                     provider.addEnquiryFromContinue(docId,customerId,loginUserType,customerDetailsModel);
                                     List<Map<String, dynamic>> items = [];
                                     if (customerDetailsModel.fiveGallonBottle != null) {
                                       final bottle = customerDetailsModel.fiveGallonBottle!;
