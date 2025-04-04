@@ -136,7 +136,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
-                          provider.backToTransferStatusScreen();
+                          provider.backToTransferStatusScreenForRoute();
                         },
                         child: Container(
                           height: 30,
@@ -528,7 +528,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                           text: 'Back',
                           height: height / 16,
                           onPressed: () {
-                            provider.backToTransferStatusScreen();
+                            provider.backToTransferStatusScreenForRoute();
                           }),
                     ),
                     sizedBoxWT20,
@@ -689,9 +689,19 @@ class AlertBox_ProcessCompletedForStoreManager extends StatelessWidget {
                     onTap: () {
                       value.addStockTranferStoreManager();
                       value.fetchTransferData();
-                      back(context);
-                      provider.backToTransferStatusScreen();
-                      provider.backToPreviousScreen();
+                      provider.selectedIndex == 0
+                          ? {
+                              back(context),
+                              provider.backToTransferStatusScreenForRoute(),
+                              provider
+                                  .backToPreviousrouteBottleStoreWebScreen(),
+                              provider.backToPreviousScreen(),
+                            }
+                          : {
+                              back(context),
+                              provider.backToTransferStatusScreen(),
+                              provider.backToPreviousScreen(),
+                            };
                     },
                     child: Container(
                       height: height / 23,
