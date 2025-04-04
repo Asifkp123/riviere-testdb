@@ -446,7 +446,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "PRODUCT_CATEGORY": productData["productCategory"]
       });
 
-      print("New product added with quantity: $quantityChange");
+
     }
   }
 
@@ -463,7 +463,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       "LAST_UPDATED": DateTime.now(),
     });
 
-    print("Bottle stock updated from $currentFilled to $newFilled");
+
   }
 
 // Process loaded items
@@ -723,7 +723,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "OTHER_PRODUCTS": updatedProducts
         });
 
-        print("Inventory document updated: ${product.productName} quantity decreased from $currentQuantity to $newQuantity");
+
       }
     }
   }
@@ -777,31 +777,28 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
 
-  // add function end .....
+  //  function end .....
+
 //.........................................................................................
 
   // out of stock function .................
-  Future<bool> validateStockQuantity(String productId, String enteredQuantity, String productName) async {
-    // Skip validation if input is empty
+  Future<bool> validateStockQuantity(String productId, String enteredQuantity, String productName,BuildContext context) async {
     if (enteredQuantity.isEmpty) {
       return true;
     }
 
     int quantityEntered = int.tryParse(enteredQuantity) ?? 0;
 
-    // Get available stock from inventory
     int availableStock = await getAvailableStockForProduct(productId);
 
-    // If entered quantity exceeds available stock
+
     if (quantityEntered > availableStock) {
-      // Show snack bar (will be called from UI)
       return false;
     }
 
     return true;
   }
 
-// Helper to get current stock for a product
   Future<int> getAvailableStockForProduct(String productId) async {
     try {
       // Query the inventory document
@@ -814,16 +811,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
         var inventoryDoc = inventoryQuery.docs.first;
         List<dynamic> otherProducts = inventoryDoc.get("OTHER_PRODUCTS") ?? [];
 
-        // Find the product in other products
+
         int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
 
         if (productIndex >= 0) {
-          // Return the current quantity
+
           return otherProducts[productIndex]['quantity'] ?? 0;
         }
       }
 
-      // If product not found or no inventory document
+
       return 0;
     } catch (e) {
       print("Error getting available stock: $e");
@@ -831,7 +828,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-// Function to show the snack bar (Add this to your UI files where needed)
+
   void showOutOfStockSnackBar(BuildContext context, String productName, int availableStock) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -1479,7 +1476,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> getStockTransferForRouteStock(String routeNumber) async {
     try {
-
       _stockTransferDataForRoute = StockTransferClass(
         fiveGallonBottle: 0,
         emptyFiveGallonBottle: 0,
@@ -1619,7 +1615,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
         }
-
         else if (transferType == "UNLOADED") {
           int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
@@ -1661,8 +1656,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 int quantity = product["quantity"] ?? 0;
 
                 if (category.toLowerCase() == "pet bottles") {
-                  // MODIFY: Subtract unloaded quantities for PET bottles
-                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) - quantity;
+                  // FIXED: Add unloaded quantities for PET bottles (using positive values)
+                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) + quantity;
 
                   // Check if product already exists in unloading list
                   var existingProductIndex = petBottlesUnloadingListForRoute.indexWhere(
@@ -1688,21 +1683,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         transferId: transferId
                     ));
                   } else {
-                    // MODIFY: If product exists, subtract its quantity
-                    petBottlesUnloadingListForRoute[existingProductIndex]['quantity'] -= quantity;
+                    // FIXED: If product exists, add its quantity instead of subtracting
+                    petBottlesUnloadingListForRoute[existingProductIndex]['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < routeUnloadedList.length; i++) {
                       if (routeUnloadedList[i].productName == productName) {
-                        routeUnloadedList[i].quantity -= quantity;
+                        routeUnloadedList[i].quantity += quantity;
                         break;
                       }
                     }
                   }
                 }
                 else if (category.toLowerCase() == "accessories") {
-                  // MODIFY: Subtract unloaded quantities for accessories
-                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) - quantity;
+                  // FIXED: Add unloaded quantities for accessories (using positive values)
+                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) + quantity;
 
                   // Check if product already exists in unloading list
                   var existingProductIndex = accessoriesUnloadingListForRoute.indexWhere(
@@ -1728,13 +1723,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         transferId: transferId
                     ));
                   } else {
-                    // MODIFY: If product exists, subtract its quantity
-                    accessoriesUnloadingListForRoute[existingProductIndex]['quantity'] -= quantity;
+                    // FIXED: If product exists, add its quantity instead of subtracting
+                    accessoriesUnloadingListForRoute[existingProductIndex]['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < routeUnloadedList.length; i++) {
                       if (routeUnloadedList[i].productName == productName) {
-                        routeUnloadedList[i].quantity -= quantity;
+                        routeUnloadedList[i].quantity += quantity;
                         break;
                       }
                     }

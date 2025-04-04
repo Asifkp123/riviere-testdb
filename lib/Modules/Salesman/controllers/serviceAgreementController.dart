@@ -94,6 +94,9 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   void toggleExtra(int index) {
     serviceAgreementsBySalesMan[index].isExpanded = !serviceAgreementsBySalesMan[index].isExpanded;
     notifyListeners();
+  } void toggleForCustomer(int index) {
+    serviceAgreementsForCustomerList[index].isExpanded = !serviceAgreementsForCustomerList[index].isExpanded;
+    notifyListeners();
   }
 
   void toggleLost(int index) {
@@ -271,17 +274,22 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   List<ServiceAgreementModelForSalesman>serviceAgreementsBySalesMan=[];
   fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
     serviceAgreementsBySalesMan.clear();
+    print("djjsnjvnsn : $userId");
+    print("agreementType : $agreementType");
+    print("endDate : $endDate");
+    print("startDate : $startDate");
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
-        // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        // .orderBy('ADDED_DATE',descending: true)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
         .get();
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsBySalesMan.clear();
      for(var element in billQuerySnapshot.docs){
        Map<dynamic,dynamic>map=element.data();
+
        Map<String, ProductsModel> products = {};
        if (map['PRODUCTS'] != null) {
          try {
@@ -330,11 +338,88 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
          serviceDay: map["DELIVERY_DAY"]??'',
          email: map["EMAIL_ID"]??'',
        ));
-
+print("kvjniniuevnvevvuvne : ${serviceAgreementsBySalesMan.length}");
      }
      notifyListeners();
+    }else{
+      print(" else djjsnjvnsn : $userId");
     }
   }
+
+  List<ServiceAgreementModelForSalesman>serviceAgreementsForCustomerList=[];
+  fetchServiceAgreementsForCustomer(String customerId,String agreementType,var startDate, var endDate) async {
+    serviceAgreementsForCustomerList.clear();
+    print("djjsnjvnsn : $customerId");
+    print("agreementType : $agreementType");
+    print("endDate : $endDate");
+    print("startDate : $startDate");
+    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .where("AGREEMENT_TYPE",isEqualTo: agreementType)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      serviceAgreementsForCustomerList.clear();
+      for(var element in billQuerySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+          deposit: 0,
+          facility: 0,
+          totalPrice: 0,
+          totalCount: 0,
+          depositPrice: 0,
+          facilityPrice: 0,
+        );
+        if (map['FIVE_GALLON_BOTTLE'] != null) {
+          try {
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+          } catch (e) {
+            print('Error parsing FIVE_GALLON_BOTTLE: $e');
+          }
+        }
+        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman(
+          billId: map["BILL_ID"]??'',
+          customerId: map["CUSTOMER_ID"]??'',
+          customerName: map["CUSTOMER_NAME"]??'',
+          customerPhone:map["CUSTOMER_PHONE"]??'',
+          agreementType:map["AGREEMENT_TYPE"]??'',
+          buildingName: map["BUILDING_NAME"]??'',
+          buildingNumber:map["BUILDING_NUMBER"]??'',
+          region:map["REGION"]??'',
+          landMark: map["LANDMARK"]??"",
+          roomNumber: map["ROOM_NUMBER"]??'',
+          route: map["ROUTE_NUMBER"]??'',
+          floor: map["FLOOR"]??'',
+          addedDate: map["ADDED_BY_DATE"].toDate(),
+          fiveGallonBottle:fiveGallonBottle,
+          products: products,
+          isExpanded: false,
+          totalPrice: map["TOTAL_PRICE"]??0,
+          serviceDay: map["DELIVERY_DAY"]??'',
+          email: map["EMAIL_ID"]??'',
+        ));
+        print("kvjniniuevnvevvuvne : ${serviceAgreementsForCustomerList.length}");
+      }
+      notifyListeners();
+    }else{
+      print(" else djjsnjvnsn : $customerId");
+    }
+  }
+
 bool isGeneratePdf=false;
   isLoadingPdf(bool value){
     isGeneratePdf=value;

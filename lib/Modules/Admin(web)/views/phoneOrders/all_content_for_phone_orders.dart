@@ -394,8 +394,8 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                           var customerName;
                           return ref.isUpdateDeliveryTime == true &&
                                   customerName == 'Customer Name 1'
-                              ? EditDeliveryTimeButton()
-                              : UpdateDeliveryTimeButton();
+                              ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
+                              : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
                         },
                       ),
                       sizedBoxHT10,

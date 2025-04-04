@@ -18,7 +18,10 @@ import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerificationForSal
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Constants/myColors.dart';
+import '../../../updateScreen.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../views/loginScreen/loginScreenForSalesMan.dart';
 
 class AuthProviderForSalesMan with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -43,6 +46,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
   AuthProviderForSalesMan() {
     getPackageName();
+    lockApp();
+    getAppVersion();
     otpController = TextEditingController();
     initConnectivity();
   }
@@ -198,6 +203,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   String staffRegion= "";
   String staffRegionId="";
   String staffRoute = "";
+  String staffEmployeeId="";
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone "+phoneNumber!);
      staffId="";
@@ -206,6 +212,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
      staffRegion= "";
      staffRegionId="";
      staffRoute = "";
+    staffEmployeeId = "";
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -225,6 +232,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffPhone= map["STAFF_PHONE_NUMBER"]??"";
        staffRegion= map["STAFF_REGION"]??"";
        staffRegionId= map["STAFF_REGION_ID"]??"";
+      staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       prefs.setString('userId', staffId);
       prefs.setString('userName', staffName);
       prefs.setString('region', staffRegion);
@@ -459,6 +467,116 @@ class AuthProviderForSalesMan with ChangeNotifier {
     }
     _isLoading = false;
     notifyListeners();
+  }
+  logOutAlert(BuildContext context,) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(
+                    10,
+                  ),
+                ),
+                child: TextButton(
+                    child:
+                    const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () {
+                      finish(context);
+                      // finish(context);
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: violet3F9D),
+                  color: violet3F9D,
+                  borderRadius: BorderRadius.circular(
+                    10,
+                  ),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                      prefs.clear();
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
+                              (Route<dynamic> route) => false);
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
+  }
+  void lockApp() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'AppVersion' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app version");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  String? appVersion;
+  String currentVersion='';
+  String buildNumber="";
+  Future<void> getAppVersion() async {
+    PackageInfo.fromPlatform().then((value) {
+      currentVersion=value.version;
+      buildNumber = value.buildNumber;
+      appVersion=buildNumber;
+
+      print(appVersion.toString()+"edfesappversion");
+
+
+      notifyListeners();
+    });
+
   }
 
   void startSmsListener() async {

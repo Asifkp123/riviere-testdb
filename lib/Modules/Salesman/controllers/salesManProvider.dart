@@ -5,13 +5,16 @@ import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
@@ -79,8 +82,8 @@ class SalesManProvider extends ChangeNotifier{
     // Only notify listeners once
     notifyListeners();
   }
-  bool isFloorExpanded(String buildingName, String floorName) {
 
+  bool isFloorExpanded(String buildingName, String floorName) {
     return buildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
   }
   void toggleFloor(String buildingName, String floorName) {
@@ -107,7 +110,6 @@ class SalesManProvider extends ChangeNotifier{
   }
 
   void expandAllBuildings() {
-    print("expandAllBuildings : ");
     notifyIsExpandingList(true);
     if (buildingsData == null || buildingsData!.buildings.isEmpty) return;
     final updatedBuildings = buildingsData!.buildings.map((key, building) {
@@ -127,7 +129,6 @@ class SalesManProvider extends ChangeNotifier{
   }
 
   void collapseAllBuildings() {
-    print("collapseAllBuildings : ");
     notifyIsExpandingList(true);
     if (buildingsData == null || buildingsData!.buildings.isEmpty) return;
     final updatedBuildings = buildingsData!.buildings.map((key, building) {
@@ -315,13 +316,11 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers);
    }
    Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
-    print("dscudsbdyuby ");
      buildingCustomersCount=0;
      buildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
      buildingCustomersCount=buildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
-     print("fetchCancelledBuildingFloorEnquiry ${buildingsData!.buildings.length}");
      notifyListeners();
    }
    Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(var startDate,var endDate) async {
@@ -377,6 +376,7 @@ notifyListeners();
     }
     return;
   }
+
 
   DateTime salesManHomeDateTime=DateTime.now();
 updateHomeDate(String formattedDate,DateTime dateTime){
@@ -607,6 +607,7 @@ bool customerDetailsLoading=false;
 
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
      try {
+       invoiceLoader(false);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
        final customerDetailsModel = await getCustomerDetails(customerId);
@@ -616,6 +617,7 @@ bool customerDetailsLoading=false;
        }
        final completedDetails = await getCompletedSalesSummaryDetails(customerId, firstDate, endDate);
        if (completedDetails != null) {
+         toggleDismiss();
          callNext(
            CompletedSalesDetailsScreen(
              addedByPhone: addedByPhone,
@@ -685,7 +687,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
+   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone) async {
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
   phoneMap["PHONE_ORDER_ID"]=key;
@@ -718,15 +720,113 @@ bool customerDetailsLoading=false;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
   phoneMap["DND_STATUS"]=customerData.dndStatus;
   phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
- db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
+  await db.collection("PHONE_ORDERS").doc(key).set({
+    ...phoneMap,
+    "VIEWED_BY": null,
+  });
 notifyListeners();
 }
+   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
+     try {
+       debugPrint('Fetching details for Customer ID: $phoneOrderId');
+       final querySnapshot = await db
+           .collection("BILLS")
+           .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .get();
+       if (querySnapshot.docs.isNotEmpty) {
+
+         final doc = querySnapshot.docs.first;
+         debugPrint('Customer with ID ${doc.id} exists');
+         return SummaryDetailsModel.fromMap(doc.data(), doc.id);
+       } else {
+         debugPrint('Customer with ID $phoneOrderId does not exist');
+         return null;
+       }
+     } catch (e) {
+       debugPrint('Error fetching customer details: $e');
+       return null;
+     }
+   }
+bool isLoadingInvoice=false;
+  invoiceLoader(bool value){
+    isLoadingInvoice=value;
+    notifyListeners();
+  }
+   bool isLoadingAgreement=false;
+  agreementLoader(bool value){
+    isLoadingAgreement=value;
+    notifyListeners();
+  }
+   Future<void> fetchPhoneOrderCompletedDetails(BuildContext context, String customerId,String phoneOrderId, String addedByPhone, String addedById, String addedByName) async {
+     try {
+       ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
+       serviceProvider.isLoadingPdf(false);
+       DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+       final customerDetailsModel = await getCustomerDetails(customerId);
+       if (customerDetailsModel == null) {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
+         return;
+       }
+       final completedDetails = await getCompletedPhoneOrderSummaryDetails(phoneOrderId, firstDate, endDate);
+       if (completedDetails != null) {
+         toggleDismiss();
+         callNext(
+           CompletedSalesDetailsScreen(
+             addedByPhone: addedByPhone,
+             addedById: addedById,
+             addedByName: addedByName,
+             customerData: customerDetailsModel, summaryData: completedDetails,
+           ),
+           context,
+         );
+       } else {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Completed details not found')));
+       }
+     } catch (error) {
+       customerDetailsLoader(false); // Ensure loading state is updated
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
+     }
+   }
+   clearUpdateDeliveryControllers(){
+     rescheduleDate=DateTime.now();
+     selectedScheduleIndex = 0;
+     rescheduledDeliveryTime='9:00 AM - 11:00 AM';
+     scheduleDeliveryDateCt.text=DateFormat('dd-MM-yyyy').format(DateTime.now());
+     notifyListeners();
+   }
+   updateDeliveryDate(DateTime dateTime){
+     scheduleDeliveryDateCt.text =DateFormat('dd-MM-yyyy').format(dateTime);
+     rescheduleDate=dateTime;
+     notifyListeners();
+   }
+   updateDeliveryTime(int index,String item){
+     selectedScheduleIndex =index;
+     rescheduledDeliveryTime =item;
+     notifyListeners();
+   }
+
 
 DateTime rescheduleDate=DateTime.now();
    int selectedScheduleIndex = 0;
    String rescheduledDeliveryTime="";
    TextEditingController scheduleDeliveryDateCt = TextEditingController();
+editDeliveryTime(String customerId,String phoneOrderId,BuildContext context){
+  saleManPhoneOrdersList[saleManPhoneOrdersList.indexWhere((element) => element.phoneOrderId
+      == phoneOrderId&&element.customerId==customerId)].deliveryTime=rescheduledDeliveryTime;
+  db.collection("PHONE_ORDERS").doc(phoneOrderId).set({"DELIVERY_TIME":rescheduledDeliveryTime},SetOptions(merge: true));
+  finish(context);
+  notifyListeners();
+}
 
+editDeliveryVariableSet(String deliveryTime){
+  rescheduledDeliveryTime=deliveryTime;
+  int index=timeOptions.indexWhere((e)=>e==deliveryTime);
+  selectedScheduleIndex=index;
+  notifyListeners();
+}
    clearScheduledControllers(){
       rescheduleDate=DateTime.now();
       selectedScheduleIndex = 0;
@@ -753,6 +853,7 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
     "RESCHEDULE_ADDED_BY_NAME":userData["userName"]??"",
     "RESCHEDULE_ADDED_BY_PHONE":userData["phoneNumber"]??"",
     "PHONE_ORDER_STATUS":"PENDING",
+    "VIEWED_BY":null,
     "STATUS":"PENDING",
     "ADDED_DATE":rescheduleDate,
     "ADDED_DATE_MILLI":rescheduleDate.microsecondsSinceEpoch,
@@ -763,8 +864,10 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
 }
 
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
+List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
 fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
   saleManPhoneOrdersList.clear();
+  filterSaleManPhoneOrdersList.clear();
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -774,24 +877,25 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
       querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
       break;
     case "COMPLETED":
       querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).get();
+          .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
       break;
     default:
       querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).get();
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
       break;
   }
 
   if(querySnapshot.docs.isNotEmpty){
     saleManPhoneOrdersList.clear();
+    filterSaleManPhoneOrdersList.clear();
     for(var element in querySnapshot.docs){
       Map<dynamic,dynamic>map=element.data();
       DateTime orderDate = DateTime.now();
@@ -799,6 +903,23 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         Timestamp timestamp = map['ORDER_BY_DATE'];
         orderDate = timestamp.toDate();
       }
+      DateTime dateTime = DateTime.now();
+      String dateTimeString = "";
+      switch (orderStatus) {
+        case "PENDING":
+          dateTimeString = "ADDED_DATE";
+          break;
+        case "COMPLETED":
+          dateTimeString = "COMPLETED_BY_DATE";
+          break;
+        default:
+          dateTimeString = "CANCELLED_DATE";
+          break;
+      }
+      if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
+        dateTime = (map[dateTimeString] as Timestamp).toDate();
+      }
+
       saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
         map["PHONE_ORDER_ID"]??"",
         map["CUSTOMER_ID"]??"",
@@ -817,32 +938,62 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map["CUSTOMER_STATUS"]??"",
         map["DND_STATUS"]??"",
         orderDate,
-        map["FIVE_GALLON_BOTTLE"]??0,
+        map['FIVE_GALLON_BOTTLE']??0,
         map["CUSTOMER_PRICE"]??0,
         map["REASON"]??'',
-        map["CANCELLATION_TYPE"]??'',
+        map["CANCELLATION_TYPE"]??'',dateTime
       ));
     }
+    filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
     notifyListeners();
-
   }
     
 }
-/// fetch service agreements
-   fetchServiceAgreements(String customerId){
-  db.collection("SERVICE_AGREEMENTS").where("CUSTOMER_ID",isEqualTo:customerId).get().then((value){
-    if(value.docs.isNotEmpty){
-      for(var element in value.docs){
-        Map<dynamic,dynamic>map=element.data();
 
-
-      }
-
-    }
-
-  });
-  
+   Stream<int> getNotViewedPendingOrdersStream(String routeNumber) {
+     DateTime now = DateTime.now();
+     DateTime firstDate = DateTime(now.year, now.month, now.day);
+     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+     return db
+         .collection("PHONE_ORDERS")
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .where("VIEWED_BY", isNull: true)
+         .snapshots()
+         .map((snapshot) {
+       return snapshot.size;
+     });
    }
+
+
+   Future<void> markOrdersAsViewed(String userId) async {
+
+     WriteBatch batch = FirebaseFirestore.instance.batch();
+     for (var order in filterSaleManPhoneOrdersList) {
+       DocumentReference orderRef =
+      db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
+       batch.update(orderRef, {
+         "VIEWED_BY": FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+       });
+     }
+     await batch.commit();
+   }
+
+   searchPhoneOrdersList(String item){
+     filterSaleManPhoneOrdersList = saleManPhoneOrdersList.where((element) =>
+     element.buildingName.toLowerCase().contains(item.toLowerCase()) ||
+         element.buildingNumber.toLowerCase().contains(item.toLowerCase()) ||
+         element.customerName.toLowerCase().contains(item.toLowerCase()) ||
+         element.customerPhone.toString().contains(item.toString()) ||
+         element.roomNumber.toString().contains(item) ||
+         element.floor.toString().contains(item) ||
+         element.route.toLowerCase().contains(item.toLowerCase()))
+         .toList();
+     notifyListeners();
+   }
+
 
 
   String selectedSalePaymentType = '';
@@ -1069,24 +1220,24 @@ notifyAgreementPdf(bool value){
        // Base sales data
        populateBaseSalesData(salesMap, userData, customerData,key);
        // Process different agreement types
-       await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData);
-       await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData);
-       await processPetBottles(salesMap, customerData, key);
+       await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+       await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
 
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
-           await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData);
+           await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          } else {
-           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData);
+           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
        } else {
-         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData);
+         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
-       await db.collection("TRANSACTIONS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set({...salesMap,"BILL_ID":"${customerData.route}_$key"},SetOptions(merge: true));
+       await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
        await db.collection("customers_test").doc(customerData.customerId).update({
          'DSR_BOTTLES': showDSRSaleCount,
          'LAST_SERVICE_DATE': DateTime.now(),
@@ -1137,7 +1288,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processExtraAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> extraAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
 
@@ -1150,13 +1301,13 @@ notifyAgreementPdf(bool value){
 
      if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
-           extraProductsMap, customerData, key, userData, "EXTRA", "Ex", extraAgreementGrandTotal);
+           extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
      }
    }
 
    Future<void> processReturnAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> returnAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
 
@@ -1170,12 +1321,12 @@ notifyAgreementPdf(bool value){
      if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
-           returnProductsMap, customerData, key, userData, "RETURN", "Rt", returnAgreementGrandTotal);
+           returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
      }
    }
 
    Future<void> processPetBottles(Map<String, dynamic> salesMap,
-       CustomerDetailsModel customerData, String key) async {
+       CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> productsMap = {};
      var selectedPetBottles = petBottlesWithTissueList
          .where((e) => e.isSelected && e.salesCount > 0)
@@ -1188,13 +1339,14 @@ notifyAgreementPdf(bool value){
 
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
-       await db.collection("customers_test").doc(customerData.customerId).update(salesMap);
+       await db.collection("customers_test").doc(customerData.customerId).update({"PRODUCTS": productsMap});
+
      }
    }
 
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, Map<String, dynamic> cancelAgreementMap,
-       CustomerDetailsModel customerData, String key, Map<String, dynamic> userData) async {
+       CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      salesMap["STATUS"] = "CANCELLED";
 
      // Process lost agreement
@@ -1212,7 +1364,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", lostAgreementGrandTotal,
+           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal,
            extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
      }
 
@@ -1224,7 +1376,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || cancelProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, cancelAgreementMap, {}, cancelProductsMap,
-           customerData, key, userData, "CANCEL", "Cl", cancelAgreementGrandTotal,
+           customerData, key, userData, "CANCEL", "Cl", fromWhere,phoneOrderId,cancelAgreementGrandTotal,
            extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
      }
    }
@@ -1233,7 +1385,7 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData,
        String key,
-       Map<String, dynamic> userData) async {
+       Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      try {
        salesMap["STATUS"] = "CANCELLED";
        Map<String, dynamic> activeProductsMap = {};
@@ -1308,7 +1460,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processLostAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
@@ -1322,7 +1474,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", lostAgreementGrandTotal);
+           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
      }
    }
 
@@ -1361,7 +1513,7 @@ notifyAgreementPdf(bool value){
    Future<void> createAgreement( Map<String, dynamic> salesMap,
        Map<String, dynamic> agreementMap, Map<String, dynamic> updateFiveGallonMap,
        Map<String, dynamic> productsMap, CustomerDetailsModel customerData, String key,
-       Map<String, dynamic> userData, String agreementType, String prefix, double totalPrice,
+       Map<String, dynamic> userData, String agreementType, String prefix, String fromWhere,String phoneOrderId, double totalPrice,
        {Map<String, dynamic>? extraFields}) async {
      for (var paymentType in selectedPaymentTypes) {
        agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
@@ -1387,6 +1539,7 @@ notifyAgreementPdf(bool value){
      });
 
      agreementMap.addAll({
+       "BILL_ID": "${customerData.route}_$key",
        "PRODUCTS": productsMap,
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType,
@@ -1417,11 +1570,8 @@ notifyAgreementPdf(bool value){
        if (extraFields != null) ...extraFields,
      });
 
-     if (updateFiveGallonMap.isNotEmpty) {
-       await db.collection("customers_test")
-           .doc(customerData.customerId)
-           .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
-     }
+     await db.collection("customers_test")
+         .doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
 
      await db.collection("SERVICE_AGREEMENTS")
          .doc("$prefix$key")
@@ -2163,6 +2313,37 @@ clearExtraAgreementControllers(){
 
      return types.isNotEmpty ? types.join(", ") : "None";
    }
+List<InformationModelForSalesman>informationListForSaleMan=[];
+   Future<void> fetchInformationForSalesman() async {
+     informationListForSaleMan.clear();
+     try {
+       var value = await db.collection("INFORMATIONS").get();
+
+       if (value.docs.isNotEmpty) {
+         informationListForSaleMan.clear();
+         for (var element in value.docs) {
+           Map<String, dynamic> map = element.data();
+           DateTime addedDate = DateTime.now();
+           if (map['ADDED_BY_DATE'] is Timestamp) {
+             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+           }
+
+           informationListForSaleMan.add(InformationModelForSalesman(
+             map["TITLE"] ?? "",
+             map["DESCRIPTION"] ?? "",
+             map["PHOTO"] ?? "",
+             map["INFORMATION_FOR"] ?? "",
+             addedDate,
+           ));
+         }
+
+         notifyListeners();
+       }
+     } catch (e) {
+       debugPrint("Error fetching information: $e");
+     }
+   }
+
 
 }
 

@@ -68,7 +68,7 @@ class PendingTasksProvider with ChangeNotifier {
                     element.id, reg["REGION_NAME"].toString() ?? "", false));
           }}});
   }
-  int pendingTaskPageSize=4;
+  int pendingTaskPageSize=10;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=-1;
@@ -416,13 +416,13 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
       // Apply region filter if set
-      if (selectedRegion != null && selectedRegion!.isNotEmpty && selectedRegion != "Select Region") {
-        collectionRef = collectionRef.where("REGION", isEqualTo: selectedRegion);
+      if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+        collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
       }
 
       // Apply route filter if set
-      if (selectedRoute != null && selectedRoute!.isNotEmpty && selectedRoute != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedRoute);
+      if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
+        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
       }
 
       // Final query with ordering and pagination
@@ -1153,12 +1153,12 @@ class PendingTasksProvider with ChangeNotifier {
     }
   }
   void resetAndFetchPendingTaskProvider(String callType) {
-    resetActivityFilters();
+    resetPendingFilters();
     fetchInitalPendingTasks(callType);
   }
 
 
-  void resetActivityFilters() {
+  void resetPendingFilters() {
     print("======= RESETTING FILTERS =======");
 
     // Reset date filters

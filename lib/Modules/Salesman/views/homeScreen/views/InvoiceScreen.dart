@@ -239,7 +239,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   saleType: 'Sale',
                                                   price: customerData.customerPrice,
                                                   quantity: salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
-                                                  amount: customerData.customerPrice * salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
+                                                  amount: customerData.customerPrice * (salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)),
                                                 ),
                                               );
                                             }
@@ -248,7 +248,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 SalesTableItem(
                                                   itemName: 'Five Gallon -Deposit ',
                                                   saleType: 'Extra',
-                                                  price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
+                                                  price: (salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty),
                                                   quantity: salesManPro.extraFiveGallonDepositQty,
                                                   amount: salesManPro.extraFiveGallonTotalPrice,
                                                 ),
@@ -363,7 +363,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     saleType: 'Cancel',
                                                     price: customerData.fiveGallonBottle.depositPrice,
                                                     quantity: customerData.fiveGallonBottle.deposit,
-                                                    amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
+                                                    amount: (customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice),
                                                   ),
                                                 );
                                               }
@@ -1467,17 +1467,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    for (var item in salesManPro.getSelectedProductsItems()) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: item.productName,
-                          saleType: item.plans,
-                          price: item.price,
-                          quantity: item.salesCount,
-                          amount: item.price * item.salesCount,
-                        ),
-                      );
-                    }
+
                     for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                       tableItems.add(
                         SalesTableItem(

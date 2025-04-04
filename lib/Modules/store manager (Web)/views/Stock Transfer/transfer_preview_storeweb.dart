@@ -289,7 +289,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                       text: ((int.tryParse(value.loadingFiveGallonBottleController.text) ?? 0) -
-                                          (int.tryParse(value.unloadedFiveGallonBottleController.text) ?? 0)).toString(),
+                                          (int.tryParse(value.unloadedFiveGallonBottleController.text) ?? 0)).abs().toString(),
                                       color: violet3F9D,
                                       fontSize: font14,
                                       fontweight: wt600,
@@ -342,7 +342,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                       text: ((int.tryParse(value.loadedEmptyFiveGallonBottleController.text) ?? 0) -
-                                          (int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0)).toString(),
+                                          (int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0)).abs().toString(),
                                       color: violet3F9D,
                                       fontSize: font14,
                                       fontweight: wt600,

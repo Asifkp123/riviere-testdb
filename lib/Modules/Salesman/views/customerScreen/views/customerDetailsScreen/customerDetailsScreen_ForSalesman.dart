@@ -23,6 +23,7 @@ import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
+import '../../../../controllers/serviceAgreementController.dart';
 import '../PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
 import '../PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
 import 'in_hand_product_for_salesman.dart';
@@ -588,12 +589,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<SalesManProvider>(
-                builder: (context55, salesManPro, child) {
+            Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
+                builder: (context55, salesManPro,serviceProvider, child) {
               return InkWell(
                 onTap: () {
-                  // value.updateServiceItem('Extra');
-                  callNext(ServiceAgreementsScreenCustomerDetails(), context);
+                  DateTime day=DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                  serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW",firstDate,endDate);
+                  serviceProvider.updateSelectDateExtra(day);
+                  callNext(ServiceAgreementsScreenCustomerDetails(customerData: customerData,), context);
                 },
                 child: Container(
                   margin:
