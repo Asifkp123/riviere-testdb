@@ -1169,10 +1169,7 @@ if(fromWhere == "NEW"){
         'OFFER_PERCENTAGE': coupon.offerPercentage,
       };
     }
-    double couponsTotal = manualCouponList
-        .where((coupon) => coupon.isSelected!)
-        .map((item) =>item.price )
-        .fold(0.0, (total, price) => total+price);
+    double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
 
       enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
       enquiryMap["COUPON_AMOUNT"]=couponsTotal;

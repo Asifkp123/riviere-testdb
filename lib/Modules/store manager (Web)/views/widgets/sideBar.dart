@@ -37,18 +37,23 @@ class Sidebar extends StatelessWidget {
           ),
           sizedBoxHT25,
           SidebarItem(
-            unselectedicon: "assets/storeManager/unselectedrout.png",
-            selectedicon: "assets/storeManager/selectedrout.png",
-            label: 'Route',
-            selected: sidebarProvider.selectedIndex == 0,
-            onTap: () => sidebarProvider.setSelectedIndex(0),
-          ),
+              unselectedicon: "assets/storeManager/unselectedrout.png",
+              selectedicon: "assets/storeManager/selectedrout.png",
+              label: 'Route',
+              selected: sidebarProvider.selectedIndex == 0,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(0);
+                sidebarProvider.routeVisible = true;
+              }),
           SidebarItem(
             unselectedicon: "assets/storeManager/unselectedstocktransfer.png",
             selectedicon: "assets/storeManager/selectedstocktransfer.png",
             label: 'Stock Transfer',
             selected: sidebarProvider.selectedIndex == 1,
-            onTap: () => sidebarProvider.setSelectedIndex(1),
+            onTap: () {
+              sidebarProvider.setSelectedIndex(1);
+              sidebarProvider.routeVisible = false;
+            },
           ),
           SidebarItem(
             unselectedicon:
@@ -61,7 +66,7 @@ class Sidebar extends StatelessWidget {
           SidebarItem(
             unselectedicon: "assets/storeManager/unselectedinventoryreport.png",
             selectedicon: "assets/storeManager/selectedinventoryreport.png",
-            label: 'Inventory Report',
+            label: 'Transfer Report',
             selected: sidebarProvider.selectedIndex == 3,
             onTap: () => sidebarProvider.setSelectedIndex(3),
           ),

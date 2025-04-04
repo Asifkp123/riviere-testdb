@@ -568,38 +568,54 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               ]),
             ),
           ),
-          bottomNavigationBar: value.selectedRoute != '' || value.staffType  != ''
+
+          bottomNavigationBar: value.selectedRoute != '' || value.staffType != ''
               ? Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: PrimaryButton_Widget(
               text: 'Continue',
               onPressed: () {
-
                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
+                // Check if staffType is selected
+                if (value.staffType.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Please select a type"),
+                      duration: Duration(seconds: 3),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
 
+                if (value.selectedRoute.isEmpty && value.selectedExecutive.isEmpty ) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Please select assigned values"),
+                      duration: Duration(seconds: 3),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
                 bool hasAtLeastOneCount = false;
-
 
                 if ((int.tryParse(value.loadingFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
 
-
                 if ((int.tryParse(value.loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
-
 
                 if ((int.tryParse(value.unloadedFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
 
-
                 if ((int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
                   hasAtLeastOneCount = true;
                 }
-
 
                 for (var item in value.loadingList) {
                   if ((int.tryParse(item.controller.text) ?? 0) > 0) {
@@ -705,9 +721,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
+                          builder: (_) => StockTransferDetailPage(addedByName: addedByName, addedById: addedById, addedByPhone: addedByPhone)));
                 } else {
-
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("Please enter at least one Stock"),
@@ -722,6 +737,160 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             ),
           )
               : null,
+          // bottomNavigationBar: value.selectedRoute != '' || value.staffType  != ''
+          //     ? Padding(
+          //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          //   child: PrimaryButton_Widget(
+          //     text: 'Continue',
+          //     onPressed: () {
+          //
+          //       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+          //
+          //
+          //       bool hasAtLeastOneCount = false;
+          //
+          //
+          //       if ((int.tryParse(value.loadingFiveGallonBottleController.text) ?? 0) > 0) {
+          //         hasAtLeastOneCount = true;
+          //       }
+          //
+          //
+          //       if ((int.tryParse(value.loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
+          //         hasAtLeastOneCount = true;
+          //       }
+          //
+          //
+          //       if ((int.tryParse(value.unloadedFiveGallonBottleController.text) ?? 0) > 0) {
+          //         hasAtLeastOneCount = true;
+          //       }
+          //
+          //
+          //       if ((int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
+          //         hasAtLeastOneCount = true;
+          //       }
+          //
+          //
+          //       for (var item in value.loadingList) {
+          //         if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+          //           hasAtLeastOneCount = true;
+          //           break;
+          //         }
+          //       }
+          //
+          //       // Check unloaded pet bottles and accessories
+          //       if (!hasAtLeastOneCount) {
+          //         for (var item in value.unloadedList) {
+          //           if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+          //             hasAtLeastOneCount = true;
+          //             break;
+          //           }
+          //         }
+          //       }
+          //
+          //       if (hasAtLeastOneCount) {
+          //         // Process loaded pet bottles
+          //         List<Map<String, dynamic>> loadedPetBottleData = value.loadingList
+          //             .where((item) => item.productCategory == "Pet Bottles" &&
+          //             (int.tryParse(item.controller.text) ?? 0) > 0)
+          //             .map((item) => {
+          //           'productName': item.productName,
+          //           'quantity': int.tryParse(item.controller.text) ?? 0,
+          //           'productCategory': 'Pet Bottles',
+          //         })
+          //             .toList();
+          //
+          //         // Process loaded accessories - only if they have quantity > 0
+          //         List<Map<String, dynamic>> loadedAccessoriesData = value.loadingList
+          //             .where((item) => item.productCategory == "Accessories" &&
+          //             (int.tryParse(item.controller.text) ?? 0) > 0)
+          //             .map((item) => {
+          //           'productName': item.productName,
+          //           'quantity': int.tryParse(item.controller.text) ?? 0,
+          //           'productCategory': 'Accessories',
+          //         })
+          //             .toList();
+          //
+          //         // Process unloaded pet bottles - only if they have quantity > 0
+          //         List<Map<String, dynamic>> unloadedPetBottleData = value.unloadedList
+          //             .where((item) => item.productCategory == "Pet Bottles" &&
+          //             (int.tryParse(item.controller.text) ?? 0) > 0)
+          //             .map((item) => {
+          //           'productName': item.productName,
+          //           'quantity': int.tryParse(item.controller.text) ?? 0,
+          //           'productCategory': 'Pet Bottles',
+          //         })
+          //             .toList();
+          //
+          //         List<Map<String, dynamic>> unloadedAccessoriesData = value.unloadedList
+          //             .where((item) => item.productCategory == "Accessories" &&
+          //             (int.tryParse(item.controller.text) ?? 0) > 0)
+          //             .map((item) => {
+          //           'productName': item.productName,
+          //           'quantity': int.tryParse(item.controller.text) ?? 0,
+          //           'productCategory': 'Accessories',
+          //         })
+          //             .toList();
+          //
+          //         // Create or update the otherProducts map
+          //         Map<String, dynamic> otherProducts =
+          //         provider.stockTransferData?.otherProducts != null
+          //             ? Map<String, dynamic>.from(provider.stockTransferData!.otherProducts as Map<String, dynamic>)
+          //             : {};
+          //
+          //         // Update the LOADED list in otherProducts
+          //         otherProducts['LOADED'] = [
+          //           ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
+          //               .where((product) =>
+          //           product is Map &&
+          //               product['productCategory']?.toString() != 'Pet Bottles' &&
+          //               product['productCategory']?.toString() != 'Accessories')
+          //               .toList(),
+          //           ...loadedPetBottleData,
+          //           ...loadedAccessoriesData,
+          //         ];
+          //
+          //         // Update the UNLOADED list in otherProducts
+          //         otherProducts['UNLOADED'] = [
+          //           ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
+          //               .where((product) =>
+          //           product is Map &&
+          //               product['productCategory']?.toString() != 'Pet Bottles' &&
+          //               product['productCategory']?.toString() != 'Accessories')
+          //               .toList(),
+          //           ...unloadedPetBottleData,
+          //           ...unloadedAccessoriesData,
+          //         ];
+          //
+          //         // Update the stock transfer data
+          //         provider.updateStockTransferData(StockTransferClass(
+          //           fiveGallonBottle: int.tryParse(value.loadingFiveGallonBottleController.text) ?? 0,
+          //           emptyFiveGallonBottle: int.tryParse(value.loadedEmptyFiveGallonBottleController.text) ?? 0,
+          //           unloadedFiveGallonBottle: int.tryParse(value.unloadedFiveGallonBottleController.text) ?? 0,
+          //           unloadedEmptyFiveGallonBottle: int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          //           otherProducts: otherProducts,
+          //         ));
+          //         provider.calculateAndUpdateRemainingStock();
+          //
+          //         Navigator.pushReplacement(
+          //             context,
+          //             MaterialPageRoute(
+          //                 builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
+          //       } else {
+          //
+          //         ScaffoldMessenger.of(context).showSnackBar(
+          //           SnackBar(
+          //             content: Text("Please enter at least one Stock"),
+          //             duration: Duration(seconds: 3),
+          //             backgroundColor: Colors.red,
+          //           ),
+          //         );
+          //       }
+          //     },
+          //     height: height / 18,
+          //     width: 365,
+          //   ),
+          // )
+          //     : null,
 
         );
       }
@@ -969,25 +1138,170 @@ class ProductsWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      onChanged: (value) async {
-                        // Check if quantity exceeds available stock
-                        if (value.isNotEmpty && productId != null) {  // Add null check
-                          bool isValid = await provider.validateStockQuantity(
-                              productId,  // Use the null assertion operator (!)
-                              value,
-                              bottleText,
-                            context,
-                          );
+                      // onChanged: (value) async {
+                      //   // Check if quantity exceeds available stock
+                      //   if (value.isNotEmpty && productId != null) {  // Add null check
+                      //     bool isValid = await provider.validateStockQuantity(
+                      //         productId,  // Use the null assertion operator (!)
+                      //         value,
+                      //         bottleText,
+                      //       context,
+                      //     );
+                      //
+                      //     if (!isValid) {
+                      //       // Get available stock to show in the message
+                      //       int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
+                      //
+                      //       // Show out of stock message
+                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                      //     }
+                      //   }
+                      // },
+                      textAlign: TextAlign.left,
+                      decoration: InputDecoration(
+                        hintText: quantityHint,
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-                          if (!isValid) {
-                            // Get available stock to show in the message
-                            int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
+class BottleInputWidget extends StatelessWidget {
+  final Color backgroundColor;
+  final String bottleImagePath;
+  final Color quantityBoxColor;
+  final String bottleText;
+  final double? bottleImgScale;
+  final String packageImagePath;
+  final String quantityHint;
+  final TextEditingController? controller;
+  final Function(String)? onChanged;
+  final double? imageScale;
+  final String? productId;
 
-                            // Show out of stock message
-                            provider.showOutOfStockSnackBar(context, bottleText, availableStock);
-                          }
-                        }
-                      },
+  const BottleInputWidget({
+    super.key,
+    required this.backgroundColor,
+    required this.bottleImagePath,
+    required this.quantityBoxColor,
+    required this.bottleText,
+    required this.packageImagePath,
+    this.quantityHint = 'Quantity',
+    this.controller,
+    this.onChanged,
+    this.imageScale = 4.0,
+    this.bottleImgScale=4.0,
+    this.productId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Image.asset(
+                  bottleImagePath,
+                  scale: 4,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    bottleText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Image.asset(
+                  packageImagePath,
+                  scale: imageScale,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: TextField(
+                      controller: controller,
+                      // onChanged: (value) async {
+                      //   // Check if quantity exceeds available stock
+                      //   if (value.isNotEmpty) {
+                      //     bool isValid = await provider.validateStockQuantity(
+                      //       productId??'',
+                      //       value,
+                      //       bottleText,
+                      //       context,
+                      //     );
+                      //
+                      //     if (!isValid) {
+                      //       // Get available stock to show in the message
+                      //       int availableStock = await provider.getAvailableStockForProduct(productId??"");
+                      //
+                      //       // Show out of stock message
+                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                      //
+                      //     }
+                      //   }
+                      //
+                      //   // Call the original onChanged if provided
+                      //   if (onChanged != null) {
+                      //     onChanged!(value);
+                      //   }
+                      // },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,

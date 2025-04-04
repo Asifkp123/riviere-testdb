@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/SizedBox.dart';
@@ -79,12 +80,13 @@ class PendingOrderDetailCard extends StatelessWidget {
                     );
                   }
                   break;
-
                 case "Completed":
                   await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                   break;
-                default:
+                case "Cancelled":
                   await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  break;
+                default:
                   break;
               }
             } catch (error) {
@@ -241,42 +243,31 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.toggleDismiss();
-            switch(salesmanHomePro.currentTabPhoneOrder){
-              case "Pending":
-                salesmanPro.clearExtraAgreementControllers();
-                salesmanPro.clearReturnControllers();
-                salesmanPro.clearLostControllers();
-                salesmanPro.clearCancelAgreement();
-                salesmanPro.clearSaleDetailsControllers();
-                salesmanPro.notifyAgreementPdf(false);
-                var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
-                if (customerDetailsModel != null) {
-                  salesmanPro.showOtherProducts(customerDetailsModel);
-                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                  salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  callNext(SalesDetailsScreen(
-                    customerData: customerDetailsModel,
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,), context,
-                  );
-                }
-                else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Customer details not found')),
-                  );
-                }
-                break;
-                case "Completed":
-                break;
-              default:
-                break;
-
+            salesmanPro.clearExtraAgreementControllers();
+            salesmanPro.clearReturnControllers();
+            salesmanPro.clearLostControllers();
+            salesmanPro.clearCancelAgreement();
+            salesmanPro.clearSaleDetailsControllers();
+            salesmanPro.notifyAgreementPdf(false);
+            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+            if (customerDetailsModel != null) {
+              salesmanPro.showOtherProducts(customerDetailsModel);
+              salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+              salesmanPro.notifySalesShowCount(customerDetailsModel);
+              callNext(SalesDetailsScreen(
+                customerData: customerDetailsModel,
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,), context,
+              );
+            }
+            else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Customer details not found')),
+              );
             }
 
-
-            // callNext(SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-          },
+            },
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -292,7 +283,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       //  constraints: BoxConstraints(maxWidth: width/1.8,),
                       decoration: BoxDecoration(
                         color: blueF3FF,
@@ -317,7 +308,42 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         ],
                       ),
                     ),
-                     Expanded(
+
+                    Spacer(),
+                    customerData.deliveryTime.isNotEmpty?
+                    EditDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId,)
+                        : UpdateDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId)
+
+                    // else
+                      // EditDeliveryTimeButton()
+                      //     : UpdateDeliveryTimeButton()
+
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.corporate_fare_outlined,
+                          color: black0000,
+                          size: 24,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: SizedBox(
+                            width: width*.65,
+                            child: Text_Widget(
+                              text: customerData.buildingName,
+                              fontSize: font14,
+                              fontweight: wt500,
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                 Expanded(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
@@ -345,63 +371,6 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         ],
                       ),
                     ),
-                    // Spacer(),
-                    // if (isFromSalesmanRoute)
-                    //   Container(
-                    //     padding: EdgeInsets.symmetric(horizontal: 7),
-                    //     height: 30,
-                    //     decoration: BoxDecoration(
-                    //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                    //     child: Row(
-                    //       children: [
-                    //         Image.asset("assets/icons/updateTimeIcon.png"),
-                    //         sizedBoxWT5,
-                    //         Center(
-                    //           child: Text_Widget(
-                    //             text: "12.30",
-                    //             fontSize: 10,
-                    //             fontweight: FontWeight.w400,
-                    //           ),
-                    //         )
-                    //       ],
-                    //     ),
-                    //   )
-                    // else
-                    //   Consumer<SalesmenHomescreenController>(
-                    //     builder: (context, ref, child) {
-                    //       return ref.isUpdateDeliveryTime == true &&
-                    //               customerName == 'Customer Name 1'
-                    //           ? EditDeliveryTimeButton()
-                    //           : UpdateDeliveryTimeButton();
-                    //     },
-                    //   ),
-
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.corporate_fare_outlined,
-                          color: black0000,
-                          size: 24,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: SizedBox(
-                            width: width*.65,
-                            child: Text_Widget(
-                              text: customerData.buildingName,
-                              fontSize: font14,
-                              fontweight: wt500,
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-
                   ],
                 ),
                 CustomerCardWidget(

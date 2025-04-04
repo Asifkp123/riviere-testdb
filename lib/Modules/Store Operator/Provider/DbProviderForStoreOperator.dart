@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Sales Executive/views/navBar/bottomNavigation_Widget.dart';
 import '../modals/class.dart';
 import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'authProviderForStoreOperator.dart';
@@ -16,6 +18,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   DbProviderForStoreOperator() {
+    fetchSalesExecutives();
     getAssignedRoutesForReport();
     getRoutes();
     getAllProducts();
@@ -23,7 +26,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getPendingData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    // getTransferReport();
+    getTransferReport();
     // getNotification();
     // getStockTranfer();
   }
@@ -84,6 +87,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
     _selectedRoute = value;
     notifyListeners();
   }
+  bool isRoutesLoading = false;
+  bool hasSetDefaultRoute = false;
+
   void resetSelections() {
     _staffType = "";
     _selectedRoute = "";
@@ -446,7 +452,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "PRODUCT_CATEGORY": productData["productCategory"]
       });
 
-      print("New product added with quantity: $quantityChange");
+
     }
   }
 
@@ -463,7 +469,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       "LAST_UPDATED": DateTime.now(),
     });
 
-    print("Bottle stock updated from $currentFilled to $newFilled");
+
   }
 
 // Process loaded items
@@ -723,7 +729,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "OTHER_PRODUCTS": updatedProducts
         });
 
-        print("Inventory document updated: ${product.productName} quantity decreased from $currentQuantity to $newQuantity");
+
       }
     }
   }
@@ -1476,7 +1482,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> getStockTransferForRouteStock(String routeNumber) async {
     try {
-
       _stockTransferDataForRoute = StockTransferClass(
         fiveGallonBottle: 0,
         emptyFiveGallonBottle: 0,
@@ -1616,7 +1621,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
         }
-
         else if (transferType == "UNLOADED") {
           int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
@@ -1658,8 +1662,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 int quantity = product["quantity"] ?? 0;
 
                 if (category.toLowerCase() == "pet bottles") {
-                  // MODIFY: Subtract unloaded quantities for PET bottles
-                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) - quantity;
+                  // FIXED: Add unloaded quantities for PET bottles (using positive values)
+                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) + quantity;
 
                   // Check if product already exists in unloading list
                   var existingProductIndex = petBottlesUnloadingListForRoute.indexWhere(
@@ -1685,21 +1689,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         transferId: transferId
                     ));
                   } else {
-                    // MODIFY: If product exists, subtract its quantity
-                    petBottlesUnloadingListForRoute[existingProductIndex]['quantity'] -= quantity;
+                    // FIXED: If product exists, add its quantity instead of subtracting
+                    petBottlesUnloadingListForRoute[existingProductIndex]['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < routeUnloadedList.length; i++) {
                       if (routeUnloadedList[i].productName == productName) {
-                        routeUnloadedList[i].quantity -= quantity;
+                        routeUnloadedList[i].quantity += quantity;
                         break;
                       }
                     }
                   }
                 }
                 else if (category.toLowerCase() == "accessories") {
-                  // MODIFY: Subtract unloaded quantities for accessories
-                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) - quantity;
+                  // FIXED: Add unloaded quantities for accessories (using positive values)
+                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) + quantity;
 
                   // Check if product already exists in unloading list
                   var existingProductIndex = accessoriesUnloadingListForRoute.indexWhere(
@@ -1725,13 +1729,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         transferId: transferId
                     ));
                   } else {
-                    // MODIFY: If product exists, subtract its quantity
-                    accessoriesUnloadingListForRoute[existingProductIndex]['quantity'] -= quantity;
+                    // FIXED: If product exists, add its quantity instead of subtracting
+                    accessoriesUnloadingListForRoute[existingProductIndex]['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < routeUnloadedList.length; i++) {
                       if (routeUnloadedList[i].productName == productName) {
-                        routeUnloadedList[i].quantity -= quantity;
+                        routeUnloadedList[i].quantity += quantity;
                         break;
                       }
                     }
@@ -2985,6 +2989,40 @@ class DbProviderForStoreOperator with ChangeNotifier {
   String selected = '';
 
 
+  List<String> salesExecutiveNames = [];
+
+  Future<void> fetchSalesExecutives() async {
+    try {
+      notifyListeners();
+
+      salesExecutiveNames.clear();
+
+
+      var snapshot = await FirebaseFirestore.instance.collection("STAFF_DETAILS")
+          .orderBy("STAFF_NAME").where("STAFF_REGION_ID",isEqualTo: currentStaffDetails?.staffRegionId)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
+
+            String staffName = data["STAFF_NAME"]?.toString() ?? '';
+            if (staffName.isNotEmpty) {
+              salesExecutiveNames.add(staffName);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching sales executives: $e");
+    } finally {
+
+      notifyListeners();
+    }
+  }
+
   Future<void> getTransferReport() async {
     try {
       print("Starting to fetch transfer report");
@@ -3001,6 +3039,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       QuerySnapshot transferSnapshot = await db.collection("STOCK_TRANSFER").get();
       print("Retrieved ${transferSnapshot.docs.length} total documents");
 
+      // Print selected executive for debugging
+      print("Selected sales executive: $selectedExecutive");
+      print("Selected option for report: $selectedOptionForReport");
+
       // Filter documents manually based on date
       List<QueryDocumentSnapshot> filteredDocs = transferSnapshot.docs;
 
@@ -3014,9 +3056,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         print("Filtering date range - From: ${fromDateTime.toString()} To: ${toDateTime.toString()}");
 
-        // Filter documents manually
+        // Filter documents manually - FIXED DATE COMPARISON LOGIC
         filteredDocs = transferSnapshot.docs.where((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          // Debug print to see what data we're working with
+          print("Checking document: ${doc.id}, ADDED_DATE: ${data['ADDED_DATE']}");
+
           DateTime? docDate = _getDocumentDate(data);
 
           if (docDate == null) {
@@ -3024,11 +3070,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
             return false;
           }
 
+          // Debug print date comparison
+          print("Document date: ${docDate.toString()}");
+          print("Is after fromDate: ${docDate.isAfter(fromDateTime) || docDate.isAtSameMomentAs(fromDateTime)}");
+          print("Is before toDate: ${docDate.isBefore(toDateTime) || docDate.isAtSameMomentAs(toDateTime)}");
+
+          // IMPORTANT FIX: Check both date and time, not just the date part
           bool isInRange = (docDate.isAfter(fromDateTime) || docDate.isAtSameMomentAs(fromDateTime)) &&
               (docDate.isBefore(toDateTime) || docDate.isAtSameMomentAs(toDateTime));
 
           if (isInRange) {
-            print("Document in range - Date: ${docDate.toString()}");
+            print("✅ Document IN range - Date: ${docDate.toString()}");
+          } else {
+            print("❌ Document OUT of range - Date: ${docDate.toString()}");
           }
 
           return isInRange;
@@ -3046,11 +3100,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         print("TRANSFER_TO: ${data['TRANSFER_TO']}");
         print("SALES_EXECUTIVE_NAME: ${data['SALES_EXECUTIVE_NAME']}");
 
-        if (data.containsKey('OTHER_PRODUCTS')) {
-          print("OTHER_PRODUCTS available: ${data['OTHER_PRODUCTS']}");
-        }
-
-        // Get document date
+        // Get document date - ENSURE THIS RETURNS PROPER DATE
         DateTime? docDate = _getDocumentDate(data);
         if (docDate == null) {
           print("Skipping document with invalid date format: ${data['ADDED_DATE']}");
@@ -3058,27 +3108,34 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
 
         // Get TRANSFER_TO value and standardize it to remove case sensitivity
-        String transferTo = (data['TRANSFER_TO'] ?? '').trim();
+        String transferTo = (data['TRANSFER_TO'] ?? '').trim().toLowerCase();
 
         // Apply Sales Executive filter if needed
         if (selectedOptionForReport == 'Sales Executive') {
           // Check if this is not a Sales Executive transfer
-          if (!transferTo.toLowerCase().contains('sales executive')) {
+          if (!transferTo.contains('sales executive')) {
             print("Skipping - not a Sales Executive transfer: $transferTo");
             continue;
           }
 
-          // If a specific executive is selected, filter by that executive
+          // If a specific executive is selected, filter by that executive - CASE INSENSITIVE
           if (selectedExecutive.isNotEmpty) {
             String docExecutiveName = (data['SALES_EXECUTIVE_NAME'] ?? '').trim();
+
+            // Debug print to see the comparison
+            print("Comparing executive: '$docExecutiveName' with selected: '$selectedExecutive'");
+
+            // Convert both to lowercase for case-insensitive comparison
             if (docExecutiveName.toLowerCase() != selectedExecutive.toLowerCase()) {
               print("Skipping - executive doesn't match: $docExecutiveName != $selectedExecutive");
               continue;
+            } else {
+              print("MATCH FOUND for executive: $docExecutiveName");
             }
           }
         } else if (selectedOptionForReport == 'Routes') {
           // For Routes option
-          if (!transferTo.toLowerCase().contains('route')) {
+          if (!transferTo.contains('route')) {
             print("Skipping - not a Route transfer: $transferTo");
             continue;
           }
@@ -3131,9 +3188,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String route = '';
         String salesExecutiveName = '';
 
-        if (transferTo.toLowerCase().contains('route')) {
+        if (transferTo.contains('route')) {
           route = data['ROUTE_NUMBER'] ?? '';
-        } else if (transferTo.toLowerCase().contains('sales executive')) {
+        } else if (transferTo.contains('sales executive')) {
           salesExecutiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
         }
 
@@ -3159,7 +3216,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 unloaded: unloadedBottles,
                 transferType: transferType,
                 id: data['ID'] ?? data['TRANSFER_ID'] ?? '',
-                otherProducts: _processOtherProducts(data),
+                otherProducts: _processOtherProductss(data),
               )
           );
         }
@@ -3258,53 +3315,114 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 // Helper function to extract date from document data regardless of format
   DateTime? _getDocumentDate(Map<String, dynamic> data) {
-    if (data['ADDED_DATE'] is Timestamp) {
-      return (data['ADDED_DATE'] as Timestamp).toDate();
-    } else if (data['ADDED_DATE'] is String) {
-      return _parseDateString(data['ADDED_DATE'] as String);
-    } else {
-      print("Unknown ADDED_DATE format: ${data['ADDED_DATE']}");
+    // FIXED: Better date handling logic with more checks
+    try {
+      if (data['ADDED_DATE'] is Timestamp) {
+        // Handle Firebase Timestamp
+        return (data['ADDED_DATE'] as Timestamp).toDate();
+      } else if (data['ADDED_DATE'] is String) {
+        // Handle string date format
+        DateTime? parsedDate = _parseDateString(data['ADDED_DATE'] as String);
+        if (parsedDate != null) {
+          print("Successfully parsed string date: ${data['ADDED_DATE']} → ${parsedDate.toString()}");
+        }
+        return parsedDate;
+      } else {
+        print("Unknown ADDED_DATE format: ${data['ADDED_DATE']}");
+        return null;
+      }
+    } catch (e) {
+      print("Error processing document date: $e");
       return null;
     }
   }
+
 
 // Helper function to parse date string in various formats
   DateTime? _parseDateString(String dateStr) {
     // Try standard ISO format first
     try {
       return DateTime.parse(dateStr);
-    } catch (_) {}
+    } catch (_) {
+      print("Could not parse as ISO format: $dateStr");
+    }
 
-
+    // For format like "April 3, 2025 at 7:51:23 PM UTC+5:30"
     try {
+      print("Attempting to parse date string: $dateStr");
+
+      // Check if the string contains "at" delimiter
+      if (!dateStr.contains(" at ")) {
+        print("Date string doesn't contain 'at' delimiter: $dateStr");
+        return null;
+      }
 
       List<String> parts = dateStr.split(' at ');
-      String datePart = parts[0]; //
+      String datePart = parts[0]; // e.g. "April 3, 2025"
+      String timePart = parts[1]; // e.g. "7:51:23 PM UTC+5:30"
+
+      print("Date part: $datePart, Time part: $timePart");
 
       List<String> monthDayYear = datePart.split(' ');
+      if (monthDayYear.length < 3) {
+        print("Date part doesn't have month, day, and year: $datePart");
+        return null;
+      }
+
       String month = monthDayYear[0];
       String day = monthDayYear[1].replaceAll(',', '');
       String year = monthDayYear[2];
 
+      // Parse time components
+      List<String> timeWithAmPm = timePart.split(' ');
+      List<String> timeComponents = timeWithAmPm[0].split(':');
+
+      if (timeComponents.length < 3) {
+        print("Time part doesn't have hour, minute, and second: ${timeWithAmPm[0]}");
+        return null;
+      }
+
+      int hour = int.parse(timeComponents[0]);
+      int minute = int.parse(timeComponents[1]);
+      int second = int.parse(timeComponents[2]);
+
+      // Adjust for AM/PM
+      bool isPM = timeWithAmPm.length > 1 && timeWithAmPm[1].toUpperCase().contains('PM');
+      bool isAM = timeWithAmPm.length > 1 && timeWithAmPm[1].toUpperCase().contains('AM');
+
+      // Adjust for PM
+      if (isPM && hour < 12) {
+        hour += 12;
+      }
+      // Adjust for AM 12
+      if (isAM && hour == 12) {
+        hour = 0;
+      }
+
       int monthNum = _getMonthNumber(month);
-      return DateTime(int.parse(year), monthNum, int.parse(day));
+      DateTime result = DateTime(int.parse(year), monthNum, int.parse(day), hour, minute, second);
+      print("Successfully parsed date string: $dateStr → ${result.toString()}");
+      return result;
     } catch (e) {
       print("Error parsing date string: $dateStr - $e");
+      print("Stack trace: $e");
     }
 
     return null;
   }
 
-// Helper method to convert month name to number
+// Helper function to convert month name to number
   int _getMonthNumber(String month) {
-    Map<String, int> monthMap = {
+    final months = {
       'January': 1, 'February': 2, 'March': 3, 'April': 4,
       'May': 5, 'June': 6, 'July': 7, 'August': 8,
       'September': 9, 'October': 10, 'November': 11, 'December': 12
     };
-
-    return monthMap[month] ?? 1; // Default to January if not found
+    return months[month] ?? 1; // Default to 1 if not found
   }
+
+
+
 
 
 // Add this function to get the appropriate column headers based on the selected option
@@ -3356,7 +3474,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  List<OtherProduct> _processOtherProducts(Map<String, dynamic> data) {
+  List<OtherProduct> _processOtherProductss(Map<String, dynamic> data) {
     List<OtherProduct> products = [];
 
     if (data.containsKey('OTHER_PRODUCTS') && data['OTHER_PRODUCTS'] is List) {
@@ -3385,6 +3503,58 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
+// priffrence ...
+    Future<bool> loginWithMobile(String mobile) async {
+    try {
+      // ഫയർബേസിൽ നിന്ന് ഡാറ്റ ലഭിക്കുന്നു
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_PHONE_NUMBER', isEqualTo: mobile)
+          .get();
 
+      if (querySnapshot.docs.isNotEmpty) {
+
+        Map<String, dynamic> userData =
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
+
+        // ഉപയോക്താവിന്റെ വിവരങ്ങൾ SharedPreferences-ൽ സേവ് ചെയ്യുന്നു
+        await saveUserDataToPrefs(
+            userData['staffId'],
+            userData['staffName'],
+            userData['staffPhone']
+        );
+
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print('ലോഗിൻ പിശക്: $e');
+      return false;
+    }
+  }
+
+  Future<void> saveUserDataToPrefs(String staffId, String staffName, String staffPhone) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    // ലോഗിൻ സ്റ്റാറ്റസ് സേവ് ചെയ്യുന്നു
+    await prefs.setBool('isLoggedIn', true);
+
+    // ഉപയോക്താവിന്റെ വിവരങ്ങൾ സേവ് ചെയ്യുന്നു
+    await prefs.setString('userId', staffId);
+    await prefs.setString('userName', staffName);
+    await prefs.setString('userPhone', staffPhone);
+  }
+
+  // SharedPreferences-ൽ നിന്ന് ഉപയോക്താവിന്റെ വിവരങ്ങൾ എടുക്കുന്ന ഫംഗ്ഷൻ
+  Future<Map<String, dynamic>> getUserDataFromPrefs() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    return {
+      'isLoggedIn': prefs.getBool('isLoggedIn') ?? false,
+      'userId': prefs.getString('userId'),
+      'userName': prefs.getString('userName'),
+      'userPhone': prefs.getString('userPhone'),
+    };
+  }
 
 }

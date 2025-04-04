@@ -28,7 +28,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
@@ -70,6 +69,7 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -100,7 +100,6 @@ import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
-import 'Modules/store manager (Web)/views/routsScreen/route_storeweb.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -110,6 +109,15 @@ void main() async {
     {
       await Firebase.initializeApp(
           options: const FirebaseOptions(
+
+              // apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+              // authDomain: "riviere-store-manger.firebaseapp.com",
+              // projectId: "riviere-store-manger",
+              // storageBucket: "riviere-store-manger.firebasestorage.app",
+              // messagingSenderId: "611686621927",
+              // appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+              // measurementId: "G-4936NHLNK7"
+
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
@@ -367,7 +375,8 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => DBProviderForStoreManager(),
-    ),ChangeNotifierProvider(
+    ),
+    ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
     ),
   ], child: const MyApp()));
@@ -403,12 +412,13 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: SplashScreenForStoreOperator(),
+            // home: LoginScreenForStoreManager(),
+            // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
             // home: LoginScreenForStoreManager(),
             // home: HomeScreenForAdmin(),
-
           );
         });
   }
 }
+// riviere-store-manger

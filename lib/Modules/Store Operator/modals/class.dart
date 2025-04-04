@@ -112,7 +112,7 @@ class TransferModel {
   String? regionName;
   int? fiveGallonBottle;
   int? emptyFiveGallonBottle;
-  List<dynamic>? otherProducts;
+  List? otherProducts;
 
   TransferModel({
     this.id,
@@ -135,52 +135,93 @@ class TransferModel {
     this.otherProducts,
   });
 
-  factory TransferModel.fromJson(Map<String, dynamic> data) {
-    return TransferModel(
-      id: data['ID'] ?? '',
-      transferId: data['TRANSFER_ID'] ?? '',
-      transferType: data['TRANSFER_TYPE'] ?? '',
-      transferStatus: data['TRANSFER_STATUS'] ?? '',
-      transferTo: data['TRANSFER_TO'] ?? '',
-      routeNumber: data['ROUTE_NUMBER'] ?? '',
-      executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
-      addedBy: data['ADDED_BY'] ?? '',
-      addedByType: data['ADDED_BY_TYPE'] ?? '',
-      addedDate: data['ADDED_DATE'] != null ? data['ADDED_DATE'] as Timestamp : null,
-      approvedBy: data['APPROVED_BY'] ?? '',
-      approvedDate: data['APPROVED_DATE'] ?? '',
-      approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
-      regionId: data['REGION_ID'] ?? '',
-      regionName: data['REGION_NAME'] ?? '',
-      fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0,
-      emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-      otherProducts: data['OTHER_PRODUCTS'] ?? [],
-    );
+  factory TransferModel.fromJson(Map data) {
+    try {
+
+      for (var key in data.keys) {
+        // print("Field $key has type: ${data[key]?.runtimeType}");
+      }
+
+
+      var approvedBy = data['APPROVED_BY'];
+      if (approvedBy is List) {
+        approvedBy = approvedBy.isNotEmpty ? approvedBy.first.toString() : '';
+      }
+
+      var approvedDate = data['APPROVED_DATE'];
+      if (approvedDate is List) {
+        approvedDate = approvedDate.isNotEmpty ? approvedDate.first.toString() : '';
+      }
+
+      var approvedUserType = data['APPROVED_USER_TYPE'];
+      if (approvedUserType is List) {
+        approvedUserType = approvedUserType.isNotEmpty ? approvedUserType.first.toString() : '';
+      }
+
+      var transferId = data['TRANSFER_ID'];
+      if (transferId is List) {
+        transferId = transferId.isNotEmpty ? transferId.first.toString() : '';
+      }
+
+      return TransferModel(
+        id: data['ID'] is List ? data['ID'].first.toString() : data['ID'] ?? '',
+        transferId: transferId is String ? transferId : transferId?.toString() ?? '',
+        transferType: data['TRANSFER_TYPE'] is List ? data['TRANSFER_TYPE'].first.toString() : data['TRANSFER_TYPE'] ?? '',
+        transferStatus: data['TRANSFER_STATUS'] is List ? data['TRANSFER_STATUS'].first.toString() : data['TRANSFER_STATUS'] ?? '',
+        transferTo: data['TRANSFER_TO'] is List ? data['TRANSFER_TO'].first.toString() : data['TRANSFER_TO'] ?? '',
+        routeNumber: data['ROUTE_NUMBER'] is List ? data['ROUTE_NUMBER'].first.toString() : data['ROUTE_NUMBER'] ?? '',
+        executiveName: data['SALES_EXECUTIVE_NAME'] is List ? data['SALES_EXECUTIVE_NAME'].first.toString() : data['SALES_EXECUTIVE_NAME'] ?? '',
+        addedBy: data['ADDED_BY'] is List ? data['ADDED_BY'].first.toString() : data['ADDED_BY'] ?? '',
+        addedByType: data['ADDED_BY_TYPE'] is List ? data['ADDED_BY_TYPE'].first.toString() : data['ADDED_BY_TYPE'] ?? '',
+        addedDate: data['ADDED_DATE'] != null ?
+        (data['ADDED_DATE'] is Timestamp ? data['ADDED_DATE'] : null) : null,
+        approvedBy: approvedBy is String ? approvedBy : approvedBy?.toString() ?? '',
+        approvedDate: approvedDate is String ? approvedDate : approvedDate?.toString() ?? '',
+        approvedUserType: approvedUserType is String ? approvedUserType : approvedUserType?.toString() ?? '',
+        regionId: data['REGION_ID'] is List ? data['REGION_ID'].first.toString() : data['REGION_ID'] ?? '',
+        regionName: data['REGION_NAME'] is List ? data['REGION_NAME'].first.toString() : data['REGION_NAME'] ?? '',
+        fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int ? data['FILLED_FIVE_GALLON_BOTTLE'] :
+        (data['FILLED_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
+        emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] is int ? data['EMPTY_FIVE_GALLON_BOTTLE'] :
+        (data['EMPTY_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
+        otherProducts: data['OTHER_PRODUCTS'] ?? [],
+      );
+    } catch (e, stackTrace) {
+      print("Error in TransferModel.fromJson: $e");
+      print("Stack trace: $stackTrace");
+      rethrow;
+    }
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'ID': id,
-      'TRANSFER_ID': transferId,
-      'TRANSFER_TYPE': transferType,
-      'TRANSFER_STATUS': transferStatus,
-      'TRANSFER_TO': transferTo,
-      'ROUTE_NUMBER': routeNumber,
-      'SALES_EXECUTIVE_NAME': executiveName,
-      'ADDED_BY': addedBy,
-      'ADDED_BY_TYPE': addedByType,
-      'ADDED_DATE': addedDate,
-      'APPROVED_BY': approvedBy,
-      'APPROVED_DATE': approvedDate,
-      'APPROVED_USER_TYPE': approvedUserType,
-      'REGION_ID': regionId,
-      'REGION_NAME': regionName,
-      'LOADED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
-      'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
-      'OTHER_PRODUCTS': otherProducts,
-    };
+  Map toJson() {
+    try {
+      return {
+        'ID': id,
+        'TRANSFER_ID': transferId,
+        'TRANSFER_TYPE': transferType,
+        'TRANSFER_STATUS': transferStatus,
+        'TRANSFER_TO': transferTo,
+        'ROUTE_NUMBER': routeNumber,
+        'SALES_EXECUTIVE_NAME': executiveName,
+        'ADDED_BY': addedBy,
+        'ADDED_BY_TYPE': addedByType,
+        'ADDED_DATE': addedDate,
+        'APPROVED_BY': approvedBy,
+        'APPROVED_DATE': approvedDate,
+        'APPROVED_USER_TYPE': approvedUserType,
+        'REGION_ID': regionId,
+        'REGION_NAME': regionName,
+        'FILLED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
+        'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
+        'OTHER_PRODUCTS': otherProducts,
+      };
+    } catch (e) {
+      print("Error in TransferModel.toJson: $e");
+      rethrow;
+    }
   }
 }
+
 
 class TransferModel2 {
   String? id;
@@ -317,6 +358,7 @@ class TransferReportClass {
       this.total,
       );
   }
+
 class ReportClass {
   final String date;
   final String time;

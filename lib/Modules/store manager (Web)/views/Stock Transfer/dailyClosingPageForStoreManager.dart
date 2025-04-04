@@ -21,7 +21,8 @@ import '../homeScreen/home_screen.dart';
 
 
 class DailyClosingPageStoreManagerWeb extends StatelessWidget {
-  const DailyClosingPageStoreManagerWeb({super.key});
+  final bool executive;
+  const DailyClosingPageStoreManagerWeb({super.key,this.executive = false});
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +56,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
 
     final selectedRoute = storeProvider.selectedRoutee;
     final transferType = selectedRoute?.transferType?.toUpperCase() ?? '';
+    final transferStatus = selectedRoute?.transferStatus ?? "";
     bool isLoaded = false;
     bool isUnloaded = false;
     bool isBoth = false;
@@ -118,8 +120,8 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
 
 
 
-    final provider =
-    Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final value = Provider.of<StoreManagerWebProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -208,7 +210,9 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(left: 10,top: 15),
                           child: Text(
-                             'Route - ${selectedRoute?.routeNumber ?? "No Route Selected"}',
+                            executive
+                                ? 'Executive - ${value.selectedExecutiveName?.executiveName ?? "No Executive Selected"}'
+                                : 'Route - ${selectedRoute?.routeNumber ?? "No Route Selected"}',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -286,15 +290,15 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
 
                             loadedCount: showBothTypes
                                 ? (isFilledBottle
-                                ? storeProvider.originalLoadedData?.fiveGallonBottle ?? 0
-                                : storeProvider.originalLoadedData?.emptyFiveGallonBottle ?? 0)
-                                : (isLoaded ? item['quantity'] : 0),
+                                ? storeProvider.originalLoadedData?.fiveGallonBottle?.abs() ?? 0
+                                : storeProvider.originalLoadedData?.emptyFiveGallonBottle?.abs() ?? 0)
+                                : (isLoaded ? item['quantity'].abs() : 0),
 
                             unloadedCount: showBothTypes
                                 ? (isFilledBottle
-                                ? storeProvider.originalUnloadedData?.fiveGallonBottle ?? 0
-                                : storeProvider.originalUnloadedData?.emptyFiveGallonBottle ?? 0)
-                                : (isUnloaded ? item['quantity'] : 0),
+                                ? storeProvider.originalUnloadedData?.fiveGallonBottle?.abs() ?? 0
+                                : storeProvider.originalUnloadedData?.emptyFiveGallonBottle?.abs() ?? 0)
+                                : (isUnloaded ? item['quantity'].abs() : 0),
                           );
                         },
                       ),
@@ -331,6 +335,8 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                         },
                       ),
                       //
+                      accessoriesList.isEmpty?
+                          SizedBox():
                       Align(
                         alignment: Alignment.topLeft,
                         child: Padding(
@@ -689,9 +695,12 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
           ],
         ),
       ),
+
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
-          child: PrimaryButton_Widget(
+          child: transferStatus == "Closed"?
+              SizedBox():
+          PrimaryButton_Widget(
               text: "Approve",
               onPressed: () => showDialog(
                 context: context,
@@ -701,12 +710,28 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                         provider.backToPreviusDailyClosing();
                       },
                       onConfirm: ()async {
+                        executive == true?
+                        storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
                         storeProvider.closedStockTranfer(selectedRoute!.transferId);
-                          callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
+                           provider.selectedIndex == 0
+                          ? {
+                              back(context),
+                              provider.backToPreviusDailyClosing(),
+                              provider.backToTransferStatusScreenForRoute(),
+                              provider
+                                  .backToPreviousrouteBottleStoreWebScreen(),
+                              provider.backToPreviousScreen(),
+                            }
+                          : {
+                              back(context),
+                              provider.backToPreviusDailyClosing(),
+                              provider.backToTransferStatusScreen(),
+                              provider.backToPreviousScreen(),
+                            };
 
                       },
                     ),
-              )),
+              ))
         )
     );
   }

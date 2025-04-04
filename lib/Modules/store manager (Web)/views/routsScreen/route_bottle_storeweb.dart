@@ -146,7 +146,7 @@ class RouteBottleStoreweb extends StatelessWidget {
                           width: width / 50,
                         ),
                         Text_Widget(
-                          text: "Route",
+                          text: executive? "Executive":"Route",
                           fontSize: 18,
                           fontweight: FontWeight.w500,
                           color: black1111,
@@ -178,7 +178,9 @@ class RouteBottleStoreweb extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                                 color: greyF4F4),
                             child: Text_Widget(
-                              text: "Route - ${value.selectedRoutee?.routeNumber ?? ''}",
+                              text: executive
+                                  ? "Executive - ${executiveName ?? ''}"
+                                  : "Route - ${value.selectedRoutee?.routeNumber ?? ''}",
                               fontSize: width / 90,
                               fontweight: FontWeight.w500,
                               color: black1111,
@@ -188,8 +190,8 @@ class RouteBottleStoreweb extends StatelessWidget {
                           Bottlestatus_Web(
                             showDamagedSection: true,
                             title: '5 Gallon Bottles',
-                            filledCount: value.selectedRoutee?.fiveGallonBottle.toString() ?? '0',
-                            emptyCount: value.selectedRoutee?.emptyFiveGallonBottle.toString() ?? '0',
+                            filledCount: value.selectedRoutee?.fiveGallonBottle?.abs().toString() ?? '0',
+                            emptyCount: value.selectedRoutee?.emptyFiveGallonBottle?.abs().toString() ?? '0',
                             damagedCount: '0',
                           ),
                           sizedBoxHT15,
@@ -445,8 +447,8 @@ class RouteBottleStoreweb extends StatelessWidget {
                                       executive == true?
                                       providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
                                       providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
-                                      // callNext(TransferStoreWeb(routeVisible: true,), context);
-                                      provider.showTransferStatusScreen();
+                                      //callNext(TransferStoreWeb(routeVisible: true,), context);
+                                       provider.showTransferStatusScreenForRoute(executive: true);
                                     }),
                               ),
                               sizedBoxWT15,
@@ -455,7 +457,7 @@ class RouteBottleStoreweb extends StatelessWidget {
                                     text: 'Daily Closing',
                                     height: height / 16,
                                     onPressed: () {
-                                     provider. showDailyClosingPage();
+                                     provider. showDailyClosingPage(executive: provider.isExecutive);
                                       // showDialog(
                                       //   context: context,
                                       //   builder: (BuildContext context) {

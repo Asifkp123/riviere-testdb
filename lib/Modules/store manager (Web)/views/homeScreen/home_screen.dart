@@ -34,7 +34,8 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     final otherProvider = Provider.of<StoreManagerWebProvider>(context);
 
     return Scaffold(
@@ -48,56 +49,60 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child:
-              sidebarProvider.showDailyClosing == true &&
-                  sidebarProvider.selectedIndex == 0
-                  ? DailyClosingPageStoreManagerWeb():
-              sidebarProvider.showRouteBottleStoreWeb == true &&
+              child: sidebarProvider.showTransferPreviewForRoute == true &&
                       sidebarProvider.selectedIndex == 0
-                  ? RouteBottleStoreweb(  executiveName: otherProvider.selectedExecutiveName?.executiveName,
-                executive: sidebarProvider.isExecutive,)
-                  : sidebarProvider.showTransferStatus == true &&
-                  sidebarProvider.selectedIndex == 0
-                  ? TransferStoreWeb()
-                  : sidebarProvider.showEditMOQ == true &&
-                          sidebarProvider.selectedIndex == 4
-                      ? EditMoqScreen_storeManager()
-                      : sidebarProvider.showMinimumOrder == true &&
-                              sidebarProvider.selectedIndex == 4
-                          ? MinimunOrderStoreweb()
-                          : sidebarProvider.showTransferPreview == true &&
-                                  sidebarProvider.selectedIndex == 1
-                              ? TransferPreviewStoreweb()
-                              : sidebarProvider.showTransferStatus == true &&
-                                      sidebarProvider.selectedIndex == 1
-                                  ? TransferStoreWeb()
-                                  : sidebarProvider.showPendingTransferStatus ==
-                                              true &&
-                                          sidebarProvider.selectedIndex == 1
-                                      ? TransferStatusStoreweb()
-                                      : sidebarProvider.showApprovedTransferStatus ==
-                                                  true &&
+                  ? TransferPreviewStoreweb()
+                  : sidebarProvider.showTransferStatusForRoute == true &&
+                          sidebarProvider.selectedIndex == 0
+                      ? TransferStoreWeb()
+                      : sidebarProvider.showDailyClosing == true &&
+                              sidebarProvider.selectedIndex == 0
+                          ? DailyClosingPageStoreManagerWeb(
+                              executive: sidebarProvider.isExecutiveClosing)
+                          : sidebarProvider.showRouteBottleStoreWeb == true &&
+                                  sidebarProvider.selectedIndex == 0
+                              ? RouteBottleStoreweb(
+                                  executiveName: otherProvider
+                                      .selectedExecutiveName?.executiveName,
+                                  executive: sidebarProvider.isExecutive,
+                                )
+                              : sidebarProvider.showEditMOQ == true &&
+                                      sidebarProvider.selectedIndex == 4
+                                  ? EditMoqScreen_storeManager()
+                                  : sidebarProvider.showMinimumOrder == true &&
+                                          sidebarProvider.selectedIndex == 4
+                                      ? MinimunOrderStoreweb()
+                                      : sidebarProvider.showTransferPreview == true &&
                                               sidebarProvider.selectedIndex == 1
-                                          ? TransferStatusStoreweb()
-                                          : sidebarProvider.showInventoryTransfer ==
+                                          ? TransferPreviewStoreweb()
+                                          : sidebarProvider.showTransferStatus ==
                                                       true &&
                                                   sidebarProvider.selectedIndex ==
-                                                      2
-                                              ? InventoryWarehouseTransferForSmWeb()
-                                              : sidebarProvider.showStockTransfer ==
+                                                      1
+                                              ? TransferStoreWeb()
+                                              : sidebarProvider.showPendingTransferStatus ==
                                                           true &&
-                                                      sidebarProvider
-                                                              .selectedIndex ==
-                                                          5
-                                                  ? StockTransfer_StoreManager()
-                                                  : sidebarProvider.showStoreOperator ==
+                                                      sidebarProvider.selectedIndex ==
+                                                          1
+                                                  ? TransferStatusStoreweb()
+                                                  : sidebarProvider.showApprovedTransferStatus ==
                                                               true &&
-                                                          sidebarProvider
-                                                                  .selectedIndex ==
-                                                              5
-                                                      ? StoreOperatorsInfoScreen()
-                                                      : sections[sidebarProvider
-                                                          .selectedIndex],
+                                                          sidebarProvider.selectedIndex ==
+                                                              1
+                                                      ? TransferStatusStoreweb()
+                                                      : sidebarProvider.showInventoryTransfer ==
+                                                                  true &&
+                                                              sidebarProvider
+                                                                      .selectedIndex ==
+                                                                  2
+                                                          ? InventoryWarehouseTransferForSmWeb()
+                                                          : sidebarProvider.showStockTransfer ==
+                                                                      true &&
+                                                                  sidebarProvider.selectedIndex == 5
+                                                              ? StockTransfer_StoreManager()
+                                                              : sidebarProvider.showStoreOperator == true && sidebarProvider.selectedIndex == 5
+                                                                  ? StoreOperatorsInfoScreen()
+                                                                  : sections[sidebarProvider.selectedIndex],
             ),
           ],
         ),
