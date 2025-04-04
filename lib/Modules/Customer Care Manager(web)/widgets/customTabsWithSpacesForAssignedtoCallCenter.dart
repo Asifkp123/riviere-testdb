@@ -5,8 +5,10 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_existing_customer.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
 import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
@@ -221,11 +223,11 @@ class CustomTabsContent extends StatelessWidget {
       case 3:
         return PendingTaskOnvacations();
       case 4:
-        return existingCustomersForAssignedTabs(context);
+        return PendingTaskExistingCustomer();
       case 5:
         return splitAccountForAssignedTabs(context);
       case 6:
-        return othersForAssignedTabs(context);
+        return PendingTaskOtherCalls();
       case 7:
         return  newCustomersForAssignedTabs(context);
       default:
@@ -314,7 +316,7 @@ void _handleTabClick(BuildContext context, int index) {
       pendingTasksProvider.fetchInitalPendingTasks("MARK VACATION");
       break;
     case 4:
-      pendingTasksProvider.fetchInitalPendingTasks("EXISTINGCUSTOMER");
+      pendingTasksProvider.fetchInitalPendingTasks("EXISTING CUSTOMER");
       break;
     case 5:
       pendingTasksProvider.fetchInitalPendingTasks("SPLIT ACCOUNT");

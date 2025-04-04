@@ -27,8 +27,8 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
       body: Column(
         children: [
           Container(
-            margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-            padding: EdgeInsets.all(16),
+            margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(12),
@@ -38,7 +38,7 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                 InkWell(
                   onTap: () => provider.backToPreviousScreen(),
                   child: Container(
-                    padding: EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                         color: whiteFFFF,
                         border: Border.all(color: greyF4F5),
@@ -52,7 +52,7 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                 1, 1), // Changes position of shadow
                           ),
                         ]),
-                    child: Icon(
+                    child: const Icon(
                       CupertinoIcons.back,
                       size: 25,
                       color: black0000,
@@ -70,8 +70,8 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
             ),
           ),
           Container(
-            margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-            padding: EdgeInsets.all(16),
+            margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(12),
@@ -105,9 +105,9 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                     onPressed: () {
                                       value.fromDatePendingTask(context);
                                     },
-                                    icon: Icon(Icons.calendar_month,
+                                    icon: const Icon(Icons.calendar_month,
                                         color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text_Widget(
                                   text: value.selectedPendingTaskFromDate !=
                                           null
@@ -147,9 +147,9 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                     onPressed: () {
                                       value.toDatePendingtask(context);
                                     },
-                                    icon: Icon(Icons.calendar_month,
+                                    icon: const Icon(Icons.calendar_month,
                                         color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text_Widget(
                                   text: value.selectedPendingTaskToDate != null
                                       ? "${value.selectedPendingTaskToDate!.day} - ${value.selectedPendingTaskToDate!.month} - ${value.selectedPendingTaskToDate!.year}"
@@ -188,9 +188,9 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                     onPressed: () {
                                       value.weekFromDatePendingTask(context);
                                     },
-                                    icon: Icon(Icons.calendar_month,
+                                    icon: const Icon(Icons.calendar_month,
                                         color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text_Widget(
                                   text: value.selectedPendingStartDate !=
                                               null &&
@@ -231,9 +231,9 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                     onPressed: () {
                                       value.monthDatePendingTask(context);
                                     },
-                                    icon: Icon(Icons.calendar_month,
+                                    icon: const Icon(Icons.calendar_month,
                                         color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text_Widget(
                                   text: value.selectedPendingMonthDate != null
                                       ? "${value.getPendingMonthStartDate().day} - ${value.getPendingMonthStartDate().month} - ${value.getPendingMonthStartDate().year}  to   ${value.getPendingMonthEndDate().day} - ${value.getPendingMonthEndDate().month} - ${value.getPendingMonthEndDate().year}"
@@ -264,7 +264,7 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                     1, 3), // Changes position of shadow
                               ),
                             ]),
-                        child: DropDownButton_Widget(
+                        child: const DropDownButton_Widget(
                           height: 35,
                           items: [
                             '102',
@@ -280,15 +280,15 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                       Expanded(
                         child: Container(
                           width: 154,
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             vertical: 9.5,
                           ),
-                          margin: EdgeInsets.symmetric(horizontal: 8),
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
                             color: blue3F9D, // Background color
                             borderRadius:
                                 BorderRadius.circular(28), // Rounded corners
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
                                 color: greyDADA,
                                 blurRadius: 1,
@@ -300,9 +300,9 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.search_outlined,
+                              const Icon(Icons.search_outlined,
                                   color: whiteFFFF), // Location icon
-                              SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               Text_Widget(
                                 text: 'Search',
                                 fontSize: font14,
@@ -318,7 +318,7 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                         radius: 22,
                         child: IconButton(
                             onPressed: () {},
-                            icon: Icon(
+                            icon: const Icon(
                               CupertinoIcons.restart,
                               color: whiteFFFF,
                             )),
@@ -346,7 +346,7 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                                           1, 3), // Changes position of shadow
                                     ),
                                   ]),
-                              child: SearchBar_Widget(
+                              child: const SearchBar_Widget(
                                 borderColor: grey9B9B,
                                 borderRadius: 25,
                                 label: 'Search Customer Name , Id',
@@ -403,9 +403,9 @@ class PendingTaskButtons extends StatelessWidget {
                 value.updatePendingTaskTab(category['label']);
               },
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 40, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
                 decoration: BoxDecoration(
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       color: whiteEBEB,
                       spreadRadius: 0.5,

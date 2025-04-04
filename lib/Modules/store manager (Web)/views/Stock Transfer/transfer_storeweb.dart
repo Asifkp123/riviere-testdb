@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -520,6 +521,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         bottleText: item.productName,
                                         packageImagePath:
                                         'assets/icons/package-received.png',
+                                        productId: item.productId,
                                       ),
                                     );
                                   },
@@ -552,6 +554,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         bottleText: item.productName,
                                         packageImagePath:
                                         'assets/icons/package-received.png',
+                                        productId: item.productId,
                                       ),
                                     );
                                   },
@@ -662,6 +665,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         bottleText: item.productName,
                                         packageImagePath:
                                         'assets/icons/package-received.png',
+                                        productId: item.productId,
                                       ),
                                     );
                                   },
@@ -693,6 +697,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         bottleText:item.productName,
                                         packageImagePath:
                                         'assets/icons/package-received.png',
+                                        productId: item.productId,
                                       ),
                                     );
                                   },
@@ -724,7 +729,6 @@ class TransferStoreWeb extends StatelessWidget {
                               onPressed: () {
                                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                 final dash = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
-
                                 // Process loaded pet bottles
                                 List<Map<String, dynamic>> loadedPetBottleData = value1.loadingList
                                     .where((item) => item.productCategory == "Pet Bottles" &&
@@ -816,8 +820,17 @@ class TransferStoreWeb extends StatelessWidget {
                             text: 'Continue',
                             onPressed: () {
                               final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                              if (value1.staffType == null || value1.staffType.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Please select a staff type"),
+                                    duration: Duration(seconds: 3),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
 
-                              // Check if at least one item has a count
                               bool hasAtLeastOneCount = false;
 
                               // Check loading five gallon bottles
@@ -948,7 +961,7 @@ class TransferStoreWeb extends StatelessWidget {
                                     MaterialPageRoute(
                                         builder: (_) => TransferPreviewStoreweb()));
                               } else {
-                                // Show snackbar in dMalayalam
+
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text("Please enter at least one Stock"),
@@ -1103,5 +1116,147 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+}
+
+
+
+class ProductsWidget extends StatelessWidget {
+  final Color backgroundColor;
+  final Color quantityBoxColor;
+  final Color productColor;
+  final String bottleText;
+  final String packageImagePath;
+  final String quantityHint;
+  final TextEditingController? controller;
+  final Function(String)? onChanged;
+  final double? imageScale;
+  final IconData iconData;
+  final String productId;
+
+
+  const ProductsWidget({
+    super.key,
+    required this.backgroundColor,
+    required this.quantityBoxColor,
+    required this.productColor,
+    required this.bottleText,
+    required this.packageImagePath,
+    this.quantityHint = 'Quantity',
+    this.controller,
+    this.onChanged,
+    this.imageScale = 4.0,
+    required this.iconData,
+    required this.productId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: blue8ED0),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: productColor,
+                  radius: 15,
+                  child: Icon(iconData, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    bottleText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Image.asset(
+                  packageImagePath,
+                  scale: imageScale,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: TextField(
+                      controller: controller,
+                      onChanged: (value) async {
+                        // Check if quantity exceeds available stock
+                        if (value.isNotEmpty && productId != null) {  // Add null check
+                          bool isValid = await provider.validateStockQuantity(
+                              productId,  // Use the null assertion operator (!)
+                              value,
+                              bottleText,
+                            context,
+                          );
+
+                          if (!isValid) {
+                            // Get available stock to show in the message
+                            int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
+
+                            // Show out of stock message
+                            provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                          }
+                        }
+                      },
+                      textAlign: TextAlign.left,
+                      decoration: InputDecoration(
+                        hintText: quantityHint,
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

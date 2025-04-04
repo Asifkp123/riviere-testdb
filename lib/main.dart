@@ -69,6 +69,7 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -99,7 +100,6 @@ import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
-import 'Modules/store manager (Web)/views/routsScreen/route_storeweb.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -109,13 +109,23 @@ void main() async {
     {
       await Firebase.initializeApp(
           options: const FirebaseOptions(
+
+              // apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+              // authDomain: "riviere-store-manger.firebaseapp.com",
+              // projectId: "riviere-store-manger",
+              // storageBucket: "riviere-store-manger.firebasestorage.app",
+              // messagingSenderId: "611686621927",
+              // appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+              // measurementId: "G-4936NHLNK7"
+
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
+              measurementId: "G-1QNGDN12YY"
+          ));
     }
   } else {
     await Firebase.initializeApp();
@@ -382,6 +392,7 @@ class MyApp extends StatelessWidget {
         // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(
+            scrollBehavior: NoBouncingScrollBehavior(),
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
@@ -397,16 +408,15 @@ class MyApp extends StatelessWidget {
             ),
 
             // home: LoginScreen(),
-            home: SplashScreen(),
+            // home: SplashScreen(),
             // home: SplashScreenForDriver(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: SplashScreenForStoreOperator(),
+            home: LoginScreenForStoreManager(),
+            // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
-            // home: LoginScreenForStoreManager(),
-            // home: HomeScreenForAdmin(),
-
           );
         });
   }
 }
+// riviere-store-manger

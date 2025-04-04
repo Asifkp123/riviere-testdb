@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -17,6 +18,7 @@ import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
 import '../../controllers/serviceAgreementController.dart';
+import '../loginScreen/profileScreenForSalesman.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
 class NavBarScreenForSaleMan extends StatelessWidget {
@@ -73,9 +75,14 @@ class NavBarScreenForSaleMan extends StatelessWidget {
               title: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const CircleAvatar(
-                    radius: 15,
-                    backgroundImage: AssetImage('assets/person.png'),
+                  InkWell(
+                    onTap: (){
+                      callNext(ProfileScreenForSalesMan(userId: userId, userPhone: userPhone, userName: userName,), context);
+                    },
+                    child: const CircleAvatar(
+                      radius: 15,
+                      backgroundImage: AssetImage('assets/person.png'),
+                    ),
                   ),
                   const SizedBox(
                     width: 8,
@@ -126,18 +133,19 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     color: blue3F9D,
                   ),
                 ),
-                IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Information_Screen(),
-                          ));
-                    },
-                    icon: const Icon(
-                      Icons.info_outline,
-                      color: blue3F9D,
-                    ))
+                Consumer<SalesManProvider>(
+                  builder: (context45,salesmanPro,child) {
+                    return IconButton(
+                        onPressed: () {
+                          salesmanPro.fetchInformationForSalesman();
+                        callNext(Information_Screen(), context);
+                        },
+                        icon: const Icon(
+                          Icons.info_outline,
+                          color: blue3F9D,
+                        ));
+                  }
+                )
               ],
             ),
             body: pages[homeProvider.selectedIndex], // Display the selected page
@@ -163,11 +171,12 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       homeProvider.onItemTapped(index);
                       switch(index){
                         case 0:
+                          homeProvider.selectCategory("Pending");
                           homeProvider.toggleModeBuildingList();
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          salesManPro.updateHomeDate('E,dd MMM',day);
+                          salesManPro.updateHomeDate(DateFormat('E,dd MMM').format(day),day);
                           salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                           break;
                           case 1:

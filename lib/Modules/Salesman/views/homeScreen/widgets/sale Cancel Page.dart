@@ -11,6 +11,7 @@ import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../models/SalesManPhoneOrderModel.dart';
 import '../../../models/salesDetailsModel.dart';
 
 class CancelSalesDetailsScreen extends StatelessWidget {
@@ -242,7 +243,10 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CancelSalesDetailsScreenForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  CustomerDetailsModel customerData;
+  String cancelReason;
+  DateTime addedDate;
+  CancelSalesDetailsScreenForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData,required this.cancelReason,required this.addedDate,});
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +257,7 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Canceled',
+        title: 'Cancelled',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {
@@ -265,7 +269,8 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+
+              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -290,7 +295,7 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
                     ),
                     sizedBoxHT5,
                     Text_Widget(
-                      text: 'Customer on vacation',
+                      text: cancelReason,
                       fontSize: font13,
                       color: Colors.red,
                     ),
@@ -317,9 +322,9 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
                           fontSize: font13,
                           fontweight: wt500,
                         ),
-                        Spacer(),
+                        const Spacer(),
                         Text_Widget(
-                          text: '10:00 Am',
+                          text: outputTimeFormat.format(addedDate),
                           color: Colors.black,
                           fontSize: font13,
                           fontweight: wt500,

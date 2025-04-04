@@ -31,6 +31,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showRouteBottleStoreWeb;
   bool? showDailyClosing;
   bool? showTransferStatus;
+  bool? showTransferStatusCopyyyyy;
   bool? showTransferPreview;
   bool? showPendingTransferStatus;
   bool? showApprovedTransferStatus;
@@ -60,21 +61,31 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showInventoryTransfer;
   bool? showHeadCashierTotalReceivedScreen;
   bool isExecutive = false;
+  bool isExecutiveClosing = false;
+  bool isExecutivePass = false;
+  bool isExecutivePassCoppyy = false;
   void showRouteBottleStoreWebScreen({bool executive = false}) {
     showRouteBottleStoreWeb = true;
     isExecutive = executive;
     notifyListeners();
   }
 
-  void showDailyClosingPage() {
+  void showDailyClosingPage({bool executive = false}) {
     showDailyClosing = true;
+    isExecutiveClosing = executive;
     notifyListeners();
   }
 
-  void showTransferStatusScreen() {
+  void showTransferStatusScreen({bool executive = false}) {
     showTransferStatus = true;
+    isExecutivePass = executive;
     notifyListeners();
   }
+  // void showTransferStatusScreenCoppy({bool executive = false}) {
+  //   showTransferStatusCopyyyyy = true;
+  //   isExecutivePassCoppyy = executive;
+  //   notifyListeners();
+  // }
 
   void showTransferPreviewScreen() {
     showTransferPreview = true;

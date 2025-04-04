@@ -24,8 +24,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
    HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
   @override
   Widget build(BuildContext context) {
-    int phoneOrderCount = 1;
-    bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -34,127 +32,140 @@ class HomeScreenForSalesMan extends StatelessWidget {
           builder: (context15,salesHomePro,salesManPro,child) {
             return Column(
               children: [
-                Stack(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.only(top: 5, right: 5),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-                              builder: (context23,salesManPro,homeProvider,child) {
-                                return InkWell(
-                                  onTap: () {
-                                    salesManPro.selectDateDialogue(
-                                      context: context,
-                                      lastDate: DateTime.now(),
-                                      firstDate: DateTime(2015),
-                                      initialDate:DateTime.now() ,
-                                      iconColor: blue3F9D,
-                                      onDateSelected: (DateTime selectedDate) async {
-                                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                        // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                        // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                        switch(homeProvider.selectedStatusCategory){
-                                          case "Pending":
-                                            await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
-                                            break;
-                                          case "Completed":
-                                            await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
-                                            break;
-                                          default:
-                                            await salesManPro.fetchCancelledForBuilding(firstDate, endDate);
-                                            break;
+                StreamBuilder<int>(
+                    stream: salesManPro.getNotViewedPendingOrdersStream(route),
+                    initialData: 0,
+                    builder: (context, snapshot) {
+                      int notViewedCount = snapshot.data ?? 0;
+                    return Stack(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.only(top: 5, right: 5),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                                  builder: (context23,salesManPro,homeProvider,child) {
+                                    return InkWell(
+                                      onTap: () {
+                                        salesManPro.selectDateDialogue(
+                                          context: context,
+                                          lastDate: DateTime.now(),
+                                          firstDate: DateTime(2015),
+                                          initialDate:DateTime.now() ,
+                                          iconColor: blue3F9D,
+                                          onDateSelected: (DateTime selectedDate) async {
+                                            DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                            DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                            // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                            // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            switch(homeProvider.selectedStatusCategory){
+                                              case "Pending":
+                                                await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
+                                                break;
+                                              case "Completed":
+                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
+                                                break;
+                                              default:
+                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate);
+                                                break;
 
-                                        }
-                                        if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                                          salesManPro.expandAllBuildings();
-                                        }
+                                            }
+                                            if(salesManPro.buildingsData!.buildings.isNotEmpty){
+                                              salesManPro.expandAllBuildings();
+                                            }
+                                          },
+                                        );
                                       },
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                      children: [
-                                        Text(salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text),
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Expanded(
-                            child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-                              builder: (context32,salesManPro,salesHomePro,child) {
-                                return InkWell(
-                                  onTap: () {
-                                     salesHomePro.selectCategoryPhoneOrder('Pending');
-                                    salesManPro.fetchPhoneOrdersForSalesMan(route,"PENDING");
-                                    callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone, userRouteNumber: route,), context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: blue8ED0,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset(
-                                          'assets/icons/order.png',
-                                          scale: 1.5,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text_Widget(
-                                          text: "Phone Orders",
-                                          fontSize: 14,
-                                          fontweight: wt400,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        decoration: BoxDecoration(
                                           color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(12),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    showPhoneOrderCount == true
-                        ? Positioned(
-                            right: 1,
-                            top: 1,
-                            child: CircleAvatar(
-                              backgroundColor:
-                                  const Color.fromARGB(255, 250, 78, 78),
-                              radius: 9,
-                              child: Text(
-                                phoneOrderCount.toString(),
-                                style:
-                                    const TextStyle(color: whiteFFFF, fontSize: 10),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            Text(salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text),
+                                            const SizedBox(width: 8),
+                                            const Icon(
+                                              Icons.calendar_month,
+                                              color: grey5454,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                ),
                               ),
-                            ),
-                          )
-                        : const SizedBox(),
-                  ],
+                              const SizedBox(
+                                width: 10,
+                              ),
+                              Expanded(
+                                child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                                    builder: (context, salesManPro, salesHomePro, child) {
+                                      return InkWell(
+                                        onTap: () async {
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(route, "PENDING");
+                                          salesHomePro.selectCategoryPhoneOrder('Pending');
+                                          callNext(PhoneOrderScreen(
+                                            addedByName: userName,
+                                            addedById: userId,
+                                            addedByPhone: userPhone,
+                                            userRouteNumber: route,
+                                          ), context);
+                                          await salesManPro.markOrdersAsViewed(userId);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: blue8ED0,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Image.asset(
+                                                'assets/icons/order.png',
+                                                scale: 1.5,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text_Widget(
+                                                text: "Phone Orders",
+                                                fontSize: 14,
+                                                fontweight: wt400,
+                                                color: whiteFFFF,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                  }
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (notViewedCount > 0)
+                          Positioned(
+                                right: 1,
+                                top: 1,
+                                child: CircleAvatar(
+                                  backgroundColor:
+                                      const Color.fromARGB(255, 250, 78, 78),
+                                  radius: 9,
+                                  child: Text(
+                                    notViewedCount.toString(),
+                                    style:
+                                        const TextStyle(color: whiteFFFF, fontSize: 10),
+                                  ),
+                                ),
+                              )
+
+                      ],
+                    );
+                  }
                 ),
                 sizedBoxHT10,
                 CustomTabBar(onCategorySelected: salesHomePro.selectCategory, listLength:salesManPro.buildingCustomersCount.toString(),),
@@ -182,6 +193,9 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                   filled: true,
                                   prefixIcon: const Icon(Icons.search),
                                 ),
+                                onChanged: (value){
+
+                                },
                               ),
                             ),
                             sizedBoxWT10,
@@ -226,10 +240,10 @@ class HomeScreenForSalesMan extends StatelessWidget {
         // return ExpandedModeCancelDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
 
       default:
-        if (provider.selectedMode == "Compact") {
+        // if (provider.selectedMode == "Compact") {
           return  BuildingWithFloorsCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
-        }
-        return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
+        // }
+        // return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
     }
   }
 }

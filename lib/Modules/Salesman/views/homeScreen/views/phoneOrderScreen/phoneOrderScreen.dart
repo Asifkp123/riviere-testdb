@@ -80,8 +80,15 @@ class PhoneOrderScreen extends StatelessWidget {
                 }
               ),
               sizedBoxHT10,
-              const SearchBar_Widget(
-                label: "Search",
+              Consumer<SalesManProvider>(
+                builder: (context23,salesmanPro,child) {
+                  return SearchBar_Widget(
+                    label: "Search",
+                    onChanged: (text){
+                      salesmanPro.searchPhoneOrdersList(text);
+                    },
+                  );
+                }
               ),
               sizedBoxHT10,
               Consumer<SalesmenHomescreenProvider>(
@@ -100,8 +107,8 @@ class PhoneOrderScreen extends StatelessWidget {
     switch (category) {
       case "Pending":
         return PendingOrdersList(addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName,);
-      case "Service Requests":
-        return IssueListScreen();
+      // case "Service Requests":
+      //   return IssueListScreen();
       case "Cancelled":
         return CancelledOrdersList(addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":

@@ -22,7 +22,9 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/pendingTasksProvider.dart';
 import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
@@ -40,197 +42,236 @@ class ExistingCustomer_Details extends StatelessWidget {
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
         child: Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value, child) {
-          return Column(
-            children: [
-              const appbarWithblue(),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1st column
-                  Padding(
-                    padding: const EdgeInsets.only(left: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        sizedBoxHT20,
-                        Row(
-                          children: [
-                            Container(
-                              width: width / 7,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                  color: blue8ED0,
-                                  borderRadius: BorderRadius.circular(5)),
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 10),
-                                child: Row(
-                                  children: [
-                                    const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blue3F9D,
-                                      child: Center(
-                                          child: Icon(
-                                        Icons.person_outline_outlined,
-                                        color: whiteFFFF,
-                                        size: 20,
-                                      )),
-                                    ),
-                                    sizedBoxWT10,
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text_Widget(
-                                          text: "055 7483347",
-                                          fontSize: font10,
-                                          fontweight: wt500,
+          builder: (context,value,child) {
+            return Column(
+              children: [
+                const appbarWithblue(),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1st column
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          sizedBoxHT20,
+                          Row(
+                            children: [
+                              Container(
+                                width: width / 7,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                    color: blue8ED0,
+                                    borderRadius: BorderRadius.circular(5)),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  child: Row(
+                                    children: [
+                                      const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blue3F9D,
+                                        child: Center(
+                                            child: Icon(
+                                          Icons.person_outline_outlined,
                                           color: whiteFFFF,
-                                        ),
-                                        Text_Widget(
-                                          text: "Muhammed Faris KK",
-                                          fontSize: font8,
-                                          fontweight: wt400,
-                                          color: whiteFFFF,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT15,
-                            Container(
-                              width: width / 7,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(5)),
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 10),
-                                child: Row(
-                                  children: [
-                                    const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Center(
-                                          child: Icon(
-                                        Icons.person_outline_outlined,
-                                        color: blue3F9D,
-                                        size: 20,
-                                      )),
-                                    ),
-                                    sizedBoxWT10,
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text_Widget(
-                                          text: "055 7483347",
-                                          fontSize: font10,
-                                          fontweight: wt500,
-                                          color: black1111,
-                                        ),
-                                        Text_Widget(
-                                          text: "Al Waza",
-                                          fontSize: font8,
-                                          fontweight: wt400,
-                                          color: black1111,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT25,
-                        Text_Widget(
-                          text: "Good morning!",
-                          fontSize: font10,
-                          fontweight: wt700,
-                          color: orange7100,
-                        ),
-                        Text_Widget(
-                          text:
-                              "Thank you for calling Riviere water, my name is Rashid, How may I assist you?",
-                          fontSize: font12,
-                          fontweight: wt400,
-                          color: black1111,
-                        ),
-                        sizedBoxHT15,
-                        // customer message container start
-                        Container(
-                          // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
-                          height: height / 7,
-                          width: width / 2.35,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              left: 15,
-                              top: 10,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: "Customer Message",
-                                  fontSize: font10,
-                                  fontweight: wt600,
-                                  color: blue3F9D,
-                                ),
-                                TextField(
-                                  keyboardType: TextInputType.text,
-                                  controller: value.messageController,
-                                  decoration: InputDecoration(
-                                    border: const OutlineInputBorder(
-                                      borderSide: BorderSide.none,
-                                    ),
-                                    // labelText: "Customer Message",
-                                    hintText: "Type here...",
-                                    contentPadding: EdgeInsets.zero,
-                                    hintStyle: TextStyle(
-                                      color: grey9B9B,
-                                      fontSize: font10,
-                                      fontWeight: wt400,
-                                    ),
+                                          size: 20,
+                                        )),
+                                      ),
+                                      sizedBoxWT10,
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text_Widget(
+                                            text: "055 7483347",
+                                            fontSize: font10,
+                                            fontweight: wt500,
+                                            color: whiteFFFF,
+                                          ),
+                                          Text_Widget(
+
+                                            text: "Muhammed Faris KK",
+                                            fontSize: font8,
+                                            fontweight: wt400,
+                                            color: whiteFFFF,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                InkWell(
-                                  onTap: () {
-                                    value.addCustomerMessage();
-                                  },
-                                  child: Container(
-                                    margin: const EdgeInsets.only(
-                                        left: 420, top: 1),
-                                    width: width / 17,
-                                    height: height / 27,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      color: blue3F9D,
-                                    ),
-                                    child: Center(
-                                        child: Text_Widget(
-                                      text: "Save",
-                                      fontSize: font10,
-                                      fontweight: wt500,
-                                      color: whiteFFFF,
-                                    )),
+                              ),
+                              sizedBoxWT15,
+                              Container(
+                                width: width / 7,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(5)),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  child: Row(
+                                    children: [
+                                      const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Center(
+                                            child: Icon(
+                                          Icons.person_outline_outlined,
+                                          color: blue3F9D,
+                                          size: 20,
+                                        )),
+                                      ),
+                                      sizedBoxWT10,
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text_Widget(
+                                            text: "055 7483347",
+                                            fontSize: font10,
+                                            fontweight: wt500,
+                                            color: black1111,
+                                          ),
+                                          Text_Widget(
+                                            text: "Al Waza",
+                                            fontSize: font8,
+                                            fontweight: wt400,
+                                            color: black1111,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT25,
+                          Text_Widget(
+                            text: "Good morning!",
+                            fontSize: font10,
+                            fontweight: wt700,
+                            color: orange7100,
+                          ),
+                          Text_Widget(
+                            text:
+                                "Thank you for calling Riviere water, my name is Rashid, How may I assist you?",
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                          sizedBoxHT15,
+                          // customer message container start
+                          Container(
+                            // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
+                            height: height / 7,
+                            width: width / 2.35,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              // color: Colors.amber,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 15,
+                                top: 10,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: "Customer Message",
+                                    fontSize: font10,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  ),
+                                  TextField(
+                                    keyboardType: TextInputType.text,
+                                    controller: value.messageController,
+                                    decoration: InputDecoration(
+                                      border: const OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      // labelText: "Customer Message",
+                                      hintText: "Type here...",
+                                      contentPadding: EdgeInsets.zero,
+                                      hintStyle: TextStyle(
+                                        color: grey9B9B,
+                                        fontSize: font10,
+                                        fontWeight: wt400,
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      InkWell(
+                                        onTap: () {
+                                          // value.addCustomerMessage();
+                                          markStorageDialog(context,customer);
+
+                                        },
+                                        child: Container(
+                                          // margin: const EdgeInsets.only(left: 420, top: 1),
+                                          // width: width / 17,
+
+                                          width:100,
+
+                                          height: height / 27,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: grey),
+                                            borderRadius: BorderRadius.circular(20),
+                                            // color: blue3F9D,
+                                            color: Colors.white,
+                                          ),
+                                          child: Center(
+                                              child: Text_Widget(
+                                                text: "Call Back",
+                                                fontSize: font10,
+                                                fontweight: wt500,
+                                                // color: whiteFFFF,
+                                                color: black0000,
+                                              )),
+                                        ),
+                                      ),
+                                      SizedBox(width: 5,),
+                                      InkWell(
+                                        onTap: () {
+                                          value.addCustomerMessage();
+                                        },
+                                        child: Container(
+                                          // width: width / 17,
+                                          width:100,
+                                          height: height / 27,
+                                          decoration: BoxDecoration(
+
+                                            borderRadius: BorderRadius.circular(20),
+                                            color: blue3F9D,
+                                            // color: Colors.greenAccent,
+
+                                          ),
+                                          child: Center(
+                                              child: Text_Widget(
+                                                text: "Save",
+                                                fontSize: font10,
+                                                fontweight: wt500,
+                                                color: whiteFFFF,
+                                              )),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+
+                                ],
+                              ),
                             ),
                           ),
-                        ),
 
                         // complete container good morning customer message phone order buttons
                         sizedBoxHT25,
@@ -769,4 +810,53 @@ class ExistingCustomer_Details extends StatelessWidget {
       ),
     );
   }
+}
+void markStorageDialog(BuildContext context,String customer) {
+  var height = MediaQuery.of(context).size.height;
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: greyF3F3,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        content: Consumer<PendingTasksProvider>(
+          builder: (context1,value100,child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  onTap: () {
+                    value100.addCustomerMessageToFirestore(customerId: customer, context: context);
+                  },
+                  child: Container(
+                    // width: width / 17,
+                    width:100,
+                    height: height / 27,
+                    decoration: BoxDecoration(
+
+                      borderRadius: BorderRadius.circular(20),
+                      color: blue3F9D,
+                      // color: Colors.greenAccent,
+
+                    ),
+                    child: Center(
+                        child: Text_Widget(
+                          text: "Save",
+                          fontSize: font10,
+                          fontweight: wt500,
+                          color: whiteFFFF,
+                        )),
+                  ),
+                ),
+              ],
+            );
+          }
+        )
+      );
+    },
+  );
 }

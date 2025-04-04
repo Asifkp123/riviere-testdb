@@ -7,9 +7,9 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
 import '../../../controller/authProviderForSE.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreenForSalesExecutive extends StatelessWidget {
   String userId,userPhone,userName;
-   ProfileScreen({Key? key,required this.userId,required this.userPhone,required this.userName,}) : super(key: key);
+   ProfileScreenForSalesExecutive({Key? key,required this.userId,required this.userPhone,required this.userName,}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

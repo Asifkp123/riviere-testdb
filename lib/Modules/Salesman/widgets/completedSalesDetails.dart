@@ -14,7 +14,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/my_functions.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../controllers/salesManProvider.dart';
+import '../controllers/serviceAgreementController.dart';
 import '../models/salesDetailsModel.dart';
+import '../models/serviceAgreement_model.dart';
+import '../pdfGenerate/invoicePdfForSalesMan.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
   String addedById;
@@ -51,84 +54,143 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                 builder: (context32,salesmanPro,child) {
                   return Column(
                     children: [
-                      sizedBoxHT15,
+                      summaryData.agreementType.isNotEmpty?
                       Container(
+                        margin: const EdgeInsets.only(top: 15),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 11, vertical: 23),
+                            horizontal: 11, vertical: 18),
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(24)),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: "Service Agreement",
-                                  fontSize: 15,
-                                  color: blue3F9D,
-                                  fontweight: wt500,
-                                ),
-                                Consumer<SalesManProvider>(
-                                  builder: (context23,salesManPro,child) {
-                                    return InkWell(
-                                      onTap: (){
-                                        // salesManPro.
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 11, vertical: 6),
-                                        decoration: BoxDecoration(
-                                            border: Border.all(
-                                                color: blue3F9D, width: 0.5),
-                                            borderRadius:
-                                            BorderRadius.circular(11)),
-                                        child: Row(
-                                          children: [
-                                            Image.asset(
-                                              "assets/images/pdf_Img.png",
-                                              scale: 2.3,
-                                            ),
-                                            sizedBoxWT3,
-                                            Text_Widget(
-                                              text: "Download PDF",
-                                              fontSize: 15,
-                                              color: blue3F9D,
-                                              fontweight: wt500,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                )
-                              ],
+                            Text_Widget(
+                              text: summaryData.agreementType.isNotEmpty?"${summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase()} Agreement":"",
+                              // text: "New Agreement",
+                              fontSize: 15,
+                              color: blue3F9D,
+                              fontweight: wt500,
                             ),
                             sizedBoxHT10,
-                            Row(
-                              children: [
-                                Text_Widget(
-                                  text: "Existing Agreement Upgraded",
-                                  fontSize: 13,
-                                  color: black0000,
-                                  fontweight: wt400,
-                                ),
-                                sizedBoxWT5,
-                                const CircleAvatar(
-                                  radius: 7,
-                                  backgroundColor: greenE100,
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.check,
-                                      size: 10,
-                                      color: whiteFFFF,
+                            Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
+                                builder: (context23,salesManPro,serviceProvider,child) {
+                                  return InkWell(
+                                    onTap: salesManPro.isLoadingAgreement?null:() async {
+                                      salesManPro.agreementLoader(true);
+                                      await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdf(
+                                        agreementType:summaryData.agreementType.isNotEmpty? summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():"",
+                                        customerData: ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
+                                        serviceProvider: serviceProvider,
+                                        totalAmount: summaryData.agreementPrice,
+                                        userPhone: addedByPhone,
+                                      );
+                                    },
+                                    child: Container(
+                                      height: height / 19,
+                                      width: width,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                            color: Colors.black, width: 0.5),
+                                      ),
+                                      child:salesManPro.isLoadingAgreement?const SizedBox(
+                                          height: 18,
+                                          width: 18,
+                                          child: CircularProgressIndicator(color: blue2C3F,)):
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/images/export.png",
+                                            scale: 3,
+                                          ),
+                                          const SizedBox(
+                                            width: 7,
+                                          ),
+                                          Text_Widget(
+                                            text: "Download Agreement",
+                                            fontSize: 13,
+                                            fontweight: wt500,
+                                          )
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                )
-                              ],
+                                  );
+                                }
+                            )
+                          ],
+                        ),
+                      ):const SizedBox.shrink(),
+                      Container(
+                        margin: const EdgeInsets.only(top: 15),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 18),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(24)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Invoice",
+                              fontSize: 15,
+                              color: blue3F9D,
+                              fontweight: wt500,
                             ),
+                            sizedBoxHT10,
+                            Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
+                                builder: (context23,salesManPro,serviceProvider,child) {
+                                  return
+                                    InkWell(
+                                    onTap: salesManPro.isLoadingInvoice?null:() async {
+                                      salesManPro.invoiceLoader(true);
+                                      await ServiceAgreementsPdfExportInDb.downloadInvoice(
+                                        agreementType: summaryData.agreementType.isNotEmpty?summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():'',
+                                        customerData:customerData,
+                                        totalAmount: summaryData.grandTotal,
+                                        context: context,
+                                        billId: summaryData.billId,
+                                        summaryData: summaryData,
+                                      );
+                                    },
+                                    child: Container(
+                                      height: height / 19,
+                                      width: width,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                            color: Colors.black, width: 0.5),
+                                      ),
+                                      child:salesManPro.isLoadingInvoice? const SizedBox(
+                                          height: 18,
+                                          width: 18,
+                                          child: CircularProgressIndicator(color: blue2C3F,)):
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/images/export.png",
+                                            scale: 3,
+                                          ),
+                                          const SizedBox(
+                                            width: 7,
+                                          ),
+                                          Text_Widget(
+                                            text: "Download Invoice",
+                                            fontSize: 13,
+                                            fontweight: wt500,
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }
+                            )
                           ],
                         ),
                       ),

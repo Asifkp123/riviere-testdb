@@ -222,9 +222,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
       case 'Inventory Out':
         return _buildDataTable(inventoryOutColumns, value.inventoryOutRows, context);
       case 'Route':
-        return _buildDataTable(routeColumns, value.routeRows, context);
+        return _buildDataTable(routeColumns, value.filteredRouteRows, context);
       case 'SalesExecutive':
-        return _buildDataTable(executiveColumns, value.executiveRow, context);
+        return _buildDataTable(executiveColumns, value.filteredExecutiveRows , context);
       case 'Warehouse':
         return _buildDataTable(wareHouseColumns, value.wareHouseRow, context);
       default:
@@ -320,14 +320,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 4),
                                 child: InkWell(
-                                  onTap: () {
+                                  onTap: ()  {
                                     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                    value.getInventoryInOutReports("Inventory In");
-                                    value.getInventoryInOutReports("Inventory Out");
-                                    value.getRouteTransferReports();
-                                    value.getExecutiveTransferReports();
-                                    value.getWareHouseTransferReports();
-                                    filterProvider.setSelectedFilter(filter);
+                                    value.clearDateFiltersCurrentReportInventoryIn();
+                                    value.clearDropdownSelection();
+                                      value.getInventoryInOutReports("Inventory In");
+                                      value.getInventoryInOutReports("Inventory Out");
+                                     value.getRouteTransferReports();
+                                     value.getExecutiveTransferReports();
+                                     value.getWareHouseTransferReports();
+                                     filterProvider.setSelectedFilter(filter);
 
                                   },
                                   child: Container(
@@ -397,32 +399,30 @@ class InventoryReportForSMWeb extends StatelessWidget {
                               if (filterProvider.selectedFilter == 'Route')
                               SizedBox(
                                   width: 164,
-                                  child: CustomAutocomplete(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "select Route",
-                                    options: const [
-
-                                    ],
-                                    onSelected: (String selection) {},
-                                    borderRadius: 14,
-                                  )),
-                              sizedBoxWT10,
-                              SizedBox(
-                                width: 164,
-                                child:
-                                    _buildDateField('From Date', true, context),
+                                  child:routeDropdown("Select Route",context)
                               ),
                               sizedBoxWT10,
                               SizedBox(
                                 width: 164,
                                 child:
-                                    _buildDateField('To Date', false, context),
+                                _buildDateFieldCurrentReport('From Date', true, context),
+                              ),
+
+                              sizedBoxWT10,
+                              SizedBox(
+                                width: 164,
+                                child:
+                                _buildDateFieldCurrentReport('To Date', false, context),
                               ),
                               sizedBoxWT30,
                               Expanded(
                                   child:
-                                      _buildDropdown('Filled 5 Gallon Bottle')),
+                                      _buildDropdown("Select Product")),
+                              sizedBoxWT10,if (Provider.of<StoreManagerWebProvider>(context).selectedFilter == 'SalesExecutive')
+                                Expanded(
+                                  child: _buildExecutiveDropdown("Select Executive", context),
+                                ),
+
                             ],
                           ),
                         ],
@@ -469,23 +469,103 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
+
+  Widget _buildDateFieldCurrentReport(String label, bool isFromDate, BuildContext context) {
     return GestureDetector(
       onTap: () async {
+        final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+        DateTime initialDate;
+
+        // Handle initialDate based on the currently selected filter
+        if (productProvider.selectedFilter == "SalesExecutive") {
+          if (isFromDate) {
+            initialDate = dateProvider.fromDateExecutiveReport ?? DateTime.now();
+          } else {
+            initialDate = dateProvider.toDateExecutiveReport ?? DateTime.now();
+          }
+        } else if (productProvider.selectedFilter == "Warehouse") {
+          if (isFromDate) {
+            initialDate = dateProvider.fromDateCurrentReportWareHouse ?? DateTime.now();
+          } else {
+            initialDate = dateProvider.toDateCurrentReportWareHouse ?? DateTime.now();
+          }
+        } else if (productProvider.selectedFilter == "Route") {
+          if (isFromDate) {
+            initialDate = dateProvider.fromDateCurrentReportRoute ?? DateTime.now();
+          } else {
+            initialDate = dateProvider.toDateCurrentReportRoute ?? DateTime.now();
+          }
+        } else if (productProvider.selectedFilter == "Inventory In") {
+          if (isFromDate) {
+            initialDate = dateProvider.fromDateCurrentReportInventoryIn ?? DateTime.now();
+          } else {
+            initialDate = dateProvider.toDateCurrentReportInventoryIn ?? DateTime.now();
+          }
+        } else if (productProvider.selectedFilter == "Inventory Out") {
+          if (isFromDate) {
+            initialDate = dateProvider.fromDateCurrentReportInventoryOut ?? DateTime.now();
+          } else {
+            initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
+          }
+        } else {
+          // Default case
+          initialDate = DateTime.now();
+        }
+
         DateTime? selectedDate = await showDatePicker(
           context: context,
-          initialDate: DateTime.now(),
+          initialDate: initialDate,
           firstDate: DateTime(2000),
           lastDate: DateTime(2100),
         );
 
         if (selectedDate != null) {
-          final dateProvider =
-              Provider.of<StoreManagerWebProvider>(context, listen: false);
-          if (isFromDate) {
-            dateProvider.setFromDate(selectedDate);
+          // Update the appropriate date based on the selected filter
+          if (productProvider.selectedFilter == "SalesExecutive") {
+            if (isFromDate) {
+              dateProvider.setFromDateExecutiveReport(selectedDate);
+            } else {
+              dateProvider.setToDateExecutiveReport(selectedDate);
+            }
+          } else if (productProvider.selectedFilter == "Warehouse") {
+            if (isFromDate) {
+              dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
+            } else {
+              dateProvider.setToDateCurrentReportWareHouse(selectedDate); // Fixed typo
+            }
+          } else if (productProvider.selectedFilter == "Route") {
+            if (isFromDate) {
+              dateProvider.setFromDateCurrentReportRoute(selectedDate);
+            } else {
+              dateProvider.setToDateCurrentReportRoute(selectedDate);
+            }
+          } else if (productProvider.selectedFilter == "Inventory In") {
+            if (isFromDate) {
+              dateProvider.setFromDateCurrentReport(selectedDate);
+            } else {
+              dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
+            }
+          } else if (productProvider.selectedFilter == "Inventory Out") {
+            if (isFromDate) {
+              dateProvider.setFromDateCurrentReportInventoryOut(selectedDate);
+            } else {
+              dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
+            }
+          }
+
+          // Apply filters based on the selected category
+          if (productProvider.selectedFilter == "SalesExecutive") {
+            if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
+              dateProvider.applyExecutiveReportFilters();
+            }
+          } else if (productProvider.selectedFilter == "Route") {
+            if (dateProvider.fromDateCurrentReportRoute != null && dateProvider.toDateCurrentReportRoute != null) {
+              dateProvider.applyRouteReportFilters();
+            }
           } else {
-            dateProvider.setToDate(selectedDate);
+            dateProvider.applyAllFilters();
           }
         }
       },
@@ -493,10 +573,39 @@ class InventoryReportForSMWeb extends StatelessWidget {
         builder: (context, dateProvider, child) {
           String displayText = label;
           final dateFormatter = DateFormat('MM/dd/yyyy');
-          if (isFromDate && dateProvider.fromDate != null) {
-            displayText = dateFormatter.format(dateProvider.fromDate!);
-          } else if (!isFromDate && dateProvider.toDate != null) {
-            displayText = dateFormatter.format(dateProvider.toDate!);
+          final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+          // Display the appropriate date based on the selected filter
+          if (productProvider.selectedFilter == "SalesExecutive") {
+            if (isFromDate && dateProvider.fromDateExecutiveReport != null) {
+              displayText = dateFormatter.format(dateProvider.fromDateExecutiveReport!);
+            } else if (!isFromDate && dateProvider.toDateExecutiveReport != null) {
+              displayText = dateFormatter.format(dateProvider.toDateExecutiveReport!);
+            }
+          } else if (productProvider.selectedFilter == "Warehouse") {
+            if (isFromDate && dateProvider.fromDateCurrentReportWareHouse != null) {
+              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportWareHouse!);
+            } else if (!isFromDate && dateProvider.toDateCurrentReportWareHouse != null) {
+              displayText = dateFormatter.format(dateProvider.toDateCurrentReportWareHouse!);
+            }
+          } else if (productProvider.selectedFilter == "Route") {
+            if (isFromDate && dateProvider.fromDateCurrentReportRoute != null) {
+              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportRoute!);
+            } else if (!isFromDate && dateProvider.toDateCurrentReportRoute != null) {
+              displayText = dateFormatter.format(dateProvider.toDateCurrentReportRoute!);
+            }
+          } else if (productProvider.selectedFilter == "Inventory In") {
+            if (isFromDate && dateProvider.fromDateCurrentReportInventoryIn != null) {
+              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryIn!);
+            } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryIn != null) {
+              displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryIn!);
+            }
+          } else if (productProvider.selectedFilter == "Inventory Out") {
+            if (isFromDate && dateProvider.fromDateCurrentReportInventoryOut != null) {
+              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryOut!);
+            } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryOut != null) {
+              displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryOut!);
+            }
           }
 
           return Container(
@@ -530,35 +639,225 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildDropdown(String hint) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          hint: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              hint,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
+
+
+
+  // SaleseExecutive.....
+  Widget _buildExecutiveDropdown(String hint, BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        return Container(
+          height: 50,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: provider.selectedExecutiveForCurrentReport,
+              hint: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(
+                  hint,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              items: provider.salesExecutiveNames.map((executive) {
+                return DropdownMenuItem<String>(
+                  value: executive,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(executive),
+                  ),
+                );
+              }).toList(),
+              onChanged: (value) {
+
+                provider.setSelectedForCurrentExecutiveReport(value!);
+                provider.applyExecutiveReportFilters();
+              },
+              isExpanded: true,
+              icon: const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
               ),
             ),
           ),
-          items: [],
-          onChanged: (value) {},
-          isExpanded: true,
-          icon: const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
+
+// rpute dropDown....
+  Widget routeDropdown(String hint, BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        return FutureBuilder(
+          future: provider.routeNames.isEmpty ? provider.getRoutes() : null,
+          builder: (context, snapshot) {
+            if (provider.routeNames.isEmpty) {
+              return const CircularProgressIndicator();
+            }
+
+            return Container(
+              height: 50,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: provider.selectedRouteForCurrentReport,
+                  hint: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      hint,
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  items: provider.routeNames.map((route) {
+                    return DropdownMenuItem<String>(
+                      value: route,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: Text(route),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      provider.setSelectedRouteForCurrentReport(value);
+                      provider.applyRouteReportFilters();
+                    }
+                  },
+                  isExpanded: true,
+                  icon: const Padding(
+                    padding: EdgeInsets.only(right: 12),
+                    child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+
+
+  Widget _buildDropdown(String hint) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, productProvider, child) {
+        // Determine selected value based on the selected filter
+        String? selectedValue;
+        switch (productProvider.selectedFilter) {
+          case 'Inventory In':
+            selectedValue = productProvider.selectedProductInventoryIn;
+            break;
+          case 'Inventory Out':
+            selectedValue = productProvider.selectedProductInventoryOut;
+            break;
+          case 'Route':
+            selectedValue = productProvider.selectedRouteProduct;
+            break;
+          case 'SalesExecutive':
+            selectedValue = productProvider.selectedSalesExecutiveProduct;
+            break;
+          case 'Warehouse':
+            selectedValue = productProvider.selectedWarehouseProduct;
+            break;
+          default:
+            selectedValue = null;
+        }
+
+        return Container(
+          height: 50, // Consistent height
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: selectedValue, // Selected value dynamically updates
+              hint: Padding(
+                padding: const EdgeInsets.only(left: 12), // Left padding
+                child: Text(
+                  hint,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              items: productProvider.allProducts.map((product) {
+                return DropdownMenuItem<String>(
+                  value: product.productId,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12), // Left padding for text
+                    child: Text(product.productName),
+                  ),
+                );
+              }).toList(),
+              onChanged: (value) {
+                switch (productProvider.selectedFilter) {
+                  case 'Inventory In':
+                    productProvider.setSelectedProductInventoryIn(value!);
+                    productProvider.getInventoryInOutReports('Inventory In', productId: value);
+                    break;
+                  case 'Inventory Out':
+                    productProvider.setSelectedProductInventoryOut(value!);
+                    productProvider.getInventoryInOutReports('Inventory Out', productId: value);
+                    break;
+                  case 'Route':
+                    productProvider.setSelectedRouteProduct(value!);
+                    productProvider.applyRouteReportFilters();
+                    break;
+                  case 'SalesExecutive':
+                    productProvider.setSelectedSalesExecutiveProduct(value!);
+                    productProvider.applyExecutiveReportFilters();
+                    break;
+                  case 'Warehouse':
+                    productProvider.setSelectedWarehouseProduct(value!);
+                    productProvider.getWareHouseTransferReports(productId: value);
+                    break;
+                }
+              },
+              isExpanded: true,
+              icon: const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+              ),
+              selectedItemBuilder: (BuildContext context) {
+                return productProvider.allProducts.map((product) {
+                  return Align(
+                    alignment: Alignment.centerLeft, // Center-left alignment
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12), // Left padding
+                      child: Text(
+                        product.productName,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList();
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 
   Widget _buildBalanceCard(String title, String value) {
     return Container(
@@ -591,195 +890,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
       ),
     );
   }
+
+
+
 }
 
 
-class CustomAutocomplete extends StatelessWidget {
-  final String title;
-  final String hintText;
-  final double? hintTextSize;
-  final Color? hintTextColor;
-  final FontWeight? hintTextWeight;
-  final List<String> options;
-  final void Function(String) onSelected;
-  final TextStyle? titleStyle;
-  final TextStyle? optionStyle;
-  final double borderRadius;
-  final double? width;
-  final double? height;
-  final Color? borderColor;
-  final bool showTitle;
-  final bool showShadow;
-  final Color? backgroundColor;
-  final TextEditingController? controller;  // Added controller parameter
 
-  const CustomAutocomplete({
-    super.key,
-    required this.title,
-    required this.hintText,
-    required this.options,
-    required this.onSelected,
-    this.titleStyle,
-    this.optionStyle,
-    this.borderRadius = 8.0,
-    this.height,
-    this.borderColor,
-    this.showTitle = true,
-    this.width,
-    this.showShadow = false,
-    this.backgroundColor,
-    this.hintTextSize,
-    this.hintTextColor,
-    this.hintTextWeight,
-    this.controller,  // Added this.controller
-  });
 
-  @override
-  Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showTitle) const SizedBox(height: 10),
-        if (showTitle)
-          Align(
-            alignment: const Alignment(-0.88, 0),
-            child: Text(
-              title,
-              style: titleStyle ??
-                  GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-            ),
-          ),
-        if (showTitle) const SizedBox(height: 1),
-        Container(
-          height: height,
-          width: width,
-          decoration: BoxDecoration(
-            color: backgroundColor ?? Colors.white,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: borderColor ?? Colors.grey[300]!),
-            boxShadow: showShadow
-                ? [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                offset: const Offset(0, 4),
-                blurRadius: 8,
-                spreadRadius: -1,
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                offset: const Offset(0, 4),
-                blurRadius: 10,
-                spreadRadius: -1,
-              ),
-            ]
-                : [],
-          ),
-          child: Autocomplete<String>(
-            optionsBuilder: (TextEditingValue textEditingValue) {
-              return options
-                  .where((String option) => option
-                  .toLowerCase()
-                  .contains(textEditingValue.text.toLowerCase()))
-                  .toList();
-            },
-            displayStringForOption: (String option) => option,
-            fieldViewBuilder: (
-                BuildContext context,
-                TextEditingController fieldTextEditingController,
-                FocusNode fieldFocusNode,
-                VoidCallback onFieldSubmitted,
-                ) {
-              // Use the provided controller if available
-              final effectiveController = controller ?? fieldTextEditingController;
-
-              return TextField(
-                controller: effectiveController,
-                focusNode: fieldFocusNode,
-                decoration: InputDecoration(
-                  contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide:
-                    BorderSide(width: 0.5, color: Colors.transparent),
-                  ),
-                  hintText: hintText,
-                  hintStyle: TextStyle(
-                    color: hintTextColor ?? const Color(0xFF545454),
-                    fontSize: hintTextSize ?? 14,
-                    fontWeight: hintTextWeight ?? FontWeight.w400,
-                  ),
-                  suffixIcon: GestureDetector(
-                    onTap: () {
-                      fieldFocusNode.requestFocus();
-                    },
-                    child: const Icon(Icons.keyboard_arrow_down,
-                        color: Color(0xFF545454)),
-                  ),
-                ),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w400,
-                  fontSize: 14,
-                  color: Color(0xFF545454),
-                ),
-              );
-            },
-            onSelected: onSelected,
-            optionsViewBuilder: (
-                BuildContext context,
-                AutocompleteOnSelected<String> onSelected,
-                Iterable<String> options,
-                ) {
-              return Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  child: Container(
-                    width: MediaQuery.of(context).size.width - 30,
-                    height: 200,
-                    color: Colors.white,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(10.0),
-                      itemCount: options.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final String option = options.elementAt(index);
-                        return GestureDetector(
-                          onTap: () {
-                            onSelected(option);
-                          },
-                          child: Container(
-                            color: Colors.white,
-                            height: 50,
-                            width: MediaQuery.of(context).size.width - 30,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(option,
-                                    style: optionStyle ??
-                                        const TextStyle(
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF545454),
-                                        )),
-                                const SizedBox(height: 10),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}

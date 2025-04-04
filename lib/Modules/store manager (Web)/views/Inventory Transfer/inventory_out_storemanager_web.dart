@@ -28,7 +28,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: provider.selectedOutUnit,
+          value: provider.selectedUnit,
           isExpanded: true,
           hint: Text(
             "Select",
@@ -49,7 +49,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               ),
             );
           }).toList(),
-          onChanged: (newValue) => provider.setSelectedOutUnit(newValue),
+          onChanged: (newValue) => provider.setSelectedUnit(newValue),
         ),
       ),
     );
@@ -57,7 +57,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
   Widget _buildInventoryItems(
       BuildContext context, StoreManagerProvider provider) {
-    if (provider.selectedOutUnit == null) {
+    if (provider.selectedUnit == null) {
       return const SizedBox.shrink();
     }
 
@@ -66,8 +66,8 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
         return Column(
           children: [
             // Check if the selected unit is DXB or AUH
-            if (provider.selectedOutUnit == "Production Unit DXB" ||
-                provider.selectedOutUnit == "Production Unit AUH") ...[
+            if (provider.selectedUnit == "Production Unit DXB" ||
+                provider.selectedUnit == "Production Unit AUH") ...[
               BottleInputWidget(
                 controller: value5.filledFiveGallonBottle,
                 backgroundColor: greenFFBA,
@@ -89,8 +89,8 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               ),
             ]
             // If the selected unit is Bottle Manufacturing Unit or Scrap, show only empty container
-            else if (provider.selectedOutUnit == "Bottle Manufacturing Unit" ||
-                provider.selectedOutUnit == "Scrap") ...[
+            else if (provider.selectedUnit == "Bottle Manufacturing Unit" ||
+                provider.selectedUnit == "Scrap") ...[
               BottleInputWidget(
                 controller: value5.emptyFiveGallonBottle,
                 backgroundColor: greenFFBA,
@@ -101,10 +101,10 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               ),
             ],
 
-            if (provider.selectedOutUnit == "Production Unit DXB" ||
-                provider.selectedOutUnit == "Production Unit AUH" ||
-                provider.selectedOutUnit == "Bottle Manufacturing Unit" ||
-                provider.selectedOutUnit == "Scrap") ...[
+            if (provider.selectedUnit == "Production Unit DXB" ||
+                provider.selectedUnit == "Production Unit AUH" ||
+                provider.selectedUnit == "Bottle Manufacturing Unit" ||
+                provider.selectedUnit == "Scrap") ...[
               sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
