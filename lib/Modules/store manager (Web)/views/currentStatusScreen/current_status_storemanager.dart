@@ -156,125 +156,125 @@ class CurrentStatusStoremanager extends StatelessWidget {
                             SizedBox(
                               height: 15,
                             ),
-                            Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10, horizontal: 10),
-                                margin: const EdgeInsets.symmetric(vertical: 5),
-                                width: width,
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                    border: Border.all(color: greyEBEB)),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Five Gallon Bottle',
-                                      color: black1111,
-                                      fontweight: FontWeight.w600,
-                                      fontSize: font14,
-                                    ),
-                                    SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Container(
-                                          height: height / 19,
-                                          width: 50,
-                                          margin: const EdgeInsets.only(right: 10),
-                                          padding: const EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(10),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: grey0D0D,
-                                                blurRadius: 1,
-                                                spreadRadius: 1,
-                                              ),
-                                            ],
-                                            color: whiteFFFF,
-                                          ),
-                                          child: const Image(
-                                            image:
-                                                AssetImage('assets/bottle_Img.png'),
-                                            fit: BoxFit.contain,
-                                          ),
-                                        ),
-                                        Text_Widget(
-                                          text: 'Five Gallon Bottle',
-                                          fontSize: font14,
-                                        ),
-                                        const Spacer(),
-                                        Text_Widget(
-                                          text: '${inventoryProvider.fiveGallonData['filled'] ?? 0}',
-                                          fontSize: font16,
-                                          fontweight: wt600,
-                                        )
-                                      ],
-                                    ),
-                                  ],
-                                )),
-                            sizedBoxHT10,
-                            Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10, horizontal: 10),
-                                margin: const EdgeInsets.symmetric(vertical: 5),
-                                width: width,
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                    border: Border.all(color: greyEBEB)),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Empty Five Gallon Bottle',
-                                      color: black1111,
-                                      fontweight: FontWeight.w600,
-                                      fontSize: font14,
-                                    ),
-                                    SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Container(
-                                          height: height / 19,
-                                          width: 50,
-                                          margin: const EdgeInsets.only(right: 10),
-                                          padding: const EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(10),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: grey0D0D,
-                                                blurRadius: 1,
-                                                spreadRadius: 1,
-                                              ),
-                                            ],
-                                            color: whiteFFFF,
-                                          ),
-                                          child: const Image(
-                                            image:
-                                            AssetImage('assets/emptygallon.png'),
-                                            fit: BoxFit.contain,
-                                          ),
-                                        ),
-                                        Text_Widget(
-                                          text: 'Empty Five Gallon Bottle',
-                                          fontSize: font14,
-                                        ),
-                                        const Spacer(),
-                                        Text_Widget(
-                                          text: '${inventoryProvider.fiveGallonData['empty'] ?? 0}',
-                                          fontSize: font16,
-                                          fontweight: wt600,
-                                        )
-                                      ],
-                                    ),
-                                  ],
-                                )),
+                            // Container(
+                            //     padding: const EdgeInsets.symmetric(
+                            //         vertical: 10, horizontal: 10),
+                            //     margin: const EdgeInsets.symmetric(vertical: 5),
+                            //     width: width,
+                            //     decoration: BoxDecoration(
+                            //         borderRadius: BorderRadius.circular(15),
+                            //         color: whiteFFFF,
+                            //         border: Border.all(color: greyEBEB)),
+                            //     child: Column(
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Text_Widget(
+                            //           text: 'Five Gallon Bottle',
+                            //           color: black1111,
+                            //           fontweight: FontWeight.w600,
+                            //           fontSize: font14,
+                            //         ),
+                            //         SizedBox(
+                            //           height: 5,
+                            //         ),
+                            //         Row(
+                            //           children: [
+                            //             Container(
+                            //               height: height / 19,
+                            //               width: 50,
+                            //               margin: const EdgeInsets.only(right: 10),
+                            //               padding: const EdgeInsets.all(6),
+                            //               decoration: BoxDecoration(
+                            //                 borderRadius: BorderRadius.circular(10),
+                            //                 boxShadow: const [
+                            //                   BoxShadow(
+                            //                     color: grey0D0D,
+                            //                     blurRadius: 1,
+                            //                     spreadRadius: 1,
+                            //                   ),
+                            //                 ],
+                            //                 color: whiteFFFF,
+                            //               ),
+                            //               child: const Image(
+                            //                 image:
+                            //                     AssetImage('assets/bottle_Img.png'),
+                            //                 fit: BoxFit.contain,
+                            //               ),
+                            //             ),
+                            //             Text_Widget(
+                            //               text: 'Five Gallon Bottle',
+                            //               fontSize: font14,
+                            //             ),
+                            //             const Spacer(),
+                            //             Text_Widget(
+                            //               text: '${inventoryProvider.fiveGallonData['filled'] ?? 0}',
+                            //               fontSize: font16,
+                            //               fontweight: wt600,
+                            //             )
+                            //           ],
+                            //         ),
+                            //       ],
+                            //     )),
+                            // sizedBoxHT10,
+                            // Container(
+                            //     padding: const EdgeInsets.symmetric(
+                            //         vertical: 10, horizontal: 10),
+                            //     margin: const EdgeInsets.symmetric(vertical: 5),
+                            //     width: width,
+                            //     decoration: BoxDecoration(
+                            //         borderRadius: BorderRadius.circular(15),
+                            //         color: whiteFFFF,
+                            //         border: Border.all(color: greyEBEB)),
+                            //     child: Column(
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Text_Widget(
+                            //           text: 'Empty Five Gallon Bottle',
+                            //           color: black1111,
+                            //           fontweight: FontWeight.w600,
+                            //           fontSize: font14,
+                            //         ),
+                            //         SizedBox(
+                            //           height: 5,
+                            //         ),
+                            //         Row(
+                            //           children: [
+                            //             Container(
+                            //               height: height / 19,
+                            //               width: 50,
+                            //               margin: const EdgeInsets.only(right: 10),
+                            //               padding: const EdgeInsets.all(6),
+                            //               decoration: BoxDecoration(
+                            //                 borderRadius: BorderRadius.circular(10),
+                            //                 boxShadow: const [
+                            //                   BoxShadow(
+                            //                     color: grey0D0D,
+                            //                     blurRadius: 1,
+                            //                     spreadRadius: 1,
+                            //                   ),
+                            //                 ],
+                            //                 color: whiteFFFF,
+                            //               ),
+                            //               child: const Image(
+                            //                 image:
+                            //                 AssetImage('assets/emptygallon.png'),
+                            //                 fit: BoxFit.contain,
+                            //               ),
+                            //             ),
+                            //             Text_Widget(
+                            //               text: 'Empty Five Gallon Bottle',
+                            //               fontSize: font14,
+                            //             ),
+                            //             const Spacer(),
+                            //             Text_Widget(
+                            //               text: '${inventoryProvider.fiveGallonData['empty'] ?? 0}',
+                            //               fontSize: font16,
+                            //               fontweight: wt600,
+                            //             )
+                            //           ],
+                            //         ),
+                            //       ],
+                            //     )),
                             SizedBox(
                               height: 15,
                             ),

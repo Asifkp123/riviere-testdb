@@ -2473,6 +2473,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
   // check id user exist.......
+
   Future<void> checkStoreOperatorLogin(BuildContext context) async {
     final authValue = Provider.of<AuthProviderForStoreOperator>(
         context, listen: false);

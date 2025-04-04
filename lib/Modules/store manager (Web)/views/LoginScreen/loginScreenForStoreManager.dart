@@ -239,7 +239,9 @@ class _LoginForm extends StatelessWidget {
                   print("Region ID: ${value.currentStaffDetails?.staffRegionId}");
 
               await value.loadSavedStaffDetails();
+                  await value.fetchSalesExecutives();
                   await value.getStoreManagerApprovalPendingExecutive();
+                  await value.getRoutesNames();
                 } else {
                   print("Login failed or user data not loaded properly");
                 }
