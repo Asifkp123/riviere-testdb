@@ -2,8 +2,11 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -1091,17 +1094,7 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-                                          SizedBox(
-                                            width: width / 9,
-                                            child: Text(
-                                              "Assigned To",
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width/ 120,
-                                              ),
-                                            ),
-                                          ),
+
                                           SizedBox(
                                             width: width / 9,
                                             child: Text(
@@ -1190,23 +1183,31 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.time, width, height),
                                                     tableCellText(activity.vacationFromDate, width, height),
                                                     tableCellText(activity.vacationToDate, width, height),
-                                                    tableCellText(activity.customerDeliveryDay, width, height),
-                                                    tableCellText(activity.assignedTo, width, height),
+                                                    tableCellText(activity.customerNextDeliveryDate, width, height),
                                                     tableCellText(activity.customerMessage, width, height),
 
                                                     TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                      child: InkWell(
+                                                        onTap: () {
+                                                          showVacationDialog(context,
+                                                              activity.id,
+                                                              activity.customerMessage,
+                                                              activity.vacationFromDate,
+                                                              activity.customerNextDeliveryDate);
+                                                        },
                                                         child: Container(
-                                                          width: width/18,
-                                                          height: height/26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                              child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Container(
+                                                            width: width/18,
+                                                            height: height/26,
+                                                            decoration: BoxDecoration(
+                                                              color: Colors.blueAccent,
+                                                              borderRadius: BorderRadius.circular(8),
+                                                            ),
+                                                            child: Center(
+                                                                child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -1399,5 +1400,216 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
        ),
      );
    }
+
+
+   void showVacationDialog(BuildContext context, String customerId, String message, String fromDate, String toDate) {
+     TextEditingController messageController = TextEditingController(text: message);
+
+     // Correctly parse the date in "dd-MM-yyyy" format
+     DateTime? selectedFromDate = fromDate.isNotEmpty
+         ? DateFormat("dd-MM-yyyy").parse(fromDate)
+         : null;
+     DateTime? selectedToDate = toDate.isNotEmpty
+         ? DateFormat("dd-MM-yyyy").parse(toDate)
+         : null;
+     DateTime? selectedNextDeliveryDate = toDate.isNotEmpty
+         ? DateFormat("dd-MM-yyyy").parse(toDate)
+         : null;
+
+     showDialog(
+       context: context,
+       builder: (context) {
+         return Consumer<CustomerCareWebMainProvider>(
+           builder: (context,provider,child) {
+             return Dialog(
+               shape: RoundedRectangleBorder(
+                 borderRadius: BorderRadius.circular(20),
+               ),
+               child: StatefulBuilder(
+                 builder: (context, setState) {
+                   return Container(
+                     padding: EdgeInsets.all(20),
+                     width: 500,
+                     decoration: BoxDecoration(
+                       borderRadius: BorderRadius.circular(20),
+                       color: Colors.white,
+                     ),
+                     child: Column(
+                       mainAxisSize: MainAxisSize.min,
+                       children: [
+                         Text_Widget(text: "Mark Vacation", fontSize: 18, fontweight: FontWeight.w600),
+                         SizedBox(height: 15),
+
+                         // Message Field
+                         TextField(
+                           controller: messageController,
+                           decoration: InputDecoration(
+                             hintText: "Customer Message",
+                             border: OutlineInputBorder(
+                               borderRadius: BorderRadius.circular(10),
+                               borderSide: BorderSide(color: Colors.grey, width: 2),
+                             ),
+                           ),
+                           maxLines: 2,
+                         ),
+                         SizedBox(height: 15),
+
+                         // Date Pickers
+                         Row(
+                           children: [
+                             Expanded(
+                               child: GestureDetector(
+                                 onTap: () async {
+                                   DateTime? picked = await showDatePicker(
+                                     context: context,
+                                     initialDate: selectedFromDate ?? DateTime.now(),
+                                     firstDate: DateTime(2000),
+                                     lastDate: DateTime(2100),
+                                   );
+                                   if (picked != null) {
+                                     setState(() {
+                                       selectedFromDate = picked;
+                                     });
+                                   }
+                                 },
+                                 child: Container(
+                                   height: 45,
+                                   padding: EdgeInsets.symmetric(horizontal: 10),
+                                   decoration: BoxDecoration(
+                                     color: Colors.white,
+                                     borderRadius: BorderRadius.circular(10),
+                                     border: Border.all(color: Colors.grey),
+                                   ),
+                                   child: Row(
+                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                     children: [
+                                       Text_Widget(
+                                         text: selectedFromDate != null
+                                             ? DateFormat("dd-MM-yyyy").format(selectedFromDate!)
+                                             : "From Date",
+                                         fontSize: 12,
+                                       ),
+                                       Icon(Icons.calendar_month, color: violet3F9D),
+                                     ],
+                                   ),
+                                 ),
+                               ),
+                             ),
+                             SizedBox(width: 10),
+                             Expanded(
+                               child: GestureDetector(
+                                 onTap: () async {
+                                   DateTime? picked = await showDatePicker(
+                                     context: context,
+                                     initialDate: selectedToDate ?? DateTime.now(),
+                                     firstDate: DateTime(2000),
+                                     lastDate: DateTime(2100),
+                                   );
+                                   if (picked != null) {
+                                     setState(() {
+                                       selectedToDate = picked;
+                                     });
+                                   }
+                                 },
+                                 child: Container(
+                                   height: 45,
+                                   padding: EdgeInsets.symmetric(horizontal: 10),
+                                   decoration: BoxDecoration(
+                                     color: Colors.white,
+                                     borderRadius: BorderRadius.circular(10),
+                                     border: Border.all(color: Colors.grey),
+                                   ),
+                                   child: Row(
+                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                     children: [
+                                       Text_Widget(
+                                         text: selectedToDate != null
+                                             ? DateFormat("dd-MM-yyyy").format(selectedToDate!)
+                                             : "To Date",
+                                         fontSize: 12,
+                                       ),
+                                       Icon(Icons.calendar_month, color: violet3F9D),
+                                     ],
+                                   ),
+                                 ),
+                               ),
+                             ),
+                             SizedBox(width: 10),
+                             Expanded(
+                               child: GestureDetector(
+                                 onTap: () async {
+                                   DateTime? picked = await showDatePicker(
+                                     context: context,
+                                     initialDate: selectedNextDeliveryDate ?? DateTime.now(),
+                                     firstDate: DateTime(2000),
+                                     lastDate: DateTime(2100),
+                                   );
+                                   if (picked != null) {
+                                     setState(() {
+                                       selectedNextDeliveryDate = picked;
+                                     });
+                                   }
+                                 },
+                                 child: Container(
+                                   height: 45,
+                                   padding: EdgeInsets.symmetric(horizontal: 10),
+                                   decoration: BoxDecoration(
+                                     color: Colors.white,
+                                     borderRadius: BorderRadius.circular(10),
+                                     border: Border.all(color: Colors.grey),
+                                   ),
+                                   child: Row(
+                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                     children: [
+                                       Text_Widget(
+                                         text: selectedNextDeliveryDate != null
+                                             ? DateFormat("dd-MM-yyyy").format(selectedNextDeliveryDate!)
+                                             : "Next Delivery Date",
+                                         fontSize: 12,
+                                       ),
+                                       Icon(Icons.calendar_month, color: violet3F9D),
+                                     ],
+                                   ),
+                                 ),
+                               ),
+                             ),
+                           ],
+                         ),
+                         SizedBox(height: 20),
+
+                         // Buttons
+                         Row(
+                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                           children: [
+                             SecondaryButton_Widget(text: "Cancel", onPressed: () {
+                               Navigator.pop(context);
+                             }),
+                             PrimaryButton_Widget_Branch(text: "Submit", onPressed: () async {
+                               print("sddsddd+$customerId");
+                               await provider.updateVacationDetails(
+                                 customerId,  // Pass the document key
+                                 messageController.text,  // Edited Customer Message
+                                 DateFormat("dd-MM-yyyy").format(selectedFromDate!),  // Edited From Date
+                                 DateFormat("dd-MM-yyyy").format(selectedToDate!),
+                                 DateFormat("dd-MM-yyyy").format(selectedNextDeliveryDate!),
+                                 "MARK VACATION"// Edited To Date
+                               );
+                               Navigator.pop(context);
+                             }),
+                           ],
+                         ),
+                       ],
+                     ),
+                   );
+                 },
+               ),
+             );
+           }
+         );
+       },
+     );
+   }
+
+
 
 }

@@ -427,7 +427,7 @@ class ActivitiesPendingTabScreenForCare extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      provider.fetchInitalActivitySearch("PENDING");
+                      provider.fetchInitalActivitySearch("Pending");
                     },
 
                     child: Container(
@@ -476,7 +476,7 @@ class ActivitiesPendingTabScreenForCare extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      provider.resetAndFetchActivities("PENDING");
+                      provider.resetAndFetchActivities("Pending");
                     },
                     child: Container(
                       width: width/38,
@@ -530,7 +530,7 @@ class ActivitiesPendingTabScreenForCare extends StatelessWidget {
                       sizedBoxWT5,
                       InkWell(
                         onTap: () {
-                          val.exportActivityReportToExcel("PENDING",);
+                          val.exportActivityReportToExcel("Pending",);
                         },
                         child: Container(
                           height: height/12.5,
