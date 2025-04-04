@@ -713,7 +713,21 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                         executive == true?
                         storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
                         storeProvider.closedStockTranfer(selectedRoute!.transferId);
-                          callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
+                           provider.selectedIndex == 0
+                          ? {
+                              back(context),
+                              provider.backToPreviusDailyClosing(),
+                              provider.backToTransferStatusScreenForRoute(),
+                              provider
+                                  .backToPreviousrouteBottleStoreWebScreen(),
+                              provider.backToPreviousScreen(),
+                            }
+                          : {
+                              back(context),
+                              provider.backToPreviusDailyClosing(),
+                              provider.backToTransferStatusScreen(),
+                              provider.backToPreviousScreen(),
+                            };
 
                       },
                     ),

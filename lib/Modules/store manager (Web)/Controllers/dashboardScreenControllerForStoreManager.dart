@@ -30,9 +30,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   bool? showRouteBottleStoreWeb;
   bool? showDailyClosing;
+    bool? showDailyClosingForRoute;
   bool? showTransferStatus;
+  bool? showTransferStatusForRoute;
   bool? showTransferStatusCopyyyyy;
   bool? showTransferPreview;
+  bool? showTransferPreviewForRoute;
   bool? showPendingTransferStatus;
   bool? showApprovedTransferStatus;
   bool? showMinimumOrder;
@@ -62,7 +65,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showHeadCashierTotalReceivedScreen;
   bool isExecutive = false;
   bool isExecutiveClosing = false;
-  bool isExecutivePass = false;
+  bool routeVisible = false;
   bool isExecutivePassCoppyy = false;
   void showRouteBottleStoreWebScreen({bool executive = false}) {
     showRouteBottleStoreWeb = true;
@@ -75,10 +78,21 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     isExecutiveClosing = executive;
     notifyListeners();
   }
+   void showDailyClosingPageForRoute({bool executive = false}) {
+    showDailyClosingForRoute = true;
+    isExecutiveClosing = executive;
+    notifyListeners();
+  }
+
+  void showTransferStatusScreenForRoute({bool executive = false}) {
+    showTransferStatusForRoute = true;
+    routeVisible = executive;
+    notifyListeners();
+  }
 
   void showTransferStatusScreen({bool executive = false}) {
     showTransferStatus = true;
-    isExecutivePass = executive;
+    routeVisible = executive;
     notifyListeners();
   }
   // void showTransferStatusScreenCoppy({bool executive = false}) {
@@ -92,8 +106,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
+  void showTransferPreviewScreenForRoute() {
+    showTransferPreviewForRoute = true;
+    notifyListeners();
+  }
+
   void backToTransferStatusScreen() {
     showTransferPreview = false;
+    notifyListeners();
+  }
+   void backToTransferStatusScreenForRoute() {
+    showTransferPreviewForRoute = false;
     notifyListeners();
   }
 
@@ -154,6 +177,10 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   void backToPreviusDailyClosing() {
     showDailyClosing = false;
+    notifyListeners();
+  }
+   void backToPreviusDailyClosingForRoute() {
+    showDailyClosingForRoute = false;
     notifyListeners();
   }
 
@@ -225,6 +252,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     showSalesByCardHC = false;
     showPenaltyDetailScreenHC = false;
 
+    notifyListeners();
+  }
+
+  void backToPreviousrouteBottleStoreWebScreen() {
+    showTransferStatusForRoute = false;
     notifyListeners();
   }
 
