@@ -786,6 +786,29 @@ class TransferStoreWeb extends StatelessWidget {
                               ? PrimaryButton_Widget(
                                   text: 'Continue',
                                   onPressed: () {
+                                    bool isSelectionValid = false;
+
+                                    if (storeManagerProvider.staffType == "Sales Executive") {
+
+                                      isSelectionValid = storeManagerProvider.selectedExecutive != null &&
+                                          storeManagerProvider.selectedExecutive.isNotEmpty;
+                                    } else if (storeManagerProvider.staffType == "Route") {
+
+                                      isSelectionValid = value1.selected.isNotEmpty;
+                                    } else {
+                                      // No type selected
+                                      isSelectionValid = false;
+                                    }
+                                    if (!isSelectionValid) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Please select type'),
+                                          duration: Duration(seconds: 2),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return; // Don't proceed further
+                                    }
                                     final provider =
                                         Provider.of<DbProviderForStoreOperator>(
                                             context,
