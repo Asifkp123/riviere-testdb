@@ -128,8 +128,9 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           height: 50,
           onPressed: authProvider.isLoading
               ? null
-              : () {
-                  value.checkStoreOperatorLogin(
+              : () async{
+
+                  await value.checkStoreOperatorExists(
                     context,
                   );
                   authProvider

@@ -14,7 +14,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
-  PhoneOrderPage_CustomerCareWeb({super.key});
+  String region;
+  PhoneOrderPage_CustomerCareWeb({super.key,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +32,13 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                 sizedBoxHT10,
                 Container(
                   height: 70,
-                  padding: EdgeInsets.symmetric(),
+                  padding: const EdgeInsets.symmetric(),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Padding(
-                    padding: EdgeInsets.only(left: 12),
+                    padding: const EdgeInsets.only(left: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
@@ -45,14 +46,14 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           onTap: () {
                             back(context);
                           },
-                          child: Icon(
+                          child: const Icon(
                             Icons.arrow_back_ios_new,
                             color: grey4F4F,
                             size: 17,
                           ),
                         ),
-                        SizedBox(width: 20),
-                        Expanded(
+                        const SizedBox(width: 20),
+                        const Expanded(
                           child: Text_Widget(
                             text: "PhoneOrder",
                             fontSize: 12,
@@ -67,9 +68,9 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                 sizedBoxHT20,
                 Container(
                   width: 860,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                   decoration: BoxDecoration(
-                      color: Color(0xffF4F4F4),
+                      color: const Color(0xffF4F4F4),
                       borderRadius: BorderRadius.circular(23)),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -87,7 +88,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       ),
                       sizedBoxHT10,
                       Container(
-                        padding: EdgeInsets.symmetric(vertical: 13),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
@@ -101,7 +102,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 value.selectedDate != null
                                     ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
                                     : "Delivery Date",
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black),
@@ -118,7 +119,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     value.updateDate(pickedDate);
                                   }
                                 },
-                                child: Icon(
+                                child: const Icon(
                                   Icons.calendar_month,
                                   color: Colors.blue,
                                   size: 15,
@@ -132,15 +133,15 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       // Products list......
 
                       sizedBoxHT5,
-                      value.selectedProducts.isNotEmpty
+                      value.selectedProductsForCC.isNotEmpty
                           ? ListView.builder(
                               shrinkWrap: true,
-                              itemCount: value.selectedProducts.length,
+                              itemCount: value.selectedProductsForCC.length,
                               itemBuilder: (context, index) {
-                                final product = value.selectedProducts[index];
+                                final product = value.selectedProductsForCC[index];
                                 return Container(
-                                  padding: EdgeInsets.symmetric(vertical: 4),
-                                  margin: EdgeInsets.symmetric(vertical: 4),
+                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                  margin: const EdgeInsets.symmetric(vertical: 4),
                                   decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(12),
@@ -175,7 +176,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                           children: [
                                             Row(
                                               children: [
-                                                Icon(Icons.sell_outlined,
+                                                const Icon(Icons.sell_outlined,
                                                     size: 17),
                                                 sizedBoxWT10,
                                                 Text_Widget(
@@ -192,7 +193,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                   onTap: () {
                                                     value.decrement(index);
                                                   },
-                                                  child: CircleAvatar(
+                                                  child: const CircleAvatar(
                                                     backgroundColor: blueF3FF,
                                                     radius: 12,
                                                     child: Icon(
@@ -215,7 +216,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                   onTap: () {
                                                     value.increment(index);
                                                   },
-                                                  child: CircleAvatar(
+                                                  child: const CircleAvatar(
                                                     radius: 12,
                                                     backgroundColor: blueF3FF,
                                                     child: Icon(
@@ -235,10 +236,10 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 );
                               },
                             )
-                          : Text("No Products"),
+                          : const Text("No Products"),
 
                       sizedBoxHT10,
-                      AddOtherProductDropDown(),
+                       AddOtherProductDropDown(region: region,),
 
                       // Customer message...
                       sizedBoxHT10,
@@ -285,11 +286,11 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     : Colors.transparent,
                               ),
                               child: value.isUrgentOrderSelected
-                                  ? Icon(Icons.check,
+                                  ? const Icon(Icons.check,
                                       color: Colors.white, size: 16)
                                   : null,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               "Very Urgent Order",
                               style: GoogleFonts.poppins(
@@ -303,7 +304,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       ),
 
                       sizedBoxHT20,
-                      PaymentType_Widget(),
+                      const PaymentType_Widget(),
 
                       // Uplode Document....
                       Align(
@@ -318,7 +319,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
-                                margin: EdgeInsets.symmetric(vertical: 5),
+                                margin: const EdgeInsets.symmetric(vertical: 5),
                                 width: width / 5.8,
                                 height: height / 10,
                                 decoration: BoxDecoration(
@@ -337,7 +338,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                         fontweight: wt400,
                                         color: black1111,
                                       ),
-                                      Icon(
+                                      const Icon(
                                         Icons.add_photo_alternate,
                                         color: blue3F9D,
                                         size: 21,
@@ -352,7 +353,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       ),
 
                       sizedBoxHT10,
-                      AssignToCheckbox(),
+                      const AssignToCheckbox(),
                       sizedBoxHT15,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -387,7 +388,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     !value.isBranchManagerSelected &&
                                     !value.isCallCenterSelected) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                       content:
                                           Text("Please select a user type"),
                                       backgroundColor: Colors.red,
@@ -395,7 +396,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                   );
                                 } else if (value.selectedProducts.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                         content: Text(
                                             "Please add at least one product"),
                                         backgroundColor: Colors.red),
@@ -403,13 +404,13 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 } else if (value.selectedDate == null ||
                                     value.selectedDate.toString().isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                         content: Text("Please select a date"),
                                         backgroundColor: Colors.red),
                                   );
                                 } else if (value.radioVal.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                         content: Text(
                                             "Please select a payment method"),
                                         backgroundColor: Colors.red),
@@ -418,7 +419,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                   value.addCustomerPhoneOrder();
                                   value.clearPhoneOrder();
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                         content:
                                             Text("Order placed successfully"),
                                         backgroundColor: Colors.green),

@@ -18,7 +18,9 @@ class StoreOperatorsScreen extends StatelessWidget {
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final dbProvider = Provider.of<DBProviderForStoreManager>(context);
 
-    dbProvider.getAllStoreOperators();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<DBProviderForStoreManager>(context, listen: false).getAllStoreOperators();
+    });
 
     return Scaffold(
       backgroundColor: whiteF7F7,

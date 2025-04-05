@@ -12,7 +12,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 
 class ExistingCustomer_showDialog extends StatefulWidget {
-  const ExistingCustomer_showDialog({super.key});
+  String region;
+   ExistingCustomer_showDialog({super.key,required this.region});
 
   @override
   State<ExistingCustomer_showDialog> createState() =>
@@ -1102,7 +1103,7 @@ class _ExistingCustomer_showDialogState
                 ),
                 sizedBoxHT10,
 
-                AddOtherProductDropDown(),
+                AddOtherProductDropDown(region: widget.region,),
 
                 //add other product
                 sizedBoxHT10,

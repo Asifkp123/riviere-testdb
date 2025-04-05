@@ -636,7 +636,7 @@ fetchCustomerCategory(){
   String paymentMode="";
   String paymentTerm="";
   bool enquiryDndStatus=false;
-  List<String> salesPaymentType = [];
+  List<dynamic> salesPaymentType = [];
   Map<String, TextEditingController> salespaymentControllers = {};
 
   void setSelectedPaymentType(String value) {
@@ -1035,7 +1035,7 @@ if(fromWhere == "NEW"){
     paymentMode = customerDetails.paymentMode;
     paymentTerm = customerDetails.paymentTerm;
     // salesPaymentType = customerDetails.paymentType;
-    salesPaymentType = customerDetails.paymentType.split(',').map((e) => e.trim()).toList();
+    salesPaymentType = customerDetails.paymentType;
     isSameAsMobile = customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
@@ -1152,13 +1152,10 @@ if(fromWhere == "NEW"){
       'regionId': regionId,
     };
   }
-  addEnquiryFromContinue(String key,String customerId,String loginUserType,CustomerDetailsModel customerData) async {
+  addEnquiryFromContinue(String key,String customerId,String loginUserType) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
-    Map<String, dynamic> salesMap = {};
-    String documentId=DateTime.now().microsecondsSinceEpoch.toString();
-    final userData = await getUserData();
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
@@ -1174,6 +1171,67 @@ if(fromWhere == "NEW"){
         "DEPOSIT_PRICE":fiveGallonBottlePrice,
         "FACILITY_PRICE":waterPrice,
       };
+
+      // enquiryMap["PRODUCTS"]={
+      //   "DEPOSIT":depositQuantity,
+      //   "FACILITY":facilityQuantity,
+      //   "TOTAL_PRICE":fiveGallonTotalPrize,
+      //   "TOTAL_COUNT":facilityQuantity+depositQuantity,
+      // };
+      for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
+        productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
+          'NAME': petBottle.productName,
+          'PRICE': petBottle.price,
+          'QUANTITY': petBottle.salesCount,
+          'PLAN': petBottle.plans,
+          'CATEGORY': petBottle.productCategory,
+        };
+
+      }
+      for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
+        productsMap[accessories.productName] = {
+          'PRODUCT_ID': accessories.productId,
+          'NAME': accessories.productName,
+          'PRICE': accessories.price,
+          'QUANTITY': accessories.salesCount,
+          'PLAN': accessories.plans,
+          'CATEGORY': accessories.productCategory,
+        };
+      }
+    for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
+      couponMap[coupon.name] = {
+        'COUPON_ID': coupon.couponId,
+        'NAME': coupon.name,
+        'PRICE': coupon.price,
+        'OFFER_PRICE': coupon.offerPrice,
+        'REGION': coupon.region,
+        'SYMBOL': coupon.symbol,
+        'OFFER': coupon.offer,
+        'OFFER_PERCENTAGE': coupon.offerPercentage,
+      };
+    }
+    double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
+
+      enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
+      enquiryMap["COUPON_AMOUNT"]=couponsTotal;
+      enquiryMap["COUPON_COUNT"]=manualCouponList.where((product) => product.isSelected!).length;
+      enquiryMap["COUPONS"]=couponMap;
+      enquiryMap["PRODUCTS"]=productsMap;
+
+    await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("customers_test").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    notifyListeners();
+  }
+  enquiryToBillsFromContinue(String key,String customerId,String loginUserType,CustomerDetailsModel customerData) async {
+     Map<String, dynamic> productsMap = {};
+     Map<String, dynamic> couponMap = {};
+    Map<String, dynamic> salesMap = {};
+    String documentId=DateTime.now().microsecondsSinceEpoch.toString();
+    final userData = await getUserData();
+
+      double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
     salesMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
         "FACILITY":facilityQuantity,
@@ -1221,15 +1279,7 @@ if(fromWhere == "NEW"){
         'OFFER_PERCENTAGE': coupon.offerPercentage,
       };
     }
-    double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
-
-      enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
-      enquiryMap["COUPON_AMOUNT"]=couponsTotal;
-      enquiryMap["COUPON_COUNT"]=manualCouponList.where((product) => product.isSelected!).length;
-      enquiryMap["COUPONS"]=couponMap;
-      enquiryMap["PRODUCTS"]=productsMap;
     salesMap["PRODUCTS"]=productsMap;
-
     salesMap.addAll({
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -1271,13 +1321,10 @@ if(fromWhere == "NEW"){
 
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(salesMap);
-
-    await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
-    // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
-    await db.collection("customers_test").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
     notifyListeners();
   }
+
   ///update follow up history
   DateTime? followUpDate =DateTime.now();
   void followupPickDate(BuildContext context,var initialDate) async {

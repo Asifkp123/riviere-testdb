@@ -187,7 +187,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                             date: provider.outputDateFormat.format(customerData.createdAt!),
                             serviceDay:customerData.serviceDay,
                             salesExecutive:customerData.serviceDay ,
-                            paymentType:customerData.paymentType ,
+                            paymentType:customerData.paymentType.join(','),
                             items: items,
                             totalAmount:totalAmount,
                           );
@@ -665,7 +665,7 @@ class InvoiceContainer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "PAYMENT DETAILS\nPayment Mode : ${customerData.paymentType}",
+                    "PAYMENT DETAILS\nPayment Mode : ${customerData.paymentType.join(',')}",
                     style: GoogleFonts.inter(
                       fontSize: 7,
                       color: Colors.black,

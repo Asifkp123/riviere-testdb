@@ -34,7 +34,6 @@ class BuildingsData {
     organizedData.forEach((buildingName, floorsMap) {
       Map<String, Floor> floors = {};
       floorsMap.forEach((floorName, floorEnquiries) {
-
         floors[floorName] = Floor(
           name: floorName,
           floorExpanded: false,
