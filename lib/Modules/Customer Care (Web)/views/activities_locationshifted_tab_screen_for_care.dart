@@ -1273,4 +1273,5 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
       ),
     );
   }
+
 }

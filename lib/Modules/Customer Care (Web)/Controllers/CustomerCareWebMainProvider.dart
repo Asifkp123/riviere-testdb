@@ -1328,8 +1328,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       errorMessage = '';
       notifyListeners();
       var querySnapshot = await db
-          .collection("customers_test")
-          .where("CUSTOMER_PHONE", isEqualTo: id)
+          .collection("CUSTOMERS")
+          .where("PHONE", isEqualTo: id)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
