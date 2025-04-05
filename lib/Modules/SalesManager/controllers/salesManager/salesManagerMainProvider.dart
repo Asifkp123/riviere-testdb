@@ -682,6 +682,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             element.id,
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
             map["NAME"] ?? "",
             map["PHONE"] ?? "",
             map["CUSTOMER_ID"] ?? "",
