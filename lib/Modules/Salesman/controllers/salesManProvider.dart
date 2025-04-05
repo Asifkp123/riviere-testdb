@@ -1462,6 +1462,7 @@ notifyAgreementPdf(bool value){
            extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
      }
    }
+
    Future<void> processCancelWithoutLostAgreement(
        Map<String, dynamic> salesMap,
        Map<String, dynamic> cancelAgreementMap,
@@ -1652,12 +1653,8 @@ notifyAgreementPdf(bool value){
        if (extraFields != null) ...extraFields,
      });
 
-     await db.collection("customers_test")
-         .doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
-
-     await db.collection("SERVICE_AGREEMENTS")
-         .doc("$prefix$key")
-         .set(agreementMap);
+     await db.collection("customers_test").doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+     await db.collection("SERVICE_AGREEMENTS").doc("$prefix$key").set(agreementMap);
    }
 
 /// lost service agreements
