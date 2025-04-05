@@ -225,7 +225,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-                builder: (context) => HomeScreenHorStoreManagerWeb()),
+                builder: (context) => HomeScreenForStoreManagerWeb()),
           );
         }
       } catch (e) {

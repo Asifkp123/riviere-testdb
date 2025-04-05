@@ -157,7 +157,8 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              Consumer<StoreManagerWebProvider>(builder: (context2, value2, child) {
+              Consumer<StoreManagerWebProvider>(
+                  builder: (context2, value2, child) {
                 return ListView.builder(
                   itemCount: value2.inventoryProducts.length,
                   shrinkWrap: true,
@@ -223,9 +224,11 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         stockTransferScreenForStoreManagerWeb: false,
                         stockInventoryTransferScreenForStoreManagerWeb: true,
                         onConfirm: () {
-                          Provider.of<StoreManagerWebProvider>(context, listen: false)
+                          Provider.of<StoreManagerWebProvider>(context,
+                                  listen: false)
                               .addInventory(context);
-                          callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
+                          callNextReplacement(
+                              HomeScreenForStoreManagerWeb(), context);
                         },
                         onCancel: () {
                           Navigator.pop(context);
@@ -242,7 +245,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
         );
       },
     );
-
   }
 
   @override
@@ -289,7 +291,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
   }
 }
 
-
 class BottleInputWidget extends StatelessWidget {
   final Color backgroundColor;
   final String bottleImagePath;
@@ -314,13 +315,14 @@ class BottleInputWidget extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.imageScale = 4.0,
-    this.bottleImgScale=4.0,
+    this.bottleImgScale = 4.0,
     this.productId,
   });
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    final provider =
+        Provider.of<DbProviderForStoreOperator>(context, listen: false);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -337,7 +339,7 @@ class BottleInputWidget extends StatelessWidget {
                   bottleImagePath,
                   scale: 4,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 const SizedBox(width: 5),
                 Expanded(
@@ -370,7 +372,7 @@ class BottleInputWidget extends StatelessWidget {
                   packageImagePath,
                   scale: imageScale,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
