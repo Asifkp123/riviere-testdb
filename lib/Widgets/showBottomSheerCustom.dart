@@ -123,11 +123,12 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
                           bool isSelected = selectedIndex == index;
+                          var item=provider.filteredLocationList[index];
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setLocation(provider.filteredLocationList[index].locationName);
+                                provider.setLocation(item.locationName);
                               });
                               finish(context);
                             },
@@ -139,7 +140,7 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                                   horizontal: 10,
                                 ),
                                 child: Text(
-                                  provider.filteredLocationList[index].locationName,
+                                  item.locationName,
                                   style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
 
                                 ),
@@ -493,11 +494,12 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
                           bool isSelected = selectedIndex == index;
+                          var item=provider.filteredBuildingsList[index];
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setBuildingName(provider.filteredBuildingsList[index].buildingName);
+                                provider.setBuildingName(item.buildingName,item.buildingId);
                               });
                               finish(context);
                             },
@@ -509,7 +511,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                                   horizontal: 10,
                                 ),
                                 child: Text(
-                                  "${provider.filteredBuildingsList[index].buildingName} - No:${provider.filteredBuildingsList[index].buildingNumber}",
+                                  "${item.buildingName} - No:${item.buildingNumber}",
                                   style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
                                 ),
                               ),
@@ -695,7 +697,7 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
 
                                   if (formKey.currentState!.validate()) {
                                     if (searchController.text.isNotEmpty) {
-                                      provider.setBuildingName(searchController.text);
+                                      provider.setBuildingName(searchController.text,'');
                                       finish(context);
                                       finish(context);
                                     }
@@ -849,12 +851,13 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                         itemCount: provider.filteredCurrentSupplierList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
+                          var item=provider.filteredCurrentSupplierList[index];
                           bool isSelected = selectedIndex == index;
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setCurrentSupplier(provider.filteredCurrentSupplierList[index].supplierName);
+                                provider.setCurrentSupplier(item.supplierName);
                               });
                               finish(context);
                             },
@@ -866,7 +869,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                                   horizontal: 10,
                                 ),
                                 child: Text(
-                                  provider.filteredCurrentSupplierList[index].supplierName,
+                                  item.supplierName,
                                   style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
                                 ),
                               ),

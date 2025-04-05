@@ -1425,30 +1425,28 @@ print("jnshnchunhuncduhnvuh "+docId);
                                   if (customerDetailsModel != null) {
                                      provider.addEnquiryFromContinue(docId,customerId,loginUserType,customerDetailsModel);
                                     List<Map<String, dynamic>> items = [];
-                                    if (customerDetailsModel.fiveGallonBottle != null) {
-                                      final bottle = customerDetailsModel.fiveGallonBottle!;
-                                      if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Deposit',
-                                          'quantity':customerDetailsModel.fiveGallonBottle!.deposit,
-                                          'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
-                                          'amount': depositAmount.toString(),
-                                        });
-                                      }
-                                      if (bottle.facility != 0) {
-                                        final facilityAmount = bottle.facility *provider.waterPrice;
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Facility',
-                                          'quantity':customerDetailsModel.fiveGallonBottle!.facility,
-                                          'rate': provider.waterPrice.toString(),
-                                          'amount': facilityAmount.toString(),
-                                        });
-                                      }
+                                    final bottle = customerDetailsModel.fiveGallonBottle;
+                                    if (bottle.deposit != 0) {
+                                      final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
+                                      items.add({
+                                        'name': 'Five Gallon Bottle',
+                                        'type': 'Deposit',
+                                        'quantity':customerDetailsModel.fiveGallonBottle.deposit,
+                                        'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
+                                        'amount': depositAmount.toString(),
+                                      });
                                     }
-                                    if(customerDetailsModel.products.isNotEmpty){
+                                    if (bottle.facility != 0) {
+                                      final facilityAmount = bottle.facility *provider.waterPrice;
+                                      items.add({
+                                        'name': 'Five Gallon Bottle',
+                                        'type': 'Facility',
+                                        'quantity':customerDetailsModel.fiveGallonBottle.facility,
+                                        'rate': provider.waterPrice.toString(),
+                                        'amount': facilityAmount.toString(),
+                                      });
+                                    }
+                                     if(customerDetailsModel.products.isNotEmpty){
                                       customerDetailsModel.products.forEach((key, value) {
                                         final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                         final amount = value.price* value.quantity;

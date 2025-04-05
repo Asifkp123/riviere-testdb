@@ -8,6 +8,7 @@ class ServiceAgreementModelForSalesman{
   String agreementType;
   String buildingName;
   String buildingNumber;
+  String buildingId;
   String landMark;
   String region;
   String roomNumber;
@@ -28,6 +29,7 @@ class ServiceAgreementModelForSalesman{
       required this.agreementType,
       required this.buildingName,
       required this.buildingNumber,
+      required this.buildingId,
       required this.region,
       required this.landMark,
       required this.roomNumber,
@@ -57,6 +59,7 @@ facilityPrice: 0,
       agreementType: "",                      // Set a default value
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
+      buildingId: order.buildingId,
       region: order.region,                   // Using region directly
       landMark: order.landMark,
       roomNumber: order.roomNumber,

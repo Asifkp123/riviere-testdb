@@ -6,6 +6,7 @@ class EnquiryModel {
   String enquiryId;
   String customerCategory;
   String buildingName;
+  String buildingId;
   String customerName;
   String customerPhone;
   String customerId;
@@ -23,10 +24,12 @@ class EnquiryModel {
   DateTime enquiryDate;
   DateTime followUpDate;
 
+
   EnquiryModel(
       this.enquiryId,
       this.customerCategory,
       this.buildingName,
+      this.buildingId,
       this.customerName,
       this.customerPhone,
       this.customerId,
@@ -50,6 +53,7 @@ class EnquiryModel {
     return EnquiryModel(
       "12345",
       "Residence Customer",
+      "1234567890",
       "Dummy Building",
       "John Doe",
       "1234567890",
@@ -74,6 +78,7 @@ class EnquiryModel {
       order.phoneOrderId,           // enquiryId
       order.customerCategory,       // customerCategory
       order.buildingName,           // buildingName
+      order.buildingId,           // buildingName
       order.customerName,           // customerName
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
@@ -103,6 +108,7 @@ class EnquiryModel {
       map["CUSTOMER_ID"] ?? "",
       map["ROUTE_NUMBER"] ?? "",
       map["BUILDING_NUMBER"] ?? "",
+      map["BUILDING_ID"] ?? "",
       map["DND_STATUS"] ?? "",
       map["RECENTLY_ADDED"] ?? "",
       map["VACATION_STATUS"] ?? "",

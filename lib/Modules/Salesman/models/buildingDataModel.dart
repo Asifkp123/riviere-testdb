@@ -11,16 +11,12 @@ class BuildingsData {
     );
   }
 
-  /// Create BuildingsData from raw enquiries data.
   factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries) {
     // Convert raw data to Enquiry objects
     List<EnquiryModel> enquiries =
     rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
-
     // Organize into buildings and floors
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
-
-    // First pass: organize enquiries by building and floor
     for (var enquiry in enquiries) {
       String building = enquiry.buildingName;
       String floor = enquiry.floor;
@@ -30,7 +26,6 @@ class BuildingsData {
 
       // Initialize the floor if it doesn't exist
       organizedData[building]!.putIfAbsent(floor, () => []);
-
       // Add the enquiry to the floor
       organizedData[building]![floor]!.add(enquiry);
     }
@@ -39,6 +34,7 @@ class BuildingsData {
     organizedData.forEach((buildingName, floorsMap) {
       Map<String, Floor> floors = {};
       floorsMap.forEach((floorName, floorEnquiries) {
+
         floors[floorName] = Floor(
           name: floorName,
           floorExpanded: false,
@@ -55,7 +51,6 @@ class BuildingsData {
     return BuildingsData(buildings: buildings);
   }
 
-  /// Returns the total bottles across all buildings.
   int get totalBottles =>
       buildings.values.fold(0, (total, building) => total + building.totalBottles);
 

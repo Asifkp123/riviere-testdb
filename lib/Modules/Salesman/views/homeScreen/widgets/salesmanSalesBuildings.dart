@@ -29,10 +29,10 @@ class BuildingWithFloorsCardList extends StatelessWidget {
 
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context56, provider,salesHomePro, child) {
-            if (provider.isBuildingLoad) {
+        if (provider.isBuildingLoad) {
          return Image.asset('assets/loading.gif', scale: 4.5,);
         }
-        final buildingsData = provider.filterBuildingsData;
+        final buildingsData = provider.filterSalesBuildingsData;
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(
             height: height/2,
@@ -51,7 +51,8 @@ class BuildingWithFloorsCardList extends StatelessWidget {
                 const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
               ],
-            ):salesHomePro.selectedStatusCategory=="Completed"?
+            ):
+            salesHomePro.selectedStatusCategory=="Completed"?
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,

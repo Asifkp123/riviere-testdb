@@ -63,19 +63,19 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
                                                 await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
-                                                if(salesManPro.filterBuildingsData!.buildings.isNotEmpty){
+                                                if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               case "Completed":
                                                 await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
-                                                if(salesManPro.filterBuildingsData!.buildings.isNotEmpty){
+                                                if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               default:
                                                 await salesManPro.fetchCancelledForBuilding(firstDate, endDate);
-                                                if(salesManPro.filterBuildingsData!.buildings.isNotEmpty){
+                                                if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
