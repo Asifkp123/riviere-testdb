@@ -282,7 +282,7 @@ class NewCustomer_Details extends StatelessWidget {
                       sizedBoxHT25,
                       // complete container good morning customer message phone order buttons
 
-                      Buttons_customerDetails(custID: "",),
+                      Buttons_customerDetails(custID: "",region: "",),
 
                       sizedBoxHT120,
                     ],

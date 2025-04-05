@@ -61,6 +61,7 @@ import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOp
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/web_splashscreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -389,7 +390,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-        // Use builder only if you need to use library outside ScreenUtilInit context
+
         builder: (context, child) {
           return MaterialApp(
             scrollBehavior: NoBouncingScrollBehavior(),
@@ -408,13 +409,18 @@ class MyApp extends StatelessWidget {
             ),
 
             // home: LoginScreen(),
-            // home: SplashScreen(),
-            home: SplashScreenForSalesMan(),
+            home: SplashScreen(),
+            // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: LoginScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: LoopScreen(),
-            // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
+            // home: SplashScreenForStoreOperator(
+            //   addedByPhone: "",
+            //   addedById: "",
+            //   addedByName: "",
+            // ),
             // home: HomeScreenForAdmin(),
           );
         });

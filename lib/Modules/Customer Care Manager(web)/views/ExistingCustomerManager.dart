@@ -21,8 +21,8 @@ import '../../Customer Care (Web)/Widgets/raise_a_ticket_for_customer.dart';
 import '../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomerManager extends StatelessWidget {
-  String cusID;
-  ExistingCustomerManager({super.key, required this.cusID});
+  String cusID,region;
+  ExistingCustomerManager({super.key, required this.cusID,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -311,7 +311,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return PhoneOrderPage_CustomerCareWeb();
+                                        return PhoneOrderPage_CustomerCareWeb(region: region,);
                                       },
                                     );
                                   },

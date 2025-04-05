@@ -1,4 +1,5 @@
 class SelectedProduct {
+  String productID; // Changed from final to allow modification
   String productName; // Changed from final to allow modification
   String productCategory;
   String price; // Store original price string
@@ -17,6 +18,7 @@ class SelectedProduct {
   double get priceForFirebase => totalPrice;
 
   SelectedProduct({
+    required this.productID,
     required this.productName,
     required this.productCategory,
     required this.price,

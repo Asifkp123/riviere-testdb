@@ -840,9 +840,12 @@ class ProductCard extends StatelessWidget {
                     image: AssetImage(productImage),
                   ),
                 ),
-                Text_Widget(
-                  text: productName,
-                  fontSize: font14,
+                Expanded(
+                  child: Text_Widget(
+                    text: productName,
+                    fontSize: font14,
+                    textOverflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
