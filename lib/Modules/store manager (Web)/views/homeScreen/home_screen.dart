@@ -22,7 +22,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.da
 import '../../../../Constants/myColors.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
-class HomeScreenHorStoreManagerWeb extends StatelessWidget {
+class HomeScreenForStoreManagerWeb extends StatelessWidget {
   final List<Widget> sections = [
     RouteStoreweb(),
     StockTransferTabStoreweb(),
@@ -49,65 +49,68 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child: sidebarProvider.showTransferPreviewForRoute == true &&
-                      sidebarProvider.selectedIndex == 0
-                  ? TransferPreviewStoreweb()
-                  : sidebarProvider.showTransferStatusForRoute == true &&
-                          sidebarProvider.selectedIndex == 0
-                      ? TransferStoreWeb()
-                      : sidebarProvider.showDailyClosing == true &&
-                              sidebarProvider.selectedIndex == 0
-                          ? DailyClosingPageStoreManagerWeb(
-                              executive: sidebarProvider.isExecutiveClosing)
-                          : sidebarProvider.showRouteBottleStoreWeb == true &&
-                                  sidebarProvider.selectedIndex == 0
-                              ? RouteBottleStoreweb(
-                                  executiveName: otherProvider
-                                      .selectedExecutiveName?.executiveName,
-                                  executive: sidebarProvider.isExecutive,
-                                )
-                              : sidebarProvider.showEditMOQ == true &&
-                                      sidebarProvider.selectedIndex == 4
-                                  ? EditMoqScreen_storeManager()
-                                  : sidebarProvider.showMinimumOrder == true &&
-                                          sidebarProvider.selectedIndex == 4
-                                      ? MinimunOrderStoreweb()
-                                      : sidebarProvider.showTransferPreview == true &&
-                                              sidebarProvider.selectedIndex == 1
-                                          ? TransferPreviewStoreweb()
-                                          : sidebarProvider.showTransferStatus ==
-                                                      true &&
-                                                  sidebarProvider.selectedIndex ==
-                                                      1
-                                              ? TransferStoreWeb()
-                                              : sidebarProvider.showPendingTransferStatus ==
-                                                          true &&
-                                                      sidebarProvider.selectedIndex ==
-                                                          1
-                                                  ? TransferStatusStoreweb()
-                                                  : sidebarProvider.showApprovedTransferStatus ==
-                                                              true &&
-                                                          sidebarProvider.selectedIndex ==
-                                                              1
-                                                      ? TransferStatusStoreweb()
-                                                      : sidebarProvider.showInventoryTransfer ==
-                                                                  true &&
-                                                              sidebarProvider
-                                                                      .selectedIndex ==
-                                                                  2
-                                                          ? InventoryWarehouseTransferForSmWeb()
-                                                          : sidebarProvider.showStockTransfer ==
-                                                                      true &&
-                                                                  sidebarProvider.selectedIndex == 5
-                                                              ? StockTransfer_StoreManager()
-                                                              : sidebarProvider.showStoreOperator == true && sidebarProvider.selectedIndex == 5
-                                                                  ? StoreOperatorsInfoScreen()
-                                                                  : sections[sidebarProvider.selectedIndex],
+              child: _buildContent(sidebarProvider, otherProvider),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildContent(DashboardScreenProviderForStoreManager sidebarProvider,
+      StoreManagerWebProvider otherProvider) {
+    switch (sidebarProvider.selectedIndex) {
+      case 0:
+        if (sidebarProvider.showTransferPreviewForRoute == true) {
+          return TransferPreviewStoreweb();
+        } else if (sidebarProvider.showTransferStatusForRoute == true) {
+          return TransferStoreWeb();
+        } else if (sidebarProvider.showDailyClosing == true) {
+          return DailyClosingPageStoreManagerWeb(
+              executive: sidebarProvider.isExecutiveClosing);
+        } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
+          return RouteBottleStoreweb(
+            executiveName: otherProvider.selectedExecutiveName?.executiveName,
+            executive: sidebarProvider.isExecutive,
+          );
+        }
+        break;
+
+      case 1:
+        if (sidebarProvider.showTransferPreview == true) {
+          return TransferPreviewStoreweb();
+        } else if (sidebarProvider.showTransferStatus == true) {
+          return TransferStoreWeb();
+        } else if (sidebarProvider.showPendingTransferStatus == true ||
+            sidebarProvider.showApprovedTransferStatus == true) {
+          return TransferStatusStoreweb();
+        }
+        break;
+
+      case 2:
+        if (sidebarProvider.showInventoryTransfer == true) {
+          return InventoryWarehouseTransferForSmWeb();
+        }
+        break;
+
+      case 4:
+        if (sidebarProvider.showEditMOQ == true) {
+          return EditMoqScreen_storeManager();
+        } else if (sidebarProvider.showMinimumOrder == true) {
+          return MinimunOrderStoreweb();
+        }
+        break;
+
+      case 5:
+        if (sidebarProvider.showStockTransfer == true) {
+          return StockTransfer_StoreManager();
+        } else if (sidebarProvider.showStoreOperator == true) {
+          return StoreOperatorsInfoScreen();
+        }
+        break;
+    }
+
+    return sections[sidebarProvider.selectedIndex];
   }
 }
 

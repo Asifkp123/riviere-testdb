@@ -1143,68 +1143,132 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   // ),
                 ],
 
-                Container(
-                  margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
+                Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
+                    return Container(
+                      margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
                         children: [
-                          Text_Widget(
-                            text: 'Payment Type',
-                            fontSize: font16,
-                            fontweight: wt500,
-                            color: blue3F9D,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Payment Type',
+                                fontSize: font16,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                            ],
                           ),
+                          sizedBoxHT20,
+                          // Row(
+                          // mainAxisAlignment: MainAxisAlignment.start,
+                          // children: <Widget>[
+                          //   Transform.scale(
+                          //     scale: 1.3,
+                          //     child: Radio<String>(
+                          //       value: 'Cash',
+                          //       activeColor: blue8ED0,
+                          //       groupValue: value1.salesPaymentType,
+                          //       onChanged:(String? value){
+                          //         value1.setSelectedPaymentType(value);
+                          //       },
+                          //     ),
+                          //   ),
+                          //   Text_Widget(
+                          //     text: 'Cash',
+                          //     fontSize: font14,
+                          //     fontweight: wt600,
+                          //   ),
+                          //   sizedBoxWT50,
+                          //   Transform.scale(
+                          //     scale: 1.3,
+                          //     child: Radio<String>(
+                          //       value: 'Card',
+                          //       activeColor: blue8ED0,
+                          //       groupValue: value1.salesPaymentType,
+                          //       onChanged:(String? value){
+                          //         value1.setSelectedPaymentType(value);
+                          //       },
+                          //     ),
+                          //   ),
+                          //   Text_Widget(
+                          //     text: 'Card',
+                          //     fontSize: font14,
+                          //     fontweight: wt600,
+                          //   ),
+                          // ],
+                          //                         ),
+                          GridView.count(
+                            shrinkWrap: true,
+                            crossAxisCount: 2,
+                            childAspectRatio: 3.5,
+                            physics: const NeverScrollableScrollPhysics(),
+                            children: [
+                              buildPaymentCheckbox(context, 'Cash'),
+                              buildPaymentCheckbox(context, 'Card'),
+                              // buildPaymentCheckbox(context, 'Coupon'),
+                            ],
+                          ),
+                          if (value1.salesPaymentType.length > 1)
+                            Column(
+                              children: value1.salesPaymentType.map((payment) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(top:10),
+                                  child:  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(14.0),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: TextFormField(
+                                      controller: value1.salespaymentControllers[payment],
+                                      decoration: InputDecoration(
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                        hintText:  "$payment Amount",
+                                        hintStyle: TextStyle(
+                                            fontSize: font14, fontWeight: wt400, color: Colors.black54),
+                                        // hintText: hintText,
+                                        labelStyle: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                            fontSize: font14,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                        floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                                        border: const OutlineInputBorder(
+                                          // borderSide: BorderSide.none,
+                                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                                            borderSide: BorderSide(color: Colors.black12)
+                                        ),
+                                      ),
+                                      keyboardType: TextInputType.number,
+                                      validator: (String? value ) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Please enter Amount';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
                         ],
                       ),
-                      sizedBoxHT20,
-                      Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: <Widget>[
-                            Transform.scale(
-                              scale: 1.3,
-                              child: Radio<String>(
-                                value: 'Cash',
-                                activeColor: blue8ED0,
-                                groupValue: value1.salesPaymentType,
-                                onChanged:(String? value){
-                                  value1.setSelectedPaymentType(value);
-                                },
-                              ),
-                            ),
-                            Text_Widget(
-                              text: 'Cash',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            sizedBoxWT50,
-                            Transform.scale(
-                              scale: 1.3,
-                              child: Radio<String>(
-                                value: 'Card',
-                                activeColor: blue8ED0,
-                                groupValue: value1.salesPaymentType,
-                                onChanged:(String? value){
-                                  value1.setSelectedPaymentType(value);
-                                },
-                              ),
-                            ),
-                            Text_Widget(
-                              text: 'Card',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                          ],
-                        );
-                      }),
-                    ],
-                  ),
+                    );
+                  }
                 ),
                 Container(
                   margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -1380,6 +1444,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                 sizedBoxHT20,
                 Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
                   builder: (context23,provider,agreementPro,mainPro,child) {
+                    // provider.isContinueEnquiry=false;
                     return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
                         provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
                       Padding(
@@ -1421,78 +1486,79 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     fromWhere,
                                     loginUserType);
 print("jnshnchunhuncduhnvuh "+docId);
-                                await provider.getCustomerDetailsFromEnquiries(docId).then((customerDetailsModel) {
-                                  if (customerDetailsModel != null) {
-                                     provider.addEnquiryFromContinue(docId,customerId,loginUserType,customerDetailsModel);
-                                    List<Map<String, dynamic>> items = [];
-                                    if (customerDetailsModel.fiveGallonBottle != null) {
-                                      final bottle = customerDetailsModel.fiveGallonBottle!;
-                                      if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Deposit',
-                                          'quantity':customerDetailsModel.fiveGallonBottle!.deposit,
-                                          'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
-                                          'amount': depositAmount.toString(),
-                                        });
-                                      }
-                                      if (bottle.facility != 0) {
-                                        final facilityAmount = bottle.facility *provider.waterPrice;
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Facility',
-                                          'quantity':customerDetailsModel.fiveGallonBottle!.facility,
-                                          'rate': provider.waterPrice.toString(),
-                                          'amount': facilityAmount.toString(),
-                                        });
-                                      }
-                                    }
-                                    if(customerDetailsModel.products.isNotEmpty){
-                                      customerDetailsModel.products.forEach((key, value) {
-                                        final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                        final amount = value.price* value.quantity;
-                                        items.add({
-                                          'name': value.productName,
-                                          'type': planType,
-                                          'quantity': value.quantity,
-                                          'rate': value.price?.toString() ?? '0.00',
-                                          'amount': amount.toString(),
-                                        });
-                                      });
-                                    }
-                                    if(customerDetailsModel.coupons.isNotEmpty){
-                                      customerDetailsModel.coupons.forEach((key, value) {
-                                        items.add({
-                                          'name': value.customerName,
-                                          'type': 'Sale',
-                                          'quantity':1,
-                                          'rate': value.price?.toString() ?? '0.00',
-                                          'amount': value.price.toString(),
-                                        });
-                                      });
-                                    }
-                                    agreementPro.updateIndex(1);
-                                    double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
-                                    print("ggggggggggggggggggg  $totalAmount");
-                                    callNextReplacement(
-                                        AgreementReceiptScreenSE(
-                                          customerData: customerDetailsModel,
-                                          items: items,
-                                          totalAmount: totalAmount,
-                                          userId: userId,
-                                          userName: userName,
-                                          userPhone: userPhone,
-                                          region: region,
-                                          regionId: regionId, route: route, loginUserType: loginUserType,
-                                        ),context
-                                    );
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Customer details not found'))
-                                    );
-                                  }
-                                });
+    Future.delayed(const Duration(seconds: 2), () {
+       provider.getCustomerDetailsFromEnquiries(docId).then((customerDetailsModel) async {
+        if (customerDetailsModel != null) {
+         await provider.addEnquiryFromContinue(docId,customerId,loginUserType,customerDetailsModel);
+          List<Map<String, dynamic>> items = [];
+          final bottle = customerDetailsModel.fiveGallonBottle;
+          if (bottle.deposit != 0) {
+            final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
+            items.add({
+              'name': 'Five Gallon Bottle',
+              'type': 'Deposit',
+              'quantity':customerDetailsModel.fiveGallonBottle.deposit,
+              'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
+              'amount': depositAmount.toString(),
+            });
+          }
+          if (bottle.facility != 0) {
+            final facilityAmount = bottle.facility *provider.waterPrice;
+            items.add({
+              'name': 'Five Gallon Bottle',
+              'type': 'Facility',
+              'quantity':customerDetailsModel.fiveGallonBottle.facility,
+              'rate': provider.waterPrice.toString(),
+              'amount': facilityAmount.toString(),
+            });
+          }
+          if(customerDetailsModel.products.isNotEmpty){
+            customerDetailsModel.products.forEach((key, value) {
+              final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+              final amount = value.price* value.quantity;
+              items.add({
+                'name': value.productName,
+                'type':value.productCategory!="Accessories"?planType:"Sale",
+                'quantity': value.quantity,
+                'rate': value.price?.toString() ?? '0.00',
+                'amount': amount.toString(),
+              });
+            });
+          }
+          if(customerDetailsModel.coupons.isNotEmpty){
+            customerDetailsModel.coupons.forEach((key, value) {
+              items.add({
+                'name': value.customerName,
+                'type': 'Sale',
+                'quantity':1,
+                'rate': value.price?.toString() ?? '0.00',
+                'amount': value.price.toString(),
+              });
+            });
+          }
+          agreementPro.updateIndex(1);
+          double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+          print("ggggggggggggggggggg  $totalAmount");
+          callNextReplacement(
+              AgreementReceiptScreenSE(
+                customerData: customerDetailsModel,
+                items: items,
+                totalAmount: totalAmount,
+                userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                region: region,
+                regionId: regionId, route: route, loginUserType: loginUserType,
+              ),context
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Customer details not found'))
+          );
+        }
+      });
+    });
+
                               }
                             }
                           }
@@ -1618,5 +1684,27 @@ Widget CouponListWidget(BuildContext context) {
         ],
       ),
     ),
+  );
+}
+Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
+  return Consumer<SalesExecutiveProvider>(
+      builder: (context32,provider,child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.scale(
+              scale: 1.2,
+              child: Checkbox(
+                value: provider.salesPaymentType.contains(paymentType),
+                activeColor: Colors.blue,
+                onChanged: (bool? value) {
+                  provider.setSelectedPaymentType(paymentType);
+                },
+              ),
+            ),
+            Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          ],
+        );
+      }
   );
 }

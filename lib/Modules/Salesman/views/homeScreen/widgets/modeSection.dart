@@ -20,7 +20,7 @@ class Modesection extends StatelessWidget {
                 child: CircularProgressIndicator(color: blue0DED,)):
               InkWell(
               onTap: () {
-                if(salesManPro.buildingsData!.buildings.isNotEmpty){
+                if(salesManPro.salesBuildingsData!.buildings.isNotEmpty){
                   modeModel.toggleMode(); // Toggle the mode when tapped
                   if(modeModel.selectedMode == "Expand"){
                     salesManPro.collapseAllBuildings();

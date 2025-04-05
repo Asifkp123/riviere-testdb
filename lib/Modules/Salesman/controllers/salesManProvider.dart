@@ -54,8 +54,8 @@ class SalesManProvider extends ChangeNotifier{
 
    final FirebaseFirestore db = FirebaseFirestore.instance;
 
-  BuildingsData? buildingsData;
-  BuildingsData? filterBuildingsData;
+  BuildingsData? salesBuildingsData;
+  BuildingsData? filterSalesBuildingsData;
   String selectedCategory = "Customers";
   categorySelection(String category){
     selectedCategory=category;
@@ -67,10 +67,10 @@ class SalesManProvider extends ChangeNotifier{
     notifyListeners();
   }
   searchCustomerOrBuildings(String searchQuery){
-    filterBuildingsData = buildingsData?.searchEnquiries(searchQuery);
-    if(filterBuildingsData!.buildings.isNotEmpty){
-      if (filterBuildingsData == null || filterBuildingsData!.buildings.isEmpty) return;
-      final updatedBuildings = filterBuildingsData!.buildings.map((key, building) {
+    filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(searchQuery);
+    if(filterSalesBuildingsData!.buildings.isNotEmpty){
+      if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) return;
+      final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
         final updatedFloors = building.floors.map((floorKey, floor) {
           return MapEntry(floorKey, floor.copyWith(floorExpanded: true));
         });
@@ -80,9 +80,9 @@ class SalesManProvider extends ChangeNotifier{
             floors: updatedFloors
         ));
       });
-      filterBuildingsData = filterBuildingsData!.copyWith(buildings: updatedBuildings);
+      filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
     }else{
-      final updatedBuildings = filterBuildingsData!.buildings.map((key, building) {
+      final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
         final updatedFloors = building.floors.map((floorKey, floor) {
           return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
         });
@@ -91,40 +91,40 @@ class SalesManProvider extends ChangeNotifier{
             floors: updatedFloors
         ));
       });
-      filterBuildingsData = filterBuildingsData!.copyWith(buildings: updatedBuildings);
+      filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
     }
     notifyListeners();
   }
    bool isBuildingExpanded(String buildingName) {
-    return filterBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
+    return filterSalesBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
   }  // Method to toggle building expansion
   void toggleBuilding(String buildingName) {
-    if (filterBuildingsData == null) return;
+    if (filterSalesBuildingsData == null) return;
 
-    final building = filterBuildingsData!.buildings[buildingName];
+    final building = filterSalesBuildingsData!.buildings[buildingName];
     if (building == null) return;
 
     // Use immutable update pattern with copy constructor for efficiency
     final updatedBuilding = building.copyWith(isExpanded: !building.isExpanded);
 
     // Create a new map only for the changed building
-    final newBuildings = Map<String, Building>.from(filterBuildingsData!.buildings);
+    final newBuildings = Map<String, Building>.from(filterSalesBuildingsData!.buildings);
     newBuildings[buildingName] = updatedBuilding;
 
     // Update state with a single assignment
-    filterBuildingsData = filterBuildingsData!.copyWith(buildings: newBuildings);
+    filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: newBuildings);
 
     // Only notify listeners once
     notifyListeners();
   }
 
   bool isFloorExpanded(String buildingName, String floorName) {
-    return filterBuildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
+    return filterSalesBuildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
   }
   void toggleFloor(String buildingName, String floorName) {
-    if (filterBuildingsData == null) return;
+    if (filterSalesBuildingsData == null) return;
 
-    final building = filterBuildingsData!.buildings[buildingName];
+    final building = filterSalesBuildingsData!.buildings[buildingName];
     if (building == null) return;
 
     final floor = building.floors[floorName];
@@ -133,9 +133,9 @@ class SalesManProvider extends ChangeNotifier{
     final updatedFloors = Map<String, Floor>.from(building.floors);
     updatedFloors[floorName] = updatedFloor;
     final updatedBuilding = building.copyWith(floors: updatedFloors);
-    final updatedBuildings = Map<String, Building>.from(filterBuildingsData!.buildings);
+    final updatedBuildings = Map<String, Building>.from(filterSalesBuildingsData!.buildings);
     updatedBuildings[buildingName] = updatedBuilding;
-    filterBuildingsData = filterBuildingsData!.copyWith(buildings: updatedBuildings);
+    filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyListeners();
   }
   bool isExpanding=false;
@@ -146,8 +146,8 @@ class SalesManProvider extends ChangeNotifier{
 
   void expandAllBuildings() {
     notifyIsExpandingList(true);
-    if (filterBuildingsData == null || filterBuildingsData!.buildings.isEmpty) return;
-    final updatedBuildings = filterBuildingsData!.buildings.map((key, building) {
+    if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) return;
+    final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
       final updatedFloors = building.floors.map((floorKey, floor) {
         return MapEntry(floorKey, floor.copyWith(floorExpanded: true));
       });
@@ -158,15 +158,15 @@ class SalesManProvider extends ChangeNotifier{
       ));
     });
 
-    filterBuildingsData = filterBuildingsData!.copyWith(buildings: updatedBuildings);
+    filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyIsExpandingList(false);
     notifyListeners();
   }
 
   void collapseAllBuildings() {
     notifyIsExpandingList(true);
-    if (filterBuildingsData == null || filterBuildingsData!.buildings.isEmpty) return;
-    final updatedBuildings = filterBuildingsData!.buildings.map((key, building) {
+    if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) return;
+    final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
       final updatedFloors = building.floors.map((floorKey, floor) {
         return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
       });
@@ -177,7 +177,7 @@ class SalesManProvider extends ChangeNotifier{
       ));
     });
 
-    filterBuildingsData = filterBuildingsData!.copyWith(buildings: updatedBuildings);
+    filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyIsExpandingList(false);
     notifyListeners();
   }
@@ -278,6 +278,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ROUTE_NUMBER"]=customerData.route;
     cancelMap["BUILDING_NAME"]=customerData.buildingName;
     cancelMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+    cancelMap["BUILDING_ID"]=customerData.buildingId;
     cancelMap["BUILDING_LOCATION"]=customerData.buildingLocation;
     cancelMap["REGION"]=customerData.region;
     cancelMap["FLOOR"]=customerData.floor;
@@ -302,9 +303,9 @@ notifyListeners();
   int buildingCustomersCount=0;
   Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate) async {
     buildingCustomersCount=0;
-    buildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
-    filterBuildingsData=buildingsData;
-     buildingCustomersCount=buildingsData?.buildings.values.fold<int>(0, (total, building) {
+    salesBuildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
+    filterSalesBuildingsData=salesBuildingsData;
+     buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
@@ -351,8 +352,8 @@ notifyListeners();
 
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
-     filterBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate);
-     buildingCustomersCount=filterBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+     filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate);
+     buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
@@ -395,8 +396,8 @@ notifyListeners();
    }
    Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
-     filterBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
-     buildingCustomersCount=filterBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+     filterSalesBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
+     buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
@@ -537,6 +538,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["ENQUIRY_ID"] ?? "",
               map["CUSTOMER_CATEGORY"] ?? "",
               map["BUILDING_NAME"] ?? "",
+              map["BUILDING_ID"] ?? "",
               map["CUSTOMER_NAME"] ?? "",
               map["CUSTOMER_PHONE"] ?? "",
               element.id,
@@ -1011,6 +1013,7 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map["REGION_ID"]??"",
         map["BUILDING_NAME"]??"",
         map["BUILDING_NUMBER"]??"",
+        map["BUILDING_ID"]??"",
         map["ROOM_NUMBER"]??"",
         map["ROUTE_NUMBER"]??"",
         map["FLOOR"]??"",
@@ -1356,6 +1359,7 @@ notifyAgreementPdf(bool value){
        "ROUTE_NUMBER": customerData.route,
        "BUILDING_NAME": customerData.buildingName,
        "BUILDING_NUMBER": customerData.buildingNumber,
+       "BUILDING_ID": customerData.buildingId,
        "BUILDING_LOCATION": customerData.buildingLocation,
        "CUSTOMER_PRICE": customerData.customerPrice,
        "REGION": customerData.region,
@@ -1510,6 +1514,7 @@ notifyAgreementPdf(bool value){
          "STREET": customerData.streetName,
          "BUILDING_NAME": customerData.buildingName,
          "BUILDING_NUMBER": customerData.buildingNumber,
+         "BUILDING_ID": customerData.buildingId,
          "LANDMARK": customerData.landMark,
          "REGION": customerData.region,
          "ROUTE_NUMBER": customerData.route,
@@ -1635,6 +1640,7 @@ notifyAgreementPdf(bool value){
        "STREET": customerData.streetName,
        "BUILDING_NAME": customerData.buildingName,
        "BUILDING_NUMBER": customerData.buildingNumber,
+       "BUILDING_ID": customerData.buildingId,
        "LANDMARK": customerData.landMark,
        "REGION": customerData.region,
        "ROUTE_NUMBER": customerData.route,
@@ -2283,6 +2289,7 @@ clearExtraAgreementControllers(){
                map["ROUTE_NUMBER"] ?? '',
                map["BUILDING_NAME"] ?? '',
                map["BUILDING_NUMBER"] ?? '',
+               map["BUILDING_ID"] ?? '',
                map["FLOOR"] ?? '',
                map["ROOM_NUMBER"] ?? '',
              );
@@ -2319,6 +2326,7 @@ clearExtraAgreementControllers(){
              map["ROUTE_NUMBER"] ?? '',
              map["BUILDING_NAME"] ?? '',
              map["BUILDING_NUMBER"] ?? '',
+             map["BUILDING_ID"] ?? '',
              map["FLOOR"] ?? '',
              map["ROOM_NUMBER"] ?? '',
            );
@@ -2353,6 +2361,7 @@ clearExtraAgreementControllers(){
              map["ROUTE_NUMBER"] ?? '',
              map["BUILDING_NAME"] ?? '',
              map["BUILDING_NUMBER"] ?? '',
+             map["BUILDING_ID"] ?? '',
              map["FLOOR"] ?? '',
              map["ROOM_NUMBER"] ?? '',
            );

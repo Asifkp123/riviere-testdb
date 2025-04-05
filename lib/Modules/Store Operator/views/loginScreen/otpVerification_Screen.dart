@@ -160,7 +160,7 @@ class _OtpVerificationScreenStoreOperatorState
                         ),
                         sizedBoxHT25,
                       ],
-                    ),
+                    )
                   ),
 
                   // Pinput OTP Input Field
