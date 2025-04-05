@@ -532,7 +532,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                         stockInventoryTransferScreenForStoreManagerWeb: true,
                                         onConfirm: () {
                                           provider.addStockTranferStoreManagerWareHouse();
-                                          callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
+                                          // callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
                                         },
                                         onCancel: () {
                                           Navigator.pop(context);

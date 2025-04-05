@@ -256,11 +256,11 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
                   // Navigate with mounted check
                   if (context.mounted) {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => HomeScreenHorStoreManagerWeb()),
-                    );
+                    // Navigator.pushReplacement(
+                    //   context,
+                    //   MaterialPageRoute(
+                    //       builder: (context) => HomeScreenHorStoreManagerWeb()),
+                    // );
                   }
                 } catch (e) {
                   print("Error updating login data: $e");
@@ -311,11 +311,11 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
           // Navigate with mounted check
           if (context.mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => HomeScreenHorStoreManagerWeb()),
-            );
+            // Navigator.pushReplacement(
+            //   context,
+            //   MaterialPageRoute(
+            //       builder: (context) => HomeScreenHorStoreManagerWeb()),
+            // );
           }
         } catch (e) {
           print("Error updating login data: $e");

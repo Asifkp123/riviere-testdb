@@ -95,7 +95,7 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
                   builder: (context15, authProSe, child) {
                 return ElevatedButton(
                   onPressed: () {
-                    authProSe.logOutAlert(context);
+                    // authProSe.logOutAlert(context);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,

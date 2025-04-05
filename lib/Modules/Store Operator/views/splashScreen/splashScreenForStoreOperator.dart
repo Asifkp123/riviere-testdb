@@ -114,7 +114,7 @@ class _SplashScreenForStoreOperatorState
       // User is logged in, load their data
       final storeOperatorProvider =
           Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      await storeOperatorProvider.loadSavedStaffDetails();
+      // await storeOperatorProvider.loadSavedStaffDetails();
 
       // Navigate using post frame callback to ensure context is safe
       WidgetsBinding.instance.addPostFrameCallback((_) {
