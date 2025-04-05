@@ -4,9 +4,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Controllers/store_manager_web_controller.dart';
 
@@ -16,93 +20,93 @@ class Sidebar extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
 
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context1,value,child) {
-        return Container(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 2,
-                offset: Offset(0, 3), // changes position of shadow
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Image.asset(
-                'assets/rivier_new.png',
-                scale: 4,
-              ),
-              sizedBoxHT25,
-              SidebarItem(
-                  unselectedicon: "assets/storeManager/unselectedrout.png",
-                  selectedicon: "assets/storeManager/selectedrout.png",
-                  label: 'Route',
-                  selected: sidebarProvider.selectedIndex == 0,
-                  onTap: () {
-                    sidebarProvider.setSelectedIndex(0);
-                    sidebarProvider.routeVisible = true;
-                  }),
-              SidebarItem(
-                unselectedicon: "assets/storeManager/unselectedstocktransfer.png",
-                selectedicon: "assets/storeManager/selectedstocktransfer.png",
-                label: 'Stock Transfer',
-                selected: sidebarProvider.selectedIndex == 1,
+    return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 2,
+              offset: Offset(0, 3), // changes position of shadow
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Image.asset(
+              'assets/rivier_new.png',
+              scale: 4,
+            ),
+            sizedBoxHT25,
+            SidebarItem(
+                unselectedicon: "assets/storeManager/unselectedrout.png",
+                selectedicon: "assets/storeManager/selectedrout.png",
+                label: 'Route',
+                selected: sidebarProvider.selectedIndex == 0,
                 onTap: () {
-                  value.fetchTransferData();
-                  sidebarProvider.setSelectedIndex(1);
-                  sidebarProvider.routeVisible = false;
-                },
-              ),
-              SidebarItem(
+                  sidebarProvider.setSelectedIndex(0);
+                  sidebarProvider.routeVisible = true;
+                }),
+            SidebarItem(
+              unselectedicon: "assets/storeManager/unselectedstocktransfer.png",
+              selectedicon: "assets/storeManager/selectedstocktransfer.png",
+              label: 'Stock Transfer',
+              selected: sidebarProvider.selectedIndex == 1,
+              onTap: () {
+                value.fetchTransferData();
+                sidebarProvider.setSelectedIndex(1);
+                sidebarProvider.routeVisible = false;
+              },
+            ),
+            SidebarItem(
                 unselectedicon:
                     "assets/storeManager/unselectedinventorytransfer.png",
-                selectedicon: "assets/storeManager/selectedinventorytransfer.png",
+                selectedicon:
+                    "assets/storeManager/selectedinventorytransfer.png",
                 label: 'Inventory Transfer',
                 selected: sidebarProvider.selectedIndex == 2,
-
-                onTap:(){
-                 sidebarProvider.setSelectedIndex(2);
-                  value. getWarehousePending();
-                 }
-              ),
-              SidebarItem(
-                unselectedicon: "assets/storeManager/unselectedinventoryreport.png",
-                selectedicon: "assets/storeManager/selectedinventoryreport.png",
-                label: 'Transfer Report',
-                selected: sidebarProvider.selectedIndex == 3,
-                onTap: () => sidebarProvider.setSelectedIndex(3),
-              ),
-              SidebarItem(
-                unselectedicon: "assets/storeManager/unselectedcurrentstatus.png",
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(2);
+                  value.getWarehousePending();
+                }),
+            SidebarItem(
+              unselectedicon:
+                  "assets/storeManager/unselectedinventoryreport.png",
+              selectedicon: "assets/storeManager/selectedinventoryreport.png",
+              label: 'Transfer Report',
+              selected: sidebarProvider.selectedIndex == 3,
+              onTap: () => sidebarProvider.setSelectedIndex(3),
+            ),
+            SidebarItem(
+                unselectedicon:
+                    "assets/storeManager/unselectedcurrentstatus.png",
                 selectedicon: "assets/storeManager/selectedcurrentstatus.png",
                 label: 'Current Status',
                 selected: sidebarProvider.selectedIndex == 4,
-
-                onTap: (){
-        sidebarProvider.setSelectedIndex(4);
-            value. loadInventoryData();
-
-        }
-              ),
-              SidebarItem(
-                unselectedicon: "assets/storeManager/unselectedstoreoperator.png",
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(4);
+                  value.loadInventoryData();
+                }),
+            SidebarItem(
+                unselectedicon:
+                    "assets/storeManager/unselectedstoreoperator.png",
                 selectedicon: "assets/storeManager/selectedstoreoperator.png",
                 label: 'Store Operator',
                 selected: sidebarProvider.selectedIndex == 5,
-                onTap: (){
-                  showProfileLogoutDialog(context);
+                onTap: () {
                   sidebarProvider.setSelectedIndex(5);
-                }
-              ),
-              sizedBoxHT25,
-              Row(
+                }),
+            sizedBoxHT25,
+            InkWell(
+              onTap: () {
+                showProfileLogoutDialog(context);
+              },
+              child: Row(
                 children: [
                   CircleAvatar(
                     radius: 20,
@@ -112,11 +116,18 @@ class Sidebar extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(
-                        text: '+971-8765432',
-                        fontSize: font14,
-                        color: blue3F9D,
-                        fontweight: wt600,
+                      FutureBuilder<SharedPreferences>(
+                        future: SharedPreferences.getInstance(),
+                        builder: (context, snapshot) {
+                          return Text_Widget(
+                            text:
+                                snapshot.data?.getString('staffPhoneNumber') ??
+                                    '+0000000000',
+                            fontSize: font14,
+                            color: blue3F9D,
+                            fontweight: wt600,
+                          );
+                        },
                       ),
                       Text_Widget(
                         text: 'Store Manager',
@@ -128,30 +139,30 @@ class Sidebar extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
-          ),
-        );
-      }
-    );
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
+
 class ProfileDialog extends StatelessWidget {
   final String name;
   final String location;
-  final VoidCallback onLogout;
   final VoidCallback onClose;
 
   const ProfileDialog({
     Key? key,
     required this.name,
     required this.location,
-    required this.onLogout,
     required this.onClose,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 200),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -164,7 +175,7 @@ class ProfileDialog extends StatelessWidget {
   Widget _buildDialogContent(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
-      width: double.infinity,
+      width: 300,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -206,7 +217,7 @@ class ProfileDialog extends StatelessWidget {
           SizedBox(
             width: 200,
             child: ElevatedButton(
-              onPressed: onLogout,
+              onPressed: () => _handleLogout(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.red,
@@ -217,7 +228,7 @@ class ProfileDialog extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               child: const Text(
-                'Logout',
+                'Log Out',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -231,20 +242,86 @@ class ProfileDialog extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _handleLogout(BuildContext context) async {
+    try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+
+      // Clear provider data
+      final authProvider =
+          Provider.of<AuthProviderForStoreManager>(context, listen: false);
+      final storeManagerProvider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+      // Reset auth provider
+      authProvider.reset();
+
+      // Reset store manager provider data
+      storeManagerProvider.currentStaffDetails = null;
+
+      // Clear shared preferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('staffPhoneNumber');
+      await prefs.remove('staffRegionId');
+      await prefs.remove('staffRegionName');
+
+      // Close all dialogs
+      Navigator.of(context).pop(); // Close loading dialog
+      Navigator.of(context).pop(); // Close profile dialog
+
+      // Navigate to login screen
+      pushAndRemoveUntil(const LoginScreenForStoreManager(), context);
+    } catch (e) {
+      // Close loading dialog if there was an error
+      Navigator.of(context).pop();
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error logging out: ${e.toString()}')),
+      );
+    }
+  }
 }
+
+// Add this reset method to your AuthProviderForStoreManager class
+// in authProviderForStoreManager.dart:
+
+/*
+void reset() {
+  mobileController.clear();
+  otpController.clear();
+  _mobileNumber = '';
+  _otp = '';
+  isOtpSent = false;
+  isLoading = false;
+  _timer?.cancel();
+  _timer = null;
+  _timerSeconds = 0;
+  canResendOtp = false;
+  notifyListeners();
+}
+*/
 
 // Example of how to show the dialog
 void showProfileLogoutDialog(BuildContext context) {
+  final storeManagerProvider =
+      Provider.of<StoreManagerWebProvider>(context, listen: false);
+  final staffDetails = storeManagerProvider.currentStaffDetails;
+
   showDialog(
     context: context,
     builder: (BuildContext context) {
       return ProfileDialog(
-        name: 'Abid Ali',
-        location: 'Abu Dhabi',
-        onLogout: () {
-          // Add your logout logic here
-          Navigator.of(context).pop();
-        },
+        name: staffDetails?.staffName ?? 'User',
+        location: staffDetails?.staffRegion ?? 'Unknown Location',
         onClose: () {
           Navigator.of(context).pop();
         },

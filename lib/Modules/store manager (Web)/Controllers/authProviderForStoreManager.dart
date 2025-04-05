@@ -133,7 +133,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
       // final response = await dio.get(apiUrl);
       final response = await dio
           .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
-          // .get(apiUrl);
+      // .get(apiUrl);
 
       if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -239,6 +239,19 @@ class AuthProviderForStoreManager with ChangeNotifier {
         ),
       );
     }
+  }
+
+  void reset() {
+    mobileController.clear();
+    otpController.clear();
+    _mobileNumber = '';
+    _otp = '';
+
+    _timer?.cancel();
+    _timer = null;
+    _otpValidity = 30;
+    _canResendOtp = true;
+    notifyListeners();
   }
 
   @override
