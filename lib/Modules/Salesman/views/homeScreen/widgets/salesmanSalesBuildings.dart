@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
@@ -29,10 +30,10 @@ class BuildingWithFloorsCardList extends StatelessWidget {
 
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context56, provider,salesHomePro, child) {
-            if (provider.isBuildingLoad) {
+        if (provider.isBuildingLoad) {
          return Image.asset('assets/loading.gif', scale: 4.5,);
         }
-        final buildingsData = provider.filterBuildingsData;
+        final buildingsData = provider.filterSalesBuildingsData;
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(
             height: height/2,
@@ -51,7 +52,8 @@ class BuildingWithFloorsCardList extends StatelessWidget {
                 const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
               ],
-            ):salesHomePro.selectedStatusCategory=="Completed"?
+            ):
+            salesHomePro.selectedStatusCategory=="Completed"?
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -191,12 +193,7 @@ class BuildingTile extends StatelessWidget {
                                   image: "assets/icons/shareDeliverIcon (2).png",
                                   label: 'Share to Driver',
                                   onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-                                      ),
-                                    );
+                                  callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                                   },
                                 ),
                                 // Expand/collapse indicator

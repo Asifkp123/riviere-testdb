@@ -367,7 +367,7 @@ class NavBar_storeOparator extends StatelessWidget {
         body: _pages[storePro.selectedIndex],
         bottomNavigationBar: Container(
           width: width / 1,
-          height: 70,
+          height: 100,
           decoration: BoxDecoration(
             color: blue3F9D,
             boxShadow: [
@@ -381,8 +381,20 @@ class NavBar_storeOparator extends StatelessWidget {
           ),
           child: BottomNavigationBar(
             currentIndex: storePro.selectedIndex,
-            // Current selected index
-            onTap: storePro.setSelectedIndex,
+
+            onTap: (index) {
+
+              storePro.setSelectedIndex(index);
+
+
+              final dbProvider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+              // dbProvider.getPendingData();
+
+              if (index == 1) {
+
+                print("Stock Transfer tab selected, fetching region data");
+              }
+            },
             backgroundColor: whiteFFFF,
             selectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
             unselectedLabelStyle: TextStyle(color: black0000, fontSize: font10),

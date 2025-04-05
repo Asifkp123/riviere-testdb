@@ -140,50 +140,51 @@ class CustomerCareWebProvider with ChangeNotifier {
 
   // customer selected Product..........
   List<SelectedProduct> selectedProducts = [];
-
-  void addProductToOrder(
-      String name, String category, AdminProvider adminProvider) {
-    String price = '0.0';
-    int productIndex = -1;
-
-    if (category == 'Accessories') {
-      productIndex = adminProvider.accessoriesNames.indexOf(name);
-      if (productIndex != -1 &&
-          productIndex < adminProvider.accessoriesLocationPrices.length) {
-        price = adminProvider
-            .accessoriesLocationPrices[productIndex].dubai.offerPrice;
-      }
-    } else if (category == 'Pet Bottles') {
-      productIndex = adminProvider.petBottlesNames.indexOf(name);
-      if (productIndex != -1 &&
-          productIndex < adminProvider.petBottlesLocationPrices.length) {
-        price = adminProvider
-            .petBottlesLocationPrices[productIndex].dubai.offerPrice;
-      }
-    } else if (category == 'Coupons') {
-      price = '0.0';
-    }
-
-    int existingIndex = selectedProducts.indexWhere((product) =>
-        product.productName == name && product.productCategory == category);
-
-    if (existingIndex != -1) {
-      selectedProducts[existingIndex].quantity =
-          (selectedProducts[existingIndex].quantity ?? 0) + 1;
-      ;
-      _counters[existingIndex]++;
-    } else {
-      selectedProducts.add(SelectedProduct(
-        productName: name,
-        productCategory: category,
-        price: price,
-        productPlan: 'Sale',
-      ));
-      _counters[selectedProducts.length - 1] = 1;
-    }
-
-    notifyListeners();
-  }
+  //
+  // void addProductToOrder(
+  //     String name, String category, AdminProvider adminProvider) {
+  //   String price = '0.0';
+  //   int productIndex = -1;
+  //
+  //   if (category == 'Accessories') {
+  //     productIndex = adminProvider.accessoriesNames.indexOf(name);
+  //     if (productIndex != -1 &&
+  //         productIndex < adminProvider.accessoriesLocationPrices.length) {
+  //       price = adminProvider
+  //           .accessoriesLocationPrices[productIndex].dubai.offerPrice;
+  //     }
+  //   } else if (category == 'Pet Bottles') {
+  //     productIndex = adminProvider.petBottlesNames.indexOf(name);
+  //     if (productIndex != -1 &&
+  //         productIndex < adminProvider.petBottlesLocationPrices.length) {
+  //       price = adminProvider
+  //           .petBottlesLocationPrices[productIndex].dubai.offerPrice;
+  //     }
+  //   } else if (category == 'Coupons') {
+  //     price = '0.0';
+  //   }
+  //
+  //   int existingIndex = selectedProducts.indexWhere((product) =>
+  //       product.productName == name && product.productCategory == category);
+  //
+  //   if (existingIndex != -1) {
+  //     selectedProducts[existingIndex].quantity =
+  //         (selectedProducts[existingIndex].quantity ?? 0) + 1;
+  //     ;
+  //     _counters[existingIndex]++;
+  //   } else {
+  //     selectedProducts.add(SelectedProduct(
+  //       productID: ,
+  //       productName: name,
+  //       productCategory: category,
+  //       price: price,
+  //       productPlan: 'Sale',
+  //     ));
+  //     _counters[selectedProducts.length - 1] = 1;
+  //   }
+  //
+  //   notifyListeners();
+  // }
   // selected Product add.........
 
   void addCustomerPhoneOrder() async {

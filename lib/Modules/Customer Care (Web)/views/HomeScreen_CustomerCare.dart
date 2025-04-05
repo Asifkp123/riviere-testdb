@@ -164,11 +164,18 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
-                                              String? cusID =   await carePro.fetchCustomerDetails(carePro.searchController.text);
-                                                  if(carePro.customerDetails!=null){
-                                                    pushAndRemoveUntil(ExistingCustomer_Details(customer: cusID!,),
-                                                        context);
-                                                  }
+                                                var result =   await carePro.fetchCustomerDetails(carePro.searchController.text);
+                                                if (result != null && carePro.customerDetails != null) {
+                                                  String? region = result['REGION']; // Extract region from result
+                                                  String? cusID = result['CUSTOMER_ID']; // Extract region from result
+                                                  pushAndRemoveUntil(
+                                                    ExistingCustomer_Details(
+                                                      customer: cusID!,
+                                                      region: region!, // Pass the extracted region
+                                                    ),
+                                                    context,
+                                                  );
+                                                }
                                                 }
 
                                               },
@@ -505,7 +512,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           showDialog(
                                             context: context,
                                             builder: (context) {
-                                              return ExistingCustomer_showDialog();
+                                              return ExistingCustomer_showDialog(region: '',);
                                             },
                                           );
                                         },

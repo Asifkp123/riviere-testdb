@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
@@ -43,6 +44,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getComplaintCategory();
     fetchJobRoles();
     _generateDateRangesForCurrentMonth();
+    getAllProducts();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -174,6 +176,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<SelectedProduct> selectedProducts = [];
 
   void addProductToOrder(
+      String id,
       String name, String category, AdminProvider adminProvider) {
     String price = '0.0';
     int productIndex = -1;
@@ -204,6 +207,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _counters[existingIndex]++;
     } else {
       selectedProducts.add(SelectedProduct(
+        productID:id ,
         productName: name,
         productCategory: category,
         price: price,
@@ -926,51 +930,142 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
 // List to store selected products in the cart
+
+  // void addProductForCC(String productName, String category, String? productPlan,
+  //     AdminProvider adminProvider) {
+  //   String productPrice = '0.0';
+  //   int productIndex = -1;
+  //
+  //   if (category == 'Accessories') {
+  //     productIndex = adminProvider.accessoriesNames.indexOf(productName);
+  //     if (productIndex != -1 &&
+  //         productIndex < adminProvider.accessoriesLocationPrices.length) {
+  //       productPrice = adminProvider
+  //           .accessoriesLocationPrices[productIndex].dubai.offerPrice;
+  //     }
+  //   } else if (category == 'Pet Bottles') {
+  //     productIndex = adminProvider.petBottlesNames.indexOf(productName);
+  //     if (productIndex != -1 &&
+  //         productIndex < adminProvider.petBottlesLocationPrices.length) {
+  //       productPrice = adminProvider
+  //           .petBottlesLocationPrices[productIndex].dubai.offerPrice;
+  //     }
+  //   } else if (category == 'Coupons') {
+  //     productPrice = '0.0';
+  //   }
+  //
+  //   int existingProductIndex = selectedProductsForCC.indexWhere((product) =>
+  //       product.productName == productName &&
+  //       product.productCategory == category);
+  //
+  //   if (existingProductIndex != -1) {
+  //     selectedProductsForCC[existingProductIndex].quantity++;
+  //     _productQuantities[existingProductIndex]++;
+  //   } else {
+  //     selectedProductsForCC.add(SelectedProduct(
+  //       productName: productName,
+  //       productCategory: category,
+  //       productPlan: productPlan,
+  //       price: productPrice,
+  //     ));
+  //     _productQuantities[selectedProductsForCC.length - 1] = 1;
+  //   }
+  //
+  //   notifyListeners();
+  // }
+
   List<SelectedProduct> selectedProductsForCC = [];
 
-  void addProductForCC(String productName, String category, String? productPlan,
-      AdminProvider adminProvider) {
-    String productPrice = '0.0';
-    int productIndex = -1;
-
-    if (category == 'Accessories') {
-      productIndex = adminProvider.accessoriesNames.indexOf(productName);
-      if (productIndex != -1 &&
-          productIndex < adminProvider.accessoriesLocationPrices.length) {
-        productPrice = adminProvider
-            .accessoriesLocationPrices[productIndex].dubai.offerPrice;
-      }
-    } else if (category == 'Pet Bottles') {
-      productIndex = adminProvider.petBottlesNames.indexOf(productName);
-      if (productIndex != -1 &&
-          productIndex < adminProvider.petBottlesLocationPrices.length) {
-        productPrice = adminProvider
-            .petBottlesLocationPrices[productIndex].dubai.offerPrice;
-      }
-    } else if (category == 'Coupons') {
-      productPrice = '0.0';
+  void addProductForCC(String productID,String productName, String category, String region, AdminProvider adminProvider) {
+    // Find the selected product from the appropriate list
+    NewProduct? selectedProduct;
+    switch (category.toLowerCase()) {
+      case 'coupons':
+        selectedProduct = couponsListNew.firstWhere(
+              (product) => product.productName == productName,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
+        );
+        break;
+      case 'accessories':
+        selectedProduct = accessoriesListNew.firstWhere(
+              (product) => product.productName == productName,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
+        );
+        break;
+      case 'pet bottles':
+        selectedProduct = petBottlesListNew.firstWhere(
+              (product) => product.productName == productName,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
+        );
+        break;
     }
 
-    int existingProductIndex = selectedProductsForCC.indexWhere((product) =>
-        product.productName == productName &&
-        product.productCategory == category);
+    if (selectedProduct!.productId.isNotEmpty) {
+      // Check if productId already exists in selectedProductsForCC
+      bool productExists = selectedProductsForCC.any((item) => item.productID == selectedProduct!.productId);
+      if (productExists) {
+        print('Product $productName (ID: ${selectedProduct.productId}) already in selectedProductsForCC');
+        return;
+      }
 
-    if (existingProductIndex != -1) {
-      selectedProductsForCC[existingProductIndex].quantity++;
-      _productQuantities[existingProductIndex]++;
-    } else {
-      selectedProductsForCC.add(SelectedProduct(
-        productName: productName,
+      // Get price from productPrices (default to Dubai region for simplicity)
+      final priceData = selectedProduct!.productPrices[region] ?? ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+      final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+
+      // Create a SelectedProduct instance
+      final selected = SelectedProduct(
+        productID: selectedProduct.productId ,
+        productName: selectedProduct.productName,
         productCategory: category,
-        productPlan: productPlan,
-        price: productPrice,
-      ));
-      _productQuantities[selectedProductsForCC.length - 1] = 1;
+        price: "${price.toStringAsFixed(2)} AED",
+        quantity: 1.0,
+        offerPrice: priceData.offerPrice > 0 ? "${priceData.offerPrice.toStringAsFixed(2)} AED" : null,
+        offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
+            ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
+            : null,
+      );
+
+      // Add to selectedProductsForCC list
+      selectedProductsForCC.add(selected);
+      notifyListeners();
+      print('Added $productName to selectedProductsForCC: ${selectedProductsForCC.length} items');
+    } else {
+      print('Product $productName not found in $category');
     }
-
-    notifyListeners();
   }
-
   void addCustomerForCC() async {
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -1320,9 +1415,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
 
-  Future<String?> fetchCustomerDetails(String id) async {
+  Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
     try {
-      print("Fetchingg");
+      print("Fetching");
       print(searchController);
       errorMessage = '';
       notifyListeners();
@@ -1333,13 +1428,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
-
         print("datass:${data}");
         notifyListeners();
-        return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
+        return {
+          "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+          "REGION": customerDetails!["REGION"] as String?,
+        }; // Return both CUSTOMER_ID and REGION
       } else {
         customerDetails = null;
         errorMessage = "Customer not found.";
@@ -5565,5 +5662,44 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
     remarksSplitAccountController.clear();
     followUpDate = null; // Reset date if applicable
     notifyListeners();
+  }
+
+
+
+  List<NewProduct> couponsListNew = [];
+  List<NewProduct> accessoriesListNew = [];
+  List<NewProduct> petBottlesListNew = [];
+  bool isLoadingProducts = false;
+
+  Future<void> getAllProducts() async {
+    isLoadingProducts = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+      couponsListNew.clear();
+      accessoriesListNew.clear();
+      petBottlesListNew.clear();
+
+      for (var doc in snapshot.docs) {
+        NewProduct product = NewProduct.fromFirestore(doc.data() as Map<String, dynamic>, doc.id);
+        switch (product.productCategoryName.toLowerCase()) {
+          case 'coupons':
+            couponsListNew.add(product);
+            break;
+          case 'accessories':
+            accessoriesListNew.add(product);
+            break;
+          case 'pet bottles':
+            petBottlesListNew.add(product);
+            break;
+        }
+      }
+    } catch (e) {
+      print('Error fetching products: $e');
+    } finally {
+      isLoadingProducts = false;
+      notifyListeners();
+    }
   }
 }
