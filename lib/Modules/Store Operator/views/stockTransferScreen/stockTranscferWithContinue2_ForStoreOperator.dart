@@ -458,7 +458,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       ? value.fiveGallonList.first.productName
                       : 'loading.....',
                   packageImagePath: 'assets/icons/package-received.png',
-                  productId: value.fiveGallonList.first.productId,
+                  // productId: value.fiveGallonList.first.productId,
                 ),
                 sizedBoxHT10,
                 BottleInputWidget(
@@ -468,7 +468,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   quantityBoxColor: redDFDB,
                   bottleText: 'Empty Five Gallon Bottle',
                   packageImagePath: 'assets/icons/package-received.png',
-                  productId: '',
+                  // productId: '',
                 ),
                 sizedBoxHT10,
                 InkWell(
@@ -1192,25 +1192,25 @@ class ProductsWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      // onChanged: (value) async {
-                      //   // Check if quantity exceeds available stock
-                      //   if (value.isNotEmpty && productId != null) {  // Add null check
-                      //     bool isValid = await provider.validateStockQuantity(
-                      //         productId,  // Use the null assertion operator (!)
-                      //         value,
-                      //         bottleText,
-                      //       context,
-                      //     );
-                      //
-                      //     if (!isValid) {
-                      //       // Get available stock to show in the message
-                      //       int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
-                      //
-                      //       // Show out of stock message
-                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
-                      //     }
-                      //   }
-                      // },
+                      onChanged: (value) async {
+                        // Check if quantity exceeds available stock
+                        if (value.isNotEmpty && productId != null) {  // Add null check
+                          bool isValid = await provider.validateStockQuantity(
+                              productId,  // Use the null assertion operator (!)
+                              value,
+                              bottleText,
+                            context,
+                          );
+
+                          if (!isValid) {
+                            // Get available stock to show in the message
+                            int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
+
+                            // Show out of stock message
+                            provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                          }
+                        }
+                      },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -1332,31 +1332,31 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      // onChanged: (value) async {
-                      //   // Check if quantity exceeds available stock
-                      //   if (value.isNotEmpty) {
-                      //     bool isValid = await provider.validateStockQuantity(
-                      //       productId??'',
-                      //       value,
-                      //       bottleText,
-                      //       context,
-                      //     );
-                      //
-                      //     if (!isValid) {
-                      //       // Get available stock to show in the message
-                      //       int availableStock = await provider.getAvailableStockForProduct(productId??"");
-                      //
-                      //       // Show out of stock message
-                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
-                      //
-                      //     }
-                      //   }
-                      //
-                      //   // Call the original onChanged if provided
-                      //   if (onChanged != null) {
-                      //     onChanged!(value);
-                      //   }
-                      // },
+                      onChanged: (value) async {
+                        // Check if quantity exceeds available stock
+                        if (value.isNotEmpty) {
+                          bool isValid = await provider.validateStockQuantity(
+                            productId??'',
+                            value,
+                            bottleText,
+                            context,
+                          );
+
+                          if (!isValid) {
+                            // Get available stock to show in the message
+                            int availableStock = await provider.getAvailableStockForProduct(productId??"");
+
+                            // Show out of stock message
+                            provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+
+                          }
+                        }
+
+                        // Call the original onChanged if provided
+                        if (onChanged != null) {
+                          onChanged!(value);
+                        }
+                      },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,

@@ -414,7 +414,7 @@ class MyApp extends StatelessWidget {
             // home: OfferDetails(),
             // home: LoginScreenForStoreManager(),
             // home: LoopScreen(),
-            // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
+            home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
             // home: HomeScreenForAdmin(),
           );
         });

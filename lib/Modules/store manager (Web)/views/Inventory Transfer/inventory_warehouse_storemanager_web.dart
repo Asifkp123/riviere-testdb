@@ -591,6 +591,8 @@ class inventoryPending extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
+
+
           String formatDate(DateTime? date) {
             if (date == null) return 'No Date';
             return DateFormat('dd/MM/yyyy').format(date);
@@ -613,6 +615,10 @@ class inventoryPending extends StatelessWidget {
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
                   final transfer = value.loadedOnlyPendingListForInventory[index];
+
+                  print("region id on print  ${value.currentStaffDetails?.staffRegionId}");
+                  print("transfer region id ${ transfer.regionId}");
+
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -709,9 +715,7 @@ class inventoryPending extends StatelessWidget {
                               ? Color.fromRGBO(186, 255, 186, 0.5)
                               : Color.fromRGBO(255, 208, 202, 0.5),
                         ),
-                        value.currentStaffDetails?.staffRegionId == transfer.regionId?
-                     SizedBox():
-                            sizedBoxHT10,
+                        if(value.currentStaffDetails?.staffRegionId == transfer.regionId)
                         PrimaryButton_Widget(
                           width: double.infinity,
                           backgroundColor: Color(0xff008ED0),
@@ -745,7 +749,12 @@ class inventoryPending extends StatelessWidget {
                                     )
                                 );
                               }
-                            }, text: transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
+                            },
+                          text: transfer.transferStatus == "Pending"
+                              ? '${value.currentStaffDetails?.staffRegionId}'
+                              ':${value.currentStaffDetails?.staffRegion} Approve '
+                              ': ${transfer.regionId}:${transfer.regionName}'
+                              : 'Approved',
                         )
                       ],
                     ),

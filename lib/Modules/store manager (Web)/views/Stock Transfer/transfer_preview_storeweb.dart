@@ -686,23 +686,40 @@ class AlertBox_ProcessCompletedForStoreManager extends StatelessWidget {
                     );
                   },
                   child: InkWell(
-                    onTap: () {
-                      value.addStockTranferStoreManager();
-                      value.fetchTransferData();
+                    onTap: () async {
+                      // Show loading dialog with CircularProgressIndicator
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        },
+                      );
+
+                      // Wait for stock transfer to complete
+                      await value.addStockTranferStoreManager();
+                      await value.fetchTransferData();
+
+                      // Close loading dialog
+                      Navigator.of(context).pop();
+
+                      // Execute original navigation logic
                       provider.selectedIndex == 0
                           ? {
-                              back(context),
-                              provider.backToTransferStatusScreenForRoute(),
-                              provider
-                                  .backToPreviousrouteBottleStoreWebScreen(),
-                              provider.backToPreviousScreen(),
-                            }
+                        back(context),
+                        provider.backToTransferStatusScreenForRoute(),
+                        provider.backToPreviousrouteBottleStoreWebScreen(),
+                        provider.backToPreviousScreen(),
+                      }
                           : {
-                              back(context),
-                              provider.backToTransferStatusScreen(),
-                              provider.backToPreviousScreen(),
-                            };
+                        back(context),
+                        provider.backToTransferStatusScreen(),
+                        provider.backToPreviousScreen(),
+                      };
                     },
+
                     child: Container(
                       height: height / 23,
                       width: width / 5,

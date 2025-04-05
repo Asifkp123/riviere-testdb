@@ -486,7 +486,7 @@ class TransferStoreWeb extends StatelessWidget {
                                 : 'loading.....',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId:value1.fiveGallonList.first.productId  ,
+                            // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           BottleInputWidget(
@@ -498,7 +498,7 @@ class TransferStoreWeb extends StatelessWidget {
                             bottleText: 'Empty Five Gallon Bottle',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId:value1.fiveGallonList.first.productId  ,
+                            // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           InkWell(
@@ -642,7 +642,7 @@ class TransferStoreWeb extends StatelessWidget {
                                 : 'loading.....',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId:value1.fiveGallonList.first.productId  ,
+                            // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           BottleInputWidget(
@@ -654,7 +654,7 @@ class TransferStoreWeb extends StatelessWidget {
                             bottleText: 'Empty Five Gallon Bottle',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId: '',
+                            // productId: '',
                           ),
                           sizedBoxHT10,
                           InkWell(
