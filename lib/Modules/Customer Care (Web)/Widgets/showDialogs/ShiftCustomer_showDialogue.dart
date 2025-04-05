@@ -495,7 +495,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           ),
                           child: TextFormField(
                                // controller: provider.messageController,
-                            initialValue: "Customer Message",
+                            // initialValue: "Customer Message",
+                            initialValue: provider.messageController.text,
                             decoration: textFieldDecoration,
                             style: textFieldStyle,
                           ),
@@ -518,7 +519,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 10, top: 7),
                         child: TextFormField(
                           // controller: provider.messageController,
-                          initialValue: provider.dsrBottle,
+                          initialValue: provider.messageController.text,
                           decoration: textFieldDecoration.copyWith(
                             contentPadding: const EdgeInsets.only(top: 5),
                           ),

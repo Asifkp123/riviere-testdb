@@ -16,6 +16,8 @@ import 'activities_other_tab_screen_for_care.dart';
 import 'activities_pending_tab_screen_for_care.dart';
 import 'activities_phoneorders_tab_screen_for_care.dart';
 import 'activities_splitaccount_tab_screen_for_care.dart';
+import 'activity_newConnection_tab_screen_for_care.dart';
+import 'activity_serviceRequest_tab_screen_for-care.dart';
 
 class ActivitiesCustomTabCareWeb extends StatefulWidget {
   const ActivitiesCustomTabCareWeb({super.key});
@@ -81,20 +83,20 @@ class _ActivitiesCustomTabCareWebState
                 //   label: "All",
                 //   index: 0,
                 // ),
-                _buildTab(
-                  iconsize: 4,
-                  image: "assets/images/pending_actions.png",
-                  label: "Pending",
-                  index: 0, ontap: () {
-                    print("Pending tapped");
-                  carePro.fetchActivityRegions();
-                  carePro.fetchInitalActivities("Pending");                },
-                ),
+                // _buildTab(
+                //   iconsize: 4,
+                //   image: "assets/images/pending_actions.png",
+                //   label: "Pending",
+                //   index: 0, ontap: () {
+                //     print("Pending tapped");
+                //   carePro.fetchActivityRegions();
+                //   carePro.fetchInitalActivities("Pending");                },
+                // ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/ticketraisedicon.png",
                   label: "Tickets Raised",
-                  index: 1,
+                  index: 0,
                   ontap: () {
                     print("Tapppppppp");
                     carePro.fetchActivityRegions();
@@ -105,7 +107,7 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/phoneordericon.png",
                   label: "Phone Orders",
-                  index: 2, ontap: () {
+                  index: 1, ontap: () {
                   carePro.fetchActivityRegions();
                   carePro.fetchInitalActivities("PHONEORDER");
                 },
@@ -114,7 +116,7 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/location icon.png",
                   label: "Location Shifted",
-                  index: 3,
+                  index: 2,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("SHIFT_LOCATION");
@@ -128,7 +130,7 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/on vacationicon.png",
                   label: "On vacation",
-                  index: 4,
+                  index: 3,
                 ),
                 _buildTab(
                   ontap: () {
@@ -138,13 +140,13 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/spliticon.png",
                   label: "Split Account",
-                  index: 5,
+                  index: 4,
                 ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/otherr.png",
                   label: "Other",
-                  index: 6,
+                  index: 5,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("OTHERCALL");
@@ -154,7 +156,7 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/group_add.png",
                   label: "New Customer",
-                  index: 7,
+                  index: 6,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       print("Clciked new customer");
@@ -165,7 +167,28 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/person.png",
                   label: "Existing Customer",
-                  index: 8,
+                  index: 7,
+                    ontap: () {
+                      carePro.fetchActivityRegions();
+                      carePro.fetchInitalActivities("EXISTING CUSTOMER");
+                    }
+                ),
+
+                _buildTab(
+                    iconsize: 4,
+                    image: "assets/images/person.png",
+                    label: "Service Request",
+                    index: 8,
+                    ontap: () {
+                      carePro.fetchActivityRegions();
+                      carePro.fetchInitalActivities("SERVICE_REQUEST");
+                    }
+                ),
+                _buildTab(
+                    iconsize: 4,
+                    image: "assets/images/person.png",
+                    label: "New Connection",
+                    index: 9,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("EXISTING CUSTOMER");
@@ -179,7 +202,7 @@ class _ActivitiesCustomTabCareWebState
                 index: selectedTabIndex,
                 children: [
                   // TabContent(tabName: "All"),
-                  TabContent(tabName: "Pending"),
+                  // TabContent(tabName: "Pending"),
                   TabContent(tabName: "Tickets Raised"),
                   TabContent(tabName: "Phone Orders"),
                   TabContent(tabName: "Location Shifted"),
@@ -188,6 +211,8 @@ class _ActivitiesCustomTabCareWebState
                   TabContent(tabName: "Other"),
                   TabContent(tabName: "New Customer"),
                   TabContent(tabName: "Existing Customer"),
+                  TabContent(tabName: "Service Request"),
+                  TabContent(tabName: "New Connection"),
                 ],
               ),
             ),
@@ -272,9 +297,10 @@ class TabContent extends StatelessWidget {
       // tabName == "All"
       //   ? ActivitiesAllTabScreenForCare()
       //   :
-      tabName == "Pending"
-            ? ActivitiesPendingTabScreenForCare()
-            : tabName == "Tickets Raised"
+      // tabName == "Pending"
+      //       ? ActivitiesPendingTabScreenForCare()
+      //       :
+      tabName == "Tickets Raised"
                 ? ActivitesTicketraisedTabScreenForCare()
                 : tabName == "Phone Orders"
                     ? ActivitiesPhoneordersTabScreenForCare()
@@ -290,7 +316,11 @@ class TabContent extends StatelessWidget {
                                         ? ActivitiesNewcustomerTabScreenForCare()
                                         : tabName == "Existing Customer"
                                             ? ActivitiesExistingTabScreenForCare()
-                                            : ActivitiesPendingTabScreenForCare();
+                                                : tabName == "Service Request"
+                                                ? ActivityServicerequestTabScreenForCare()
+                                                    : tabName == "New Connection"
+                                                    ? ActivityNewConnectionTabScreenForCare()
+                                            : ActivitesTicketraisedTabScreenForCare();
                                             // : ActivitiesAllTabScreenForCare();
   }
 }
