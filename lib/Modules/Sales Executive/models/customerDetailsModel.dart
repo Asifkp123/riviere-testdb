@@ -48,7 +48,7 @@ class CustomerDetailsModel {
   final String paymentMode;
   final String paymentTerm;
   final String creditLimit;
-  final String paymentType;
+  final List<dynamic> paymentType;
   final String customerStatus;
   final DateTime? vacationFrom;
   final DateTime? vacationTo;
@@ -108,7 +108,7 @@ class CustomerDetailsModel {
     this.paymentMode = '',
     this.paymentTerm = '',
     this.creditLimit = '',
-    this.paymentType = '',
+    this.paymentType = const [],
     this.customerStatus = '',
     this.vacationFrom,
     this.vacationTo,
@@ -197,7 +197,7 @@ class CustomerDetailsModel {
       paymentMode: 'Card',
       paymentTerm: 'Monthly',
       creditLimit: '2000',
-      paymentType: 'Postpaid',
+      paymentType: ['Cash'],
       customerStatus: 'Active',
       vacationFrom: DateTime.now().add(const Duration(days: 10)),
       vacationTo: DateTime.now().add(const Duration(days: 20)),
@@ -294,7 +294,7 @@ class CustomerDetailsModel {
     String? paymentMode,
     String? paymentTerm,
     String? creditLimit,
-    String? paymentType,
+    List<dynamic>? paymentType,
     String? customerStatus,
     DateTime? vacationFrom,
     DateTime? vacationTo,
@@ -602,7 +602,7 @@ class CustomerDetailsModel {
       paymentMode: map['PAYMENT_MODE'] ?? '',
       paymentTerm: map['PAYMENT_TERM'] ?? '',
       creditLimit: map['CREDIT_LIMIT'] ?? '',
-      paymentType: map['PAYMENT_TYPE'] ?? '',
+      paymentType: map['PAYMENT_TYPE'] ?? [],
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
           ? (map['VACATION_FROM'] as Timestamp).toDate()

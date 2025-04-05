@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
@@ -192,12 +193,7 @@ class BuildingTile extends StatelessWidget {
                                   image: "assets/icons/shareDeliverIcon (2).png",
                                   label: 'Share to Driver',
                                   onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-                                      ),
-                                    );
+                                  callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                                   },
                                 ),
                                 // Expand/collapse indicator

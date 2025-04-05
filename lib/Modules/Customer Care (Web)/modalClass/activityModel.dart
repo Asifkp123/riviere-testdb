@@ -15,7 +15,7 @@ class ActivityModel{
   String customerRoute;
   String date;
   String forwardedById;
-  String forwardedByName;
+  String agentName;
   String issue;
   String role;
   String time;
@@ -53,6 +53,12 @@ class ActivityModel{
   String paymentType;
   String requiredBottles;
 
+  String newRegion;
+  String newRoute;
+  String newCustomerCategory;
+  String newBuildingName;
+  String newCustomerName;
+
 
 
   // String image;
@@ -70,7 +76,7 @@ class ActivityModel{
       this.customerRoute,
       this.date,
       this.forwardedById,
-      this.forwardedByName,
+      this.agentName,
       this.issue,
       this.role,
       this.time,
@@ -107,6 +113,11 @@ class ActivityModel{
       this.photo,
       this.paymentType,
       this.requiredBottles,
+      this.newRegion,
+      this.newRoute,
+      this.newCustomerCategory,
+      this.newBuildingName,
+      this.newCustomerName,
 
       );
 

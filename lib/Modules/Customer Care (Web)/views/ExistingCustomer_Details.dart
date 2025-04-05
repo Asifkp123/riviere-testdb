@@ -31,8 +31,8 @@ import '../Widgets/serviceRequestForCustomerCare.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
-  String customer;
-  ExistingCustomer_Details({super.key, required this.customer});
+  String customer,region;
+  ExistingCustomer_Details({super.key, required this.customer,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +287,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       onTap: () {
                                         // admin.getAllProducts();
                                         callNext(
-                                            PhoneOrderPage_CustomerCareWeb(),
+                                            PhoneOrderPage_CustomerCareWeb(region: region,),
                                             context);
                                       },
                                       child: Container(

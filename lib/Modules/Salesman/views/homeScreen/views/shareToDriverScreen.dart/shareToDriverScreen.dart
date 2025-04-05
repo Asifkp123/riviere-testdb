@@ -33,52 +33,14 @@ class ShareToDriverScreen extends StatelessWidget {
         padding: const EdgeInsets.all(14.0),
         child: ListView(
           children: [
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-              // height: 55,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                  color: whiteFFFF, borderRadius: BorderRadius.circular(13.6)),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Image.asset("assets/icons/driver.png"),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: "Rahman Ali",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      )
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    children: [
-                      Image.asset("assets/icons/call.png",scale: 4,),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: "+971 2-8765432",
-                        color: grey5454,
-                        fontSize: 13,
-                        fontweight: FontWeight.w400,
-                      )
-                    ],
-                  )
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 14,
+            const SizedBox(
+              height: 10,
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 5),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  // Building Icon and Text
                   SizedBox(
                     child: Row(
                       children: [
@@ -232,17 +194,17 @@ class ShareToDriverScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                          text: 'Successfully shared with the driver',
-                          fontSize: 13,
+                          text: "Successfully shared with driver",
+                          fontSize: 14,
                           fontweight: wt500,
                           color: black0000,
                         ),
-                        Text_Widget(
-                          text: "Your order has been successfully shared with \nthe driver for prompt delivery",
-                          fontSize: 11,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
+                        // Text_Widget(
+                        //   text: "Your order has been successfully shared with \nthe driver for prompt delivery",
+                        //   fontSize: 11,
+                        //   fontweight: wt400,
+                        //   color: grey5454,
+                        // ),
                       ],
                     ),
                   ],
