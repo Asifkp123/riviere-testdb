@@ -88,7 +88,7 @@ class Sidebar extends StatelessWidget {
                 onTap: (){
         sidebarProvider.setSelectedIndex(4);
             value. loadInventoryData();
-        showProfileLogoutDialog(context);
+
         }
               ),
               SidebarItem(
@@ -96,7 +96,10 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/selectedstoreoperator.png",
                 label: 'Store Operator',
                 selected: sidebarProvider.selectedIndex == 5,
-                onTap: () => sidebarProvider.setSelectedIndex(5),
+                onTap: (){
+                  showProfileLogoutDialog(context);
+                  sidebarProvider.setSelectedIndex(5);
+                }
               ),
               sizedBoxHT25,
               Row(
