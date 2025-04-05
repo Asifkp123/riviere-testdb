@@ -5,10 +5,9 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 // import 'package:excel/excel.dart';
-// import 'dart:html' as html;
+import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
-import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -1541,11 +1540,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await db
             .collection("CUSTOMERS")
             .doc(docId)
-            .update({"CUSTOMER_MESSAGE": message});
+            .set({"CUSTOMER_MESSAGE": message}, SetOptions(merge: true));
         await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(docId)
-            .update({"CUSTOMER_MESSAGE": message});
+            .set({"CUSTOMER_MESSAGE": message}, SetOptions(merge: true));
 
         print("Customer Message Added: $message");
         // Clear the message field after successful update
@@ -2055,15 +2054,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
       }
       print("Ticket selecting");
-      if (callType == "TICKET") {
-        print(selectedActivityComplaint.value);
+      if (callType == "TICKET"|| callType == "SERVICE_REQUEST") {
+        print("gggggggggg${selectedActivityComplaint.value}");
         print("cxxxxxxxxx");
         if (selectedActivityComplaint.value != null) {
           baseQuery = baseQuery.where("ISSUE",
               isEqualTo: selectedActivityComplaint.value);
         }
       }
-
+      print("so mqny time selecting");
       if(callType=="NEW CUSTOMER"){
         print("Clicking status");
         if(SelectedNewStatus.value!=null && SelectedNewStatus.value!.isNotEmpty){
@@ -2128,6 +2127,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Clear search text
     activitySearchController.clear();
+    selectedActivityComplaint.value=null;
 
     // Reset pagination
     activityLastDocument = null;
@@ -2416,7 +2416,7 @@ String custMessage="";
 if(map["CUSTOMER_MESSAGE"] !=null){
   custMessage=map["CUSTOMER_MESSAGE"];
 }
-print(custMessage+"asdffdfsdfdsafdv");
+print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
 
         activityList.add(ActivityModel(
             startSerialNumber + i, // Correct serial number calculation
@@ -2468,6 +2468,11 @@ print(custMessage+"asdffdfsdfdsafdv");
             imageBytes,
           map["PAYMENT_TYPE"]??"-",
           map["REQUIRED_BOTTLES"]??"-",
+          map["NEW_REGION"]??"-",
+          map["NEW_ROUTE"]??"-",
+          map["NEW_CUSTOMERCATEGORY"]??"-",
+          map["NEW_BUILDINGNAME"]??"-",
+          map["NEW_CUSTOMERNAME"]??"-",
 
         ));
         print("dateeeee:     $deliveryDate");
@@ -2984,9 +2989,49 @@ print(custMessage+"asdffdfsdfdsafdv");
           "Assigned To": "assignedTo",
           "Customer Status": "customerStatus"
         }
-      }
+      },
+      "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Requested Date",
+          "Requested Time",
+          "Issue",
+          "Complaint Brief",
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Issue": "issue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
     };
-
+    print("Excel started");
     // Get configuration for the specific call type
     var config = callTypeConfigurations[callType];
     if (config == null) {
@@ -3048,12 +3093,12 @@ print(custMessage+"asdffdfsdfdsafdv");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
     //
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
 // Helper method to get value by field name using reflection
@@ -3086,7 +3131,7 @@ print(custMessage+"asdffdfsdfdsafdv");
       case 'forwardedById':
         return model.forwardedById;
       case 'agentName':
-        return model.forwardedByName;
+        return model.agentName;
       case 'issue':
         return model.issue;
       case 'role':
@@ -3243,7 +3288,7 @@ print(custMessage+"asdffdfsdfdsafdv");
   ///for update mark vacation
 
   Future<void> updateVacationDetails(
-      String key, String customerMessage, String fromDate, String toDate,String nextDeliveryDate,String calltype) async {
+      String key, String customerMessage, String fromDate, String toDate,String nextDeliveryDate,String calltype,BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -3282,6 +3327,7 @@ print(custMessage+"asdffdfsdfdsafdv");
 
       // Fetch updated data for verification
       DocumentSnapshot updatedDoc = await db.collection("MARK VACATION").doc(key).get();
+      showGreenSnackbar(context, "Edited Successfully");
       fetchInitalActivities(calltype);
       print("Updated Firestore Data: ${updatedDoc.data()}");
 
@@ -4019,7 +4065,7 @@ print(custMessage+"asdffdfsdfdsafdv");
 
       if (!customerDoc.exists) {
         return TicketResult(
-            success: false, message: 'Customer not found in the database');
+            success: false, message: 'Customer not found in the database zzzz');
       }
 
       Map<String, dynamic> customerData =
@@ -4127,7 +4173,7 @@ print(custMessage+"asdffdfsdfdsafdv");
 
       if (!customerDoc.exists) {
         return TicketResult(
-            success: false, message: 'Customer not found in the database');
+            success: false, message: 'Customer not found in the database yyyyy');
       }
 
       Map<String, dynamic> customerData =
@@ -4322,7 +4368,7 @@ print(custMessage+"asdffdfsdfdsafdv");
 
       if (!customerDoc.exists) {
         return TicketResult(
-            success: false, message: 'Customer not found in the database');
+            success: false, message: 'Customer not found in the database ssss');
       }
 
       Map<String, dynamic> customerData =
@@ -4357,6 +4403,7 @@ print(custMessage+"asdffdfsdfdsafdv");
         'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
+        "CUSTOMER_STATUS":"PENDING",
         'SEARCHABLE_FIELD': [
           customerData['NAME']?.toLowerCase(),
           customerData['PHONE'],
@@ -5064,7 +5111,7 @@ print(custMessage+"asdffdfsdfdsafdv");
 
       if (!customerDoc.exists) {
         return TicketResult(
-            success: false, message: 'Customer not found in the database');
+            success: false, message: 'Customer not found in the database cccc');
       }
 
       Map<String, dynamic> customerData =
@@ -5077,6 +5124,7 @@ print(custMessage+"asdffdfsdfdsafdv");
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       DateTime shiftingDate = DateTime.now();
       final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
+      print("asfafasasdaxzcxcc00");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -5156,29 +5204,295 @@ print(custMessage+"asdffdfsdfdsafdv");
           .doc(customerId)
           .set(ticketData, SetOptions(merge: true));
 
-      if (designationID == selectedJobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
-      } else {
+      // } else {
         db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
-      }
+
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
           success: false, message: 'Failed to raise ticket: $e');
     }
   }
+  bool isEditing = false;
+  Future<TicketResult> editShiftLocation(String customerId,String callType,String docId) async {
+    try {
+      print("Editing started");
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final selectedJobRoll = jobRollsList.firstWhere(
+            (role) => role.isJobRollSelected == true,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+      );
+
+      String selectedRole = selectedJobRoll.jobRollName;
+      String selectedJobRollID = selectedJobRoll.jobRollID;
+
+      String selectedShiftedRegion = regionsList
+          .firstWhere((region) => region.isSelected, orElse: () => RegionModel("", "", false))
+          .regionName;
+
+      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(docId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found in database    zzzzzxxxx');
+      }
+
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+      // print("✅ Previous Data:");
+      // customerData.forEach((key, value) {
+      //   print("  $key: $value");
+      // });
+      final updatedData = {
+        'SHIFTING_DATE': formattedDate,
+        'PAYMENT_TYPE': _radioVal,
+        'ASSIGNED_TO': selectedRole,
+      };
+      // print("\n✏️ Updated Data:");
+      // updatedData.forEach((key, value) {
+      //   print("  $key: $value");
+      // });
+
+      if (streetNameForShiftCustomerController.text.isNotEmpty) {
+        updatedData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text;
+      }
+      if (landmarkShiftCustomerController.text.isNotEmpty) {
+        updatedData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
+      }
+      if (buildingNameShiftCustomerController.text.isNotEmpty) {
+        updatedData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+      }
+      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+        updatedData['SHIFTED_BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text;
+      }
+      if (floorNumberShiftCustomerController.text.isNotEmpty) {
+        updatedData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
+      }
+      if (roomNumberShiftCustomerController.text.isNotEmpty) {
+        updatedData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+      }
+      if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
+        updatedData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
+      }
+      if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
+        updatedData['REQUIRED_BOTTLES'] = bottlesNeededShiftCustomerController.text;
+      }
+      if (selectedShiftedRegion.isNotEmpty) {
+        updatedData['SHIFTED_REGION'] = selectedShiftedRegion;
+      }
+      if (routeNo != null && routeNo!.isNotEmpty) {
+        updatedData['SHIFTED_ROUTE'] = routeNo;
+      }
+      // if (compressedImage != null) {
+      //   updatedData['image'] = Blob(compressedImage!);
+      // }
+
+      /// Update in CUSTOMERS
+      await db.collection("CUSTOMERS").doc(docId).set(updatedData, SetOptions(merge: true));
+
+      /// Build complete ticket data for updating logs
+      final fullTicketData = {
+        ...customerData,
+        ...updatedData,
+        'CUSTOMER_ID': customerId,
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'ROLE': selectedRole,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'CALL_TYPE': "SHIFT_LOCATION",
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'SEARCHABLE_FIELD': [
+          customerData['NAME']?.toLowerCase(),
+          customerData['PHONE'],
+          customerId
+        ],
+        'CUSTOMER_STATUS': 'PENDING'
+      };
+      // print("\n📦 Final Merged Ticket Data to Update:");
+      // fullTicketData.forEach((key, value) {
+      //   print("  $key: $value");
+      // });
+
+      /// Update in task or log based on designation
+      if (designationID == selectedJobRollID) {
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(fullTicketData, SetOptions(merge: true));
+      }
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(fullTicketData, SetOptions(merge: true));
+
+      print("Editing completed");
+      fetchInitalActivities(callType);
+      resetAndFetchActivities(callType);
+      return TicketResult(success: true, message: 'Shift details updated successfully');
+    } catch (e) {
+      return TicketResult(success: false, message: 'Failed to update shift: $e');
+    }
+  }
+
+
+//   Future<TicketResult> addShiftLocation(String customerId) async {
+//     print("asdasda");
+//
+//     final selectedJobRoll = jobRollsList.firstWhere(
+//       (role) => role.isJobRollSelected == true,
+//       orElse: () => JobRolls(
+//           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+//     );
+//
+//     String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+//     String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
+//
+//     String selectedShiftedRegion = regionsList
+//         .firstWhere(
+//           (region) => region.isSelected,
+//           orElse: () => RegionModel("", "", false), // Provide default values
+//         )
+//         .regionName;
+//
+//
+//     String key = DateTime.now().microsecondsSinceEpoch.toString();
+//
+//     try {
+//       // Fetch customer details from Firestore
+//       DocumentSnapshot customerDoc =
+//           await db.collection("CUSTOMERS").doc(customerId).get();
+//
+//       if (!customerDoc.exists) {
+//         return TicketResult(
+//             success: false, message: 'Customer not found in the database');
+//       }
+//
+//       Map<String, dynamic> customerData =
+//           customerDoc.data() as Map<String, dynamic>;
+//
+//       // Retrieve forwarded user details from SharedPreferences
+//       final prefs = await SharedPreferences.getInstance();
+//       String forwardedById = prefs.getString('id') ?? 'Unknown';
+//       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+//       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+//       DateTime shiftingDate = DateTime.now();
+//       final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
+//       final ticketData = {
+//         'CUSTOMER_ID': customerId,
+//         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+//         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+//         'FLOOR': customerData['FLOOR'] ?? '',
+//         'NAME': customerData['NAME'] ?? '',
+//         'PHONE': customerData['PHONE'] ?? '',
+//         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+//         'ROUTE': customerData['ROUTE'] ?? '',
+//         'REGION': customerData['REGION'] ?? '',
+//         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+//         'ADDED_BY_NAME': forwardedByName,
+//         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+//         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+//         'FORWARDED_BY_ID': forwardedById,
+//         'FORWARDED_BY_NAME': forwardedByName,
+//         'ROLE': selectedRole,
+//         'ASSIGNED_TO': selectedRole,
+//         'CREATED_AT': FieldValue.serverTimestamp(),
+//         'CALL_TYPE': "SHIFT_LOCATION",
+//         'PAYMENT_TYPE': _radioVal,
+//         // 'SHIFTING_DATE': _shiftingDate,
+//         'SHIFTING_DATE': formattedDate,
+//
+//         'SEARCHABLE_FIELD': [
+//           customerData['NAME']?.toLowerCase(),
+//           customerData['PHONE'],
+//           customerId
+//         ],
+//         'CUSTOMER_STATUS':"PENDING"
+//       };
+//
+// // Add only non-empty values
+//       if (streetNameForShiftCustomerController.text.isNotEmpty) {
+//         ticketData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text;
+//       }
+//       if (landmarkShiftCustomerController.text.isNotEmpty) {
+//         ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
+//       }
+//       if (buildingNameShiftCustomerController.text.isNotEmpty) {
+//         ticketData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text;
+//       }
+//       if (buildingNumberShiftCustomerController.text.isNotEmpty) {
+//         ticketData['SHIFTED_BUILDING_NUMBER'] =
+//             buildingNumberShiftCustomerController.text;
+//       }
+//       if (floorNumberShiftCustomerController.text.isNotEmpty) {
+//         ticketData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
+//       }
+//       if (roomNumberShiftCustomerController.text.isNotEmpty) {
+//         ticketData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text;
+//       }
+//       if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
+//         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
+//       }
+//       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
+//         ticketData['REQUIRED_BOTTLES'] =
+//             bottlesNeededShiftCustomerController.text;
+//       }
+//       if (selectedShiftedRegion != null) {
+//         ticketData['SHIFTED_REGION'] = selectedShiftedRegion;
+//       }
+//       if (routeNo != null) {
+//         ticketData['SHIFTED_ROUTE'] = routeNo;
+//       }
+//
+//       // Handle image upload to Firebase Storage
+//       if (compressedImage != null) {
+//         ticketData['image'] = Blob(compressedImage!);
+//       }
+//       print(customerId);
+//
+//       print("asfvsdfafsdfds");
+//
+//       db
+//           .collection("CUSTOMERS")
+//           .doc(customerId)
+//           .set(ticketData, SetOptions(merge: true));
+//
+//       if (designationID == selectedJobRollID) {
+//         db
+//             .collection("CUSTOMER_CARE_PENDING_TASKS")
+//             .doc(key)
+//             .set(ticketData, SetOptions(merge: true));
+//       } else {
+//         db
+//             .collection("CUSTOMER_CARE_LOGS")
+//             .doc(key)
+//             .set(ticketData, SetOptions(merge: true));
+//       }
+//       return TicketResult(success: true, message: 'Ticket raised successfully');
+//     } catch (e) {
+//       return TicketResult(
+//           success: false, message: 'Failed to raise ticket: $e');
+//     }
+//   }
   String? selectedRole;
   String? _selectedShiftedRegion;
   String? get selectedShiftedRegion => _selectedShiftedRegion;
+
   void updateShiftLocation(ActivityModel item) {
+
     _selectedShiftedRegion = item.shiftedRegion;
     _routeNo = item.shiftedRoute;
+    routeController.text = item.shiftedRoute;
+    print(_routeNo+"asdasdasasdassssd");
+    for (var region in _regionsList) {
+      region.isSelected = region.regionName == _selectedShiftedRegion;
+    }
+
     streetNameForShiftCustomerController.text = item.shiftedStreet;
     landmarkShiftCustomerController.text = item.shiftedLandmark;
     buildingNameShiftCustomerController.text = item.shiftedBuildingName;
@@ -5193,9 +5507,47 @@ print(custMessage+"asdffdfsdfdsafdv");
         ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
         : null);
     messageController.text=item.customerMessage??"";
-    _radioVal=item.paymentType;
-    selectedRole=item.assignedTo;
+    // _radioVal=item.paymentType;
+    if (item.paymentType is String) {
+      _radioVal = item.paymentType;
 
+      // Set the corresponding _radioSelected value based on _radioVal
+      switch (_radioVal) {
+        case 'Cash':
+          _radioSelected = 1;
+          break;
+        case 'Card':
+          _radioSelected = 2;
+          break;
+        case 'Coupon':
+          _radioSelected = 3;
+          break;
+        case 'Bank Transfer':
+          _radioSelected = 4;
+          break;
+        default:
+          _radioSelected = 1; // Default to Cash
+      }
+    }
+
+    // selectedRole=item.assignedTo;
+    String assignedRole = item.assignedTo;
+
+// Reset all selections
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i].isJobRollSelected = false;
+    }
+
+// Set the correct role as selected
+    if (assignedRole != null && assignedRole.isNotEmpty) {
+      for (int i = 0; i < jobRollsList.length; i++) {
+        if (jobRollsList[i].jobRollName == assignedRole) {
+          jobRollsList[i].isJobRollSelected = true;
+          selectedRole = assignedRole;
+          break;
+        }
+      }
+    }
       notifyListeners();
 
   }

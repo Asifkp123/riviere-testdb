@@ -555,9 +555,9 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                             task.customerMessage.isEmpty ? "----------" : task.customerMessage,
                             task.date,
                             task.time,
-                            task.forwardedByName,
+                            task.agentName,
                             task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
-                            task.forwardedByName, // Placeholder for Called By
+                            task.agentName, // Placeholder for Called By
                             task.date, // Placeholder for called date
                             task.time, // Placeholder for called time
                             "Pending" // Placeholder for Status

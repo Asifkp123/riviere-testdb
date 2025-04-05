@@ -6,14 +6,17 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
-
 class ProfileScreenForStoreOperator extends StatelessWidget {
-  String userId,userPhone,userName;
-   ProfileScreenForStoreOperator({Key? key,required this.userId,required this.userPhone,required this.userName,}) : super(key: key);
+  String userId, userPhone, userName;
+  ProfileScreenForStoreOperator({
+    Key? key,
+    required this.userId,
+    required this.userPhone,
+    required this.userName,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -54,15 +57,15 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                   Text(
-                   userName,
+                  Text(
+                    userName,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
                     ),
                   ),
-                   Text(
+                  Text(
                     userPhone,
                     style: const TextStyle(
                       fontWeight: FontWeight.w400,
@@ -70,19 +73,18 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
                       color: Colors.black,
                     ),
                   ),
-                   Consumer<AuthProviderForStoreOperator>(
-                     builder: (context23,authPro,child) {
-                       return Text(
-                         // 'Emp ID:${authPro.}',
-                        'Emp ID: afjasvrfwveuuw',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 16,
-                          color: Colors.black,
-                        ),
-                                         );
-                     }
-                   ),
+                  Consumer<AuthProviderForStoreOperator>(
+                      builder: (context23, authPro, child) {
+                    return Text(
+                      // 'Emp ID:${authPro.}',
+                      'Emp ID: afjasvrfwveuuw',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 16,
+                        color: Colors.black,
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -90,50 +92,47 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
             SizedBox(
               width: 150,
               child: Consumer<AuthProviderForStoreOperator>(
-                builder: (context15,authProSe,child) {
-                  return ElevatedButton(
-                    onPressed: () {
-                     // authProSe.logOutAlert(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.red,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        side: const BorderSide(color: Colors.red),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                  builder: (context15, authProSe, child) {
+                return ElevatedButton(
+                  onPressed: () {
+                    authProSe.logOutAlert(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.red,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: const BorderSide(color: Colors.red),
                     ),
-                    child: const Text(
-                      'Logout',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: const Text(
+                    'Logout',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
                     ),
-                  );
-                }
-              ),
+                  ),
+                );
+              }),
             ),
             const SizedBox(height: 20),
             Consumer<AuthProviderForStoreOperator>(
-                builder: (context12,value2,child) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      "App version 1234567",
-                      // "App version ${value2.currentVersion}",
-                      style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          height: 2,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87
-                      ),
-                    ),
-                  );
-                }
-            ),
+                builder: (context12, value2, child) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  "App version 1234567",
+                  // "App version ${value2.currentVersion}",
+                  style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      height: 2,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87),
+                ),
+              );
+            }),
             const SizedBox(height: 15),
           ],
         ),

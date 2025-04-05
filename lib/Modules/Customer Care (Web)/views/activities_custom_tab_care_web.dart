@@ -176,7 +176,7 @@ class _ActivitiesCustomTabCareWebState
 
                 _buildTab(
                     iconsize: 4,
-                    image: "assets/images/person.png",
+                    image: "assets/images/power-service (1).png",
                     label: "Service Request",
                     index: 8,
                     ontap: () {
@@ -186,12 +186,12 @@ class _ActivitiesCustomTabCareWebState
                 ),
                 _buildTab(
                     iconsize: 4,
-                    image: "assets/images/person.png",
+                    image: "assets/images/group_add.png",
                     label: "New Connection",
                     index: 9,
                     ontap: () {
                       carePro.fetchActivityRegions();
-                      carePro.fetchInitalActivities("EXISTING CUSTOMER");
+                      carePro.fetchInitalActivities("NEW_CONNECTION");
                     }
                 ),
               ],

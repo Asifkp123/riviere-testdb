@@ -1027,7 +1027,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                     ),
                                                     children: [
                                                       tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                      tableCellText(activity.forwardedByName, width, height),
+                                                      tableCellText(activity.agentName, width, height),
                                                       tableCellText(activity.customerRegion, width, height),
                                                       tableCellText(activity.customerRoute, width, height),
                                                       tableCellText(activity.customerName, width, height),
