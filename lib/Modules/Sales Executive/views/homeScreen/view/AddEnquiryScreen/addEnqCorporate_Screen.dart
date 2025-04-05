@@ -179,15 +179,15 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerEmailCt,
-                  showMandatoryIcon: false,
+                  showMandatoryIcon: true,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    // if (value == null || value.isEmpty) {
-                    //   return 'Please enter your email';
-                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    //   return 'Please enter a valid email';
-                    // }
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your email';
+                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                      return 'Please enter a valid email';
+                    }
                     return null;
                   },
                 );
