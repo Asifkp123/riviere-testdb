@@ -6,11 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 
+import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
+
 class AuthProviderForStoreManager with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   AuthProviderForStoreManager() {
+
+    //sreerag
+    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
     fixedOtpChecking();
   }
   bool _isOtpSent = false;
@@ -69,20 +74,44 @@ class AuthProviderForStoreManager with ChangeNotifier {
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   /// for fixed otp
   List<String> fixedOtpList = [];
+  // void fixedOtpChecking() {
+  //   fixedOtpList.clear();
+  //   mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+  //     if (databaseEvent.snapshot.exists) {
+  //       fixedOtpList.clear();
+  //       Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+  //       map.forEach((key, value) {
+  //         fixedOtpList.add(key.toString());
+  //       });
+  //       notifyListeners();
+  //     }
+  //     notifyListeners();
+  //   });
+  // }
+
   void fixedOtpChecking() {
-    fixedOtpList.clear();
-    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (databaseEvent.snapshot.exists) {
-        fixedOtpList.clear();
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
-        map.forEach((key, value) {
-          fixedOtpList.add(key.toString());
-        });
+    try {
+      fixedOtpList.clear();
+      mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+        if (databaseEvent.snapshot.exists) {
+          fixedOtpList.clear();
+          Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+          map.forEach((key, value) {
+            fixedOtpList.add(key.toString());
+          });
+          notifyListeners();
+        }
         notifyListeners();
-      }
-      notifyListeners();
-    });
+      }, onError: (error) {
+        print("Firebase error: $error");
+      });
+    } catch (e) {
+      print("Error in fixedOtpChecking: $e");
+    }
   }
+
+
+
   // Modified sendOTP method
   Future<void> sendOTP(BuildContext context) async {
     if (_isLoading) return;
@@ -192,6 +221,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
   }
 
   // 🔹 Validate OTP & Navigate to Next Screen
+
+  // sreerag .
   Future<void> login(BuildContext context) async {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -216,76 +247,79 @@ class AuthProviderForStoreManager with ChangeNotifier {
       return;
     }
 
-    if(fixedOtpList.contains(_mobileNumber)){
-      mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-        if (databaseEvent.snapshot.exists) {
-          Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+    if(fixedOtpList.contains(_mobileNumber)) {
+      try {
 
-          map.forEach((key, value) async {
-            debugPrint("entered to collection sales man");
-            String keyControllerValue = key.toString();
-            String valueControllerValue = value.toString();
+        DataSnapshot snapshot = await mRoot.child("FIXED_OTP").once().then((event) => event.snapshot);
 
-            if (keyControllerValue == _mobileNumber) {
-              debugPrint("entered to targetKey");
-              if (valueControllerValue == enteredOTP) {
-                try {
-                  // 🔹 Save OTP and login timestamp to Firestore
-                  await db.collection("LOGINS").doc(adminId).set(
-                      {
-                        'MOBILE': _mobileNumber,
-                        'OTP': _otp,
-                        'DESIGNATION': 'Store Manager',
-                        'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-                      },
-                      SetOptions(
-                          merge: true)); // 🔹 Ensures existing data is not overwritten
+        if (snapshot.exists) {
+          Map<dynamic, dynamic> map = snapshot.value as Map;
+          String? correctOtp;
 
-                  // Show success message with duration and behavior
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Login successful!"),
-                      backgroundColor: Colors.green,
-                      duration: Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-
-                  // Add delay before navigation
-                  await Future.delayed(const Duration(milliseconds: 500));
-
-                  // Navigate with mounted check
-                  if (context.mounted) {
-                    // Navigator.pushReplacement(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //       builder: (context) => HomeScreenHorStoreManagerWeb()),
-                    // );
-                  }
-                } catch (e) {
-                  print("Error updating login data: $e");
-                }
-              }else{
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    backgroundColor: Colors.red,
-                    content: Text("Invalid OTP. Please check your entered code"),
-                  ),
-                );
-                _isLoading = false;
-                otpController.clear();
-                notifyListeners();
-              }
+          map.forEach((key, value) {
+            if (key.toString() == _mobileNumber) {
+              correctOtp = value.toString();
             }
           });
+
+          if (correctOtp != null && correctOtp == enteredOTP) {
+            // 🔹 Save OTP and login timestamp to Firestore
+            await db.collection("LOGINS").doc(adminId).set(
+                {
+                  'MOBILE': _mobileNumber,
+                  'OTP': correctOtp,
+                  'DESIGNATION': 'Store Manager',
+                  'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+                },
+                SetOptions(merge: true));
+
+            // Show success message with duration and behavior
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Login successful!"),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+
+            // Add delay before navigation
+            await Future.delayed(const Duration(milliseconds: 500));
+
+            // Navigate with mounted check
+            if (context.mounted) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => HomeScreenForStoreManagerWeb()),
+              );
+            }
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: Colors.red,
+                content: Text("Invalid OTP. Please check your entered code"),
+              ),
+            );
+            _isLoading = false;
+            otpController.clear();
+            notifyListeners();
+          }
         }
-      });
-    }
-    else{
-      // 🔹 Compare entered OTP with stored OTP
+      } catch (e) {
+        print("Error validating fixed OTP: $e");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error validating OTP: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } else {
+
       if (enteredOTP == _otp) {
         try {
-          // 🔹 Save OTP and login timestamp to Firestore
+
           await db.collection("LOGINS").doc(adminId).set(
               {
                 'MOBILE': _mobileNumber,
@@ -293,10 +327,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
                 'DESIGNATION': 'Store Manager',
                 'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
               },
-              SetOptions(
-                  merge: true)); // 🔹 Ensures existing data is not overwritten
+              SetOptions(merge: true));
 
-          // Show success message with duration and behavior
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Login successful!"),
@@ -306,22 +338,19 @@ class AuthProviderForStoreManager with ChangeNotifier {
             ),
           );
 
-          // Add delay before navigation
           await Future.delayed(const Duration(milliseconds: 500));
 
-          // Navigate with mounted check
           if (context.mounted) {
-            // Navigator.pushReplacement(
-            //   context,
-            //   MaterialPageRoute(
-            //       builder: (context) => HomeScreenHorStoreManagerWeb()),
-            // );
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => HomeScreenForStoreManagerWeb()),
+            );
           }
         } catch (e) {
           print("Error updating login data: $e");
         }
-      }
-      else {
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Invalid OTP. Please try again."),
@@ -330,8 +359,154 @@ class AuthProviderForStoreManager with ChangeNotifier {
         );
       }
     }
-
   }
+
+
+
+
+
+
+
+  // Future<void> login(BuildContext context) async {
+  //   if (_mobileNumber.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter your mobile number"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   // 🔹 Get OTP entered by the user
+  //   String enteredOTP = otpController.text;
+  //
+  //   if (enteredOTP.length < 6) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter the full 6-digit OTP"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   if(fixedOtpList.contains(_mobileNumber)){
+  //     mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+  //       if (databaseEvent.snapshot.exists) {
+  //         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+  //
+  //         map.forEach((key, value) async {
+  //           debugPrint("entered to collection sales man");
+  //           String keyControllerValue = key.toString();
+  //           String valueControllerValue = value.toString();
+  //
+  //           if (keyControllerValue == _mobileNumber) {
+  //             debugPrint("entered to targetKey");
+  //             if (valueControllerValue == enteredOTP) {
+  //               try {
+  //                 // 🔹 Save OTP and login timestamp to Firestore
+  //                 await db.collection("LOGINS").doc(adminId).set(
+  //                     {
+  //                       'MOBILE': _mobileNumber,
+  //                       'OTP': _otp,
+  //                       'DESIGNATION': 'Store Manager',
+  //                       'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+  //                     },
+  //                     SetOptions(
+  //                         merge: true)); // 🔹 Ensures existing data is not overwritten
+  //
+  //                 // Show success message with duration and behavior
+  //                 ScaffoldMessenger.of(context).showSnackBar(
+  //                   const SnackBar(
+  //                     content: Text("Login successful!"),
+  //                     backgroundColor: Colors.green,
+  //                     duration: Duration(seconds: 2),
+  //                     behavior: SnackBarBehavior.floating,
+  //                   ),
+  //                 );
+  //
+  //                 // Add delay before navigation
+  //                 await Future.delayed(const Duration(milliseconds: 500));
+  //
+  //                 // Navigate with mounted check
+  //                 if (context.mounted) {
+  //                   // Navigator.pushReplacement(
+  //                   //   context,
+  //                   //   MaterialPageRoute(
+  //                   //       builder: (context) => HomeScreenHorStoreManagerWeb()),
+  //                   // );
+  //                 }
+  //               } catch (e) {
+  //                 print("Error updating login data: $e");
+  //               }
+  //             }else{
+  //               ScaffoldMessenger.of(context).showSnackBar(
+  //                 const SnackBar(
+  //                   backgroundColor: Colors.red,
+  //                   content: Text("Invalid OTP. Please check your entered code"),
+  //                 ),
+  //               );
+  //               _isLoading = false;
+  //               otpController.clear();
+  //               notifyListeners();
+  //             }
+  //           }
+  //         });
+  //       }
+  //     });
+  //   }
+  //   else{
+  //     // 🔹 Compare entered OTP with stored OTP
+  //     if (enteredOTP == _otp) {
+  //       try {
+  //         // 🔹 Save OTP and login timestamp to Firestore
+  //         await db.collection("LOGINS").doc(adminId).set(
+  //             {
+  //               'MOBILE': _mobileNumber,
+  //               'OTP': _otp,
+  //               'DESIGNATION': 'Store Manager',
+  //               'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+  //             },
+  //             SetOptions(
+  //                 merge: true)); // 🔹 Ensures existing data is not overwritten
+  //
+  //         // Show success message with duration and behavior
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           const SnackBar(
+  //             content: Text("Login successful!"),
+  //             backgroundColor: Colors.green,
+  //             duration: Duration(seconds: 2),
+  //             behavior: SnackBarBehavior.floating,
+  //           ),
+  //         );
+  //
+  //         // Add delay before navigation
+  //         await Future.delayed(const Duration(milliseconds: 500));
+  //
+  //         // Navigate with mounted check
+  //         if (context.mounted) {
+  //           // Navigator.pushReplacement(
+  //           //   context,
+  //           //   MaterialPageRoute(
+  //           //       builder: (context) => HomeScreenHorStoreManagerWeb()),
+  //           // );
+  //         }
+  //       } catch (e) {
+  //         print("Error updating login data: $e");
+  //       }
+  //     }
+  //     else {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("Invalid OTP. Please try again."),
+  //           backgroundColor: Colors.red,
+  //         ),
+  //       );
+  //     }
+  //   }
+  //
+  // }
 
   @override
   void dispose() {

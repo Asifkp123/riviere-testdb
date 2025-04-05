@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -124,10 +125,15 @@ void main() async {
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
+              measurementId: "G-1QNGDN12YY",
+              // sreerag
+              databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com"
+          ));
     }
   } else {
     await Firebase.initializeApp();
+    //sreerag
+    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
   }
 
   runApp(MultiProvider(providers: [

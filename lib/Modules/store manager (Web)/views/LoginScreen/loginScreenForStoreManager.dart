@@ -10,6 +10,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manage
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:pinput/pinput.dart';
 
+import '../../../../Constants/SizedBox.dart';
+
 class LoginScreenForStoreManager extends StatelessWidget {
   const LoginScreenForStoreManager({super.key});
 
@@ -21,8 +23,10 @@ class LoginScreenForStoreManager extends StatelessWidget {
         child: SizedBox(
           width: MediaQuery.of(context).size.width * 0.8,
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(child: Image.asset('assets/rivier_new.png')),
+              sizedBoxWT50,
               Expanded(child: _LoginForm()),
             ],
           ),
@@ -42,7 +46,7 @@ class _LoginForm extends StatelessWidget {
     return Consumer<AuthProviderForStoreManager>(
       builder: (context, authProvider, child) {
         return Container(
-          height: 550,
+          // height: 550,
           width: 494,
           padding: const EdgeInsets.all(50),
           margin: const EdgeInsets.symmetric(horizontal: 30),
@@ -142,6 +146,9 @@ class _LoginForm extends StatelessWidget {
           ),
         );
       },
+
+
+
     );
   }
 
