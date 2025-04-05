@@ -303,7 +303,7 @@ notifyListeners();
   int buildingCustomersCount=0;
   Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate) async {
     buildingCustomersCount=0;
-    salesBuildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
+    salesBuildingsData = await fetchBuildingFloorPendingEnquiry(startDate,endDate);
     filterSalesBuildingsData=salesBuildingsData;
      buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -312,41 +312,30 @@ notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
-   Future<BuildingsData> fetchBuildingFloorEnquiry(var startDate, var endDate) async {
+   Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate) async {
      isBuildingLoad = true;
      notifyListeners();
-
      String today = DateFormat('EEEE').format(startDate);
-     final querySnapshot = await db.collection('customers_test')
-         .where("DELIVERY_DAY", isEqualTo: today).get();
-
+     final querySnapshot = await db.collection('customers_test').where("DELIVERY_DAY", isEqualTo: today).get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
        Map<String, dynamic> data = doc.data();
        data['id'] = doc.id;
        return data;
      }).toList();
-
      final billQuerySnapshot = await db.collection("BILLS")
          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
          .get();
-
      List<String> billCustomerIds = billQuerySnapshot.docs
          .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
          .where((id) => id.isNotEmpty)
          .toList();
-     for(var eee in billCustomerIds){
-       print("dshjdbhbsbfuddb : $eee");
-     }
 
      List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
-         .toList();
+         .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString())).toList();
 
      isBuildingLoad = false;
      notifyListeners();
-
-     // Return only customers that don't have bill records
      return BuildingsData.fromEnquiries(filteredCustomers);
    }
 
@@ -419,6 +408,22 @@ notifyListeners();
      return BuildingsData.fromEnquiries(rawData);
 
    }
+   shareToDriverSalesBuildings(String addedById,String addedByName,String addedByPhone,String route,String region,String regionId) async {
+     HashMap<String, Object> shareMap = HashMap();
+     String key = "DS${DateTime.now().millisecondsSinceEpoch}";
+     shareMap["ADDED_DATE"]=DateTime.now();
+     shareMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+     shareMap["ADDED_BY_ID"]=addedById;
+     shareMap["ADDED_BY_NAME"]=addedByName;
+     shareMap["ADDED_BY_PHONE"]=addedByPhone;
+     shareMap["ADDED_BY_DESIGNATION"]="SALESMAN";
+     shareMap["ROUTE_NUMBER"]=route;
+     shareMap["REGION"]=region;
+     shareMap["REGION_ID"]=regionId;
+     await db.collection("DRIVER_SALES").doc(key).set(shareMap);
+
+   }
+
    TextEditingController dateController = TextEditingController(text: DateFormat('E,dd MMM').format(DateTime.now()),);
 
   Future<void> selectDateDialogue({
@@ -555,7 +560,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
           ));
         }
-        print("nfjnfienin : "+advancedSearchList.length.toString());
+        print("nfjnfienin : ${advancedSearchList.length}");
         notifyListeners();
       } else {
         advancedSearchList.clear();
