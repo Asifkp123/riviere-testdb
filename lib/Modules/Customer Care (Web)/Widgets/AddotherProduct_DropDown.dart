@@ -6,10 +6,12 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../Models/newProductModel.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
 class AddOtherProductDropDown extends StatelessWidget {
-  const AddOtherProductDropDown({super.key});
+  String region;
+   AddOtherProductDropDown({super.key,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -60,26 +62,26 @@ class AddOtherProductDropDown extends StatelessWidget {
                               ],
                             ),
                             sizedBoxHT10,
-                            _buildCategory(
-                                "Coupons",
-                                [
-                                  '28 bottle + Cooler',
-                                  '28 bottle',
-                                  '58 bottle',
-                                  '11 bottle'
-                                  // "Buy 28 Bottle Cooler",
-                                  // "Buy 58 Bottle",
-                                  // "Buy 28 Bottle"
-                                ],
-                                width,
-                                height,
-                                context),
+                            // _buildCategory(
+                            //     "Coupons",
+                            //     [
+                            //       '28 bottle + Cooler',
+                            //       '28 bottle',
+                            //       '58 bottle',
+                            //       '11 bottle'
+                            //       // "Buy 28 Bottle Cooler",
+                            //       // "Buy 58 Bottle",
+                            //       // "Buy 28 Bottle"
+                            //     ],
+                            //     width,
+                            //     height,
+                            //     context),
                             // _buildCouponCategory("Coupons", context),
 
                             sizedBoxHT10,
                             _buildCategory(
                                 "Accessories",
-                                admin.accessoryProductNames,
+                                provider.accessoriesListNew,
                                 width,
                                 height,
                                 context),
@@ -87,7 +89,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                             sizedBoxHT10,
                             _buildCategory(
                                 "Pet Bottles",
-                                admin.petBottleProductNames,
+                                provider.petBottlesListNew,
                                 width,
                                 height,
                                 context),
@@ -154,7 +156,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                     // Add product to order
                     Provider.of<CustomerCareWebMainProvider>(context,
                             listen: false)
-                        .addProductForCC(coupon.name, title, '', adminProvider);
+                        .addProductForCC(coupon.couponId,coupon.name, title, region, adminProvider);
 
                     // Close dropdown after selection
                     Provider.of<CustomerCareWebMainProvider>(context,
@@ -188,7 +190,10 @@ class AddOtherProductDropDown extends StatelessWidget {
     );
   }
 
-  Widget _buildCategory(String title, List<String> items, double width,
+  Widget _buildCategory(String title,
+
+
+      List<NewProduct> items, double width,
       double height, BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
         builder: (context, provider, child) {
@@ -211,7 +216,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                       Provider.of<AdminProvider>(context, listen: false);
 
                   // Add product to order
-                  provider.addProductForCC(item, title, '', adminProvider);
+                  provider.addProductForCC(item.productId,item.productName, title,title, adminProvider);
 
                   // Close dropdown after selection
                   provider.toggleDropdown();
@@ -227,7 +232,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text_Widget(
-                      text: "$item +",
+                      text: item.productName +"+",
                       fontSize: font12,
                       fontweight: wt400,
                       color: blue3F9D,

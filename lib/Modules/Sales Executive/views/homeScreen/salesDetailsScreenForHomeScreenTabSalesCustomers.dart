@@ -598,7 +598,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     date: provider.outputDateFormat.format(customerData.createdAt!),
                                     serviceDay:customerData.serviceDay,
                                     salesExecutive:customerData.serviceDay ,
-                                    paymentType:customerData.paymentType ,
+                                    paymentType:customerData.paymentType.join(','),
                                     items: items,
                                     totalAmount:totalAmount,
                                   );

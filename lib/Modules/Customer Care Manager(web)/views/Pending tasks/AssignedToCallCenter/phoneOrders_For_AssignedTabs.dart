@@ -600,7 +600,7 @@ List<String> _convertActivityModelToList(ActivityModel activity) {
     activity.customerRoute,
     activity.date,
     activity.forwardedById,
-    activity.forwardedByName,
+    activity.agentName,
     activity.issue,
     activity.role,
     activity.time,

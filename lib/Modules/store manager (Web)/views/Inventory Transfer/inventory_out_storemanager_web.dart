@@ -47,7 +47,11 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               value: value,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(value,style: TextStyle(fontSize: font14,fontWeight: wt400,color: black1111),),
+                child: Text(
+                  value,
+                  style: TextStyle(
+                      fontSize: font14, fontWeight: wt400, color: black1111),
+                ),
               ),
             );
           }).toList(),
@@ -64,44 +68,44 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
     }
 
     return Consumer<StoreManagerWebProvider>(
-      builder: (context3,value5,child) {
-        return Column(
-          children: [
-            // Check if the selected unit is DXB or AUH
-            if (provider.selectedUnit == "Production Unit DXB" ||
-                provider.selectedUnit == "Production Unit AUH") ...[
-              BottleInputWidget(
-                controller: value5.filledFiveGallonBottle,
-                backgroundColor: greenFFBA,
-                bottleImagePath: 'assets/bottleFilled_Img.png',
-                quantityBoxColor: greenFFD9,
-                bottleText: value5.fiveGallonList.isNotEmpty
-                    ? value5.fiveGallonList.first.productName
-                    : 'Loading...',
-                packageImagePath: 'assets/icons/package-received.png',
-              ),
-              sizedBoxHT10,
-              BottleInputWidget(
-                controller: value5.emptyFiveGallonBottle,
-                backgroundColor: greenFFBA,
-                bottleImagePath: 'assets/bottleEmpty_Img.png',
-                quantityBoxColor: greenFFD9,
-                bottleText: 'Empty Five Gallon Bottle',
-                packageImagePath: 'assets/icons/package-received.png',
-              ),
-            ]
-            // If the selected unit is Bottle Manufacturing Unit or Scrap, show only empty container
-            else if (provider.selectedUnit == "Bottle Manufacturing Unit" ||
-                provider.selectedUnit == "Scrap") ...[
-              BottleInputWidget(
-                controller: value5.emptyFiveGallonBottle,
-                backgroundColor: greenFFBA,
-                bottleImagePath: 'assets/bottleEmpty_Img.png',
-                quantityBoxColor: greenFFD9,
-                bottleText: 'Empty Five Gallon Bottle',
-                packageImagePath: 'assets/icons/package-received.png',
-              ),
-            ],
+        builder: (context3, value5, child) {
+      return Column(
+        children: [
+          // Check if the selected unit is DXB or AUH
+          if (provider.selectedUnit == "Production Unit DXB" ||
+              provider.selectedUnit == "Production Unit AUH") ...[
+            BottleInputWidget(
+              controller: value5.filledFiveGallonBottle,
+              backgroundColor: greenFFBA,
+              bottleImagePath: 'assets/bottleFilled_Img.png',
+              quantityBoxColor: greenFFD9,
+              bottleText: value5.fiveGallonList.isNotEmpty
+                  ? value5.fiveGallonList.first.productName
+                  : 'Loading...',
+              packageImagePath: 'assets/icons/package-received.png',
+            ),
+            sizedBoxHT10,
+            BottleInputWidget(
+              controller: value5.emptyFiveGallonBottle,
+              backgroundColor: greenFFBA,
+              bottleImagePath: 'assets/bottleEmpty_Img.png',
+              quantityBoxColor: greenFFD9,
+              bottleText: 'Empty Five Gallon Bottle',
+              packageImagePath: 'assets/icons/package-received.png',
+            ),
+          ]
+          // If the selected unit is Bottle Manufacturing Unit or Scrap, show only empty container
+          else if (provider.selectedUnit == "Bottle Manufacturing Unit" ||
+              provider.selectedUnit == "Scrap") ...[
+            BottleInputWidget(
+              controller: value5.emptyFiveGallonBottle,
+              backgroundColor: greenFFBA,
+              bottleImagePath: 'assets/bottleEmpty_Img.png',
+              quantityBoxColor: greenFFD9,
+              bottleText: 'Empty Five Gallon Bottle',
+              packageImagePath: 'assets/icons/package-received.png',
+            ),
+          ],
 
             if (provider.selectedUnit == "Production Unit DXB" ||
                 provider.selectedUnit == "Production Unit AUH" ||
@@ -191,7 +195,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                         onConfirm: () {
                           Provider.of<StoreManagerWebProvider>(context, listen: false)
                               .addInventoryOut(context);
-                          callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
+                          callNextReplacement(HomeScreenForStoreManagerWeb(), context);
                         },
                         onCancel: () {
                           Navigator.pop(context);
@@ -214,7 +218,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
     return Consumer<StoreManagerProvider>(
       builder: (context, provider, child) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: whiteFFFF,
@@ -225,7 +229,8 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 spreadRadius: -0.25,
                 offset: const Offset(0, 4),
               ),
-            ],),
+            ],
+          ),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -136,7 +136,9 @@ class TransferPreviewStoreweb extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
-                          provider.backToTransferStatusScreenForRoute();
+                          provider.selectedIndex == 0
+                              ? provider.backToTransferStatusScreenForRoute()
+                              : provider.backToTransferStatusScreen();
                         },
                         child: Container(
                           height: 30,
@@ -528,7 +530,9 @@ class TransferPreviewStoreweb extends StatelessWidget {
                           text: 'Back',
                           height: height / 16,
                           onPressed: () {
-                            provider.backToTransferStatusScreenForRoute();
+                            provider.selectedIndex == 0
+                                ? provider.backToTransferStatusScreenForRoute()
+                                : provider.backToTransferStatusScreen();
                           }),
                     ),
                     sizedBoxWT20,
