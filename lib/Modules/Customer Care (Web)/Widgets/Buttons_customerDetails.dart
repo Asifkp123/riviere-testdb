@@ -12,8 +12,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class Buttons_customerDetails extends StatelessWidget {
-  String custID;
-   Buttons_customerDetails({super.key,required this.custID});
+  String custID,region;
+   Buttons_customerDetails({super.key,required this.custID,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return PhoneOrderPage_CustomerCareWeb();
+                      return PhoneOrderPage_CustomerCareWeb(region: region,);
                     },
                   );
                 },

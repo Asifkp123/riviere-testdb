@@ -2187,7 +2187,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             // Add other product dropdown
                             Align(
                               alignment: Alignment.center,
-                              child: const AddOtherProductDropDown(),
+                              child:  AddOtherProductDropDown(region: "",),
                             ),
 
                             // Urgent order checkbox
