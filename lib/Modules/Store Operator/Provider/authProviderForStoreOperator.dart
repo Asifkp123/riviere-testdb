@@ -8,12 +8,15 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/loginScreen/otpVerification_Screen.dart';
+import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -314,7 +317,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
           'DESIGNATION': "Service Technician",
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-
+        await saveLoginInfo(context, addedById, addedByName, addedByPhone);
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -402,5 +405,147 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       print("Stack trace: $stackTrace");
       return null;
     }
+  }
+
+  StaffDetailsClass? currentStaffDetails;
+  Future<bool> saveLoginInfo(BuildContext context, String userId,
+      String userName, String userPhone) async {
+    try {
+      String mobileNumber = mobileController.text.trim();
+
+      if (mobileNumber.isEmpty) {
+        return false;
+      }
+
+      QuerySnapshot staffSnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_PHONE_NUMBER', isEqualTo: mobileNumber)
+          .where('STAFF_JOB_ROLE', isEqualTo: "Store Operator")
+          .get();
+
+      if (staffSnapshot.docs.isEmpty) {
+        print("ERROR: No staff found with this mobile number");
+        return false;
+      }
+
+      Map<String, dynamic> staffData =
+          staffSnapshot.docs.first.data() as Map<String, dynamic>;
+
+      // Check if account is deactivated
+      if (staffData['isDeactivated'] == true) {
+        print("ERROR: Store operator account is deactivated");
+        return false;
+      }
+
+      StaffDetailsClass staffDetails = StaffDetailsClass(
+          staffData['STAFF_JOB_ROLE'] ?? '',
+          staffSnapshot.docs.first.id,
+          staffData['STAFF_REGION'] ?? '',
+          staffData['STAFF_REGION_ID'] ?? '',
+          staffData['STAFF_EMPLOYEE_ID'] ?? '',
+          staffData['STAFF_EMIRATES_ID'] ?? '',
+          staffData['STAFF_NAME'] ?? '',
+          staffData['STAFF_IMAGE'] ?? '',
+          staffData['STAFF_PHONE_NUMBER'] ?? '',
+          staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+          List<String>.from(staffData['STAFF_ROUTE'] ?? []),
+          List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
+          staffData['ACTIVE_CUSTOMER'] ?? '',
+          isDeactivated: staffData['isDeactivated'] ?? false);
+
+      // Set current staff details
+      currentStaffDetails = staffDetails;
+
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', true);
+    await prefs.setString('staffPhoneNumber', mobileNumber);
+    await prefs.setString('staffRegionId', staffDetails.staffRegionId);
+    await prefs.setString('staffRegionName', staffDetails.staffRegion);
+    await prefs.setString('staffName', staffDetails.staffName);
+    await prefs.setString('staffImage', staffDetails.staffImage);
+    await prefs.setString('staffId', staffDetails.staffId);
+    await prefs.setString('userId', userId);
+    await prefs.setString('userName', userName);
+    await prefs.setString('userPhone', userPhone);
+
+      print("Logged-in Store Operator Details");
+      print("Phone Number: ${staffDetails.staffPhoneNumber}");
+      print("Name: ${staffDetails.staffName}");
+      print("Job Role: ${staffDetails.staffJobRole}");
+      print("Region ID: ${staffDetails.staffRegionId}");
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      print('Error saving login information: $e');
+      return false;
+    }
+  }
+
+  // Add this to your AuthProviderForStoreOperator class
+  Future<void> logout() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.clear(); // Clears all data in SharedPreferences
+
+      // Reset controllers and state
+      mobileController.clear();
+      otpController.clear();
+      // Reset any other state variables as needed
+      _isLoading = false;
+
+      notifyListeners();
+      print("Logout successful - SharedPreferences cleared");
+    } catch (e) {
+      print("Error during logout: $e");
+    }
+  }
+
+// Add this method to show a logout confirmation dialog
+  void logOutAlert(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Logout"),
+          content: Text("Are you sure you want to logout?"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+              },
+              child: Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop(); // Close the dialog
+
+                // Execute logout
+                await logout();
+
+                // Navigate back to login screen
+                // Navigator.of(context).pushNamedAndRemoveUntil(
+                //   '/login', // Replace with your login route name
+                //   (route) => false, // This removes all previous routes
+                // );
+
+                // Alternative navigation if you're not using named routes
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => LoginScreenForStoreOperator(
+                        addedById: '', addedByName: '', addedByPhone: ''),
+                  ),
+                  (route) => false,
+                );
+              },
+              child: Text(
+                "Logout",
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }

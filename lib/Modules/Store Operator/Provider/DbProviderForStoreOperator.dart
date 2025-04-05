@@ -34,7 +34,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<List<String>> getRoutesNames() async {
     List<String> routeNames = [];
     try {
-
       if (db == null) {
         print("Firebase connection is null");
         return routeNames;
@@ -58,6 +57,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
     return routeNames;
   }
+
   List<String> routeNames = [];
 
   Future<void> getRoutes() async {
@@ -370,22 +370,41 @@ class DbProviderForStoreOperator with ChangeNotifier {
     String currentRoute = this.selectedRoute;
 
     // Generate unique IDs
-    String LdocumentId = DateTime.now().add(Duration(milliseconds: 5)).millisecondsSinceEpoch.toString();
-    String UdocumentId = DateTime.now().add(Duration(milliseconds: 6)).millisecondsSinceEpoch.toString();
-    String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
-    String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
-    String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
+    String LdocumentId = DateTime.now()
+        .add(Duration(milliseconds: 5))
+        .millisecondsSinceEpoch
+        .toString();
+    String UdocumentId = DateTime.now()
+        .add(Duration(milliseconds: 6))
+        .millisecondsSinceEpoch
+        .toString();
+    String loadedTransferId = DateTime.now()
+        .add(Duration(milliseconds: 1))
+        .millisecondsSinceEpoch
+        .toString();
+    String unloadedTransferId = DateTime.now()
+        .add(Duration(milliseconds: 2))
+        .millisecondsSinceEpoch
+        .toString();
+    String commonId = DateTime.now()
+        .add(Duration(milliseconds: 3))
+        .millisecondsSinceEpoch
+        .toString();
 
     List<Map<String, dynamic>> loadedProducts = [];
     List<Map<String, dynamic>> unloadedProducts = [];
 
     // Filter products with valid quantities
     List<LoadedClass> loadedProductsWithQuantity = loadingList
-        .where((product) => product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0)
+        .where((product) =>
+            product.controller.text.isNotEmpty &&
+            int.parse(product.controller.text) > 0)
         .toList();
 
     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
-        .where((product) => product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0)
+        .where((product) =>
+            product.controller.text.isNotEmpty &&
+            int.parse(product.controller.text) > 0)
         .toList();
 
     bool hasFiveGallonBottleOperations = false;
@@ -400,13 +419,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     // Process loaded products
     if (loadedProductsWithQuantity.isNotEmpty) {
-      await _processLoadedProducts(loadedProductsWithQuantity, loadedProducts, commonId, loadedTransferId);
+      await _processLoadedProducts(loadedProductsWithQuantity, loadedProducts,
+          commonId, loadedTransferId);
       notifyListeners();
     }
 
     // Process unloaded products
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      await _processUnloadedProducts(unloadedProductsWithQuantity, unloadedProducts, commonId, unloadedTransferId);
+      await _processUnloadedProducts(unloadedProductsWithQuantity,
+          unloadedProducts, commonId, unloadedTransferId);
     }
 
     // Process Five Gallon Bottle operations regardless of other products
@@ -420,7 +441,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       // Then handle unloaded bottles
       if ((int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) > 0 ||
-          (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
+          (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) >
+              0) {
         await _updateUnloadedFiveGallonBottleStock();
       }
     }
@@ -436,11 +458,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
-              (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) > 0 ||
-              (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) ? commonId : loadedTransferId,
+                  (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) >
+                      0 ||
+                  (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ??
+                          0) >
+                      0)
+              ? commonId
+              : loadedTransferId,
           "ID": LdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE":
+              int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+              int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -450,7 +479,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_DATE": '',
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
-          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+          if (staffType == 'Sales Executive')
+            "SALES_EXECUTIVE_NAME": selectedExecutive,
         });
         print("Loaded transfer document created with ID: $LdocumentId");
       } catch (e) {
@@ -468,11 +498,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
           "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
-              (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-              (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) ? commonId : unloadedTransferId,
+                  (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) >
+                      0 ||
+                  (int.tryParse(loadedEmptyFiveGallonBottleController.text) ??
+                          0) >
+                      0)
+              ? commonId
+              : unloadedTransferId,
           "ID": UdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE":
+              int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+              int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -482,7 +519,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_DATE": '',
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
-          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+          if (staffType == 'Sales Executive')
+            "SALES_EXECUTIVE_NAME": selectedExecutive,
         });
         print("Unloaded transfer document created with ID: $UdocumentId");
       } catch (e) {
@@ -502,7 +540,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       List<Map<String, dynamic>> loadedProducts,
       String commonId,
       String loadedTransferId) async {
-
     for (var product in loadedProductsWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
 
@@ -512,15 +549,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferType': 'LOADED',
-        'transferId': (unloadedList.any((p) => p.controller.text.isNotEmpty && int.parse(p.controller.text) > 0))
-            ? commonId : loadedTransferId,
+        'transferId': (unloadedList.any((p) =>
+                p.controller.text.isNotEmpty &&
+                int.parse(p.controller.text) > 0))
+            ? commonId
+            : loadedTransferId,
       });
 
       // Fetch required documents
-      QuerySnapshot productionUnitQuery = await db.collection("STOCKS")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
+      QuerySnapshot productionUnitQuery = await db
+          .collection("STOCKS")
+          .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+          .get();
 
-      QuerySnapshot warehouseQuery = await db.collection("STOCKS")
+      QuerySnapshot warehouseQuery = await db
+          .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .get();
@@ -530,18 +573,22 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // IMPORTANT: First update inventory documents
         // This establishes the source of truth
-        await _updateInventoryDocuments(product.productId, -quantityToTransfer, product.productName);
+        await _updateInventoryDocuments(
+            product.productId, -quantityToTransfer, product.productName);
 
         // Update Production Unit stock
-        await _updateProductionUnitStock(productionUnitDocId, product.productId, -quantityToTransfer);
+        await _updateProductionUnitStock(
+            productionUnitDocId, product.productId, -quantityToTransfer);
 
         // Update Warehouse stock if exists - Now will sync with inventory
         if (warehouseQuery.docs.isNotEmpty) {
-          await _updateWarehouseStock(warehouseQuery.docs.first.id, product.productId, -quantityToTransfer);
+          await _updateWarehouseStock(warehouseQuery.docs.first.id,
+              product.productId, -quantityToTransfer);
         }
 
         // Update recipient stock (Route or Sales Executive)
-        await _updateRecipientStock(product.productId, quantityToTransfer, product.productName, product.productCategory);
+        await _updateRecipientStock(product.productId, quantityToTransfer,
+            product.productName, product.productCategory);
       }
     }
   }
@@ -552,7 +599,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       List<Map<String, dynamic>> unloadedProducts,
       String commonId,
       String unloadedTransferId) async {
-
     for (var product in unloadedProductsWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
 
@@ -562,40 +608,53 @@ class DbProviderForStoreOperator with ChangeNotifier {
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferType': 'UNLOADED',
-        'transferId': (loadingList.any((p) => p.controller.text.isNotEmpty && int.parse(p.controller.text) > 0))
-            ? commonId : unloadedTransferId,
+        'transferId': (loadingList.any((p) =>
+                p.controller.text.isNotEmpty &&
+                int.parse(p.controller.text) > 0))
+            ? commonId
+            : unloadedTransferId,
       });
 
       // Decrease stock from source (Route or Sales Executive)
-      await _updateRecipientStock(product.productId, -quantityToTransfer, product.productName, product.productCategory);
+      await _updateRecipientStock(product.productId, -quantityToTransfer,
+          product.productName, product.productCategory);
 
       // Update Production Unit stock
-      QuerySnapshot productionUnitQuery = await db.collection("STOCKS")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
+      QuerySnapshot productionUnitQuery = await db
+          .collection("STOCKS")
+          .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+          .get();
 
       if (productionUnitQuery.docs.isNotEmpty) {
         // Update Production Unit
-        await _updateProductionUnitStock(productionUnitQuery.docs.first.id, product.productId, quantityToTransfer);
+        await _updateProductionUnitStock(productionUnitQuery.docs.first.id,
+            product.productId, quantityToTransfer);
 
         // Update inventory
-        await _updateInventoryDocuments(product.productId, quantityToTransfer, product.productName);
+        await _updateInventoryDocuments(
+            product.productId, quantityToTransfer, product.productName);
       }
 
       // Update warehouse stock
-      QuerySnapshot warehouseQuery = await db.collection("STOCKS")
+      QuerySnapshot warehouseQuery = await db
+          .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
+          .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
+          .get();
 
       if (warehouseQuery.docs.isNotEmpty) {
-        await _updateWarehouseStock(warehouseQuery.docs.first.id, product.productId, quantityToTransfer);
+        await _updateWarehouseStock(warehouseQuery.docs.first.id,
+            product.productId, quantityToTransfer);
       }
     }
   }
 
 // Helper function to update production unit stock
-  Future<void> _updateProductionUnitStock(String docId, String productId, int quantityChange) async {
+  Future<void> _updateProductionUnitStock(
+      String docId, String productId, int quantityChange) async {
     try {
-      DocumentSnapshot prodDoc = await db.collection("STOCKS")
+      DocumentSnapshot prodDoc = await db
+          .collection("STOCKS")
           .doc(docId)
           .collection("PRODUCTS")
           .doc(productId)
@@ -605,7 +664,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         int currentStock = prodDoc.get("STOCK") ?? 0;
         int newStock = currentStock + quantityChange;
 
-        await db.collection("STOCKS")
+        await db
+            .collection("STOCKS")
             .doc(docId)
             .collection("PRODUCTS")
             .doc(productId)
@@ -614,7 +674,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         print("Production Unit stock updated from $currentStock to $newStock");
       } else if (quantityChange > 0) {
         // Only create new document if adding stock
-        await db.collection("STOCKS")
+        await db
+            .collection("STOCKS")
             .doc(docId)
             .collection("PRODUCTS")
             .doc(productId)
@@ -623,7 +684,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "PRODUCT_NAME": prodDoc["PRODUCT_NAME"] ?? "",
           "PRODUCT_CATEGORY": prodDoc["PRODUCT_CATEGORY"] ?? ""
         });
-        print("New Production Unit product created with stock: $quantityChange");
+        print(
+            "New Production Unit product created with stock: $quantityChange");
       }
     } catch (e) {
       print("Error updating production unit stock: $e");
@@ -631,10 +693,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 // Helper function to update warehouse stock
-  Future<void> _updateWarehouseStock(String docId, String productId, int quantityChange) async {
+  Future<void> _updateWarehouseStock(
+      String docId, String productId, int quantityChange) async {
     try {
       // First, update the warehouse stock
-      DocumentSnapshot doc = await db.collection("STOCKS")
+      DocumentSnapshot doc = await db
+          .collection("STOCKS")
           .doc(docId)
           .collection("PRODUCTS")
           .doc(productId)
@@ -647,35 +711,42 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // IMPORTANT: Make sure warehouse stock exactly matches the inventory
         // Get the current inventory quantity to ensure warehouse matches it
-        QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
+        QuerySnapshot inventoryQuery = await db
+            .collection("STOCK_TRANSFER")
             .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
             .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
             .get();
 
         if (inventoryQuery.docs.isNotEmpty) {
           var inventoryDoc = inventoryQuery.docs.first;
-          List<dynamic> otherProducts = inventoryDoc.get("OTHER_PRODUCTS") ?? [];
-          int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
+          List<dynamic> otherProducts =
+              inventoryDoc.get("OTHER_PRODUCTS") ?? [];
+          int productIndex = otherProducts
+              .indexWhere((item) => item['productId'] == productId);
 
           if (productIndex >= 0) {
             // Get the current inventory quantity
-            int inventoryQuantity = otherProducts[productIndex]['quantity'] ?? 0;
+            int inventoryQuantity =
+                otherProducts[productIndex]['quantity'] ?? 0;
 
             // Set warehouse stock to exactly match inventory after changes
             // This ensures synchronization between inventory and warehouse
-            await db.collection("STOCKS")
+            await db
+                .collection("STOCKS")
                 .doc(docId)
                 .collection("PRODUCTS")
                 .doc(productId)
                 .update({
-              "STOCK": inventoryQuantity,  // Use exact inventory quantity
+              "STOCK": inventoryQuantity, // Use exact inventory quantity
               "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
             });
 
-            print("Warehouse stock synchronized with inventory: product $productId, new stock: $inventoryQuantity");
+            print(
+                "Warehouse stock synchronized with inventory: product $productId, new stock: $inventoryQuantity");
           } else {
             // If not found in inventory but we're adding stock, create with the change amount
-            await db.collection("STOCKS")
+            await db
+                .collection("STOCKS")
                 .doc(docId)
                 .collection("PRODUCTS")
                 .doc(productId)
@@ -684,11 +755,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
               "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
             });
 
-            print("Warehouse stock updated from $currentStock to $newStock for product $productId (not in inventory)");
+            print(
+                "Warehouse stock updated from $currentStock to $newStock for product $productId (not in inventory)");
           }
         } else {
           // Fallback if inventory document not found
-          await db.collection("STOCKS")
+          await db
+              .collection("STOCKS")
               .doc(docId)
               .collection("PRODUCTS")
               .doc(productId)
@@ -697,43 +770,53 @@ class DbProviderForStoreOperator with ChangeNotifier {
             "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
           });
 
-          print("Warehouse stock updated from $currentStock to $newStock for product $productId (no inventory doc)");
+          print(
+              "Warehouse stock updated from $currentStock to $newStock for product $productId (no inventory doc)");
         }
       } else if (quantityChange > 0) {
         // Only create new document if adding stock
-        QuerySnapshot productQuery = await db.collection("PRODUCTS").where("PRODUCT_ID", isEqualTo: productId).get();
+        QuerySnapshot productQuery = await db
+            .collection("PRODUCTS")
+            .where("PRODUCT_ID", isEqualTo: productId)
+            .get();
         String productName = "";
         String productCategory = "";
 
         if (productQuery.docs.isNotEmpty) {
           productName = productQuery.docs.first.get("NAME") ?? "";
-          productCategory = productQuery.docs.first.get("PRODUCT_CATEGORY") ?? "";
+          productCategory =
+              productQuery.docs.first.get("PRODUCT_CATEGORY") ?? "";
         }
 
         // Get inventory quantity if exists
         int stockQuantity = quantityChange;
-        QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
+        QuerySnapshot inventoryQuery = await db
+            .collection("STOCK_TRANSFER")
             .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
             .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
             .get();
 
         if (inventoryQuery.docs.isNotEmpty) {
           var inventoryDoc = inventoryQuery.docs.first;
-          List<dynamic> otherProducts = inventoryDoc.get("OTHER_PRODUCTS") ?? [];
-          int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
+          List<dynamic> otherProducts =
+              inventoryDoc.get("OTHER_PRODUCTS") ?? [];
+          int productIndex = otherProducts
+              .indexWhere((item) => item['productId'] == productId);
 
           if (productIndex >= 0) {
             // Use inventory quantity
-            stockQuantity = otherProducts[productIndex]['quantity'] ?? quantityChange;
+            stockQuantity =
+                otherProducts[productIndex]['quantity'] ?? quantityChange;
           }
         }
 
-        await db.collection("STOCKS")
+        await db
+            .collection("STOCKS")
             .doc(docId)
             .collection("PRODUCTS")
             .doc(productId)
             .set({
-          "STOCK": stockQuantity,  // Use inventory quantity or the change amount
+          "STOCK": stockQuantity, // Use inventory quantity or the change amount
           "PRODUCT_NAME": productName,
           "PRODUCT_CATEGORY": productCategory,
           "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
@@ -743,18 +826,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
       } else {
         print("Cannot decrement stock for non-existent product: $productId");
       }
-
     } catch (e) {
       print("Error updating warehouse: $e");
     }
   }
 
 // Helper function to update inventory documents
-  Future<void> _updateInventoryDocuments(String productId, int quantityChange, String productName) async {
+  Future<void> _updateInventoryDocuments(
+      String productId, int quantityChange, String productName) async {
     try {
       // Update the inventory document directly with the quantity change
       // This ensures inventory is updated correctly regardless of warehouse values
-      QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot inventoryQuery = await db
+          .collection("STOCK_TRANSFER")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
           .get();
@@ -762,7 +846,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (inventoryQuery.docs.isNotEmpty) {
         var doc = inventoryQuery.docs.first;
         List<dynamic> otherProducts = doc.get("OTHER_PRODUCTS") ?? [];
-        int productIndex = otherProducts.indexWhere((item) => item['productId'] == productId);
+        int productIndex =
+            otherProducts.indexWhere((item) => item['productId'] == productId);
 
         if (productIndex >= 0) {
           // Use a temporary list to avoid direct modification
@@ -772,7 +857,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           int currentQuantity = updatedProducts[productIndex]['quantity'] ?? 0;
           int newQuantity = currentQuantity + quantityChange;
 
-          print("Inventory before update - product: $productName, current quantity: $currentQuantity, change: $quantityChange, new quantity: $newQuantity");
+          print(
+              "Inventory before update - product: $productName, current quantity: $currentQuantity, change: $quantityChange, new quantity: $newQuantity");
 
           // Update the quantity
           updatedProducts[productIndex] = {
@@ -781,11 +867,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
           };
 
           // Update the document
-          await db.collection("STOCK_TRANSFER").doc(doc.id).update({
-            "OTHER_PRODUCTS": updatedProducts
-          });
+          await db
+              .collection("STOCK_TRANSFER")
+              .doc(doc.id)
+              .update({"OTHER_PRODUCTS": updatedProducts});
 
-          print("Inventory updated - product: $productName, new quantity: $newQuantity");
+          print(
+              "Inventory updated - product: $productName, new quantity: $newQuantity");
         } else if (quantityChange > 0) {
           // Only add new product if adding stock
           List<dynamic> updatedProducts = List.from(otherProducts);
@@ -795,10 +883,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
             'quantity': quantityChange
           });
 
-          await db.collection("STOCK_TRANSFER").doc(doc.id).update({
-            "OTHER_PRODUCTS": updatedProducts
-          });
-          print("New product added to inventory with quantity: $quantityChange");
+          await db
+              .collection("STOCK_TRANSFER")
+              .doc(doc.id)
+              .update({"OTHER_PRODUCTS": updatedProducts});
+          print(
+              "New product added to inventory with quantity: $quantityChange");
         }
       }
     } catch (e) {
@@ -807,27 +897,32 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 // Helper function to update recipient stock (Route or Sales Executive)
-  Future<void> _updateRecipientStock(String productId, int quantityChange, String productName, String productCategory) async {
+  Future<void> _updateRecipientStock(String productId, int quantityChange,
+      String productName, String productCategory) async {
     try {
       if (staffType == 'Route') {
-        QuerySnapshot routeQuery = await db.collection("STOCKS")
+        QuerySnapshot routeQuery = await db
+            .collection("STOCKS")
             .where("TYPE", isEqualTo: "Route")
             .where("TYPE_NAME", isEqualTo: selectedRoute)
             .get();
 
         if (routeQuery.docs.isNotEmpty) {
           String docId = routeQuery.docs.first.id;
-          await _updateStockDocument(docId, productId, quantityChange, productName, productCategory);
+          await _updateStockDocument(
+              docId, productId, quantityChange, productName, productCategory);
         }
       } else if (staffType == "Sales Executive") {
-        QuerySnapshot execQuery = await db.collection("STOCKS")
+        QuerySnapshot execQuery = await db
+            .collection("STOCKS")
             .where("TYPE", isEqualTo: "Sales Executive")
             .where("TYPE_NAME", isEqualTo: selectedExecutive)
             .get();
 
         if (execQuery.docs.isNotEmpty) {
           String docId = execQuery.docs.first.id;
-          await _updateStockDocument(docId, productId, quantityChange, productName, productCategory);
+          await _updateStockDocument(
+              docId, productId, quantityChange, productName, productCategory);
         }
       }
     } catch (e) {
@@ -836,24 +931,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 // Generic function to update stock document
-  Future<void> _updateStockDocument(String docId, String productId, int quantityChange,
-      String productName, String productCategory) async {
+  Future<void> _updateStockDocument(String docId, String productId,
+      int quantityChange, String productName, String productCategory) async {
     try {
-      DocumentSnapshot doc = await db.collection("STOCKS")
+      DocumentSnapshot doc = await db
+          .collection("STOCKS")
           .doc(docId)
           .collection("PRODUCTS")
           .doc(productId)
           .get();
 
       if (doc.exists) {
-        await db.collection("STOCKS")
+        await db
+            .collection("STOCKS")
             .doc(docId)
             .collection("PRODUCTS")
             .doc(productId)
             .update({"STOCK": FieldValue.increment(quantityChange)});
       } else if (quantityChange > 0) {
         // Only create new document if adding stock
-        await db.collection("STOCKS")
+        await db
+            .collection("STOCKS")
             .doc(docId)
             .collection("PRODUCTS")
             .doc(productId)
@@ -870,7 +968,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<String> _getFilledBottleProductId() async {
     try {
-      QuerySnapshot filledBottleQuery = await db.collection("PRODUCTS")
+      QuerySnapshot filledBottleQuery = await db
+          .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
           .get();
 
@@ -897,19 +996,25 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String filledBottleProductId = await _getFilledBottleProductId();
       String emptyBottleProductId = "1743759795190";
 
-      int loadedFilledBottles = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
-      int loadedEmptyBottles = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+      int loadedFilledBottles =
+          int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+      int loadedEmptyBottles =
+          int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
 
-      print("DEBUGGING: Updating recipient with filled bottles: $loadedFilledBottles, empty bottles: $loadedEmptyBottles");
-      print("DEBUGGING: Staff type: $staffType, Route: $selectedRoute, Executive: $selectedExecutive");
+      print(
+          "DEBUGGING: Updating recipient with filled bottles: $loadedFilledBottles, empty bottles: $loadedEmptyBottles");
+      print(
+          "DEBUGGING: Staff type: $staffType, Route: $selectedRoute, Executive: $selectedExecutive");
 
       if (staffType == 'Route') {
-        QuerySnapshot routeQuery = await db.collection("STOCKS")
+        QuerySnapshot routeQuery = await db
+            .collection("STOCKS")
             .where("TYPE", isEqualTo: "Route")
             .where("TYPE_NAME", isEqualTo: selectedRoute)
             .get();
 
-        print("DEBUGGING: Found ${routeQuery.docs.length} matching route documents");
+        print(
+            "DEBUGGING: Found ${routeQuery.docs.length} matching route documents");
 
         if (routeQuery.docs.isNotEmpty) {
           String docId = routeQuery.docs.first.id;
@@ -918,9 +1023,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // Update filled bottles
           if (loadedFilledBottles > 0 && filledBottleProductId != null) {
             print("DEBUGGING: Updating filled bottles for route");
-            await _updateStockDocument(docId, filledBottleProductId, loadedFilledBottles, "Filled Fivegallon Bottle", "Five Gallon Bottle");
+            await _updateStockDocument(
+                docId,
+                filledBottleProductId,
+                loadedFilledBottles,
+                "Filled Fivegallon Bottle",
+                "Five Gallon Bottle");
             await db.collection("STOCKS").doc(docId).update({
-              "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(loadedFilledBottles),
+              "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                  FieldValue.increment(loadedFilledBottles),
               "LAST_UPDATED": DateTime.now()
             });
             print("DEBUGGING: Route filled bottles updated");
@@ -929,9 +1040,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // Update empty bottles
           if (loadedEmptyBottles > 0) {
             print("DEBUGGING: Updating empty bottles for route");
-            await _updateStockDocument(docId, emptyBottleProductId, loadedEmptyBottles, "Empty Fivegallon Bottle", "Five Gallon Bottle");
+            await _updateStockDocument(
+                docId,
+                emptyBottleProductId,
+                loadedEmptyBottles,
+                "Empty Fivegallon Bottle",
+                "Five Gallon Bottle");
             await db.collection("STOCKS").doc(docId).update({
-              "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(loadedEmptyBottles),
+              "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                  FieldValue.increment(loadedEmptyBottles),
               "LAST_UPDATED": DateTime.now()
             });
             print("DEBUGGING: Route empty bottles updated");
@@ -940,12 +1057,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
           print("DEBUGGING: No matching route found for $selectedRoute");
         }
       } else if (staffType == "Sales Executive") {
-        QuerySnapshot execQuery = await db.collection("STOCKS")
+        QuerySnapshot execQuery = await db
+            .collection("STOCKS")
             .where("TYPE", isEqualTo: "Sales Executive")
             .where("TYPE_NAME", isEqualTo: selectedExecutive)
             .get();
 
-        print("DEBUGGING: Found ${execQuery.docs.length} matching executive documents");
+        print(
+            "DEBUGGING: Found ${execQuery.docs.length} matching executive documents");
 
         if (execQuery.docs.isNotEmpty) {
           String docId = execQuery.docs.first.id;
@@ -954,9 +1073,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // Update filled bottles
           if (loadedFilledBottles > 0 && filledBottleProductId != null) {
             print("DEBUGGING: Updating filled bottles for executive");
-            await _updateStockDocument(docId, filledBottleProductId, loadedFilledBottles, "Filled Fivegallon Bottle", "Five Gallon Bottle");
+            await _updateStockDocument(
+                docId,
+                filledBottleProductId,
+                loadedFilledBottles,
+                "Filled Fivegallon Bottle",
+                "Five Gallon Bottle");
             await db.collection("STOCKS").doc(docId).update({
-              "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(loadedFilledBottles),
+              "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                  FieldValue.increment(loadedFilledBottles),
               "LAST_UPDATED": DateTime.now()
             });
             print("DEBUGGING: Executive filled bottles updated");
@@ -965,15 +1090,22 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // Update empty bottles
           if (loadedEmptyBottles > 0) {
             print("DEBUGGING: Updating empty bottles for executive");
-            await _updateStockDocument(docId, emptyBottleProductId, loadedEmptyBottles, "Empty Fivegallon Bottle", "Five Gallon Bottle");
+            await _updateStockDocument(
+                docId,
+                emptyBottleProductId,
+                loadedEmptyBottles,
+                "Empty Fivegallon Bottle",
+                "Five Gallon Bottle");
             await db.collection("STOCKS").doc(docId).update({
-              "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(loadedEmptyBottles),
+              "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                  FieldValue.increment(loadedEmptyBottles),
               "LAST_UPDATED": DateTime.now()
             });
             print("DEBUGGING: Executive empty bottles updated");
           }
         } else {
-          print("DEBUGGING: No matching executive found for $selectedExecutive");
+          print(
+              "DEBUGGING: No matching executive found for $selectedExecutive");
         }
       }
 
@@ -982,23 +1114,28 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error updating recipient's five gallon bottle stock: $e");
     }
   }
+
   Future<void> _updateLoadedFiveGallonBottleStock() async {
     try {
       // 1. Production Unit inventory കളക്ഷനിൽ നിന്ന് അപ്ഡേറ്റ് ചെയ്യുക
-      QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot inventoryQuery = await db
+          .collection("STOCK_TRANSFER")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
           .get();
 
-      int loadedFilledBottles = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
-      int loadedEmptyBottles = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+      int loadedFilledBottles =
+          int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+      int loadedEmptyBottles =
+          int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
 
       // 2. Production Unit inventory
       if (inventoryQuery.docs.isNotEmpty) {
         String inventoryDocId = inventoryQuery.docs.first.id;
 
         await db.collection("STOCK_TRANSFER").doc(inventoryDocId).update({
-          'FILLED_FIVE_GALLON_BOTTLE': FieldValue.increment(-loadedFilledBottles),
+          'FILLED_FIVE_GALLON_BOTTLE':
+              FieldValue.increment(-loadedFilledBottles),
           'EMPTY_FIVE_GALLON_BOTTLE': FieldValue.increment(-loadedEmptyBottles),
           'LAST_UPDATED': DateTime.now(),
         });
@@ -1007,7 +1144,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       // 3. Production Unit warehouse
-      QuerySnapshot warehouseQuery = await db.collection("STOCKS")
+      QuerySnapshot warehouseQuery = await db
+          .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .get();
@@ -1017,8 +1155,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // Update warehouse main document
         await db.collection("STOCKS").doc(warehouseId).update({
-          'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-loadedFilledBottles),
-          'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-loadedEmptyBottles),
+          'FILLED_FIVE_GALLON_BOTTLE_STOCK':
+              FieldValue.increment(-loadedFilledBottles),
+          'EMPTY_FIVE_GALLON_BOTTLE_STOCK':
+              FieldValue.increment(-loadedEmptyBottles),
           'LAST_UPDATED': DateTime.now()
         });
 
@@ -1027,14 +1167,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String emptyBottleProductId = "1743759795190";
 
         if (filledBottleProductId != null && loadedFilledBottles > 0) {
-          DocumentSnapshot filledBottleDoc = await db.collection("STOCKS")
+          DocumentSnapshot filledBottleDoc = await db
+              .collection("STOCKS")
               .doc(warehouseId)
               .collection("PRODUCTS")
               .doc(filledBottleProductId)
               .get();
 
           if (filledBottleDoc.exists) {
-            await db.collection("STOCKS")
+            await db
+                .collection("STOCKS")
                 .doc(warehouseId)
                 .collection("PRODUCTS")
                 .doc(filledBottleProductId)
@@ -1046,14 +1188,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
 
         if (loadedEmptyBottles > 0) {
-          DocumentSnapshot emptyBottleDoc = await db.collection("STOCKS")
+          DocumentSnapshot emptyBottleDoc = await db
+              .collection("STOCKS")
               .doc(warehouseId)
               .collection("PRODUCTS")
               .doc(emptyBottleProductId)
               .get();
 
           if (emptyBottleDoc.exists) {
-            await db.collection("STOCKS")
+            await db
+                .collection("STOCKS")
                 .doc(warehouseId)
                 .collection("PRODUCTS")
                 .doc(emptyBottleProductId)
@@ -1066,7 +1210,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       await _updateRecipientFiveGallonBottleStock();
-
     } catch (e) {
       print("Error updating loaded five gallon bottle stock: $e");
     }
@@ -1074,7 +1217,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> _updateUnloadedFiveGallonBottleStock() async {
     try {
-      QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot inventoryQuery = await db
+          .collection("STOCK_TRANSFER")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
           .get();
@@ -1082,13 +1226,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (inventoryQuery.docs.isNotEmpty) {
         String inventoryDocId = inventoryQuery.docs.first.id;
 
-        int unloadedFilledBottles = int.tryParse(unloadedFiveGallonBottleController.text) ?? 0;
-        int unloadedEmptyBottles = int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
+        int unloadedFilledBottles =
+            int.tryParse(unloadedFiveGallonBottleController.text) ?? 0;
+        int unloadedEmptyBottles =
+            int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
 
         // Use FieldValue.increment for adding back to inventory
         await db.collection("STOCK_TRANSFER").doc(inventoryDocId).update({
-          'FILLED_FIVE_GALLON_BOTTLE': FieldValue.increment(unloadedFilledBottles),
-          'EMPTY_FIVE_GALLON_BOTTLE': FieldValue.increment(unloadedEmptyBottles),
+          'FILLED_FIVE_GALLON_BOTTLE':
+              FieldValue.increment(unloadedFilledBottles),
+          'EMPTY_FIVE_GALLON_BOTTLE':
+              FieldValue.increment(unloadedEmptyBottles),
           'LAST_UPDATED': DateTime.now(),
         });
       }
@@ -1102,7 +1250,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("==== VERIFYING STOCK CONSISTENCY ====");
 
       // Get inventory data
-      QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot inventoryQuery = await db
+          .collection("STOCK_TRANSFER")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
           .get();
@@ -1113,10 +1262,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       var inventoryDoc = inventoryQuery.docs.first;
-      List<dynamic> inventoryProducts = inventoryDoc.get("OTHER_PRODUCTS") ?? [];
+      List<dynamic> inventoryProducts =
+          inventoryDoc.get("OTHER_PRODUCTS") ?? [];
 
       // Get warehouse data
-      QuerySnapshot warehouseQuery = await db.collection("STOCKS")
+      QuerySnapshot warehouseQuery = await db
+          .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
           .get();
@@ -1133,7 +1284,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String productId = invProduct['productId'];
         int invQuantity = invProduct['quantity'] ?? 0;
 
-        DocumentSnapshot warehouseProductDoc = await db.collection("STOCKS")
+        DocumentSnapshot warehouseProductDoc = await db
+            .collection("STOCKS")
             .doc(warehouseDocId)
             .collection("PRODUCTS")
             .doc(productId)
@@ -1143,11 +1295,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
           int warehouseQuantity = warehouseProductDoc.get("STOCK") ?? 0;
 
           if (invQuantity != warehouseQuantity) {
-            print("MISMATCH FOUND: Product ${invProduct['productName']} (ID: $productId)");
+            print(
+                "MISMATCH FOUND: Product ${invProduct['productName']} (ID: $productId)");
             print("  Inventory: $invQuantity, Warehouse: $warehouseQuantity");
 
             // Fix the mismatch by updating warehouse to match inventory
-            await db.collection("STOCKS")
+            await db
+                .collection("STOCKS")
                 .doc(warehouseDocId)
                 .collection("PRODUCTS")
                 .doc(productId)
@@ -1156,12 +1310,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
               "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
             });
 
-            print("  FIXED: Warehouse updated to match inventory ($invQuantity)");
+            print(
+                "  FIXED: Warehouse updated to match inventory ($invQuantity)");
           } else {
-            print("✓ Product ${invProduct['productName']} consistent: $invQuantity");
+            print(
+                "✓ Product ${invProduct['productName']} consistent: $invQuantity");
           }
         } else {
-          print("WARNING: Product ${invProduct['productName']} exists in inventory but not in warehouse!");
+          print(
+              "WARNING: Product ${invProduct['productName']} exists in inventory but not in warehouse!");
         }
       }
 
@@ -1170,10 +1327,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error verifying stock consistency: $e");
     }
   }
-
-
-
-
 
 // Create transfer document
   Future<void> _createTransferDocument(
@@ -2908,10 +3061,51 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // check id user exist.......
+Future<void> loadSavedStaffDetails() async {
+  try {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedPhone = prefs.getString('staffPhoneNumber');
+    String? savedRegionId = prefs.getString('staffRegionId');
+    String? staffRegion = prefs.getString('staffRegionName');
+    String? staffName = prefs.getString('staffName');
+    String? staffImage = prefs.getString('staffImage');
+    String? staffId = prefs.getString('staffId');
+    
+    print("Saved Phone: $savedPhone");
+    print("Saved Region ID: $savedRegionId");
+    print("Saved Region Name: $staffRegion");
+    print("Saved Staff Name: $staffName");
+    
+    if (savedPhone != null && savedPhone.isNotEmpty) {
+      if (savedRegionId != null && savedRegionId.isNotEmpty) {
+        currentStaffDetails = StaffDetailsClass(
+          'Store Operator',
+          staffId ?? '',
+          staffRegion ?? '',
+          savedRegionId,
+          '', // staffEmployeeId
+          '', // staffEmiratesId
+          staffName ?? '',
+          staffImage ?? '',
+          savedPhone,
+          '', // staffWhatsappNumber
+          [], // staffRoute
+          [], // staffRouteId
+          'YES', // activeCustomer
+        );
+        
+        await fetchSalesExecutives();
+        await getRoutes();
+      }
+    }
+  } catch (e) {
+    print('Error loading saved staff details: $e');
+  }
+}
 
   Future<bool> checkStoreOperatorExists(BuildContext context) async {
     final authValue =
-    Provider.of<AuthProviderForStoreOperator>(context, listen: false);
+        Provider.of<AuthProviderForStoreOperator>(context, listen: false);
     String enteredPhoneNumber = authValue.mobileController.text.trim();
 
     try {
@@ -3302,10 +3496,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // Get all transfer documents
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
-        .where("TRANSFER_STATUS", isEqualTo:"Pending")
+        .where("TRANSFER_STATUS", isEqualTo: "Pending")
         .where("ADDED_BY_TYPE",
-            whereIn: ["Store Operator", "Store Manager"])
-      .get();
+            whereIn: ["Store Operator", "Store Manager"]).get();
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
@@ -3439,7 +3632,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where("STAFF_REGION_ID",
               isEqualTo: currentStaffDetails?.staffRegionId)
           .get();
-      print("Fetching sales executives for region: ${currentStaffDetails?.staffRegionId}");
+      print(
+          "Fetching sales executives for region: ${currentStaffDetails?.staffRegionId}");
 
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
@@ -3471,7 +3665,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final db = FirebaseFirestore.instance;
 
       // Get all documents from STOCK_TRANSFER collection
-      QuerySnapshot transferSnapshot = await db.collection("STOCK_TRANSFER").get();
+      QuerySnapshot transferSnapshot =
+          await db.collection("STOCK_TRANSFER").get();
       print("Total documents: ${transferSnapshot.docs.length}");
 
       // Debug selected filters
@@ -3498,15 +3693,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Check date range filter
         if (fromDate != null && toDate != null) {
           // Format dates to compare only year, month, day (not time)
-          DateTime docDateOnly = DateTime(docDate.year, docDate.month, docDate.day);
-          DateTime fromDateOnly = DateTime(fromDate!.year, fromDate!.month, fromDate!.day);
-          DateTime toDateOnly = DateTime(toDate!.year, toDate!.month, toDate!.day);
+          DateTime docDateOnly =
+              DateTime(docDate.year, docDate.month, docDate.day);
+          DateTime fromDateOnly =
+              DateTime(fromDate!.year, fromDate!.month, fromDate!.day);
+          DateTime toDateOnly =
+              DateTime(toDate!.year, toDate!.month, toDate!.day);
 
           // Add one day to make the range inclusive
           DateTime toDatePlusOne = toDateOnly.add(Duration(days: 1));
 
           // Skip if outside date range (using the same logic as in manager code)
-          if (docDateOnly.isBefore(fromDateOnly) || !docDateOnly.isBefore(toDatePlusOne)) {
+          if (docDateOnly.isBefore(fromDateOnly) ||
+              !docDateOnly.isBefore(toDatePlusOne)) {
             continue;
           }
         }
@@ -3518,9 +3717,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Check if the selected product is a five gallon bottle
         bool isFiveGallonProduct = false;
         if (productFilter.isNotEmpty) {
-          isFiveGallonProduct = productFilter.toLowerCase().contains("five gallon") ||
-              productFilter.toLowerCase().contains("5 gallon") ||
-              productFilter.toLowerCase().contains("5-gallon");
+          isFiveGallonProduct =
+              productFilter.toLowerCase().contains("five gallon") ||
+                  productFilter.toLowerCase().contains("5 gallon") ||
+                  productFilter.toLowerCase().contains("5-gallon");
         }
 
         // Filter based on selected option (Sales Executive or Routes)
@@ -3532,12 +3732,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // Check executive name
           if (selectedExecutive.isNotEmpty) {
             String executiveName = (data['SALES_EXECUTIVE_NAME'] ?? '').trim();
-            if (!executiveName.toLowerCase().contains(selectedExecutive.toLowerCase())) {
+            if (!executiveName
+                .toLowerCase()
+                .contains(selectedExecutive.toLowerCase())) {
               continue;
             }
           }
-        }
-        else if (selectedOptionForReport == 'Routes') {
+        } else if (selectedOptionForReport == 'Routes') {
           if (transferTo.toLowerCase() != "route".toLowerCase()) {
             continue;
           }
@@ -3545,15 +3746,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // Check route number
           if (selectedForStock.isNotEmpty) {
             String routeNumber = (data['ROUTE_NUMBER'] ?? '').trim();
-            if (!routeNumber.toLowerCase().contains(selectedForStock.toLowerCase())) {
+            if (!routeNumber
+                .toLowerCase()
+                .contains(selectedForStock.toLowerCase())) {
               continue;
             }
           }
         }
 
         // Format date and time
-        String formattedDate = "${docDate.day}/${docDate.month}/${docDate.year}";
-        String formattedTime = "${docDate.hour.toString().padLeft(2, '0')}:${docDate.minute.toString().padLeft(2, '0')} ${docDate.hour >= 12 ? 'PM' : 'AM'}";
+        String formattedDate =
+            "${docDate.day}/${docDate.month}/${docDate.year}";
+        String formattedTime =
+            "${docDate.hour.toString().padLeft(2, '0')}:${docDate.minute.toString().padLeft(2, '0')} ${docDate.hour >= 12 ? 'PM' : 'AM'}";
 
         // Get transfer details
         String route = data['ROUTE_NUMBER'] ?? '';
@@ -3607,7 +3812,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               String transferType = product['transferType'] ?? '';
 
               // Skip if product filter applied and doesn't match
-              if (isProductFilterApplied && productName.toLowerCase() != productFilter.toLowerCase()) {
+              if (isProductFilterApplied &&
+                  productName.toLowerCase() != productFilter.toLowerCase()) {
                 bool matchById = false;
                 if (productId.isNotEmpty && productId == productFilter) {
                   matchById = true;
@@ -3728,13 +3934,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           // Month name to number
           Map<String, int> months = {
-            'January': 1, 'February': 2, 'March': 3, 'April': 4,
-            'May': 5, 'June': 6, 'July': 7, 'August': 8,
-            'September': 9, 'October': 10, 'November': 11, 'December': 12
+            'January': 1,
+            'February': 2,
+            'March': 3,
+            'April': 4,
+            'May': 5,
+            'June': 6,
+            'July': 7,
+            'August': 8,
+            'September': 9,
+            'October': 10,
+            'November': 11,
+            'December': 12
           };
 
           int month = months[monthName] ?? 1;
-          return DateTime(int.parse(year), month, int.parse(day), hour, minute, second);
+          return DateTime(
+              int.parse(year), month, int.parse(day), hour, minute, second);
         } catch (e) {
           print("Date parsing error for document $docId: $e");
           return null;
@@ -3762,16 +3978,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
               productName: productName,
               quantity: quantity,
               productCategory: category,
-            transferType: ''
-          ));
+              transferType: ''));
         }
       }
     }
 
     return result;
   }
-
-
 
   List<String> getTableColumns() {
     List<String> columns = ['Date', 'Time'];
@@ -3820,7 +4033,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-
   void setSelectedOptionForReport(String option) {
     selectedOptionForReport = option;
     getTransferReport(); // Reload data with new option
@@ -3830,7 +4042,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 // priffrence ...
   Future<bool> loginWithMobile(String mobile) async {
     try {
-
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_PHONE_NUMBER', isEqualTo: mobile)
@@ -3839,7 +4050,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> userData =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
-
 
         await saveUserDataToPrefs(
             userData['staffId'], userData['staffName'], userData['staffPhone']);
