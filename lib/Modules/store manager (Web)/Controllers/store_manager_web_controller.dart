@@ -3105,6 +3105,70 @@ class StoreManagerWebProvider with ChangeNotifier {
     return 0.0;
   }
 
+
+  // add Inventory out ...
+
+  Future<void> addInventoryOut(BuildContext context) async {
+    try {
+      loadCurrentStaffDetails();
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      List<Map<String, dynamic>> productList = [];
+
+      for (var product in inventoryProducts) {
+        String productId = product.productId;
+        String quantity = quantityControllers[productId]?.text ?? "";
+
+        if (quantity.isNotEmpty) {
+          int quantityToAdd = int.parse(quantity);
+
+          productList.add({
+            "productId": productId,
+            "productName": product.productName,
+            "quantity": quantityToAdd,
+            "productCategory": product.productCategoryName
+          });
+        }
+      }
+
+      int filledFiveGallonCount = int.tryParse(filledFiveGallonBottle.text) ?? 0;
+      int emptyFiveGallonCount = int.tryParse(emptyFiveGallonBottle.text) ?? 0;
+
+      if (productList.isNotEmpty || filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
+        await db.collection("STOCK_TRANSFER").doc(documentId).set({
+          "ID": documentId,
+          "ADDED_DATE": DateTime.now(),
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "OTHER_PRODUCTS": productList,
+          "UNIT_NAME": selectedUnit,
+          "REGION_NAME": currentStaffDetails?.staffRegion,
+          "REGION_ID": currentStaffDetails?.staffRegionId,
+          "INVENTORY_STATUS": selectedCategory,
+          "REMARKS": remarckController.text,
+          "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
+          "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        });
+
+        clearAllControllers();
+      }
+    } catch (e) {
+      print("Error in addInventory: $e");
+    }
+  }
+
+
+  void clearAllControllers() {
+    filledFiveGallonBottle.clear();
+    emptyFiveGallonBottle.clear();
+    remarckController.clear();
+
+
+    quantityControllers.forEach((key, controller) {
+      controller.clear();
+    });
+  }
+
   // Add inventory...........
 
   Future<void> addInventory(BuildContext context) async {

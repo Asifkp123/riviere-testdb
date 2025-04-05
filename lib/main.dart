@@ -389,7 +389,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-        // Use builder only if you need to use library outside ScreenUtilInit context
+
         builder: (context, child) {
           return MaterialApp(
             scrollBehavior: NoBouncingScrollBehavior(),
@@ -409,7 +409,7 @@ class MyApp extends StatelessWidget {
 
             // home: LoginScreen(),
             // home: SplashScreen(),
-            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: LoginScreenForStoreManager(),

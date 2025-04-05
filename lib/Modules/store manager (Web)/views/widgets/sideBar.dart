@@ -55,6 +55,7 @@ class Sidebar extends StatelessWidget {
                 label: 'Stock Transfer',
                 selected: sidebarProvider.selectedIndex == 1,
                 onTap: () {
+                  value.fetchTransferData();
                   sidebarProvider.setSelectedIndex(1);
                   sidebarProvider.routeVisible = false;
                 },
@@ -67,9 +68,9 @@ class Sidebar extends StatelessWidget {
                 selected: sidebarProvider.selectedIndex == 2,
 
                 onTap:(){
-        sidebarProvider.setSelectedIndex(2);
-                 value. getWarehousePending();
-        }
+                 sidebarProvider.setSelectedIndex(2);
+                  value. getWarehousePending();
+                 }
               ),
               SidebarItem(
                 unselectedicon: "assets/storeManager/unselectedinventoryreport.png",
@@ -87,6 +88,7 @@ class Sidebar extends StatelessWidget {
                 onTap: (){
         sidebarProvider.setSelectedIndex(4);
             value. loadInventoryData();
+        showProfileLogoutDialog(context);
         }
               ),
               SidebarItem(
@@ -129,4 +131,121 @@ class Sidebar extends StatelessWidget {
       }
     );
   }
+}
+class ProfileDialog extends StatelessWidget {
+  final String name;
+  final String location;
+  final VoidCallback onLogout;
+  final VoidCallback onClose;
+
+  const ProfileDialog({
+    Key? key,
+    required this.name,
+    required this.location,
+    required this.onLogout,
+    required this.onClose,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      elevation: 0,
+      backgroundColor: Colors.white,
+      child: _buildDialogContent(context),
+    );
+  }
+
+  Widget _buildDialogContent(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      width: double.infinity,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Close button at top right
+          Align(
+            alignment: Alignment.topRight,
+            child: IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: onClose,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ),
+
+          // Name text
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Location text
+          Text(
+            location,
+            style: const TextStyle(
+              fontSize: 18,
+              color: Colors.black54,
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Logout button
+          SizedBox(
+            width: 200,
+            child: ElevatedButton(
+              onPressed: onLogout,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.red,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  side: const BorderSide(color: Colors.red),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              child: const Text(
+                'Logout',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+// Example of how to show the dialog
+void showProfileLogoutDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return ProfileDialog(
+        name: 'Abid Ali',
+        location: 'Abu Dhabi',
+        onLogout: () {
+          // Add your logout logic here
+          Navigator.of(context).pop();
+        },
+        onClose: () {
+          Navigator.of(context).pop();
+        },
+      );
+    },
+  );
 }
