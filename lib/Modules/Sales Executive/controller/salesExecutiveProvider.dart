@@ -635,11 +635,25 @@ fetchCustomerCategory(){
   String paymentMode="";
   String paymentTerm="";
   bool enquiryDndStatus=false;
-  String salesPaymentType = '';
-  void setSelectedPaymentType(String? value) {
-    salesPaymentType = value ?? '';
+  List<String> salesPaymentType = [];
+  Map<String, TextEditingController> salespaymentControllers = {};
+
+  void setSelectedPaymentType(String value) {
+    if (salesPaymentType.contains(value)) {
+      salesPaymentType.remove(value);
+      salespaymentControllers.remove(value);
+    } else {
+      salesPaymentType.add(value);
+      salespaymentControllers[value] = TextEditingController();
+    }
+    print("nhcbdfubfuvbdgb ${salesPaymentType}");
     notifyListeners();
   }
+  // String salesPaymentType = '';
+  // void setSelectedPaymentType(String? value) {
+  //   salesPaymentType = value ?? '';
+  //   notifyListeners();
+  // }
   setDndStatus(bool value){
     enquiryDndStatus=value;
     notifyListeners();
@@ -1013,7 +1027,8 @@ if(fromWhere == "NEW"){
     enquiryCustomerCreditLimitCt.text = customerDetails.creditLimit.toString();
     paymentMode = customerDetails.paymentMode;
     paymentTerm = customerDetails.paymentTerm;
-    salesPaymentType = customerDetails.paymentType;
+    // salesPaymentType = customerDetails.paymentType;
+    salesPaymentType = customerDetails.paymentType.split(',').map((e) => e.trim()).toList();
     isSameAsMobile = customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
@@ -1081,7 +1096,7 @@ if(fromWhere == "NEW"){
      paymentTerm="";
      enquiryDndStatus=false;
     isSameAsMobile=false;
-     salesPaymentType = '';
+     salesPaymentType =[];
     selectedCustomerCategory = '';
     for(var element in petBottleList){
       element.isSelected=false;
