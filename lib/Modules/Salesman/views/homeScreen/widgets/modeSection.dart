@@ -23,9 +23,9 @@ class Modesection extends StatelessWidget {
                 if(salesManPro.buildingsData!.buildings.isNotEmpty){
                   modeModel.toggleMode(); // Toggle the mode when tapped
                   if(modeModel.selectedMode == "Expand"){
-                    salesManPro.expandAllBuildings();
-                  }else{
                     salesManPro.collapseAllBuildings();
+                  }else{
+                    salesManPro.expandAllBuildings();
                   }
                 }
 

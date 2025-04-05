@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -302,7 +303,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                           );
                         },
                       ),
-
+                      petBottlesList.isEmpty?SizedBox():
                       Align(
                         alignment: Alignment.topLeft,
                         child: Padding(
@@ -700,38 +701,43 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
           child: transferStatus == "Closed"?
               SizedBox():
-          PrimaryButton_Widget(
-              text: "Approve",
-              onPressed: () => showDialog(
-                context: context,
-                builder: (context) =>
-                    AlertBox_ProcessCompletedForStoreOperator(
-                      onCancel: () {
-                        provider.backToPreviusDailyClosing();
-                      },
-                      onConfirm: ()async {
-                        executive == true?
-                        storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
-                        storeProvider.closedStockTranfer(selectedRoute!.transferId);
-                           provider.selectedIndex == 0
-                          ? {
-                              back(context),
-                              provider.backToPreviusDailyClosing(),
-                              provider.backToTransferStatusScreenForRoute(),
-                              provider
-                                  .backToPreviousrouteBottleStoreWebScreen(),
-                              provider.backToPreviousScreen(),
-                            }
-                          : {
-                              back(context),
-                              provider.backToPreviusDailyClosing(),
-                              provider.backToTransferStatusScreen(),
-                              provider.backToPreviousScreen(),
-                            };
-
-                      },
-                    ),
-              ))
+          Consumer<DbProviderForStoreOperator>(
+            builder: (context3,opera,child) {
+              return PrimaryButton_Widget(
+                  text: "Approve",
+                  onPressed: () => showDialog(
+                    context: context,
+                    builder: (context) =>
+                        AlertBox_ProcessCompletedForStoreOperator(
+                          onCancel: () {
+                            provider.backToPreviusDailyClosing();
+                          },
+                          onConfirm: ()async {
+                            executive == true?
+                            storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
+                            storeProvider.closedStockTranfer(selectedRoute!.transferId);
+                               provider.selectedIndex == 0
+                              ? {
+                                  back(context),
+                                  provider.backToPreviusDailyClosing(),
+                                  provider.backToTransferStatusScreenForRoute(),
+                                  provider
+                                      .backToPreviousrouteBottleStoreWebScreen(),
+                                  provider.backToPreviousScreen(),
+                                }
+                              : {
+                                  back(context),
+                                  provider.backToPreviusDailyClosing(),
+                                  provider.backToTransferStatusScreen(),
+                                  provider.backToPreviousScreen(),
+                                };
+                            opera.getStockTransferForExecutive("");
+                            opera.getStockTransferForRoute("");
+                          },
+                        ),
+                  ));
+            }
+          )
         )
     );
   }

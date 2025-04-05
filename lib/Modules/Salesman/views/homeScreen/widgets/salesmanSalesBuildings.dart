@@ -32,7 +32,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
             if (provider.isBuildingLoad) {
          return Image.asset('assets/loading.gif', scale: 4.5,);
         }
-        final buildingsData = provider.buildingsData;
+        final buildingsData = provider.filterBuildingsData;
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(
             height: height/2,

@@ -334,6 +334,7 @@ class AgreementsScreenForCustomer extends StatelessWidget {
                                                 serviceProvider: serviceProvider,
                                                 totalAmount: item.totalPrice,
                                                 userPhone: "test 12366666",
+                                                context: context
                                               );
                                             },
                                             child: Container(

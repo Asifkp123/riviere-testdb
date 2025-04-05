@@ -109,15 +109,15 @@ void main() async {
     {
       await Firebase.initializeApp(
           options: const FirebaseOptions(
-
-              // apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
-              // authDomain: "riviere-store-manger.firebaseapp.com",
-              // projectId: "riviere-store-manger",
-              // storageBucket: "riviere-store-manger.firebasestorage.app",
-              // messagingSenderId: "611686621927",
-              // appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
-              // measurementId: "G-4936NHLNK7"
-
+/// store manager
+//               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+//               authDomain: "riviere-store-manger.firebaseapp.com",
+//               projectId: "riviere-store-manger",
+//               storageBucket: "riviere-store-manger.firebasestorage.app",
+//               messagingSenderId: "611686621927",
+//               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+//               measurementId: "G-4936NHLNK7"
+              //
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
@@ -408,14 +408,13 @@ class MyApp extends StatelessWidget {
             ),
 
             // home: LoginScreen(),
-            home: SplashScreen(),
-            // home: SplashScreenForDriver(),
+            // home: SplashScreen(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: LoginScreenForStoreManager(),
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
-            // home: LoginScreenForStoreManager(),
             // home: HomeScreenForAdmin(),
           );
         });
