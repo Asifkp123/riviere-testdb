@@ -18,13 +18,17 @@ class LoginScreenForStoreManager extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
       body: Center(
-        child: Row(
-          children: [
-            Expanded(child: Image.asset('assets/rivier_new.png')),
-            _LoginForm(),
-          ],
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.8,
+          child: Row(
+            children: [
+              Expanded(child: Image.asset('assets/rivier_new.png')),
+              Expanded(child: _LoginForm()),
+            ],
+          ),
         ),
       ),
+
     );
   }
 }
@@ -33,8 +37,8 @@ class _LoginForm extends StatelessWidget {
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   @override
+
   Widget build(BuildContext context) {
-    //_mobileController.text = '';
     return Consumer<AuthProviderForStoreManager>(
       builder: (context, authProvider, child) {
         return Container(

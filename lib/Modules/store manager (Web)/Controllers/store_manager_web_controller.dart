@@ -1619,7 +1619,7 @@ bool isLoadingStock = false;
         }
       }
 
-      // 4. നേരത്തെ ഉണ്ടാക്കിയ ഫങ്ഷൻ വിളിച്ച് സാധനം കൈമാറ്റം ചെയ്യുന്ന വ്യക്തിയുടെ സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്യുക
+
       await _updateRecipientFiveGallonBottleStock();
 
     } catch (e) {
