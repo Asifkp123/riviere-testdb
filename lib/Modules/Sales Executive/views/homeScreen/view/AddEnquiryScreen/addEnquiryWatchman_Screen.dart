@@ -35,6 +35,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
   final GlobalKey<FormState> formKey;
    AddEnquiryWatchman_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
      required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route});
+  final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -182,15 +183,15 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerEmailCt,
-                  showMandatoryIcon: false,
+                  showMandatoryIcon: true,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    // if (value == null || value.isEmpty) {
-                    //   return 'Please enter your email';
-                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    //   return 'Please enter a valid email';
-                    // }
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your email';
+                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                      return 'Please enter a valid email';
+                    }
                     return null;
                   },
                 );
@@ -204,7 +205,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 onPressed: (){
                   provider.setSelectedLocation();
-                  showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,route,region);
+                  showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,route,region,formKeyBottomSheet);
                 },
                 readOnly: true,
                 controller:provider.enquiryCustomerLocationCt,
@@ -225,7 +226,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedBuildingName();
-                    showBuildingNameBottomSheet(context,"106","1",provider.enquiryCustomerBuildingNameCt.text);
+                    showBuildingNameBottomSheet(context,"106","1",provider.enquiryCustomerBuildingNameCt.text,formKeyBottomSheet);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerBuildingNameCt,
@@ -623,7 +624,7 @@ const SizedBox(height: 10,),
                       return TextFormField_Widget(
                         onPressed: (){
                           provider.setSelectedCurrentSupplier();
-                          showCurrentSupplierBottomSheet(context,"106","1",provider.enquiryCustomerCurrentSupplierCt.text);
+                          showCurrentSupplierBottomSheet(context,"106","1",provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
                         },
                         readOnly: true,
                         controller:provider.enquiryCustomerCurrentSupplierCt,

@@ -5,6 +5,7 @@ class AdvanceSearchModel {
    String routeNumber;
    String buildingName;
    String buildingNumber;
+   String buildingId;
    String floor;
    String roomNumber;
   AdvanceSearchModel(
@@ -13,6 +14,7 @@ class AdvanceSearchModel {
        this.routeNumber,
        this.buildingName,
        this.buildingNumber,
+       this.buildingId,
        this.floor,
        this.roomNumber,
       );

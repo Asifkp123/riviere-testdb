@@ -59,21 +59,29 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                             // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                             // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
                                                 await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
+                                                if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
+                                                  salesManPro.collapseAllBuildings();
+                                                }
                                                 break;
                                               case "Completed":
                                                 await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
+                                                if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
+                                                  salesManPro.collapseAllBuildings();
+                                                }
                                                 break;
                                               default:
                                                 await salesManPro.fetchCancelledForBuilding(firstDate, endDate);
+                                                if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
+                                                  salesManPro.collapseAllBuildings();
+                                                }
                                                 break;
 
                                             }
-                                            if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                                              salesManPro.expandAllBuildings();
-                                            }
+
                                           },
                                         );
                                       },
@@ -107,6 +115,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                     builder: (context, salesManPro, salesHomePro, child) {
                                       return InkWell(
                                         onTap: () async {
+                                          salesManPro.buildingSearchClear();
                                           await salesManPro.fetchPhoneOrdersForSalesMan(route, "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
@@ -179,23 +188,27 @@ class HomeScreenForSalesMan extends StatelessWidget {
                         child: Row(
                           children: [
                             Expanded(
-                              child: TextFormField(
-                                decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  hintText: "Search Customer",
-                                  contentPadding: const EdgeInsets.only(top: 5),
-                                  hintStyle: const TextStyle(
-                                      color: grey5454, fontWeight: FontWeight.w400),
-                                  fillColor: whiteFFFF,
-                                  filled: true,
-                                  prefixIcon: const Icon(Icons.search),
-                                ),
-                                onChanged: (value){
-
-                                },
+                              child: Consumer<SalesManProvider>(
+                                builder: (context32,salesmanPro,child) {
+                                  return TextFormField(
+                                    decoration: InputDecoration(
+                                      border: OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      hintText: "Search Customer",
+                                      contentPadding: const EdgeInsets.only(top: 5),
+                                      hintStyle: const TextStyle(
+                                          color: grey5454, fontWeight: FontWeight.w400),
+                                      fillColor: whiteFFFF,
+                                      filled: true,
+                                      prefixIcon: const Icon(Icons.search),
+                                    ),
+                                    onChanged: (value){
+                                      salesmanPro.searchCustomerOrBuildings(value);
+                                    },
+                                  );
+                                }
                               ),
                             ),
                             sizedBoxWT10,
@@ -208,7 +221,8 @@ class HomeScreenForSalesMan extends StatelessWidget {
                         padding: EdgeInsets.only(left: 8.0),
                         child: PhoneordersheadersectionWidgets(),
                       ),
-                      getContentForSelectedCategory(salesHomePro,salesManPro,userId,userName,userPhone,),
+                      BuildingWithFloorsCardList(addedByPhone: userPhone,addedById: userId,addedByName: userName,)
+                      // getContentForSelectedCategory(salesHomePro,salesManPro,userId,userName,userPhone,),
                     ],
                   ),
                 ),

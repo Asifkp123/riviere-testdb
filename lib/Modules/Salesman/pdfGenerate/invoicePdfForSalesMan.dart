@@ -143,7 +143,7 @@ class InvoicePdfExport {
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
-                              'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
+                              'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
@@ -248,8 +248,7 @@ class InvoicePdfExport {
     List<List<String>> tableData = [];
 
     // Add table headers
-    tableData.add(["ITEM", "TYPE", "PRICE", "QTY", "AMOUNT"]);
-
+    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
     // Add sales items
     if (salesmanPro.dsrSaleCount > 0) {
       tableData.add([
@@ -263,8 +262,8 @@ class InvoicePdfExport {
     // Add five gallon deposit items
     if (salesmanPro.extraFiveGallonDepositQty != 0) {
       tableData.add([
-        'Five Gallon -Deposit',
-        'Extra',
+        'Five Gallon',
+        'Deposit',
         (salesmanPro.extraFiveGallonTotalPrice / salesmanPro.extraFiveGallonDepositQty).toStringAsFixed(2),
         salesmanPro.extraFiveGallonDepositQty.toString(),
         salesmanPro.extraFiveGallonTotalPrice.toStringAsFixed(2)
@@ -273,18 +272,19 @@ class InvoicePdfExport {
     // Add facility items
     if (salesmanPro.extraFiveGallonFacilityQty != 0) {
       tableData.add([
-        'Five Gallon-Facility',
-        'Extra',
-        '0.00',
+        'Five Gallon',
+        'Facility',
+        '0',
         salesmanPro.extraFiveGallonFacilityQty.toString(),
-        '0.00'
+        '0'
       ]);
     }
     // Add products items
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableData.add([
         item.productName,
-        item.plans,
+        // item.plans,
+        "Sale",
         item.price.toStringAsFixed(2),
         item.salesCount.toString(),
         (item.price * item.salesCount).toStringAsFixed(2)
@@ -294,15 +294,15 @@ class InvoicePdfExport {
       tableData.add([
         item.productName,
         item.plans,
-        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
+        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0',
         item.salesCount.toString(),
-        item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0.00'
+        item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0'
       ]);
     }
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
       tableData.add([
-        'Five Gallon - Deposit',
-        'Return',
+        'Five Gallon',
+        'Deposit',
         customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
         salesmanPro.fiveGallonReturnDeposit.toString(),
         (salesmanPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice).toStringAsFixed(2)
@@ -310,8 +310,8 @@ class InvoicePdfExport {
     }
     if (salesmanPro.fiveGallonReturnFacility != 0) {
       tableData.add([
-        'Five Gallon - Facility',
-        'Return',
+        'Five Gallon',
+        'Facility',
         '0',
         salesmanPro.fiveGallonReturnFacility.toString(),
         '0'
@@ -713,14 +713,14 @@ class AgreementPdfExport {
     List<List<String>> tableData = [];
 
     // Add table headers
-    tableData.add(["ITEM", "TYPE", "PRICE", "QTY"]);
+    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
 
     // Add sales items
     if (salesmanPro.extraFiveGallonDepositQty != 0) {
       tableData.add([
-        'Five Gallon -Deposit',
-        'Extra',
-        (salesmanPro.extraFiveGallonTotalPrice / salesmanPro.extraFiveGallonDepositQty).toStringAsFixed(2),
+        'Five Gallon',
+        '--',
+        'Deposit',
         salesmanPro.extraFiveGallonDepositQty.toString(),
       ]);
     }
@@ -728,9 +728,9 @@ class AgreementPdfExport {
     // Add facility items
     if (salesmanPro.extraFiveGallonFacilityQty != 0) {
       tableData.add([
-        'Five Gallon-Facility',
-        'Extra',
-        '0.00',
+        'Five Gallon',
+        '--',
+        'Facility',
         salesmanPro.extraFiveGallonFacilityQty.toString(),
       ]);
     }
@@ -738,8 +738,8 @@ class AgreementPdfExport {
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableData.add([
         item.productName,
-        item.plans,
-        item.price.toStringAsFixed(2),
+        '--',
+        "Sale",
         item.salesCount.toString(),
       ]);
     }
@@ -747,8 +747,8 @@ class AgreementPdfExport {
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
       tableData.add([
         item.productName,
+        '--',
         item.plans,
-        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
         item.salesCount.toString(),
       ]);
     }
@@ -756,73 +756,73 @@ class AgreementPdfExport {
     // Add return deposit items
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
       tableData.add([
-        'Five Gallon - Deposit',
-        'Return',
-        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+        'Five Gallon',
+        '--',
+        'Deposit',
         salesmanPro.fiveGallonReturnDeposit.toString(),
       ]);
     }
     if (salesmanPro.fiveGallonReturnFacility != 0) {
       tableData.add([
-        'Five Gallon - Facility',
-        'Return',
-        '0',
+        'Five Gallon',
+        '--',
+        'Facility',
         salesmanPro.fiveGallonReturnFacility.toString(),
       ]);
     }
     for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
       tableData.add([
-        '${item.productName} - Facility',
-        'Return',
-        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
+        item.productName,
+        '--',
+        'Facility',
         item.salesCount.toString(),
       ]);
     }
     if (salesmanPro.fiveGallonLostDeposit != 0) {
       tableData.add([
-        'Five Gallon -Deposit',
-        'Lost',
-        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+        'Five Gallon',
+        '--',
+        'Deposit',
         salesmanPro.fiveGallonLostDeposit.toString(),
       ]);
     }
     if (salesmanPro.fiveGallonLostFacility != 0) {
       tableData.add([
-        'Five Gallon -Facility',
-        'Lost',
-       '0',
+        'Five Gallon',
+        '--',
+        'Facility',
         salesmanPro.fiveGallonLostFacility.toString(),
       ]);
     }
     for (var item in salesmanPro.getSelectedLostAgreementItems()) {
       tableData.add([
-        '${item.productName} - Facility',
-        'Lost',
-        item.price.toStringAsFixed(2),
+        item.productName,
+        '--',
+        'Facility',
         item.salesCount.toString(),
       ]);
     }
     if( salesmanPro.isCancelAgreement=="YES"){
       if (customerData.fiveGallonBottle.deposit != 0) {
         tableData.add([
-          'Five Gallon -Deposit',
-          'Cancel',
-          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+          'Five Gallon',
+          '--',
+          'Deposit',
           customerData.fiveGallonBottle.deposit.toString(),
         ]);
       }
       if (customerData.fiveGallonBottle.facility != 0) {
         tableData.add([
-          'Five Gallon -Facility',
-          'Cancel',
-          '0',
+          'Five Gallon',
+          '--',
+          'Facility',
           customerData.fiveGallonBottle.facility.toString(),
         ]);
       }
       for (var item in salesmanPro.getSelectedCancelAgreementItems(customerData)) {
         tableData.add([
-          '${item.productName} - Facility',
-          'Cancel',
+          '${item.productName}',
+          'Facility',
           item.price.toStringAsFixed(2),
           item.quantity.toString(),
         ]);
@@ -875,6 +875,7 @@ class ServiceAgreementsPdfExportInDb {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
+    required BuildContext context,
   }) async {
     // Create a PDF document
     try{
@@ -1230,9 +1231,11 @@ class ServiceAgreementsPdfExportInDb {
       int randomNumber = random.nextInt(99);
       final pdfBytes = await pdf.save();
       await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
-      serviceProvider.isLoadingPdf(false);
+      SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+      salesManProvider.agreementLoader(false);
     }catch(e){
-      serviceProvider.isLoadingPdf(false);
+      SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+      salesManProvider.agreementLoader(false);
     }
   }
 
@@ -1241,20 +1244,20 @@ class ServiceAgreementsPdfExportInDb {
 
     List<List<String>> tableData = [];
     // Add table headers
-    tableData.add(["ITEM", "TYPE", "PRICE", "QTY"]);
+    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
-        'Five Gallon -Deposit',
-        agreementType,
-        (agreementData.fiveGallonBottle.deposit).toStringAsFixed(2),
+        'Five Gallon',
+        '--',
+        'Deposit',
         agreementData.fiveGallonBottle.deposit.toString(),
       ]);
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
-        'Five Gallon-Facility',
-        agreementType,
-        '0.00',
+        'Five Gallon',
+        '--',
+        'Facility',
         agreementData.fiveGallonBottle.facility.toString(),
       ]);
     }
@@ -1262,8 +1265,9 @@ class ServiceAgreementsPdfExportInDb {
     for (var item in agreementData.products.values) {
       tableData.add([
         item.productName,
-        item.plans,
-        item.plans!="Facility"?item.price.toStringAsFixed(2):"0",
+        // item.plans,
+        "--",
+        "Sale",
         item.quantity.toString(),
       ]);
     }
@@ -1293,7 +1297,6 @@ class ServiceAgreementsPdfExportInDb {
       data: tableData,
     );
   }
-
   static Future<pw.ImageProvider?> _loadLogoImage() async {
     try {
       final ByteData data = await rootBundle.load('assets/images/Logo.png');
@@ -1304,8 +1307,6 @@ class ServiceAgreementsPdfExportInDb {
       return null;
     }
   }
-
-
   static Future<void> downloadInvoice({
     required BuildContext context,
     required CustomerDetailsModel customerData,
@@ -1436,7 +1437,7 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                             pw.Text(
                               // 'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
-                              'Payment Mode  : -----',
+                              'Payment Mode  : ${summaryData.paymentsTypes.join(", ")}',
                               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
                             ),
                             pw.Text(
@@ -1525,8 +1526,7 @@ class ServiceAgreementsPdfExportInDb {
         },
       ),
     );
-    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-    salesManProvider.invoiceLoader(false);
+
     // Generate random number for the filename
     var random = Random();
     int randomNumber = random.nextInt(99);
@@ -1536,12 +1536,14 @@ class ServiceAgreementsPdfExportInDb {
 
     // Share the PDF using Printing package
     await Printing.sharePdf(bytes: pdfBytes, filename: 'invoice$randomNumber.pdf');
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+    salesManProvider.invoiceLoader(false);
   }
 
   static pw.Widget invoiceItemsTable(SummaryDetailsModel summaryData,CustomerDetailsModel customerData,String agreementType) {
     List<List<String>> tableData = [];
     // Add table headers
-    tableData.add(["ITEM", "TYPE", "PRICE", "QTY", "AMOUNT"]);
+    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
     // Add sales items
     if (summaryData.dsrBottles > 0) {
       tableData.add([
@@ -1576,7 +1578,7 @@ class ServiceAgreementsPdfExportInDb {
     for (var item in summaryData.products.values) {
       tableData.add([
         item.productName,
-        item.plans,
+        item.productCategory=="Accessories"? item.plans:"Sale",
         item.price.toStringAsFixed(2),
         item.quantity.toString(),
         (item.price * item.quantity).toStringAsFixed(2)

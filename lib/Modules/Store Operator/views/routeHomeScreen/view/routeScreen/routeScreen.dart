@@ -208,7 +208,7 @@ class RoutePendingScreen extends StatelessWidget {
                           title: '5 Gallon Bottles',
                           filledCount: '${loadedFiveGallon.abs()}',
                           emptyCount: '${loadedEmptyFiveGallon.abs()}',
-                          damagedCount: 'qweqweqeqeqwe'
+                          damagedCount: '0'
                       ),
 
                       sizedBoxHT15,

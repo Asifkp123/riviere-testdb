@@ -18,6 +18,7 @@ class CustomerDetailsModel {
   final double customerPrice;
   final String buildingName;
   final String buildingNumber;
+  final String buildingId;
   final String location;
   final String region;
   final String regionId;
@@ -77,6 +78,7 @@ class CustomerDetailsModel {
     this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
+    this.buildingId = '',
     this.location = '',
     this.region = '',
     required this.regionId,
@@ -132,6 +134,7 @@ class CustomerDetailsModel {
       regionId: order.region,  // Using region as regionId
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
+      buildingId: order.buildingId,
       route: order.route,
       floor: order.floor,
       roomNumber: order.roomNumber,
@@ -165,6 +168,7 @@ class CustomerDetailsModel {
       customerPrice: 15.5,
       buildingName: 'Al Fattan Tower',
       buildingNumber: 'B-123',
+      buildingId: '123456790',
       location: 'Dubai Marina',
       region: 'Dubai',
       route: 'Marina Route 3',
@@ -260,6 +264,7 @@ class CustomerDetailsModel {
     double? customerPrice,
     String? buildingName,
     String? buildingNumber,
+    String? buildingId,
     String? location,
     String? region,
     String? regionId,
@@ -319,6 +324,7 @@ class CustomerDetailsModel {
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
+      buildingId: buildingId ?? this.buildingId,
       location: location ?? this.location,
       region: region ?? this.region,
       regionId: regionId ?? this.regionId,
@@ -432,6 +438,7 @@ class CustomerDetailsModel {
       customerPrice: customerPrice,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
+      buildingId: buildingId,
       location: location,
       region: region,
       regionId: regionId,
@@ -564,6 +571,7 @@ class CustomerDetailsModel {
       customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
+      buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE_NUMBER'] ?? '',
@@ -638,6 +646,7 @@ class CustomerDetailsModel {
       'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
+      'BUILDING_ID': buildingId,
       'LOCATION': location,
       'REGION': region,
       'ROUTE_NUMBER': route,

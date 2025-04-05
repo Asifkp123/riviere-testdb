@@ -754,6 +754,7 @@ class ProductCard extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
+      margin: EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       //margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
       width: width / 1.1,
@@ -787,9 +788,12 @@ class ProductCard extends StatelessWidget {
                     image: AssetImage(productImage),
                   ),
                 ),
-                Text_Widget(
-                  text: productName,
-                  fontSize: font14,
+                Expanded(
+                  child: Text_Widget(
+                    text: productName,
+                    fontSize: font14,
+                    textOverflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

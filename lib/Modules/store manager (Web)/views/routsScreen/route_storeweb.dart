@@ -1116,6 +1116,7 @@ class RouteListManager extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
+                value3.storeManagerAprovePendingListRoute.isEmpty?Text('No Routes'):
                 ValueListenableBuilder<List<StockTransferClass>>(
                     valueListenable: filteredListNotifier,
                     builder: (context, filteredList, child) {
@@ -1624,7 +1625,7 @@ class ExecutiveListManager extends StatelessWidget {
                       child: TextField(
                         controller: searchController,
                         decoration: InputDecoration(
-                          hintText: "Search Routes",
+                          hintText: "Search Executive",
                           prefixIcon: Icon(Icons.search),
                           suffixIcon: ValueListenableBuilder<TextEditingValue>(
                             valueListenable: searchController,
@@ -1662,6 +1663,7 @@ class ExecutiveListManager extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
+                  value3.storeManagerAprovePendingListExecutive.isEmpty?Text("No Executive"):
                   ValueListenableBuilder<List<StockTransferClass>>(
                       valueListenable: filteredListNotifier,
                       builder: (context, filteredList, child) {

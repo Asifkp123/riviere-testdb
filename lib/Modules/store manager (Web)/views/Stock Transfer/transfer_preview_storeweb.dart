@@ -315,7 +315,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
-                                    text: "13",
+                                    text: "0",
                                     color: violet3F9D,
                                     fontSize: font14,
                                     fontweight: wt600,

@@ -27,7 +27,6 @@ class DBProviderForStoreManager with ChangeNotifier {
       final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
-          .orderBy('STAFF_NAME', descending: false)
           .get();
 
       _storeOperators = querySnapshot.docs.map((doc) {
