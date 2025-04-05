@@ -263,7 +263,7 @@ class ProfileDialog extends StatelessWidget {
           Provider.of<StoreManagerWebProvider>(context, listen: false);
 
       // Reset auth provider
-      authProvider.reset();
+      // authProvider.reset();
 
       // Reset store manager provider data
       storeManagerProvider.currentStaffDetails = null;
