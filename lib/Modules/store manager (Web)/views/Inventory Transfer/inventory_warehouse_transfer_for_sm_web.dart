@@ -121,7 +121,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                       // Route Selection
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('Warehouse',
+                        child: Text('Warehowuse',
                             style: GoogleFonts.poppins(
                               textStyle: const TextStyle(
                                 fontSize: 14,
@@ -181,6 +181,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                       }
                                     },
                                     items: provider.regionNames
+                                        .where((String value) => value != "Ras al Kaima" && value != "RasalKaima")
                                         .map<DropdownMenuItem<String>>((String value) {
                                       return DropdownMenuItem<String>(
                                         value: value,
