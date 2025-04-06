@@ -463,8 +463,8 @@ class InventoryWarehouseStoremanagerWeb extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 20),
-            _buildLegendContainer(),
-            _buildDropdown(context),
+            // _buildLegendContainer(),
+            // _buildDropdown(context),
           ],
         ),
         Padding(
