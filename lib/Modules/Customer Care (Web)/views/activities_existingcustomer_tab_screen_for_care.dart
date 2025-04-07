@@ -946,20 +946,8 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.deliveryDay, width, height),
                                                     tableCellText(activity.dsrBottles, width, height),
                                                     tableCellText(activity.fiveGallon, width, height),
-                                                    TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
-                                                        child: Text(
-                                                          "0",
-                                                          style: GoogleFonts.poppins(
-                                                            color:Colors.black,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize:  width/ 135,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    tableCellText(activity.minidispenser, width, height),
+
 
                                                     tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
                                                     tableCellText(activity.customerBuildingName, width, height),

@@ -5,7 +5,7 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 // import 'package:excel/excel.dart';
-// import 'dart:html' as html;
+import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -219,28 +219,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   // selected Product add.........
 
-  void addCustomerPhoneOrder() async {
+  void addCustomerPhoneOrder(String customerId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('id') ?? 'Unknown';
+    String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+    print("Phone order started");
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
     String formattedDate = _selectedDate != null
         ? DateFormat('dd/MM/yy').format(_selectedDate!)
         : '';
 
-    // seleted products in map..........
-
-    Map<String, Map<String, dynamic>> productsMap = {};
-    for (var product in selectedProducts) {
-      productsMap[product.productName] = {
-        'NAME': product.productName,
-        'PRICE': product.productPrice,
-        'TOTAL_PRICE': product.priceForFirebase,
-        'CATEGORY': product.productCategory,
-        'QUANTITY': product.quantity
-      };
+    // Convert selected products to map
+    Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> selectedProducts) {
+      Map<String, Map<String, dynamic>> productsMap = {};
+      for (var product in selectedProducts) {
+        productsMap[product.productName!] = {
+          'NAME': product.productName,
+          'PRICE': product.productPrice,
+          'TOTAL_PRICE': product.priceForFirebase,
+          'CATEGORY': product.productCategory,
+          'QUANTITY': product.quantity,
+        };
+      }
+      return productsMap;
     }
 
-    // create assigned list..............
-
+    // Create assigned list
     List<String> assignedTo = [];
     if (isSalesmanSelected) assignedTo.add('Salesman');
     if (isSalesManagerSelected) assignedTo.add('Sales Manager');
@@ -248,10 +253,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (isBranchManagerSelected) assignedTo.add('Branch Manager');
     if (isCallCenterSelected) assignedTo.add('Call Center');
 
+    // Get customer data
+    DocumentSnapshot customerData = await FirebaseFirestore.instance
+        .collection("CUSTOMERS")
+        .doc(customerId)
+        .get();
+
+
+
     Map<String, dynamic> phoneOrderData = {
       "PHONE_ORDER_ID": phoneOrderId,
       "DELIVERY_DATE": formattedDate,
-      "PRODUCTS": productsMap,
+      "PRODUCTS": convertProductsToMap(selectedProductsForCC),
       "DOCUMENT_IMAGE": '',
       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
       "PAYMENT_TYPE": _radioVal,
@@ -259,19 +272,113 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "ASSIGN_TO": assignedTo,
       "ORDER_TIME": DateTime.now(),
       "CALL_TYPE": "PHONEORDER",
+
+      // Added customer fields
+      'CUSTOMER_ID': customerId,
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'NAME': customerData['NAME'] ?? '',
+      'PHONE': customerData['PHONE'] ?? '',
+      'REGION': customerData['REGION'] ?? "-", // Using region passed to widget if not found in customerData
+      'ROUTE': customerData['ROUTE'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ADDED_BY_NAME': forwardedByName,
+      'SEARCHABLE_FIELD': [
+        customerData['NAME']?.toLowerCase() ?? '',
+        customerData['PHONE'] ?? '',
+        customerId
+      ],
+      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+      'FORWARDED_BY_ID': forwardedById,
+      'CREATED_AT': FieldValue.serverTimestamp(),
     };
+
     await FirebaseFirestore.instance
         .collection("PHONE_ORDER_CUSTOMER")
         .doc(phoneOrderId)
         .set(phoneOrderData);
+
     await FirebaseFirestore.instance
         .collection("CUSTOMER_CARE_LOGS")
         .doc(phoneOrderId)
         .set(phoneOrderData);
-    // clearPhoneOrder();
+
     getCustomerPhoneOrder();
     notifyListeners();
   }
+  ///
+  // void addCustomerPhoneOrder() async {
+  //   print("Phone order started");
+  //   String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   String formattedDate = _selectedDate != null
+  //       ? DateFormat('dd/MM/yy').format(_selectedDate!)
+  //       : '';
+  //
+  //   // seleted products in map..........
+  //
+  //   // Map<String, Map<String, dynamic>> productsMap = {};
+  //   // for (var product in selectedProducts) {
+  //   //   productsMap[product.productName] = {
+  //   //     'NAME': product.productName,
+  //   //     'PRICE': product.productPrice,
+  //   //     'TOTAL_PRICE': product.priceForFirebase,
+  //   //     'CATEGORY': product.productCategory,
+  //   //     'QUANTITY': product.quantity
+  //   //   };
+  //   // }
+  //   Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> selectedProducts) {
+  //     Map<String, Map<String, dynamic>> productsMap = {};
+  //     for (var product in selectedProducts) {
+  //       productsMap[product.productName] = {
+  //         'NAME': product.productName,
+  //         'PRICE': product.productPrice,
+  //         'TOTAL_PRICE': product.priceForFirebase,
+  //         'CATEGORY': product.productCategory,
+  //         'QUANTITY': product.quantity,
+  //       };
+  //     }
+  //     return productsMap;
+  //   }
+  //
+  //   // create assigned list..............
+  //
+  //   List<String> assignedTo = [];
+  //   if (isSalesmanSelected) assignedTo.add('Salesman');
+  //   if (isSalesManagerSelected) assignedTo.add('Sales Manager');
+  //   if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
+  //   if (isBranchManagerSelected) assignedTo.add('Branch Manager');
+  //   if (isCallCenterSelected) assignedTo.add('Call Center');
+  //
+  //   Map<String, dynamic> phoneOrderData = {
+  //     "PHONE_ORDER_ID": phoneOrderId,
+  //     "DELIVERY_DATE": formattedDate,
+  //     "PRODUCTS": convertProductsToMap(selectedProductsForCC),
+  //     // "PRODUCTS": productsMap,
+  //     "DOCUMENT_IMAGE": '',
+  //     "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
+  //     "PAYMENT_TYPE": _radioVal,
+  //     "CUSTOMER_MESSAGE": customerMessageController.text,
+  //     "ASSIGN_TO": assignedTo,
+  //     "ORDER_TIME": DateTime.now(),
+  //     "CALL_TYPE": "PHONEORDER",
+  //
+  //   };
+  //   await FirebaseFirestore.instance
+  //       .collection("PHONE_ORDER_CUSTOMER")
+  //       .doc(phoneOrderId)
+  //       .set(phoneOrderData);
+  //   await FirebaseFirestore.instance
+  //       .collection("CUSTOMER_CARE_LOGS")
+  //       .doc(phoneOrderId)
+  //       .set(phoneOrderData);
+  //   // clearPhoneOrder();
+  //   getCustomerPhoneOrder();
+  //   notifyListeners();
+  // }
 
   // clear phone order field..........
 
@@ -1178,15 +1285,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             'QUANTITY': product.quantity.toString(),
           };
         }
+        // Add the products map to the main map for new customers
 
+        map["PRODUCTS"] = productsMap;
         // Five Gallon with only sale count
         map["FIVE_GALLON_BOTTLE"] = {
           "PRICE": bottlePriceController.text,
-          "SALE_COUNT": _bottleCount.toString(),
+          // "SALE_COUNT": _bottleCount.toString(),
+          "TOTAL_COUNT": _bottleCount.toString(),
           "DEPOSIT_COUNT": '',
           "FACILITY_COUNT": '',
           "TOTAL_PRICE":
-              (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCount
+              (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCount,
+
+
         };
       } else {
         // Existing Customer
@@ -1391,14 +1503,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection("CUSTOMERS")
           .doc(id)
           .set(map, SetOptions(merge: true));
-      // await db
-      //     .collection("CUSTOMER_CARE_LOGS")
-      //     .doc(id)
-      //     .set(map, SetOptions(merge: true));
-      // await db
-      //     .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //     .doc(id)
-      //     .set(map, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(id)
+          .set(map, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(id)
+          .set(map, SetOptions(merge: true));
 
       print("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added a new customer.");
@@ -1930,6 +2042,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isLoadingFetchActivity = false;
   int activityDocCount = 0;
   List<ActivityModel> activityList = [];
+  List<ActivityModel> completeActivityList = [];
+
   List<ActivityModel> filterActivityList = [];
 
   TextEditingController activitySearchController = TextEditingController();
@@ -2271,6 +2385,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   void processFetchedActivities(List<DocumentSnapshot> docs) {
     print("Fetch dataaa");
     activityList.clear();
@@ -2279,6 +2394,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Correctly calculate the start serial number
     int startSerialNumber =
         (activityCurrentPageIndex - 1) * activityPageSize + 1;
+
+    // Counters
+    int newCustomerFiveGallonTotal = 0;
+    int existingCustomerFiveGallonTotal = 0;
+    int newCustomerMiniDispenserTotal = 0;
+    int existingCustomerMiniDispenserTotal = 0;
 
     for (int i = 0; i < docs.length; i++) {
       try{
@@ -2382,18 +2503,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           deliveryDate = map["DELIVARY_DATE"] ?? "-";
         }
 
-        String fiveGallonCount = "";
-
-        if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
-          var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
-          int bottleCount = fiveGallonData["COUNT"] ?? 0;
-
-          fiveGallonCount =
-              bottleCount.toString(); // Assign value to fiveGallonCount
-          print("Five Gallon Bottle Quantity: $fiveGallonCount");
-        } else {
-          print("No Five Gallon Bottle data found.");
-        }
         print("hhhhhhhhhh ${deliveryDate}");
 
         dynamic imageData = map["image"];
@@ -2412,11 +2521,90 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             print("Error handling image data: $e");
           }
         }
-String custMessage="";
-if(map["CUSTOMER_MESSAGE"] !=null){
-  custMessage=map["CUSTOMER_MESSAGE"];
-}
-print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
+        String custMessage="";
+        if(map["CUSTOMER_MESSAGE"] !=null){
+          custMessage=map["CUSTOMER_MESSAGE"];
+        }
+
+        // Get customer status
+        String callType = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+
+        // Five Gallon Bottle Count
+        int fiveGallonCount = 0;
+        if (map.containsKey("FIVE_GALLON_BOTTLE")) {
+          var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+          fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"].toString()) ?? 0;
+          if (callType == "NEW CUSTOMER") {
+            newCustomerFiveGallonTotal += fiveGallonCount;
+          } else {
+            existingCustomerFiveGallonTotal += fiveGallonCount;
+          }
+        }
+
+        int miniDispenserCount = 0;
+
+        if (map.containsKey("PRODUCTS")) {
+          var products = map["PRODUCTS"];
+          if (products is Map) {
+            products.forEach((key, value) {
+              // Case insensitive check for any product containing "mini" and "dispenser"
+              if (key.toString().toLowerCase().contains("mini") &&
+                  key.toString().toLowerCase().contains("dispenser")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+            });
+          }
+        }
+
+
+
+        if (callType == "NEW CUSTOMER") {
+          newCustomerMiniDispenserTotal += miniDispenserCount;
+        } else {
+          existingCustomerMiniDispenserTotal += miniDispenserCount;
+        }
+
+
+        int bottleRack = 0;
+        int hotcoolDispenser = 0;
+
+        if (map.containsKey("PRODUCTS")) {
+          var products = map["PRODUCTS"];
+          if (products is Map) {
+            products.forEach((key, value) {
+              String lowerKey = key.toString().toLowerCase();
+
+              // MINI DISPENSER
+              if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+
+              // HOT AND COOL DISPENSER
+              else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  hotcoolDispenser = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+
+              // BOTTLE RACK
+              else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  bottleRack = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+            });
+          }
+        }
+
+
 
         activityList.add(ActivityModel(
             startSerialNumber + i, // Correct serial number calculation
@@ -2460,8 +2648,10 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
             map["LOCATION"] ?? "-",
             map["STREET_NAME"] ?? "-",
             map["MAIN_ROAD"] ?? "-",
-            fiveGallonCount,
-            map["QUANTITY"]??"-",
+            fiveGallonCount.toString(),
+          miniDispenserCount.toString(),
+          bottleRack.toString(),
+          hotcoolDispenser.toString(),
             deliveryDate,
             map["CUSTOMER_STATUS"]??"-",
             formattedNextDeliveryDate,
@@ -2473,6 +2663,7 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           map["NEW_CUSTOMERCATEGORY"]??"-",
           map["NEW_BUILDINGNAME"]??"-",
           map["NEW_CUSTOMERNAME"]??"-",
+
 
         ));
         print("dateeeee:     $deliveryDate");
@@ -2669,6 +2860,7 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
   //   filterActivityList = List.from(activityList);
   //   notifyListeners();
   // }
+
 
   Future<void> exportActivityReportToExcel(String callType) async {
     // Define headers and field mappings for each call type
@@ -3043,6 +3235,7 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
     Map<String, String> fieldMapping =
         Map<String, String>.from(config["fieldMapping"]);
 
+
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
     final sheet = workbook.worksheets[0];
@@ -3093,12 +3286,12 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
     //
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
 // Helper method to get value by field name using reflection
@@ -5220,6 +5413,9 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           success: false, message: 'Failed to raise ticket: $e');
     }
   }
+
+
+
   bool isEditing = false;
   Future<TicketResult> editShiftLocation(String customerId,String callType,String docId) async {
     try {
@@ -5243,7 +5439,7 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
 
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
-      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(docId).get();
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(success: false, message: 'Customer not found in database    zzzzzxxxx');

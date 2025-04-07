@@ -46,6 +46,8 @@ class ActivityModel{
   String mainRoad;
   String fiveGallon;
   String minidispenser;
+  String bottleRack;
+  String hotcoolDispenser;
   String deliveryDate;
   String customerStatus;
   String customerNextDeliveryDate;
@@ -58,6 +60,7 @@ class ActivityModel{
   String newCustomerCategory;
   String newBuildingName;
   String newCustomerName;
+
 
 
 
@@ -107,6 +110,8 @@ class ActivityModel{
       this.mainRoad,
       this.fiveGallon,
       this.minidispenser,
+      this.bottleRack,
+      this.hotcoolDispenser,
       this.deliveryDate,
       this.customerStatus,
       this.customerNextDeliveryDate,
@@ -118,6 +123,7 @@ class ActivityModel{
       this.newCustomerCategory,
       this.newBuildingName,
       this.newCustomerName,
+
 
       );
 
