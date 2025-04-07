@@ -72,6 +72,7 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
+import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -416,7 +417,7 @@ class MyApp extends StatelessWidget {
 
             // home: LoginScreen(),
             // home: LoopScreen(),
-            home: SplashScreenForDriver(),
+            home: LoginScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
@@ -425,7 +426,6 @@ class MyApp extends StatelessWidget {
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
             // home: HomeScreenForAdmin(),
-            home: SplashScreenForDriver(),
           );
         });
   }

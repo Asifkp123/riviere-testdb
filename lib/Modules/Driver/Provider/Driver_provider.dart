@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +27,7 @@ class DriverProvider with ChangeNotifier {
     getAllDriverDetails().then((_) {
       _isLoading = false;
       notifyListeners();
+
     });
     getAllProducts();
     getStockTransferDriver();
@@ -367,102 +370,31 @@ class DriverProvider with ChangeNotifier {
 
 // Helper function to safely convert to List<String>
 
+  // List<String> getStringList(dynamic value) {
+  //   if (value == null) {
+  //     return [];
+  //   } else if (value is String) {
+  //
+  //     return [value];
+  //   } else if (value is Iterable) {
+  //
+  //     return List<String>.from(value);
+  //   }
+  //   return [];
+  // }
+
   List<String> getStringList(dynamic value) {
     if (value == null) {
       return [];
+    } else if (value is List) {
+      return value.map((item) => item.toString()).toList();
     } else if (value is String) {
 
-      return [value];
-    } else if (value is Iterable) {
-
-      return List<String>.from(value);
+      return value.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
     }
     return [];
   }
 
-
-  Future<void> getAllDriverDetails() async {
-    try {
-      // Get all active drivers in one query
-      final operatorsSnapshot = await FirebaseFirestore.instance
-          .collection("STAFF_DETAILS")
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-          .get();
-
-      loginStoreDriverList = [];
-      Set<String> regions = {};
-
-      for (var doc in operatorsSnapshot.docs) {
-        Map<String, dynamic> data = doc.data();
-
-        StaffDetailsClass driver = StaffDetailsClass(
-          data['STAFF_JOB_ROLE'] ?? '',
-          data['STAFF_ID'] ?? '',
-          data['STAFF_REGION'] ?? '',
-          data['STAFF_REGION_ID'] ?? '',
-          data['STAFF_EMPLOYEE_ID'] ?? '',
-          data['STAFF_EMIRATES_ID'] ?? '',
-          data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
-          data['STAFF_PHONE_NUMBER'] ?? '',
-          data['STAFF_WHATSAPP_NUMBER'] ?? '',
-          getStringList(data['STAFF_ROUTE']),
-          getStringList(data['STAFF_ROUTE_ID']),
-          data['ACTIVE_CUSTOMER'] ?? 'NO',
-        );
-        loginStoreDriverList.add(driver);
-
-        if (driver.staffRegion.isNotEmpty) {
-          regions.add(driver.staffRegion);
-        }
-      }
-
-
-      // Now fetch all Sales Executives for these regions
-      for (String region in regions) {
-        final salesExecSnapshot = await FirebaseFirestore.instance
-            .collection("STAFF_DETAILS")
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-            .where('STAFF_REGION', isEqualTo: region)
-            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-            .get();
-
-
-        print("Found ${salesExecSnapshot.docs.length} executives for region $region");
-
-        List<StaffDetailsClass> salesExecs = [];
-
-        for (var doc in salesExecSnapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-
-          salesExecs.add(
-              StaffDetailsClass(
-                data['STAFF_JOB_ROLE'] ?? '',
-                data['STAFF_ID'] ?? '',
-                data['STAFF_REGION'] ?? '',
-                data['STAFF_REGION_ID'] ?? '',
-                data['STAFF_EMPLOYEE_ID'] ?? '',
-                data['STAFF_EMIRATES_ID'] ?? '',
-                data['STAFF_NAME'] ?? '',
-                data['STAFF_IMAGE'] ?? '',
-                data['STAFF_PHONE_NUMBER'] ?? '',
-                data['STAFF_WHATSAPP_NUMBER'] ?? '',
-                getStringList(data['STAFF_ROUTE']),  // Fixed
-                getStringList(data['STAFF_ROUTE_ID']),  // Fixed
-                data['ACTIVE_CUSTOMER'] ?? 'NO',
-              )
-          );
-        }
-
-        // Store the sales executives for this region
-        regionDriver[region] = salesExecs;
-      }
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching staff details: $e");
-    }
-  }
 
 // get alll products......
 
@@ -606,12 +538,14 @@ class DriverProvider with ChangeNotifier {
           prefs.setString('staffRegionId', staff.staffRegionId);
 
           print("Found driver: ${staff.staffName}");
+          print("Driver routes: ${staff.staffRoute}"); // Debug routes
           break;
         }
       }
 
       if (isExists) {
         print("Driver Found: ${currentStaffDetails?.staffName}");
+        print("Driver routes: ${currentStaffDetails?.staffRoute}"); // Debug routes
         return true;
       } else {
         print("Driver not found with phone number: $enteredPhoneNumber");
@@ -620,6 +554,69 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error checking driver: $e");
       return false;
+    }
+  }
+
+  Future<void> getAllDriverDetails() async {
+    try {
+      // Get all active drivers in one query
+      final driversSnapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+          .get();
+
+      loginStoreDriverList = [];
+      Map<String, List<StaffDetailsClass>> tempRegionDrivers = {};
+
+      for (var doc in driversSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        String region = data['STAFF_REGION'] ?? '';
+
+        // Print the raw route data for debugging
+        print("Raw STAFF_ROUTE for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE']}");
+        print("Raw STAFF_ROUTE_ID for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE_ID']}");
+
+        // Make sure the getStringList function works properly
+        List<String> routes = getStringList(data['STAFF_ROUTE']);
+        List<String> routeIds = getStringList(data['STAFF_ROUTE_ID']);
+
+        print("Processed routes for ${data['STAFF_NAME']}: $routes");
+        print("Processed routeIds for ${data['STAFF_NAME']}: $routeIds");
+
+        StaffDetailsClass driver = StaffDetailsClass(
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          region,
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          routes,
+          routeIds,
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+        );
+
+        loginStoreDriverList.add(driver);
+
+        // Group drivers by region
+        if (region.isNotEmpty) {
+          if (!tempRegionDrivers.containsKey(region)) {
+            tempRegionDrivers[region] = [];
+          }
+          tempRegionDrivers[region]!.add(driver);
+        }
+      }
+
+      // Update the regionDriver map with our grouped drivers
+      regionDriver = tempRegionDrivers;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff details: $e");
     }
   }
 
@@ -1069,7 +1066,8 @@ class DriverProvider with ChangeNotifier {
           await db.collection("STOCK_TRANSFER")
               .doc(doc.id)
               .update({
-            'TRANSFER_STATUS': "Approval Pending",
+            'APPROVED_BY': currentStaffDetails?.staffJobRole,
+            'APPROVED_DATE': DateTime.now(),
 
           });
           print("Updated document ID: ${doc.id}");
@@ -1111,21 +1109,37 @@ class DriverProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     String? staffName = prefs.getString('staffName');
     String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
+    String? staffRegion = prefs.getString('staffRegion');
+    String? staffRegionId = prefs.getString('staffRegionId');
+
+    // Get routes from SharedPreferences
+    List<String> staffRoutes = [];
+    List<String> staffRouteIds = [];
+
+    String? routesString = prefs.getString('staffRoutes');
+    if (routesString != null) {
+      staffRoutes = List<String>.from(jsonDecode(routesString));
+    }
+
+    String? routeIdsString = prefs.getString('staffRouteIds');
+    if (routeIdsString != null) {
+      staffRouteIds = List<String>.from(jsonDecode(routeIdsString));
+    }
 
     if (staffName != null && staffPhoneNumber != null) {
       currentStaffDetails = StaffDetailsClass(
         '', // staffJobRole
         '', // staffId
-        '', // staffRegion
-        '', // staffRegionId
+        staffRegion ?? '',
+        staffRegionId ?? '',
         '', // staffEmployeeId
         '', // staffEmiratesId
         staffName, // staffName
         '', // staffImage
         staffPhoneNumber, // staffPhoneNumber
         '', // staffWhatsappNumber
-        [], // staffRoute
-        [], // staffRouteId
+        staffRoutes,
+        staffRouteIds,
         '', // activeCustomer
         isDeactivated: false, // isDeactivated
       );
