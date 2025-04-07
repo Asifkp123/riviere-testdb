@@ -22,7 +22,6 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       final phone = prefs.getString('staffPhoneNumber');
 
       if (phone != null && phone.isNotEmpty) {
-
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => NavBarScreen_Driver(userId: '', userName: '', userPhone: '',)),
