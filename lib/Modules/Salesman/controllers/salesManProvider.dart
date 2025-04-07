@@ -74,7 +74,6 @@ class SalesManProvider extends ChangeNotifier{
         final updatedFloors = building.floors.map((floorKey, floor) {
           return MapEntry(floorKey, floor.copyWith(floorExpanded: true));
         });
-
         return MapEntry(key, building.copyWith(
             isExpanded: true,
             floors: updatedFloors
@@ -95,7 +94,6 @@ class SalesManProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
-
    bool isBuildingExpanded(String buildingName) {
     return filterSalesBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
   }

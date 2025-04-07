@@ -30,68 +30,76 @@ class CustomTabBarHome extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            BasicButton_Widget_Home(
-              text: "Pending",
-              fontSize: font14,
-              fontweight: FontWeight.w400,
-              text1: '5',
-              onPressed: () {
-                categoryProvider.selectCategoryAssigned("Pending");
-                onCategorySelected("Pending");
-              },
-              backgroundColor: selectedCategory == "Pending"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-              selectedCategory == "Pending" ? Colors.white : Colors.black,
-            ),
-            sizedBoxWT10,
-            if (showServiceTab == true)
-              BasicButton_Widget_Home(
-                text: "Service Requests",
-                text1: '1',
-                onPressed: () {
-                  categoryProvider.selectCategoryAssigned("Service Requests");
-                  onCategorySelected("Service Requests");
-                },
-                backgroundColor: selectedCategory == "Service Requests"
-                    ? blue3F9D
-                    : const Color.fromRGBO(243, 243, 243, 1),
-                textColor: selectedCategory == "Service Requests"
-                    ? Colors.white
-                    : Colors.black,
-              ),
-            sizedBoxWT10,
-            BasicButton_Widget_Home(
-              text: "Completed",
-              text1: '3',
-              onPressed: () {
-                categoryProvider.selectCategoryAssigned("Completed");
-                onCategorySelected("Completed");
-              },
-              backgroundColor: selectedCategory == "Completed"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-              selectedCategory == "Completed" ? Colors.white : Colors.black,
-            ),
-            sizedBoxWT10,
-            BasicButton_Widget_Home(
-              text: "Cancelled",
-              text1: '0',
-              onPressed: () {
-                categoryProvider.selectCategoryAssigned("Cancelled");
-                onCategorySelected("Cancelled");
-              },
-              backgroundColor: selectedCategory == "Cancelled"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-              selectedCategory == "Cancelled" ? Colors.white : Colors.black,
-            ),
-          ],
+        child: Consumer<DriverProvider>(
+          builder: (context32,driverPro,child) {
+            return Row(
+              children: [
+                BasicButton_Widget_Home(
+                  text: "Pending",
+                  fontSize: font14,
+                  fontweight: FontWeight.w400,
+                  text1: driverPro.sharedBuildingCustomersCount.toString(),
+                  onPressed: () {
+                    categoryProvider.selectCategoryAssigned("Pending");
+                    onCategorySelected("Pending");
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,'102');
+                  },
+                  backgroundColor: selectedCategory == "Pending"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor:
+                  selectedCategory == "Pending" ? Colors.white : Colors.black,
+                ),
+                sizedBoxWT10,
+                if (showServiceTab == true)
+                  BasicButton_Widget_Home(
+                    text: "Service Requests",
+                    text1: '1',
+                    onPressed: () {
+                      categoryProvider.selectCategoryAssigned("Service Requests");
+                      onCategorySelected("Service Requests");
+                    },
+                    backgroundColor: selectedCategory == "Service Requests"
+                        ? blue3F9D
+                        : const Color.fromRGBO(243, 243, 243, 1),
+                    textColor: selectedCategory == "Service Requests"
+                        ? Colors.white
+                        : Colors.black,
+                  ),
+                sizedBoxWT10,
+                BasicButton_Widget_Home(
+                  text: "Completed",
+                  text1: '3',
+                  onPressed: () {
+                    categoryProvider.selectCategoryAssigned("Completed");
+                    onCategorySelected("Completed");
+                  },
+                  backgroundColor: selectedCategory == "Completed"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor:
+                  selectedCategory == "Completed" ? Colors.white : Colors.black,
+                ),
+                sizedBoxWT10,
+                BasicButton_Widget_Home(
+                  text: "Cancelled",
+                  text1: '0',
+                  onPressed: () {
+                    categoryProvider.selectCategoryAssigned("Cancelled");
+                    onCategorySelected("Cancelled");
+                  },
+                  backgroundColor: selectedCategory == "Cancelled"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor:
+                  selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                ),
+              ],
+            );
+          }
         ),
       ),
     );
