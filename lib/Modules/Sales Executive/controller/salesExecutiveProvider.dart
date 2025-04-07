@@ -1228,7 +1228,7 @@ if(fromWhere == "NEW"){
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     Map<String, dynamic> salesMap = {};
-    String documentId=DateTime.now().microsecondsSinceEpoch.toString();
+    String documentId=key;
     final userData = await getUserData();
 
       double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
