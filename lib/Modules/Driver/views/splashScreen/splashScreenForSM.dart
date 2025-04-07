@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
 import 'package:riviere/Modules/Salesman/views/loginScreen/loginScreenForSalesMan.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../loginScreen/loginScreenForDriver.dart';
+import '../navBarScreen_Driver/navBarScreen_Driver.dart';
 
 class SplashScreenForDriver extends StatefulWidget {
   @override
@@ -15,27 +17,24 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
   @override
   void initState() {
     super.initState();
+    Timer(Duration(milliseconds: 5000), () async {
+      final prefs = await SharedPreferences.getInstance();
+      final phone = prefs.getString('staffPhoneNumber');
 
-    // 🔹 Delay for 3 seconds then navigate
-    Timer(Duration(milliseconds: 5000), () {
-      // User? user = FirebaseAuth.instance.currentUser;
+      if (phone != null && phone.isNotEmpty) {
 
-      // if (user != null) {
-      //   // 🔹 If user is logged in, go to Home Screen
-      //   Navigator.pushReplacement(
-      //     context,
-      //     MaterialPageRoute(builder: (context) => BottomNavigation()),
-      //   );
-      // } else {
-      //   // 🔹 If user is not logged in, go to Login Screen
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => LoginScreenForDriver()),
-      );
-    }
-        // }
-
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => NavBarScreen_Driver(addedByName: '',addedById: '',addedByPhone: '',)),
         );
+      } else {
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => LoginScreenForDriver()),
+        );
+      }
+    });
   }
 
   @override

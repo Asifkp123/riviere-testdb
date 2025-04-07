@@ -1283,32 +1283,65 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       Row(
                         children: [
                           Text_Widget(
-                            text: 'Order Summery ',
+                            text: 'Order Summary ',
                             fontSize: font14,
                             fontweight: wt500,
                           ),
                         ],
                       ),
                       sizedBoxHT5,
-                      Consumer<SalesExecutiveProvider>(
-                        builder: (context32,provider,child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Five Gallon Bottle (${provider.depositQuantity+provider.facilityQuantity})',
-                                fontSize: font14,
-                              ),
-                              Text_Widget(
-                                text: provider.fiveGallonTotalPrize!=0.0?'${provider.fiveGallonTotalPrize.toStringAsFixed(2)}AED':"0 AED",
-                                fontSize: font14,
-                              ),
-                            ],
-                          );
-                        }
-                      ),
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context32, provider, child) {
+                        final totalCount = provider.depositQuantity + provider.facilityQuantity;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (totalCount != 0)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text_Widget(
+                                  text: 'Water ($totalCount Item)',
+                                  fontSize: font14,
 
-                      sizedBoxHT5,
+                                ),
+                              ),
+                            if (provider.depositQuantity != 0)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Five Gallon - Deposit (${provider.depositQuantity})',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text:
+                                    '${(provider.depositQuantity * provider.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              ),
+                            if (provider.facilityQuantity != 0)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Five Gallon - Facility (${provider.facilityQuantity})',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text:
+                                    '${(provider.facilityQuantity * provider.waterPrice).toStringAsFixed(2)} AED',
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+
+
+                    sizedBoxHT5,
                       Row(
                         children: [
                           Container(
@@ -1324,32 +1357,65 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT5,
+                      // Consumer<SalesExecutiveProvider>(
+                      //     builder: (context3,provider,child) {
+                      //     return ListView.builder(
+                      //       shrinkWrap: true,
+                      //       itemCount:provider.petBottleList.where((product) => product.isSelected).length,
+                      //       itemBuilder: (BuildContext context55,int index) {
+                      //         var item=provider.petBottleList.where((product) => product.isSelected).toSet().toList()[index];
+                      //         return Padding(
+                      //           padding: const EdgeInsets.only(top: 5),
+                      //           child: Row(
+                      //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //             children: [
+                      //               Text_Widget(
+                      //                 text: "${item.productName}(${item.salesCount})",
+                      //                 fontSize: font14,
+                      //               ),
+                      //               Text_Widget(
+                      //                 text: "${item.price*item.salesCount} AED",
+                      //                 fontSize: font14,
+                      //               ),
+                      //             ],
+                      //           ),
+                      //         );
+                      //       }
+                      //     );
+                      //   }
+                      // ),
                       Consumer<SalesExecutiveProvider>(
-                          builder: (context3,provider,child) {
+                        builder: (context3, provider, child) {
+                          final selectedProducts = provider.petBottleList
+                              .where((product) => product.isSelected)
+                              .toList();
+
                           return ListView.builder(
                             shrinkWrap: true,
-                            itemCount:provider.petBottleList.where((product) => product.isSelected).length,
-                            itemBuilder: (BuildContext context55,int index) {
-                              var item=provider.petBottleList.where((product) => product.isSelected).toSet().toList()[index];
+                            itemCount: selectedProducts.length,
+                            itemBuilder: (BuildContext context55, int index) {
+                              final item = selectedProducts[index];
+                              final totalPrice = (item.price * item.salesCount).toStringAsFixed(2);
+
                               return Padding(
                                 padding: const EdgeInsets.only(top: 5),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
-                                      text: "${item.productName}(${item.salesCount})",
+                                      text: "${item.productName} - Sale (${item.salesCount})",
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
-                                      text: "${item.price*item.salesCount} AED",
+                                      text: "$totalPrice AED",
                                       fontSize: font14,
                                     ),
                                   ],
                                 ),
                               );
-                            }
+                            },
                           );
-                        }
+                        },
                       ),
 
                       Consumer<SalesExecutiveProvider>(
@@ -1366,7 +1432,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
-                                      text: "${item.productName}(${item.salesCount})",
+                                      text: "${item.productName}-${item.plans}(${item.salesCount})",
                                       // text: '60 bottle + Cooler Coupon',
                                       fontSize: font14,
                                     ),
@@ -1498,8 +1564,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
 
                                   if (customerDetailsModel != null) {
+                                    final timestampMillis = DateTime.now().millisecondsSinceEpoch;
+                                    String billid = timestampMillis.toString();
                                       await provider.enquiryToBillsFromContinue(
-                                      docId,
+                                        billid,
                                       customerId,
                                       loginUserType,
                                       customerDetailsModel,
@@ -1551,6 +1619,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     }
                                     // Add coupons
                                     if (customerDetailsModel.coupons.isNotEmpty) {
+                                      print(customerDetailsModel.customerPrice.toString()+"Fff");
                                       customerDetailsModel.coupons.forEach((key, value) {
                                         items.add({
                                           'name': value.customerName,
@@ -1562,6 +1631,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       });
                                     }
                                     agreementPro.updateIndex(1);
+                                    agreementPro.updateAgreementGeneratedStatus(provider.accessoriesList);
                                     double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
                                     print("Total Amount: $totalAmount");
 
@@ -1577,6 +1647,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
           regionId: regionId,
           route: route,
           loginUserType: loginUserType,
+            docId:billid,
         ),
         context,
       );
