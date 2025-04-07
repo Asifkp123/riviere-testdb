@@ -18,11 +18,10 @@ class NavBarScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final List<Widget> _pages = [
       HomeScreen_Driver(addedByName: userName,addedById: userId,addedByPhone: userPhone,),
       stockTransferScreenForDriver(addedByPhone: userPhone,addedById: userId,addedByName: userName,),
-      SalesmanAssignedHomeScreen(addedById: userId,addedByPhone: userPhone,addedByName: userName,),
+      SalesmanAssignedHomeScreen(userId: userId,userPhone: userPhone,userName: userName,),
       InventoryReport_driver(),
     ];
 
@@ -59,7 +58,16 @@ class NavBarScreen_Driver extends StatelessWidget {
             ),
             child: BottomNavigationBar(
               currentIndex: driverProvider.selectedIndex,
-              onTap: driverProvider.setSelectedIndex,
+              // onTap: driverProvider.setSelectedIndex,
+              onTap: (index){
+                driverProvider.setSelectedIndex(index);
+               if(index==2){
+                 DateTime day = DateTime.now();
+                 DateTime firstDate = DateTime(day.year, day.month, day.day);
+                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                 driverProvider.fetchSharedToDriverPendingBuilding(firstDate,endDate,'102');
+               }
+              },
               backgroundColor: whiteFFFF,
               selectedLabelStyle: TextStyle(
                   color: whiteFFFF, fontSize: font10, fontWeight: FontWeight.w400),
