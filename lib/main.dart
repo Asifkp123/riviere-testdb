@@ -415,7 +415,8 @@ class MyApp extends StatelessWidget {
             ),
 
             // home: LoginScreen(),
-            home: SplashScreen(),
+            // home: SplashScreen(),
+            home: SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),

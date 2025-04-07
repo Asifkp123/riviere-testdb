@@ -11,18 +11,18 @@ import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescr
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
 class NavBarScreen_Driver extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   NavBarScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userId;
+  String userName;
+  String userPhone;
+   NavBarScreen_Driver({super.key,required this.userId,required this.userName,required this.userPhone});
 
   @override
   Widget build(BuildContext context) {
 
     final List<Widget> _pages = [
-      HomeScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
-      stockTransferScreenForDriver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-      SalesmanAssignedHomeScreen(addedById: addedById,addedByPhone: addedByPhone,addedByName: addedByName,),
+      HomeScreen_Driver(addedByName: userName,addedById: userId,addedByPhone: userPhone,),
+      stockTransferScreenForDriver(addedByPhone: userPhone,addedById: userId,addedByName: userName,),
+      SalesmanAssignedHomeScreen(addedById: userId,addedByPhone: userPhone,addedByName: userName,),
       InventoryReport_driver(),
     ];
 

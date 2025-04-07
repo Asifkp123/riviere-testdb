@@ -9,6 +9,7 @@ import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -234,7 +235,7 @@ class AuthProviderForDriver with ChangeNotifier {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenDriver()),
+              builder: (context) => OtpVerificationScreenDriver(phoneNumber: _mobileNumber,)),
         );
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
@@ -253,7 +254,21 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context,String addedById,String addedByName,String addedByPhone) async {
+  String staffId="";
+  String staffName="";
+  String staffPhone= "";
+  String staffRegion= "";
+  String staffRegionId="";
+  String staffRoute = "";
+  String staffEmployeeId="";
+  Future<void> login(BuildContext context,String phoneNumber) async {
+    staffId="";
+    staffName="";
+    staffPhone= "";
+    staffRegion= "";
+    staffRegionId="";
+    staffRoute = "";
+    staffEmployeeId = "";
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -305,24 +320,43 @@ class AuthProviderForDriver with ChangeNotifier {
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        final driverProvider = Provider.of<DriverProvider>(context, listen: false);
-        bool loginSuccess = await driverProvider.checkDriverLogin(context);
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('staff_phone', _mobileNumber);
-
-        if (loginSuccess) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => NavBarScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
-          );
-
+        // final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+        final driverSnapshot = await FirebaseFirestore.instance
+            .collection("STAFF_DETAILS")
+            .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+            .get();
+        if (driverSnapshot.docs.isNotEmpty) {
+          debugPrint("exist data "+phoneNumber);
+          Map<dynamic,dynamic>map=driverSnapshot.docs.first.data() as Map;
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          prefs.setString('phoneNumber', phoneNumber);
+          staffId= map["STAFF_ID"]??"";
+          staffName= map["STAFF_NAME"]??"";
+          staffPhone= map["STAFF_PHONE_NUMBER"]??"";
+          staffRegion= map["STAFF_REGION"]??"";
+          staffRegionId= map["STAFF_REGION_ID"]??"";
+          staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+          prefs.setString('userId', staffId);
+          prefs.setString('userName', staffName);
+          prefs.setString('region', staffRegion);
+          prefs.setString('regionId', staffRegionId);
+          if (map.containsKey('STAFF_ROUTE')) {
+            List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+            if (staffRouteList.isNotEmpty) {
+              staffRoute = staffRouteList.first.toString();
+            }
+          }
+          prefs.setString('route', staffRoute);
+          callNextReplacement(NavBarScreen_Driver(userId: staffId, userName: staffName, userPhone: staffPhone,), context);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Login successful!"),
               backgroundColor: Colors.green,
             ),
           );
-        } else {
+        }else{
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Driver details not found!"),

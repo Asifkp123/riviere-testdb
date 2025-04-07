@@ -972,7 +972,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                           onTap: () {
                             value.addStockTranferDriver();
                             value.getStockTransferDriver();
-                            callNextReplacement( NavBarScreen_Driver(addedByName:addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+                            callNextReplacement( NavBarScreen_Driver(userName:addedByName,userId: addedById,userPhone: addedByPhone,), context);
                           },
                           child: Container(
                             height: height / 23,

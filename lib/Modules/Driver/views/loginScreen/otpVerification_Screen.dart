@@ -13,8 +13,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 class OtpVerificationScreenDriver extends StatefulWidget {
-
-  OtpVerificationScreenDriver({super.key});
+String phoneNumber;
+  OtpVerificationScreenDriver({super.key,required this.phoneNumber});
 
   @override
   State<OtpVerificationScreenDriver> createState() =>
@@ -23,9 +23,7 @@ class OtpVerificationScreenDriver extends StatefulWidget {
 
 class _OtpVerificationScreenDriverState
     extends State<OtpVerificationScreenDriver> with CodeAutoFill {
-  late String addedById;
-  late String addedByName;
-  late String addedByPhone;
+
   TextEditingController otpController = TextEditingController();
   String? appSignature;
   bool isListening = false;
@@ -58,7 +56,7 @@ class _OtpVerificationScreenDriverState
           Provider.of<AuthProviderForDriver>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.login(context,addedById,addedByName,addedByPhone);
+      authProvider.login(context,widget.phoneNumber);
     }
   }
 
@@ -168,7 +166,7 @@ class _OtpVerificationScreenDriverState
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context,addedById,addedByName,addedByPhone);
+                        authProvider.login(context,widget.phoneNumber);
                       }
                     },
                   ),
@@ -213,7 +211,7 @@ class _OtpVerificationScreenDriverState
               onPressed: authProvider.isLoading
                   ? null
                   : () async{
-                await authProvider.login(context,addedById,addedByName,addedByPhone);
+                await authProvider.login(context,widget.phoneNumber);
                       await value2.checkDriverLogin(context);
                        value2.loadSavedData();
                     },
