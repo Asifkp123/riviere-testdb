@@ -139,11 +139,7 @@ class LoginScreenForStoreOperator extends StatelessWidget {
                     await authProvider.sendOTP(context, addedById, addedByName, addedByPhone);
                     
                     // Save login status
-                    SharedPreferences prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('isLoggedIn', true);
-                    await prefs.setString('userId', addedById);
-                    await prefs.setString('userName', addedByName);
-                    await prefs.setString('userPhone', addedByPhone);
+                  
                   } else {
                     // Show error for invalid store operator
                     ScaffoldMessenger.of(context).showSnackBar(

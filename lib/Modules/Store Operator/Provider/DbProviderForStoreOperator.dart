@@ -3061,47 +3061,47 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // check id user exist.......
-Future<void> loadSavedStaffDetails() async {
-  try {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? savedPhone = prefs.getString('staffPhoneNumber');
-    String? savedRegionId = prefs.getString('staffRegionId');
-    String? staffRegion = prefs.getString('staffRegionName');
-    String? staffName = prefs.getString('staffName');
-    String? staffImage = prefs.getString('staffImage');
-    String? staffId = prefs.getString('staffId');
-    
-    print("Saved Phone: $savedPhone");
-    print("Saved Region ID: $savedRegionId");
-    print("Saved Region Name: $staffRegion");
-    print("Saved Staff Name: $staffName");
-    
-    if (savedPhone != null && savedPhone.isNotEmpty) {
-      if (savedRegionId != null && savedRegionId.isNotEmpty) {
-        currentStaffDetails = StaffDetailsClass(
-          'Store Operator',
-          staffId ?? '',
-          staffRegion ?? '',
-          savedRegionId,
-          '', // staffEmployeeId
-          '', // staffEmiratesId
-          staffName ?? '',
-          staffImage ?? '',
-          savedPhone,
-          '', // staffWhatsappNumber
-          [], // staffRoute
-          [], // staffRouteId
-          'YES', // activeCustomer
-        );
-        
-        await fetchSalesExecutives();
-        await getRoutes();
+  Future<void> loadSavedStaffDetails() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? savedPhone = prefs.getString('staffPhoneNumber');
+      String? savedRegionId = prefs.getString('staffRegionId');
+      String? staffRegion = prefs.getString('staffRegionName');
+      String? staffName = prefs.getString('staffName');
+      String? staffImage = prefs.getString('staffImage');
+      String? staffId = prefs.getString('staffId');
+
+      print("Saved Phone: $savedPhone");
+      print("Saved Region ID: $savedRegionId");
+      print("Saved Region Name: $staffRegion");
+      print("Saved Staff Name: $staffName");
+
+      if (savedPhone != null && savedPhone.isNotEmpty) {
+        if (savedRegionId != null && savedRegionId.isNotEmpty) {
+          currentStaffDetails = StaffDetailsClass(
+            'Store Operator',
+            staffId ?? '',
+            staffRegion ?? '',
+            savedRegionId,
+            '', // staffEmployeeId
+            '', // staffEmiratesId
+            staffName ?? '',
+            staffImage ?? '',
+            savedPhone,
+            '', // staffWhatsappNumber
+            [], // staffRoute
+            [], // staffRouteId
+            'YES', // activeCustomer
+          );
+
+          await fetchSalesExecutives();
+          await getRoutes();
+        }
       }
+    } catch (e) {
+      print('Error loading saved staff details: $e');
     }
-  } catch (e) {
-    print('Error loading saved staff details: $e');
   }
-}
 
   Future<bool> checkStoreOperatorExists(BuildContext context) async {
     final authValue =

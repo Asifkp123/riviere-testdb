@@ -106,7 +106,7 @@ class _SplashScreenForStoreOperatorState
     // Check if user is logged in by looking for saved data
     String? savedPhone = prefs.getString('staffPhoneNumber');
     String? savedRegionId = prefs.getString('staffRegionId');
-
+    print(savedRegionId);
     if (savedPhone != null &&
         savedPhone.isNotEmpty &&
         savedRegionId != null &&
