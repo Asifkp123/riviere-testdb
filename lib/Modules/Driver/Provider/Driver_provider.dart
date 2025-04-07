@@ -926,9 +926,7 @@ class DriverProvider with ChangeNotifier {
         await loadSavedData();
       }
 
-      // print("Fetching approved stock transfers for driver: ${currentStaffDetails!.staffName}");
 
-      // Query documents with TRANSFER_STATUS = "Approved"
       QuerySnapshot snapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approval Pending')
@@ -1040,6 +1038,8 @@ class DriverProvider with ChangeNotifier {
       print(stackTrace);
     }
   }
+
+
   Map<String, bool> approvingItems = {};
   bool isItemBeingApproved(String itemId) {
     return approvingItems[itemId] == true;
@@ -1340,11 +1340,12 @@ class DriverProvider with ChangeNotifier {
 
 
       print("Current route: $currentRoute");
+
       QuerySnapshot stockTransferSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", whereIn: routes)
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
-          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
       print("Found ${stockTransferSnapshot.docs.length} documents for route $currentRoute");
 
@@ -1460,6 +1461,8 @@ class DriverProvider with ChangeNotifier {
       };
     }
   }
+
+
   String _transferStatus = ""; // Default value
 
   String get transferStatus => _transferStatus;
