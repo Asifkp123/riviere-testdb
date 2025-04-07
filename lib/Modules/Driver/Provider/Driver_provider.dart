@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../Constants/my_functions.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/views/drivers/views/stock_transfer.dart';
+import '../../Salesman/models/buildingDataModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import '../views/navBarScreen_Driver/navBarScreen_Driver.dart';
@@ -1646,10 +1647,122 @@ class DriverProvider with ChangeNotifier {
   TextEditingController loadingFiveGallonBottleController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
 
-
-
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController = TextEditingController();
   TextEditingController unloadedEmptyFiveGallonBottleController = TextEditingController();
+
+
+
+  bool isBuildingLoad = false;
+  int sharedBuildingCustomersCount=0;
+  BuildingsData? sharedBuildingsData;
+  BuildingsData? filterSharedBuildingsData;
+  Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber) async {
+    sharedBuildingCustomersCount=0;
+    sharedBuildingsData = await fetchSharedPendingBuildings(startDate,endDate,routeNumber);
+    filterSharedBuildingsData=sharedBuildingsData;
+    sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;});})?? 0;
+    notifyListeners();
+    debugPrint("buildingCustomersCount : $sharedBuildingCustomersCount");
+
+  }
+  Future<BuildingsData> fetchSharedPendingBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
+    isBuildingLoad = true;
+    notifyListeners();
+    print("route number is : $routeNumber");
+    // 1. Get all BUILDING_IDs from DRIVER_SALES (shared buildings)
+    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> buildingIds = driverSalesSnapshot.docs
+        .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+        .toSet()
+        .toList();
+    print("djdjjjjjjjjjjjjjjjj : $buildingIds");
+    if (buildingIds.isEmpty) {
+      isBuildingLoad = false;
+      notifyListeners();
+      return BuildingsData(buildings: {});
+    }
+    // 2. Get customers in those shared buildings from customers_test
+    final customerSnapshot = await db.collection('customers_test')
+        .where("BUILDING_ID", whereIn: buildingIds)
+        .get();
+
+    List<Map<String, dynamic>> rawData = customerSnapshot.docs.map((doc) {
+      final data = doc.data();
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+
+    // 3. Get list of CUSTOMER_IDs who have made a sale
+    final billSnapshot = await db.collection("BILLS")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> billedCustomerIds = billSnapshot.docs
+        .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    // 4. Filter customers who have not made a sale yet
+    List<Map<String, dynamic>> pendingCustomers = rawData
+        .where((data) => !billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
+        .toList();
+
+    isBuildingLoad = false;
+    notifyListeners();
+
+    return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
+  }
+
+  bool isBuildingExpanded(String buildingName) {
+    return filterSharedBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
+  }
+  void toggleBuilding(String buildingName) {
+    if (filterSharedBuildingsData == null) return;
+
+    final building = filterSharedBuildingsData!.buildings[buildingName];
+    if (building == null) return;
+
+    // Use immutable update pattern with copy constructor for efficiency
+    final updatedBuilding = building.copyWith(isExpanded: !building.isExpanded);
+
+    // Create a new map only for the changed building
+    final newBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    newBuildings[buildingName] = updatedBuilding;
+    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: newBuildings);
+
+    // Only notify listeners once
+    notifyListeners();
+  }
+  bool isFloorExpanded(String buildingName, String floorName) {
+    return filterSharedBuildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
+  }
+  void toggleFloor(String buildingName, String floorName) {
+    if (filterSharedBuildingsData == null) return;
+
+    final building = filterSharedBuildingsData!.buildings[buildingName];
+    if (building == null) return;
+
+    final floor = building.floors[floorName];
+    if (floor == null) return;
+    final updatedFloor = floor.copyWith(floorExpanded: !floor.floorExpanded);
+    final updatedFloors = Map<String, Floor>.from(building.floors);
+    updatedFloors[floorName] = updatedFloor;
+    final updatedBuilding = building.copyWith(floors: updatedFloors);
+    final updatedBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    updatedBuildings[buildingName] = updatedBuilding;
+    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
+    notifyListeners();
+  }
+
 
 }
