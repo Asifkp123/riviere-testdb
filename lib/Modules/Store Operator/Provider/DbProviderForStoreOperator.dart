@@ -18,7 +18,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   DbProviderForStoreOperator() {
     fetchSalesExecutives();
     getAssignedRoutesForReport();
-    getRoutes();
     getAllProducts();
     getAllStaffDetails();
     getPendingData();
@@ -29,49 +28,86 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // getStockTranfer();
   }
 
-  //
-
-  Future<List<String>> getRoutesNames() async {
-    List<String> routeNames = [];
+// for home screen routes ...
+  Future<List<String>> getRouteNumbersByRegion(String regionName) async {
     try {
-      if (db == null) {
-        print("Firebase connection is null");
-        return routeNames;
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      print("Found ${querySnapshot.docs.length} routes for region $regionName");
+
+      List<String> routes = [];
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc['ROUTE_NO'] ?? "";
+        routes.add(routeNo);
+      }
+      return routes;
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      return [];
+    }
+  }
+
+  // for stcok transfer route dropdown ...
+
+  List<String> assignedRoutes = [];
+  Future<void> loadRoutesForRegion(String regionName) async {
+    assignedRoutes = await getRouteNumbersByRegion(regionName);
+
+    if (assignedRoutes.isEmpty) {
+      assignedRoutes = ['No routes found for your region'];
+    }
+
+    notifyListeners();
+  }
+
+  // get route status ...
+  Future<String> getRouteStatus(String routeName) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeName)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        return "Pending";
       }
 
-      print("Attempting to fetch routes from Firebase...");
-      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
-      print("Query executed. Documents found: ${querySnapshot.docs.length}");
+      bool hasPending = false;
+      bool hasApprovalPending = false;
+      bool hasClosed = false;
 
-      if (querySnapshot.docs.isNotEmpty) {
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String routeName = data["ROUTE_NO"] ?? '';
-          if (routeName.isNotEmpty) {
-            routeNames.add(routeName);
-          }
+      for (var doc in querySnapshot.docs) {
+        String status =
+            (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ??
+                "Pending";
+        if (status == "Pending") {
+          hasPending = true;
+        } else if (status == "Approval Pending") {
+          hasApprovalPending = true;
+        } else if (status == "Closed") {
+          hasClosed = true;
         }
       }
+
+      if (hasPending) {
+        return "Pending";
+      } else if (hasApprovalPending) {
+        return "Approval Pending";
+      } else if (hasClosed) {
+        return "Closed";
+      }
+
+      return "Pending";
     } catch (e) {
-      print("Error fetching route names: $e");
+      print("Error getting route status: $e");
+      return "Pending";
     }
-    return routeNames;
   }
 
   List<String> routeNames = [];
-
-  Future<void> getRoutes() async {
-    try {
-      routeNames = await getRoutesNames();
-      print("Routes Fetched: $routeNames");
-      if (routeNames.isEmpty) {
-        print("No routes found in database");
-      }
-      notifyListeners();
-    } catch (e) {
-      print("Error in getRoutes: $e");
-    }
-  }
 
   //  dropdown visibility handling.........
 
@@ -225,7 +261,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       notifyListeners();
     } catch (error) {
-      print("Stock Transfer ഡാറ്റ പുനഃലോഡ് ചെയ്യുന്നതിൽ പിഴവ്: $error");
+      print("Stock Transfer errro : $error");
     }
   }
 
@@ -744,9 +780,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (inventoryDocRef != null) {
         DocumentSnapshot inventoryDoc = await inventoryDocRef.get();
         int currentFilledBottles =
-            inventoryDoc.get("FILLED_FIVE_GALLON_BOTTLE") ?? 0;
+            (inventoryDoc.get("FILLED_FIVE_GALLON_BOTTLE") ?? 0).toInt();
         int currentEmptyBottles =
-            inventoryDoc.get("EMPTY_FIVE_GALLON_BOTTLE") ?? 0;
+            (inventoryDoc.get("EMPTY_FIVE_GALLON_BOTTLE") ?? 0).toInt();
 
         // Calculate net changes
         int netFilledBottles =
@@ -757,7 +793,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         batch.update(inventoryDocRef, {
           'FILLED_FIVE_GALLON_BOTTLE': netFilledBottles,
           'EMPTY_FIVE_GALLON_BOTTLE': netEmptyBottles,
-          'LAST_UPDATED': DateTime.now(),
+          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
         });
       }
 
@@ -765,9 +801,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (warehouseDocRef != null) {
         DocumentSnapshot warehouseDoc = await warehouseDocRef.get();
         int currentFilledBottles =
-            warehouseDoc.get("FILLED_FIVE_GALLON_BOTTLE_STOCK") ?? 0;
+            (warehouseDoc.get("FILLED_FIVE_GALLON_BOTTLE_STOCK") ?? 0).toInt();
         int currentEmptyBottles =
-            warehouseDoc.get("EMPTY_FIVE_GALLON_BOTTLE_STOCK") ?? 0;
+            (warehouseDoc.get("EMPTY_FIVE_GALLON_BOTTLE_STOCK") ?? 0).toInt();
 
         // Calculate net changes
         int netFilledBottles =
@@ -778,7 +814,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         batch.update(warehouseDocRef, {
           'FILLED_FIVE_GALLON_BOTTLE_STOCK': netFilledBottles,
           'EMPTY_FIVE_GALLON_BOTTLE_STOCK': netEmptyBottles,
-          'LAST_UPDATED': DateTime.now()
+          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
         });
 
         // Update warehouse products collection for bottles
@@ -825,9 +861,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           (loadedFilledBottles > 0 || loadedEmptyBottles > 0)) {
         DocumentSnapshot recipientDoc = await recipientRef.get();
         int currentFilledBottles =
-            recipientDoc.get("FILLED_FIVE_GALLON_BOTTLE_STOCK") ?? 0;
+            (recipientDoc.get("FILLED_FIVE_GALLON_BOTTLE_STOCK") ?? 0).toInt();
         int currentEmptyBottles =
-            recipientDoc.get("EMPTY_FIVE_GALLON_BOTTLE_STOCK") ?? 0;
+            (recipientDoc.get("EMPTY_FIVE_GALLON_BOTTLE_STOCK") ?? 0).toInt();
 
         // Calculate new values
         int newFilledBottles =
@@ -838,7 +874,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         batch.update(recipientRef, {
           'FILLED_FIVE_GALLON_BOTTLE_STOCK': newFilledBottles,
           'EMPTY_FIVE_GALLON_BOTTLE_STOCK': newEmptyBottles,
-          'LAST_UPDATED': DateTime.now()
+          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
         });
 
         // Update recipient products collection for bottles
@@ -914,6 +950,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
+        "DAILY_CLOSING_STATUS": "",
+        "DAILY_CLOSING_UPDATED_BY_DATE": "",
+        "DAILY_CLOSING_UPDATED_BY_TYPE": "",
         if (staffType == 'Sales Executive')
           "SALES_EXECUTIVE_NAME": selectedExecutive,
       });
@@ -952,6 +991,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
+        "DAILY_CLOSING_STATUS": "",
+        "DAILY_CLOSING_UPDATED_BY_DATE": "",
+        "DAILY_CLOSING_UPDATED_BY_TYPE": "",
         if (staffType == 'Sales Executive')
           "SALES_EXECUTIVE_NAME": selectedExecutive,
       });
@@ -1781,7 +1823,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> _updateLoadedFiveGallonBottleStock() async {
     try {
-      // 1. Production Unit inventory കളക്ഷനിൽ നിന്ന് അപ്ഡേറ്റ് ചെയ്യുക
       QuerySnapshot inventoryQuery = await db
           .collection("STOCK_TRANSFER")
           .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
@@ -1801,7 +1842,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           'FILLED_FIVE_GALLON_BOTTLE':
               FieldValue.increment(-loadedFilledBottles),
           'EMPTY_FIVE_GALLON_BOTTLE': FieldValue.increment(-loadedEmptyBottles),
-          'LAST_UPDATED': DateTime.now(),
+          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
         });
 
         print("Inventory updated after loading");
@@ -1823,7 +1864,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               FieldValue.increment(-loadedFilledBottles),
           'EMPTY_FIVE_GALLON_BOTTLE_STOCK':
               FieldValue.increment(-loadedEmptyBottles),
-          'LAST_UPDATED': DateTime.now()
+          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
         });
 
         // Update warehouse products collection
@@ -1901,7 +1942,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               FieldValue.increment(unloadedFilledBottles),
           'EMPTY_FIVE_GALLON_BOTTLE':
               FieldValue.increment(unloadedEmptyBottles),
-          'LAST_UPDATED': DateTime.now(),
+          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
         });
       }
     } catch (e) {
@@ -3490,16 +3531,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<StaffDetailsClass> loginStoreOperatorList = [];
   Map<String, List<StaffDetailsClass>> regionSalesExecutives = {};
 
-  List<String> get assignedRoutes {
-    return currentStaffDetails?.staffRoute ?? [];
-  }
-
-  set assignedRoutes(List<String> newRoutes) {
-    if (currentStaffDetails != null) {
-      currentStaffDetails!.staffRoute = newRoutes;
-    }
-  }
-
   // home screen route salseExecutive status count fetch.....
 
   Future<Map<String, int>> getStatusCounts(String region) async {
@@ -3750,7 +3781,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           );
 
           await fetchSalesExecutives();
-          await getRoutes();
         }
       }
     } catch (e) {
@@ -3778,8 +3808,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           currentStaffDetails = staff;
           isExists = true;
 
-         
-
           notifyListeners();
           break;
         }
@@ -3790,7 +3818,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         print("Store Operator Region ${currentStaffDetails?.staffRegion}");
 
         await fetchSalesExecutives();
-        await getRoutes();
+
         return true;
       } else {
         print("Store Operator not found!");

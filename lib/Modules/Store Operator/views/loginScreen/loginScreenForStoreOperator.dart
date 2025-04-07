@@ -140,7 +140,7 @@ class LoginScreenForStoreOperator extends StatelessWidget {
                         .updateMobileNumber(authProvider.mobileController.text);
                     callNext(
                         OtpVerificationScreenStoreOperator(
-                          addedByPhone: authProvider.mobileController.text,
+                          addedByPhone: addedByPhone,
                           addedById: addedById,
                           addedByName: addedByName,
                         ),

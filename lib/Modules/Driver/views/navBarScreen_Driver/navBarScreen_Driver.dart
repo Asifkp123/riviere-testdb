@@ -14,140 +14,159 @@ class NavBarScreen_Driver extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   NavBarScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  NavBarScreen_Driver(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
-
     final List<Widget> _pages = [
-      HomeScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
-      stockTransferScreenForDriver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-      SalesmanAssignedHomeScreen(addedById: addedById,addedByPhone: addedByPhone,addedByName: addedByName,),
+      HomeScreen_Driver(
+        addedByName: addedByName,
+        addedById: addedById,
+        addedByPhone: addedByPhone,
+      ),
+      stockTransferScreenForDriver(
+        addedByPhone: addedByPhone,
+        addedById: addedById,
+        addedByName: addedByName,
+      ),
+      SalesmanAssignedHomeScreen(
+        addedById: addedById,
+        addedByPhone: addedByPhone,
+        addedByName: addedByName,
+      ),
       InventoryReport_driver(),
     ];
 
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
 
+    return Consumer<DriverProvider>(builder: (context1, value, child) {
+      print("Current driver: ${value.currentStaffDetails?.staffName}");
+      print("Routes: ${value.assignedRoutes}");
 
-
-    return Consumer<DriverProvider>(
-      builder: (context1,value,child) {
-        print("Current driver: ${value.currentStaffDetails?.staffName}");
-        print("Routes: ${value.assignedRoutes}");
-
-        return Scaffold(
-          appBar: DriverAppbar_WidgetNew(
-            title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
-            subtitle: driverProvider.currentStaffDetails?.staffPhoneNumber ?? "Phone Number",
-
-            height: 66,
+      return Scaffold(
+        appBar: DriverAppbar_WidgetNew(
+          addedById: addedById,
+          addedByName: addedByName,
+          addedByPhone: addedByPhone,
+          title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
+          subtitle: driverProvider.currentStaffDetails?.staffPhoneNumber ??
+              "Phone Number",
+          height: 66,
+        ),
+        body: _pages[driverProvider.selectedIndex],
+        bottomNavigationBar: Container(
+          height: 87,
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: black0000.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 10,
+                offset: const Offset(0, 0.75),
+              ),
+            ],
           ),
-
-          body: _pages[driverProvider.selectedIndex],
-          bottomNavigationBar: Container(
-            height: 87,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: black0000.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 10,
-                  offset: const Offset(0, 0.75),
+          child: BottomNavigationBar(
+            currentIndex: driverProvider.selectedIndex,
+            onTap: driverProvider.setSelectedIndex,
+            backgroundColor: whiteFFFF,
+            selectedLabelStyle: TextStyle(
+                color: whiteFFFF,
+                fontSize: font10,
+                fontWeight: FontWeight.w400),
+            unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+            unselectedItemColor: black0000,
+            unselectedFontSize: 10,
+            selectedItemColor: black0000,
+            showUnselectedLabels: true,
+            type: BottomNavigationBarType.fixed,
+            items: <BottomNavigationBarItem>[
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration: BoxDecoration(
+                      color:
+                          driverProvider.selectedIndex == 0 ? blue3F9D : null,
+                      borderRadius: BorderRadius.circular(9)),
+                  child: Image.asset(
+                      color: driverProvider.selectedIndex == 0
+                          ? whiteFFFF
+                          : black0000,
+                      scale: 2.5,
+                      'assets/icons/vehicleStatus_icon.png'),
                 ),
-              ],
-            ),
-            child: BottomNavigationBar(
-              currentIndex: driverProvider.selectedIndex,
-              onTap: driverProvider.setSelectedIndex,
-              backgroundColor: whiteFFFF,
-              selectedLabelStyle: TextStyle(
-                  color: whiteFFFF, fontSize: font10, fontWeight: FontWeight.w400),
-              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedItemColor: black0000,
-              unselectedFontSize: 10,
-              selectedItemColor: black0000,
-              showUnselectedLabels: true,
-              type: BottomNavigationBarType.fixed,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: driverProvider.selectedIndex == 0 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        color: driverProvider.selectedIndex == 0
-                            ? whiteFFFF
-                            : black0000,
-                        scale: 2.5,
-                        'assets/icons/vehicleStatus_icon.png'),
-                  ),
-                  label: 'Current Status',
+                label: 'Current Status',
+              ),
+              BottomNavigationBarItem(
+                icon:
+                    Consumer<DriverProvider>(builder: (context1, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value.getApprovedStockTransfers();
+                    },
+                    child: Container(
+                      height: 29,
+                      width: 29,
+                      decoration: BoxDecoration(
+                          color: driverProvider.selectedIndex == 1
+                              ? blue3F9D
+                              : null,
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Image.asset(
+                          color: driverProvider.selectedIndex == 1
+                              ? whiteFFFF
+                              : black0000,
+                          scale: 2.5,
+                          'assets/icons/stockTransfer_Icon.png'),
+                    ),
+                  );
+                }),
+                label: 'Stock Transfer',
+              ),
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration: BoxDecoration(
+                      color:
+                          driverProvider.selectedIndex == 2 ? blue3F9D : null,
+                      borderRadius: BorderRadius.circular(9)),
+                  child: Image.asset(
+                      color: driverProvider.selectedIndex == 2
+                          ? whiteFFFF
+                          : black0000,
+                      scale: 4,
+                      'assets/icons/salesAssigedNew.png'),
                 ),
-                BottomNavigationBarItem(
-                  icon: Consumer<DriverProvider>(
-                    builder: (context1,value,child) {
-                      return InkWell(
-                        onTap: () {
-                          value. getApprovedStockTransfers();
-                        },
-                        child: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                              color: driverProvider.selectedIndex == 1
-                                  ? whiteFFFF
-                                  : black0000,
-                              scale: 2.5,
-                              'assets/icons/stockTransfer_Icon.png'),
-                        ),
-                      );
-                    }
-                  ),
-                  label: 'Stock Transfer',
+                label: 'Assigned',
+              ),
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration: BoxDecoration(
+                      color:
+                          driverProvider.selectedIndex == 3 ? blue3F9D : null,
+                      borderRadius: BorderRadius.circular(9)),
+                  child: Image.asset(
+                      color: driverProvider.selectedIndex == 3
+                          ? whiteFFFF
+                          : black0000,
+                      scale: 2.2,
+                      'assets/icons/inventory_Icon.png'),
                 ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: driverProvider.selectedIndex == 2 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        color: driverProvider.selectedIndex == 2
-                            ? whiteFFFF
-                            : black0000,
-                        scale: 4,
-                        'assets/icons/salesAssigedNew.png'),
-                  ),
-                  label: 'Assigned',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: driverProvider.selectedIndex == 3 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        color: driverProvider.selectedIndex == 3
-                            ? whiteFFFF
-                            : black0000,
-                        scale: 2.2,
-                        'assets/icons/inventory_Icon.png'),
-                  ),
-                  label: 'Inventory',
-                ),
-              ],
-            ),
+                label: 'Inventory',
+              ),
+            ],
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }

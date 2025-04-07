@@ -203,6 +203,9 @@ class _OtpVerificationScreenDriverState
       ),
       bottomNavigationBar: Consumer<DriverProvider>(
         builder: (context2,value2,child) {
+          addedById = "someValue";
+          addedByName = "someValue";
+          addedByPhone = "someValue";
           return Padding(
             padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
             child: PrimaryButton_Widget_AddProduct(
@@ -214,8 +217,8 @@ class _OtpVerificationScreenDriverState
                   ? null
                   : () async{
                 await authProvider.login(context,addedById,addedByName,addedByPhone);
-                      await value2.checkDriverLogin(context);
-                       value2.loadSavedData();
+                      // await value2.checkDriverLogin(context);
+                       // value2.loadSavedData();
                     },
               child: authProvider.isLoading
                   ? const SizedBox(

@@ -225,7 +225,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter your mobile number"),
+          content: Text(
+              "Please enter your mobile number or You are not a Store Operator"),
           backgroundColor: Colors.red,
         ),
       );
@@ -368,7 +369,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter your mobile number"),
+          content: Text(
+              "Please enter your mobile number Or You are not a Store Operator"),
           backgroundColor: Colors.red,
         ),
       );
@@ -678,6 +680,9 @@ class AuthProviderForStoreOperator with ChangeNotifier {
                       SharedPreferences prefs =
                           await SharedPreferences.getInstance();
                       prefs.clear();
+
+                      mobileController.clear();
+                      _mobileNumber = '';
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
                               builder: (context) => LoginScreenForStoreOperator(

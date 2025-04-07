@@ -201,29 +201,25 @@ class _SplashScreenForStoreOperatorState extends State {
     String? operatorPhone = prefs.getString('operatorPhoneNumber');
     String? operatorId = prefs.getString('operatorId');
     String? operatorName = prefs.getString('operatorName');
-    print('isLoggedIn: $isLoggedIn');
-    print('operatorPhone: $operatorPhone');
-    print('operatorId: $operatorId');
-    print('operatorName: $operatorName');
+  
     if (isLoggedIn &&
         operatorPhone != null &&
         operatorName != null &&
         operatorId != null) {
-      print('Go to homeScree');
+      
       // Navigate to the home screen
       authProviderForStoreOperator.userAuthorizedForStoreOperator(
           operatorPhone, context);
-      
     } else {
-      print('Go to LoginScree');
+     
       // Navigate to the login screen
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => LoginScreenForStoreOperator(
-            addedById: operatorId ?? '',
-            addedByName: operatorName ?? '',
-            addedByPhone: operatorPhone ?? '',
+            addedById: '',
+            addedByName: '',
+            addedByPhone: '',
           ),
         ),
       );
