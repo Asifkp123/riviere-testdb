@@ -591,7 +591,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                   final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
                                     customerName: customerData.customerName,
-                                    address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                                      address:
+                                      '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                                    buildingName: ' ${customerData.buildingName}',
+                                    buildingNumber: ' ${customerData.buildingNumber}',
+                                    floorNumber: ' ${customerData.floor}',
+                                    roomNumber: ' ${customerData.roomNumber}',
                                     phone: customerData.customerPhone,
                                     email: customerData.email,
                                     refNo:customerData.customerId.substring(customerData.customerId.length - 3),
@@ -601,6 +606,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     paymentType:customerData.paymentType.join(','),
                                     items: items,
                                     totalAmount:totalAmount,
+                                    route: customerData.route,billid:'',region: customerData.region
                                   );
 
                                   await Printing.layoutPdf(onLayout: (_) => pdfBytes);

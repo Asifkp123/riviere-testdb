@@ -92,6 +92,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
           itemBuilder: (context, index) {
             final building = buildingsList[index];
             return BuildingTile(
+              fromWhere: "BUILDINGS",
               building: building,
               provider: provider,
               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
@@ -108,12 +109,15 @@ class BuildingTile extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String fromWhere;
 
    BuildingTile({
     super.key,
     required this.building,
     required this.provider,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,
+     required this.addedByPhone,
+     required this.fromWhere,
   });
 
   @override
@@ -181,22 +185,32 @@ class BuildingTile extends StatelessWidget {
                            ),
                             Row(
                               children: [
-                                IconTextButton_Widget(
-                                  backgroundColor: whiteFFFF,
-                                  borderRadius: 10,
-                                  fontSize: 14,
-                                  height: 31,
-                                  width: 130,
-                                  scale: 4,
-                                  iconColor: blue3F9D,
-                                  labelColor: blue3F9D,
-                                  image: "assets/icons/shareDeliverIcon (2).png",
-                                  label: 'Share to Driver',
-                                  onPressed: () {
-                                  callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                                  },
+                                if(fromWhere=='BUILDINGS')
+                                Consumer<SalesManProvider>(
+                                    builder: (context23,salesmanPro,child) {
+                                    return IconTextButton_Widget(
+                                      backgroundColor:building.hasYesStatus?orange9500:whiteFFFF,
+                                      borderRadius: 10,
+                                      fontSize: 14,
+                                      height: 31,
+                                      width: 130,
+                                      scale: 4,
+                                      iconColor:building.hasYesStatus?whiteFFFF:blue3F9D,
+                                      labelColor:building.hasYesStatus?whiteFFFF:blue3F9D,
+                                      image: "assets/icons/shareDeliverIcon (2).png",
+                                      label: 'Share to Driver',
+                                      onPressed: () {
+                                        if(!building.hasYesStatus){
+                                          salesmanPro.collapseAllBuildings();
+                                          callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,), context);
+                                        }else{
+                                          showSnackbar(context, "Already shared ");
+                                        }
+                                      },
+                                    );
+                                  }
                                 ),
-                                // Expand/collapse indicator
+
                                 const SizedBox(width: 8),
                                 Container(
                                   height: 31,
@@ -270,12 +284,12 @@ class FloorTile extends StatelessWidget {
   String addedByPhone;
 
    FloorTile({
-    Key? key,
+    super.key,
     required this.building,
     required this.floor,
     required this.provider,
     required this.addedById,required this.addedByName,required this.addedByPhone
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../Models/productModel.dart';
+
 class ServiceAgreementProviderForSE with ChangeNotifier {
   String _selectedCategory = "New";
 
@@ -251,7 +253,18 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+  bool isAccessoryGenerated = false;
 
+  void notifyAgreementPdf(bool value) {
+    isAccessoryGenerated = value;
+    notifyListeners();
+  }
+
+  // Add this new method to check accessories and update flag
+  void updateAgreementGeneratedStatus(List<ProductModel> accessoriesList) {
+    bool hasSelectedAccessory = accessoriesList.any((product) => product.isSelected);
+    notifyAgreementPdf(hasSelectedAccessory);
+  }
   int _selectedIndexforinvoice =
       1; // Initialize with -1 to indicate no selection
 
