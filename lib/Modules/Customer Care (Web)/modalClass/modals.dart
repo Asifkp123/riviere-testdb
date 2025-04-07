@@ -1,36 +1,72 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
 class SelectedProduct {
-  String productID; // Changed from final to allow modification
-  String productName; // Changed from final to allow modification
+  String productID;
+  String productName;
   String productCategory;
-  String price; // Store original price string
-  double quantity; // Changed type to double
+  String price;
+  double quantity;
   String? productPlan;
   String? couponId;
   String? offer;
   String? offerPercentage;
   String? offerPrice;
+  TextEditingController proQuantity;
 
   double get productPrice =>
       double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
+
   double get totalPrice => productPrice * quantity;
+
   String get displayPrice =>
       "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
+
   double get priceForFirebase => totalPrice;
 
-  SelectedProduct({
+  SelectedProduct._internal({
     required this.productID,
     required this.productName,
     required this.productCategory,
     required this.price,
+    required this.quantity,
     this.productPlan,
-    this.quantity = 1.0, // Default to 1.0
     this.couponId,
     this.offer,
     this.offerPercentage,
     this.offerPrice,
+    required this.proQuantity,
   });
-}
 
+  factory SelectedProduct({
+    required String productID,
+    required String productName,
+    required String productCategory,
+    required String price,
+    double quantity = 1.0,
+    String? productPlan,
+    String? couponId,
+    String? offer,
+    String? offerPercentage,
+    String? offerPrice,
+  }) {
+    return SelectedProduct._internal(
+      productID: productID,
+      productName: productName,
+      productCategory: productCategory,
+      price: price,
+      quantity: quantity,
+      productPlan: productPlan,
+      couponId: couponId,
+      offer: offer,
+      offerPercentage: offerPercentage,
+      offerPrice: offerPrice,
+      proQuantity: TextEditingController(text: quantity.toString()),
+    );
+  }
+
+  void dispose() {
+    proQuantity.dispose();
+  }
+}
 class PhoneOrderDetailsClass {
   final String productName;
   final String productPrice;
