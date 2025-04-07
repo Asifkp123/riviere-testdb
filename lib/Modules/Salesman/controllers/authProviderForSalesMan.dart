@@ -153,7 +153,6 @@ class AuthProviderForSalesMan with ChangeNotifier {
       }
       notifyListeners();
     });
-
   }
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     _isLoading = true;
@@ -188,6 +187,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     });
 
   }
+
   String? packageName;
   Future<void> getPackageName() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();

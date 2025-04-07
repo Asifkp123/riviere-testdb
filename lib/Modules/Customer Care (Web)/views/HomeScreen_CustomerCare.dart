@@ -216,7 +216,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: () {
-                                          // carePro.fetchActivities("TICKET");
+                                          carePro.fetchInitalActivities("TICKET");
                                           callNext(ActivitiesCustomTabCareWeb(), context);
                                           print("Navigate to activities");
                                         },

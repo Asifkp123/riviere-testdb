@@ -247,10 +247,10 @@ class NavBar_storeOparator extends StatelessWidget {
           leading: InkWell(
             onTap: () => callNext(
                 ProfileScreenForStoreOperator(
-                  userId: "213313",
-                  userName: "Staff Name",
-                  userPhone: "7994152461",
-                ),
+                    userId: "213313",
+                    userName: "Staff Name",
+                    userPhone: "7994152461",
+                    ),
                 context),
             child: CircleAvatar(
               radius: 0.5,
@@ -381,17 +381,15 @@ class NavBar_storeOparator extends StatelessWidget {
           ),
           child: BottomNavigationBar(
             currentIndex: storePro.selectedIndex,
-
             onTap: (index) {
-
               storePro.setSelectedIndex(index);
 
-
-              final dbProvider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+              final dbProvider = Provider.of<DbProviderForStoreOperator>(
+                  context,
+                  listen: false);
               // dbProvider.getPendingData();
 
               if (index == 1) {
-
                 print("Stock Transfer tab selected, fetching region data");
               }
             },

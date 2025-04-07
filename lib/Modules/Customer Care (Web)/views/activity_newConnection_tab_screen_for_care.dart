@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -35,6 +36,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
               children: [
                 Row(
                   children: [
+
                     Container(
                       width: width/5.5,
                       height: height/17,
@@ -71,6 +73,87 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT5,
+                    // ElevatedButton(
+                    //   style: ElevatedButton.styleFrom(
+                    //     elevation: 0,
+                    //     padding: EdgeInsets.zero,
+                    //     shape: RoundedRectangleBorder(
+                    //       borderRadius: BorderRadius.circular(30),
+                    //     ),
+                    //   ),
+                    //   onPressed: () {},
+                    //   child: Container(
+                    //     width: width/9.3,
+                    //     height: height/17,
+                    //     decoration: BoxDecoration(
+                    //       color: Colors.white,
+                    //       borderRadius: BorderRadius.circular(30),
+                    //       border: Border.all(color: Color(0xFF9B9B9B)),
+                    //       boxShadow: [
+                    //         BoxShadow(
+                    //           color: Colors.black.withOpacity(0.1),
+                    //           blurRadius: 4,
+                    //           offset: const Offset(0, 2),
+                    //         ),
+                    //         BoxShadow(
+                    //           color: Colors.black.withOpacity(0.2),
+                    //           blurRadius: 6,
+                    //           spreadRadius: -0.25,
+                    //           offset: const Offset(0, 4),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //     child: Row(
+                    //       mainAxisAlignment: MainAxisAlignment.center,
+                    //       children:  [
+                    //         Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                    //         SizedBox(width: 8),
+                    //         Text_Widget(text: "Enquiry Date", fontSize: width/118,fontweight: FontWeight.w500,)
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
+                    // sizedBoxWT5,
+                    // ElevatedButton(
+                    //   style: ElevatedButton.styleFrom(
+                    //     elevation: 0,
+                    //     padding: EdgeInsets.zero,
+                    //     shape: RoundedRectangleBorder(
+                    //       borderRadius: BorderRadius.circular(30),
+                    //     ),
+                    //   ),
+                    //   onPressed: () {},
+                    //   child: Container(
+                    //     width: width/9.3,
+                    //     height: height/17,
+                    //     decoration: BoxDecoration(
+                    //       color: Colors.white,
+                    //       borderRadius: BorderRadius.circular(30),
+                    //       border: Border.all(color: Color(0xFF9B9B9B)),
+                    //       boxShadow: [
+                    //         BoxShadow(
+                    //           color: Colors.black.withOpacity(0.1),
+                    //           blurRadius: 4,
+                    //           offset: const Offset(0, 2),
+                    //         ),
+                    //         BoxShadow(
+                    //           color: Colors.black.withOpacity(0.2),
+                    //           blurRadius: 6,
+                    //           spreadRadius: -0.25,
+                    //           offset: const Offset(0, 4),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //     child: Row(
+                    //       mainAxisAlignment: MainAxisAlignment.center,
+                    //       children:  [
+                    //         Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                    //         SizedBox(width: 8),
+                    //         Text_Widget(text: "Follow Up Date", fontSize: width/118,fontweight: FontWeight.w500,)
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, value, child) {
                         return ElevatedButton(
@@ -104,7 +187,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(width: 5),
+                    sizedBoxWT5,
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, value, child) {
                         return ElevatedButton(
@@ -138,269 +221,8 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(width: 5),
-
-                    Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, cu, _) {
-                          return Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, val, child) {
-                                return Container(
-                                  width: width / 9.3,
-                                  height: height / 17,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: Colors.grey),
-                                    boxShadow: [
-                                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                      BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                    ],
-                                  ),
-                                  child:  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                                    child: Center(
-                                      child: Consumer<CustomerCareWebMainProvider>(
-                                        builder:
-                                            (context, dropdownState, child) {
-                                          if (dropdownState
-                                              .dateRanges.isNotEmpty &&
-                                              !dropdownState.dateRanges
-                                                  .contains(dropdownState
-                                                  .selectedWeek)) {
-                                            dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
-                                          }
-                                          return DropdownButtonHideUnderline(
-                                            child: DropdownButton2<dynamic>(
-                                              iconStyleData: IconStyleData(
-                                                icon: Icon(
-                                                  Icons
-                                                      .keyboard_arrow_down_outlined,
-                                                  color: cl000000,
-                                                  size: width / 123.42857,
-                                                ),
-                                              ),
-                                              isExpanded: true,
-                                              items: dropdownState.dateRanges
-                                                  .map((item) {
-                                                return DropdownMenuItem(
-                                                  value: item,
-                                                  child: Column(
-                                                    mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                    crossAxisAlignment:
-                                                    CrossAxisAlignment
-                                                        .start,
-                                                    children: [
-                                                      Text(
-                                                        item,
-                                                        style: TextStyle(
-                                                          fontSize: width / 125,
-                                                          color: cl000000,
-                                                        ),
-                                                      ),
-                                                      const Divider(
-                                                        color: clF2F2F2,
-                                                        thickness: 1,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              }).toList(),
-                                              value: dropdownState.selectedWeek,
-                                              onChanged: (value) {
-                                                dropdownState.selectCusWeekDate(value);
-                                                dropdownState.weekClear();
-                                              },
-                                              buttonStyleData: ButtonStyleData(
-                                                // height: height / 18,
-                                                width: width / 8,
-                                              ),
-                                              dropdownStyleData:
-                                              DropdownStyleData(
-                                                maxHeight: height / 3,
-                                              ),
-                                              menuItemStyleData:
-                                              MenuItemStyleData(
-                                                height: height / 12,
-                                              ),
-                                              selectedItemBuilder:
-                                                  (BuildContext context) {
-                                                return dropdownState.dateRanges
-                                                    .map((item) {
-                                                  return Container(
-                                                    // height: height /
-                                                    //     18,
-                                                    // Ensuring the selected item text height matches
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    child: Text(
-                                                      item,
-                                                      style:
-                                                      GoogleFonts.poppins(
-                                                        color: dropdownState
-                                                            .selectedWeek ==
-                                                            "Select Week"
-                                                            ? clB4B4B4
-                                                            : cl000000,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: width / 125,
-                                                      ),
-                                                    ),
-                                                  );
-                                                }).toList();
-                                              },
-                                              onMenuStateChange: (isOpen) {
-                                                if (!isOpen) {}
-                                              },
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              });
-                        }),
-
-                    SizedBox(width: 5),
-
-                    Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, cu, _) {
-                          return Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, val, child) {
-                                return  Container(
-                                    width: width / 9.3,
-                                    height: height / 17,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                      ],
-                                    ),
-                                    child:  Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      child: Center(
-                                        child:Consumer<CustomerCareWebMainProvider>(
-                                          builder:
-                                              (context, dropdownState, child) {
-                                            List<String> months = [
-                                              "Select Month",
-                                              "January",
-                                              "February",
-                                              "March",
-                                              "April",
-                                              "May",
-                                              "June",
-                                              "July",
-                                              "August",
-                                              "September",
-                                              "October",
-                                              "November",
-                                              "December"
-                                            ];
-                                            if (months.isNotEmpty &&
-                                                !months.contains(dropdownState
-                                                    .selectedActivityMonth)) {
-                                              dropdownState
-                                                  .selectMonth(months.first);
-                                            }
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton2<dynamic>(
-                                                iconStyleData: IconStyleData(
-                                                  icon: Icon(
-                                                    Icons
-                                                        .keyboard_arrow_down_outlined,
-                                                    color: cl000000,
-                                                    size: width / 120,
-                                                  ),
-                                                ),
-                                                isExpanded: true,
-                                                items: months.map((item) {
-                                                  return DropdownMenuItem(
-                                                    value: item,
-                                                    child: Column(
-                                                      mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                      crossAxisAlignment:
-                                                      CrossAxisAlignment
-                                                          .start,
-                                                      children: [
-                                                        Text(
-                                                          item,
-                                                          style: TextStyle(
-                                                            fontSize: width / 125,
-                                                            color: cl000000,
-                                                          ),
-                                                        ),
-                                                        const Divider(
-                                                          color: clF2F2F2,
-                                                          thickness: 1,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  );
-                                                }).toList(),
-                                                value:
-                                                dropdownState.selectedActivityMonth,
-                                                onChanged: (value) {
-                                                  dropdownState
-                                                      .selectMonth(value);
-                                                  dropdownState.monthClear();
-                                                },
-                                                buttonStyleData: ButtonStyleData(
-                                                  height: height / 5,
-                                                  width: width / 8,
-                                                ),
-                                                dropdownStyleData:
-                                                DropdownStyleData(
-                                                  maxHeight: height / 3,
-                                                ),
-                                                menuItemStyleData:
-                                                const MenuItemStyleData(
-                                                  // height: height / 18,
-                                                ),
-                                                selectedItemBuilder:
-                                                    (BuildContext context) {
-                                                  return months.map((item) {
-                                                    return Container(
-                                                      height: height /
-                                                          18, // Ensuring the selected item text height matches
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: Text(
-                                                        item,
-                                                        style:
-                                                        GoogleFonts.poppins(
-                                                          color: dropdownState
-                                                              .selectedActivityMonth == "Select Month"
-                                                              ? clB4B4B4
-                                                              : cl000000,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 125,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }).toList();
-                                                },
-                                                onMenuStateChange: (isOpen) {
-                                                  if (!isOpen) {}
-                                                },
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ));
-                              });
-                        }),
                     sizedBoxWT5,
-                    buildDropdownField( 'Select region',
+                    buildDropdownField( 'Select Region',
                         provider.activityRegionList.map((e) => e.regionName,).toList(),
                         provider.selectedActivityRegion,
                             (value) {
@@ -417,6 +239,16 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                           provider.selectedActivityRoutee= value;
                           print("Selected status: $value");
                         },width/9.3,height/17,baseIconSize,baseFontSize),
+
+
+                    sizedBoxWT5,
+                    buildDropdownField( 'Status',
+                        ['Select Status','ACTIVE', 'PENDING'],
+                        provider.SelectedNewStatus,
+                            (value) {
+                          provider.SelectedNewStatus.value= value;
+                          print("Selected status: $value");
+                        },width/9.3,height/17,baseIconSize,baseFontSize),
                     sizedBoxWT5,
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -427,7 +259,8 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                         ),
                       ),
                       onPressed: () {
-                        provider.fetchInitalActivitySearch("SHIFT_LOCATION");
+                        print("Newcustomer search clicked");
+                        provider.fetchInitalActivitySearch("NEW_CONNECTION");
                       },
 
                       child: Container(
@@ -476,7 +309,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                         ),
                       ),
                       onPressed: () {
-                        provider.resetAndFetchActivities("SHIFT_LOCATION");
+                        provider.resetAndFetchActivities("NEW_CONNECTION");
                       },
                       child: Container(
                         width: width/38,
@@ -542,7 +375,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                               child: Column(mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(text: "Verified", fontSize: width/138,fontweight: FontWeight.w500,),
+                                  Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
                                   sizedBoxHT5,
                                   Text_Widget(text:verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                 ],
@@ -572,7 +405,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                           sizedBoxWT5,
                           InkWell(
                             onTap: () {
-                              val.exportActivityReportToExcel("LOCATIONSHIFT",);
+                              val.exportActivityReportToExcel("NEW_CONNECTION",);
                             },
                             child: Container(
                               height: height/12.5,
@@ -655,23 +488,11 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Center(
-                                            //     child: Text(
-                                            //       "Customer ID",
-                                            //       style: GoogleFonts.poppins(
-                                            //         color: primary,
-                                            //         fontWeight: FontWeight.w500,
-                                            //         fontSize: width / 100,
-                                            //       ),
-                                            //     ),
-                                            //   ),
-                                            // ),
+
                                             SizedBox(
                                               width: width / 8,
                                               child: Text(
-                                                "Agent Name",
+                                                "Region",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -682,7 +503,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
-                                                "Customer type",
+                                                "Route",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -697,7 +518,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: width/ 120,
                                                   ),
-                                                  "Customer Name"),
+                                                  "Agent Name"),
                                             ),
                                             SizedBox(
                                               width: width / 7,
@@ -707,14 +528,14 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: width/ 120,
                                                   ),
-                                                  "Customer ID"),
+                                                  "Customer type"),
                                             ),
 
 
                                             SizedBox(
                                               width: width / 10,
                                               child: Text(
-                                                "Mobile Number",
+                                                "Customer Name",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -725,7 +546,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width/ 9,
                                               child: Text(
-                                                "Service Day",
+                                                "Customer ID",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -738,7 +559,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
-                                                "DSR Bottles",
+                                                "Mobile Number",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -749,7 +570,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9.5,
                                               child: Text(
-                                                "Previous Region",
+                                                "New Region",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -760,7 +581,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9.5,
                                               child: Text(
-                                                "Previous Route",
+                                                "New Route",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -771,7 +592,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
-                                                "Previous Building",
+                                                "New CustomerType",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -782,7 +603,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 8,
                                               child: Text(
-                                                "Previous Floor",
+                                                "New CustomerName",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -793,7 +614,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
-                                                "Previous Room",
+                                                "Service Day",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -804,7 +625,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 7,
                                               child: Text(
-                                                "Date",
+                                                "New BuildingName",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -815,7 +636,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
-                                                "Time",
+                                                "Floor Number",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -826,7 +647,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 8.5,
                                               child: Text(
-                                                "Shifted Region",
+                                                "Room Number",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -837,18 +658,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
-                                                "Shifted Route",
-                                                style: GoogleFonts.poppins(
-                                                  color:Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text(
-                                                "Address",
+                                                "Date",
                                                 style: GoogleFonts.poppins(
                                                   color:Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -859,58 +669,14 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                             SizedBox(
                                               width: width / 10,
                                               child: Text(
-                                                "Location",
+                                                "Time",
                                                 style: GoogleFonts.poppins(
-                                                  color: Colors.black,
+                                                  color:Colors.black,
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width/ 120,
                                                 ),
                                               ),
                                             ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Text(
-                                                "Shifted Building",
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize:  width/ 120,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Text(
-                                                "Shifted Floor",
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize:  width/ 120,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Text(
-                                                "Shifted Room",
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize:  width/ 120,
-                                                ),
-                                              ),
-                                            ),
-                                            // SizedBox(
-                                            //   width: width / 10,
-                                            //   child: Text(
-                                            //     "Remarks",
-                                            //     style: GoogleFonts.poppins(
-                                            //       color: Colors.black,
-                                            //       fontWeight: FontWeight.w500,
-                                            //       fontSize:  width/ 120,
-                                            //     ),
-                                            //   ),
-                                            // ),
                                             SizedBox(
                                               width: width / 10,
                                               child: Text(
@@ -918,30 +684,27 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize:  width/ 120,
+                                                  fontSize: width/ 120,
                                                 ),
                                               ),
                                             ),
                                             SizedBox(
                                               width: width / 9,
-                                              child: Text(
-                                                "Edit",
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize:  width/ 120,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Text(
-                                                "Status",
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize:  width/ 120,
-                                                ),
+                                              child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    "Status",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize:  width/ 120,
+                                                    ),
+                                                  ),
+                                                  SizedBox(
+                                                    width:8,
+                                                  ),
+                                                  Image.asset("assets/images/sort icon.png",scale: height/125,)
+                                                ],
                                               ),
                                             ),
                                             Scrollbar(
@@ -968,7 +731,27 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                         child: SingleChildScrollView(
                                             scrollDirection: Axis.vertical,
                                             child: Consumer<CustomerCareWebMainProvider>(
-                                                builder: (context, tval, _) {
+                                                builder: (context, tValue, _) {
+                                                  if (tValue.activityList.isEmpty) {
+                                                    return Container(
+                                                      height: height / 2,
+                                                      width: width,
+                                                      alignment: Alignment.center,
+                                                      child: Column(
+                                                        mainAxisAlignment: MainAxisAlignment.center,
+                                                        children: [
+                                                          Text(
+                                                            "No records found",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.black54,
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: width / 80,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    );
+                                                  }
                                                   return Table(
                                                     columnWidths: {
                                                       0: FixedColumnWidth(width / 19),
@@ -991,82 +774,37 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                       17:FixedColumnWidth(width/10),
                                                       18:FixedColumnWidth(width/10),
                                                       19:FixedColumnWidth(width/9),
-                                                      20:FixedColumnWidth(width/9),
-                                                      21:FixedColumnWidth(width/9),
-                                                      // 22:FixedColumnWidth(width/10),
-                                                      22:FixedColumnWidth(width/10),
-                                                      23:FixedColumnWidth(width/9),
-                                                      24:FixedColumnWidth(width/9),
                                                     },
-                                                    children:List.generate(tval.activityList.length, (index) {
-                                                      var activity=tval.activityList[index];
-                                                      print("shiffff:  ${activity.shiftedDate}");
-                                                      Color colorRow = index.isEven? Colors.white : whiteF4F4;
+                                                    children:List.generate(tValue.activityList.length, (index) {
+                                                      var activity=tValue.activityList[index];
+                                                      Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                                       return TableRow(
                                                         decoration: BoxDecoration(
                                                           color: colorRow,
                                                         ),
                                                         children: [
-
                                                           tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                          tableCellText(activity. forwardedByName, width, height),
+                                                          tableCellText(activity.customerRegion, width, height),
+                                                          tableCellText(activity.customerRoute, width, height),
+                                                          tableCellText(activity.agentName, width, height),
                                                           tableCellText(activity.customerCategory, width, height),
                                                           tableCellText(activity.customerName, width, height),
                                                           tableCellText(activity.customerId, width, height),
                                                           tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                          tableCellText(activity.newRegion, width, height),
+                                                          tableCellText(activity.newRoute, width, height),
+                                                          tableCellText(activity.newCustomerCategory, width, height),
+                                                          tableCellText(activity.newCustomerName, width, height),
                                                           tableCellText(activity.deliveryDay, width, height),
-                                                          tableCellText(activity.dsrShift, width, height),
-
-                                                          tableCellText(activity.customerRegion, width, height),
-                                                          tableCellText(activity.customerRoute, width, height),
-                                                          tableCellText(activity.customerBuildingName, width, height),
+                                                          tableCellText(activity.newBuildingName, width, height),
                                                           tableCellText(activity.customerFloorNo, width, height),
                                                           tableCellText(activity.customerRoomNo, width, height),
-                                                          tableCellText(activity.shiftedDate, width, height),
+                                                          tableCellText(activity.date, width, height),
 
                                                           tableCellText(activity.time, width, height),
-                                                          tableCellText(activity.shiftedRegion, width, height),
-                                                          tableCellText(activity.shiftedRoute, width, height),
-                                                          tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
-                                                          tableCellText(activity.shiftedLandmark, width, height),
-                                                          tableCellText(activity.shiftedBuildingName, width, height),
-                                                          tableCellText(activity.shiftedFloor, width, height),
-                                                          tableCellText(activity.shiftedRoomNo, width, height),
-
                                                           tableCellText(activity.assignedTo, width, height),
-                                                          TableCell(
-                                                            child: InkWell(
-                                                              onTap: () {
-                                                                print("Tapped  shiftlocation ");
-                                                                tval.updateShiftLocation(activity);
-                                                                showDialog(
-                                                                  context: context,
-                                                                  builder: (BuildContext context) {
-                                                                    return ShiftCustomer_showDialogue(
-                                                                      cusID: activity.id,
 
-                                                                    );
-                                                                  },
-                                                                );
-
-                                                              },
-                                                              child: Container(
-                                                                alignment: Alignment.centerLeft,
-                                                                height: height / 15,
-                                                                child: Container(
-                                                                  width: width/18,
-                                                                  height: height/26,
-                                                                  decoration: BoxDecoration(
-                                                                    color: Colors.blueAccent,
-                                                                    borderRadius: BorderRadius.circular(8),
-                                                                  ),
-                                                                  child: Center(
-                                                                      child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
+                                                          ///status
                                                           TableCell(
                                                             child: Container(
                                                               alignment: Alignment.centerLeft,
@@ -1075,8 +813,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                                 width: width/18,
                                                                 height: height/26,
                                                                 decoration: BoxDecoration(
-                                                                  color:activity.customerStatus.trim().toLowerCase() == "verified" ?   webFC7:webBC8,
-                                                                  // color:activity.customerStatus.toLowerCase() == "Verified" ?   webFC7:webBC8,
+                                                                  color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
                                                                   borderRadius: BorderRadius.circular(12),
                                                                 ),
                                                                 child: Center(
@@ -1099,153 +836,10 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                               }
                           ),
                         ),
-                        Consumer<CustomerCareWebMainProvider>(
-                            builder: (context,val,child) {
-                              int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
 
-                              return Container(
-                                height: height / 12,
-                                padding: EdgeInsets.only(left: height / 97),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        print("Pevioussss");
-                                        val.fetchPreviousActivity();
-                                      },
-                                      child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-                                    ),
-                                    SizedBox(width: 20),
-                                    Row(
-                                      children: [
-                                        if (val.activityCurrentPageIndex > 1)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              '1',
-                                              style: TextStyle(
-                                                fontWeight: 1 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: 1 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        if (val.activityCurrentPageIndex > 2)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              '2',
-                                              style: TextStyle(
-                                                fontWeight: 2 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: 2 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
+                        ///pagination
 
-                                        if (val.activityCurrentPageIndex > 3 && totalPages > 5)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text("..."),
-                                          ),
-
-                                        // This condition ensures we only show the previous pages relevant to the current page
-                                        if (val.activityCurrentPageIndex > 3)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.activityCurrentPageIndex - 2).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        if (val.activityCurrentPageIndex > 2)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.activityCurrentPageIndex - 1).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                          child: Text(
-                                            val.activityCurrentPageIndex.toString(),
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xffEE2724),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Make sure to check totalPages to prevent index out of bounds
-                                        if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.activityCurrentPageIndex + 1).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.activityCurrentPageIndex + 2).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        if (val.activityCurrentPageIndex < totalPages - 3)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text("..."),
-                                          ),
-                                        if (val.activityCurrentPageIndex > 5)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              val.activityCurrentPageIndex.toString(),
-                                              style: TextStyle(
-                                                fontWeight: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-
-                                    SizedBox(width: 20),
-
-                                    InkWell(
-                                      onTap: () {
-                                        print("NEXTtTTTT");
-                                        val.fetchNextActivity("TICKET");
-
-
-                                      },
-                                      child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                        )
+                        PaginationWidget(callType: "NEW_CONNECTION")
                       ],
                     ),
                   ),

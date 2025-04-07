@@ -486,7 +486,7 @@ class TransferStoreWeb extends StatelessWidget {
                                 : 'loading.....',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId:value1.fiveGallonList.first.productId  ,
+                            // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           BottleInputWidget(
@@ -498,7 +498,7 @@ class TransferStoreWeb extends StatelessWidget {
                             bottleText: 'Empty Five Gallon Bottle',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId:value1.fiveGallonList.first.productId  ,
+                            // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           InkWell(
@@ -573,7 +573,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         quantityBoxColor: whiteF7F7,
                                         bottleText: item.productName,
                                         packageImagePath: 'assets/icons/package-received.png',
-                                        productId: item.productId,
+                                        // productId: item.productId,
                                       ),
                                     );
                                   },
@@ -606,7 +606,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         quantityBoxColor: whiteF7F7,
                                         bottleText: item.productName,
                                         packageImagePath: 'assets/icons/package-received.png',
-                                        productId: item.productId,
+                                        // productId: item.productId,
                                       ),
                                     );
                                   },
@@ -642,7 +642,7 @@ class TransferStoreWeb extends StatelessWidget {
                                 : 'loading.....',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId:value1.fiveGallonList.first.productId  ,
+                            // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           BottleInputWidget(
@@ -654,7 +654,7 @@ class TransferStoreWeb extends StatelessWidget {
                             bottleText: 'Empty Five Gallon Bottle',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            productId: '',
+                            // productId: '',
                           ),
                           sizedBoxHT10,
                           InkWell(
@@ -722,7 +722,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         bottleText: item.productName,
                                         packageImagePath:
                                             'assets/icons/package-received.png',
-                                        productId: item.productId,
+                                        // productId: item.productId,
                                       ),
                                     );
                                   },
@@ -755,7 +755,7 @@ class TransferStoreWeb extends StatelessWidget {
                                         bottleText: item.productName,
                                         packageImagePath:
                                             'assets/icons/package-received.png',
-                                        productId: item.productId,
+                                        // productId: item.productId,
                                       ),
                                     );
                                   },
@@ -1397,7 +1397,7 @@ class ProductsWidget extends StatelessWidget {
   final Function(String)? onChanged;
   final double? imageScale;
   final IconData iconData;
-  final String productId;
+  // final String productId;
   // final String productId;
 
   const ProductsWidget({
@@ -1412,8 +1412,7 @@ class ProductsWidget extends StatelessWidget {
     this.onChanged,
     this.imageScale = 4.0,
     required this.iconData,
-    required this.productId,
-    // required this.productId,
+
   });
 
   @override
@@ -1481,25 +1480,25 @@ class ProductsWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      onChanged: (value) async {
-                        // Check if quantity exceeds available stock
-                        if (value.isNotEmpty && productId != null) {  // Add null check
-                          bool isValid = await provider.validateStockQuantity(
-                              productId,
-                              value,
-                              bottleText,
-                            context,
-                          );
-
-                          if (!isValid) {
-                            // Get available stock to show in the message
-                            int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
-
-                            // Show out of stock message
-                            provider.showOutOfStockSnackBar(context, bottleText, availableStock);
-                          }
-                        }
-                      },
+                      // onChanged: (value) async {
+                      //   // Check if quantity exceeds available stock
+                      //   if (value.isNotEmpty && productId != null) {  // Add null check
+                      //     bool isValid = await provider.validateStockQuantity(
+                      //         productId,
+                      //         value,
+                      //         bottleText,
+                      //       context,
+                      //     );
+                      //
+                      //     if (!isValid) {
+                      //       // Get available stock to show in the message
+                      //       int availableStock = await provider.getAvailableStockForProduct(productId);  // Use ! here too
+                      //
+                      //       // Show out of stock message
+                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                      //     }
+                      //   }
+                      // },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,

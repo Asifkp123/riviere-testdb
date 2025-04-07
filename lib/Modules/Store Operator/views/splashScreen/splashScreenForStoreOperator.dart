@@ -60,9 +60,11 @@
 //   }
 // }
 
-
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -86,7 +88,6 @@ class SplashScreenForStoreOperator extends StatefulWidget {
 
 class _SplashScreenForStoreOperatorState
     extends State<SplashScreenForStoreOperator> {
-
   @override
   void initState() {
     super.initState();
@@ -96,32 +97,40 @@ class _SplashScreenForStoreOperatorState
     });
   }
 
-  void checkLoginStatus() async {
+  Future<void> checkLoginStatus() async {
+    // Delay already handled by Timer in initState
+
+    // Get shared preferences
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    String? savedUserId = prefs.getString('userId');
-    String? savedUserName = prefs.getString('userName');
-    String? savedUserPhone = prefs.getString('userPhone');
+    // Check if user is logged in by looking for saved data
+    String? savedPhone = prefs.getString('staffPhoneNumber');
+    String? savedRegionId = prefs.getString('staffRegionId');
 
-    if (isLoggedIn && savedUserId != null && savedUserName != null && savedUserPhone != null) {
+    if (savedPhone != null &&
+        savedPhone.isNotEmpty &&
+        savedRegionId != null &&
+        savedRegionId.isNotEmpty) {
+      // User is logged in, load their data
+      final storeOperatorProvider =
+          Provider.of<DbProviderForStoreOperator>(context, listen: false);
+      // await storeOperatorProvider.loadSavedStaffDetails();
 
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => NavBar_storeOparator(
-            addedById: savedUserId,
-            addedByName: savedUserName,
-            addedByPhone: savedUserPhone,
+      // Navigate using post frame callback to ensure context is safe
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => NavBar_storeOparator(
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              addedByPhone: savedPhone,
+            ),
           ),
-        ),
-      );
-    }
-
-    else {
-
-
+        );
+      });
+    } else {
+      // User not logged in, go to login screen
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(

@@ -153,9 +153,36 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                       );
                     },
                     child: InkWell(
-                      onTap: () {
-                        value.addStockTransfer();
-                        callNextReplacement( NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                      onTap: () async {
+                        // Show loading indicator
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext context) {
+                            return Center(
+                              child: Image.asset(
+                                'assets/loading.gif',
+                                scale: 5,
+                              ),
+                            );
+                          },
+                        );
+
+                        // Wait for stock transfer to complete
+                        await value.addStockTransfer();
+
+                        // Close loading dialog
+                        Navigator.of(context).pop();
+
+                        // Navigate to next screen
+                        callNextReplacement(
+                            NavBar_storeOparator(
+                              addedByPhone: addedByPhone,
+                              addedById: addedById,
+                              addedByName: addedByName,
+                            ),
+                            context
+                        );
                       },
                       child: Container(
                         height: height / 23,

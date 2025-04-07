@@ -10,6 +10,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manage
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:pinput/pinput.dart';
 
+import '../../../../Constants/SizedBox.dart';
+
 class LoginScreenForStoreManager extends StatelessWidget {
   const LoginScreenForStoreManager({super.key});
 
@@ -18,13 +20,19 @@ class LoginScreenForStoreManager extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
       body: Center(
-        child: Row(
-          children: [
-            Expanded(child: Image.asset('assets/rivier_new.png')),
-            _LoginForm(),
-          ],
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.8,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: Image.asset('assets/rivier_new.png')),
+              sizedBoxWT50,
+              Expanded(child: _LoginForm()),
+            ],
+          ),
         ),
       ),
+
     );
   }
 }
@@ -33,12 +41,12 @@ class _LoginForm extends StatelessWidget {
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   @override
+
   Widget build(BuildContext context) {
-    //_mobileController.text = '';
     return Consumer<AuthProviderForStoreManager>(
       builder: (context, authProvider, child) {
         return Container(
-          height: 550,
+          // height: 550,
           width: 494,
           padding: const EdgeInsets.all(50),
           margin: const EdgeInsets.symmetric(horizontal: 30),
@@ -89,37 +97,47 @@ class _LoginForm extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              _buildLabel2("OTP"),
-              if (authProvider.isOtpSent)
-                Text_Widget(
-                  text: "Resend OTP in ${authProvider.formattedTime}",
-                  fontSize: 11,
-                  fontweight: wt400,
-                ),
-              const SizedBox(height: 20),
-              _buildOtpFields(authProvider, context),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: authProvider.canResendOtp
-                    ? () {
-                        authProvider.sendOTP(context);
-                      }
-                    : null,
-                child: Text(
-                  "Resend OTP",
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      fontWeight: wt500,
-                      color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decoration: TextDecoration.underline,
-                      decorationColor:
-                          authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decorationThickness: 2,
-                      decorationStyle: TextDecorationStyle.solid,
+              Visibility(
+                visible: authProvider.isOtpSent ? true : false,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    _buildLabel2("OTP"),
+                    if (authProvider.isOtpSent)
+                      Text_Widget(
+                        text: "Resend OTP in ${authProvider.formattedTime}",
+                        fontSize: 11,
+                        fontweight: wt400,
+                      ),
+                    const SizedBox(height: 20),
+                    _buildOtpFields(authProvider, context),
+                    const SizedBox(height: 20),
+                    GestureDetector(
+                      onTap: authProvider.canResendOtp
+                          ? () {
+                              authProvider.sendOTP(context);
+                            }
+                          : null,
+                      child: Text(
+                        "Resend OTP",
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: font14,
+                            fontWeight: wt500,
+                            color: authProvider.canResendOtp
+                                ? blue8ED0
+                                : Colors.grey,
+                            decoration: TextDecoration.underline,
+                            decorationColor: authProvider.canResendOtp
+                                ? blue8ED0
+                                : Colors.grey,
+                            decorationThickness: 2,
+                            decorationStyle: TextDecorationStyle.solid,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
               const SizedBox(height: 30),
@@ -128,6 +146,9 @@ class _LoginForm extends StatelessWidget {
           ),
         );
       },
+
+
+
     );
   }
 
@@ -222,43 +243,41 @@ class _LoginForm extends StatelessWidget {
 
   Widget _buildLoginButton(
       AuthProviderForStoreManager authProvider, BuildContext context) {
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context1,value,child) {
-        return SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: () async {
-              if (authProvider.isOtpSent) {
-                await authProvider.login(context);
+    return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
+      return SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: ElevatedButton(
+          onPressed: () async {
+            if (authProvider.isOtpSent) {
+              await authProvider.login(context);
 
-                bool loginSuccess = await value.loginStoreManager(context1);
+              bool loginSuccess = await value.loginStoreManager(context1);
 
-                if (loginSuccess) {
-                  print("Login successful. User data loaded.");
-                  print("Region ID: ${value.currentStaffDetails?.staffRegionId}");
+              if (loginSuccess) {
+                print("Login successful. User data loaded.");
+                print("Region ID: ${value.currentStaffDetails?.staffRegionId}");
 
-              await value.loadSavedStaffDetails();
-                  await value.fetchSalesExecutives();
-                  await value.getStoreManagerApprovalPendingExecutive();
-                  await value.getRoutesNames();
-                } else {
-                  print("Login failed or user data not loaded properly");
-                }
+                await value.loadSavedStaffDetails();
+                await value.fetchSalesExecutives();
+                await value.getStoreManagerApprovalPendingExecutive();
+                await value.getRoutesNames();
               } else {
-                authProvider.sendOTP(context);
+                print("Login failed or user data not loaded properly");
               }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2C4BA6),
-              shape:
-                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-                style: const TextStyle(fontSize: 18, color: Colors.white)),
+            } else {
+              authProvider.sendOTP(context);
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2C4BA6),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        );
-      }
-    );
+          child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
+              style: const TextStyle(fontSize: 18, color: Colors.white)),
+        ),
+      );
+    });
   }
 }
