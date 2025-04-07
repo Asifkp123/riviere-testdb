@@ -247,10 +247,10 @@ class NavBar_storeOparator extends StatelessWidget {
           leading: InkWell(
             onTap: () => callNext(
                 ProfileScreenForStoreOperator(
-                    userId: "213313",
-                    userName: "Staff Name",
-                    userPhone: "7994152461",
-                    ),
+                  userId: addedById,
+                  userName: addedByName,
+                  userPhone: addedByPhone,
+                ),
                 context),
             child: CircleAvatar(
               radius: 0.5,
@@ -279,7 +279,7 @@ class NavBar_storeOparator extends StatelessWidget {
                     fontweight: wt600,
                   ),
                   Text_Widget(
-                    text: value.currentStaffDetails?.staffName ?? "User Name",
+                    text: addedByName ?? "User Name",
                     fontSize: font14,
                     color: grey5454,
                     fontweight: wt600,

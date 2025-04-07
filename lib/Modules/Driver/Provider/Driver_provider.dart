@@ -34,8 +34,8 @@ class DriverProvider with ChangeNotifier {
     getApprovedStockTransfers();
     getStoreOperatorAddedStockTransfer();
   }
-  ///navigation
 
+  ///navigation
 
   TextEditingController datePickerController = TextEditingController();
   TextEditingController datePickerControllerSalesByCard =
@@ -257,8 +257,6 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   ///for customer details
 
   DateTime? _selectedfromDateforPhoneOrder; // Default to current date
@@ -272,7 +270,6 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   DateTime? _selectedToDateforPhoneOrder; // Default to current date
 
   // Getter
@@ -283,6 +280,7 @@ class DriverProvider with ChangeNotifier {
     _selectedToDateforPhoneOrder = date;
     notifyListeners();
   }
+
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
@@ -350,6 +348,7 @@ class DriverProvider with ChangeNotifier {
     _staffType = value;
     notifyListeners();
   }
+
   String _selected = '';
   String get selected => _selected;
 
@@ -391,10 +390,93 @@ class DriverProvider with ChangeNotifier {
     } else if (value is String) {
 
       return value.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+      return [value];
+    } else if (value is Iterable) {
+      return List<String>.from(value);
     }
     return [];
   }
 
+
+  Future<void> getAllDriverDetails() async {
+    try {
+      // Get all active drivers in one query
+      final operatorsSnapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+          .get();
+
+      loginStoreDriverList = [];
+      Set<String> regions = {};
+
+      for (var doc in operatorsSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+
+        StaffDetailsClass driver = StaffDetailsClass(
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          getStringList(data['STAFF_ROUTE']),
+          getStringList(data['STAFF_ROUTE_ID']),
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+        );
+        loginStoreDriverList.add(driver);
+
+        if (driver.staffRegion.isNotEmpty) {
+          regions.add(driver.staffRegion);
+        }
+      }
+
+      // Now fetch all Sales Executives for these regions
+      for (String region in regions) {
+        final salesExecSnapshot = await FirebaseFirestore.instance
+            .collection("STAFF_DETAILS")
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+            .where('STAFF_REGION', isEqualTo: region)
+            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+            .get();
+
+        print(
+            "Found ${salesExecSnapshot.docs.length} executives for region $region");
+
+        List<StaffDetailsClass> salesExecs = [];
+
+        for (var doc in salesExecSnapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          salesExecs.add(StaffDetailsClass(
+            data['STAFF_JOB_ROLE'] ?? '',
+            data['STAFF_ID'] ?? '',
+            data['STAFF_REGION'] ?? '',
+            data['STAFF_REGION_ID'] ?? '',
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_EMIRATES_ID'] ?? '',
+            data['STAFF_NAME'] ?? '',
+            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_PHONE_NUMBER'] ?? '',
+            data['STAFF_WHATSAPP_NUMBER'] ?? '',
+            getStringList(data['STAFF_ROUTE']), // Fixed
+            getStringList(data['STAFF_ROUTE_ID']), // Fixed
+            data['ACTIVE_CUSTOMER'] ?? 'NO',
+          ));
+        }
+
+        // Store the sales executives for this region
+        regionDriver[region] = salesExecs;
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff details: $e");
+    }
+  }
 
 // get alll products......
 
@@ -405,14 +487,11 @@ class DriverProvider with ChangeNotifier {
   List<LoadedClass> loadingList = [];
   List<UnloadedClass> unloadedList = [];
 
-
   Future<void> getAllProducts() async {
     try {
-
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
-
 
       var productData = await db.collection("PRODUCTS").get();
 
@@ -438,8 +517,8 @@ class DriverProvider with ChangeNotifier {
             quantity: 0,
           );
 
-          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
-
+          Map<String, RegionPrice> regionalPrices =
+              _extractRegionalPrices(productMap);
 
           // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
@@ -477,7 +556,6 @@ class DriverProvider with ChangeNotifier {
                     ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                     : DateTime.now(),
                 regionalPrices,
-
               );
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
@@ -512,11 +590,12 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-
   // check id user exist.......
-  Future<bool> checkDriverLogin(BuildContext context) async {
-    final authValue = Provider.of<AuthProviderForDriver>(context, listen: false);
-    String enteredPhoneNumber = authValue.mobileController.text.trim();
+  Future<bool> checkDriverLogin(
+      BuildContext context, String phoneNumber) async {
+    final authValue =
+        Provider.of<AuthProviderForDriver>(context, listen: false);
+    String enteredPhoneNumber = phoneNumber;
 
     try {
       if (loginStoreDriverList.isEmpty) {
@@ -526,7 +605,8 @@ class DriverProvider with ChangeNotifier {
       bool isExists = false;
 
       for (StaffDetailsClass staff in loginStoreDriverList) {
-        if (staff.staffPhoneNumber == enteredPhoneNumber && staff.staffJobRole == "Driver") {
+        if (staff.staffPhoneNumber == enteredPhoneNumber &&
+            staff.staffJobRole == "Driver") {
           currentStaffDetails = staff;
           isExists = true;
           notifyListeners();
@@ -650,8 +730,6 @@ class DriverProvider with ChangeNotifier {
     return 0.0;
   }
 
-
-
   // Temporarily Store Stock Details.. then continue click time pass the data......
 
   StockTransferClass _stockTransferData = StockTransferClass();
@@ -664,11 +742,11 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // add Stock Tranfer......
   void addStockTranferDriver() {
     if (currentStaffDetails == null) {
-      print("Error: currentStaffDetails is null. Fetching from SharedPreferences...");
+      print(
+          "Error: currentStaffDetails is null. Fetching from SharedPreferences...");
       return;
     }
 
@@ -683,12 +761,18 @@ class DriverProvider with ChangeNotifier {
     List<Map<String, dynamic>> unloadedProducts = [];
 
     // Check loaded products
-    List<LoadedClass> loadedProductsWithQuantity = loadingList.where((product) =>
-    product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
+    List<LoadedClass> loadedProductsWithQuantity = loadingList
+        .where((product) =>
+            product.controller.text.isNotEmpty &&
+            int.parse(product.controller.text) > 0)
+        .toList();
 
     // Check unloaded products
-    List<UnloadedClass> unloadedProductsWithQuantity = unloadedList.where((product) =>
-    product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
+    List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
+        .where((product) =>
+            product.controller.text.isNotEmpty &&
+            int.parse(product.controller.text) > 0)
+        .toList();
 
     // Add loaded products
     if (loadedProductsWithQuantity.isNotEmpty) {
@@ -728,8 +812,10 @@ class DriverProvider with ChangeNotifier {
         "TRANSFER_TYPE": "LOADED",
         "TRANSFER_ID": commonId,
         "ID": loadedDocId,
-        "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+        "LOADED_FIVE_GALLON_BOTTLE":
+            int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+            int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": currentStaffDetails?.staffJobRole,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -749,10 +835,12 @@ class DriverProvider with ChangeNotifier {
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
         "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID": commonId,  // Always use commonId
+        "TRANSFER_ID": commonId, // Always use commonId
         "ID": unloadedDocId,
-        "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+        "LOADED_FIVE_GALLON_BOTTLE":
+            int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+            int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": unloadedProducts,
         "ADDED_BY": currentStaffDetails?.staffJobRole,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -790,13 +878,15 @@ class DriverProvider with ChangeNotifier {
 
   String? getStringValue(dynamic value) {
     if (value == null) return '';
-    if (value is Timestamp) return value.toDate().millisecondsSinceEpoch.toString();
+    if (value is Timestamp)
+      return value.toDate().millisecondsSinceEpoch.toString();
     return value.toString();
   }
 
   Future<void> getStockTransferDriver() async {
     try {
-      if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
+      if (currentStaffDetails == null ||
+          currentStaffDetails!.staffName == null) {
         await loadSavedData();
       }
       // print("Fetching stock transfers for driver: ${currentStaffDetails.staffName}");
@@ -814,7 +904,6 @@ class DriverProvider with ChangeNotifier {
       unloadedOnlyList.clear();
       loadedAndUnloadedList.clear();
 
-
       Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
       for (var doc in snapshot.docs) {
@@ -828,17 +917,20 @@ class DriverProvider with ChangeNotifier {
         String transferId = data['TRANSFER_ID'];
         String transferType = data['TRANSFER_TYPE'] ?? '';
 
-        print("Processing doc with TRANSFER_ID: $transferId, TRANSFER_TYPE: $transferType");
+        print(
+            "Processing doc with TRANSFER_ID: $transferId, TRANSFER_TYPE: $transferType");
 
         Map<String, dynamic> otherProductsMap = {};
         if (data['OTHER_PRODUCTS'] != null) {
           if (data['OTHER_PRODUCTS'] is List) {
-            List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
+            List<dynamic> productsList =
+                List<dynamic>.from(data['OTHER_PRODUCTS']);
             for (int i = 0; i < productsList.length; i++) {
               otherProductsMap[i.toString()] = productsList[i];
             }
           } else if (data['OTHER_PRODUCTS'] is Map) {
-            otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
+            otherProductsMap =
+                Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
           }
         }
 
@@ -860,9 +952,11 @@ class DriverProvider with ChangeNotifier {
           transferStatus: data['TRANSFER_STATUS'],
           approvedDate: data['APPROVED_DATE'],
           approvedBy: data['APPROVED_BY'],
-          approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
+          approvedUserType:
+              data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
           unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'],
-          unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'],
+          unloadedEmptyFiveGallonBottle:
+              data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'],
         );
 
         // Add to grouped map
@@ -872,11 +966,9 @@ class DriverProvider with ChangeNotifier {
         groupedByTransferId[transferId]!.add(stockTransfer);
       }
 
-
       groupedByTransferId.forEach((transferId, items) {
         // print("TransferID: $transferId has ${items.length} documents");
       });
-
 
       for (var transferId in groupedByTransferId.keys) {
         var transferItems = groupedByTransferId[transferId]!;
@@ -885,29 +977,31 @@ class DriverProvider with ChangeNotifier {
           print("    Item type: ${item.transferType}");
         }
 
-        bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
-        bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+        bool hasLoaded =
+            transferItems.any((item) => item.transferType == "LOADED");
+        bool hasUnloaded =
+            transferItems.any((item) => item.transferType == "UNLOADED");
 
         // print("TransferID: $transferId - hasLoaded: $hasLoaded, hasUnloaded: $hasUnloaded");
 
         if (hasLoaded && hasUnloaded) {
-          print("Adding ${transferItems.length} items to loadedAndUnloadedList - ID: $transferId");
+          print(
+              "Adding ${transferItems.length} items to loadedAndUnloadedList - ID: $transferId");
           loadedAndUnloadedList.addAll(transferItems);
-        }
-
-        else if (hasLoaded) {
-          var loadedItems = transferItems.where((item) => item.transferType == "LOADED").toList();
+        } else if (hasLoaded) {
+          var loadedItems = transferItems
+              .where((item) => item.transferType == "LOADED")
+              .toList();
           // print("Adding ${loadedItems.length} items to loadedOnlyList - ID: $transferId");
           loadedOnlyList.addAll(loadedItems);
-        }
-
-        else if (hasUnloaded) {
-          var unloadedItems = transferItems.where((item) => item.transferType == "UNLOADED").toList();
+        } else if (hasUnloaded) {
+          var unloadedItems = transferItems
+              .where((item) => item.transferType == "UNLOADED")
+              .toList();
           // print("Adding ${unloadedItems.length} items to unloadedOnlyList - ID: $transferId");
           unloadedOnlyList.addAll(unloadedItems);
         }
       }
-
 
       notifyListeners();
     } catch (e, stackTrace) {
@@ -919,7 +1013,8 @@ class DriverProvider with ChangeNotifier {
 
   Future<void> getApprovedStockTransfers() async {
     try {
-      if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
+      if (currentStaffDetails == null ||
+          currentStaffDetails!.staffName == null) {
         await loadSavedData();
       }
 
@@ -930,13 +1025,13 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .get();
 
-      print("Approved stock transfers query returned ${snapshot.docs.length} documents");
+      print(
+          "Approved stock transfers query returned ${snapshot.docs.length} documents");
 
       // Clear current approved lists
       approvedLoadedList.clear();
       approvedUnloadedList.clear();
       approvedLoadedAndUnloadedList.clear();
-
 
       Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
@@ -952,17 +1047,20 @@ class DriverProvider with ChangeNotifier {
         String transferId = data['TRANSFER_ID'];
         String transferType = data['TRANSFER_TYPE'] ?? '';
 
-        print("Processing approved doc with TRANSFER_ID: $transferId, TRANSFER_TYPE: $transferType");
+        print(
+            "Processing approved doc with TRANSFER_ID: $transferId, TRANSFER_TYPE: $transferType");
 
         Map<String, dynamic> otherProductsMap = {};
         if (data['OTHER_PRODUCTS'] != null) {
           if (data['OTHER_PRODUCTS'] is List) {
-            List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
+            List<dynamic> productsList =
+                List<dynamic>.from(data['OTHER_PRODUCTS']);
             for (int i = 0; i < productsList.length; i++) {
               otherProductsMap[i.toString()] = productsList[i];
             }
           } else if (data['OTHER_PRODUCTS'] is Map) {
-            otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
+            otherProductsMap =
+                Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
           }
         }
 
@@ -978,15 +1076,20 @@ class DriverProvider with ChangeNotifier {
           emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
           otherProducts: otherProductsMap,
           addedBy: data['ADDED_BY'],
-          addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',  // Handle both formats
+          addedByType: data['ADDED_BY_TYPE'] ??
+              data['ADDED_BY TYPE'] ??
+              '', // Handle both formats
           addedDate: getStringValue(data['ADDED_DATE']),
           transferTo: data['TRANSFER_TO'],
           transferStatus: data['TRANSFER_STATUS'],
           approvedDate: data['APPROVED_DATE'],
           approvedBy: data['APPROVED_BY'],
-          approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',  // Handle both formats
+          approvedUserType: data['APPROVED_USER_TYPE'] ??
+              data['APPROVED_USER TYPE'] ??
+              '', // Handle both formats
           unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'],
-          unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'],
+          unloadedEmptyFiveGallonBottle:
+              data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'],
         );
 
         // Add to grouped map
@@ -1003,13 +1106,16 @@ class DriverProvider with ChangeNotifier {
       // Second pass: Process all transfer ID groups
       for (var transferId in groupedByTransferId.keys) {
         var transferItems = groupedByTransferId[transferId]!;
-        print("Approved TransferID: $transferId - Items: ${transferItems.length}");
+        print(
+            "Approved TransferID: $transferId - Items: ${transferItems.length}");
         for (var item in transferItems) {
           print("    Approved item type: ${item.transferType}");
         }
 
-        bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
-        bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+        bool hasLoaded =
+            transferItems.any((item) => item.transferType == "LOADED");
+        bool hasUnloaded =
+            transferItems.any((item) => item.transferType == "UNLOADED");
 
         if (hasLoaded && hasUnloaded) {
           // print("Adding ${transferItems.length} items to approvedLoadedAndUnloadedList - ID: $transferId");
@@ -1017,13 +1123,17 @@ class DriverProvider with ChangeNotifier {
         }
         //  only loaded items
         else if (hasLoaded) {
-          var loadedItems = transferItems.where((item) => item.transferType == "LOADED").toList();
+          var loadedItems = transferItems
+              .where((item) => item.transferType == "LOADED")
+              .toList();
           // print("Adding ${loadedItems.length} items to approvedLoadedList - ID: $transferId");
           approvedLoadedList.addAll(loadedItems);
         }
         // only  unloaded items
         else if (hasUnloaded) {
-          var unloadedItems = transferItems.where((item) => item.transferType == "UNLOADED").toList();
+          var unloadedItems = transferItems
+              .where((item) => item.transferType == "UNLOADED")
+              .toList();
           // print("Adding ${unloadedItems.length} items to approvedUnloadedList - ID: $transferId");
           approvedUnloadedList.addAll(unloadedItems);
         }
@@ -1036,13 +1146,10 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-
   Map<String, bool> approvingItems = {};
   bool isItemBeingApproved(String itemId) {
     return approvingItems[itemId] == true;
   }
-
-
 
   List<StockTransferClass> approvedLoadedList = [];
   List<StockTransferClass> approvedUnloadedList = [];
@@ -1053,22 +1160,19 @@ class DriverProvider with ChangeNotifier {
       approvingItems[item.transferId ?? ''] = true;
       notifyListeners();
 
-
-      var querySnapshot = await db.collection("STOCK_TRANSFER")
+      var querySnapshot = await db
+          .collection("STOCK_TRANSFER")
           .where('TRANSFER_ID', isEqualTo: item.transferId)
           .get();
 
-      print("Found ${querySnapshot.docs.length} documents with TRANSFER_ID: ${item.transferId}");
+      print(
+          "Found ${querySnapshot.docs.length} documents with TRANSFER_ID: ${item.transferId}");
 
       if (querySnapshot.docs.isNotEmpty) {
-
         for (var doc in querySnapshot.docs) {
-          await db.collection("STOCK_TRANSFER")
-              .doc(doc.id)
-              .update({
+          await db.collection("STOCK_TRANSFER").doc(doc.id).update({
             'APPROVED_BY': currentStaffDetails?.staffJobRole,
             'APPROVED_DATE': DateTime.now(),
-
           });
           print("Updated document ID: ${doc.id}");
         }
@@ -1087,11 +1191,11 @@ class DriverProvider with ChangeNotifier {
 
         loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
         unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        loadedAndUnloadedList.removeWhere((e) => e.transferId == item.transferId);
+        loadedAndUnloadedList
+            .removeWhere((e) => e.transferId == item.transferId);
 
         await getStockTransferDriver();
       } else {
-
         print("Error: No document found with TRANSFER_ID: ${item.transferId}");
       }
 
@@ -1101,7 +1205,6 @@ class DriverProvider with ChangeNotifier {
       approvingItems[item.transferId ?? ''] = false;
     }
   }
-
 
 // save priffremce......
 
@@ -1147,7 +1250,6 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-
   // for loaded and unloded data calculation for the home page route select time............
   void calculateAndUpdateRemainingStock() {
     if (stockTransferData == null) return;
@@ -1160,7 +1262,7 @@ class DriverProvider with ChangeNotifier {
 
     if (stockTransferData?.otherProducts != null) {
       Map<String, dynamic> otherProducts =
-      stockTransferData!.otherProducts as Map<String, dynamic>;
+          stockTransferData!.otherProducts as Map<String, dynamic>;
 
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
@@ -1178,7 +1280,8 @@ class DriverProvider with ChangeNotifier {
       }
 
       if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
+        List<dynamic> unloadedProducts =
+            otherProducts['UNLOADED'] as List<dynamic>;
 
         for (var product in unloadedProducts) {
           if (product is Map) {
@@ -1198,13 +1301,10 @@ class DriverProvider with ChangeNotifier {
         loadedPetBottles,
         unloadedPetBottles,
         loadedAccessories,
-        unloadedAccessories
-    );
-
+        unloadedAccessories);
 
     List<Map<String, dynamic>> remainingPetBottles =
-    remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
-
+        remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
 
     loadingList.removeWhere((item) => item.productCategory == "Pet Bottles");
 
@@ -1218,15 +1318,14 @@ class DriverProvider with ChangeNotifier {
 
       newItem.controller.text = newItem.quantity.toString();
 
-
       loadingList.add(newItem);
     }
 
     List<Map<String, dynamic>> remainingAccessories =
-    remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
+        remainingInventory['remainingAccessories']
+            as List<Map<String, dynamic>>;
 
     loadingList.removeWhere((item) => item.productCategory == "Accessories");
-
 
     for (var accessory in remainingAccessories) {
       LoadedClass newItem = LoadedClass(
@@ -1250,7 +1349,6 @@ class DriverProvider with ChangeNotifier {
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
       List<Map<String, dynamic>> unloadedAccessories) {
-
     // 1. Calculate 5-gallon bottle remaining quantities
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
@@ -1259,16 +1357,12 @@ class DriverProvider with ChangeNotifier {
         (stockDetails.unloadedEmptyFiveGallonBottle ?? 0);
 
     // 2. Calculate pet bottle remaining quantities
-    List<Map<String, dynamic>> remainingPetBottles = calculateProductRemaining(
-        loadedPetBottles,
-        unloadedPetBottles
-    );
+    List<Map<String, dynamic>> remainingPetBottles =
+        calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
 
     // 3. Calculate accessories remaining quantities
-    List<Map<String, dynamic>> remainingAccessories = calculateProductRemaining(
-        loadedAccessories,
-        unloadedAccessories
-    );
+    List<Map<String, dynamic>> remainingAccessories =
+        calculateProductRemaining(loadedAccessories, unloadedAccessories);
 
     // Return all calculated values in a structured format
     return {
@@ -1282,7 +1376,6 @@ class DriverProvider with ChangeNotifier {
   List<Map<String, dynamic>> calculateProductRemaining(
       List<Map<String, dynamic>> loadedProducts,
       List<Map<String, dynamic>> unloadedProducts) {
-
     // Create a map to track products by NAME (not ID)
     Map<String, Map<String, dynamic>> productMap = {};
 
@@ -1328,18 +1421,18 @@ class DriverProvider with ChangeNotifier {
     List<Map<String, dynamic>> result = productMap.values.toList();
 
     // Sort the list if needed
-    result.sort((a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
+    result.sort(
+        (a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
 
     return result;
   }
 
 // get the storeOperator added transfer data in driver................
-  Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransfer() async {
-
+  Future<Map<String, List<StockTransferClass>>>
+      getStoreOperatorAddedStockTransfer() async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
     List<StockTransferClass> loadedAndUnloadedList = [];
-
 
     String currentRoute = currentStaffDetails?.staffRoute.toString() ?? "";
 
@@ -1349,9 +1442,7 @@ class DriverProvider with ChangeNotifier {
       routesString = routesString.replaceAll('[', '').replaceAll(']', '');
       List<String> routes = routesString.split(', ');
 
-
       routes = routes.map((route) => route.trim()).toList();
-
 
       print("Current route: $currentRoute");
 
@@ -1361,7 +1452,8 @@ class DriverProvider with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
-      print("Found ${stockTransferSnapshot.docs.length} documents for route $currentRoute");
+      print(
+          "Found ${stockTransferSnapshot.docs.length} documents for route $currentRoute");
 
       if (stockTransferSnapshot.docs.isEmpty) {
         return {
@@ -1429,7 +1521,8 @@ class DriverProvider with ChangeNotifier {
             fiveGallonBottle: loadedTransfer.fiveGallonBottle,
             emptyFiveGallonBottle: loadedTransfer.emptyFiveGallonBottle,
             unloadedFiveGallonBottle: unloadedTransfer.fiveGallonBottle,
-            unloadedEmptyFiveGallonBottle: unloadedTransfer.emptyFiveGallonBottle,
+            unloadedEmptyFiveGallonBottle:
+                unloadedTransfer.emptyFiveGallonBottle,
             otherProducts: loadedTransfer.otherProducts,
             addedBy: loadedTransfer.addedBy,
             addedByType: loadedTransfer.addedByType,
@@ -1460,7 +1553,6 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-
       return {
         'loadedOnly': loadedOnlyList,
         'unloadedOnly': unloadedOnlyList,
@@ -1476,7 +1568,6 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-
   String _transferStatus = ""; // Default value
 
   String get transferStatus => _transferStatus;
@@ -1486,9 +1577,9 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
 // calculate the loaded and unloaded data.............
-  Map<String, dynamic> calculateNetInventory(List<StockTransferClass> transfersList) {
+  Map<String, dynamic> calculateNetInventory(
+      List<StockTransferClass> transfersList) {
     int netFilledBottles = 0;
     int netEmptyBottles = 0;
 
@@ -1505,19 +1596,23 @@ class DriverProvider with ChangeNotifier {
         // Process other products
         if (transfer.otherProducts != null) {
           // Process PET bottles
-          List<dynamic> petBottles = transfer.otherProducts?["PET_BOTTLES"] ?? [];
+          List<dynamic> petBottles =
+              transfer.otherProducts?["PET_BOTTLES"] ?? [];
           for (var product in petBottles) {
             String productName = product["productName"];
             int quantity = product["quantity"] ?? 0;
-            petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) + quantity;
+            petBottlesMap[productName] =
+                (petBottlesMap[productName] ?? 0) + quantity;
           }
 
           // Process accessories
-          List<dynamic> accessories = transfer.otherProducts?["ACCESSORIES"] ?? [];
+          List<dynamic> accessories =
+              transfer.otherProducts?["ACCESSORIES"] ?? [];
           for (var product in accessories) {
             String productName = product["productName"];
             int quantity = product["quantity"] ?? 0;
-            accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) + quantity;
+            accessoriesMap[productName] =
+                (accessoriesMap[productName] ?? 0) + quantity;
           }
         }
       } else if (transfer.transferType == "UNLOADED") {
@@ -1527,19 +1622,23 @@ class DriverProvider with ChangeNotifier {
         // Process other products for unloaded items
         if (transfer.otherProducts != null) {
           // Process PET bottles
-          List<dynamic> petBottles = transfer.otherProducts?["PET_BOTTLES"] ?? [];
+          List<dynamic> petBottles =
+              transfer.otherProducts?["PET_BOTTLES"] ?? [];
           for (var product in petBottles) {
             String productName = product["productName"];
             int quantity = product["quantity"] ?? 0;
-            petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) - quantity;
+            petBottlesMap[productName] =
+                (petBottlesMap[productName] ?? 0) - quantity;
           }
 
           // Process accessories
-          List<dynamic> accessories = transfer.otherProducts?["ACCESSORIES"] ?? [];
+          List<dynamic> accessories =
+              transfer.otherProducts?["ACCESSORIES"] ?? [];
           for (var product in accessories) {
             String productName = product["productName"];
             int quantity = product["quantity"] ?? 0;
-            accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) - quantity;
+            accessoriesMap[productName] =
+                (accessoriesMap[productName] ?? 0) - quantity;
           }
         }
       } else if (transfer.transferType == "LOADED_AND_UNLOADED") {
@@ -1555,30 +1654,36 @@ class DriverProvider with ChangeNotifier {
         // Process other products for combined transfers
         if (transfer.otherProducts != null) {
           // Process loaded PET bottles
-          List<dynamic> petBottles = transfer.otherProducts?["PET_BOTTLES"] ?? [];
+          List<dynamic> petBottles =
+              transfer.otherProducts?["PET_BOTTLES"] ?? [];
           for (var product in petBottles) {
             if (product["transferType"] == "LOADED") {
               String productName = product["productName"];
               int quantity = product["quantity"] ?? 0;
-              petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) + quantity;
+              petBottlesMap[productName] =
+                  (petBottlesMap[productName] ?? 0) + quantity;
             } else if (product["transferType"] == "UNLOADED") {
               String productName = product["productName"];
               int quantity = product["quantity"] ?? 0;
-              petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) - quantity;
+              petBottlesMap[productName] =
+                  (petBottlesMap[productName] ?? 0) - quantity;
             }
           }
 
           // Process loaded accessories
-          List<dynamic> accessories = transfer.otherProducts?["ACCESSORIES"] ?? [];
+          List<dynamic> accessories =
+              transfer.otherProducts?["ACCESSORIES"] ?? [];
           for (var product in accessories) {
             if (product["transferType"] == "LOADED") {
               String productName = product["productName"];
               int quantity = product["quantity"] ?? 0;
-              accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) + quantity;
+              accessoriesMap[productName] =
+                  (accessoriesMap[productName] ?? 0) + quantity;
             } else if (product["transferType"] == "UNLOADED") {
               String productName = product["productName"];
               int quantity = product["quantity"] ?? 0;
-              accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) - quantity;
+              accessoriesMap[productName] =
+                  (accessoriesMap[productName] ?? 0) - quantity;
             }
           }
         }
@@ -1616,14 +1721,14 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // shortage ....
 
   List<Map<String, dynamic>> _shortageItems = [];
 
   List<Map<String, dynamic>> get shortageItems => _shortageItems;
   void addShortageItem(String name, int count) {
-    final existingIndex = _shortageItems.indexWhere((item) => item['name'] == name);
+    final existingIndex =
+        _shortageItems.indexWhere((item) => item['name'] == name);
     if (existingIndex != -1) {
       _shortageItems[existingIndex]['count'] += count;
     } else {
@@ -1635,16 +1740,18 @@ class DriverProvider with ChangeNotifier {
   Future<void> submitShortageToFirebase() async {
     if (_shortageItems.isEmpty) return;
 
-    final CollectionReference shortageRef = FirebaseFirestore.instance.collection('shortages');
+    final CollectionReference shortageRef =
+        FirebaseFirestore.instance.collection('shortages');
 
     for (var item in _shortageItems) {
-      QuerySnapshot query = await shortageRef.where('name', isEqualTo: item['name']).get();
+      QuerySnapshot query =
+          await shortageRef.where('name', isEqualTo: item['name']).get();
 
       if (query.docs.isNotEmpty) {
         // If item exists, update the count
-        await shortageRef.doc(query.docs.first.id).update({
-          'count': FieldValue.increment(item['count'])
-        });
+        await shortageRef
+            .doc(query.docs.first.id)
+            .update({'count': FieldValue.increment(item['count'])});
       } else {
         // If item does not exist, add new
         await shortageRef.add(item);
@@ -1655,11 +1762,11 @@ class DriverProvider with ChangeNotifier {
     notifyListeners(); // UI Refresh after clearing list
   }
 
-
-
 // controllers ........
-  TextEditingController loadingFiveGallonBottleController = TextEditingController();
-  TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
+  TextEditingController loadingFiveGallonBottleController =
+      TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleController =
+      TextEditingController();
 
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController = TextEditingController();
