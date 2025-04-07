@@ -1,4 +1,6 @@
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -61,7 +63,6 @@ import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOp
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/web_splashscreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -101,6 +102,7 @@ import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -110,7 +112,8 @@ void main() async {
     {
       await Firebase.initializeApp(
           options: const FirebaseOptions(
-/// store manager
+
+              /// store manager
 //               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
 //               authDomain: "riviere-store-manger.firebaseapp.com",
 //               projectId: "riviere-store-manger",
@@ -125,10 +128,16 @@ void main() async {
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
+              measurementId: "G-1QNGDN12YY",
+              // sreerag
+              databaseURL:
+                  "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
     }
   } else {
     await Firebase.initializeApp();
+    //sreerag
+    FirebaseDatabase.instance.databaseURL =
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
   }
 
   runApp(MultiProvider(providers: [
@@ -390,7 +399,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-
         builder: (context, child) {
           return MaterialApp(
             scrollBehavior: NoBouncingScrollBehavior(),
@@ -414,13 +422,9 @@ class MyApp extends StatelessWidget {
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: LoginScreenForStoreManager(),
-            //home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: LoopScreen(),
-            home: SplashScreenForStoreOperator(
-              addedByPhone: "",
-              addedById: "",
-              addedByName: "",
-            ),
+            home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
           );
         });

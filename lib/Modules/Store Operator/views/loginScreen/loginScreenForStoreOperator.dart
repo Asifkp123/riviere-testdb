@@ -6,7 +6,9 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -129,26 +131,44 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           onPressed: authProvider.isLoading
               ? null
               : () async {
-                  bool operatorExists = await value.checkStoreOperatorExists(context);
-                  
-                  if (operatorExists) {
-                    // Update mobile number
-                    authProvider.updateMobileNumber(authProvider.mobileController.text);
-                    
-                    // Send OTP
-                    await authProvider.sendOTP(context, addedById, addedByName, addedByPhone);
-                    
-                    // Save login status
-                  
+                  // bool operatorExists =
+                  //     await value.checkStoreOperatorExists(context);
+
+                  if (authProvider.fixedOtpList
+                      .contains(authProvider.mobileController.text)) {
+                    authProvider
+                        .updateMobileNumber(authProvider.mobileController.text);
+                    callNext(
+                        OtpVerificationScreenStoreOperator(
+                          addedByPhone: authProvider.mobileController.text,
+                          addedById: addedById,
+                          addedByName: addedByName,
+                        ),
+                        context);
                   } else {
-                    // Show error for invalid store operator
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Store Operator not found!"),
-                        backgroundColor: redFF0000,
-                      ),
-                    );
+                    await authProvider.sendOTP(
+                        context, addedById, addedByName, addedByPhone);
                   }
+
+                  // if (operatorExists) {
+                  //   // Update mobile number
+                  //   authProvider
+                  //       .updateMobileNumber(authProvider.mobileController.text);
+
+                  //   // Send OTP
+                  //   await authProvider.sendOTP(
+                  //       context, addedById, addedByName, addedByPhone);
+
+                  //   // Save login status
+                  // } else {
+                  //   // Show error for invalid store operator
+                  //   ScaffoldMessenger.of(context).showSnackBar(
+                  //     SnackBar(
+                  //       content: Text("Store Operator not found!"),
+                  //       backgroundColor: redFF0000,
+                  //     ),
+                  //   );
+                  // }
                 },
           child: authProvider.isLoading
               ? const SizedBox(

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -666,6 +667,29 @@ class PendingTasksProvider with ChangeNotifier {
         deliveryDate = map["DELIVARY_DATE"]??"-";
       }
 
+
+      dynamic imageData = map["image"];
+
+      String? imageUrl;
+      Uint8List? imageBytes;
+
+      if (imageData != null) {
+        print("as;alsla;sd;");
+
+        try {
+          if (imageData is Blob) {
+            print("ASdfsdfsdf");
+            imageBytes = (imageData as Blob).bytes;  // Convert Blob to Uint8List
+          } else if (imageData is String) {
+            print("asfasffsdf");
+
+            imageUrl = imageData;  // It's already a URL
+          }
+        } catch (e) {
+          print("Error handling image data: $e");
+        }
+      }
+
       pendingTaskList.add(ActivityModel(
 
           startSerialNumber + i, // Correct serial number calculation
@@ -714,7 +738,7 @@ class PendingTasksProvider with ChangeNotifier {
           deliveryDate,
           map["CUSTOMER_STATUS"]??"-",
           map["VACATION_NEXT_DELIVERY_DATE"]??"-",
-          map["image"],
+        imageBytes,
         map["PAYMENT_TYPE"]??"-",
         map["REQUIRED_BOTTLES"]??"-",
         map["NEW_REGION"]??"-",

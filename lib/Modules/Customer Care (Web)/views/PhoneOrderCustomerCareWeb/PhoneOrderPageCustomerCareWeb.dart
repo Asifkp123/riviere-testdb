@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -191,7 +192,12 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                               children: [
                                                 GestureDetector(
                                                   onTap: () {
+                                                    print(index);
+                                                    print("asdasdasdads");
+                                                    print(value.selectedProductsForCC.length.toString()+"asdvascasd");
                                                     value.decrement(index);
+                                                    value.selectedProducts[index].proQuantity.text =
+                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
                                                   },
                                                   child: const CircleAvatar(
                                                     backgroundColor: blueF3FF,
@@ -203,18 +209,38 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text:
-                                                      "${value.getCount(index)}",
-                                                  fontSize: font14,
-                                                  fontweight: wt500,
-                                                  color: black1111,
+                                                sizedBoxWT10, // Ensure this is SizedBox(width: 10)
+                                                SizedBox(
+                                                  width: 50,
+
+                                                  child: TextField(
+                                                    controller: value.selectedProducts[index].proQuantity, // Use proQuantity
+                                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                                    textAlign: TextAlign.center,
+                                                    style:  TextStyle(
+                                                      fontSize: font14,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: black1111,
+                                                    ),
+                                                    decoration: const InputDecoration(
+                                                      border: InputBorder.none,
+                                                      contentPadding: EdgeInsets.zero,
+                                                    ),
+                                                    inputFormatters: [
+                                                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')), // Allow up to 2 decimals
+                                                    ],
+                                                    onChanged: (newValue) {
+                                                      final parsedValue = double.tryParse(newValue) ?? 1.0;
+                                                      value.updateQuantity(index, parsedValue);
+                                                    },
+                                                  ),
                                                 ),
-                                                sizedBoxWT10,
+                                                sizedBoxWT10, // Ensure this is SizedBox(width: 10)
                                                 GestureDetector(
                                                   onTap: () {
                                                     value.increment(index);
+                                                    value.selectedProducts[index].proQuantity.text =
+                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
                                                   },
                                                   child: const CircleAvatar(
                                                     radius: 12,
@@ -227,8 +253,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                   ),
                                                 ),
                                               ],
-                                            ),
-                                          ],
+                                            )                                          ],
                                         ),
                                       ],
                                     ),
@@ -309,7 +334,31 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       // Uplode Document....
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Container(
+                        child:
+
+                        value.selectedPhoneOrderImage !=null?
+                        InkWell(
+                          onTap: () {
+                            value.pickTicketImage(context,"phone_order");
+
+
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            height: height / 4,
+                            width: width / 2,
+                            decoration: BoxDecoration(
+                              color: whiteF4F4,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Image.memory(
+                              value.selectedPhoneOrderImage!,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ):
+
+                        Container(
                           width: width / 2.3,
                           height: height / 13,
                           decoration: BoxDecoration(
@@ -318,32 +367,40 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           child: Row(
                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Container(
-                                margin: const EdgeInsets.symmetric(vertical: 5),
-                                width: width / 5.8,
-                                height: height / 10,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Upload Transaction Document",
-                                        fontSize: font11,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                      const Icon(
-                                        Icons.add_photo_alternate,
-                                        color: blue3F9D,
-                                        size: 21,
-                                      ),
-                                    ],
+
+
+                              InkWell(
+                                onTap: () {
+                                  value.pickTicketImage(context,"phone_order");
+
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(vertical: 5),
+                                  width: width / 5.8,
+                                  height: height / 10,
+                                  decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(10)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Upload Transaction Document",
+                                          fontSize: font11,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                        const Icon(
+                                          Icons.add_photo_alternate,
+                                          color: blue3F9D,
+                                          size: 21,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

@@ -334,9 +334,19 @@ notifyListeners();
      List<Map<String, dynamic>> filteredCustomers = rawData
          .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString())).toList();
 
+     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .get();
+
+     List<String> buildingIds = driverSalesSnapshot.docs
+         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
+         .where((id) => id.isNotEmpty)
+         .toList();
+
      isBuildingLoad = false;
      notifyListeners();
-     return BuildingsData.fromEnquiries(filteredCustomers);
+     return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
@@ -381,7 +391,7 @@ notifyListeners();
      notifyListeners();
 
      // Return only customers that don't have bill records
-     return BuildingsData.fromEnquiries(filteredCustomers);
+     return BuildingsData.fromEnquiries(filteredCustomers,[]);
    }
    Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
@@ -405,21 +415,24 @@ notifyListeners();
      }).toList();
      isBuildingLoad = false;
      notifyListeners();
-     return BuildingsData.fromEnquiries(rawData);
+     return BuildingsData.fromEnquiries(rawData,[]);
 
    }
-   shareToDriverSalesBuildings(String addedById,String addedByName,String addedByPhone,String route,String region,String regionId) async {
+   shareToDriverSalesBuildings(String buildingId,String buildingName,) async {
      HashMap<String, Object> shareMap = HashMap();
+     final userData = await getUserData();
      String key = "DS${DateTime.now().millisecondsSinceEpoch}";
      shareMap["ADDED_DATE"]=DateTime.now();
      shareMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-     shareMap["ADDED_BY_ID"]=addedById;
-     shareMap["ADDED_BY_NAME"]=addedByName;
-     shareMap["ADDED_BY_PHONE"]=addedByPhone;
+     shareMap["ADDED_BY_ID"]=userData["userId"] ?? "";
+     shareMap["ADDED_BY_NAME"]=userData["userName"] ?? "";
+     shareMap["ADDED_BY_PHONE"]=userData["phoneNumber"] ?? "";
      shareMap["ADDED_BY_DESIGNATION"]="SALESMAN";
-     shareMap["ROUTE_NUMBER"]=route;
-     shareMap["REGION"]=region;
-     shareMap["REGION_ID"]=regionId;
+     shareMap["ROUTE_NUMBER"]=userData["route"]??"";
+     shareMap["REGION"]=userData["region"]??"";
+     shareMap["REGION_ID"]=userData["regionId"]??"";
+     shareMap["BUILDING_ID"]=buildingId;
+     shareMap["BUILDING_NAME"]=buildingName;
      await db.collection("DRIVER_SALES").doc(key).set(shareMap);
 
    }

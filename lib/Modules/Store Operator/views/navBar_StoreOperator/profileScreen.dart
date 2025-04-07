@@ -77,7 +77,7 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
                       builder: (context23, authPro, child) {
                     return Text(
                       // 'Emp ID:${authPro.}',
-                      'Emp ID: afjasvrfwveuuw',
+                      'Emp ID: $userId',
                       style: const TextStyle(
                         fontWeight: FontWeight.w400,
                         fontSize: 16,
