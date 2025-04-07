@@ -637,68 +637,68 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  Future<void> getAllDriverDetails() async {
-    try {
-      // Get all active drivers in one query
-      final driversSnapshot = await FirebaseFirestore.instance
-          .collection("STAFF_DETAILS")
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-          .get();
-
-      loginStoreDriverList = [];
-      Map<String, List<StaffDetailsClass>> tempRegionDrivers = {};
-
-      for (var doc in driversSnapshot.docs) {
-        Map<String, dynamic> data = doc.data();
-        String region = data['STAFF_REGION'] ?? '';
-
-        // Print the raw route data for debugging
-        print("Raw STAFF_ROUTE for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE']}");
-        print("Raw STAFF_ROUTE_ID for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE_ID']}");
-
-        // Make sure the getStringList function works properly
-        List<String> routes = getStringList(data['STAFF_ROUTE']);
-        List<String> routeIds = getStringList(data['STAFF_ROUTE_ID']);
-
-        print("Processed routes for ${data['STAFF_NAME']}: $routes");
-        print("Processed routeIds for ${data['STAFF_NAME']}: $routeIds");
-
-        StaffDetailsClass driver = StaffDetailsClass(
-          data['STAFF_JOB_ROLE'] ?? '',
-          data['STAFF_ID'] ?? '',
-          region,
-          data['STAFF_REGION_ID'] ?? '',
-          data['STAFF_EMPLOYEE_ID'] ?? '',
-          data['STAFF_EMIRATES_ID'] ?? '',
-          data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
-          data['STAFF_PHONE_NUMBER'] ?? '',
-          data['STAFF_WHATSAPP_NUMBER'] ?? '',
-          routes,
-          routeIds,
-          data['ACTIVE_CUSTOMER'] ?? 'NO',
-        );
-
-        loginStoreDriverList.add(driver);
-
-        // Group drivers by region
-        if (region.isNotEmpty) {
-          if (!tempRegionDrivers.containsKey(region)) {
-            tempRegionDrivers[region] = [];
-          }
-          tempRegionDrivers[region]!.add(driver);
-        }
-      }
-
-      // Update the regionDriver map with our grouped drivers
-      regionDriver = tempRegionDrivers;
-
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching staff details: $e");
-    }
-  }
+  // Future<void> getAllDriverDetails() async {
+  //   try {
+  //     // Get all active drivers in one query
+  //     final driversSnapshot = await FirebaseFirestore.instance
+  //         .collection("STAFF_DETAILS")
+  //         .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+  //         .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+  //         .get();
+  //
+  //     loginStoreDriverList = [];
+  //     Map<String, List<StaffDetailsClass>> tempRegionDrivers = {};
+  //
+  //     for (var doc in driversSnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data();
+  //       String region = data['STAFF_REGION'] ?? '';
+  //
+  //       // Print the raw route data for debugging
+  //       print("Raw STAFF_ROUTE for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE']}");
+  //       print("Raw STAFF_ROUTE_ID for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE_ID']}");
+  //
+  //       // Make sure the getStringList function works properly
+  //       List<String> routes = getStringList(data['STAFF_ROUTE']);
+  //       List<String> routeIds = getStringList(data['STAFF_ROUTE_ID']);
+  //
+  //       print("Processed routes for ${data['STAFF_NAME']}: $routes");
+  //       print("Processed routeIds for ${data['STAFF_NAME']}: $routeIds");
+  //
+  //       StaffDetailsClass driver = StaffDetailsClass(
+  //         data['STAFF_JOB_ROLE'] ?? '',
+  //         data['STAFF_ID'] ?? '',
+  //         region,
+  //         data['STAFF_REGION_ID'] ?? '',
+  //         data['STAFF_EMPLOYEE_ID'] ?? '',
+  //         data['STAFF_EMIRATES_ID'] ?? '',
+  //         data['STAFF_NAME'] ?? '',
+  //         data['STAFF_IMAGE'] ?? '',
+  //         data['STAFF_PHONE_NUMBER'] ?? '',
+  //         data['STAFF_WHATSAPP_NUMBER'] ?? '',
+  //         routes,
+  //         routeIds,
+  //         data['ACTIVE_CUSTOMER'] ?? 'NO',
+  //       );
+  //
+  //       loginStoreDriverList.add(driver);
+  //
+  //       // Group drivers by region
+  //       if (region.isNotEmpty) {
+  //         if (!tempRegionDrivers.containsKey(region)) {
+  //           tempRegionDrivers[region] = [];
+  //         }
+  //         tempRegionDrivers[region]!.add(driver);
+  //       }
+  //     }
+  //
+  //     // Update the regionDriver map with our grouped drivers
+  //     regionDriver = tempRegionDrivers;
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error fetching staff details: $e");
+  //   }
+  // }
 
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
