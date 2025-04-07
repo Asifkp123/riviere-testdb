@@ -11,7 +11,15 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class LoginScreenForDriver extends StatelessWidget {
-  const LoginScreenForDriver({super.key});
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  const LoginScreenForDriver({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  });
 
   @override
   Widget build(BuildContext context) {

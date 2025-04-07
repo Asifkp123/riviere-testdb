@@ -845,3 +845,4 @@ class StockTransferContainer_Widget_StockTranfer extends StatelessWidget {
     );
   }
 }
+
