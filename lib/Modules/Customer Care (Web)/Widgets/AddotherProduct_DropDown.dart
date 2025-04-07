@@ -216,7 +216,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                       Provider.of<AdminProvider>(context, listen: false);
 
                   // Add product to order
-                  provider.addProductForCC(item.productId,item.productName, title,title, adminProvider);
+                  provider.addProductForCC(item.productId,item.productName, title,region, adminProvider);
 
                   // Close dropdown after selection
                   provider.toggleDropdown();

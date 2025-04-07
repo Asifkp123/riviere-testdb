@@ -217,7 +217,7 @@ class CustomTabsContent extends StatelessWidget {
       case 0:
         return   TicketsraisedForAssignedtabs();
       case 1:
-        return phoneOrdersForAssignedToCallCenterTab(context);
+        return PhoneordersForAssignedtabs();
       case 2:
         return  PendingTaskLocationTaskWidget();
       case 3:

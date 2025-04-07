@@ -152,30 +152,56 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // for add Product count.............
-
-  List<int> _counters = List.generate(10, (index) => 0);
-
-  int getCount(int index) => _counters[index];
-
-  void increment(int index) {
-    _counters[index]++;
-
-    selectedProducts[index].quantity = _counters[index].toDouble();
-    notifyListeners();
+  double getCount(int index) {
+    if (index >= 0 && index < selectedProductsForCC.length) {
+      return selectedProductsForCC[index].quantity;
+    }
+    return 1.0;
   }
 
-  void decrement(int index) {
-    if (_counters[index] > 0) {
-      _counters[index]--;
-      selectedProducts[index].quantity = _counters[index].toDouble();
+  List<SelectedProduct> get selectedProducts => selectedProductsForCC; // Ensure they reference the same data
+  void increment(int index) {
+    if (index >= 0 && index < selectedProductsForCC.length) {
+      // Update quantity logic
+      selectedProductsForCC[index].quantity += 1.0;
+      selectedProductsForCC[index].proQuantity.text = getCount(index).toStringAsFixed(1);
       notifyListeners();
     }
   }
 
-  // customer selected Product..........
-  List<SelectedProduct> selectedProducts = [];
+  void decrement(int index) {
+    if (index >= 0 && index < selectedProductsForCC.length) {
+      // Update quantity logic
+      if (selectedProductsForCC[index].quantity > 1.0) {
+        selectedProductsForCC[index].quantity -= 1.0;
+        selectedProductsForCC[index].proQuantity.text = getCount(index).toStringAsFixed(1);
+        notifyListeners();
+      }
+    }
+  }
 
+  void updateQuantity(int index, double newValue) {
+    if (index >= 0 && index < selectedProductsForCC.length) {
+      selectedProductsForCC[index].quantity = newValue.clamp(1.0, double.infinity);
+      selectedProductsForCC[index].proQuantity.text = newValue.toStringAsFixed(1);
+      notifyListeners();
+    }
+  }
+  // customer selected Product..........
+  // List<SelectedProduct> selectedProducts = [];
+  void clearselectedProducts() {
+    for (var product in selectedProducts) {
+      product.proQuantity.dispose();
+    }
+    selectedProducts.clear();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    clearselectedProducts();
+    super.dispose();
+  }
   void addProductToOrder(
       String id,
       String name, String category, AdminProvider adminProvider) {
@@ -205,7 +231,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (existingIndex != -1) {
       selectedProducts[existingIndex].quantity++;
-      _counters[existingIndex]++;
+      // _counters[existingIndex]++;
     } else {
       selectedProducts.add(SelectedProduct(
         productID:id ,
@@ -213,7 +239,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         productCategory: category,
         price: price,
       ));
-      _counters[selectedProducts.length - 1] = 1;
+      // _counters[selectedProducts.length - 1] = 1;
     }
 
     notifyListeners();
@@ -249,6 +275,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (isBranchManagerSelected) assignedTo.add('Branch Manager');
     if (isCallCenterSelected) assignedTo.add('Call Center');
 
+
+
+
     Map<String, dynamic> phoneOrderData = {
       "PHONE_ORDER_ID": phoneOrderId,
       "DELIVERY_DATE": formattedDate,
@@ -260,17 +289,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "ASSIGN_TO": assignedTo,
       "ORDER_TIME": DateTime.now(),
       "CALL_TYPE": "PHONEORDER",
-    };
-    await FirebaseFirestore.instance
-        .collection("PHONE_ORDER_CUSTOMER")
-        .doc(phoneOrderId)
-        .set(phoneOrderData);
-    await FirebaseFirestore.instance
-        .collection("CUSTOMER_CARE_LOGS")
-        .doc(phoneOrderId)
-        .set(phoneOrderData);
+      "CREATED_AT":  DateTime.now(),
+
+  };
+    if (compressedImage != null) {
+    phoneOrderData['image'] = Blob(compressedImage!);
+
+    }
+
+
+     FirebaseFirestore.instance.collection("PHONE_ORDER_CUSTOMER").doc(phoneOrderId).set(phoneOrderData);
+     FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(phoneOrderData);
+     FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderData);
     // clearPhoneOrder();
-    getCustomerPhoneOrder();
+    // getCustomerPhoneOrder();
     notifyListeners();
   }
 
@@ -280,7 +312,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     customerMessageController.clear();
     _selectedDate = null;
     selectedProducts.clear();
-    _counters = List.generate(10, (index) => 0);
+    // _counters = List.generate(10, (index) => 0);
     isUrgentOrderSelected = false;
     _radioSelected = 1;
     _radioVal = 'Cash';
@@ -978,6 +1010,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<SelectedProduct> selectedProductsForCC = [];
 
   void addProductForCC(String productID,String productName, String category, String region, AdminProvider adminProvider) {
+    print(region+"dfghjkl");
     // Find the selected product from the appropriate list
     NewProduct? selectedProduct;
     switch (category.toLowerCase()) {
@@ -1044,6 +1077,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Get price from productPrices (default to Dubai region for simplicity)
       final priceData = selectedProduct!.productPrices[region] ?? ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+     print(priceData.price);
+     print(priceData.offerPrice);
+     print("priceData.offerPrice");
+      selectedProduct!.productPrices.forEach((region, priceData) {
+        print('Region: $region, Price: ${priceData.price}, Offer Price: ${priceData.offerPrice}, Off Price: ${priceData.offPrice}');
+      });
       final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
 
       // Create a SelectedProduct instance
@@ -2271,7 +2310,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void processFetchedActivities(List<DocumentSnapshot> docs) {
+  void  processFetchedActivities(List<DocumentSnapshot> docs) {
     print("Fetch dataaa");
     activityList.clear();
     filterActivityList.clear();
@@ -3879,7 +3918,9 @@ print(custMessage+"asdffdfsdfdsafdv");
 
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
+  Uint8List? selectedPhoneOrderImage;
   String? ticketImageUrl;
+  String? phoneOrderImageUrl;
   Uint8List? compressedImage;
 
   void clearRaisaTicketFormData() {
@@ -3922,7 +3963,7 @@ print(custMessage+"asdffdfsdfdsafdv");
     notifyListeners();
   }
 
-  Future<void> pickTicketImage(BuildContext context, String from) async {
+  Future<void>  pickTicketImage(BuildContext context, String from) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -3941,6 +3982,10 @@ print(custMessage+"asdffdfsdfdsafdv");
             selectedOtherCallImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedOtherCallImage!);
+          }else if (from == "phone_order") {
+            selectedPhoneOrderImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedPhoneOrderImage!);
           }
 
 
@@ -5350,4 +5395,10 @@ print(custMessage+"asdffdfsdfdsafdv");
       notifyListeners();
     }
   }
+  // void updateQuantity(int index, double newQuantity) {
+  //   if (newQuantity > 0) {
+  //     selectedProducts[index].quantity = newQuantity;
+  //     notifyListeners();
+  //   }
+  // }
 }
