@@ -713,6 +713,7 @@ class RouteListWidget extends StatelessWidget {
         builder: (context1, value, child) {
           String? userRegion = currentStaffDetails?.staffRegion;
           return FutureBuilder<List<String>>(
+
               future: value.getRouteNumbersByRegion(userRegion!),
               builder: (context, routesSnapshot) {
                 if (routesSnapshot.connectionState == ConnectionState.waiting) {
@@ -735,7 +736,8 @@ class RouteListWidget extends StatelessWidget {
                                 child: Image.asset(
                               'assets/loading.gif',
                               scale: 5,
-                            ));
+                            )
+                            );
                           }
                           Map<String, int> statusCounts = statusSnapshot.data!;
                           return SingleChildScrollView(
@@ -934,8 +936,7 @@ class RouteListWidget extends StatelessWidget {
                                                     EdgeInsets.only(bottom: 10),
                                                 child: InkWell(
                                                   onTap: () {
-                                                    _navigateToScreen(
-                                                        context, routeName, status);
+                                                    _navigateToScreen(context1, routeName, status);
                                                   },
                                                   child: Container(
                                                     margin: EdgeInsets.symmetric(

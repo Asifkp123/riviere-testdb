@@ -401,6 +401,39 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
+  // check driver Approve for daily closing button ....
+  bool isApprovedByNull = true;
+  Map<String, dynamic>? transferData;
+
+  Future<void> checkApprovedByStatus(String documentId) async {
+    try {
+      DocumentReference docRef = FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(documentId);
+      DocumentSnapshot snapshot = await docRef.get();
+
+      if (snapshot.exists) {
+        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+        // Update transferData
+        transferData = data;
+
+
+        isApprovedByNull = !data.containsKey('APPROVED_BY') ||
+            data['APPROVED_BY'] == null ||
+            data['APPROVED_BY'].toString().isEmpty;
+      } else {
+        isApprovedByNull = true;
+      }
+
+
+      notifyListeners();
+    } catch (e) {
+      print("Error checking APPROVED_BY: $e");
+      isApprovedByNull = true;
+      notifyListeners();
+    }
+  }
+
+
+
   // Add StockTransfer................
   bool isLoadingStock = false;
 

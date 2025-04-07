@@ -89,23 +89,18 @@ class NavBarScreen_Driver extends StatelessWidget {
                 BottomNavigationBarItem(
                   icon: Consumer<DriverProvider>(
                     builder: (context1,value,child) {
-                      return InkWell(
-                        onTap: () {
-                          value. getApprovedStockTransfers();
-                        },
-                        child: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                              color: driverProvider.selectedIndex == 1
-                                  ? whiteFFFF
-                                  : black0000,
-                              scale: 2.5,
-                              'assets/icons/stockTransfer_Icon.png'),
-                        ),
+                      return Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            color: driverProvider.selectedIndex == 1
+                                ? whiteFFFF
+                                : black0000,
+                            scale: 2.5,
+                            'assets/icons/stockTransfer_Icon.png'),
                       );
                     }
                   ),

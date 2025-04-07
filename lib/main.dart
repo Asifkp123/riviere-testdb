@@ -422,10 +422,10 @@ class MyApp extends StatelessWidget {
             // home: OfferDetails(),
             // home: SplashScreenForStoreManager(),
             // home: LoopScreen(),
-            home: LoginScreenForStoreOperator(addedByPhone: '',addedById: '',addedByName: '',),
+            // home: LoginScreenForStoreOperator(addedByPhone: '',addedById: '',addedByName: '',),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
             // home: HomeScreenForAdmin(),
-            // home: SplashScreenForDriver(),
+            home: SplashScreenForDriver(),
           );
         });
   }
