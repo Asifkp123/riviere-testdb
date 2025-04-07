@@ -95,9 +95,10 @@ class SalesManProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
+
    bool isBuildingExpanded(String buildingName) {
     return filterSalesBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
-  }  // Method to toggle building expansion
+  }
   void toggleBuilding(String buildingName) {
     if (filterSalesBuildingsData == null) return;
 
@@ -117,7 +118,6 @@ class SalesManProvider extends ChangeNotifier{
     // Only notify listeners once
     notifyListeners();
   }
-
   bool isFloorExpanded(String buildingName, String floorName) {
     return filterSalesBuildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
   }
@@ -138,6 +138,7 @@ class SalesManProvider extends ChangeNotifier{
     filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyListeners();
   }
+
   bool isExpanding=false;
   notifyIsExpandingList(bool value){
     isExpanding=value;

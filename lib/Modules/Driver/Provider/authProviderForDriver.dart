@@ -12,6 +12,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -268,7 +269,9 @@ class AuthProviderForDriver with ChangeNotifier {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenDriver()),
+              builder: (context) => OtpVerificationScreenDriver(
+                    phoneNumber: _mobileNumber,
+                  )),
         );
       } else {
         // Normal OTP flow for regular users
@@ -319,7 +322,9 @@ class AuthProviderForDriver with ChangeNotifier {
           Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => OtpVerificationScreenDriver()),
+                builder: (context) => OtpVerificationScreenDriver(
+                      phoneNumber: _mobileNumber,
+                    )),
           );
         } else {
           throw Exception('HTTP Error: ${response.statusCode}');
@@ -339,8 +344,21 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context, String addedById, String addedByName,
-      String addedByPhone) async {
+  String staffId = "";
+  String staffName = "";
+  String staffPhone = "";
+  String staffRegion = "";
+  String staffRegionId = "";
+  String staffRoute = "";
+  String staffEmployeeId = "";
+  Future<void> login(BuildContext context, String phoneNumber) async {
+    staffId = "";
+    staffName = "";
+    staffPhone = "";
+    staffRegion = "";
+    staffRegionId = "";
+    staffRoute = "";
+    staffEmployeeId = "";
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -417,7 +435,9 @@ class AuthProviderForDriver with ChangeNotifier {
 
           // Save the user data and proceed to home screen
           await userAuthorizedForDriver(
-              _mobileNumber, context, );
+            _mobileNumber,
+            context,
+          );
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -446,8 +466,7 @@ class AuthProviderForDriver with ChangeNotifier {
           }, SetOptions(merge: true));
 
           // Save the user data and proceed to home screen
-          await userAuthorizedForDriver(
-              _mobileNumber, context);
+          await userAuthorizedForDriver(_mobileNumber, context);
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -537,9 +556,9 @@ class AuthProviderForDriver with ChangeNotifier {
           context,
           MaterialPageRoute(
               builder: (context) => NavBarScreen_Driver(
-                    addedByPhone: driverPhone,
-                    addedById: driverId,
-                    addedByName: driverName,
+                    userPhone: driverPhone,
+                    userId: driverId,
+                    userName: driverName,
                   )),
         );
       } else {

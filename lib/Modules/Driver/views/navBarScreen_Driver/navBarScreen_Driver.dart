@@ -11,32 +11,33 @@ import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescr
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
 class NavBarScreen_Driver extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  NavBarScreen_Driver(
-      {super.key,
-      required this.addedById,
-      required this.addedByName,
-      required this.addedByPhone});
+  String userName;
+  String userId;
+  String userPhone;
+  NavBarScreen_Driver({
+    super.key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+  });
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
       HomeScreen_Driver(
-        addedByName: addedByName,
-        addedById: addedById,
-        addedByPhone: addedByPhone,
+        addedByName: userName,
+        addedById: userId,
+        addedByPhone: userPhone,
       ),
       stockTransferScreenForDriver(
-        addedByPhone: addedByPhone,
-        addedById: addedById,
-        addedByName: addedByName,
+        addedByPhone: userPhone,
+        addedById: userId,
+        addedByName: userName,
       ),
       SalesmanAssignedHomeScreen(
-        addedById: addedById,
-        addedByPhone: addedByPhone,
-        addedByName: addedByName,
+        userId: userId,
+        userPhone: userPhone,
+        userName: userName,
       ),
       InventoryReport_driver(),
     ];
@@ -49,9 +50,9 @@ class NavBarScreen_Driver extends StatelessWidget {
 
       return Scaffold(
         appBar: DriverAppbar_WidgetNew(
-          addedById: addedById,
-          addedByName: addedByName,
-          addedByPhone: addedByPhone,
+          addedById: userId,
+          addedByName:userName,
+          addedByPhone: userPhone,
           title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
           subtitle: driverProvider.currentStaffDetails?.staffPhoneNumber ??
               "Phone Number",
