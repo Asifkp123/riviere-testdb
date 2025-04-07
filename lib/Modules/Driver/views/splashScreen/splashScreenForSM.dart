@@ -25,7 +25,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
 
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => NavBarScreen_Driver(addedByName: '',addedById: '',addedByPhone: '',)),
+          MaterialPageRoute(builder: (context) => NavBarScreen_Driver(userId: '', userName: '', userPhone: '',)),
         );
       } else {
 
