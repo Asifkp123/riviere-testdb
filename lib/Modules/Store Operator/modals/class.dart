@@ -239,6 +239,7 @@ class TransferModel2 {
   DateTime? approvedDate;
   String? approvedUserType;
   String? regionId;
+  String? transferToRegionId;
   String? regionName;
   int? fiveGallonBottle;
   int? emptyFiveGallonBottle;
@@ -260,6 +261,7 @@ class TransferModel2 {
     this.approvedDate,
     this.approvedUserType,
     this.regionId,
+    this.transferToRegionId,
     this.regionName,
     this.fiveGallonBottle,
     this.emptyFiveGallonBottle,
@@ -291,8 +293,9 @@ class TransferModel2 {
           : null,
       approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
       regionId: data['REGION_ID'] ?? '',
+      transferToRegionId: data['TRANSFER_TO_REGION_ID'] ?? '',
       regionName: data['REGION_NAME'] ?? '',
-      fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+      fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
       emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
       otherProducts: data['OTHER_PRODUCTS'] ?? [],
     );
@@ -315,8 +318,9 @@ class TransferModel2 {
       'APPROVED_DATE': approvedDate,
       'APPROVED_USER_TYPE': approvedUserType,
       'REGION_ID': regionId,
+      'TRANSFER_TO_REGION_ID': transferToRegionId,
       'REGION_NAME': regionName,
-      'LOADED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
+      'FILLED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
       'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
       'OTHER_PRODUCTS': otherProducts,
     };

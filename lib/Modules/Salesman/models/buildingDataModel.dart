@@ -11,7 +11,7 @@ class BuildingsData {
     );
   }
 
-  factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries) {
+  factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries,List<String> buildingIdsWithYesStatus) {
     // Convert raw data to Enquiry objects
     List<EnquiryModel> enquiries =
     rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
@@ -23,7 +23,6 @@ class BuildingsData {
 
       // Initialize the building if it doesn't exist
       organizedData.putIfAbsent(building, () => {});
-
       // Initialize the floor if it doesn't exist
       organizedData[building]!.putIfAbsent(floor, () => []);
       // Add the enquiry to the floor
@@ -32,17 +31,21 @@ class BuildingsData {
 
     Map<String, Building> buildings = {};
     organizedData.forEach((buildingName, floorsMap) {
+      print("dchbhcbshubucbusbu $buildingName");
       Map<String, Floor> floors = {};
       floorsMap.forEach((floorName, floorEnquiries) {
-
         floors[floorName] = Floor(
           name: floorName,
           floorExpanded: false,
           enquiries: floorEnquiries,
         );
       });
+      String buildingId = floorsMap.values.first.first.buildingId;
+      bool hasYes = buildingIdsWithYesStatus.contains(buildingId);
       buildings[buildingName] = Building(
         name: buildingName,
+        buildingId: buildingId,
+        hasYesStatus: hasYes,
         isExpanded: false,
         floors: floors,
       );
@@ -92,11 +95,15 @@ class BuildingsData {
 
 class Building {
   final String name;
+  final String buildingId;
+  final bool hasYesStatus;
   final bool isExpanded;
   final Map<String, Floor> floors;
 
   Building({
     required this.name,
+    required this.buildingId,
+    required this.hasYesStatus,
     required this.isExpanded,
     required this.floors,
   });
@@ -120,11 +127,15 @@ class Building {
   // Copy the Building with optionally modified properties.
   Building copyWith({
     String? name,
+    String? buildingId,
+    bool? hasYesStatus,
     bool? isExpanded,
     Map<String, Floor>? floors,
   }) {
     return Building(
       name: name ?? this.name,
+      buildingId: buildingId ?? this.buildingId,
+      hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,
     );

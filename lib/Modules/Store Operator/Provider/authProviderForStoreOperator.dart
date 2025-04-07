@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
@@ -34,6 +35,10 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   Timer? _connectivityTimer;
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
+
+  AuthProviderForStoreOperator() {
+    fixedOtpChecking();
+  }
 
   AuthProviderForSE() {
     otpController = TextEditingController();
@@ -190,31 +195,10 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
 
     try {
-      String generatedOTP = _generateOTP();
-      _otp = generatedOTP;
-      print("Generated OTP: $_otp"); // Debug print
+      if(fixedOtpList.contains(_mobileNumber)){
 
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
 
-      final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
-          '?token=140634824266559c35cb5aa4.81948085'
-          '&user_id=76595417'
-          '&route=TR'
-          '&template_id=13908'
-          '&sender_id=SPINEO'
-          '&language=EN'
-          '&template=$template'
-          '&contact_numbers=$_mobileNumber');
 
-      print("API URL: $uri"); // Debug print
-
-      final response = await http.get(uri);
-      print("API Response: ${response.body}"); // Debug print
-
-      if (response.statusCode == 200) {
-        // Start timer immediately after successful OTP send
-        _startTimer();
         String adminDocId = adminSnapshot.docs.first.id;
 
         await db.collection("LOGIN_LOGS").doc(adminId).set({
@@ -225,28 +209,78 @@ class AuthProviderForStoreOperator with ChangeNotifier {
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
-        // Start SMS listener before navigation
-        startSmsListener();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("OTP sent successfully!"),
-            backgroundColor: Colors.green,
-          ),
-        );
-
         Navigator.push(
           context,
           MaterialPageRoute(
               builder: (context) => OtpVerificationScreenStoreOperator(
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName,
-                  )),
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName,
+              )),
         );
-      } else {
-        throw Exception('HTTP Error: ${response.statusCode}');
       }
+     else {
+        print("not contains"); // Debug print
+
+        String generatedOTP = _generateOTP();
+        _otp = generatedOTP;
+        print("Generated OTP: $_otp"); // Debug print
+
+        String template =
+            "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+
+        final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
+            '?token=140634824266559c35cb5aa4.81948085'
+            '&user_id=76595417'
+            '&route=TR'
+            '&template_id=13908'
+            '&sender_id=SPINEO'
+            '&language=EN'
+            '&template=$template'
+            '&contact_numbers=$_mobileNumber');
+
+        print("API URL: $uri"); // Debug print
+
+        final response = await http.get(uri);
+        print("API Response: ${response.body}"); // Debug print
+
+        if (response.statusCode == 200) {
+          // Start timer immediately after successful OTP send
+          _startTimer();
+          String adminDocId = adminSnapshot.docs.first.id;
+
+          await db.collection("LOGIN_LOGS").doc(adminId).set({
+            'ADMIN_STAFF_ID': adminDocId,
+            'MOBILE': _mobileNumber,
+            'OTP': _otp,
+            'DESIGNATION': "Store Operator",
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          });
+
+          // Start SMS listener before navigation
+          startSmsListener();
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("OTP sent successfully!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => OtpVerificationScreenStoreOperator(
+                  addedByPhone: addedByPhone,
+                  addedById: addedById,
+                  addedByName: addedByName,
+                )),
+          );
+        } else {
+          throw Exception('HTTP Error: ${response.statusCode}');
+        }
+      }
+
     } catch (e) {
       print("Error sending OTP: $e"); // Debug print
       ScaffoldMessenger.of(context).showSnackBar(
@@ -259,6 +293,24 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+  /// for fixed otp
+  List<String> fixedOtpList = [];
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
   }
 
   Future<void> login(BuildContext context, String addedById, String addedByName,
@@ -305,43 +357,107 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       return;
     }
 
-    if (enteredOTP == _otp) {
-      try {
-        await db.collection("LOGIN_LOGS").doc(adminId).set({
-          'ADMIN_DOC_ID': adminId,
-          'MOBILE': _mobileNumber,
-          'OTP': _otp,
-          'DESIGNATION': "Service Technician",
-          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+    if(fixedOtpList.contains(_mobileNumber)){
+      mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+        if (databaseEvent.snapshot.exists) {
+          Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (context) => NavBar_storeOparator(
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName,
-                  )),
-        );
+          map.forEach((key, value) async {
+            debugPrint("entered to collection sales man");
+            String keyControllerValue = key.toString();
+            String valueControllerValue = value.toString();
 
+            if (keyControllerValue == _mobileNumber) {
+              debugPrint("entered to targetKey");
+              if (valueControllerValue == enteredOTP) {
+                try {
+                  await db.collection("LOGIN_LOGS").doc(adminId).set({
+                    'ADMIN_DOC_ID': adminId,
+                    'MOBILE': _mobileNumber,
+                    'OTP': _otp,
+                    'DESIGNATION': "Service Technician",
+                    'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+                  }, SetOptions(merge: true));
+
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => NavBar_storeOparator(
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName,
+                        )),
+                  );
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Login successful!"),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                } catch (e) {
+                  print("Error updating login data: $e");
+                }
+              }else{
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    backgroundColor: Colors.red,
+                    content: Text("Invalid OTP. Please check your entered code"),
+                  ),
+                );
+                _isLoading = false;
+                otpController.clear();
+                notifyListeners();
+              }
+            }
+          });
+        }
+      });
+    }
+    else{
+      if (enteredOTP == _otp) {
+        try {
+          await db.collection("LOGIN_LOGS").doc(adminId).set({
+            'ADMIN_DOC_ID': adminId,
+            'MOBILE': _mobileNumber,
+            'OTP': _otp,
+            'DESIGNATION': "Service Technician",
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+                builder: (context) => NavBar_storeOparator(
+                  addedByPhone: addedByPhone,
+                  addedById: addedById,
+                  addedByName: addedByName,
+                )),
+          );
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } catch (e) {
+          print("Error updating login data: $e");
+        }
+      }
+      else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
+            content: Text("Invalid OTP. Please try again."),
+            backgroundColor: Colors.red,
           ),
         );
-      } catch (e) {
-        print("Error updating login data: $e");
       }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Invalid OTP. Please try again."),
-          backgroundColor: Colors.red,
-        ),
-      );
     }
+
+
+
+
     _isLoading = false;
     notifyListeners();
   }

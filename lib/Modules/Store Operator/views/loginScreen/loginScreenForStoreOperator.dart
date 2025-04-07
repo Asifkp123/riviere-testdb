@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Provider/DbProviderForStoreOperator.dart';
 
@@ -16,11 +17,12 @@ class LoginScreenForStoreOperator extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  LoginScreenForStoreOperator(
-      {super.key,
-      required this.addedById,
-      required this.addedByName,
-      required this.addedByPhone});
+  LoginScreenForStoreOperator({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +45,6 @@ class LoginScreenForStoreOperator extends StatelessWidget {
         height: height,
         color: whiteFFFF,
         child: Column(
-          // crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             SizedBox(height: height / 23.63),
             Image(
@@ -78,7 +79,6 @@ class LoginScreenForStoreOperator extends StatelessWidget {
             sizedBoxHT26,
             Container(
               width: width / 1.15,
-              // height: 60,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -128,15 +128,31 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           height: 50,
           onPressed: authProvider.isLoading
               ? null
-              : () async{
-
-                  await value.checkStoreOperatorExists(
-                    context,
-                  );
-                  authProvider
-                      .updateMobileNumber(authProvider.mobileController.text);
-                  authProvider.sendOTP(
-                      context, addedById, addedByName, addedByPhone);
+              : () async {
+                  bool operatorExists = await value.checkStoreOperatorExists(context);
+                  
+                  if (operatorExists) {
+                    // Update mobile number
+                    authProvider.updateMobileNumber(authProvider.mobileController.text);
+                    
+                    // Send OTP
+                    await authProvider.sendOTP(context, addedById, addedByName, addedByPhone);
+                    
+                    // Save login status
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('isLoggedIn', true);
+                    await prefs.setString('userId', addedById);
+                    await prefs.setString('userName', addedByName);
+                    await prefs.setString('userPhone', addedByPhone);
+                  } else {
+                    // Show error for invalid store operator
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Store Operator not found!"),
+                        backgroundColor: redFF0000,
+                      ),
+                    );
+                  }
                 },
           child: authProvider.isLoading
               ? const SizedBox(

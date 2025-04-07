@@ -741,6 +741,11 @@ class PendingTasksProvider with ChangeNotifier {
         imageBytes,
         map["PAYMENT_TYPE"]??"-",
         map["REQUIRED_BOTTLES"]??"-",
+        map["NEW_REGION"]??"-",
+        map["NEW_ROUTE"]??"-",
+        map["NEW_CUSTOMERCATEGORY"]??"-",
+        map["NEW_BUILDINGNAME"]??"-",
+        map["NEW_CUSTOMERNAME"]??"-",
 
       ));
 
@@ -1048,7 +1053,7 @@ class PendingTasksProvider with ChangeNotifier {
       case 'route': return model.customerRoute;
       case 'date': return model.date;
       case 'forwardedById': return model.forwardedById;
-      case 'agentName': return model.forwardedByName;
+      case 'agentName': return model.agentName;
       case 'issue': return model.issue;
       case 'role': return model.role;
       case 'time': return model.time;
@@ -1116,7 +1121,7 @@ class PendingTasksProvider with ChangeNotifier {
 
       if (!customerDoc.exists) {
         return TicketResult(
-            success: false, message: 'Customer not found in the database');
+            success: false, message: 'Customer not found in the database bbbbb');
       }
 
 

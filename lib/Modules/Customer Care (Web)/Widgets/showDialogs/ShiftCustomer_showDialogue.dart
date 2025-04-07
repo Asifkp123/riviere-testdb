@@ -17,8 +17,12 @@ import '../route_dropdown_widget.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
   String cusID;
+  String?docId;
+  bool isEditing;
 
   ShiftCustomer_showDialogue({super.key,required this.cusID,
+   this.docId,
+    this.isEditing = false,
 
    });
 
@@ -755,7 +759,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           builder: (context, value10, child) {
                             return InkWell(
                               onTap: () async {
-                                TicketResult result = await value10.addShiftLocation(cusID);
+                                TicketResult result;
+
+                                if (isEditing) {
+                                  result = await value10.editShiftLocation(cusID,"SHIFT_LOCATION",docId!);
+                                } else {
+                                  result = await value10.addShiftLocation(cusID);
+                                }
 
                                 // Show SnackBar based on the result
                                 ScaffoldMessenger.of(context).showSnackBar(

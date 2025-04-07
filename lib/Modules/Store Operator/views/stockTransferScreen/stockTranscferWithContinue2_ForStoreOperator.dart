@@ -387,7 +387,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               bottleText: item.productName,
                               packageImagePath:
                                   'assets/icons/package-received.png',
-                              productId: item.productId,
+                              // productId: item.productId,
                             ),
                           );
                         },
@@ -420,7 +420,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               bottleText: item.productName,
                               packageImagePath:
                                   'assets/icons/package-received.png',
-                              productId: item.productId,
+                              // productId: item.productId,
                             ),
                           );
                         },
@@ -458,7 +458,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       ? value.fiveGallonList.first.productName
                       : 'loading.....',
                   packageImagePath: 'assets/icons/package-received.png',
-                  productId: value.fiveGallonList.first.productId,
+                  // productId: value.fiveGallonList.first.productId,
                 ),
                 sizedBoxHT10,
                 BottleInputWidget(
@@ -468,7 +468,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   quantityBoxColor: redDFDB,
                   bottleText: 'Empty Five Gallon Bottle',
                   packageImagePath: 'assets/icons/package-received.png',
-                  productId: '',
+                  // productId: '',
                 ),
                 sizedBoxHT10,
                 InkWell(
@@ -534,7 +534,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               bottleText: item.productName,
                               packageImagePath:
                                   'assets/icons/package-received.png',
-                              productId: item.productId,
+                              // productId: item.productId,
                             ),
                           );
                         },
@@ -566,7 +566,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               bottleText: item.productName,
                               packageImagePath:
                                   'assets/icons/package-received.png',
-                              productId: item.productId,
+                              // productId: item.productId,
                             ),
                           );
                         },
@@ -1110,7 +1110,7 @@ class ProductsWidget extends StatelessWidget {
   final Function(String)? onChanged;
   final double? imageScale;
   final IconData iconData;
-  final String productId;
+  // final String productId;
 
   const ProductsWidget({
     super.key,
@@ -1124,7 +1124,7 @@ class ProductsWidget extends StatelessWidget {
     this.onChanged,
     this.imageScale = 4.0,
     required this.iconData,
-    required this.productId,
+    // required this.productId,
   });
 
   @override

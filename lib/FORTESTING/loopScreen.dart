@@ -436,44 +436,44 @@ class _LoopScreenState extends State<LoopScreen> {
                 backgroundColor:WidgetStatePropertyAll(Color(0xffFF0000))
               ),
               // onPressed: deleteCustomers,
-              // onPressed: importPredefinedData,
-              onPressed: (){
-                List<String> dubaiBuildings = [
-                  "Burj Khalifa",
-                  "Burj Al Arab",
-                  "Cayan Tower",
-                  "Princess Tower",
-                  "The Torch",
-                  "Marina Pinnacle",
-                  "Almas Tower",
-                  "The Address Downtown",
-                  "Jumeirah Beach Hotel",
-                  "Dubai Frame",
-                  "One Za'abeel",
-                  "Sky Gardens",
-                  "Emirates Towers",
-                  "DAMAC Maison Mall Street",
-                  "Dubai Opera",
-                  "Jumeirah Emirates Towers",
-                  "The Index Tower",
-                  "JW Marriott Marquis Dubai",
-                  "Rose Rayhaan by Rotana",
-                  "The Opus by Omniyat",
-                  "Ocean Heights",
-                  "DAMAC Heights",
-                  "Dubai Festival City Tower",
-                  "Bay Square",
-                  "SLS Dubai Hotel & Residences",
-                  "The Palm Tower",
-                  "Al Habtoor City",
-                  "The Vision Tower",
-                  "World Trade Centre",
-                  "Gevora Hotel"
-                ];
-
-                // addDubaiBuildingsDummyData(dubaiBuildings, 100);
-                addDummyRooms(dubaiBuildings,);
-              },
+              onPressed: importPredefinedData,
+              // onPressed: (){
+              //   List<String> dubaiBuildings = [
+              //     "Burj Khalifa",
+              //     "Burj Al Arab",
+              //     "Cayan Tower",
+              //     "Princess Tower",
+              //     "The Torch",
+              //     "Marina Pinnacle",
+              //     "Almas Tower",
+              //     "The Address Downtown",
+              //     "Jumeirah Beach Hotel",
+              //     "Dubai Frame",
+              //     "One Za'abeel",
+              //     "Sky Gardens",
+              //     "Emirates Towers",
+              //     "DAMAC Maison Mall Street",
+              //     "Dubai Opera",
+              //     "Jumeirah Emirates Towers",
+              //     "The Index Tower",
+              //     "JW Marriott Marquis Dubai",
+              //     "Rose Rayhaan by Rotana",
+              //     "The Opus by Omniyat",
+              //     "Ocean Heights",
+              //     "DAMAC Heights",
+              //     "Dubai Festival City Tower",
+              //     "Bay Square",
+              //     "SLS Dubai Hotel & Residences",
+              //     "The Palm Tower",
+              //     "Al Habtoor City",
+              //     "The Vision Tower",
+              //     "World Trade Centre",
+              //     "Gevora Hotel"
+              //   ];
+              //
+              //   // addDubaiBuildingsDummyData(dubaiBuildings, 100);
+              //   addDummyRooms(dubaiBuildings,);
+              // },
               // onPressed:() async {
               //   await bulkUploadFixedServiceAgreements();
               // },
@@ -530,7 +530,7 @@ Future<void> bulkAddEnquiriesToFirestore(
           'NAME': "500ml Water Bottle",
           'PRICE': 1.5,
           'QUANTITY': Random().nextInt(10) + 1,
-          'PLAN': "Regular",
+          'PLAN': "Sale",
           'CATEGORY': "Pet Bottles",
         };
       }
@@ -540,7 +540,7 @@ Future<void> bulkAddEnquiriesToFirestore(
           'NAME': "1L Water Bottle",
           'PRICE': 2.5,
           'QUANTITY': Random().nextInt(8) + 1,
-          'PLAN': "Regular",
+          'PLAN': "Sale",
           'CATEGORY': "Pet Bottles",
         };
       }

@@ -1516,4 +1516,57 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
     );
   }
 
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: content,
+      );
+    }).toList(),
+  );
+}// Helper function to convert ActivityModel to List<String>
+List<String> _convertActivityModelToList(ActivityModel activity) {
+  return [
+    activity.sl.toString(),
+    activity.id,
+    activity.callType,
+    activity.complaintBrief,
+    activity.createdAt,
+    activity.customerId,
+    activity.customerMessage,
+    activity.customerName,
+    activity.customerPhoneNumber,
+    activity.customerRegion,
+    activity.customerRoute,
+    activity.date,
+    activity.forwardedById,
+    activity.agentName,
+    activity.issue,
+    activity.role,
+    activity.time,
+    activity.customerBuildingName,
+    activity.customerCategory,
+    activity.customerDeliveryDay,
+    activity.customerFloorNo,
+    activity.customerRoomNo,
+    activity.vacationFromDate,
+    activity.vacationToDate,
+    activity.assignedTo,
+    activity.deliveryDay,
+    activity.dsrShift,
+    activity.landMark,
+    activity.shiftedDate,
+    activity.shiftedBuildingName,
+    activity.shiftedBuildingNumber,
+    activity.shiftedFloor,
+    activity.shiftedLandmark,
+    activity.shiftedRoomNo,
+    activity.shiftedStreet,
+    activity.shiftedRegion,
+    activity.shiftedRoute,
+    activity.dsrBottles,
+    activity.location,
+    activity.streetName,
+    activity.mainRoad,
+    activity.fiveGallon,
+    activity.minidispenser
+  ];
 }
