@@ -415,7 +415,7 @@ class MyApp extends StatelessWidget {
             ),
 
             // home: LoginScreen(),
-            home: SplashScreen(),
+            // home: SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
@@ -423,7 +423,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreManager(),
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
-            // home: HomeScreenForAdmin(),
+            home: HomeScreenForAdmin(),
           );
         });
   }
