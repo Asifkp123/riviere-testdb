@@ -246,12 +246,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   // selected Product add.........
 
-  void addCustomerPhoneOrder(String customerId) async {
+  void addCustomerPhoneOrder(bool isEdit,String docID,String customerId) async {
+    String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
-    print("Phone order started");
-    String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 if(isEdit){
   phoneOrderId=docID;
 }
@@ -350,6 +349,7 @@ if(isEdit){
     // getCustomerPhoneOrder();
     notifyListeners();
   }
+
   ///
   // void addCustomerPhoneOrder() async {
   //   print("Phone order started");
@@ -2458,6 +2458,7 @@ if(isEdit){
       try {
         var doc = docs[i];
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+        String callType = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
 
         String createdAt = "-";
         if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
@@ -2562,13 +2563,20 @@ if(isEdit){
           var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
           int bottleCount = fiveGallonData["COUNT"] ?? 0;
 
-          fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
+          fiveGallonCount =
+              bottleCount.toString(); // Assign value to fiveGallonCount
           print("Five Gallon Bottle Quantity: $fiveGallonCount");
         } else {
           print("No Five Gallon Bottle data found.");
         }
 
 
+
+        bool isUrgentOrder=false;
+        if(map["URGENT_ORDER"] !=null){
+          isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
+        }
+        List<SelectedProduct> selectedProductsForCC = [];
 
         if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
           Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
@@ -2578,6 +2586,7 @@ if(isEdit){
             );
           });
         }
+        print("hhhhhhhhhh ${deliveryDate}");
 
         dynamic imageData = map["image"];
 
@@ -2600,14 +2609,71 @@ String custMessage="";
 if(map["CUSTOMER_MESSAGE"] !=null){
   custMessage=map["CUSTOMER_MESSAGE"];
 }
+print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
 
-bool isUrgentOrder=false;
-if(map["URGENT_ORDER"] !=null){
-   isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
-}
-//
-// "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
-// )
+
+        int miniDispenserCount = 0;
+
+        if (map.containsKey("PRODUCTS")) {
+          var products = map["PRODUCTS"];
+          if (products is Map) {
+            products.forEach((key, value) {
+              // Case insensitive check for any product containing "mini" and "dispenser"
+              if (key.toString().toLowerCase().contains("mini") &&
+                  key.toString().toLowerCase().contains("dispenser")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+            });
+          }
+        }
+
+
+
+        if (callType == "NEW CUSTOMER") {
+          newCustomerMiniDispenserTotal += miniDispenserCount;
+        } else {
+          existingCustomerMiniDispenserTotal += miniDispenserCount;
+        }
+
+
+        int bottleRack = 0;
+        int hotcoolDispenser = 0;
+
+        if (map.containsKey("PRODUCTS")) {
+          var products = map["PRODUCTS"];
+          if (products is Map) {
+            products.forEach((key, value) {
+              String lowerKey = key.toString().toLowerCase();
+
+              // MINI DISPENSER
+              if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+
+              // HOT AND COOL DISPENSER
+              else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  hotcoolDispenser = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+
+              // BOTTLE RACK
+              else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
+                if (value is Map && value.containsKey("QUANTITY")) {
+                  var quantity = value["QUANTITY"];
+                  bottleRack = int.tryParse(quantity.toString()) ?? 0;
+                }
+              }
+            });
+          }
+        }
 
         activityList.add(ActivityModel(
           startSerialNumber + i, // Correct serial number calculation
@@ -5959,4 +6025,59 @@ if(map["URGENT_ORDER"] !=null){
   //     notifyListeners();
   //   }
   // }
+  void updatePhoneOrder(ActivityModel item) {
+
+    _selectedDate =  DateTime.parse(item.deliveryDate);
+    selectedProductsForCC =  item.productModel;
+    customerMessageController.text =  item.customerMessage;
+    isUrgentOrderSelected =  item.urgentOrder;
+    selectedPhoneOrderImage =  item.photo;
+
+
+
+    messageController.text=item.customerMessage??"";
+    // _radioVal=item.paymentType;
+    if (item.paymentType is String) {
+      _radioVal = item.paymentType;
+
+      // Set the corresponding _radioSelected value based on _radioVal
+      switch (_radioVal) {
+        case 'Cash':
+          _radioSelected = 1;
+          break;
+        case 'Card':
+          _radioSelected = 2;
+          break;
+        case 'Coupon':
+          _radioSelected = 3;
+          break;
+        case 'Bank Transfer':
+          _radioSelected = 4;
+          break;
+        default:
+          _radioSelected = 1; // Default to Cash
+      }
+    }
+
+    // selectedRole=item.assignedTo;
+    String assignedRole = item.assignedTo;
+
+// Reset all selections
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i].isJobRollSelected = false;
+    }
+
+// Set the correct role as selected
+    if (assignedRole != null && assignedRole.isNotEmpty) {
+      for (int i = 0; i < jobRollsList.length; i++) {
+        if (jobRollsList[i].jobRollName == assignedRole) {
+          jobRollsList[i].isJobRollSelected = true;
+          selectedRole = assignedRole;
+          break;
+        }
+      }
+    }
+    notifyListeners();
+
+  }
 }
