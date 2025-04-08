@@ -2065,7 +2065,39 @@ class DriverProvider with ChangeNotifier {
 
     return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds);
   }
-
+  searchSharedCustomerOrBuildings(String searchQuery){
+    filterSharedBuildingsData = sharedBuildingsData?.searchEnquiries(searchQuery);
+    if(filterSharedBuildingsData!.buildings.isNotEmpty){
+      if (filterSharedBuildingsData == null || filterSharedBuildingsData!.buildings.isEmpty) return;
+      final updatedBuildings = filterSharedBuildingsData!.buildings.map((key, building) {
+        final updatedFloors = building.floors.map((floorKey, floor) {
+          return MapEntry(floorKey, floor.copyWith(floorExpanded: true));
+        });
+        return MapEntry(key, building.copyWith(
+            isExpanded: true,
+            floors: updatedFloors
+        ));
+      });
+      filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
+    }else{
+      final updatedBuildings = filterSharedBuildingsData!.buildings.map((key, building) {
+        final updatedFloors = building.floors.map((floorKey, floor) {
+          return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
+        });
+        return MapEntry(key, building.copyWith(
+            isExpanded: false,
+            floors: updatedFloors
+        ));
+      });
+      filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
+    }
+    notifyListeners();
+  }
+  TextEditingController searchSharedDataCt = TextEditingController();
+  clearSharedDataCt(){
+    searchSharedDataCt.clear();
+    notifyListeners();
+  }
   bool isBuildingExpanded(String buildingName) {
     return filterSharedBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
   }

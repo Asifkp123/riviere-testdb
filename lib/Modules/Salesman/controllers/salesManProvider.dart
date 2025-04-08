@@ -94,6 +94,7 @@ class SalesManProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
+
    bool isBuildingExpanded(String buildingName) {
     return filterSalesBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
   }

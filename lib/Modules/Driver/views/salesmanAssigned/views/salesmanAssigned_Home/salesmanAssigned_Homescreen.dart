@@ -37,7 +37,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<MainProvider>(builder: (context, val, child) {
+        child: Consumer2<MainProvider,DriverProvider>(
+            builder: (context, val,driverPro, child) {
           return SingleChildScrollView(
             child: Column(
               children: [
@@ -45,6 +46,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 CustomTabBarHome(
                   onCategorySelected: (category) {
                     val.setSelectedSalesmanCategory(category);
+                    driverPro.clearSharedDataCt();
                   }, userRouteNumber: userRouteNumber,
                 ),
                 sizedBoxHT15,
@@ -56,46 +58,59 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: 9,
-                        child: SearchBar_Widget(
-                          label: 'Search',
-                          length: width / 1.6,
+                        child: Consumer<DriverProvider>(
+                          builder: (context34,driverPro,child) {
+                            return SearchBar_Widget(
+                              controller: driverPro.searchSharedDataCt,
+                              label: 'Search',
+                              length: width / 1.6,
+                              onChanged: (text){
+                                driverPro.searchSharedCustomerOrBuildings(text);
+                              },
+                            );
+                          }
                         ),
                       ),
                       sizedBoxWT5,
                       Expanded(
                         flex: 5,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ReportScreenForDriver(),
-                                ));
-                          },
-                          child: Container(
-                            height: 45,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 14),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              color: blue8ED0,
-                            ),
-                            child: FittedBox(
-                              child: Row(
-                                children: [
-                                  Image.asset("assets/icons/inventory_Icon.png",
-                                      scale: 3),
-                                  sizedBoxWT8,
-                                  Text_Widget(
-                                    text: "Sales Report",
-                                    fontSize: 13,
-                                    fontweight: FontWeight.w500,
-                                    color: Colors.white,
+                        child: Consumer<DriverProvider>(
+                            builder: (context34,driverPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                driverPro.clearSharedDataCt();
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => ReportScreenForDriver(),
+                                    ));
+                              },
+                              child: Container(
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 14),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: blue8ED0,
+                                ),
+                                child: FittedBox(
+                                  child: Row(
+                                    children: [
+                                      Image.asset("assets/icons/inventory_Icon.png",
+                                          scale: 3),
+                                      sizedBoxWT8,
+                                      const Text_Widget(
+                                        text: "Sales Report",
+                                        fontSize: 13,
+                                        fontweight: FontWeight.w500,
+                                        color: Colors.white,
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          }
                         ),
                       ),
                     ],
