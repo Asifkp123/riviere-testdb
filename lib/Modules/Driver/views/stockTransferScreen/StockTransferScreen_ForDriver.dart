@@ -94,7 +94,17 @@ class stockTransferScreenForDriver extends StatelessWidget {
                         child: TabBar(
                           onTap: (index) {
                             provider.setTabIndex(index);
+
+                            // Call functions based on tab index
+                            if (index == 0) {
+                              // Pending tab clicked
+                              provider.getStockTransferPending();
+                            } else if (index == 1) {
+                              // Approved tab clicked
+                              provider.getStockTransferApproved();
+                            }
                           },
+
                           isScrollable: false,
                           labelColor: Colors.black,
                           unselectedLabelColor: Colors.grey,

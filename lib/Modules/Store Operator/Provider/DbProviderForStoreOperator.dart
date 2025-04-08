@@ -718,9 +718,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
             String productCategory = "";
 
             if (productQuery.docs.isNotEmpty) {
-              productName = productQuery.docs.first.get("NAME") ?? "";
+              productName = productQuery.docs.first.get("PRODUCT_NAME") ?? "";
               productCategory =
-                  productQuery.docs.first.get("PRODUCT_CATEGORY") ?? "";
+                  productQuery.docs.first.get("PRODUCT_CATEGORY_NAME") ?? "";
             }
 
             batch.set(prodRef, {
@@ -780,9 +780,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
             String productCategory = "";
 
             if (productQuery.docs.isNotEmpty) {
-              productName = productQuery.docs.first.get("NAME") ?? "";
+              productName = productQuery.docs.first.get("PRODUCT_NAME") ?? "";
               productCategory =
-                  productQuery.docs.first.get("PRODUCT_CATEGORY") ?? "";
+                  productQuery.docs.first.get("PRODUCT_CATEGORY_NAME") ?? "";
             }
 
             batch.set(warehouseProdRef, {
@@ -1522,7 +1522,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String productCategory = "";
 
         if (productQuery.docs.isNotEmpty) {
-          productName = productQuery.docs.first.get("NAME") ?? "";
+          productName = productQuery.docs.first.get("PRODUCT_NAME") ?? "";
           productCategory =
               productQuery.docs.first.get("PRODUCT_CATEGORY") ?? "";
         }

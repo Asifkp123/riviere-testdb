@@ -971,7 +971,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                         child: InkWell(
                           onTap: () {
                             value.addStockTranferDriver();
-                            value.getStockTransferDriver();
+                            value.getStockTransferPending();
                             callNextReplacement( NavBarScreen_Driver(userName:addedByName,userId: addedById,userPhone: addedByPhone,), context);
                           },
                           child: Container(
