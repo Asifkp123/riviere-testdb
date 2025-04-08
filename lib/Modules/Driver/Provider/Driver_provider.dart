@@ -30,8 +30,8 @@ class DriverProvider with ChangeNotifier {
 
     });
     getAllProducts();
-    getStockTransferDriver();
-    getApprovedStockTransfers();
+
+    getStockTransferApproved();
     getStoreOperatorAddedStockTransfer();
   }
 
@@ -153,7 +153,7 @@ class DriverProvider with ChangeNotifier {
 
   void selectCategory(String category) {
     currentTab = category;
-    getApprovedStockTransfers();
+    getStockTransferApproved();
     notifyListeners();
   }
 
@@ -616,19 +616,28 @@ class DriverProvider with ChangeNotifier {
           prefs.setString('staffPhoneNumber', staff.staffPhoneNumber);
           prefs.setString('staffRegion', staff.staffRegion);
           prefs.setString('staffRegionId', staff.staffRegionId);
+          prefs.setString('staffJobRole', staff.staffJobRole);
 
-          print("Found driver: ${staff.staffName}");
-          print("Driver routes: ${staff.staffRoute}"); // Debug routes
+
+          if (staff.staffRoute != null && staff.staffRoute.isNotEmpty) {
+            // prefs.setString('staffRoutes', jsonEncode(staff.staffRoute));
+          }
+          if (staff.staffRouteId != null && staff.staffRouteId.isNotEmpty) {
+            // prefs.setString('staffRouteIds', jsonEncode(staff.staffRouteId));
+          }
+          // print("Found driver: ${staff.staffName}");
+          // print("Driver routes: ${staff.staffRoute}"); // Debug routes
           break;
         }
       }
 
       if (isExists) {
-        print("Driver Found: ${currentStaffDetails?.staffName}");
-        print("Driver routes: ${currentStaffDetails?.staffRoute}"); // Debug routes
+        // print("Driver Found: ${currentStaffDetails?.staffName}");
+        // print("Driver routes: ${currentStaffDetails?.staffRoute}"); // Debug routes
+        getStockTransferPending();
         return true;
       } else {
-        print("Driver not found with phone number: $enteredPhoneNumber");
+        // print("Driver not found with phone number: $enteredPhoneNumber");
         return false;
       }
     } catch (e) {
@@ -637,68 +646,6 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  // Future<void> getAllDriverDetails() async {
-  //   try {
-  //     // Get all active drivers in one query
-  //     final driversSnapshot = await FirebaseFirestore.instance
-  //         .collection("STAFF_DETAILS")
-  //         .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-  //         .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-  //         .get();
-  //
-  //     loginStoreDriverList = [];
-  //     Map<String, List<StaffDetailsClass>> tempRegionDrivers = {};
-  //
-  //     for (var doc in driversSnapshot.docs) {
-  //       Map<String, dynamic> data = doc.data();
-  //       String region = data['STAFF_REGION'] ?? '';
-  //
-  //       // Print the raw route data for debugging
-  //       print("Raw STAFF_ROUTE for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE']}");
-  //       print("Raw STAFF_ROUTE_ID for ${data['STAFF_NAME']}: ${data['STAFF_ROUTE_ID']}");
-  //
-  //       // Make sure the getStringList function works properly
-  //       List<String> routes = getStringList(data['STAFF_ROUTE']);
-  //       List<String> routeIds = getStringList(data['STAFF_ROUTE_ID']);
-  //
-  //       print("Processed routes for ${data['STAFF_NAME']}: $routes");
-  //       print("Processed routeIds for ${data['STAFF_NAME']}: $routeIds");
-  //
-  //       StaffDetailsClass driver = StaffDetailsClass(
-  //         data['STAFF_JOB_ROLE'] ?? '',
-  //         data['STAFF_ID'] ?? '',
-  //         region,
-  //         data['STAFF_REGION_ID'] ?? '',
-  //         data['STAFF_EMPLOYEE_ID'] ?? '',
-  //         data['STAFF_EMIRATES_ID'] ?? '',
-  //         data['STAFF_NAME'] ?? '',
-  //         data['STAFF_IMAGE'] ?? '',
-  //         data['STAFF_PHONE_NUMBER'] ?? '',
-  //         data['STAFF_WHATSAPP_NUMBER'] ?? '',
-  //         routes,
-  //         routeIds,
-  //         data['ACTIVE_CUSTOMER'] ?? 'NO',
-  //       );
-  //
-  //       loginStoreDriverList.add(driver);
-  //
-  //       // Group drivers by region
-  //       if (region.isNotEmpty) {
-  //         if (!tempRegionDrivers.containsKey(region)) {
-  //           tempRegionDrivers[region] = [];
-  //         }
-  //         tempRegionDrivers[region]!.add(driver);
-  //       }
-  //     }
-  //
-  //     // Update the regionDriver map with our grouped drivers
-  //     regionDriver = tempRegionDrivers;
-  //
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error fetching staff details: $e");
-  //   }
-  // }
 
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
@@ -870,6 +817,100 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  // For Pending stock data ...
+
+  DateTime getFormattedDateTime(dynamic firestoreDate) {
+    try {
+
+      if (firestoreDate is DateTime) {
+        return firestoreDate;
+      }
+
+      else if (firestoreDate is Timestamp) {
+        return firestoreDate.toDate();
+      }
+
+
+      else if (firestoreDate is int) {
+        return DateTime.fromMillisecondsSinceEpoch(firestoreDate);
+      }
+
+
+      else if (firestoreDate is String && firestoreDate.isNotEmpty) {
+
+        try {
+
+          return DateTime.parse(firestoreDate);
+        } catch (_) {
+          try {
+
+            final parts = firestoreDate.split(' at ');
+            if (parts.length == 2) {
+              final datePart = parts[0];
+              String timePart = parts[1];
+
+              // Parse date
+              final dateComponents = datePart.split(' ');
+              final month = _getMonthNumber(dateComponents[0]);
+              final day = int.parse(dateComponents[1].replaceAll(',', ''));
+              final year = int.parse(dateComponents[2]);
+
+              // Parse time
+              final timeComponents = timePart.split(' ');
+              final timePieces = timeComponents[0].split(':');
+              int hour = int.parse(timePieces[0]);
+              final minute = int.parse(timePieces[1]);
+              final second = int.parse(timePieces[2]);
+
+              // Adjust for AM/PM
+              if (timeComponents[1] == 'PM' && hour < 12) {
+                hour += 12;
+              } else if (timeComponents[1] == 'AM' && hour == 12) {
+                hour = 0;
+              }
+
+
+              return DateTime(year, month, day, hour, minute, second);
+            }
+          } catch (_) {
+
+            print('Failed to parse date string: $firestoreDate');
+          }
+        }
+      }
+
+      // Default: Return current time if we can't parse
+      return DateTime.now();
+    } catch (e) {
+      print('Error parsing date: $e');
+      return DateTime.now();
+    }
+  }
+
+// Helper function to convert month name to number
+  int _getMonthNumber(String monthName) {
+    final months = {
+      'January': 1, 'February': 2, 'March': 3, 'April': 4,
+      'May': 5, 'June': 6, 'July': 7, 'August': 8,
+      'September': 9, 'October': 10, 'November': 11, 'December': 12
+    };
+    return months[monthName] ?? 1;
+  }
+
+// Formatting functions to use in UI
+  String formatDateForUI(DateTime date) {
+    return "${date.day}/${date.month}/${date.year}";
+  }
+
+  String formatTimeForUI(DateTime date) {
+    final hour = date.hour;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    return "$displayHour:$minute $period";
+  }
+
   // get StockTransfer............
 
   List<StockTransferClass> loadedOnlyList = [];
@@ -883,22 +924,58 @@ class DriverProvider with ChangeNotifier {
     return value.toString();
   }
 
-  Future<void> getStockTransferDriver() async {
+  // get penidng .......
+
+  Future<void> getStockTransferPending() async {
     try {
-      if (currentStaffDetails == null ||
-          currentStaffDetails!.staffName == null) {
+      if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
         await loadSavedData();
       }
-      // print("Fetching stock transfers for driver: ${currentStaffDetails.staffName}");
-      // Query documents with TRANSFER_STATUS = "Pending"
+
+      if (currentStaffDetails?.staffRoute == null || currentStaffDetails!.staffRoute.isEmpty) {
+        print("Warning: staffRoute is null or empty");
+        return;
+      }
+
+      String routeNumber = currentStaffDetails!.staffRoute[0].trim();
+
+
+      QuerySnapshot allPendingSnapshot = await db
+          .collection("STOCK_TRANSFER")
+          .where('TRANSFER_STATUS', isEqualTo: "Pending")
+          .get();
+
+
+
+      for (var doc in allPendingSnapshot.docs.take(5)) {
+
+      }
+
       QuerySnapshot snapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
-          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('APPROVED_BY', isEqualTo: '')
           .get();
 
-      print("Stock transfer query returned ${snapshot.docs.length} documents");
 
+      if (snapshot.docs.isEmpty) {
+
+
+        QuerySnapshot allPendingSnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where('TRANSFER_STATUS', isEqualTo: "Pending")
+            .get();
+
+        print("All pending transfers count: ${allPendingSnapshot.docs.length}");
+
+        if (allPendingSnapshot.docs.isNotEmpty) {
+          for (var doc in allPendingSnapshot.docs) {
+            Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+            print("Document ROUTE_NUMBER: '${data?['ROUTE_NUMBER']}', type: ${data?['ROUTE_NUMBER'].runtimeType}");
+          }
+        }
+      }
       // Clear current lists
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
@@ -942,7 +1019,7 @@ class DriverProvider with ChangeNotifier {
           transferType: transferType,
           transferId: transferId,
           id: data['ID'],
-          fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'],
+          fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
           emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
           otherProducts: otherProductsMap,
           addedBy: data['ADDED_BY'],
@@ -950,7 +1027,7 @@ class DriverProvider with ChangeNotifier {
           addedDate: getStringValue(data['ADDED_DATE']),
           transferTo: data['TRANSFER_TO'],
           transferStatus: data['TRANSFER_STATUS'],
-          approvedDate: data['APPROVED_DATE'],
+          approvedDate: getStringValue(data['APPROVED_DATE']),
           approvedBy: data['APPROVED_BY'],
           approvedUserType:
               data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
@@ -974,7 +1051,7 @@ class DriverProvider with ChangeNotifier {
         var transferItems = groupedByTransferId[transferId]!;
         // print("TransferID: $transferId - Items: ${transferItems.length}");
         for (var item in transferItems) {
-          print("    Item type: ${item.transferType}");
+          print("Item type: ${item.transferType}");
         }
 
         bool hasLoaded =
@@ -1005,24 +1082,37 @@ class DriverProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e, stackTrace) {
-      print("Error getting stock transfers: $e");
+      print("Error getting stock transfers for pending : $e");
       print(stackTrace);
     }
   }
-  // get Aprrove passing.............
 
-  Future<void> getApprovedStockTransfers() async {
+
+  // get Aprrove passing.............
+  String getStringValueForApprove(dynamic value) {
+    if (value == null) {
+      return '';
+    } else if (value is Timestamp) {
+      // Convert Timestamp to String
+      return value.toDate().toString();
+    } else {
+      return value.toString();
+    }
+  }
+  Future<void> getStockTransferApproved() async {
     try {
       if (currentStaffDetails == null ||
           currentStaffDetails!.staffName == null) {
         await loadSavedData();
       }
 
-
+      String routeNumber = currentStaffDetails!.staffRoute[0].trim();
       QuerySnapshot snapshot = await db
           .collection("STOCK_TRANSFER")
-          .where('TRANSFER_STATUS', isEqualTo: 'Approval Pending')
-          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where('TRANSFER_STATUS', isEqualTo: 'Pending')
+          .where('APPROVED_BY', isEqualTo: "Driver")
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+
           .get();
 
       print(
@@ -1079,10 +1169,10 @@ class DriverProvider with ChangeNotifier {
           addedByType: data['ADDED_BY_TYPE'] ??
               data['ADDED_BY TYPE'] ??
               '', // Handle both formats
-          addedDate: getStringValue(data['ADDED_DATE']),
+          addedDate: getStringValueForApprove(data['ADDED_DATE']),
           transferTo: data['TRANSFER_TO'],
           transferStatus: data['TRANSFER_STATUS'],
-          approvedDate: data['APPROVED_DATE'],
+          approvedDate: getStringValueForApprove(data['APPROVED_DATE']),
           approvedBy: data['APPROVED_BY'],
           approvedUserType: data['APPROVED_USER_TYPE'] ??
               data['APPROVED_USER TYPE'] ??
@@ -1155,56 +1245,60 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> approvedUnloadedList = [];
   List<StockTransferClass> approvedLoadedAndUnloadedList = [];
 
-  Future approveTransfer(StockTransferClass item) async {
-    try {
-      approvingItems[item.transferId ?? ''] = true;
-      notifyListeners();
-
-      var querySnapshot = await db
-          .collection("STOCK_TRANSFER")
-          .where('TRANSFER_ID', isEqualTo: item.transferId)
-          .get();
-
-      print(
-          "Found ${querySnapshot.docs.length} documents with TRANSFER_ID: ${item.transferId}");
-
-      if (querySnapshot.docs.isNotEmpty) {
-        for (var doc in querySnapshot.docs) {
-          await db.collection("STOCK_TRANSFER").doc(doc.id).update({
-            'APPROVED_BY': currentStaffDetails?.staffJobRole,
-            'APPROVED_DATE': DateTime.now(),
-          });
-          print("Updated document ID: ${doc.id}");
-        }
-
-        item.transferStatus = "Approved";
+    Future approveTransfer(StockTransferClass item) async {
+      try {
+        approvingItems[item.transferId ?? ''] = true;
+        await loadSavedData();
         notifyListeners();
-        await Future.delayed(Duration(seconds: 2));
+  
+        String approvedBy = currentStaffDetails?.staffJobRole?.isNotEmpty == true
+            ? currentStaffDetails!.staffJobRole
+            : currentStaffDetails?.staffName ?? "Staff";
+  
+        var querySnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where('TRANSFER_ID', isEqualTo: item.transferId)
+            .where('ROUTE_NUMBER', isEqualTo: item.routeNumber)
+            .get();
+  
+        print(
+            "Found ${querySnapshot.docs.length} documents with TRANSFER_ID: ${item.transferId}");
+  
+        if (querySnapshot.docs.isNotEmpty) {
+  
+          for (var doc in querySnapshot.docs) {
+            await db.collection("STOCK_TRANSFER").doc(doc.id).set({
+              'APPROVED_BY': approvedBy,
+              'APPROVED_DATE': DateTime.now(),
+            }, SetOptions(merge: true));
+  
+            print("Updated document ID: ${doc.id}");
+          }
+  
+          item.transferStatus = "Approved";
+          notifyListeners();
+          await Future.delayed(Duration(seconds: 2));
+  
+  
+          loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+          unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+          loadedAndUnloadedList
+              .removeWhere((e) => e.transferId == item.transferId);
+          notifyListeners();
 
-        // if (item.transferType == "LOADED") {
-        //   approvedLoadedList.add(item);
-        // } else if (item.transferType == "UNLOADED") {
-        //   approvedUnloadedList.add(item);
-        // } else {
-        //   approvedLoadedAndUnloadedList.add(item);
-        // }
-
-        loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        loadedAndUnloadedList
-            .removeWhere((e) => e.transferId == item.transferId);
-
-        await getStockTransferDriver();
-      } else {
-        print("Error: No document found with TRANSFER_ID: ${item.transferId}");
+          await getStockTransferPending();
+          await getStockTransferApproved();
+          notifyListeners();
+        } else {
+          print("Error: No document found with TRANSFER_ID: ${item.transferId}");
+        }
+  
+        approvingItems[item.transferId ?? ''] = false;
+      } catch (e) {
+        print("Error: $e");
+        approvingItems[item.transferId ?? ''] = false;
       }
-
-      approvingItems[item.transferId ?? ''] = false;
-    } catch (e) {
-      print("Error: $e");
-      approvingItems[item.transferId ?? ''] = false;
     }
-  }
 
 // save priffremce......
 
@@ -1214,7 +1308,9 @@ class DriverProvider with ChangeNotifier {
     String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
     String? staffRegion = prefs.getString('staffRegion');
     String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffJobRole = prefs.getString('staffJobRole');
 
+    print("Saved staffJobRole: ${prefs.getString('staffJobRole')}");
     // Get routes from SharedPreferences
     List<String> staffRoutes = [];
     List<String> staffRouteIds = [];
@@ -1222,6 +1318,8 @@ class DriverProvider with ChangeNotifier {
     String? routesString = prefs.getString('staffRoutes');
     if (routesString != null) {
       staffRoutes = List<String>.from(jsonDecode(routesString));
+      print("Parsed staffRoutes: $staffRoutes");
+      print("Set staffJobRole in StaffDetailsClass: ${currentStaffDetails?.staffJobRole}");
     }
 
     String? routeIdsString = prefs.getString('staffRouteIds');
@@ -1231,7 +1329,7 @@ class DriverProvider with ChangeNotifier {
 
     if (staffName != null && staffPhoneNumber != null) {
       currentStaffDetails = StaffDetailsClass(
-        '', // staffJobRole
+        staffJobRole ?? 'Driver',
         '', // staffId
         staffRegion ?? '',
         staffRegionId ?? '',
@@ -1246,6 +1344,7 @@ class DriverProvider with ChangeNotifier {
         '', // activeCustomer
         isDeactivated: false, // isDeactivated
       );
+      getStockTransferPending();
       notifyListeners();
     }
   }
