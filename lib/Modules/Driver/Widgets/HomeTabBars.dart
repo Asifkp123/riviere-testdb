@@ -11,10 +11,11 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 // Import the provider
 
 class CustomTabBarHome extends StatelessWidget {
+  String userRouteNumber;
   final Function(String) onCategorySelected;
   final bool? showServiceTab;
   CustomTabBarHome(
-      {super.key, required this.onCategorySelected, this.showServiceTab});
+      {super.key, required this.userRouteNumber,required this.onCategorySelected, this.showServiceTab});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +46,7 @@ class CustomTabBarHome extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,'102');
+                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
                   },
                   backgroundColor: selectedCategory == "Pending"
                       ? blue3F9D
@@ -54,28 +55,16 @@ class CustomTabBarHome extends StatelessWidget {
                   selectedCategory == "Pending" ? Colors.white : Colors.black,
                 ),
                 sizedBoxWT10,
-                if (showServiceTab == true)
-                  BasicButton_Widget_Home(
-                    text: "Service Requests",
-                    text1: '1',
-                    onPressed: () {
-                      categoryProvider.selectCategoryAssigned("Service Requests");
-                      onCategorySelected("Service Requests");
-                    },
-                    backgroundColor: selectedCategory == "Service Requests"
-                        ? blue3F9D
-                        : const Color.fromRGBO(243, 243, 243, 1),
-                    textColor: selectedCategory == "Service Requests"
-                        ? Colors.white
-                        : Colors.black,
-                  ),
-                sizedBoxWT10,
                 BasicButton_Widget_Home(
                   text: "Completed",
-                  text1: '3',
+                  text1: driverPro.sharedBuildingCustomersCount.toString(),
                   onPressed: () {
                     categoryProvider.selectCategoryAssigned("Completed");
                     onCategorySelected("Completed");
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    driverPro.fetchSharedToDriverCompletedBuilding(firstDate,endDate,userRouteNumber);
                   },
                   backgroundColor: selectedCategory == "Completed"
                       ? blue3F9D
@@ -86,10 +75,14 @@ class CustomTabBarHome extends StatelessWidget {
                 sizedBoxWT10,
                 BasicButton_Widget_Home(
                   text: "Cancelled",
-                  text1: '0',
+                  text1: driverPro.sharedBuildingCustomersCount.toString(),
                   onPressed: () {
                     categoryProvider.selectCategoryAssigned("Cancelled");
                     onCategorySelected("Cancelled");
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    driverPro.fetchSharedToDriverCancelledBuilding(firstDate,endDate,userRouteNumber);
                   },
                   backgroundColor: selectedCategory == "Cancelled"
                       ? blue3F9D

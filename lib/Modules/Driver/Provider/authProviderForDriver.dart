@@ -33,6 +33,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverEmployeeId = "";
   String driverRegion = "";
   String driverRegionId = "";
+  String driverRouteNumber = "";
 
   // Authentication state
   String _mobileNumber = '';
@@ -508,6 +509,7 @@ class AuthProviderForDriver with ChangeNotifier {
     driverEmployeeId = "";
     driverRegion = "";
     driverRegionId = "";
+    driverRouteNumber = "";
 
     debugPrint("Authorizing driver with phone: $phoneNumber");
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
@@ -541,30 +543,34 @@ class AuthProviderForDriver with ChangeNotifier {
       // Save all relevant driver data to SharedPreferences
       await prefs.setBool('isLoggedIn', true);
       prefs.setString('driverEmployeeId', driverEmployeeId);
-      prefs.setString('driverPhoneNumber', phoneNumber!);
+      prefs.setString('phoneNumber', phoneNumber!);
       prefs.setString('driverRegion', driverRegion);
       prefs.setString('driverRegionId', driverRegionId);
-      prefs.setString('driverId', driverId);
-      prefs.setString('driverName', driverName);
+      prefs.setString('userId', driverId);
+      prefs.setString('userName', driverName);
       prefs.setString('staff_phone', driverPhone);
+      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
 
+      if (map.containsKey('STAFF_ROUTE')) {
+        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+        if (staffRouteList.isNotEmpty) {
+          driverRouteNumber = staffRouteList.first.toString();
+        }
+      }
+      prefs.setString('route', driverRouteNumber);
       SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
-      await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+      salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
+      await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
 
       // Initialize necessary data for the driver
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 
       if (loginSuccess) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (context) => NavBarScreen_Driver(
-                    userPhone: driverPhone,
-                    userId: driverId,
-                    userName: driverName,
-                  )),
-        );
+       callNextReplacement(NavBarScreen_Driver(
+         userPhone: driverPhone,
+         userId: driverId,
+         userName: driverName, userRouteNumber:driverRouteNumber,
+       ), context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

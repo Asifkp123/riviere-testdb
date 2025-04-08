@@ -26,7 +26,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
   String userId;
   String userName;
   String userPhone;
-   SalesmanAssignedHomeScreen({super.key,required this.userId,required this.userName,required this.userPhone});
+  String userRouteNumber;
+   SalesmanAssignedHomeScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRouteNumber});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +45,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 CustomTabBarHome(
                   onCategorySelected: (category) {
                     val.setSelectedSalesmanCategory(category);
-                  },
+                  }, userRouteNumber: userRouteNumber,
                 ),
                 sizedBoxHT15,
                 SizedBox(
@@ -526,13 +527,13 @@ class SharedFloorTile extends StatelessWidget {
 
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context,addedById,addedByName,addedByPhone),
+            _buildDriverEnquiriesList(context,addedById,addedByName,addedByPhone),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildDriverEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     // Use ListView.builder instead of generating all items at once
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -541,7 +542,7 @@ class SharedFloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          child: PendingOrderDetailForDriver(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         );
       },
     );

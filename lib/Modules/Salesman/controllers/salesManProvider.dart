@@ -243,7 +243,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
     cancelMap["ADDED_BY_NAME"]=userData["userName"]??"";
     cancelMap["ADDED_BY_PHONE"]=userData["phoneNumber"]??"";
-    cancelMap["ADDED_BY_DESIGNATION"]="SALESMAN";
+    cancelMap["ADDED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
     cancelMap["STATUS"]="CANCELLED";
     cancelMap["PHONE_ORDER_STATUS"]="CANCELLED";
     cancelMap["CANCELLATION_TYPE"]=cancellationTye;
@@ -426,7 +426,7 @@ notifyListeners();
      shareMap["ADDED_BY_ID"]=userData["userId"] ?? "";
      shareMap["ADDED_BY_NAME"]=userData["userName"] ?? "";
      shareMap["ADDED_BY_PHONE"]=userData["phoneNumber"] ?? "";
-     shareMap["ADDED_BY_DESIGNATION"]="SALESMAN";
+     shareMap["ADDED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
      shareMap["ROUTE_NUMBER"]=userData["route"]??"";
      shareMap["REGION"]=userData["region"]??"";
      shareMap["REGION_ID"]=userData["regionId"]??"";
@@ -1362,7 +1362,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-       "ADDED_BY_DESIGNATION": "SALESMAN",
+       "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
        "STATUS": "ACTIVE",
        "BILL_ID": "${customerData.route}_$key",
        "DSR_BOTTLES": showDSRSaleCount,
@@ -2140,6 +2140,7 @@ clearExtraAgreementControllers(){
      dsrSaleCount=0;
      notifyAgreementPdf(true);
      salesDetailsGrandTotalSum(customerData);
+     print("entered to verifyAgreementFixedOtp");
      switch(agreementType){
        case "Cancel":
          String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -2161,6 +2162,7 @@ clearExtraAgreementControllers(){
      }
 
       Future.delayed(const Duration(seconds: 2), () {
+        print("entered to Future.delayed(const Duration(seconds: 2)");
         back(context);
         back(context);
         if(agreementType=="Cancel"){

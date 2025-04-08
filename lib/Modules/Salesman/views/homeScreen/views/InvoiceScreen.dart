@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../controllers/serviceAgreementController.dart';
@@ -26,7 +27,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
   String billId;
   String userPhone;
   double totalAmount;
-    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,});
+  String fromWhere;
+    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,required this.fromWhere,});
 
   @override
   Widget build(BuildContext context) {
@@ -1213,7 +1215,11 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       text: "Submit",
                       onPressed: () async {
                         final userData = await salesmanPro.getUserData();
-                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                        if(fromWhere=="DRIVER"){
+                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userName"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"",), context);
+                        }else{
+                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                        }
                       },
                     );
                   }

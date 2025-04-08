@@ -399,8 +399,8 @@ List<ProductModel>productsList=[];
           double price = 0;
           double offerPrice = 0;
           double offPrice = 0;
-          if (map["PRODUCTS"] != null && map["PRODUCTS"][region] != null) {
-            var regionData = map["PRODUCTS"][region];
+          if (map["PRODUCT_PRICE"] != null && map["PRODUCT_PRICE"][region] != null) {
+            var regionData = map["PRODUCT_PRICE"][region];
             price =(regionData['PRICE'] ??0).toDouble();
             offerPrice = (regionData['OFFER_PRICE']?? 0).toDouble();
             offPrice = (regionData['OFF_PRICE'] ??0).toDouble();
@@ -432,7 +432,6 @@ List<ProductModel>productsList=[];
             .where((item) => item.productCategory == "Accessories")
             .toList();
         extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList();
-        debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
         notifyListeners();
       }else{
         petBottleList.clear();

@@ -26,7 +26,7 @@ class DriverProvider with ChangeNotifier {
   DriverProvider() {
     getAllDriverDetails().then((_) {
       _isLoading = false;
-      notifyListeners();
+      // notifyListeners();
 
     });
     getAllProducts();
@@ -1885,7 +1885,7 @@ class DriverProvider with ChangeNotifier {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
     notifyListeners();
-    debugPrint("buildingCustomersCount : $sharedBuildingCustomersCount");
+    debugPrint("fetchSharedToDriverPendingBuilding : $sharedBuildingCustomersCount");
 
   }
   Future<BuildingsData> fetchSharedPendingBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
@@ -1903,7 +1903,6 @@ class DriverProvider with ChangeNotifier {
         .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
         .toSet()
         .toList();
-    print("djdjjjjjjjjjjjjjjjj : $buildingIds");
     if (buildingIds.isEmpty) {
       isBuildingLoad = false;
       notifyListeners();
@@ -1941,6 +1940,131 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
 
     return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
+  }
+  Future<void> fetchSharedToDriverCompletedBuilding (var startDate,var endDate,String routeNumber) async {
+    sharedBuildingCustomersCount=0;
+    sharedBuildingsData = await fetchSharedCompletedBuildings(startDate,endDate,routeNumber);
+    filterSharedBuildingsData=sharedBuildingsData;
+    sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;});})?? 0;
+    notifyListeners();
+    debugPrint("fetchSharedCompletedBuildings : $sharedBuildingCustomersCount");
+
+  }
+  Future<BuildingsData> fetchSharedCompletedBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
+    isBuildingLoad = true;
+    notifyListeners();
+    debugPrint("route number completed is : $routeNumber");
+    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> buildingIds = driverSalesSnapshot.docs
+        .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+        .toSet()
+        .toList();
+    if (buildingIds.isEmpty) {
+      isBuildingLoad = false;
+      notifyListeners();
+      return BuildingsData(buildings: {});
+    }
+    // 2. Get customers in those shared buildings from customers_test
+    final customerSnapshot = await db.collection('customers_test')
+        .where("BUILDING_ID", whereIn: buildingIds)
+        .get();
+
+    List<Map<String, dynamic>> rawData = customerSnapshot.docs.map((doc) {
+      final data = doc.data();
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+
+    // 3. Get list of CUSTOMER_IDs who have made a sale
+    final billSnapshot = await db.collection("BILLS")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> billedCustomerIds = billSnapshot.docs
+        .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    // 4. Filter customers who have not made a sale yet
+    List<Map<String, dynamic>> completedCustomers = rawData
+        .where((data) => billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
+        .toList();
+
+    isBuildingLoad = false;
+    notifyListeners();
+
+    return BuildingsData.fromEnquiries(completedCustomers, buildingIds);
+  }
+  Future<void> fetchSharedToDriverCancelledBuilding (var startDate,var endDate,String routeNumber) async {
+    sharedBuildingCustomersCount=0;
+    sharedBuildingsData = await fetchSharedCancelledBuildings(startDate,endDate,routeNumber);
+    filterSharedBuildingsData=sharedBuildingsData;
+    sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;});})?? 0;
+    notifyListeners();
+    debugPrint("fetchSharedCompletedBuildings : $sharedBuildingCustomersCount");
+
+  }
+  Future<BuildingsData> fetchSharedCancelledBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
+    isBuildingLoad = true;
+    notifyListeners();
+    debugPrint("route number completed is : $routeNumber");
+    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> buildingIds = driverSalesSnapshot.docs
+        .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+        .toSet()
+        .toList();
+    if (buildingIds.isEmpty) {
+      isBuildingLoad = false;
+      notifyListeners();
+      return BuildingsData(buildings: {});
+    }
+    // 2. Get customers in those shared buildings from customers_test
+    final customerSnapshot = await db.collection('customers_test')
+        .where("BUILDING_ID", whereIn: buildingIds)
+        .get();
+
+    List<Map<String, dynamic>> rawData = customerSnapshot.docs.map((doc) {
+      final data = doc.data();
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+
+    // 3. Get list of CUSTOMER_IDs who have made a sale
+    final billSnapshot = await db.collection("BILLS")
+        .where("STATUS",isEqualTo:"CANCELLED")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> billedCustomerIds = billSnapshot.docs
+        .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    // 4. Filter customers who have not made a sale yet
+    List<Map<String, dynamic>> cancelledCustomers = rawData
+        .where((data) => billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
+        .toList();
+
+    isBuildingLoad = false;
+    notifyListeners();
+
+    return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds);
   }
 
   bool isBuildingExpanded(String buildingName) {

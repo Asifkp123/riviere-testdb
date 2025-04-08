@@ -14,11 +14,13 @@ class NavBarScreen_Driver extends StatelessWidget {
   String userName;
   String userId;
   String userPhone;
+  String userRouteNumber;
   NavBarScreen_Driver({
     super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
+    required this.userRouteNumber,
   });
 
   @override
@@ -37,7 +39,7 @@ class NavBarScreen_Driver extends StatelessWidget {
       SalesmanAssignedHomeScreen(
         userId: userId,
         userPhone: userPhone,
-        userName: userName,
+        userName: userName, userRouteNumber: userRouteNumber,
       ),
       InventoryReport_driver(),
     ];
@@ -85,9 +87,8 @@ class NavBarScreen_Driver extends StatelessWidget {
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  value.fetchSharedToDriverPendingBuilding(firstDate,endDate,'102');
+                  value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
                   break;
-
               }
 
             },
