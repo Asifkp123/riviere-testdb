@@ -162,7 +162,6 @@ class SalesManProvider extends ChangeNotifier{
     notifyIsExpandingList(false);
     notifyListeners();
   }
-
   void collapseAllBuildings() {
     notifyIsExpandingList(true);
     if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) return;
@@ -181,7 +180,6 @@ class SalesManProvider extends ChangeNotifier{
     notifyIsExpandingList(false);
     notifyListeners();
   }
-
    String cancellationTye="";
    void selectedCancellationTye(String value) {
      cancellationTye = value;
@@ -307,7 +305,7 @@ notifyListeners();
      isBuildingLoad = true;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
-     final querySnapshot = await db.collection('customers_test').where("DELIVERY_DAY", isEqualTo: today).get();
+     final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
        Map<String, dynamic> data = doc.data();
        data['id'] = doc.id;
@@ -355,7 +353,7 @@ notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
 
-     final querySnapshot = await db.collection('customers_test')
+     final querySnapshot = await db.collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
          .get();
 
@@ -377,12 +375,20 @@ notifyListeners();
      List<Map<String, dynamic>> filteredCustomers = rawData
          .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
          .toList();
+     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .get();
 
+     List<String> buildingIds = driverSalesSnapshot.docs
+         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
+         .where((id) => id.isNotEmpty)
+         .toList();
      isBuildingLoad = false;
      notifyListeners();
 
      // Return only customers that don't have bill records
-     return BuildingsData.fromEnquiries(filteredCustomers,[]);
+     return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
    Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
@@ -477,7 +483,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
     try {
       final phoneSnapshot = await db
-          .collection('customers_test')
+          .collection('CUSTOMERS')
           // .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: route)
           .where('CUSTOMER_PHONE', isEqualTo: query.trim())
@@ -512,7 +518,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      final querySnapshot;
       if(roomNumber.isEmpty){
         querySnapshot = await db
-            .collection('customers_test')
+            .collection('CUSTOMERS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where("BUILDING_NAME", isEqualTo: buildingName)
@@ -520,7 +526,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             .get();
       }else{
         querySnapshot = await db
-            .collection('customers_test')
+            .collection('CUSTOMERS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where("BUILDING_NAME", isEqualTo: buildingName)
@@ -651,7 +657,7 @@ bool customerDetailsLoading=false;
    Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
      try {
        debugPrint('Customer id $customerId');
-       final docSnapshot = await db.collection('customers_test').doc(customerId).get();
+       final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
        if (docSnapshot.exists) {
          debugPrint('Customer with phone $customerId exist');
          try {
@@ -1331,7 +1337,7 @@ notifyAgreementPdf(bool value){
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
-       await db.collection("customers_test").doc(customerData.customerId).update({
+       await db.collection("CUSTOMERS").doc(customerData.customerId).update({
          'DSR_BOTTLES': showDSRSaleCount,
          'LAST_SERVICE_DATE': DateTime.now(),
          "LAST_SERVICE_QUANTITY": dsrSaleCount,
@@ -1434,7 +1440,7 @@ notifyAgreementPdf(bool value){
 
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
-       await db.collection("customers_test").doc(customerData.customerId).update({"PRODUCTS": productsMap});
+       await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
    }
@@ -1538,7 +1544,7 @@ notifyAgreementPdf(bool value){
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 
-       await db.collection("customers_test")
+       await db.collection("CUSTOMERS")
            .doc(customerData.customerId)
            .update({
          "STATUS": "CANCEL",
@@ -1668,7 +1674,7 @@ notifyAgreementPdf(bool value){
        if (extraFields != null) ...extraFields,
      });
 
-     await db.collection("customers_test").doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+     await db.collection("CUSTOMERS").doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
      await db.collection("SERVICE_AGREEMENTS").doc("$prefix$key").set(agreementMap);
    }
 
@@ -2197,7 +2203,7 @@ clearExtraAgreementControllers(){
        debugPrint('From: ${vacationFromDate!.toIso8601String()}');
        debugPrint('To: ${vacationToDate!.toIso8601String()}');
 
-       await db.collection('customers_test').doc(customer.customerId).update({
+       await db.collection('CUSTOMERS').doc(customer.customerId).update({
          'VACATION_STATUS': 'On Vacation',
          'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
