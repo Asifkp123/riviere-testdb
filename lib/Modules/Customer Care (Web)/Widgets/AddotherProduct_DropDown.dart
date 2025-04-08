@@ -132,63 +132,7 @@ class AddOtherProductDropDown extends StatelessWidget {
     });
   }
 
-  Widget _buildCouponCategory(String title, BuildContext context) {
-    return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, couponProvider, child) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text_Widget(
-              text: title,
-              fontSize: font12,
-              color: black1111,
-              fontweight: wt400,
-            ),
-            sizedBoxHT3,
-            Wrap(
-              spacing: 5,
-              children: couponProvider.couponsList.map((coupon) {
-                return InkWell(
-                  onTap: () {
-                    final adminProvider =
-                        Provider.of<AdminProvider>(context, listen: false);
 
-                    // Add product to order
-                    Provider.of<CustomerCareWebMainProvider>(context,
-                            listen: false)
-                        .addProductForCC(coupon.couponId,coupon.name, title, region, adminProvider);
-
-                    // Close dropdown after selection
-                    Provider.of<CustomerCareWebMainProvider>(context,
-                            listen: false)
-                        .toggleDropdown();
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 5),
-                    margin: EdgeInsets.symmetric(vertical: 3),
-                    height: 40,
-                    width: 200,
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text_Widget(
-                        text: "${coupon.name} +",
-                        fontSize: font12,
-                        fontweight: wt400,
-                        color: blue3F9D,
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
   Widget _buildCategory(String title,
 

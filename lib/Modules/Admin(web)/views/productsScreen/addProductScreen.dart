@@ -258,7 +258,12 @@ class AddProductScreen extends StatelessWidget {
                                           ),
                                           style: TextStyle(fontSize: 16),
                                           onChanged: (value) {
-                                            functionProvider.calculateOfferPrice(region.regionId);
+                                            final priceText = functionProvider.getPriceController(region.regionId).text.trim();
+                                            final discountText = value.trim();
+
+                                            if (priceText.isNotEmpty && discountText.isNotEmpty) {
+                                              functionProvider.calculateOfferPrice(region.regionId);
+                                            }
                                           },
                                           validator: (value) {
                                             if (value == null || value.trim().isEmpty) {
@@ -294,10 +299,16 @@ class AddProductScreen extends StatelessWidget {
                                             border: OutlineInputBorder(borderSide: BorderSide.none),
                                           ),
                                           style: TextStyle(fontSize: 16),
-                                          onChanged: (value) {
-                                            functionProvider.calculateOfferPrice(region.regionId);
-                                          },
-                                          validator: (value) {
+                                            onChanged: (value) {
+                                              final priceText = functionProvider.getPriceController(region.regionId).text.trim();
+                                              final discountText = functionProvider.getDiscountController(region.regionId).text.trim();
+
+                                              if (priceText.isNotEmpty && discountText.isNotEmpty) {
+                                                functionProvider.calculateOfferPrice(region.regionId);
+                                              }
+                                            },
+
+                                            validator: (value) {
                                             if (value == null || value.trim().isEmpty) {
                                               return 'Please enter a price';
                                             }

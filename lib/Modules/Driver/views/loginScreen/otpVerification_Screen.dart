@@ -13,8 +13,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 class OtpVerificationScreenDriver extends StatefulWidget {
-String phoneNumber;
-  OtpVerificationScreenDriver({super.key,required this.phoneNumber});
+  String phoneNumber;
+  OtpVerificationScreenDriver({super.key, required this.phoneNumber});
 
   @override
   State<OtpVerificationScreenDriver> createState() =>
@@ -23,7 +23,6 @@ String phoneNumber;
 
 class _OtpVerificationScreenDriverState
     extends State<OtpVerificationScreenDriver> with CodeAutoFill {
-
   TextEditingController otpController = TextEditingController();
   String? appSignature;
   bool isListening = false;
@@ -56,7 +55,7 @@ class _OtpVerificationScreenDriverState
           Provider.of<AuthProviderForDriver>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.login(context,widget.phoneNumber);
+      authProvider.login(context, widget.phoneNumber);
     }
   }
 
@@ -166,7 +165,7 @@ class _OtpVerificationScreenDriverState
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context,widget.phoneNumber);
+                        authProvider.login(context, widget.phoneNumber);
                       }
                     },
                   ),
@@ -199,36 +198,35 @@ class _OtpVerificationScreenDriverState
           ),
         ],
       ),
-      bottomNavigationBar: Consumer<DriverProvider>(
-        builder: (context2,value2,child) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-            child: PrimaryButton_Widget_AddProduct(
-              text: "Verify",
-              fontSize: 16,
-              width: double.infinity,
-              height: 50,
-              onPressed: authProvider.isLoading
-                  ? null
-                  : () async{
-                await authProvider.login(context,widget.phoneNumber);
-                      await value2.checkDriverLogin(context);
-                       value2.loadSavedData();
-                    },
-              child: authProvider.isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : null,
-            ),
-          );
-        }
-      ),
+      bottomNavigationBar:
+          Consumer<DriverProvider>(builder: (context2, value2, child) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+          child: PrimaryButton_Widget_AddProduct(
+            text: "Verify",
+            fontSize: 16,
+            width: double.infinity,
+            height: 50,
+            onPressed: authProvider.isLoading
+                ? null
+                : () async {
+                    await authProvider.login(context, widget.phoneNumber);
+                    await value2.checkDriverLogin(context, widget.phoneNumber);
+                    value2.loadSavedData();
+                  },
+            child: authProvider.isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : null,
+          ),
+        );
+      }),
     );
   }
 }

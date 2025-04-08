@@ -12,31 +12,34 @@ class AssignToCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerCareWebMainProvider>(context);
 
-    return Column(
-      children: [
-        Row(
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context,provider,child) {
+        return Column(
           children: [
-            _buildCheckbox(provider, "Salesman", provider.isSalesmanSelected, provider.toggleSalesman),
-            sizedBoxWT25,
-            _buildCheckbox(provider, "Sales Manager", provider.isSalesManagerSelected, provider.toggleSalesManager),
-            sizedBoxWT25,
-            _buildCheckbox(provider, "Sales Executive", provider.isSalesExecutiveSelected, provider.toggleSalesExecutive),
+            Row(
+              children: [
+                _buildCheckbox( "Salesman", provider.isSalesmanSelected, provider.toggleSalesman),
+                sizedBoxWT25,
+                _buildCheckbox( "Sales Manager", provider.isSalesManagerSelected, provider.toggleSalesManager),
+                sizedBoxWT25,
+                _buildCheckbox( "Sales Executive", provider.isSalesExecutiveSelected, provider.toggleSalesExecutive),
+              ],
+            ),
+            Row(
+              children: [
+                _buildCheckbox("Branch Manager", provider.isBranchManagerSelected, provider.toggleBranchManager),
+                sizedBoxWT25,
+                _buildCheckbox( "Call Center Team", provider.isCallCenterSelected, provider.toggleCallCenter),
+              ],
+            ),
           ],
-        ),
-        Row(
-          children: [
-            _buildCheckbox(provider, "Branch Manager", provider.isBranchManagerSelected, provider.toggleBranchManager),
-            sizedBoxWT25,
-            _buildCheckbox(provider, "Call Center Team", provider.isCallCenterSelected, provider.toggleCallCenter),
-          ],
-        ),
-      ],
+        );
+      }
     );
   }
 
-  Widget _buildCheckbox(CustomerCareWebMainProvider provider, String label, bool value, Function(bool) onChanged) {
+  Widget _buildCheckbox( String label, bool value, Function(bool) onChanged) {
     return Row(
       children: [
         Transform.scale(
