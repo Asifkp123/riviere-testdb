@@ -1,4 +1,6 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
+
 class SelectedProduct {
   String productID;
   String productName;
@@ -61,6 +63,36 @@ class SelectedProduct {
       offerPrice: offerPrice,
       proQuantity: TextEditingController(text: quantity.toString()),
     );
+  }
+
+  factory SelectedProduct.fromMap(String productID, Map<String, dynamic> map) {
+    return SelectedProduct(
+      productID: productID,
+      productName: map['NAME'] ?? '',
+      productCategory: map['CATEGORY'] ?? '',
+      price: (map['PRICE'] ?? '0').toString(),
+      quantity: (map['QUANTITY'] ?? 1).toDouble(),
+      productPlan: map['PLAN'],
+      couponId: map['COUPON_ID'],
+      offer: map['OFFER'],
+      offerPercentage: map['OFFER_PERCENTAGE'],
+      offerPrice: map['OFFER_PRICE']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "NAME": productName,
+      "CATEGORY": productCategory,
+      "PRICE": price,
+      "QUANTITY": quantity,
+      "TOTAL_PRICE": totalPrice,
+      "PLAN": productPlan,
+      "COUPON_ID": couponId,
+      "OFFER": offer,
+      "OFFER_PERCENTAGE": offerPercentage,
+      "OFFER_PRICE": offerPrice,
+    };
   }
 
   void dispose() {

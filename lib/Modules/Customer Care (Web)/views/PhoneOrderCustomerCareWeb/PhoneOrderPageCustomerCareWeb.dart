@@ -15,8 +15,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
-  String region,cusID;
-  PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID});
+  String region,cusID,docID;
+ bool isEdit;
+  PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID,required this.docID,required this.isEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -439,7 +440,6 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           Expanded(
                             child: InkWell(
                               onTap: () {
-                                print("kkkkkkkkkkk");
                                 if (!value.isSalesmanSelected &&
                                     !value.isSalesManagerSelected &&
                                     !value.isSalesExecutiveSelected &&
@@ -452,8 +452,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       backgroundColor: Colors.red,
                                     ),
                                   );
-                                // } else if (value.selectedProducts.isEmpty) {
-                                } else if (value.selectedProductsForCC.isEmpty) {
+                                } else if (value.selectedProducts.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                         content: Text(
@@ -475,8 +474,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                         backgroundColor: Colors.red),
                                   );
                                 } else {
-                                  value.addCustomerPhoneOrder(cusID);
-                                  print("tapped phone order");
+                                  value.addCustomerPhoneOrder(isEdit,docID,cusID);
                                   value.clearPhoneOrder();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(

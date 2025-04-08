@@ -287,8 +287,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       onTap: () {
                                         // admin. clearselectedProducts();
                                         // admin.getAllProducts();
+
+
                                         callNext(
-                                            PhoneOrderPage_CustomerCareWeb(region: region, cusID: customer,),
+                                            PhoneOrderPage_CustomerCareWeb(region: region,cusID: "",docID: "",isEdit: false,),
                                             context);
                                       },
                                       child: Container(

@@ -11,6 +11,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide Dropdown
 import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
 
 class PendingTasksProvider with ChangeNotifier {
@@ -755,6 +756,25 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
 
+      bool isUrgentOrder=false;
+      if(map["URGENT_ORDER"] !=null){
+        isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
+      }
+      List<SelectedProduct> selectedProductsForCC = [];
+
+      if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+        Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+        productsMap.forEach((productId, productData) {
+          selectedProductsForCC.add(
+            SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+          );
+        });
+      }
+
+
+
+
+
       dynamic imageData = map["image"];
 
       String? imageUrl;
@@ -835,6 +855,10 @@ class PendingTasksProvider with ChangeNotifier {
         map["NEW_CUSTOMERCATEGORY"]??"-",
         map["NEW_BUILDINGNAME"]??"-",
         map["NEW_CUSTOMERNAME"]??"-",
+
+          selectedProductsForCC,
+          isUrgentOrder
+
 
 
       ));
@@ -1317,5 +1341,8 @@ class PendingTasksProvider with ChangeNotifier {
     notifyListeners();
     print("======= RESET COMPLETE =======");
   }
+
+
+
 
 }

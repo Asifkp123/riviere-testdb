@@ -311,7 +311,12 @@ class ExistingCustomerManager extends StatelessWidget {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return PhoneOrderPage_CustomerCareWeb(region: region, cusID: cusID,);
+                                        return PhoneOrderPage_CustomerCareWeb(region: region,
+                                        cusID: "",
+                                          docID: "",
+                                          isEdit: false,
+
+                                        );
                                       },
                                     );
                                   },
