@@ -15,8 +15,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
-  String region;
-  PhoneOrderPage_CustomerCareWeb({super.key,required this.region});
+  String region,cusID,docID;
+ bool isEdit;
+  PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID,required this.docID,required this.isEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -473,7 +474,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                         backgroundColor: Colors.red),
                                   );
                                 } else {
-                                  value.addCustomerPhoneOrder();
+                                  value.addCustomerPhoneOrder(isEdit,docID);
                                   value.clearPhoneOrder();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(

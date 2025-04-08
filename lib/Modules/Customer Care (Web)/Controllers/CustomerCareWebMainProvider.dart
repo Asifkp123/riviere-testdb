@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -245,9 +247,68 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   // selected Product add.........
 
-  void addCustomerPhoneOrder() async {
-    String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
+    void updatePhoneOrder(ActivityModel item) {
+
+      _selectedDate =  DateTime.parse(item.deliveryDate);
+      selectedProductsForCC =  item.productModel;
+      customerMessageController.text =  item.customerMessage;
+      isUrgentOrderSelected =  item.urgentOrder;
+      selectedPhoneOrderImage =  item.photo;
+
+
+
+    messageController.text=item.customerMessage??"";
+    // _radioVal=item.paymentType;
+    if (item.paymentType is String) {
+      _radioVal = item.paymentType;
+
+      // Set the corresponding _radioSelected value based on _radioVal
+      switch (_radioVal) {
+        case 'Cash':
+          _radioSelected = 1;
+          break;
+        case 'Card':
+          _radioSelected = 2;
+          break;
+        case 'Coupon':
+          _radioSelected = 3;
+          break;
+        case 'Bank Transfer':
+          _radioSelected = 4;
+          break;
+        default:
+          _radioSelected = 1; // Default to Cash
+      }
+    }
+
+    // selectedRole=item.assignedTo;
+    String assignedRole = item.assignedTo;
+
+// Reset all selections
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i].isJobRollSelected = false;
+    }
+
+// Set the correct role as selected
+    if (assignedRole != null && assignedRole.isNotEmpty) {
+      for (int i = 0; i < jobRollsList.length; i++) {
+        if (jobRollsList[i].jobRollName == assignedRole) {
+          jobRollsList[i].isJobRollSelected = true;
+          selectedRole = assignedRole;
+          break;
+        }
+      }
+    }
+    notifyListeners();
+
+  }
+
+  void addCustomerPhoneOrder(bool isEdit,String docID) async {
+    String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
+if(isEdit){
+  phoneOrderId=docID;
+}
     String formattedDate = _selectedDate != null
         ? DateFormat('dd/MM/yy').format(_selectedDate!)
         : '';
@@ -1111,6 +1172,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     Map<String, Map<String, dynamic>> orderedProducts = {};
     for (var product in selectedProductsForCC) {
       orderedProducts[product.productName] = {
+        'PRODUCT_ID': product.productName,
         'NAME': product.productName,
         'PRICE': product.productPrice,
         'PLAN': "",
@@ -2427,13 +2489,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
           int bottleCount = fiveGallonData["COUNT"] ?? 0;
 
-          fiveGallonCount =
-              bottleCount.toString(); // Assign value to fiveGallonCount
+          fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
           print("Five Gallon Bottle Quantity: $fiveGallonCount");
         } else {
           print("No Five Gallon Bottle data found.");
         }
-        print("hhhhhhhhhh ${deliveryDate}");
+
+
+
+        if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+          Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+          productsMap.forEach((productId, productData) {
+            selectedProductsForCC.add(
+              SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+            );
+          });
+        }
 
         dynamic imageData = map["image"];
 
@@ -2455,7 +2526,14 @@ String custMessage="";
 if(map["CUSTOMER_MESSAGE"] !=null){
   custMessage=map["CUSTOMER_MESSAGE"];
 }
-print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
+
+bool isUrgentOrder=false;
+if(map["URGENT_ORDER"] !=null){
+   isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
+}
+//
+// "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
+// )
 
         activityList.add(ActivityModel(
             startSerialNumber + i, // Correct serial number calculation
@@ -2512,6 +2590,9 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           map["NEW_CUSTOMERCATEGORY"]??"-",
           map["NEW_BUILDINGNAME"]??"-",
           map["NEW_CUSTOMERNAME"]??"-",
+            selectedProductsForCC,
+            isUrgentOrder
+
 
         ));
         print("dateeeee:     $deliveryDate");
@@ -5266,8 +5347,10 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
     }
   }
   bool isEditing = false;
-  Future<TicketResult> editShiftLocation(String customerId,String callType,String docId) async {
+  Future<TicketResult> editShiftLocation(String customerId,String callType,String docId,context) async {
     try {
+      PendingTasksProvider pendingTaskPro=Provider.of<PendingTasksProvider>(context,listen: false);
+
       print("Editing started");
       final prefs = await SharedPreferences.getInstance();
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -5371,13 +5454,12 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       // });
 
       /// Update in task or log based on designation
-      if (designationID == selectedJobRollID) {
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(fullTicketData, SetOptions(merge: true));
-      }
       await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(fullTicketData, SetOptions(merge: true));
 
       print("Editing completed");
       fetchInitalActivities(callType);
+      pendingTaskPro.fetchInitalPendingTasks(callType);
       resetAndFetchActivities(callType);
       return TicketResult(success: true, message: 'Shift details updated successfully');
     } catch (e) {

@@ -11,6 +11,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/pendingTasksProvider.dart';
+import '../../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 
 
 class PendingTaskLocationTaskWidget extends StatelessWidget {
@@ -1036,22 +1037,49 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                     //   ),
                                                     // ),
                                                     tableCellText(activity.assignedTo, width, height),
-                                                    TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
-                                                        child: Container(
-                                                          width: width/18,
-                                                          height: height/26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
+                                                    Consumer<CustomerCareWebMainProvider>(
+                                                      builder: (context,value100,child) {
+                                                        return TableCell(
+                                                          child: InkWell(
+                                                            onTap: () {
+                                                              print("Tapped  shiftlocation ");
+                                                              print("dddddd+${activity.id}");
+                                                              print("dddddd-----------+${activity.customerId}");
+
+                                                              value100.isEditing = true;
+                                                              showDialog(
+                                                                context: context,
+                                                                builder: (BuildContext context) {
+                                                                  return ShiftCustomer_showDialogue(
+                                                                    cusID: activity.customerId,
+                                                                    docId: activity.id,
+                                                                    isEditing: true,
+
+
+                                                                  );
+                                                                },
+                                                              );
+                                                              value100.updateShiftLocation(activity);
+
+                                                            },
+                                                            child: Container(
+                                                              alignment: Alignment.centerLeft,
+                                                              height: height / 15,
+                                                              child: Container(
+                                                                width: width/18,
+                                                                height: height/26,
+                                                                decoration: BoxDecoration(
+                                                                  color: Colors.blueAccent,
+                                                                  borderRadius: BorderRadius.circular(8),
+                                                                ),
+                                                                child: Center(
+                                                                    child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                                ),
+                                                              ),
+                                                            ),
                                                           ),
-                                                          child: Center(
-                                                              child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                          ),
-                                                        ),
-                                                      ),
+                                                        );
+                                                      }
                                                     ),
                                                     TableCell(
                                                       child: Container(

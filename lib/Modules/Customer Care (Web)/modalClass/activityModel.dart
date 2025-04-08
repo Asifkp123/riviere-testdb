@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:riviere/Models/newProductModel.dart';
+
+import 'modals.dart';
+
 
 class ActivityModel{
   int sl;
@@ -58,6 +62,9 @@ class ActivityModel{
   String newCustomerCategory;
   String newBuildingName;
   String newCustomerName;
+  List<SelectedProduct> productModel;
+  bool urgentOrder;
+
 
 
 
@@ -118,6 +125,8 @@ class ActivityModel{
       this.newCustomerCategory,
       this.newBuildingName,
       this.newCustomerName,
+      this.productModel,
+      this.urgentOrder,
 
       );
 

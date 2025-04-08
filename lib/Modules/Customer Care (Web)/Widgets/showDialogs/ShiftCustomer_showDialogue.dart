@@ -762,7 +762,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 TicketResult result;
 
                                 if (isEditing) {
-                                  result = await value10.editShiftLocation(cusID,"SHIFT_LOCATION",docId!);
+                                  result = await value10.editShiftLocation(cusID,"SHIFT_LOCATION",docId!,context);
                                 } else {
                                   result = await value10.addShiftLocation(cusID);
                                 }
