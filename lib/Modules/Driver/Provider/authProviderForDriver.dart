@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Driver_provider.dart';
 
 class AuthProviderForDriver with ChangeNotifier {
@@ -547,9 +548,12 @@ class AuthProviderForDriver with ChangeNotifier {
       prefs.setString('driverName', driverName);
       prefs.setString('staff_phone', driverPhone);
 
+      SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+      await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+
       // Initialize necessary data for the driver
-      bool loginSuccess =
-          await driverProvider.checkDriverLogin(context, driverPhone);
+      bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 
       if (loginSuccess) {
         Navigator.pushReplacement(

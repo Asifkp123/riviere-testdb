@@ -44,8 +44,7 @@ class PendingOrderDetailCard extends StatelessWidget {
               showCustomSnackBar(context);
               return;
             }
-
-            salesmanPro.customerDetailsLoader(true); // Set loading state
+            salesmanPro.customerDetailsLoader(true);
             salesmanPro.toggleDismiss();
 
             try {
@@ -58,7 +57,6 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.clearCancelAgreement();
                   salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.notifyAgreementPdf(false);
-
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
                     salesmanPro.showOtherProducts(customerDetailsModel);
@@ -74,7 +72,8 @@ class PendingOrderDetailCard extends StatelessWidget {
                       ),
                       context,
                     );
-                  } else {
+                  }
+                  else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Customer details not found')),
                     );
