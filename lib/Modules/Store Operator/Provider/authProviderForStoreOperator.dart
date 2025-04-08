@@ -5,46 +5,100 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 
+import 'package:riviere/Modules/Store%20Operator/views/loginScreen/otpVerification_Screen.dart';
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
-import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
-import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
-import 'package:riviere/Modules/Service%20Technician/views/loginScreen/otpVerification_Screen.dart';
-import 'package:riviere/Modules/Store%20Operator/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:riviere/updateScreen.dart';
 
 class AuthProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
 
+  // Store Operator data
+  String operatorEmployeeId = "";
+  String operatorName = "";
+  String operatorPhone = "";
+  String operatorRegion = "";
+  String operatorRegionId = "";
+  String operatorStoreId = "";
+  String operatorStoreName = "";
+
+  // Authentication state
   String _mobileNumber = '';
-  String adminId = 'SOlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
   String _otp = '';
   int _otpValidity = 60;
-  Timer? _timer;
-  SmsQuery query = SmsQuery();
-  Timer? _smsTimer;
+  String operatorId =
+      'StoreOperatorLogin${DateTime.now().microsecondsSinceEpoch.toString()}';
+  String loginLogId =
+      'SOlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
+
+  // App information
+  String? packageName;
+  String currentVersion = '';
+  String buildNumber = "";
+
+  // State flags
   bool _canResendOtp = true;
   bool _isLoading = false;
   bool _isConnected = true;
   bool get isConnected => _isConnected;
+
+  // Timers
+  Timer? _timer;
+  Timer? _smsTimer;
   Timer? _connectivityTimer;
+
+  // Connectivity
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
-  AuthProviderForStoreOperator() {
-    fixedOtpChecking();
-  }
+  // SMS
+  SmsQuery query = SmsQuery();
 
-  AuthProviderForSE() {
+  // Fixed OTP list
+  List<String> fixedOtpList = [];
+
+  AuthProviderForStoreOperator() {
+    lockApp();
+    getPackageName();
+    getAppVersion();
+    fixedOtpChecking();
     otpController = TextEditingController();
     initConnectivity();
   }
 
+  // Getters
+  String get mobileNumber => _mobileNumber;
+  String get formattedTime => _otpValidity.toString();
+  bool get canResendOtp => _canResendOtp;
+  bool get isLoading => _isLoading;
+
+  @override
+  void dispose() {
+    print("Disposing timers..."); // Debug print
+    _timer?.cancel();
+    _smsTimer?.cancel();
+    _connectivityTimer?.cancel();
+    _connectivitySubscription?.cancel();
+    otpController.dispose();
+    mobileController.dispose();
+    super.dispose();
+  }
+
+  // Initialize connectivity monitoring
   void initConnectivity() {
     _connectivitySubscription =
         _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
@@ -57,6 +111,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     });
   }
 
+  // Check internet connectivity
   Future<void> _checkConnectivity() async {
     try {
       final result = await InternetAddress.lookup('google.com');
@@ -81,32 +136,19 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  @override
-  void dispose() {
-    print("Disposing timers..."); // Debug print
-    _timer?.cancel();
-    _smsTimer?.cancel();
-    _connectivityTimer?.cancel();
-    _connectivitySubscription?.cancel();
-    otpController.dispose();
-    super.dispose();
-  }
-
-  String get mobileNumber => _mobileNumber;
-  String get formattedTime => _otpValidity.toString();
-  bool get canResendOtp => _canResendOtp;
-  bool get isLoading => _isLoading;
-
+  // Update mobile number
   void updateMobileNumber(String number) {
     _mobileNumber = number;
     notifyListeners();
   }
 
+  // Update OTP field
   void updateOTP(String otpValue) {
     otpController.text = otpValue;
     notifyListeners();
   }
 
+  // Start OTP validity timer
   void _startTimer() {
     print("Starting timer..."); // Debug print
     _otpValidity = 60;
@@ -115,7 +157,6 @@ class AuthProviderForStoreOperator with ChangeNotifier {
 
     _timer?.cancel(); // Cancel any existing timer
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      // print("Timer tick: $_otpValidity"); // Debug print
       if (_otpValidity > 0) {
         _otpValidity--;
         notifyListeners();
@@ -127,11 +168,29 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     });
   }
 
+  // Generate a random 6-digit OTP
   String _generateOTP() {
     final Random random = Random();
     return (100000 + random.nextInt(900000)).toString();
   }
 
+  // Check for fixed OTP numbers from Firebase
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
+  }
+
+  // Send OTP to the provided mobile number
   Future<void> sendOTP(BuildContext context, String addedById,
       String addedByName, String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
@@ -166,26 +225,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter your mobile number"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
-
-    final QuerySnapshot adminSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
-        .get();
-
-    if (adminSnapshot.docs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content:
-              Text("Mobile number not found or You are not a Store Operator"),
+          content: Text(
+              "Please enter your mobile number or You are not a Store Operator"),
           backgroundColor: Colors.red,
         ),
       );
@@ -195,14 +236,31 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
 
     try {
-      if(fixedOtpList.contains(_mobileNumber)){
+      final QuerySnapshot operatorSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
+          .get();
 
+      if (operatorSnapshot.docs.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content:
+                Text("Mobile number not found or You are not a Store Operator"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
 
+      String operatorDocId = operatorSnapshot.docs.first.id;
 
-        String adminDocId = adminSnapshot.docs.first.id;
-
-        await db.collection("LOGIN_LOGS").doc(adminId).set({
-          'ADMIN_STAFF_ID': adminDocId,
+      // For fixed OTP users, skip SMS sending
+      if (fixedOtpList.contains(_mobileNumber)) {
+        await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+          'ADMIN_STAFF_ID': operatorDocId,
           'MOBILE': _mobileNumber,
           'OTP': _otp,
           'DESIGNATION': "Store Operator",
@@ -213,15 +271,13 @@ class AuthProviderForStoreOperator with ChangeNotifier {
           context,
           MaterialPageRoute(
               builder: (context) => OtpVerificationScreenStoreOperator(
-                addedByPhone: addedByPhone,
-                addedById: addedById,
-                addedByName: addedByName,
-              )),
+                    addedByPhone: addedByPhone,
+                    addedById: addedById,
+                    addedByName: addedByName,
+                  )),
         );
-      }
-     else {
-        print("not contains"); // Debug print
-
+      } else {
+        // Generate and send OTP via SMS for regular users
         String generatedOTP = _generateOTP();
         _otp = generatedOTP;
         print("Generated OTP: $_otp"); // Debug print
@@ -239,18 +295,15 @@ class AuthProviderForStoreOperator with ChangeNotifier {
             '&template=$template'
             '&contact_numbers=$_mobileNumber');
 
-        print("API URL: $uri"); // Debug print
-
         final response = await http.get(uri);
         print("API Response: ${response.body}"); // Debug print
 
         if (response.statusCode == 200) {
           // Start timer immediately after successful OTP send
           _startTimer();
-          String adminDocId = adminSnapshot.docs.first.id;
 
-          await db.collection("LOGIN_LOGS").doc(adminId).set({
-            'ADMIN_STAFF_ID': adminDocId,
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_STAFF_ID': operatorDocId,
             'MOBILE': _mobileNumber,
             'OTP': _otp,
             'DESIGNATION': "Store Operator",
@@ -271,16 +324,15 @@ class AuthProviderForStoreOperator with ChangeNotifier {
             context,
             MaterialPageRoute(
                 builder: (context) => OtpVerificationScreenStoreOperator(
-                  addedByPhone: addedByPhone,
-                  addedById: addedById,
-                  addedByName: addedByName,
-                )),
+                      addedByPhone: addedByPhone,
+                      addedById: addedById,
+                      addedByName: addedByName,
+                    )),
           );
         } else {
           throw Exception('HTTP Error: ${response.statusCode}');
         }
       }
-
     } catch (e) {
       print("Error sending OTP: $e"); // Debug print
       ScaffoldMessenger.of(context).showSnackBar(
@@ -295,24 +347,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
-  /// for fixed otp
-  List<String> fixedOtpList = [];
-  void fixedOtpChecking() {
-    fixedOtpList.clear();
-    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (databaseEvent.snapshot.exists) {
-        fixedOtpList.clear();
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
-        map.forEach((key, value) {
-          fixedOtpList.add(key.toString());
-        });
-        notifyListeners();
-      }
-      notifyListeners();
-    });
-  }
-
+  // Verify OTP and login
   Future<void> login(BuildContext context, String addedById, String addedByName,
       String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
@@ -334,7 +369,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter your mobile number"),
+          content: Text(
+              "Please enter your mobile number Or You are not a Store Operator"),
           backgroundColor: Colors.red,
         ),
       );
@@ -357,83 +393,40 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       return;
     }
 
-    if(fixedOtpList.contains(_mobileNumber)){
-      mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-        if (databaseEvent.snapshot.exists) {
-          Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+    try {
+      if (fixedOtpList.contains(_mobileNumber)) {
+        // For fixed OTP users, verify against Firebase value
+        bool otpValid = false;
 
-          map.forEach((key, value) async {
-            debugPrint("entered to collection sales man");
-            String keyControllerValue = key.toString();
-            String valueControllerValue = value.toString();
+        await mRoot
+            .child("FIXED_OTP")
+            .once()
+            .then((DatabaseEvent databaseEvent) {
+          if (databaseEvent.snapshot.exists) {
+            Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
-            if (keyControllerValue == _mobileNumber) {
-              debugPrint("entered to targetKey");
-              if (valueControllerValue == enteredOTP) {
-                try {
-                  await db.collection("LOGIN_LOGS").doc(adminId).set({
-                    'ADMIN_DOC_ID': adminId,
-                    'MOBILE': _mobileNumber,
-                    'OTP': _otp,
-                    'DESIGNATION': "Service Technician",
-                    'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-                  }, SetOptions(merge: true));
+            map.forEach((key, value) {
+              String keyValue = key.toString();
+              String valueOtp = value.toString();
 
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => NavBar_storeOparator(
-                          addedByPhone: addedByPhone,
-                          addedById: addedById,
-                          addedByName: addedByName,
-                        )),
-                  );
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Login successful!"),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                } catch (e) {
-                  print("Error updating login data: $e");
-                }
-              }else{
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    backgroundColor: Colors.red,
-                    content: Text("Invalid OTP. Please check your entered code"),
-                  ),
-                );
-                _isLoading = false;
-                otpController.clear();
-                notifyListeners();
+              if (keyValue == _mobileNumber && valueOtp == enteredOTP) {
+                otpValid = true;
               }
-            }
-          });
-        }
-      });
-    }
-    else{
-      if (enteredOTP == _otp) {
-        try {
-          await db.collection("LOGIN_LOGS").doc(adminId).set({
-            'ADMIN_DOC_ID': adminId,
+            });
+          }
+        });
+
+        if (otpValid) {
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_DOC_ID': loginLogId,
             'MOBILE': _mobileNumber,
-            'OTP': _otp,
-            'DESIGNATION': "Service Technician",
+            'OTP': enteredOTP,
+            'DESIGNATION': "Store Operator",
             'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
 
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-                builder: (context) => NavBar_storeOparator(
-                  addedByPhone: addedByPhone,
-                  addedById: addedById,
-                  addedByName: addedByName,
-                )),
-          );
+          // Save the user data and proceed to home screen
+          await userAuthorizedForStoreOperator(_mobileNumber, context);
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -441,31 +434,65 @@ class AuthProviderForStoreOperator with ChangeNotifier {
               backgroundColor: Colors.green,
             ),
           );
-        } catch (e) {
-          print("Error updating login data: $e");
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text("Invalid OTP. Please check your entered code"),
+            ),
+          );
+          otpController.clear();
+        }
+      } else {
+        // For regular users, verify against the OTP sent via SMS
+        if (enteredOTP == _otp) {
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_DOC_ID': loginLogId,
+            'MOBILE': _mobileNumber,
+            'OTP': _otp,
+            'DESIGNATION': "Store Operator",
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+
+          // Save the user data and proceed to home screen
+          await userAuthorizedForStoreOperator(_mobileNumber, context);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Invalid OTP. Please try again."),
+              backgroundColor: Colors.red,
+            ),
+          );
+          otpController.clear();
         }
       }
-      else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Invalid OTP. Please try again."),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    } catch (e) {
+      print("Error during login: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error during login: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-
-
-
-
-    _isLoading = false;
-    notifyListeners();
   }
 
+  // Listen for SMS containing OTP
   void startSmsListener() async {
     final permission = await Permission.sms.request();
     if (permission.isGranted) {
       try {
+        _smsTimer?.cancel(); // Cancel any existing timer
         _smsTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
           try {
             final messages = await query.querySms(
@@ -478,8 +505,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
               if (latestMessage?.body != null) {
                 final otp = _extractOtpFromMessage(latestMessage.body!);
                 if (otp != null && otp == _otp) {
-                  print(
-                      "SMS OTP matched: $otp"); // Safe logging with null check
+                  print("SMS OTP matched: $otp");
                   updateOTP(otp);
                   _smsTimer?.cancel();
                 }
@@ -499,6 +525,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+  // Extract OTP from SMS message
   String? _extractOtpFromMessage(String? message) {
     if (message == null) {
       print("Received null message for OTP extraction");
@@ -518,5 +545,172 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       print("Stack trace: $stackTrace");
       return null;
     }
+  }
+
+  // Get package name for app identification
+  Future<void> getPackageName() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    packageName = packageInfo.packageName;
+    notifyListeners();
+    print("$packageName packagenameee");
+  }
+
+  // Get app version for update checking
+  Future<void> getAppVersion() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    currentVersion = packageInfo.version;
+    buildNumber = packageInfo.buildNumber;
+    notifyListeners();
+  }
+
+  // Authorize store operator and load their data
+  Future<void> userAuthorizedForStoreOperator(
+      String? phoneNumber, BuildContext context) async {
+    operatorEmployeeId = "";
+    operatorId = "";
+    operatorName = "";
+    operatorPhone = "";
+    operatorRegion = "";
+    operatorRegionId = "";
+    operatorStoreId = "";
+    operatorStoreName = "";
+
+    debugPrint("Authorizing store operator with phone: $phoneNumber");
+    DbProviderForStoreOperator storeOperatorProvider =
+        Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
+    final QuerySnapshot operatorSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
+        .get();
+
+    if (operatorSnapshot.docs.isNotEmpty) {
+      print("Found store operator record");
+      Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      operatorId = map["STAFF_ID"] ?? "";
+      operatorName = map["STAFF_NAME"] ?? "";
+      operatorPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+      operatorRegion = map["STAFF_REGION"] ?? "";
+      operatorRegionId = map["STAFF_REGION_ID"] ?? "";
+      operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+      operatorStoreId = map["STAFF_STORE_ID"] ?? "";
+      operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
+      print("Loaded operator data:");
+      print("ID: $operatorId");
+      print("Name: $operatorName");
+      print("Phone: $operatorPhone");
+      print("Region: $operatorRegion");
+      print("Region ID: $operatorRegionId");
+      print("Employee ID: $operatorEmployeeId");
+      print("Store ID: $operatorStoreId");
+      print("Store Name: $operatorStoreName");
+      // Save all relevant operator data to SharedPreferences
+      await prefs.setBool('isLoggedIn', true);
+      prefs.setString('operatorEmployeeId', operatorEmployeeId);
+      prefs.setString('operatorPhoneNumber', phoneNumber!);
+      prefs.setString('operatorRegion', operatorRegion);
+      prefs.setString('operatorRegionId', operatorRegionId);
+      prefs.setString('operatorId', operatorId);
+      prefs.setString('operatorName', operatorName);
+      prefs.setString('operatorStoreId', operatorStoreId);
+      prefs.setString('operatorStoreName', operatorStoreName);
+
+      //if (packageName == "com.spine.storeoperator") {
+      // Initialize necessary data for the store operator
+      storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
+
+      Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => NavBar_storeOparator(
+                    addedById: operatorId,
+                    addedByName: operatorName,
+                    addedByPhone: operatorPhone,
+                  )));
+      // }
+    }
+  }
+
+  // Show logout confirmation dialog
+  logOutAlert(BuildContext context) {
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child:
+                        const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () {
+                      finish(context);
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: violet3F9D),
+                  color: violet3F9D,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      prefs.clear();
+
+                      mobileController.clear();
+                      _mobileNumber = '';
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                              builder: (context) => LoginScreenForStoreOperator(
+                                    addedById: operatorId,
+                                    addedByName: operatorName,
+                                    addedByPhone: operatorPhone,
+                                  )),
+                          (Route<dynamic> route) => false);
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
+  }
+
+  // Check for app lock settings
+  void lockApp() {
+    // Implementation for app lock functionality
+    // Can be expanded as needed
   }
 }

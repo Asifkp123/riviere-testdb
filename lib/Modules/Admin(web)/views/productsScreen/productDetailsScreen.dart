@@ -41,39 +41,29 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-
       functionProvider.selectedCategoryForProducts = productCategoryName;
-
       functionProvider.setSelectedCategory(productCategoryName);
 
-      if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
-        List<dynamic> regionPrices = productPrice['allRegionsPrice'];
+      if (productPrice.isNotEmpty && productPrice['PRODUCT_PRICE'] != null) {
+        Map<String, dynamic> regionPriceMap = productPrice['PRODUCT_PRICE'];
 
-        final regionNames = ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"];
+        regionPriceMap.forEach((regionName, priceData) {
+          String regionId = functionProvider.getRegionIdByName(regionName);
+          if (regionId.isEmpty) regionId = regionName;
 
-        // Set values for each region's controllers
-        for (int i = 0; i < regionPrices.length && i < regionNames.length; i++) {
-          String regionId = functionProvider.getRegionIdByName(regionNames[i]);
-          if (regionId.isEmpty) regionId = regionNames[i]; // Fallback
-
-          Map<String, dynamic> priceData = regionPrices[i];
-
-          // Set price controller
-          functionProvider.getPriceController(regionId).text =
-              (priceData['price'] ?? 0.0).toString();
-
-          // Set discount percentage controller
           functionProvider.getDiscountController(regionId).text =
-              (priceData['offPrice'] ?? 0.0).toString();
-
-          // Set offer price controller
+              (priceData['OFF_PRICE'] ?? 0.0).toString();
+          functionProvider.getPriceController(regionId).text =
+              (priceData['PRICE'] ?? 0.0).toString();
           functionProvider.getOfferPriceController(regionId).text =
-              (priceData['offerPrice'] ?? 0.0).toString();
-        }
+              (priceData['OFFER_PRICE'] ?? 0.0).toString();
+        });
       }
     });
+
     final regions = functionProvider.regionsList;
 
     return Consumer<AdminProvider>(

@@ -21,7 +21,7 @@ class AlertBoxOrderCancellationForDriver extends StatelessWidget {
       Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => NavBarScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+            builder: (context) => NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,),
           ));
     });
 

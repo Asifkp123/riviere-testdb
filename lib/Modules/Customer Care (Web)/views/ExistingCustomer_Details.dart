@@ -278,13 +278,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                         Container(
                           child: Column(
                             children: [
-                              Consumer<AdminProvider>(
+                              Consumer<CustomerCareWebMainProvider>(
                                   builder: (context1, admin, child) {
                                 return Row(
                                   // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
                                     InkWell(
                                       onTap: () {
+                                        // admin. clearselectedProducts();
                                         // admin.getAllProducts();
                                         callNext(
                                             PhoneOrderPage_CustomerCareWeb(region: region, cusID: customer,),
