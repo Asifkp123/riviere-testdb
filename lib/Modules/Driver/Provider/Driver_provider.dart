@@ -1112,7 +1112,6 @@ class DriverProvider with ChangeNotifier {
           .where('TRANSFER_STATUS', isEqualTo: 'Pending')
           .where('APPROVED_BY', isEqualTo: "Driver")
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-
           .get();
 
       print(

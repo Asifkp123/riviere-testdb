@@ -334,7 +334,6 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-
                           if (items.recentlyAdded == "YES")
                             const Icon(
                               Icons.circle,
@@ -347,7 +346,6 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                               size: 13.5,
                               color: red30000,
                             ),
-
                           if (items.vacationStatus == "YES")
                             CircleAvatar(
                               radius: 6,
@@ -361,6 +359,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                                 ),
                               ),
                             ),
+
                         ],
                       ),
                     ),

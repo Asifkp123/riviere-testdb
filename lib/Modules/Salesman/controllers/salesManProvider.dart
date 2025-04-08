@@ -224,18 +224,9 @@ class SalesManProvider extends ChangeNotifier{
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
 
-
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "CANCELLED_ORDER",
     };
-
-
-
-
-
-
-
-
 
 
 
@@ -251,7 +242,7 @@ class SalesManProvider extends ChangeNotifier{
     phoneOrderMap["CANCELLED_BY_ID"]=userData["userId"]??"";
     phoneOrderMap["CANCELLED_BY_NAME"]=userData["userName"]??"";
     phoneOrderMap["CANCELLED_BY_PHONE"]=userData["phoneNumber"]??"";
-    phoneOrderMap["CANCELLED_BY_DESIGNATION"]="SALESMAN";
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
     phoneOrderMap["STATUS"]="CANCELLED";
     phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
