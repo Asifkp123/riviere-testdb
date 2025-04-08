@@ -72,7 +72,9 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
-import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
+import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
+import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
+
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -111,7 +113,8 @@ void main() async {
     {
       await Firebase.initializeApp(
           options: const FirebaseOptions(
-/// store manager
+
+              /// store manager
 //               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
 //               authDomain: "riviere-store-manger.firebaseapp.com",
 //               projectId: "riviere-store-manger",
@@ -128,13 +131,14 @@ void main() async {
               appId: "1:286707382981:web:7298337c5f310494ffceac",
               measurementId: "G-1QNGDN12YY",
               // sreerag
-              databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com"
-          ));
+              databaseURL:
+                  "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
     }
   } else {
     await Firebase.initializeApp();
     //sreerag
-    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    FirebaseDatabase.instance.databaseURL =
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
   }
 
   runApp(MultiProvider(providers: [
@@ -396,7 +400,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-
         builder: (context, child) {
           return MaterialApp(
             scrollBehavior: NoBouncingScrollBehavior(),
@@ -415,15 +418,16 @@ class MyApp extends StatelessWidget {
             ),
 
             // home: LoginScreen(),
-            home: SplashScreen(),
+            // home: LoopScreen(),
+            // home: LoginScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: LoginScreenForStoreManager(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreen(),
             // home: LoopScreen(),
-            // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
+            // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
+            // home: SplashScreenForDriver(),
           );
         });
   }

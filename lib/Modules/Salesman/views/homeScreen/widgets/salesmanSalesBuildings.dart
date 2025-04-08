@@ -83,6 +83,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
             ),
           );
         }
+
         final buildingsList = buildingsData.buildingsList;
          return ListView.builder(
           cacheExtent: 500,

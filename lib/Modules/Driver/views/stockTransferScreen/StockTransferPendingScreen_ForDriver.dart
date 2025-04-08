@@ -36,10 +36,6 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
     return Consumer<DriverProvider>(
       builder: (context1,value1,child) {
 
-        print("UI Build - Loaded list: ${value1.loadedOnlyList.length} items");
-        print("UI Build - Unloaded list: ${value1.unloadedOnlyList.length} items");
-        print("UI Build - Combined list: ${value1.loadedAndUnloadedList.length} items");
-
         return Column(
           children: [
             Padding(
@@ -115,7 +111,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
               sizedBoxHT15,
             value1.loadedOnlyList.isNotEmpty?
             ListView.separated(
-              // physics: ScrollPhysics(),
+
               physics: NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               itemCount: value1.loadedOnlyList.length,
@@ -123,10 +119,10 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 var item = value1.loadedOnlyList[index];
                 final bool isApproving = value1.isItemBeingApproved(item.id??"");
 
-                //
-                // DateTime addedDate = DateTime.parse(item.addedDate??'no date');
-                // String formattedDate = "${addedDate.day}/${addedDate.month}/${addedDate.year}";
-                // String formattedTime = "${addedDate.hour}:${addedDate.minute.toString().padLeft(2, '0')} ${addedDate.hour >= 12 ? 'PM' : 'AM'}";
+
+                DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                String formattedDate = value1.formatDateForUI(addedDate);
+                String formattedTime = value1.formatTimeForUI(addedDate);
 
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -157,13 +153,13 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     sizedBoxWT5,
                                     Text_Widget(
                                       text: "Transfer To : Route ${item.routeNumber}",
-                                      fontSize: font16,
+                                      fontSize: font15,
                                       fontweight: wt500,
                                     ),
                                   ],
                                 ),
                                 Text_Widget(
-                                  text: "formattedDate",
+                                  text: formattedDate,
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
@@ -181,7 +177,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                   color: red30000,
                                 ),
                                 Text_Widget(
-                                  text: "formattedTime",
+                                  text: formattedTime,
                                   fontSize: font14,
                                   fontweight: wt500,
                                   color: grey5454,
@@ -253,11 +249,10 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 var item = value1.loadedAndUnloadedList[index];
                 final bool isApproving = value1.isItemBeingApproved(item.id??"");
 
-                //
-                // DateTime addedDate = DateTime.parse(item.addedDate??'no date');
-                // String formattedDate = "${addedDate.day}/${addedDate.month}/${addedDate.year}";
-                // String formattedTime = "${addedDate.hour}:${addedDate.minute.toString().
-                // padLeft(2, '0')} ${addedDate.hour >= 12 ? 'PM' : 'AM'}";
+
+                DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                String formattedDate = value1.formatDateForUI(addedDate);
+                String formattedTime = value1.formatTimeForUI(addedDate);
 
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -294,7 +289,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                   ],
                                 ),
                                 Text_Widget(
-                                  text: "formattedDate",
+                                  text:formattedDate,
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
@@ -312,7 +307,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                   color: red30000,
                                 ),
                                 Text_Widget(
-                                  text: "formattedTime",
+                                  text: formattedTime,
                                   fontSize: font14,
                                   fontweight: wt500,
                                   color: grey5454,
@@ -388,10 +383,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 final bool isApproving = value1.isItemBeingApproved(item.id??"");
 
 
-                // DateTime addedDate = DateTime.parse(item.addedDate??'no date');
-                // String formattedDate = "${addedDate.day}/${addedDate.month}/${addedDate.year}";
-                // String formattedTime = "${addedDate.hour}:${addedDate.minute.toString().
-                // padLeft(2, '0')} ${addedDate.hour >= 12 ? 'PM' : 'AM'}";
+                DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                String formattedDate = value1.formatDateForUI(addedDate);
+                String formattedTime = value1.formatTimeForUI(addedDate);
 
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -428,7 +422,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                   ],
                                 ),
                                 Text_Widget(
-                                  text: "formattedDate",
+                                  text: formattedDate,
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
@@ -446,7 +440,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                   color: red30000,
                                 ),
                                 Text_Widget(
-                                  text: "formattedTime",
+                                  text: formattedTime,
                                   fontSize: font14,
                                   fontweight: wt500,
                                   color: grey5454,

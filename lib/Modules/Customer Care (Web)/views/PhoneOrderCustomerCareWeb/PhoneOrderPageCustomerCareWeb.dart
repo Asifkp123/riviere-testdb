@@ -440,6 +440,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           Expanded(
                             child: InkWell(
                               onTap: () {
+                                print("kkkkkkkkkkk");
                                 if (!value.isSalesmanSelected &&
                                     !value.isSalesManagerSelected &&
                                     !value.isSalesExecutiveSelected &&
@@ -452,7 +453,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       backgroundColor: Colors.red,
                                     ),
                                   );
-                                } else if (value.selectedProducts.isEmpty) {
+                                // } else if (value.selectedProducts.isEmpty) {
+                                } else if (value.selectedProductsForCC.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                         content: Text(

@@ -4,11 +4,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
+import 'package:firebase_database/firebase_database.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,13 +21,32 @@ import 'Driver_provider.dart';
 
 class AuthProviderForDriver with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
 
+  // Driver data
+  String driverId = "";
+  String driverName = "";
+  String driverPhone = "";
+  String driverEmployeeId = "";
+  String driverRegion = "";
+  String driverRegionId = "";
+
+  // Authentication state
   String _mobileNumber = '';
   String adminId = 'Dlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
+  String loginLogId =
+      'Dlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
   String _otp = '';
   int _otpValidity = 30;
+
+  // App information
+  String? packageName;
+  String currentVersion = '';
+  String buildNumber = "";
+
+  // State flags
   Timer? _timer;
   SmsQuery query = SmsQuery();
   Timer? _smsTimer;
@@ -32,13 +55,28 @@ class AuthProviderForDriver with ChangeNotifier {
   bool _isConnected = true;
   bool get isConnected => _isConnected;
   Timer? _connectivityTimer;
+
+  // Connectivity
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
-  AuthProviderForSE() {
+  // Fixed OTP list
+  List<String> fixedOtpList = [];
+
+  AuthProviderForDriver() {
+    lockApp();
+    getPackageName();
+    getAppVersion();
+    fixedOtpChecking();
     otpController = TextEditingController();
     initConnectivity();
   }
+
+  // Getters
+  String get mobileNumber => _mobileNumber;
+  String get formattedTime => _otpValidity.toString();
+  bool get canResendOtp => _canResendOtp;
+  bool get isLoading => _isLoading;
 
   void initConnectivity() {
     _connectivitySubscription =
@@ -84,13 +122,9 @@ class AuthProviderForDriver with ChangeNotifier {
     _connectivityTimer?.cancel();
     _connectivitySubscription?.cancel();
     otpController.dispose();
+    mobileController.dispose();
     super.dispose();
   }
-
-  String get mobileNumber => _mobileNumber;
-  String get formattedTime => _otpValidity.toString();
-  bool get canResendOtp => _canResendOtp;
-  bool get isLoading => _isLoading;
 
   void updateMobileNumber(String number) {
     _mobileNumber = number;
@@ -125,6 +159,38 @@ class AuthProviderForDriver with ChangeNotifier {
   String _generateOTP() {
     final Random random = Random();
     return (100000 + random.nextInt(900000)).toString();
+  }
+
+  // Check for fixed OTP numbers from Firebase
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
+  }
+
+  // Get package name for app identification
+  Future<void> getPackageName() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    packageName = packageInfo.packageName;
+    notifyListeners();
+    print("$packageName packagenameee");
+  }
+
+  // Get app version for update checking
+  Future<void> getAppVersion() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    currentVersion = packageInfo.version;
+    buildNumber = packageInfo.buildNumber;
+    notifyListeners();
   }
 
   Future<void> sendOTP(BuildContext context) async {
@@ -169,13 +235,13 @@ class AuthProviderForDriver with ChangeNotifier {
       return;
     }
 
-    final QuerySnapshot adminSnapshot = await db
+    final QuerySnapshot driverSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
         .get();
 
-    if (adminSnapshot.docs.isEmpty) {
+    if (driverSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or You are not a Driver"),
@@ -187,57 +253,82 @@ class AuthProviderForDriver with ChangeNotifier {
       return;
     }
 
+    String driverDocId = driverSnapshot.docs.first.id;
+
     try {
-      String generatedOTP = _generateOTP();
-      _otp = generatedOTP;
-      print("Generated OTP: $_otp"); // Debug print
-
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
-
-      final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
-          '?token=140634824266559c35cb5aa4.81948085'
-          '&user_id=76595417'
-          '&route=TR'
-          '&template_id=13908'
-          '&sender_id=SPINEO'
-          '&language=EN'
-          '&template=$template'
-          '&contact_numbers=$_mobileNumber');
-
-      print("API URL: $uri"); // Debug print
-
-      final response = await http.get(uri);
-      print("API Response: ${response.body}"); // Debug print
-
-      if (response.statusCode == 200) {
-        // Start timer immediately after successful OTP send
-        _startTimer();
-
-        await db.collection("LOGINS").doc(adminId).set({
+      // For fixed OTP users, skip SMS sending
+      if (fixedOtpList.contains(_mobileNumber)) {
+        await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+          'ADMIN_STAFF_ID': driverDocId,
           'MOBILE': _mobileNumber,
-          'OTP': generatedOTP,
-          'DESIGNATION': 'Driver',
+          'OTP': _otp,
+          'DESIGNATION': "Driver",
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
-
-        // Start SMS listener before navigation
-        startSmsListener();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("OTP sent successfully!"),
-            backgroundColor: Colors.green,
-          ),
-        );
 
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenDriver()),
+              builder: (context) => OtpVerificationScreenDriver(
+                    phoneNumber: _mobileNumber,
+                  )),
         );
       } else {
-        throw Exception('HTTP Error: ${response.statusCode}');
+        // Normal OTP flow for regular users
+        String generatedOTP = _generateOTP();
+        _otp = generatedOTP;
+        print("Generated OTP: $_otp"); // Debug print
+
+        String template =
+            "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+
+        final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
+            '?token=140634824266559c35cb5aa4.81948085'
+            '&user_id=76595417'
+            '&route=TR'
+            '&template_id=13908'
+            '&sender_id=SPINEO'
+            '&language=EN'
+            '&template=$template'
+            '&contact_numbers=$_mobileNumber');
+
+        print("API URL: $uri"); // Debug print
+
+        final response = await http.get(uri);
+        print("API Response: ${response.body}"); // Debug print
+
+        if (response.statusCode == 200) {
+          // Start timer immediately after successful OTP send
+          _startTimer();
+
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_STAFF_ID': driverDocId,
+            'MOBILE': _mobileNumber,
+            'OTP': generatedOTP,
+            'DESIGNATION': 'Driver',
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          });
+
+          // Start SMS listener before navigation
+          startSmsListener();
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("OTP sent successfully!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => OtpVerificationScreenDriver(
+                      phoneNumber: _mobileNumber,
+                    )),
+          );
+        } else {
+          throw Exception('HTTP Error: ${response.statusCode}');
+        }
       }
     } catch (e) {
       print("Error sending OTP: $e"); // Debug print
@@ -253,7 +344,21 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context,String addedById,String addedByName,String addedByPhone) async {
+  String staffId = "";
+  String staffName = "";
+  String staffPhone = "";
+  String staffRegion = "";
+  String staffRegionId = "";
+  String staffRoute = "";
+  String staffEmployeeId = "";
+  Future<void> login(BuildContext context, String phoneNumber) async {
+    staffId = "";
+    staffName = "";
+    staffPhone = "";
+    staffRegion = "";
+    staffRegionId = "";
+    staffRoute = "";
+    staffEmployeeId = "";
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -296,24 +401,42 @@ class AuthProviderForDriver with ChangeNotifier {
       return;
     }
 
-    if (enteredOTP == _otp) {
-      try {
-        await db.collection("LOGINS").doc(adminId).set({
-          'MOBILE': _mobileNumber,
-          'OTP': _otp,
-          'DESIGNATION': 'Driver',
-          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+    try {
+      if (fixedOtpList.contains(_mobileNumber)) {
+        // For fixed OTP users, verify against Firebase value
+        bool otpValid = false;
 
-        final driverProvider = Provider.of<DriverProvider>(context, listen: false);
-        bool loginSuccess = await driverProvider.checkDriverLogin(context);
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('staff_phone', _mobileNumber);
+        await mRoot
+            .child("FIXED_OTP")
+            .once()
+            .then((DatabaseEvent databaseEvent) {
+          if (databaseEvent.snapshot.exists) {
+            Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
-        if (loginSuccess) {
-          Navigator.pushReplacement(
+            map.forEach((key, value) {
+              String keyValue = key.toString();
+              String valueOtp = value.toString();
+
+              if (keyValue == _mobileNumber && valueOtp == enteredOTP) {
+                otpValid = true;
+              }
+            });
+          }
+        });
+
+        if (otpValid) {
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_DOC_ID': loginLogId,
+            'MOBILE': _mobileNumber,
+            'OTP': enteredOTP,
+            'DESIGNATION': "Driver",
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+
+          // Save the user data and proceed to home screen
+          await userAuthorizedForDriver(
+            _mobileNumber,
             context,
-            MaterialPageRoute(builder: (context) => NavBarScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
           );
 
           ScaffoldMessenger.of(context).showSnackBar(
@@ -325,24 +448,135 @@ class AuthProviderForDriver with ChangeNotifier {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Driver details not found!"),
+              backgroundColor: Colors.red,
+              content: Text("Invalid OTP. Please check your entered code"),
+            ),
+          );
+          otpController.clear();
+        }
+      } else {
+        // Regular OTP validation
+        if (enteredOTP == _otp) {
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_DOC_ID': loginLogId,
+            'MOBILE': _mobileNumber,
+            'OTP': _otp,
+            'DESIGNATION': 'Driver',
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+
+          // Save the user data and proceed to home screen
+          await userAuthorizedForDriver(_mobileNumber, context);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Invalid OTP. Please try again."),
               backgroundColor: Colors.red,
             ),
           );
+          otpController.clear();
         }
-      } catch (e) {
-        print("Error updating login data: $e");
+      }
+    } catch (e) {
+      print("Error during login: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error during login: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // Authorize driver and load their data
+  Future<void> userAuthorizedForDriver(
+      String? phoneNumber, BuildContext context) async {
+    driverId = "";
+    driverName = "";
+    driverPhone = "";
+    driverEmployeeId = "";
+    driverRegion = "";
+    driverRegionId = "";
+
+    debugPrint("Authorizing driver with phone: $phoneNumber");
+    final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+
+    final QuerySnapshot driverSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+        .get();
+
+    if (driverSnapshot.docs.isNotEmpty) {
+      print("Found driver record");
+      Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      driverId = map["STAFF_ID"] ?? "";
+      driverName = map["STAFF_NAME"] ?? "";
+      driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+      driverRegion = map["STAFF_REGION"] ?? "";
+      driverRegionId = map["STAFF_REGION_ID"] ?? "";
+      driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+
+      print("Loaded driver data:");
+      print("ID: $driverId");
+      print("Name: $driverName");
+      print("Phone: $driverPhone");
+      print("Region: $driverRegion");
+      print("Region ID: $driverRegionId");
+      print("Employee ID: $driverEmployeeId");
+
+      // Save all relevant driver data to SharedPreferences
+      await prefs.setBool('isLoggedIn', true);
+      prefs.setString('driverEmployeeId', driverEmployeeId);
+      prefs.setString('driverPhoneNumber', phoneNumber!);
+      prefs.setString('driverRegion', driverRegion);
+      prefs.setString('driverRegionId', driverRegionId);
+      prefs.setString('driverId', driverId);
+      prefs.setString('driverName', driverName);
+      prefs.setString('staff_phone', driverPhone);
+
+      // Initialize necessary data for the driver
+      bool loginSuccess =
+          await driverProvider.checkDriverLogin(context, driverPhone);
+
+      if (loginSuccess) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => NavBarScreen_Driver(
+                    userPhone: driverPhone,
+                    userId: driverId,
+                    userName: driverName,
+                  )),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Driver details not found!"),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
-    _isLoading = false;
-    notifyListeners();
-
   }
 
   void startSmsListener() async {
     final permission = await Permission.sms.request();
     if (permission.isGranted) {
       try {
+        _smsTimer?.cancel(); // Cancel any existing timer
         _smsTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
           try {
             final messages = await query.querySms(
@@ -395,5 +629,86 @@ class AuthProviderForDriver with ChangeNotifier {
       print("Stack trace: $stackTrace");
       return null;
     }
+  }
+
+  // Show logout confirmation dialog
+  logOutAlert(BuildContext context) {
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child:
+                        const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.deepPurple),
+                  color: Colors.deepPurple,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      prefs.clear();
+
+                      mobileController.clear();
+                      _mobileNumber = '';
+                      // You'll need to create or use an existing Login screen for drivers
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                              builder: (context) => LoginScreenForDriver(
+                                    addedById: driverId,
+                                    addedByName: driverName,
+                                    addedByPhone: driverPhone,
+                                  )),
+                          (Route<dynamic> route) => false);
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
+  }
+
+  // Check for app lock settings
+  void lockApp() {
+    // Implementation for app lock functionality
+    // Can be expanded as needed
   }
 }

@@ -238,7 +238,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
     switch (provider.selectedStatusCategory) {
       case "Pending":
         return  BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
-
       case "Completed":
         return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
         // if (provider.selectedMode == "Compact") {

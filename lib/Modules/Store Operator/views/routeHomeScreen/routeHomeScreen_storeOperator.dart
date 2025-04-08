@@ -656,52 +656,10 @@ class RouteListWidget extends StatelessWidget {
     required this.addedByName,
     required this.addedByPhone,
   }) {
-    final userRoutes = currentStaffDetails?.staffRoute ?? [];
-    filteredRoutesNotifier.value = userRoutes;
+
   }
 
-  Future<String> getRouteStatus(String routeName) async {
-    try {
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeName)
-          .get();
 
-      if (querySnapshot.docs.isEmpty) {
-        return "Pending";
-      }
-
-      bool hasPending = false;
-      bool hasApprovalPending = false;
-      bool hasClosed = false;
-
-      for (var doc in querySnapshot.docs) {
-        String status =
-            (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ??
-                "Pending";
-        if (status == "Pending") {
-          hasPending = true;
-        } else if (status == "Approval Pending") {
-          hasApprovalPending = true;
-        } else if (status == "Closed") {
-          hasClosed = true;
-        }
-      }
-
-      if (hasPending) {
-        return "Pending";
-      } else if (hasApprovalPending) {
-        return "Approval Pending";
-      } else if (hasClosed) {
-        return "Closed";
-      }
-
-      return "Pending";
-    } catch (e) {
-      print("Error getting route status: $e");
-      return "Pending";
-    }
-  }
 
   void _navigateToScreen(
       BuildContext context, String routeName, String status) async {
@@ -722,7 +680,7 @@ class RouteListWidget extends StatelessWidget {
       );
     } else if (status == "Approval Pending") {
       await provider.getStockTransferForRouteStock(routeName);
-      // Approval Pending status => DialyClosingScreen
+
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -753,298 +711,312 @@ class RouteListWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value, child) {
-      return FutureBuilder<Map<String, int>>(
-          future: value
-              .getStatusCountsRoute((currentStaffDetails?.staffRoute ?? [])),
-          builder: (context, statusSnapshot) {
-            return filteredRoutesNotifier.value.isEmpty
-                ? Center(child: Text("No Routes"))
-                : Consumer<DbProviderForStoreOperator>(
-                    builder: (context, value, child) {
-                      if (!statusSnapshot.hasData) {
-                        return Center(
-                            child: Image.asset(
-                          'assets/loading.gif',
-                          scale: 5,
-                        ));
-                      }
-                      Map<String, int> statusCounts = statusSnapshot.data!;
-                      return SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            sizedBoxHT15,
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Color.fromRGBO(44, 63, 157, 1),
-                                      Color.fromRGBO(0, 127, 230, 1),
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      "Status",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w500,
+          String? userRegion = currentStaffDetails?.staffRegion;
+          return FutureBuilder<List<String>>(
+
+              future: value.getRouteNumbersByRegion(userRegion!),
+              builder: (context, routesSnapshot) {
+                if (routesSnapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: Image.asset('assets/loading.gif', scale: 5));
+                }
+
+                final allRoutes = routesSnapshot.data ?? [];
+                print("Routes fetched in UI: ${allRoutes.length}");
+
+                if (allRoutes.isEmpty) {
+                  return Center(child: Text("No Routes"));
+                }
+                filteredRoutesNotifier.value = allRoutes;
+
+          return FutureBuilder<Map<String, int>>(
+              future: value.getStatusCountsRoute(allRoutes),
+              builder: (context, statusSnapshot) {
+                          if (!statusSnapshot.hasData) {
+                            return Center(
+                                child: Image.asset(
+                              'assets/loading.gif',
+                              scale: 5,
+                            )
+                            );
+                          }
+                          Map<String, int> statusCounts = statusSnapshot.data!;
+                          return SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                sizedBoxHT15,
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 8),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Color.fromRGBO(44, 63, 157, 1),
+                                          Color.fromRGBO(0, 127, 230, 1),
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
                                       ),
                                     ),
-                                    Container(
-                                      height: 0.5,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            Color.fromRGBO(
-                                                255, 255, 255, 0), // Pure white
-                                            Color.fromRGBO(245, 245, 245,
-                                                1), // Slightly off-white
-                                            Color.fromRGBO(235, 235, 235,
-                                                0), // Light grayish-white
-                                          ],
-                                          stops: [
-                                            0.0,
-                                            0.5,
-                                            1.0
-                                          ], // Color stops for equal distribution
-                                          begin: Alignment
-                                              .topLeft, // Gradient starts here
-                                          end: Alignment
-                                              .bottomRight, // Gradient ends here
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 10),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                    child: Column(
                                       children: [
-                                        _buildStatusContainer(
-                                          context,
-                                          value:
-                                              statusCounts['Total Routes'] ?? 0,
-                                          label: "Total Routes",
-                                          colors: [
-                                            Color.fromARGB(255, 5, 150, 253),
-                                            Color.fromARGB(255, 0, 127, 230),
-                                          ],
+                                        Text(
+                                          "Status",
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                         ),
-                                        sizedBoxWT5,
-                                        _buildStatusContainer(
-                                          context,
-                                          value: statusCounts['Closed'] ?? 0,
-                                          label: "Closed",
-                                          colors: [
-                                            Color.fromARGB(255, 0, 207, 117),
-                                            Color.fromARGB(255, 0, 188, 94),
-                                          ],
+                                        Container(
+                                          height: 0.5,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                Color.fromRGBO(
+                                                    255, 255, 255, 0), // Pure white
+                                                Color.fromRGBO(245, 245, 245,
+                                                    1), // Slightly off-white
+                                                Color.fromRGBO(235, 235, 235,
+                                                    0), // Light grayish-white
+                                              ],
+                                              stops: [
+                                                0.0,
+                                                0.5,
+                                                1.0
+                                              ], // Color stops for equal distribution
+                                              begin: Alignment
+                                                  .topLeft, // Gradient starts here
+                                              end: Alignment
+                                                  .bottomRight, // Gradient ends here
+                                            ),
+                                          ),
                                         ),
-                                        sizedBoxWT5,
-                                        _buildStatusContainer(
-                                          context,
-                                          value: statusCounts['Pending'] ?? 0,
-                                          label: "Pending",
-                                          colors: [
-                                            Color.fromARGB(255, 255, 0, 0),
-                                            Color.fromARGB(255, 220, 0, 0),
-                                          ],
-                                        ),
-                                        sizedBoxWT5,
-                                        _buildStatusContainer(
-                                          context,
-                                          value: statusCounts[
-                                                  'Approval Pending'] ??
-                                              0,
-                                          label: "Approval Pending",
-                                          colors: [
-                                            Color.fromARGB(255, 248, 186, 0),
-                                            Color.fromARGB(255, 246, 169, 0),
+                                        SizedBox(height: 10),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceAround,
+                                          children: [
+                                            _buildStatusContainer(
+                                              context,
+                                              value:
+                                                  statusCounts['Total Routes'] ?? 0,
+                                              label: "Total Routes",
+                                              colors: [
+                                                Color.fromARGB(255, 5, 150, 253),
+                                                Color.fromARGB(255, 0, 127, 230),
+                                              ],
+                                            ),
+                                            sizedBoxWT5,
+                                            _buildStatusContainer(
+                                              context,
+                                              value: statusCounts['Closed'] ?? 0,
+                                              label: "Closed",
+                                              colors: [
+                                                Color.fromARGB(255, 0, 207, 117),
+                                                Color.fromARGB(255, 0, 188, 94),
+                                              ],
+                                            ),
+                                            sizedBoxWT5,
+                                            _buildStatusContainer(
+                                              context,
+                                              value: statusCounts['Pending'] ?? 0,
+                                              label: "Pending",
+                                              colors: [
+                                                Color.fromARGB(255, 255, 0, 0),
+                                                Color.fromARGB(255, 220, 0, 0),
+                                              ],
+                                            ),
+                                            sizedBoxWT5,
+                                            _buildStatusContainer(
+                                              context,
+                                              value: statusCounts[
+                                                      'Approval Pending'] ??
+                                                  0,
+                                              label: "Approval Pending",
+                                              colors: [
+                                                Color.fromARGB(255, 248, 186, 0),
+                                                Color.fromARGB(255, 246, 169, 0),
+                                              ],
+                                            ),
                                           ],
                                         ),
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
-                            SizedBox(height: 10),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              child: Container(
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                      color: Colors.grey.withOpacity(0.34)),
-                                ),
-                                child: TextField(
-                                  controller: searchController,
-                                  decoration: InputDecoration(
-                                    hintText: "Search Routes",
-                                    prefixIcon: Icon(Icons.search),
-                                    suffixIcon: ValueListenableBuilder<
-                                        TextEditingValue>(
-                                      valueListenable: searchController,
-                                      builder: (context, value, child) {
-                                        return value.text.isNotEmpty
-                                            ? IconButton(
-                                                icon: Icon(Icons.close,
-                                                    color: Colors.grey),
-                                                onPressed: () {
-                                                  searchController.clear();
-                                                  FocusScope.of(context)
-                                                      .unfocus();
-                                                  filteredRoutesNotifier.value =
-                                                      currentStaffDetails
-                                                              ?.staffRoute ??
-                                                          [];
-                                                },
-                                              )
-                                            : SizedBox();
+                                SizedBox(height: 10),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 12),
+                                  child: Container(
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                          color: Colors.grey.withOpacity(0.34)),
+                                    ),
+                                    child: TextField(
+                                      controller: searchController,
+                                      decoration: InputDecoration(
+                                        hintText: "Search Routes",
+                                        prefixIcon: Icon(Icons.search),
+                                        suffixIcon: ValueListenableBuilder<
+                                            TextEditingValue>(
+                                          valueListenable: searchController,
+                                          builder: (context, value, child) {
+                                            return value.text.isNotEmpty
+                                                ? IconButton(
+                                                    icon: Icon(Icons.close,
+                                                        color: Colors.grey),
+                                                    onPressed: () {
+                                                      searchController.clear();
+                                                      FocusScope.of(context)
+                                                          .unfocus();
+                                                      filteredRoutesNotifier.value =
+                                                          currentStaffDetails
+                                                                  ?.staffRoute ??
+                                                              [];
+                                                    },
+                                                  )
+                                                : SizedBox();
+                                          },
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding:
+                                            EdgeInsets.symmetric(vertical: 12),
+                                      ),
+                                      onChanged: (searchText) {
+                                        final userRoutes =
+                                            currentStaffDetails?.staffRoute ?? [];
+                                        filteredRoutesNotifier.value = searchText
+                                                .isEmpty
+                                            ? userRoutes
+                                            : userRoutes
+                                                .where((route) => route
+                                                    .toLowerCase()
+                                                    .contains(
+                                                        searchText.toLowerCase()))
+                                                .toList();
                                       },
                                     ),
-                                    border: InputBorder.none,
-                                    contentPadding:
-                                        EdgeInsets.symmetric(vertical: 12),
                                   ),
-                                  onChanged: (searchText) {
-                                    final userRoutes =
-                                        currentStaffDetails?.staffRoute ?? [];
-                                    filteredRoutesNotifier.value = searchText
-                                            .isEmpty
-                                        ? userRoutes
-                                        : userRoutes
-                                            .where((route) => route
-                                                .toLowerCase()
-                                                .contains(
-                                                    searchText.toLowerCase()))
-                                            .toList();
-                                  },
                                 ),
-                              ),
-                            ),
-                            sizedBoxHT10,
-                            ValueListenableBuilder<List<String>>(
-                              valueListenable: filteredRoutesNotifier,
-                              builder: (context, filteredRoutes, _) {
-                                return ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: NeverScrollableScrollPhysics(),
-                                  itemCount: filteredRoutes.length,
-                                  padding: EdgeInsets.zero,
-                                  itemBuilder: (context, index) {
-                                    final routeName = filteredRoutes[index];
+                                sizedBoxHT10,
+                                ValueListenableBuilder<List<String>>(
+                                  valueListenable: filteredRoutesNotifier,
+                                  builder: (context, filteredRoutes, _) {
+                                    return ListView.builder(
+                                      shrinkWrap: true,
+                                      physics: NeverScrollableScrollPhysics(),
+                                      itemCount: filteredRoutes.length,
+                                      padding: EdgeInsets.zero,
+                                      itemBuilder: (context, index) {
+                                        final routeName = filteredRoutes[index];
 
-                                    return FutureBuilder<String>(
-                                        future: getRouteStatus(routeName),
-                                        builder: (context, snapshot) {
-                                          String status =
-                                              snapshot.data ?? "Pending";
+                                        return FutureBuilder<String>(
+                                            future: value.getRouteStatus(routeName),
+                                            builder: (context, snapshot) {
+                                              String status =
+                                                  snapshot.data ?? "Pending";
 
-                                          Color statusColor = Colors.red;
-                                          if (status == "Approval Pending") {
-                                            statusColor = Colors.orange;
-                                          } else if (status == "Closed") {
-                                            statusColor = Colors.green;
-                                          }
+                                              Color statusColor = Colors.red;
+                                              if (status == "Approval Pending") {
+                                                statusColor = Colors.orange;
+                                              } else if (status == "Closed") {
+                                                statusColor = Colors.green;
+                                              }
 
-                                          return Padding(
-                                            padding:
-                                                EdgeInsets.only(bottom: 10),
-                                            child: InkWell(
-                                              onTap: () {
-                                                _navigateToScreen(
-                                                    context, routeName, status);
-                                              },
-                                              child: Container(
-                                                margin: EdgeInsets.symmetric(
-                                                    horizontal: 12),
-                                                width: double.infinity,
-                                                height: 53,
-                                                padding: EdgeInsets.symmetric(
-                                                    horizontal: 16),
-                                                decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Colors.grey
-                                                          .withOpacity(0.10),
-                                                      blurRadius: 2,
-                                                      offset: Offset(2, 4),
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Row(
-                                                      children: [
-                                                        CircleAvatar(
-                                                          radius: 14,
-                                                          backgroundColor:
-                                                              const Color(
-                                                                  0x26008ED0),
-                                                          child: Image.asset(
-                                                            "assets/icons/route-03New.png",
-                                                            scale: 4,
-                                                            color: black0000,
-                                                          ),
+                                              return Padding(
+                                                padding:
+                                                    EdgeInsets.only(bottom: 10),
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    _navigateToScreen(context1, routeName, status);
+                                                  },
+                                                  child: Container(
+                                                    margin: EdgeInsets.symmetric(
+                                                        horizontal: 12),
+                                                    width: double.infinity,
+                                                    height: 53,
+                                                    padding: EdgeInsets.symmetric(
+                                                        horizontal: 16),
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius:
+                                                          BorderRadius.circular(12),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.grey
+                                                              .withOpacity(0.10),
+                                                          blurRadius: 2,
+                                                          offset: Offset(2, 4),
                                                         ),
-                                                        SizedBox(width: 8),
+                                                      ],
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Row(
+                                                          children: [
+                                                            CircleAvatar(
+                                                              radius: 14,
+                                                              backgroundColor:
+                                                                  const Color(
+                                                                      0x26008ED0),
+                                                              child: Image.asset(
+                                                                "assets/icons/route-03New.png",
+                                                                scale: 4,
+                                                                color: black0000,
+                                                              ),
+                                                            ),
+                                                            SizedBox(width: 8),
+                                                            FittedBox(
+                                                              child: Text_Widget(
+                                                                text: routeName,
+                                                                fontSize: font14,
+                                                                fontweight:
+                                                                    FontWeight.w500,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
                                                         FittedBox(
                                                           child: Text_Widget(
-                                                            text: routeName,
+                                                            text: status,
                                                             fontSize: font14,
                                                             fontweight:
-                                                                FontWeight.w500,
+                                                                FontWeight.w600,
+                                                            color: statusColor,
                                                           ),
                                                         ),
                                                       ],
                                                     ),
-                                                    FittedBox(
-                                                      child: Text_Widget(
-                                                        text: status,
-                                                        fontSize: font14,
-                                                        fontweight:
-                                                            FontWeight.w600,
-                                                        color: statusColor,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                  ),
                                                 ),
-                                              ),
-                                            ),
-                                          );
-                                        });
+                                              );
+                                            });
+                                      },
+                                    );
                                   },
-                                );
-                              },
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       );
-                    },
-                  );
-          });
-    });
+              });
+        }
+      );
+    }
   }
-}
+
 
 class SalesExecutiveList extends StatelessWidget {
   String addedById;

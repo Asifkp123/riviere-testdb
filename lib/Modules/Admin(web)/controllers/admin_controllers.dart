@@ -2067,67 +2067,80 @@ class AdminProvider with ChangeNotifier {
     // Map for region-based prices
     Map<String, dynamic> productPrices = {};
 
+    // for (var region in _regionsList) {
+    //   String regionKey = region.regionName;
+    //
+    //   switch (regionKey) {
+    //     case "Dubai":
+    //       productPrices[regionKey] = {
+    //         "OFF_PRICE":
+    //         double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
+    //         "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
+    //         "OFFER_PRICE":
+    //         double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
+    //       };
+    //       break;
+    //     case "Abu Dhabi":
+    //       productPrices[regionKey] = {
+    //         "OFF_PRICE":
+    //         double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
+    //         "PRICE":
+    //         double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
+    //         "OFFER_PRICE":
+    //         double.tryParse(productOfferPriceAbuDhabiController.text) ??
+    //             0.0,
+    //       };
+    //       break;
+    //     case "Al Ain":
+    //       productPrices[regionKey] = {
+    //         "OFF_PRICE":
+    //         double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
+    //         "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
+    //         "OFFER_PRICE":
+    //         double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
+    //       };
+    //       break;
+    //     case "Sharjah":
+    //       productPrices[regionKey] = {
+    //         "OFF_PRICE":
+    //         double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
+    //         "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
+    //         "OFFER_PRICE":
+    //         double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
+    //       };
+    //       break;
+    //     case "Ajman":
+    //       productPrices[regionKey] = {
+    //         "OFF_PRICE":
+    //         double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
+    //         "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
+    //         "OFFER_PRICE":
+    //         double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
+    //       };
+    //       break;
+    //     default:
+    //
+    //       productPrices[regionKey] = {
+    //         "OFF_PRICE": 0.0,
+    //         "PRICE": 0.0,
+    //         "OFFER_PRICE": 0.0,
+    //       };
+    //   }
+    // }
     for (var region in _regionsList) {
-      String regionKey = region.regionName;
+      final regionId = region.regionId; // Use this as key
+      final regionName = region.regionName;
 
-      switch (regionKey) {
-        case "Dubai":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-            double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
-            "OFFER_PRICE":
-            double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
-          };
-          break;
-        case "Abu Dhabi":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-            double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
-            "PRICE":
-            double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
-            "OFFER_PRICE":
-            double.tryParse(productOfferPriceAbuDhabiController.text) ??
-                0.0,
-          };
-          break;
-        case "Al Ain":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-            double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
-            "OFFER_PRICE":
-            double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
-          };
-          break;
-        case "Sharjah":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-            double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
-            "OFFER_PRICE":
-            double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
-          };
-          break;
-        case "Ajman":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-            double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
-            "OFFER_PRICE":
-            double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
-          };
-          break;
-        default:
+      double offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+      double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+      double offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
 
-          productPrices[regionKey] = {
-            "OFF_PRICE": 0.0,
-            "PRICE": 0.0,
-            "OFFER_PRICE": 0.0,
-          };
-      }
+      productPrices[regionName] = {
+        "OFF_PRICE": offPrice,
+        "PRICE": price,
+        "OFFER_PRICE": offerPrice,
+      };
     }
-
     // Prepare the product data
     Map<String, dynamic> addProduct = {
       "PRODUCT_ID": productId,
@@ -2402,51 +2415,60 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  // Get controller functions
+
+// Controller getters
   TextEditingController getPriceController(String regionId) {
-    if (!_regionalControllers.containsKey(regionId)) {
-      _regionalControllers[regionId] = {
-        'price': TextEditingController(),
-        'discount': TextEditingController(),
-        'offerPrice': TextEditingController(),
-      };
-    }
+    _regionalControllers.putIfAbsent(regionId, () => {
+      'price': TextEditingController(),
+      'discount': TextEditingController(),
+      'offerPrice': TextEditingController(),
+    });
     return _regionalControllers[regionId]!['price']!;
   }
 
   TextEditingController getDiscountController(String regionId) {
-    if (!_regionalControllers.containsKey(regionId)) {
-      _regionalControllers[regionId] = {
-        'price': TextEditingController(),
-        'discount': TextEditingController(),
-        'offerPrice': TextEditingController(),
-      };
-    }
+    _regionalControllers.putIfAbsent(regionId, () => {
+      'price': TextEditingController(),
+      'discount': TextEditingController(),
+      'offerPrice': TextEditingController(),
+    });
     return _regionalControllers[regionId]!['discount']!;
   }
 
   TextEditingController getOfferPriceController(String regionId) {
-    if (!_regionalControllers.containsKey(regionId)) {
-      _regionalControllers[regionId] = {
-        'price': TextEditingController(),
-        'discount': TextEditingController(),
-        'offerPrice': TextEditingController(),
-      };
-    }
+    _regionalControllers.putIfAbsent(regionId, () => {
+      'price': TextEditingController(),
+      'discount': TextEditingController(),
+      'offerPrice': TextEditingController(),
+    });
     return _regionalControllers[regionId]!['offerPrice']!;
   }
 
   // Calculate offer price based on price and discount
   void calculateOfferPrice(String regionId) {
+    final priceText = getPriceController(regionId).text.trim();
+    final discountText = getDiscountController(regionId).text.trim();
+
+    if (priceText.isEmpty || discountText.isEmpty) {
+      getOfferPriceController(regionId).text = '';
+      return;
+    }
+
     try {
-      final price = double.parse(getPriceController(regionId).text);
-      final discount = double.parse(getDiscountController(regionId).text);
+      final price = double.parse(priceText.replaceAll(RegExp(r'[^0-9.]'), ''));
+      final discount = double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
       final offerPrice = price - (price * discount / 100);
       getOfferPriceController(regionId).text = offerPrice.toStringAsFixed(2);
     } catch (e) {
-      print('Error calculating offer price: $e');
+      print('Error calculating offer price for region: $regionId — $e');
     }
+
+    notifyListeners();
   }
+
+
+
+
 
   String getRegionIdByName(String regionName) {
     for (var region in regionsList) {
@@ -2460,7 +2482,7 @@ class AdminProvider with ChangeNotifier {
   // edit products........
   Future<void> editProductDetails(String productId) async {
     try {
-      // Update category ID based on selected category name
+      // Step 1: Get category ID from selected category name
       String selectedCategoryId = '';
       for (ProductCategoriesClass category in productCategoriesList) {
         if (category.productCategoryName == _selectedCategoryForProducts) {
@@ -2469,50 +2491,53 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
-          await db.collection("PRODUCTS").doc(productId).get();
+      await db.collection("PRODUCTS").doc(productId).get();
       String existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
 
       String updatedImageUrl =
-          (productImageUrl != null && productImageUrl!.isNotEmpty)
-              ? productImageUrl!
-              : existingImageUrl;
+      (productImageUrl != null && productImageUrl!.isNotEmpty)
+          ? productImageUrl!
+          : existingImageUrl;
 
-      // Regional price update map....
-      Map<String, dynamic> regionsMap = {};
+      // Step 3: Regional price map
+      Map<String, dynamic> productPrices = {};
 
       for (var region in _regionsList) {
-        String regionName = region.regionName;
-        regionsMap[regionName] = {
-          'PRICE':
-              double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
-          'OFF_PRICE':
-              double.tryParse(getDiscountController(region.regionId).text) ??
-                  0.0,
-          'OFFER_PRICE':
-              double.tryParse(getOfferPriceController(region.regionId).text) ??
-                  0.0,
+        final regionId = region.regionId;
+        final regionName = region.regionName;
+
+        double offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+        double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+        double offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+
+        productPrices[regionName] = {
+          "OFF_PRICE": offPrice,
+          "PRICE": price,
+          "OFFER_PRICE": offerPrice,
         };
       }
 
-      // Update product document in Firestore
+      // Step 4: Firestore update with correct key
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
         "PRODUCT_IMAGE": updatedImageUrl,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
-        "PRODUCTS": regionsMap
+        "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
       });
 
       await getAllProducts();
-
       print("Product updated successfully!");
     } catch (e) {
       print('Error updating product: $e');
     }
+
     notifyListeners();
   }
+
 
   // get Location based Price List.................
 

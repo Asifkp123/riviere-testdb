@@ -37,7 +37,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
         "BUILDING_NAME": "Building ${["A", "B", "C", "D", "E","F","G","H","I"][i % 5]}",
-        // "BUILDING_NAME": "Building ${["C",]}",
+        "BUILDING_ID": ["B1743056515783992_98","B1743056515784265_99","B1743056515783729_97","B1743056515783432_96","B1743056515782279_95","B1743056515781347_94","B1743056515781085_93"][i % 5],
         "BUILDING_NUMBER": "$i" + "01",
         "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer
         "DSR_BOTTLES": i % 5 + 1,  // Store as integer
