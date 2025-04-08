@@ -332,9 +332,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .set(phoneOrderData);
 
     getCustomerPhoneOrder();
-      "CREATED_AT":  DateTime.now(),
 
-  };
     if (compressedImage != null) {
     phoneOrderData['image'] = Blob(compressedImage!);
 
