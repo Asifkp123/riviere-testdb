@@ -152,7 +152,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                     sizedBoxWT5,
                                     Text_Widget(
-                                      text: "Transfer To : Route ${item.routeNumber}",
+                                      text: item.transferTo == "Sales Executive"
+                                          ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.routeNumber}",
                                       fontSize: font15,
                                       fontweight: wt500,
                                     ),
@@ -205,6 +207,17 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         backgroundColor: warehouseinnerCardBackground ?? greenFFCC,
                       ),
                       sizedBoxHT10,
+                      value1.isloadingApprove
+                  ? Center(
+                  child: SizedBox(
+                  height: 30,
+                  width: 30,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: blue8ED0,
+                  ),
+                ),
+                ):
                       PrimaryButton_Widget(
                         text: isApproving ? 'Approved' : 'Approve',
                         backgroundColor: blue8ED0,
@@ -282,7 +295,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                     sizedBoxWT5,
                                     Text_Widget(
-                                      text: "Transfer To : Route ${item.routeNumber}",
+                                      text: item.transferTo == "Sales Executive"
+                                          ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.routeNumber}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
@@ -415,7 +430,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                     sizedBoxWT5,
                                     Text_Widget(
-                                      text: "Transfer To : Route ${item.routeNumber}",
+                                      text: item.transferTo == "Sales Executive"
+                                          ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.routeNumber}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
