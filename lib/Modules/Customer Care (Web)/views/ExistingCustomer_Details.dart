@@ -287,8 +287,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       onTap: () {
                                         // admin. clearselectedProducts();
                                         // admin.getAllProducts();
+
+
                                         callNext(
-                                            PhoneOrderPage_CustomerCareWeb(region: region,),
+                                            PhoneOrderPage_CustomerCareWeb(region: region,cusID: customer,docID: "",isEdit: false,),
                                             context);
                                       },
                                       child: Container(
@@ -352,6 +354,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             );
                                           },
                                         );
+
                                       },
                                       child: Container(
                                         height: height / 14,

@@ -8,11 +8,14 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import '../../../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../../../widgets/widget_for_customer_care_manager.dart';
 
 class PhoneordersForAssignedtabs extends StatelessWidget {
@@ -1264,8 +1267,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                                           width / 10),
                                                     },
                                                     children: List.generate(
-                                                        tValue.pendingTaskList
-                                                            .length, (index) {
+                                                        tValue.pendingTaskList.length, (index) {
                                                       var activity = tValue
                                                           .pendingTaskList[index];
                                                       Color colorRow = index
@@ -1597,34 +1599,59 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                                               ),
                                                             ),
                                                           ),
-                                                          TableCell(
-                                                            child: Container(
-                                                              alignment: Alignment
-                                                                  .centerLeft,
-                                                              height: height /
-                                                                  15,
-                                                              child: Container(
-                                                                width: width /
-                                                                    18,
-                                                                height: height /
-                                                                    26,
-                                                                decoration: BoxDecoration(
-                                                                  color: Colors
-                                                                      .blueAccent,
-                                                                  borderRadius: BorderRadius
-                                                                      .circular(
-                                                                      8),
+                                                          Consumer<CustomerCareWebMainProvider>(
+                                                            builder: (context,value2,child) {
+                                                              return TableCell(
+
+                                                                child: InkWell(
+                                                              onTap: () async {
+                                                              print("herererer");
+
+                                                                  var result =   await value2.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                                  if (result != null && value2.customerDetails != null) {
+                                                                  String? region1 = result['REGION']; // Extract region from result
+                                                                  String? cusID = result['CUSTOMER_ID']; // Extract region from result
+
+                                                                  callNext(
+                                                                      PhoneOrderPage_CustomerCareWeb(region: region1!,
+                                                                        cusID: cusID!,
+                                                                        docID:activity.id ,
+                                                                        isEdit: true,),
+                                                                      context);
+                                                                  print(activity.id+"asdasdasdasd");
+}
+                                                              value2. updatePhoneOrder(activity);
+                                                                                                                    },
+                                                                  child: Container(
+                                                                    alignment: Alignment
+                                                                        .centerLeft,
+                                                                    height: height /
+                                                                        15,
+                                                                    child: Container(
+                                                                      width: width /
+                                                                          18,
+                                                                      height: height /
+                                                                          26,
+                                                                      decoration: BoxDecoration(
+                                                                        color: Colors
+                                                                            .blueAccent,
+                                                                        borderRadius: BorderRadius
+                                                                            .circular(
+                                                                            8),
+                                                                      ),
+                                                                      child: Center(
+                                                                          child: Text_Widget(
+                                                                            text: "Edit",
+                                                                            fontSize: width /
+                                                                                135,
+                                                                            color: Colors
+                                                                                .white,)
+                                                                      ),
+                                                                    ),
+                                                                  ),
                                                                 ),
-                                                                child: Center(
-                                                                    child: Text_Widget(
-                                                                      text: "Edit",
-                                                                      fontSize: width /
-                                                                          135,
-                                                                      color: Colors
-                                                                          .white,)
-                                                                ),
-                                                              ),
-                                                            ),
+                                                              );
+                                                            }
                                                           ),
                                                           TableCell(
                                                             child: Container(

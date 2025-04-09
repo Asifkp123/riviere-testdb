@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 
@@ -11,6 +12,7 @@ import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
+import '../../../store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 
@@ -19,22 +21,13 @@ class InventoryStoreOperator extends StatelessWidget {
   TextEditingController routeController = TextEditingController();
   bool isInitialized = false;
 
+
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!isInitialized) {
-        final provider =
-            Provider.of<DbProviderForStoreOperator>(context, listen: false);
-
-        final DateTime today = DateTime.now();
-        provider.fromDate = today;
-        provider.toDate = today;
-        isInitialized = true;
-      }
-    });
     final width = MediaQuery.of(context).size.width;
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value1, child) {
+          final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
       List<String> allColumns = [
         'Date',
         'Time',
@@ -382,8 +375,7 @@ class InventoryStoreOperator extends StatelessWidget {
                       else if (value1.tableData.isEmpty)
                         Center(child: Text("No data available"))
                       else
-                        _buildDataTable(
-                            value1.getTableColumns(), value1.tableData)
+                          _buildDashboardContent(provider, context),
                     ],
                   );
                 }),
@@ -395,6 +387,82 @@ class InventoryStoreOperator extends StatelessWidget {
     });
   }
 }
+
+
+Widget _buildDashboardContent(DashboardScreenProviderForStoreManager provider, BuildContext context) {
+  return Column(
+    children: [
+
+      _buildDataTable(provider),
+    ],
+  );
+}
+Widget _buildDataTable(DashboardScreenProviderForStoreManager provider) {
+  if (provider.isLoading) {
+    return const Center(child: CircularProgressIndicator());
+  }
+
+  if (provider.tableRows.isEmpty) {
+    return const Center(child: Text('No data available'));
+  }
+
+
+  return Padding(
+    padding: const EdgeInsets.all(0),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.vertical,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dividerThickness: 0.10,
+          border: TableBorder(
+            horizontalInside: BorderSide(
+              color: Colors.grey[300]!.withOpacity(0.2),
+              width: 1,
+            ),
+            verticalInside: BorderSide(
+              color: Colors.grey[300]!.withOpacity(0.7),
+              width: 1,
+            ),
+            top: BorderSide(color: Colors.grey[300]!.withOpacity(0.7), width: 1),
+            bottom: BorderSide(color: Colors.grey[300]!.withOpacity(0.7), width: 1),
+            left: BorderSide(color: Colors.grey[300]!.withOpacity(0.7), width: 1),
+            right: BorderSide(color: Colors.grey[300]!.withOpacity(0.7), width: 1),
+          ),
+
+          columns: provider.tableColumns.map((label) {
+            return DataColumn(
+              label: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+              ),
+            );
+          }).toList(),
+          rows: provider.tableRows.map((row) {
+            return DataRow(
+              cells: row.map((cellData) {
+                return DataCell(
+                  Text(
+                    cellData,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                );
+              }).toList(),
+            );
+          }).toList(),
+          headingRowColor: MaterialStateProperty.resolveWith((states) => const Color(0xFF008ED0)),
+          dataRowColor: MaterialStateProperty.resolveWith((states) => Colors.white),
+        ),
+      ),
+    ),
+  );
+}
+
+
 
 
 Widget buildDateField(String label, bool isFromDate, BuildContext context) {
@@ -441,119 +509,6 @@ Widget buildDateField(String label, bool isFromDate, BuildContext context) {
   );
 }
 
-
-List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
-  return rowData
-      .asMap()
-      .map((index, row) {
-        // Print for debugging
-        print(
-            "Processing row: $row with length ${row.length}, columnCount: $columnCount");
-
-        List<String> displayRow = List.from(row);
-
-        // Check if this is a footer row (Total row)
-        bool isFooterRow = row.isNotEmpty && row[0] == 'Total';
-
-        // Add serial number column (SL)
-        if (isFooterRow) {
-          displayRow.insert(0, ""); // Empty SL cell for Total row
-        } else {
-          displayRow.insert(0, (index + 1).toString());
-        }
-
-        // Ensure row has the correct number of cells
-        while (displayRow.length < columnCount) {
-          displayRow.add('');
-        }
-
-        // Create cells for the row
-        List<DataCell> cells = displayRow.map((cellData) {
-          return DataCell(
-            Text_Widget(
-              text: cellData,
-              fontSize: font14,
-              color: isFooterRow ? black2129 : black2129,
-            ),
-          );
-        }).toList();
-
-        return MapEntry(
-          index,
-          DataRow(
-            color: MaterialStateProperty.resolveWith(
-              (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
-            ),
-            cells: cells,
-          ),
-        );
-      })
-      .values
-      .toList();
-}
-
-List<DataColumn> buildDataColumns(List<String> columnLabels) {
-  print("Building columns: $columnLabels");
-
-  return [
-    DataColumn(
-        label: Text_Widget(
-            text: "SL",
-            fontSize: 16,
-            fontweight: FontWeight.w500,
-            color: whiteFFFF)),
-    ...columnLabels.map((label) {
-      return DataColumn(
-        label: Text_Widget(
-          text: label,
-          fontSize: font16,
-          fontweight: wt500,
-          color: whiteFFFF,
-        ),
-      );
-    }).toList(),
-  ];
-}
-
-Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
-  // Add SL column to the column count
-  int columnCount = columns.length + 1;
-
-  // Print for debugging
-  print("Building table with columns: $columns");
-  print("Number of columns in header: $columnCount");
-  print("Number of rows: ${rows.length}");
-
-  // Process rows to ensure each row has the correct number of cells
-  List<List<String>> processedRows = rows.map((row) {
-    print("Original row: $row with length ${row.length}");
-
-    List<String> newRow = List.from(row);
-
-    // Ensure the row has the right number of cells (excluding SL column which is added later)
-    while (newRow.length < columns.length) {
-      newRow.add('');
-    }
-    if (newRow.length > columns.length) {
-      newRow = newRow.sublist(0, columns.length);
-    }
-
-    print("Processed row: $newRow with length ${newRow.length}");
-    return newRow;
-  }).toList();
-
-  return SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: DataTable(
-      dividerThickness: 0,
-      border: TableBorder.all(color: whiteF7F7),
-      columns: buildDataColumns(columns),
-      rows: buildDataRows(processedRows, columnCount),
-      headingRowColor: MaterialStateProperty.resolveWith((states) => blue8ED0),
-      dataRowColor: MaterialStateProperty.resolveWith((states) => whiteFFFF),
-    ),
-  );
-}
 
 
 class SalesExecutiveDropdown extends StatefulWidget {

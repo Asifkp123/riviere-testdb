@@ -1340,21 +1340,29 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       },
                     ),
 
-
-                    sizedBoxHT5,
-                      Row(
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(26)),
-                            child: Text_Widget(
-                              text: 'Other Items',
-                              fontSize: font10,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context3, provider, child) {
+                          return  provider.petBottleList
+                              .where((product) => product.isSelected)
+                              .toList().isNotEmpty?
+                            Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Row(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(26)),
+                                  child: Text_Widget(
+                                    text: 'Other Items',
+                                    fontSize: font10,
+                                    color: blue3F9D,
+                                  ),
+                                ),
+                              ],
+                                                        ),
+                            ):const SizedBox.shrink();
+                        }
                       ),
                       sizedBoxHT5,
                       // Consumer<SalesExecutiveProvider>(
@@ -1386,15 +1394,15 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       // ),
                       Consumer<SalesExecutiveProvider>(
                         builder: (context3, provider, child) {
-                          final selectedProducts = provider.petBottleList
-                              .where((product) => product.isSelected)
-                              .toList();
-
                           return ListView.builder(
                             shrinkWrap: true,
-                            itemCount: selectedProducts.length,
+                            itemCount: provider.petBottleList
+                                .where((product) => product.isSelected)
+                                .toList().length,
                             itemBuilder: (BuildContext context55, int index) {
-                              final item = selectedProducts[index];
+                              final item = provider.petBottleList
+                                  .where((product) => product.isSelected)
+                                  .toList()[index];
                               final totalPrice = (item.price * item.salesCount).toStringAsFixed(2);
 
                               return Padding(
@@ -1417,7 +1425,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           );
                         },
                       ),
-
                       Consumer<SalesExecutiveProvider>(
                           builder: (context3,provider,child) {
                             return ListView.builder(
@@ -1659,7 +1666,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   }
                                 });
                               }
-
                             }
                           }
                           ),

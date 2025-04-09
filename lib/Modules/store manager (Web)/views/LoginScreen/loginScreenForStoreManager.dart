@@ -252,7 +252,7 @@ class _LoginForm extends StatelessWidget {
             if (authProvider.isOtpSent) {
               await authProvider.login(context);
 
-              bool loginSuccess = await value.loginStoreManager(context1);
+              bool loginSuccess = await value.checkStoreManger(context1);
 
               if (loginSuccess) {
                 print("Login successful. User data loaded.");

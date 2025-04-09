@@ -11,6 +11,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide Dropdown
 import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
 
 class PendingTasksProvider with ChangeNotifier {
@@ -650,22 +651,128 @@ class PendingTasksProvider with ChangeNotifier {
         }
       }
 
-      String fiveGallonCount = "";
+      // String fiveGallonCount = "";
+      //
+      // if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+      //   var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+      //   int bottleCount = fiveGallonData["COUNT"] ?? 0;
+      //
+      //   fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
+      //   print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      // } else {
+      //   print("No Five Gallon Bottle data found.");
+      // }
+      //
+      // String deliveryDate = "-";
+      // if (map["DELIVARY_DATE"] != null) {
+      //   deliveryDate = map["DELIVARY_DATE"]??"-";
+      // }
 
-      if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+      // Counters
+      int newCustomerFiveGallonTotal = 0;
+      int existingCustomerFiveGallonTotal = 0;
+      int newCustomerMiniDispenserTotal = 0;
+      int existingCustomerMiniDispenserTotal = 0;
+      // Get customer status
+      String callType = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+
+      // Five Gallon Bottle Count
+      int fiveGallonCount = 0;
+      if (map.containsKey("FIVE_GALLON_BOTTLE")) {
         var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
-        int bottleCount = fiveGallonData["COUNT"] ?? 0;
+        fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"].toString()) ?? 0;
+        if (callType == "NEW CUSTOMER") {
+          newCustomerFiveGallonTotal += fiveGallonCount;
+        } else {
+          existingCustomerFiveGallonTotal += fiveGallonCount;
+        }
+      }
 
-        fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
-        print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      int miniDispenserCount = 0;
+
+      if (map.containsKey("PRODUCTS")) {
+        var products = map["PRODUCTS"];
+        if (products is Map) {
+          products.forEach((key, value) {
+            // Case insensitive check for any product containing "mini" and "dispenser"
+            if (key.toString().toLowerCase().contains("mini") &&
+                key.toString().toLowerCase().contains("dispenser")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+          });
+        }
+      }
+
+
+
+      if (callType == "NEW CUSTOMER") {
+        newCustomerMiniDispenserTotal += miniDispenserCount;
       } else {
-        print("No Five Gallon Bottle data found.");
+        existingCustomerMiniDispenserTotal += miniDispenserCount;
       }
 
-      String deliveryDate = "-";
-      if (map["DELIVARY_DATE"] != null) {
-        deliveryDate = map["DELIVARY_DATE"]??"-";
+
+      int bottleRack = 0;
+      int hotcoolDispenser = 0;
+
+      if (map.containsKey("PRODUCTS")) {
+        var products = map["PRODUCTS"];
+        if (products is Map) {
+          products.forEach((key, value) {
+            String lowerKey = key.toString().toLowerCase();
+
+            // MINI DISPENSER
+            if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+
+            // HOT AND COOL DISPENSER
+            else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                hotcoolDispenser = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+
+            // BOTTLE RACK
+            else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                bottleRack = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+          });
+        }
       }
+      String deliveryDate = "-";
+      if (map["DELIVERY_DATE"] != null) {
+        deliveryDate = map["DELIVARY_DATE"] ?? "-";
+      }
+
+
+      bool isUrgentOrder=false;
+      if(map["URGENT_ORDER"] !=null){
+        isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
+      }
+      List<SelectedProduct> selectedProductsForCC = [];
+
+      if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+        Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+        productsMap.forEach((productId, productData) {
+          selectedProductsForCC.add(
+            SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+          );
+        });
+      }
+
+
+
 
 
       dynamic imageData = map["image"];
@@ -688,6 +795,12 @@ class PendingTasksProvider with ChangeNotifier {
         } catch (e) {
           print("Error handling image data: $e");
         }
+      }
+
+      String phoneOrderDeliveryDate = "-";
+      if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+
       }
 
       pendingTaskList.add(ActivityModel(
@@ -733,8 +846,10 @@ class PendingTasksProvider with ChangeNotifier {
           map["LOCATION"]??"-",
           map["STREET_NAME"]??"-",
           map["MAIN_ROAD"]??"-",
-          fiveGallonCount,
-          map["QUANTITY"]??"-",
+        fiveGallonCount.toString(),
+        miniDispenserCount.toString(),
+        bottleRack.toString(),
+        hotcoolDispenser.toString(),
           deliveryDate,
           map["CUSTOMER_STATUS"]??"-",
           map["VACATION_NEXT_DELIVERY_DATE"]??"-",
@@ -746,6 +861,10 @@ class PendingTasksProvider with ChangeNotifier {
         map["NEW_CUSTOMERCATEGORY"]??"-",
         map["NEW_BUILDINGNAME"]??"-",
         map["NEW_CUSTOMERNAME"]??"-",
+          selectedProductsForCC,
+          isUrgentOrder,
+          phoneOrderDeliveryDate
+
 
       ));
 
@@ -1227,5 +1346,8 @@ class PendingTasksProvider with ChangeNotifier {
     notifyListeners();
     print("======= RESET COMPLETE =======");
   }
+
+
+
 
 }

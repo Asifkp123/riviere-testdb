@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:riviere/Models/newProductModel.dart';
+
+import 'modals.dart';
+
 
 class ActivityModel{
   int sl;
@@ -46,6 +50,8 @@ class ActivityModel{
   String mainRoad;
   String fiveGallon;
   String minidispenser;
+  String bottleRack;
+  String hotcoolDispenser;
   String deliveryDate;
   String customerStatus;
   String customerNextDeliveryDate;
@@ -58,6 +64,12 @@ class ActivityModel{
   String newCustomerCategory;
   String newBuildingName;
   String newCustomerName;
+  List<SelectedProduct> productModel;
+  bool urgentOrder;
+  String phoneOrderDeliveryDate;
+
+
+
 
 
 
@@ -107,6 +119,8 @@ class ActivityModel{
       this.mainRoad,
       this.fiveGallon,
       this.minidispenser,
+      this.bottleRack,
+      this.hotcoolDispenser,
       this.deliveryDate,
       this.customerStatus,
       this.customerNextDeliveryDate,
@@ -118,6 +132,10 @@ class ActivityModel{
       this.newCustomerCategory,
       this.newBuildingName,
       this.newCustomerName,
+      this.productModel,
+      this.urgentOrder,
+      this.phoneOrderDeliveryDate,
+
 
       );
 

@@ -13,10 +13,13 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widg
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../Widgets/AssignCheckBoxForCustomer.dart';
+import '../../modalClass/jobRoles.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
-  String region;
-  PhoneOrderPage_CustomerCareWeb({super.key,required this.region});
+  String region,cusID,docID;
+ bool isEdit;
+  PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID,required this.docID,required this.isEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -410,7 +413,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       ),
 
                       sizedBoxHT10,
-                      const AssignToCheckbox(),
+                       const Assigncheckboxforcustomer(),
+
                       sizedBoxHT15,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -437,68 +441,73 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           ),
                           sizedBoxWT10,
                           Expanded(
-                            child: InkWell(
-                              onTap: () {
-                                if (!value.isSalesmanSelected &&
-                                    !value.isSalesManagerSelected &&
-                                    !value.isSalesExecutiveSelected &&
-                                    !value.isBranchManagerSelected &&
-                                    !value.isCallCenterSelected) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content:
-                                          Text("Please select a user type"),
-                                      backgroundColor: Colors.red,
+                            child: Consumer<CustomerCareWebMainProvider>(
+                              builder: (context,value1,child) {
+                                return InkWell(
+                                  onTap: () {
+                                    final selectedJobRoll = value1.jobRollsList.firstWhere(
+                                          (role) => role.isJobRollSelected == true,
+                                      orElse: () => JobRolls(
+                                          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+                                    );
+
+                                    if (!selectedJobRoll.isJobRollSelected) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Please select a user type"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    } else if (value.selectedProducts.isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Please add at least one product"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    } else if (value.selectedDate == null ||
+                                        value.selectedDate.toString().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Please select a date"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    } else if (value.radioVal.isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Please select a payment method"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    } else {
+                                      value.addCustomerPhoneOrder(isEdit, docID, cusID, context);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Order placed successfully"),
+                                          backgroundColor: Colors.green,
+                                        ),
+                                      );
+                                      back(context);
+                                    }
+                                  },
+                                  child: Container(
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: blue3F9D,
+                                      borderRadius: BorderRadius.circular(25),
                                     ),
-                                  );
-                                } else if (value.selectedProducts.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            "Please add at least one product"),
-                                        backgroundColor: Colors.red),
-                                  );
-                                } else if (value.selectedDate == null ||
-                                    value.selectedDate.toString().isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text("Please select a date"),
-                                        backgroundColor: Colors.red),
-                                  );
-                                } else if (value.radioVal.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            "Please select a payment method"),
-                                        backgroundColor: Colors.red),
-                                  );
-                                } else {
-                                  value.addCustomerPhoneOrder();
-                                  value.clearPhoneOrder();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content:
-                                            Text("Order placed successfully"),
-                                        backgroundColor: Colors.green),
-                                  );
-                                  back(context);
-                                }
-                              },
-                              child: Container(
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: "Submit",
-                                    fontSize: font11,
-                                    fontweight: wt600,
-                                    color: whiteFFFF,
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: "Submit",
+                                        fontSize: font11,
+                                        fontweight: wt600,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
+                                );
+                              }
                             ),
                           ),
                         ],

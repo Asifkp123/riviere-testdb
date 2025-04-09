@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
@@ -44,8 +45,7 @@ class PendingOrderDetailCard extends StatelessWidget {
               showCustomSnackBar(context);
               return;
             }
-
-            salesmanPro.customerDetailsLoader(true); // Set loading state
+            salesmanPro.customerDetailsLoader(true);
             salesmanPro.toggleDismiss();
 
             try {
@@ -58,7 +58,6 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.clearCancelAgreement();
                   salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.notifyAgreementPdf(false);
-
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
                     salesmanPro.showOtherProducts(customerDetailsModel);
@@ -74,7 +73,8 @@ class PendingOrderDetailCard extends StatelessWidget {
                       ),
                       context,
                     );
-                  } else {
+                  }
+                  else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Customer details not found')),
                     );
@@ -213,6 +213,196 @@ class PendingOrderDetailCard extends StatelessWidget {
   }
 }
 
+class PendingOrderDetailForDriver extends StatelessWidget {
+  EnquiryModel items;
+  final List<String>? ordersCount;
+  final String? customerName;
+  final bool isFromSalesmanRoute;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  PendingOrderDetailForDriver({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Consumer3<SalesManProvider,SalesmenHomescreenProvider,DriverProvider>(
+      builder: (context12,salesmanPro,salesmanHomePro,driverPro,child) {
+        return InkWell(
+          onTap: () async {
+            if (salesmanPro.customerDetailsLoading) {
+              showCustomSnackBar(context);
+              return;
+            }
+            salesmanPro.customerDetailsLoader(true);
+            salesmanPro.toggleDismiss();
+
+            try {
+              switch (driverPro.currentTabAssigned) {
+                case "Pending":
+                  salesmanPro.toggleDismiss();
+                  salesmanPro.clearExtraAgreementControllers();
+                  salesmanPro.clearReturnControllers();
+                  salesmanPro.clearLostControllers();
+                  salesmanPro.clearCancelAgreement();
+                  salesmanPro.clearSaleDetailsControllers();
+                  salesmanPro.notifyAgreementPdf(false);
+                  var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                  if (customerDetailsModel != null) {
+                    salesmanPro.showOtherProducts(customerDetailsModel);
+                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                    salesmanPro.notifySalesShowCount(customerDetailsModel);
+
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '',
+                      ),
+                      context,
+                    );
+                  }
+                  else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Customer details not found')),
+                    );
+                  }
+                  break;
+                case "Completed":
+                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  break;
+                case "Cancelled":
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  break;
+                default:
+                  break;
+              }
+            } catch (error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error: ${error.toString()}')),
+              );
+            } finally {
+              salesmanPro.customerDetailsLoader(false); // Ensure loader resets
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: whiteFFFF,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Left Section: Customer Category
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            CupertinoIcons.person,
+                            color: blue3F9D,
+                            size: 13,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            child: Text_Widget(
+                              text: items.customerCategory,
+                              fontSize: font11,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Right Section: Icons Row
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (items.recentlyAdded == "YES")
+                            const Icon(
+                              Icons.circle,
+                              size: 13.5,
+                              color: greenCF08,
+                            ),
+                          if (items.dndStatus == "YES")
+                            const Icon(
+                              Icons.remove_circle,
+                              size: 13.5,
+                              color: red30000,
+                            ),
+                          if (items.vacationStatus == "YES")
+                            CircleAvatar(
+                              radius: 6,
+                              backgroundColor: yellowD200,
+                              child: Center(
+                                child: Image.asset(
+                                  'assets/icons/markVacation_Img.png',
+                                  color: whiteFFFF,
+                                  fit: BoxFit.cover,
+                                  scale: 6,
+                                ),
+                              ),
+                            ),
+
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.corporate_fare_outlined,
+                          color: black0000,
+                          size: 24,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: SizedBox(
+                            width: width*.76,
+                            child: Text_Widget(
+                              text: items.buildingName,
+                              fontSize: font14,
+                              fontweight: wt500,
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+
+                  ],
+                ),
+                CustomerCardWidget(items: items,
+                )
+              ],
+            ),
+          ),
+        );
+      }
+    );
+  }
+}
+
 // pending list for phone order
 class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
   String addedById;
@@ -266,7 +456,6 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 const SnackBar(content: Text('Customer details not found')),
               );
             }
-
             },
           child: Container(
             width: double.infinity,

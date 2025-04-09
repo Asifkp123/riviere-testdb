@@ -14,11 +14,13 @@ class NavBarScreen_Driver extends StatelessWidget {
   String userName;
   String userId;
   String userPhone;
+  String userRouteNumber;
   NavBarScreen_Driver({
     super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
+    required this.userRouteNumber,
   });
 
   @override
@@ -37,7 +39,7 @@ class NavBarScreen_Driver extends StatelessWidget {
       SalesmanAssignedHomeScreen(
         userId: userId,
         userPhone: userPhone,
-        userName: userName,
+        userName: userName, userRouteNumber: userRouteNumber,
       ),
       InventoryReport_driver(),
     ];
@@ -74,7 +76,23 @@ class NavBarScreen_Driver extends StatelessWidget {
           ),
           child: BottomNavigationBar(
             currentIndex: driverProvider.selectedIndex,
-            onTap: driverProvider.setSelectedIndex,
+            // onTap: driverProvider.setSelectedIndex,
+            onTap: (index){
+              value.setSelectedIndex(index);
+              switch(index){
+                case 1:
+                  // value. getApprovedStockTransfers();
+                  break;
+                case 2:
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
+                  value.clearSharedDataCt();
+                  break;
+              }
+
+            },
             backgroundColor: whiteFFFF,
             selectedLabelStyle: TextStyle(
                 color: whiteFFFF,
@@ -107,25 +125,20 @@ class NavBarScreen_Driver extends StatelessWidget {
               BottomNavigationBarItem(
                 icon:
                     Consumer<DriverProvider>(builder: (context1, value, child) {
-                  return InkWell(
-                    onTap: () {
-                      value.getApprovedStockTransfers();
-                    },
-                    child: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color: driverProvider.selectedIndex == 1
-                              ? blue3F9D
-                              : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          color: driverProvider.selectedIndex == 1
-                              ? whiteFFFF
-                              : black0000,
-                          scale: 2.5,
-                          'assets/icons/stockTransfer_Icon.png'),
-                    ),
+                  return Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: driverProvider.selectedIndex == 1
+                            ? blue3F9D
+                            : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        color: driverProvider.selectedIndex == 1
+                            ? whiteFFFF
+                            : black0000,
+                        scale: 2.5,
+                        'assets/icons/stockTransfer_Icon.png'),
                   );
                 }),
                 label: 'Stock Transfer',

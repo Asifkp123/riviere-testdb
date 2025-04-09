@@ -140,11 +140,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   var item = value1.approvedLoadedList[index];
                   final bool isApproving = value1.isItemBeingApproved(item.id??"");
 
-
-                  // DateTime addedDate = DateTime.parse(item.addedDate??'no date');
-                  // String formattedDate = "${addedDate.day}/${addedDate.month}/${addedDate.year}";
-                  // String formattedTime = "${addedDate.hour}:${addedDate.minute.toString().padLeft(2, '0')} ${addedDate.hour >= 12 ? 'PM' : 'AM'}";
-
+                  DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                  String formattedDate = value1.formatDateForUI(addedDate);
+                  String formattedTime = value1.formatTimeForUI(addedDate);
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                     decoration: BoxDecoration(
@@ -173,14 +171,16 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                       Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                       sizedBoxWT5,
                                       Text_Widget(
-                                        text: "Transfer To : Route ${item.routeNumber}",
+                                        text: item.transferTo == "Sales Executive"
+                                            ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                            : "Transfer To: Route ${item.routeNumber}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
                                     ],
                                   ),
                                   Text_Widget(
-                                    text: "formattedDate",
+                                    text: formattedDate,
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -198,7 +198,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                     color: red30000,
                                   ),
                                   Text_Widget(
-                                    text: "formattedTime",
+                                    text: formattedTime,
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -271,12 +271,10 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   var item = value1.approvedLoadedAndUnloadedList[index];
                   final bool isApproving = value1.isItemBeingApproved(item.id??"");
 
-                  //
-                  // DateTime addedDate = DateTime.parse(item.addedDate??'no date');
-                  // String formattedDate = "${addedDate.day}/${addedDate.month}/${addedDate.year}";
-                  // String formattedTime = "${addedDate.hour}:${addedDate.minute.toString().
-                  // padLeft(2, '0')} ${addedDate.hour >= 12 ? 'PM' : 'AM'}";
 
+                  DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                  String formattedDate = value1.formatDateForUI(addedDate);
+                  String formattedTime = value1.formatTimeForUI(addedDate);
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                     decoration: BoxDecoration(
@@ -305,14 +303,16 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                       Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                       sizedBoxWT5,
                                       Text_Widget(
-                                        text: "Transfer To : Route ${item.routeNumber}",
+                                        text: item.transferTo == "Sales Executive"
+                                            ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                            : "Transfer To: Route ${item.routeNumber}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
                                     ],
                                   ),
                                   Text_Widget(
-                                    text: "formattedDate",
+                                    text: formattedDate,
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -330,7 +330,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                     color: red30000,
                                   ),
                                   Text_Widget(
-                                    text: "formattedTime",
+                                    text: formattedTime,
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -405,12 +405,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                 itemBuilder: (context, index) {
                   var item = value1.approvedUnloadedList[index];
 
-                  //
-                  // DateTime addedDate = DateTime.parse(item.addedDate??'no date');
-                  // String formattedDate = "${addedDate.day}/${addedDate.month}/${addedDate.year}";
-                  // String formattedTime = "${addedDate.hour}:${addedDate.minute.toString().
-                  // padLeft(2, '0')} ${addedDate.hour >= 12 ? 'PM' : 'AM'}";
-
+                  DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                  String formattedDate = value1.formatDateForUI(addedDate);
+                  String formattedTime = value1.formatTimeForUI(addedDate);
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                     decoration: BoxDecoration(
@@ -439,14 +436,16 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                       Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                       sizedBoxWT5,
                                       Text_Widget(
-                                        text: "Transfer To : Route ${item.routeNumber}",
+                                        text: item.transferTo == "Sales Executive"
+                                            ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                            : "Transfer To: Route ${item.routeNumber}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
                                     ],
                                   ),
                                   Text_Widget(
-                                    text: "formattedDate",
+                                    text: formattedDate,
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -464,7 +463,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                     color: red30000,
                                   ),
                                   Text_Widget(
-                                    text: "formattedTime",
+                                    text: formattedTime,
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
