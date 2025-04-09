@@ -420,14 +420,14 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: SplashScreen(),
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
-            // home: SplashScreenForDriver(),
+            home: SplashScreenForDriver(),
           );
         });
   }
