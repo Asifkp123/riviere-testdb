@@ -98,7 +98,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             // Call functions based on tab index
                             if (index == 0) {
                               // Pending tab clicked
-                              provider.getStockTransferPending();
+                              // provider.getStockTransferPending();
                             } else if (index == 1) {
                               // Approved tab clicked
                               provider.getStockTransferApproved();

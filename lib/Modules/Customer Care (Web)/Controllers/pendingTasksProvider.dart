@@ -751,7 +751,7 @@ class PendingTasksProvider with ChangeNotifier {
         }
       }
       String deliveryDate = "-";
-      if (map["DELIVARY_DATE"] != null) {
+      if (map["DELIVERY_DATE"] != null) {
         deliveryDate = map["DELIVARY_DATE"] ?? "-";
       }
 
@@ -795,6 +795,12 @@ class PendingTasksProvider with ChangeNotifier {
         } catch (e) {
           print("Error handling image data: $e");
         }
+      }
+
+      String phoneOrderDeliveryDate = "-";
+      if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+
       }
 
       pendingTaskList.add(ActivityModel(
@@ -855,10 +861,9 @@ class PendingTasksProvider with ChangeNotifier {
         map["NEW_CUSTOMERCATEGORY"]??"-",
         map["NEW_BUILDINGNAME"]??"-",
         map["NEW_CUSTOMERNAME"]??"-",
-
           selectedProductsForCC,
-          isUrgentOrder
-
+          isUrgentOrder,
+          phoneOrderDeliveryDate
 
 
       ));

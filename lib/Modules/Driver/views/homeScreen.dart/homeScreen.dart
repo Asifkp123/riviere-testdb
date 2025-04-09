@@ -92,19 +92,16 @@ class HomeScreen_Driver extends StatelessWidget {
                   return Center(child: Text("Error: ${snapshot.error}"));
                 }
 
-                if (!snapshot.hasData ||
-                    (snapshot.data!['loadedOnly']!.isEmpty &&
-                        snapshot.data!['unloadedOnly']!.isEmpty &&
-                        snapshot.data!['loadedAndUnloaded']!.isEmpty)) {
-                  return Center(child: Text("No stock transfer data available"));
-                }
-
                 // Calculate net inventory from all transfers
-                List<StockTransferClass> allTransfers = [
-                  ...snapshot.data!['loadedOnly']!,
-                  ...snapshot.data!['unloadedOnly']!,
-                  ...snapshot.data!['loadedAndUnloaded']!
-                ];
+                List<StockTransferClass> allTransfers = [];
+
+                if (snapshot.hasData) {
+                  allTransfers = [
+                    ...snapshot.data!['loadedOnly'] ?? [],
+                    ...snapshot.data!['unloadedOnly'] ?? [],
+                    ...snapshot.data!['loadedAndUnloaded'] ?? []
+                  ];
+                }
 
                 Map<String, dynamic> netInventory = value.calculateNetInventory(allTransfers);
 
@@ -115,6 +112,41 @@ class HomeScreen_Driver extends StatelessWidget {
                 // Convert maps to lists for ListView
                 List<MapEntry<String, int>> petBottlesList = petBottlesMap.entries.toList();
                 List<MapEntry<String, int>> accessoriesList = accessoriesMap.entries.toList();
+
+          // body: FutureBuilder<Map<String, List<StockTransferClass>>>(
+          //     future: value.getStoreOperatorAddedStockTransfer(),
+          //     builder: (context, snapshot) {
+          //       if (snapshot.connectionState == ConnectionState.waiting) {
+          //         return Center(child: CircularProgressIndicator());
+          //       }
+          //
+          //       if (snapshot.hasError) {
+          //         return Center(child: Text("Error: ${snapshot.error}"));
+          //       }
+          //
+          //       if (!snapshot.hasData ||
+          //           (snapshot.data!['loadedOnly']!.isEmpty &&
+          //               snapshot.data!['unloadedOnly']!.isEmpty &&
+          //               snapshot.data!['loadedAndUnloaded']!.isEmpty)) {
+          //         return Center(child: Text("No stock transfer data available"));
+          //       }
+          //
+          //       // Calculate net inventory from all transfers
+          //       List<StockTransferClass> allTransfers = [
+          //         ...snapshot.data!['loadedOnly']!,
+          //         ...snapshot.data!['unloadedOnly']!,
+          //         ...snapshot.data!['loadedAndUnloaded']!
+          //       ];
+          //
+          //       Map<String, dynamic> netInventory = value.calculateNetInventory(allTransfers);
+          //
+          //       // Get the PET bottles and accessories maps
+          //       Map<String, int> petBottlesMap = netInventory['petBottles'];
+          //       Map<String, int> accessoriesMap = netInventory['accessories'];
+          //
+          //       // Convert maps to lists for ListView
+          //       List<MapEntry<String, int>> petBottlesList = petBottlesMap.entries.toList();
+          //       List<MapEntry<String, int>> accessoriesList = accessoriesMap.entries.toList();
 
               return SingleChildScrollView(
                 child: Padding(
@@ -307,7 +339,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               ),
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '${netInventory["emptyBottles"]}',
+                                                  text:"Filled",
                                                   fontSize: font12,
                                                   color: whiteFFFF,
                                                 ),
@@ -335,7 +367,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                             children: [
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '20',
+                                                  text: '${netInventory["emptyBottles"]}',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,

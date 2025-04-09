@@ -246,23 +246,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   // selected Product add.........
 
-  void addCustomerPhoneOrder(bool isEdit,String docID,String customerId) async {
+  void addCustomerPhoneOrder(bool isEdit,String docID,String customerId,BuildContext context) async {
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+
+    print(customerId+"asdf.asda;s,d");
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
-if(isEdit){
+    String? type = prefs.getString('Designation');
+
+    if(isEdit){
   phoneOrderId=docID;
 }
-    String formattedDate = _selectedDate != null
-        ? DateFormat('dd/MM/yy').format(_selectedDate!)
+    print(phoneOrderId+"aaaaaaaaaaaaaaaa");
+    print(selectedDate);
+
+    String formattedDate = selectedDate != null
+        ? DateFormat('dd/MM/yy').format(selectedDate!)
         : '';
 
     // Convert selected products to map
     Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> selectedProducts) {
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProducts) {
-        productsMap[product.productName!] = {
+        print(product.productID!);
+        print("productID");
+        productsMap[product.productID!] = {
           'NAME': product.productName,
           'PRICE': product.productPrice,
           'TOTAL_PRICE': product.priceForFirebase,
@@ -272,14 +288,14 @@ if(isEdit){
       }
       return productsMap;
     }
-
-    // Create assigned list
-    List<String> assignedTo = [];
-    if (isSalesmanSelected) assignedTo.add('Salesman');
-    if (isSalesManagerSelected) assignedTo.add('Sales Manager');
-    if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
-    if (isBranchManagerSelected) assignedTo.add('Branch Manager');
-    if (isCallCenterSelected) assignedTo.add('Call Center');
+    //
+    // // Create assigned list
+    // List<String> assignedTo = [];
+    // if (isSalesmanSelected) assignedTo.add('Salesman');
+    // if (isSalesManagerSelected) assignedTo.add('Sales Manager');
+    // if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
+    // if (isBranchManagerSelected) assignedTo.add('Branch Manager');
+    // if (isCallCenterSelected) assignedTo.add('Call Center');
 
     // Get customer data
     DocumentSnapshot customerData = await FirebaseFirestore.instance
@@ -292,14 +308,17 @@ if(isEdit){
     Map<String, dynamic> phoneOrderData = {
       "PHONE_ORDER_ID": phoneOrderId,
       "DELIVERY_DATE": formattedDate,
+      "DELIVERY_DATE_MILLIES": selectedDate,
       "PRODUCTS": convertProductsToMap(selectedProductsForCC),
       "DOCUMENT_IMAGE": '',
       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
       "PAYMENT_TYPE": _radioVal,
       "CUSTOMER_MESSAGE": customerMessageController.text,
-      "ASSIGN_TO": assignedTo,
+      "ASSIGNED_TO": selectedRole,
+      "ADDED_ADMIN_TYPE": selectedRole,
       "ORDER_TIME": DateTime.now(),
       "CALL_TYPE": "PHONEORDER",
+      "PHONE_ORDER_DELIVERY_DATE": selectedDate,
 
       // Added customer fields
       'CUSTOMER_ID': customerId,
@@ -312,6 +331,10 @@ if(isEdit){
       'REGION': customerData['REGION'] ?? "-", // Using region passed to widget if not found in customerData
       'ROUTE': customerData['ROUTE'] ?? '',
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'LOCATION': customerData['LOCATION'] ?? '',
+      'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
+      'STREET_NAME': customerData['STREET_NAME'] ?? '',
+      'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
       'SEARCHABLE_FIELD': [
         customerData['NAME']?.toLowerCase() ?? '',
@@ -321,32 +344,31 @@ if(isEdit){
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
       'FORWARDED_BY_ID': forwardedById,
+      'ADDED_ADMIN_TYPE': type,
       'CREATED_AT': FieldValue.serverTimestamp(),
     };
 
-    await FirebaseFirestore.instance
-        .collection("PHONE_ORDER_CUSTOMER")
-        .doc(phoneOrderId)
-        .set(phoneOrderData);
 
-    await FirebaseFirestore.instance
-        .collection("CUSTOMER_CARE_LOGS")
-        .doc(phoneOrderId)
-        .set(phoneOrderData);
-
-    getCustomerPhoneOrder();
+    // getCustomerPhoneOrder();
 
     if (compressedImage != null) {
     phoneOrderData['image'] = Blob(compressedImage!);
 
     }
 
-
-     FirebaseFirestore.instance.collection("PHONE_ORDER_CUSTOMER").doc(phoneOrderId).set(phoneOrderData);
-     FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(phoneOrderData);
-     FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderData);
+    db.collection("PHONE_ORDER_CUSTOMER").doc(phoneOrderId).set(phoneOrderData,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(phoneOrderData,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderData,SetOptions(merge: true));
     // clearPhoneOrder();
-    // getCustomerPhoneOrder();
+    if(isEdit){
+      PendingTasksProvider pro =
+      Provider.of<PendingTasksProvider>(context, listen: false);
+
+      pro.fetchInitalPendingTasks("PHONEORDER");
+
+    }
+    clearPhoneOrder();
+
     notifyListeners();
   }
 
@@ -1586,12 +1608,45 @@ if(isEdit){
       print(searchController);
       errorMessage = '';
       notifyListeners();
-      // var querySnapshot =
-      //     await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
-      var querySnapshot = await db
-          .collection("customers_test")
-          .where("CUSTOMER_PHONE", isEqualTo: id)
-          .get();
+      var querySnapshot =
+          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      // var querySnapshot = await db
+      //     .collection("customers_test")
+      //     .where("CUSTOMER_PHONE", isEqualTo: id)
+      //     .get();
+      if (querySnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        customerDetails = data;
+        print(customerDetails!["CUSTOMER_ID"]);
+        print("datass:${data}");
+        notifyListeners();
+        return {
+          "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+          "REGION": customerDetails!["REGION"] as String?,
+        }; // Return both CUSTOMER_ID and REGION
+      } else {
+        customerDetails = null;
+        errorMessage = "Customer not found.";
+        notifyListeners();
+        return null; // Return null if no customer found
+      }
+    } catch (e) {
+      errorMessage = "Unable to fetch customer details.";
+      print("Unable to fetch the customerDetails");
+      notifyListeners();
+      return null; // Return null on error
+    }
+  }
+  Future<Map<String, String?>?> fetchCustomerDetailsNew(String id) async {
+    try {
+      print("Fetching");
+      print(searchController);
+      errorMessage = '';
+      notifyListeners();
+      var querySnapshot =
+          await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
+
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
@@ -2561,6 +2616,11 @@ if(isEdit){
           deliveryDate = map["DELIVARY_DATE"] ?? "-";
         }
 
+        String phoneOrderDeliveryDate = "-";
+        if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+          phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"] ?? "-";
+        }
+
         String fiveGallonCount = "";
 
         if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -2737,7 +2797,12 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           map["NEW_BUILDINGNAME"]??"-",
           map["NEW_CUSTOMERNAME"]??"-",
             selectedProductsForCC,
-            isUrgentOrder
+            isUrgentOrder,
+            phoneOrderDeliveryDate
+
+
+
+
 
 
         ));
@@ -4109,6 +4174,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+    String? type = prefs.getString('Designation');
+
 
     try {
       // Update vacation status
@@ -4170,6 +4237,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         '-doneVACATION_UPDATED_BY':
             forwardedById, // Consistent with customer update
+        'ADDED_ADMIN_TYPE': type,
+
       };
 
       // Generate a key for the ticket
@@ -4361,6 +4430,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -4390,8 +4461,10 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
-        'CUSTOMER_STATUS': "PENDING"
-      };
+        'CUSTOMER_STATUS': "PENDING",
+      'ADDED_ADMIN_TYPE': type,
+
+    };
 
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
@@ -4677,6 +4750,7 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -4702,6 +4776,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
         "CUSTOMER_STATUS": "PENDING",
+        'ADDED_ADMIN_TYPE': type,
+
         'SEARCHABLE_FIELD': [
           customerData['NAME']?.toLowerCase(),
           customerData['PHONE'],
@@ -5381,7 +5457,6 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       TextEditingController();
 
   Future<TicketResult> addShiftLocation(String customerId) async {
-    print("asdasda");
 
     final selectedJobRoll = jobRollsList.firstWhere(
       (role) => role.isJobRollSelected == true,
@@ -5419,9 +5494,11 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
       DateTime shiftingDate = DateTime.now();
       final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
-      print("asfafasasdaxzcxcc00");
+
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -5445,6 +5522,9 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'PAYMENT_TYPE': _radioVal,
         // 'SHIFTING_DATE': _shiftingDate,
         'SHIFTING_DATE': formattedDate,
+        'ADDED_ADMIN_TYPE': type,
+
+
 
         'SEARCHABLE_FIELD': [
           customerData['NAME']?.toLowerCase(),
@@ -6031,16 +6111,20 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
   // }
   void updatePhoneOrder(ActivityModel item) {
 
-    _selectedDate =  DateTime.parse(item.deliveryDate);
+    _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     selectedProductsForCC =  item.productModel;
     customerMessageController.text =  item.customerMessage;
+
     isUrgentOrderSelected =  item.urgentOrder;
-    selectedPhoneOrderImage =  item.photo;
+print("asdasdfasdfferr");
+
+selectedPhoneOrderImage =  item.photo;
 
 
 
     messageController.text=item.customerMessage??"";
-    // _radioVal=item.paymentType;
+    _radioVal=item.paymentType;
+print("asdadads");
     if (item.paymentType is String) {
       _radioVal = item.paymentType;
 
@@ -6062,14 +6146,13 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           _radioSelected = 1; // Default to Cash
       }
     }
+print("lskdm,c;sd;ds;");
 
     // selectedRole=item.assignedTo;
     String assignedRole = item.assignedTo;
 
-// Reset all selections
-    for (int i = 0; i < jobRollsList.length; i++) {
-      jobRollsList[i].isJobRollSelected = false;
-    }
+
+    print("lskdmcsds");
 
 // Set the correct role as selected
     if (assignedRole != null && assignedRole.isNotEmpty) {
@@ -6081,7 +6164,35 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         }
       }
     }
+    print("klasmdals,d;lasd");
+
     notifyListeners();
 
+  }
+
+  Future<void> transferData() async {
+    try {
+      // Reference to source and target collections
+      CollectionReference customersTest = db.collection('customers_test');
+      CollectionReference customers = db.collection('CUSTOMERS');
+
+      // Fetch all documents from customers_test
+      QuerySnapshot querySnapshot = await customersTest.get();
+
+      // Loop through each document and add to CUSTOMERS
+      for (QueryDocumentSnapshot doc in querySnapshot.docs) {
+        // Get document data
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Insert into CUSTOMERS collection
+        await customers.add(data);
+      }
+
+      // Show success message
+
+    } catch (e) {
+      // Show error message
+
+    }
   }
 }

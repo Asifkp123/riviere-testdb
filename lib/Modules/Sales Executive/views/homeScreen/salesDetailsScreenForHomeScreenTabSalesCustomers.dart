@@ -517,23 +517,31 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                          text: "Service Agreement",
+                          text: "New Agreement",
                           fontSize: 15,
                           color: blue3F9D,
                           fontweight: wt500,
                         ),
+                        SizedBox(height: 10,),
                         Consumer<SalesExecutiveProvider>(
                           builder: (context32,provider,child) {
-                            return provider.isDownloading?const Padding(
-                              padding: EdgeInsets.only(right: 15),
-                              child: SizedBox(
-                                width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(color:blue0DED,)),
+                            return provider.isDownloading? Container(
+                              height: 50,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
                             ):
                               InkWell(
                               onTap: () async {
@@ -623,6 +631,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     border: Border.all(color: blue3F9D, width: 0.5),
                                     borderRadius: BorderRadius.circular(11)),
                                 child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Image.asset(
                                       "assets/images/pdf_Img.png",
@@ -630,9 +639,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     ),
                                     sizedBoxWT3,
                                     Text_Widget(
-                                      text: "Download PDF",
-                                      fontSize: 15,
-                                      color: blue3F9D,
+                                      text: "Download Agreement",
+                                      fontSize: 13,
                                       fontweight: wt500,
                                     ),
                                   ],
@@ -644,28 +652,154 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-                    Row(
+
+                  ],
+                ),
+              ),
+              sizedBoxHT15,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 15),
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                          text: "New Agreement ",
-                          fontSize: 13,
-                          color: black0000,
-                          fontweight: wt400,
+                          text: "Invoice",
+                          fontSize: 15,
+                          color: blue3F9D,
+                          fontweight: wt500,
                         ),
-                        sizedBoxWT5,
-                        const CircleAvatar(
-                          radius: 7,
-                          backgroundColor: greenE100,
-                          child: Center(
-                            child: Icon(
-                              Icons.check,
-                              size: 10,
-                              color: whiteFFFF,
-                            ),
-                          ),
+                        SizedBox(height: 10,),
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context32,provider,child) {
+                              return provider.isDownloadinginvoice?  Container(
+                              height: 50,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+
+                              borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const SizedBox(
+                              height: 24,
+                              width: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                              ):
+                              InkWell(
+                                onTap: () async {
+                                  provider.downloadInvoiceLoaderOn();
+                                  if(provider.isDownloadinginvoice){
+                                    List<Map<String, dynamic>> items = [];
+                                    if (customerData.fiveGallonBottle != null) {
+                                      final bottle = customerData.fiveGallonBottle!;
+                                      if (bottle.deposit != 0) {
+                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
+                                        items.add({
+                                          'name': 'Five Gallon Bottle',
+                                          'type': 'Deposit',
+                                          'quantity':customerData.fiveGallonBottle!.deposit,
+                                          'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
+                                          'amount': depositAmount.toString(),
+                                        });
+                                      }
+
+                                      if (bottle.facility != 0) {
+                                        final facilityAmount = bottle.facility *provider.waterPrice;
+                                        items.add({
+                                          'name': 'Five Gallon Bottle',
+                                          'type': 'Facility',
+                                          'quantity':customerData.fiveGallonBottle!.facility,
+                                          'rate': provider.waterPrice.toString(),
+                                          'amount': facilityAmount.toString(),
+                                        });
+                                      }
+                                    }
+                                    if(customerData.products.isNotEmpty){
+                                      customerData.products.forEach((key, value) {
+                                        final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+                                        final amount = value.price* value.quantity;
+                                        items.add({
+                                          'name': value.productName,
+                                          'type': planType,
+                                          'quantity': value.quantity,
+                                          'rate': value.price?.toString() ?? '0.00',
+                                          'amount': amount.toString(),
+                                        });
+                                      });
+                                    }
+                                    if(customerData.coupons.isNotEmpty){
+                                      customerData.coupons.forEach((key, value) {
+                                        items.add({
+                                          'name': value.customerName,
+                                          'type': 'Sale',
+                                          'quantity':1,
+                                          'rate': value.price?.toString() ?? '0.00',
+                                          'amount': value.price.toString(),
+                                        });
+                                      });
+                                    }
+                                    double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+                                    final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
+                                        customerName: customerData.customerName,
+                                        address:
+                                        '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                                        buildingName: ' ${customerData.buildingName}',
+                                        buildingNumber: ' ${customerData.buildingNumber}',
+                                        floorNumber: ' ${customerData.floor}',
+                                        roomNumber: ' ${customerData.roomNumber}',
+                                        phone: customerData.customerPhone,
+                                        email: customerData.email,
+                                        refNo:customerData.customerId.substring(customerData.customerId.length - 3),
+                                        date: provider.outputDateFormat.format(customerData.createdAt!),
+                                        serviceDay:customerData.serviceDay,
+                                        salesExecutive:customerData.serviceDay ,
+                                        paymentType:customerData.paymentType.join(','),
+                                        items: items,
+                                        totalAmount:totalAmount,
+                                        route: customerData.route,billid:'',region: customerData.region
+                                    );
+
+                                    await Printing.layoutPdf(onLayout: (_) => pdfBytes);
+                                    // var random = Random();
+                                    // int randomNumber = random.nextInt(99);
+                                    // await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+                                    provider.downloadInvoiceLoaderOff();
+                                  }
+
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: blue3F9D, width: 0.5),
+                                      borderRadius: BorderRadius.circular(11)),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/pdf_Img.png",
+                                        scale: 2.3,
+                                      ),
+                                      sizedBoxWT3,
+                                      Text_Widget(
+                                        text: "Download Invoice",
+                                        fontSize: 13,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
                         )
                       ],
                     ),
+                    sizedBoxHT10,
+
                   ],
                 ),
               ),
@@ -682,50 +816,70 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: 'Order Summery ',
+                          text: 'Order Summary ',
                           fontSize: font14,
                           fontweight: wt500,
                         ),
                       ],
                     ),
                     sizedBoxHT5,
-                    customerData.fiveGallonBottle!.deposit!=0?
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Deposit Five Gallon (${customerData.fiveGallonBottle!.deposit}'')',
-                          fontSize: font14,
-                        ),
-                        Consumer<SalesExecutiveProvider>(
-                          builder: (context58,saleExPro,child) {
-                            return Text_Widget(
-                              text: '${(customerData.fiveGallonBottle!.deposit*saleExPro.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
-                              fontSize: font14,
-                            );
-                          }
-                        ),
-                      ],
-                    ):const SizedBox.shrink(),
-                    sizedBoxHT5,
-                    customerData.fiveGallonBottle!.facility!=0?
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Facility Five Gallon (${customerData.fiveGallonBottle!.facility}'')',
-                          fontSize: font14,
-                        ),
-                        Consumer<SalesExecutiveProvider>(
-                            builder: (context58,saleExPro,child) {
-                            return Text_Widget(
-                              text: '${(customerData.fiveGallonBottle!.facility*saleExPro.waterPrice).toStringAsFixed(2)} AED',
-                              fontSize: font14,
-                            );
-                          }
-                        ),
-                      ],
-                    ):const SizedBox.shrink(),
+
+
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context, provider, child) {
+                        final deposit = customerData.fiveGallonBottle!.deposit;
+                        final facility = customerData.fiveGallonBottle!.facility;
+                        final totalCount = deposit + facility;
+
+                        if (totalCount == 0) return const SizedBox.shrink();
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Text_Widget(
+                                text: 'Water ($totalCount Item)',
+                                fontSize: font14,
+                              ),
+                            ),
+
+                            if (deposit != 0)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Five Gallon - Deposit (${deposit})',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text: '${(deposit * provider.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              ),
+
+                            sizedBoxHT5,
+
+                            if (facility != 0)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Five Gallon - Facility (${facility})',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text: '${(facility * provider.waterPrice).toStringAsFixed(2)} AED',
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+
                     sizedBoxHT5,
                     customerData.products.isNotEmpty? Row(
                       children: [
@@ -748,13 +902,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                         itemBuilder: (BuildContext context55,int index) {
                           var productsList = customerData.products.values.toList();
                           var item = productsList[index];
+                          print("Products List: $productsList");
                           return Padding(
                             padding: const EdgeInsets.only(top: 5),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: "${item.productName}(${item.quantity})",
+                                  text: "${item.productName}-${item.plans}(${item.quantity})",
                                   fontSize: font14,
                                 ),
                                 Text_Widget(

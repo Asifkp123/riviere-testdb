@@ -280,7 +280,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No pet bottles loaded", style: TextStyle(color: Colors.grey))
+                              child: SizedBox()
                           ),
                           Text_Widget(
                             text: 'Accessories',
@@ -344,7 +344,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   );
                                 },
                               )
-                                  : Text("no stock")),],
+                                  :SizedBox())],
 
 
                           // unloaded only..............
@@ -418,7 +418,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No pet bottles unloaded", style: TextStyle(color: Colors.grey))
+
                           ),
 
                           sizedBoxHT15,
@@ -485,7 +485,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No accessories unloaded", style: TextStyle(color: Colors.grey))
+                              child: SizedBox()
                           ),],
 
 
@@ -559,7 +559,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No pet bottles ", style: TextStyle(color: Colors.grey))
+                              child: SizedBox()
                           ),
 
                           sizedBoxHT15,
@@ -626,7 +626,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           )
                               : Container(
                               padding: EdgeInsets.all(10),
-                              child: Text("No accessories ", style: TextStyle(color: Colors.grey))
+                              child: SizedBox()
                           ),],
 
                           // Shortagelistsection(),
@@ -653,7 +653,9 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   );
                                 }),
                           ),
-
+                          value.transferData?['APPROVED_BY'] != null &&
+                              value.transferData!['APPROVED_BY'].toString().isNotEmpty
+                              ?
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: PrimaryButton_Widget(
@@ -747,7 +749,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 );
                               },
                             ),
-                          ),
+                          ):SizedBox(),
                           sizedBoxHT20,
                         ],
                       ),

@@ -192,12 +192,12 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                 builder: (context89, value, child) {
                   return value.currentIndexName == "Residence Customer"
-                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,)
+                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere,)
                       : value.currentIndexName == "Watchman"
-                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route)
+                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,)
                       : value.currentIndexName == "Corporate Customer"
-                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route)
-                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route);
+                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,)
+                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,);
                 },
               ),
 

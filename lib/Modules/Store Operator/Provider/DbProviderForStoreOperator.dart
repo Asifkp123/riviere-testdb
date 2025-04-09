@@ -64,27 +64,59 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // get route status ...
-  Future<String> getRouteStatus(String routeName) async {
+  Future<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) async {
     try {
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeName)
-          .get();
+      QuerySnapshot querySnapshot;
 
-      if (querySnapshot.docs.isEmpty) {
-        return "Pending";
+
+      if (isExecutive) {
+
+        querySnapshot = await FirebaseFirestore.instance
+            .collection("STOCK_TRANSFER")
+            .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
+            .get();
+      } else {
+
+        querySnapshot = await FirebaseFirestore.instance
+            .collection("STOCK_TRANSFER")
+            .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
+            .get();
+
+
+        if (querySnapshot.docs.isEmpty) {
+          querySnapshot = await FirebaseFirestore.instance
+              .collection("STOCK_TRANSFER")
+              .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
+              .get();
+        }
       }
 
-      bool hasPending = false;
+      if (querySnapshot.docs.isEmpty) {
+        return "";
+      }
+
+      bool hasPendingWithDriver = false;
+      bool hasPendingWithoutDriver = false;
       bool hasApprovalPending = false;
       bool hasClosed = false;
 
       for (var doc in querySnapshot.docs) {
-        String status =
-            (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ??
-                "Pending";
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String status = data["TRANSFER_STATUS"] ?? "";
+        String approvedBy = data["APPROVED_USER_TYPE"] ?? "";
+        String transferTo = data["TRANSFER_TO"] ?? "";
+
+
+        if (isExecutive && transferTo != "Sales Executive") {
+          continue;
+        }
+
         if (status == "Pending") {
-          hasPending = true;
+          if (approvedBy == "Driver") {
+            hasPendingWithDriver = true;
+          } else {
+            hasPendingWithoutDriver = true;
+          }
         } else if (status == "Approval Pending") {
           hasApprovalPending = true;
         } else if (status == "Closed") {
@@ -92,19 +124,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       }
 
-      if (hasPending) {
+
+      if (hasPendingWithDriver) {
         return "Pending";
+      } else if (hasPendingWithoutDriver) {
+        return "";
       } else if (hasApprovalPending) {
         return "Approval Pending";
       } else if (hasClosed) {
         return "Closed";
       }
 
-      return "Pending";
+      return "";
     } catch (e) {
       print("Error getting route status: $e");
-      return "Pending";
+      return "";
     }
+  }
+  Future<void> clearFirebaseCache() async {
+    await FirebaseFirestore.instance.terminate();
+    await FirebaseFirestore.instance.clearPersistence();
   }
 
   List<String> routeNames = [];
@@ -404,34 +443,61 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isApprovedByNull = true;
   Map<String, dynamic>? transferData;
 
-  Future<void> checkApprovedByStatus(String documentId) async {
+  Future<void> checkApprovedByStatus(String searchValue, {bool isExecutive = false}) async {
     try {
-      DocumentReference docRef = FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(documentId);
-      DocumentSnapshot snapshot = await docRef.get();
+      if (isExecutive) {
+        print("Checking approval status for executive: $searchValue");
+      } else {
+        print("Checking approval status for route number: $searchValue");
+      }
 
-      if (snapshot.exists) {
+      QuerySnapshot querySnapshot;
+
+      // Choose query based on whether checking for executive or route
+      if (isExecutive) {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection("STOCK_TRANSFER")
+            .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
+            .get();
+      } else {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection("STOCK_TRANSFER")
+            .where("ROUTE_NUMBER", isEqualTo: searchValue)
+            .get();
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        DocumentSnapshot snapshot = querySnapshot.docs.first;
         Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
-        // Update transferData
-        transferData = data;
 
+        print("Document found with ID: ${snapshot.id}");
+        print("Document data: ${data.toString()}");
+
+        transferData = data;
+        print("APPROVED_BY value: ${data['APPROVED_BY']}");
 
         isApprovedByNull = !data.containsKey('APPROVED_BY') ||
             data['APPROVED_BY'] == null ||
             data['APPROVED_BY'].toString().isEmpty;
+
+        print("isApprovedByNull: $isApprovedByNull");
       } else {
+        if (isExecutive) {
+          print("No document found for executive: $searchValue");
+        } else {
+          print("No document found with ROUTE_NUMBER: $searchValue");
+        }
         isApprovedByNull = true;
+        transferData = null;
       }
-
-
       notifyListeners();
     } catch (e) {
-      print("Error checking APPROVED_BY: $e");
+      print("Error checking approval status: $e");
       isApprovedByNull = true;
+      transferData = null;
       notifyListeners();
     }
   }
-
-
 
   // Add StockTransfer................
   bool isLoadingStock = false;
@@ -953,11 +1019,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (loadedProductsWithQuantity.isNotEmpty ||
         (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
         (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
-      DocumentReference loadedDocRef =
-          db.collection("STOCK_TRANSFER").doc(LdocumentId);
+      DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER").doc(LdocumentId);
 
       batch.set(loadedDocRef, {
-        "ROUTE_NUMBER": currentRoute,
+        "ROUTE_NUMBER": staffType == 'Route' ? currentRoute : currentStaffDetails?.staffRoute ?? '',
         "REGION_NAME": currentStaffDetails?.staffRegion,
         "REGION_ID": currentStaffDetails?.staffRegionId,
         "TRANSFER_TYPE": "LOADED",
@@ -998,7 +1063,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           db.collection("STOCK_TRANSFER").doc(UdocumentId);
 
       batch.set(unloadedDocRef, {
-        "ROUTE_NUMBER": currentRoute,
+        "ROUTE_NUMBER": staffType == 'Route' ? currentRoute : currentStaffDetails?.staffRoute ?? '',
         "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
         "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
         "TRANSFER_TYPE": "UNLOADED",
@@ -1047,7 +1112,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 // Stock consistency check using batches too
   Future<void> verifyStockConsistency() async {
     try {
-      print("==== VERIFYING STOCK CONSISTENCY ====");
+
       WriteBatch consistencyBatch = db.batch();
 
       // Get inventory data
@@ -1096,9 +1161,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           int warehouseQuantity = warehouseProductDoc.get("STOCK") ?? 0;
 
           if (invQuantity != warehouseQuantity) {
-            print(
-                "MISMATCH FOUND: Product ${invProduct['productName']} (ID: $productId)");
-            print("  Inventory: $invQuantity, Warehouse: $warehouseQuantity");
 
             // Add to batch to fix the mismatch
             consistencyBatch.update(
@@ -1127,7 +1189,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       // Execute the consistency batch
       await consistencyBatch.commit();
-      print("==== VERIFICATION COMPLETE ====");
+      print("VERIFICATION COMPLETE");
     } catch (e) {
       print("Error verifying stock consistency: $e");
     }
@@ -2829,7 +2891,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       var querySnapshot = await db
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .get();
+          .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
 
       print("Query returned ${querySnapshot.docs.length} documents");
 
@@ -3661,21 +3723,38 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .get();
 
       if (querySnapshot.docs.isEmpty) {
-        return "Pending";
+        // No documents found - check if we should still show Pending or nothing
+        return ""; // Return empty or another default status
       }
 
-      String firstStatus =
-          querySnapshot.docs.first.data()["TRANSFER_STATUS"] ?? "Pending";
+      // Check if this specific route has "APPROVED_BY" field with "Driver" value
+      bool isApprovedByDriver = false;
+      for (var doc in querySnapshot.docs) {
+        if (doc.data()["APPROVED_BY"] == "Driver") {
+          isApprovedByDriver = true;
+          break;
+        }
+      }
 
-      bool allSameStatus = querySnapshot.docs.every((doc) {
-        String docStatus = doc.data()["TRANSFER_STATUS"] ?? "Pending";
-        return docStatus == firstStatus;
-      });
+      // Only show "Pending" if this specific route is approved by driver
+      if (isApprovedByDriver) {
+        return "Pending";
+      } else {
+        // If not approved by driver, check the TRANSFER_STATUS
+        String firstStatus =
+            querySnapshot.docs.first.data()["TRANSFER_STATUS"] ?? "";
 
-      return allSameStatus ? firstStatus : "Pending";
+        bool allSameStatus = querySnapshot.docs.every((doc) {
+          String docStatus = doc.data()["TRANSFER_STATUS"] ?? "";
+          return docStatus == firstStatus;
+        });
+
+        // Return the status only if all documents have the same status
+        return allSameStatus ? firstStatus : "";
+      }
     } catch (e) {
       print("Error fetching status for $routeName: $e");
-      return "Pending";
+      return ""; // Return empty or another neutral status on error
     }
   }
 
@@ -4196,24 +4275,25 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // get the Pending list .........
   List<TransferModel> loadedOnlyPendingList = [];
   List<TransferModel> unloadedOnlyPendingList = [];
-  List<TransferModel> loadedAndUnloadedList = [];
+  List<TransferModel> loadedAndUnloadedPendingList = [];
 
   Future<void> getPendingData() async {
-    // Clear previous data
+
     loadedOnlyPendingList.clear();
     unloadedOnlyPendingList.clear();
-    loadedAndUnloadedList.clear();
+    loadedAndUnloadedPendingList.clear();
 
-    // Temporary maps to help identify pairs
+
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    // Get all transfer documents
+
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("ADDED_BY_TYPE",
-            whereIn: ["Store Operator", "Store Manager"]).get();
+        .where("APPROVED_USER_TYPE", isEqualTo: "")
+        .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
+
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
@@ -4221,8 +4301,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       if (transfer.transferType == "LOADED") {
         if (unloadedItems.containsKey(transfer.transferId)) {
-          loadedAndUnloadedList.add(transfer);
-          loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
+          loadedAndUnloadedPendingList.add(transfer);
+          loadedAndUnloadedPendingList.add(unloadedItems[transfer.transferId]!);
 
           unloadedItems.remove(transfer.transferId);
         } else {
@@ -4230,8 +4310,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       } else if (transfer.transferType == "UNLOADED") {
         if (loadedItems.containsKey(transfer.transferId)) {
-          loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
-          loadedAndUnloadedList.add(transfer);
+          loadedAndUnloadedPendingList.add(loadedItems[transfer.transferId]!);
+          loadedAndUnloadedPendingList.add(transfer);
 
           loadedItems.remove(transfer.transferId);
         } else {
@@ -4246,6 +4326,62 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     notifyListeners();
   }
+
+  // get Approved list .......
+  List<TransferModel> loadedOnlyApprovedList = [];
+  List<TransferModel> unloadedOnlyApprovedList = [];
+  List<TransferModel> loadedAndUnloadedApprovedList = [];
+
+  Future<void> getApprovedData() async {
+
+    loadedOnlyApprovedList.clear();
+    unloadedOnlyApprovedList.clear();
+    loadedAndUnloadedApprovedList.clear();
+
+
+    Map<String, TransferModel> loadedItems = {};
+    Map<String, TransferModel> unloadedItems = {};
+
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where("TRANSFER_STATUS", isEqualTo: "Pending")
+        .where("APPROVED_USER_TYPE", isEqualTo: "Driver")
+        .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
+
+    for (var doc in snapshot.docs) {
+      TransferModel transfer =
+      TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+
+      if (transfer.transferType == "LOADED") {
+        if (unloadedItems.containsKey(transfer.transferId)) {
+          loadedAndUnloadedApprovedList.add(transfer);
+          loadedAndUnloadedApprovedList.add(unloadedItems[transfer.transferId]!);
+
+          unloadedItems.remove(transfer.transferId);
+        } else {
+          loadedItems[transfer.transferId!] = transfer;
+        }
+      } else if (transfer.transferType == "UNLOADED") {
+        if (loadedItems.containsKey(transfer.transferId)) {
+          loadedAndUnloadedApprovedList.add(loadedItems[transfer.transferId]!);
+          loadedAndUnloadedApprovedList.add(transfer);
+
+          loadedItems.remove(transfer.transferId);
+        } else {
+          unloadedItems[transfer.transferId!] = transfer;
+        }
+      }
+    }
+
+    loadedOnlyApprovedList.addAll(loadedItems.values);
+
+    unloadedOnlyApprovedList.addAll(unloadedItems.values);
+
+    notifyListeners();
+  }
+
+
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
@@ -4623,8 +4759,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (dateStr.contains(" at ")) {
         try {
           List<String> parts = dateStr.split(' at ');
-          String datePart = parts[0]; // "April 4, 2025"
-          String timePart = parts[1]; // "10:47:33 PM UTC+5:30"
+          String datePart = parts[0];
+          String timePart = parts[1];
 
           // Parse month, day, year
           List<String> dateParts = datePart.split(' ');
@@ -4773,7 +4909,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
       return false;
     } catch (e) {
-      print('ലോഗിൻ പിശക്: $e');
+      print('erorrorr: $e');
       return false;
     }
   }
@@ -4799,4 +4935,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
       'userPhone': prefs.getString('userPhone'),
     };
   }
+
+
+
+
+
+
+
+
 }

@@ -1,6 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class DashboardScreenProviderForStoreManager with ChangeNotifier {
+  DashboardScreenProviderForStoreManager(){
+    fetchTransferData();
+  }
+
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
@@ -30,7 +36,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   bool? showRouteBottleStoreWeb;
   bool? showDailyClosing;
-    bool? showDailyClosingForRoute;
+  bool? showDailyClosingForRoute;
   bool? showTransferStatus;
   bool? showTransferStatusForRoute;
   bool? showTransferStatusCopyyyyy;
@@ -67,6 +73,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool isExecutiveClosing = false;
   bool routeVisible = false;
   bool isExecutivePassCoppyy = false;
+
   void showRouteBottleStoreWebScreen({bool executive = false}) {
     showRouteBottleStoreWeb = true;
     isExecutive = executive;
@@ -78,7 +85,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     isExecutiveClosing = executive;
     notifyListeners();
   }
-   void showDailyClosingPageForRoute({bool executive = false}) {
+
+  void showDailyClosingPageForRoute({bool executive = false}) {
     showDailyClosingForRoute = true;
     isExecutiveClosing = executive;
     notifyListeners();
@@ -95,6 +103,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     routeVisible = executive;
     notifyListeners();
   }
+
   // void showTransferStatusScreenCoppy({bool executive = false}) {
   //   showTransferStatusCopyyyyy = true;
   //   isExecutivePassCoppyy = executive;
@@ -115,7 +124,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     showTransferPreview = false;
     notifyListeners();
   }
-   void backToTransferStatusScreenForRoute() {
+
+  void backToTransferStatusScreenForRoute() {
     showTransferPreviewForRoute = false;
     notifyListeners();
   }
@@ -179,7 +189,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     showDailyClosing = false;
     notifyListeners();
   }
-   void backToPreviusDailyClosingForRoute() {
+
+  void backToPreviusDailyClosingForRoute() {
     showDailyClosingForRoute = false;
     notifyListeners();
   }
@@ -280,4 +291,154 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     notifyListeners();
   }
+
+  bool _isLoading = false;
+
+  List<List<String>> tableRows = [];
+
+// Fixed number of columns (6) - keeping your original structure
+  final List<String> tableColumns = [
+    'SL',
+    'Date',
+    'Time',
+    'Route',
+    'Loaded',
+    'Unloaded'
+  ];
+
+  bool get isLoading => _isLoading;
+
+// Initialize and fetch data
+  void init() {
+    fetchTransferData();
+  }
+
+// Fetch all data without filtering
+  Future<void> fetchTransferData() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+      // Clear old data
+      tableRows.clear();
+
+      // Query Firestore collection - no date or other filters
+      QuerySnapshot querySnapshot = await firestore
+          .collection('STOCK_TRANSFER')
+          .get();
+
+      // Process data
+      if (querySnapshot.docs.isNotEmpty) {
+        int slNo = 1;
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          // Format date and time
+          String date = '';
+          String time = '';
+          if (data['ADDED_DATE'] != null) {
+            DateTime dateTime = (data['ADDED_DATE'] as Timestamp).toDate();
+            date = DateFormat('dd/MM/yyyy').format(dateTime);
+            time = DateFormat('h:mm a').format(dateTime);
+          }
+
+          // Get route or name info
+          String routeInfo = '';
+          String transferTo = data['TRANSFER_TO'] ?? '';
+
+          if (transferTo == 'Route') {
+            if (data['ROUTE_NUMBER'] is String) {
+              routeInfo = data['ROUTE_NUMBER'];
+            } else if (data['ROUTE_NUMBER'] is List) {
+              routeInfo = (data['ROUTE_NUMBER'] as List).join(', ');
+            }
+          } else if (transferTo == 'Sales Executive') {
+            routeInfo = data['SALES_EXECUTIVE_NAME'] ?? '';
+          } else {
+            routeInfo = '-'; // Empty placeholder for warehouse
+          }
+
+          String transferType = data['TRANSFER_TYPE'] ?? '';
+
+          // Main row for 5 gallon bottles
+          String loaded5Gal = '0';
+          String unloaded5Gal = '0';
+
+          if (transferType == 'LOADED') {
+            loaded5Gal = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
+          } else if (transferType == 'UNLOADED') {
+            unloaded5Gal = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
+          }
+
+          // Add main row for 5 gallon bottles
+          List<String> mainRow = [
+            slNo.toString(),
+            date,
+            time,
+            routeInfo,
+            loaded5Gal,
+            unloaded5Gal
+          ];
+
+          tableRows.add(mainRow);
+          slNo++;
+
+          // Process OTHER_PRODUCTS array
+          if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              if (product is Map<String, dynamic>) {
+                String productName = product['productName'] ?? '';
+                String productCategory = product['productCategory'] ?? '';
+                String quantity = (product['quantity'] ?? 0).toString();
+                String productTransferType = product['transferType'] ?? '';
+
+                // Create product-specific row
+                String loadedValue = '0';
+                String unloadedValue = '0';
+
+                if (productTransferType == 'LOADED') {
+                  loadedValue = quantity;
+                } else if (productTransferType == 'UNLOADED') {
+                  unloadedValue = quantity;
+                }
+
+                // Product rows with the same date/time/route but specific product details
+                List<String> productRow = [
+                  slNo.toString(),
+                  date,
+                  time,
+                  routeInfo,
+                  loadedValue,
+                  unloadedValue
+                ];
+
+                tableRows.add(productRow);
+                slNo++;
+              }
+            }
+          }
+
+          // Add empty row for separation
+          List<String> emptyRow = ['', '', '', '', '', ''];
+          tableRows.add(emptyRow);
+          slNo++;
+        }
+      }
+
+      // No test data added - we'll show actual data only
+
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      print('ERROR FETCHING DATA: $e');
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }
+
