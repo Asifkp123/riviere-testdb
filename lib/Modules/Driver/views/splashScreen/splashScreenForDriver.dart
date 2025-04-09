@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
 import 'package:riviere/Modules/Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../loginScreen/loginScreenForDriver.dart';
 import '../navBarScreen_Driver/navBarScreen_Driver.dart';
 
@@ -21,12 +22,14 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
     super.initState();
     AuthProviderForDriver authProvider =
         Provider.of<AuthProviderForDriver>(context, listen: false);
+    AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+
     Timer(Duration(milliseconds: 5000), () async {
       final prefs = await SharedPreferences.getInstance();
-    authProvider.fixedOtpChecking();
+      authProviderForSalesMan.fixedOtpChecking();
     bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-
       final phone = prefs.getString('staffPhoneNumber');
+      authProvider.fixedOtpChecking();
       if (phone != null && phone.isNotEmpty&&isLoggedIn) {
         authProvider.userAuthorizedForDriver(phone, context);
       } else {

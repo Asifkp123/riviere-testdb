@@ -320,7 +320,6 @@ double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
     fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
-    debugPrint("ddddddddddddddddddd : $fiveGallonTotalPrize");
     notifyListeners();
   }
   void decreaseDepositQuantity() {
@@ -399,8 +398,8 @@ List<ProductModel>productsList=[];
           double price = 0;
           double offerPrice = 0;
           double offPrice = 0;
-          if (map["PRODUCTS"] != null && map["PRODUCTS"][region] != null) {
-            var regionData = map["PRODUCTS"][region];
+          if (map["PRODUCT_PRICE"] != null && map["PRODUCT_PRICE"][region] != null) {
+            var regionData = map["PRODUCT_PRICE"][region];
             price =(regionData['PRICE'] ??0).toDouble();
             offerPrice = (regionData['OFFER_PRICE']?? 0).toDouble();
             offPrice = (regionData['OFF_PRICE'] ??0).toDouble();
@@ -432,7 +431,6 @@ List<ProductModel>productsList=[];
             .where((item) => item.productCategory == "Accessories")
             .toList();
         extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList();
-        debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
         notifyListeners();
       }else{
         petBottleList.clear();
@@ -700,6 +698,7 @@ fetchCustomerCategory(){
       String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
+    print("djjjjjjjjjjjjjjj : "+docId);
     DateTime now = DateTime.now();
     String enquiryId="";
     String recentlyAdded="NO";
@@ -882,7 +881,7 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
-      await db.collection("customers_test").doc(customerId).set(customerMap,SetOptions(merge: true));
+      await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
@@ -1221,7 +1220,7 @@ if(fromWhere == "NEW"){
 
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
-    await db.collection("customers_test").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     notifyListeners();
   }
   enquiryToBillsFromContinue(String key,String customerId,String loginUserType,CustomerDetailsModel customerData) async {

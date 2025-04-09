@@ -41,6 +41,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("hbhdchdbsbubdsu "+fromWhere );
     final salesDetailProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1331,7 +1332,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   showConfirmationDialog(context);
                                   Future.delayed(const Duration(seconds:2), () {
                                     back(context);
-                                    callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone), context);
+                                    callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere,), context);
                                   });
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
