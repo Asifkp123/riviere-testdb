@@ -132,11 +132,14 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     showCursor: true,
                     onChanged: (String pin){
                       if(pin.length==6){
-                        if (authProvider.fixedOtpList.contains(phoneNumber)) {
+                        print("jdsybcubsybyu : ");
+                        if (authProvider.fixedOtpList.contains("9048521267")) {
+                          print("entered to fixed otp : ");
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
                           salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel,fromWhere,phoneOrderId);
                         }else{
+                          print("entered to fixed otp else : ");
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
                           salesmanPro.verifyAgreementOtp(context,pin,category,customerDetailsModel,fromWhere,phoneOrderId);

@@ -237,6 +237,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
       prefs.setString('userName', staffName);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
+      prefs.setString('regionId', staffRegionId);
+      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+
       if (map.containsKey('STAFF_ROUTE')) {
         List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
         if (staffRouteList.isNotEmpty) {
