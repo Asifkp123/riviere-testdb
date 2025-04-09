@@ -42,24 +42,24 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
               child: Column(
                 children: [
                   sizedBoxHT10,
-                  if (value.loadedOnlyPendingList.isEmpty &&
-                      value.loadedAndUnloadedList.isEmpty &&
-                      value.unloadedOnlyPendingList.isEmpty)
+                  if (value.loadedOnlyApprovedList.isEmpty &&
+                      value.loadedAndUnloadedApprovedList.isEmpty &&
+                      value.unloadedOnlyApprovedList.isEmpty)
                     Center(
                       child: Text_Widget(
-                        text: "No Pending",
+                        text: "No Approved",
                         fontSize: font16,
                         fontweight: wt500,
                         color: grey5454,
                       ),
                     ),
-                  if (value.loadedOnlyPendingList.isNotEmpty)
+                  if (value.loadedOnlyApprovedList.isNotEmpty)
                     ListView.builder(
-                      itemCount: value.loadedOnlyPendingList.length,
+                      itemCount: value.loadedOnlyApprovedList.length,
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        final transfer = value.loadedOnlyPendingList[index];
+                        final transfer = value.loadedOnlyApprovedList[index];
                         return Container(
 
                           margin: EdgeInsets.symmetric(vertical: 12),
@@ -163,19 +163,19 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
 
 
                   // loaded and unloaded list..........
-                  if (value.loadedAndUnloadedList.isNotEmpty)
+                  if (value.loadedAndUnloadedApprovedList.isNotEmpty)
                     sizedBoxHT15,
                   ListView.builder(
                     shrinkWrap: true,
-                    itemCount: value.loadedAndUnloadedList.length ~/ 2,
+                    itemCount: value.loadedAndUnloadedApprovedList.length ~/ 2,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       // Find the loaded and unloaded transfers with the same ID
-                      final loadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                              (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "LOADED"
+                      final loadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
+                              (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
                       );
-                      final unloadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                              (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "UNLOADED"
+                      final unloadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
+                              (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
                       );
 
                       return Container(
@@ -359,14 +359,14 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
 
 
                   // unlode section.......
-                  if (value.loadedAndUnloadedList.isNotEmpty)
+                  if (value.loadedAndUnloadedApprovedList.isNotEmpty)
                     sizedBoxHT15,
                   ListView.builder(
-                    itemCount: value.unloadedOnlyPendingList.length,
+                    itemCount: value.unloadedOnlyApprovedList.length,
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
-                      final transfer = value.unloadedOnlyPendingList[index];
+                      final transfer = value.unloadedOnlyApprovedList[index];
                       return Container(
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                         decoration: BoxDecoration(
