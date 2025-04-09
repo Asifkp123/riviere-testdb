@@ -319,6 +319,7 @@ Widget Assigned(BuildContext context) {
           }
 
           final items = provider.filteredAssignedCustomerList;
+          print("sda $items");
 
           if (items.isEmpty) {
             return const Center(child: Text("No assigned requests found"));
@@ -525,7 +526,8 @@ Widget Assigned(BuildContext context) {
                                   ),
                                   const SizedBox(width: 5),
                                   Text_Widget(
-                                    text: DateFormat('dd MMM yyyy').format(item.requestedDate),
+                                    text: DateFormat('dd MMM yyyy').format(DateTime.parse(item.date)),
+                                    // DateFormat('dd MMM yyyy').format(item.date),
                                     fontSize: font12,
                                     color: grey5454,
                                   )

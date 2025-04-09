@@ -216,8 +216,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   List<CustomerCareTaskModel> filteredPendingCustomerCareList = [];
   bool pendingPhoneOrdersLoading = false;
 
-  List<ShiftLocationRequestModel> assignedCustomerCaretList = [];
-  List<ShiftLocationRequestModel> filteredAssignedCustomerList = [];
+  List<CustomerCareTaskModel> assignedCustomerCaretList = [];
+  List<CustomerCareTaskModel> filteredAssignedCustomerList = [];
   bool assignedPendingLoading = false;
 
   Future<void> getPhoneOrderAssignedFromCustomerCare() async {
@@ -227,8 +227,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     try {
       QuerySnapshot snapshot = await db.collection("CUSTOMER_CARE_LOGS")
 
-          // .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
-      .where("ASSIGN_TO", isEqualTo: "Sales Manager")
+          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
+          .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+          .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
           .orderBy("CREATED_AT",descending: true)
           .get();
 
@@ -241,10 +242,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
           
           print("Processing document ID: ${doc.id}");
+          String dateString = data["DATE"] is DateTime
+              ? data["DATE"].toString()
+              : data["DATE"] ?? DateTime.now().toString();
 
           // Safely access fields with null checks
           pendingCustomerCareList.add( CustomerCareTaskModel(
-              doc.id,
+              data["ID"]??"-",
               data["CUSTOMER_ID"] ?? "-",
               data["REGION"] ?? "-",
               data["ROUTE"] ?? "-",
@@ -256,7 +260,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               data["FLOOR"] ?? "-",
               data["ROOM_NUMBER"] ?? "-",
               data["REMARKS"] ?? "-",
-              data["DATE"] ?? DateTime.now(),
+              dateString,
               data["CUSTOMER_STATUS"] ?? "-",
               data["ADDED_ADMIN_TYPE"] ?? "-"
           ));
@@ -268,7 +272,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       }
 
-      filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      // filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      filteredPendingCustomerCareList = List<CustomerCareTaskModel>.from(pendingCustomerCareList);
       print("Successfully processed ${pendingCustomerCareList.length} customer care tasks");
     } catch (e) {
       print("Error fetching data from customer care to sales manager: $e");
@@ -277,7 +282,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  List<CustomerCareTaskModel> newAssignedList = [];
   void fetchAssignedPhoneOrders() async {
     print("fetching assigned phone orders....");
     assignedPendingLoading = true;
@@ -287,17 +292,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       QuerySnapshot snapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
           .where('CUSTOMER_STATUS', isEqualTo: 'ASSIGNED')
-          // .where('CALL_TYPE', isEqualTo: 'PHONEORDERS')
+          .orderBy("CREATED_AT",descending: true)
           .get();
-
       assignedCustomerCaretList.clear();
 
       for (var doc in snapshot.docs) {
+        print("xxxxxxxxxxxxx");
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String dateString = data["DATE"] is DateTime
+            ? data["DATE"].toString()
+            : data["DATE"] ?? DateTime.now().toString();
 
-        // DateTime requestedDate = _parseDate(data['REQUESTED_DATE']);
-
-        pendingCustomerCareList.add( CustomerCareTaskModel(
+        newAssignedList.add( CustomerCareTaskModel(
             doc.id,
             data["CUSTOMER_ID"] ?? "-",
             data["REGION"] ?? "",
@@ -310,13 +316,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             data["FLOOR"] ?? "",
             data["ROOM_NUMBER"] ?? "",
             data["REMARKS"] ?? "",
-            data["DATE"] ?? DateTime.now(),
+            dateString,
             data["CUSTOMER_STATUS"] ?? "",
             data["ADDED_ADMIN_TYPE"] ?? ""
         ));
+        print("aaaaaaaaaa");
       }
+      assignedCustomerCaretList = newAssignedList;
+      // filteredAssignedCustomerList = List.from(assignedCustomerCaretList);
+      filteredAssignedCustomerList = List<CustomerCareTaskModel>.from(assignedCustomerCaretList);
 
-      filteredAssignedCustomerList = List.from(assignedCustomerCaretList);
+      print("Loaded ${assignedCustomerCaretList.length} assigned items");
+
 
     } catch (e) {
       debugPrint("Error fetching assigned shift location requests: $e");
@@ -343,12 +354,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           );
         },
       );
+      print("sadddasdasd");
 
       // Update the request status in Firestore
       await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).update({
         'CUSTOMER_STATUS': 'ASSIGNED',
       });
 
+      print("knblk");
+      pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      filteredPendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
       // Close the loading dialog
       Navigator.pop(context);
 
