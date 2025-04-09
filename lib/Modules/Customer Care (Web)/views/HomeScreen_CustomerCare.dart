@@ -164,6 +164,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
+                                                  // carePro.transferData();
                                                 var result =   await carePro.fetchCustomerDetails(carePro.searchController.text);
                                                 if (result != null && carePro.customerDetails != null) {
                                                   String? region = result['REGION']; // Extract region from result

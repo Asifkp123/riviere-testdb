@@ -260,7 +260,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
-if(isEdit){
+    String? type = prefs.getString('Designation');
+
+    if(isEdit){
   phoneOrderId=docID;
 }
     print(phoneOrderId+"aaaaaaaaaaaaaaaa");
@@ -274,7 +276,9 @@ if(isEdit){
     Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> selectedProducts) {
       Map<String, Map<String, dynamic>> productsMap = {};
       for (var product in selectedProducts) {
-        productsMap[product.productName!] = {
+        print(product.productID!);
+        print("productID");
+        productsMap[product.productID!] = {
           'NAME': product.productName,
           'PRICE': product.productPrice,
           'TOTAL_PRICE': product.priceForFirebase,
@@ -310,7 +314,8 @@ if(isEdit){
       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
       "PAYMENT_TYPE": _radioVal,
       "CUSTOMER_MESSAGE": customerMessageController.text,
-      "ASSIGN_TO": selectedRole,
+      "ASSIGNED_TO": selectedRole,
+      "ADDED_ADMIN_TYPE": selectedRole,
       "ORDER_TIME": DateTime.now(),
       "CALL_TYPE": "PHONEORDER",
       "PHONE_ORDER_DELIVERY_DATE": selectedDate,
@@ -335,6 +340,7 @@ if(isEdit){
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
       'FORWARDED_BY_ID': forwardedById,
+      'ADDED_ADMIN_TYPE': type,
       'CREATED_AT': FieldValue.serverTimestamp(),
     };
 
@@ -1598,12 +1604,12 @@ if(isEdit){
       print(searchController);
       errorMessage = '';
       notifyListeners();
-      // var querySnapshot =
-      //     await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
-      var querySnapshot = await db
-          .collection("customers_test")
-          .where("CUSTOMER_PHONE", isEqualTo: id)
-          .get();
+      var querySnapshot =
+          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      // var querySnapshot = await db
+      //     .collection("customers_test")
+      //     .where("CUSTOMER_PHONE", isEqualTo: id)
+      //     .get();
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
@@ -6143,5 +6149,31 @@ print("lskdm,c;sd;ds;");
 
     notifyListeners();
 
+  }
+
+  Future<void> transferData() async {
+    try {
+      // Reference to source and target collections
+      CollectionReference customersTest = db.collection('customers_test');
+      CollectionReference customers = db.collection('CUSTOMERS');
+
+      // Fetch all documents from customers_test
+      QuerySnapshot querySnapshot = await customersTest.get();
+
+      // Loop through each document and add to CUSTOMERS
+      for (QueryDocumentSnapshot doc in querySnapshot.docs) {
+        // Get document data
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Insert into CUSTOMERS collection
+        await customers.add(data);
+      }
+
+      // Show success message
+
+    } catch (e) {
+      // Show error message
+
+    }
   }
 }
