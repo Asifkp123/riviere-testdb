@@ -331,6 +331,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'REGION': customerData['REGION'] ?? "-", // Using region passed to widget if not found in customerData
       'ROUTE': customerData['ROUTE'] ?? '',
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'LOCATION': customerData['LOCATION'] ?? '',
+      'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
+      'STREET_NAME': customerData['STREET_NAME'] ?? '',
+      'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
       'SEARCHABLE_FIELD': [
         customerData['NAME']?.toLowerCase() ?? '',
@@ -4170,6 +4174,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+    String? type = prefs.getString('Designation');
+
 
     try {
       // Update vacation status
@@ -4231,6 +4237,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         '-doneVACATION_UPDATED_BY':
             forwardedById, // Consistent with customer update
+        'ADDED_ADMIN_TYPE': type,
+
       };
 
       // Generate a key for the ticket
@@ -4422,6 +4430,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -4451,8 +4461,10 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
-        'CUSTOMER_STATUS': "PENDING"
-      };
+        'CUSTOMER_STATUS': "PENDING",
+      'ADDED_ADMIN_TYPE': type,
+
+    };
 
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
@@ -4738,6 +4750,7 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -4763,6 +4776,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
         "CUSTOMER_STATUS": "PENDING",
+        'ADDED_ADMIN_TYPE': type,
+
         'SEARCHABLE_FIELD': [
           customerData['NAME']?.toLowerCase(),
           customerData['PHONE'],
@@ -5442,7 +5457,6 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       TextEditingController();
 
   Future<TicketResult> addShiftLocation(String customerId) async {
-    print("asdasda");
 
     final selectedJobRoll = jobRollsList.firstWhere(
       (role) => role.isJobRollSelected == true,
@@ -5480,9 +5494,11 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
       DateTime shiftingDate = DateTime.now();
       final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
-      print("asfafasasdaxzcxcc00");
+
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -5506,6 +5522,9 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         'PAYMENT_TYPE': _radioVal,
         // 'SHIFTING_DATE': _shiftingDate,
         'SHIFTING_DATE': formattedDate,
+        'ADDED_ADMIN_TYPE': type,
+
+
 
         'SEARCHABLE_FIELD': [
           customerData['NAME']?.toLowerCase(),
