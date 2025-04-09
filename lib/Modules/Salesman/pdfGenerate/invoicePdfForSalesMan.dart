@@ -1250,10 +1250,12 @@ class ServiceAgreementsPdfExportInDb {
       final pdfBytes = await pdf.save();
       await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+      serviceProvider.isLoadingPdf(false);
       salesManProvider.agreementLoader(false);
     }catch(e){
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       salesManProvider.agreementLoader(false);
+      serviceProvider.isLoadingPdf(false);
     }
   }
 

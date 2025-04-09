@@ -127,7 +127,7 @@ class _LoopScreenState extends State<LoopScreen> {
         for(var element in value.docs){
           print("dddddddddddddddddd");
           // customers_test
-         await  firestore.collection("customers_test").doc(element.id).delete();
+         await  firestore.collection("CUSTOMERS").doc(element.id).delete();
         }
 
       }
@@ -648,10 +648,10 @@ Future<void> bulkAddEnquiriesToFirestore(
       };
 
       // Create a new document reference with an auto-generated ID
-      final docRef = firestore.collection('enquiries_test').doc();
+      final docRef = firestore.collection('ENQUIRIES').doc();
 
       // For customers collection, use the CUSTOMER_ID as the document ID
-      final customerRef = firestore.collection('customers_test').doc(enquiry['CUSTOMER_ID']);
+      final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
 
       // Add data to the batch
       batch.set(docRef, {

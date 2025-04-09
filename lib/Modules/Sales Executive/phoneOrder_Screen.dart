@@ -11,7 +11,7 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
-  const PhoneOrderScreen({super.key});
+  const PhoneOrderScreen({super.key, required addedByName, required addedById, required addedByPhone, required userRouteNumber});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
         Provider.of<CustomerdetailscreenProvider>(context, listen: false);

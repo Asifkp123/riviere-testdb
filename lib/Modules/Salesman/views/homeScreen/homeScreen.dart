@@ -20,8 +20,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManProvider.dart';
 
 class HomeScreenForSalesMan extends StatelessWidget {
-  String userName,route,userId,userPhone;
-   HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
+  String userName,route,userId,userPhone,userDesignation;
+   HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone,required this.userDesignation,});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -122,7 +122,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             addedByName: userName,
                                             addedById: userId,
                                             addedByPhone: userPhone,
-                                            userRouteNumber: route,
+                                            userRouteNumber: route, fromWhere: 'SALESMAN', userDesignation: userDesignation,
                                           ), context);
                                           await salesManPro.markOrdersAsViewed(userId);
                                         },
