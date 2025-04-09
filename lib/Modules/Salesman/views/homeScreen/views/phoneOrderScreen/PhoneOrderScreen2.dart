@@ -9,6 +9,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/orderCancellation.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderCard_salesExicutive.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
@@ -33,7 +34,8 @@ class PhoneOrderScreen2 extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   PhoneOrderScreen2({super.key, required this.customerType,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String fromWhere;
+   PhoneOrderScreen2({super.key, required this.customerType,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -318,13 +320,9 @@ class PhoneOrderScreen2 extends StatelessWidget {
                       if (salesManPro.phoneOrderSelectDatetime != null) {
                         if (salesManPro.selectedDeliveryTime.isNotEmpty) {
                           if (salesManPro.phoneOrderDsrSaleCount > 0) {
-                            salesManPro.createPhoneOrderBySalesMan(
-                              customerData,
-                              authPro.staffId,
-                              authPro.staffName,
-                              authPro.staffPhone,
-                            );
-                            showConfirmationDialog(context, addedById,addedByName,addedByPhone);
+                            salesManPro.createPhoneOrderBySalesManOrDriver(
+                              customerData, addedById, addedByName, addedByPhone,fromWhere);
+                            showConfirmationDialog(context, addedById,addedByName,addedByPhone,fromWhere);
                           } else {
                             showSnackbar(context, "Please select sales count");
                           }
@@ -349,7 +347,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
 
 }
 
-void showConfirmationDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+void showConfirmationDialog(BuildContext context,String addedById,String addedByName,String addedByPhone,String fromWhere) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -376,14 +374,18 @@ void showConfirmationDialog(BuildContext context,String addedById,String addedBy
                 ),
               ),
               const SizedBox(height: 10),
-
               Consumer<SalesManProvider>(
                 builder: (context23,salesManPro,child) {
                   return PrimaryButton_Widget(
                     text: "Continue",
                     onPressed: () async {
                       final userData = await salesManPro.getUserData();
-                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                      if(fromWhere=="DRIVER"){
+                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion:userData["region"]??"", ), context);
+                      }else{
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+
+                      }
                     },
                   );
                 }

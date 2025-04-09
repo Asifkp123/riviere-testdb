@@ -15,21 +15,25 @@ class NavBarScreen_Driver extends StatelessWidget {
   String userId;
   String userPhone;
   String userRouteNumber;
+  String userRegionId;
+  String userRegion;
   NavBarScreen_Driver({
     super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
     required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
   });
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
       HomeScreen_Driver(
-        addedByName: userName,
-        addedById: userId,
-        addedByPhone: userPhone,
+        userName: userName,
+        userId: userId,
+        userPhone: userPhone, userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegionId,
       ),
       stockTransferScreenForDriver(
         addedByPhone: userPhone,

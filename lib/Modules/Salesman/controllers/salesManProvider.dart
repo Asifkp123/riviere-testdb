@@ -481,6 +481,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
   TextEditingController searchController = TextEditingController();
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
+    print("jnfjffnfnjfnfjfnfjn : "+route);
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
@@ -783,7 +784,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone) async {
+   createPhoneOrderBySalesManOrDriver(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
   phoneMap["PHONE_ORDER_ID"]=key;
@@ -809,7 +810,7 @@ bool customerDetailsLoading=false;
   phoneMap["ORDER_BY_NAME"]=addedByName;
   phoneMap["ORDER_BY_ID"]=addedById;
   phoneMap["ORDER_BY_PHONE"]=addedByPhone;
-  phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
+  phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
   phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
   phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
   phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;

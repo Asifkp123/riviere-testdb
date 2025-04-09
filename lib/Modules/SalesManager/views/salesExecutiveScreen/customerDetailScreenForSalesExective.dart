@@ -738,10 +738,10 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
             }),
             InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => PhoneOrderScreen()),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(builder: (context) => PhoneOrderScreen()),
+                // );
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -765,11 +765,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen()),
-                        );
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //       builder: (context) => PhoneOrderScreen()),
+                        // );
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,
@@ -1623,10 +1623,10 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
             }),
             InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => PhoneOrderScreen()),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(builder: (context) => PhoneOrderScreen()),
+                // );
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1650,11 +1650,11 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen()),
-                        );
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //       builder: (context) => PhoneOrderScreen()),
+                        // );
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,

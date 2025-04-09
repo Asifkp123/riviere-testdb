@@ -109,7 +109,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                                 fromStoreManagerStockTransfer == true) {
                               callNext(NavBarStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                             } else if (stockTransferScreenForDriver == true) {
-                              callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '',), context);
+                              callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '', userRegionId: '', userRegion: '',), context);
                             } else if (stockTransfer3ForStoreOperator == true) {
                               callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                             }else if (stockTransferScreenForSalesExecutive == true) {

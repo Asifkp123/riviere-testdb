@@ -122,7 +122,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             addedByName: userName,
                                             addedById: userId,
                                             addedByPhone: userPhone,
-                                            userRouteNumber: route,
+                                            userRouteNumber: route, fromWhere: 'SALESMAN',
                                           ), context);
                                           await salesManPro.markOrdersAsViewed(userId);
                                         },

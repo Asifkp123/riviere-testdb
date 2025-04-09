@@ -1216,7 +1216,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       onPressed: () async {
                         final userData = await salesmanPro.getUserData();
                         if(fromWhere=="DRIVER"){
-                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userName"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"",), context);
+                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userName"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"",), context);
                         }else{
                           pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
                         }

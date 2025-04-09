@@ -6,20 +6,24 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
+import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Store Operator/modals/class.dart';
 
 class HomeScreen_Driver extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   HomeScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userId;
+  String userName;
+  String userPhone;
+  String userRoute;
+  String userRegionId;
+  String userRegion;
+   HomeScreen_Driver({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRoute,required this.userRegionId,required this.userRegion,});
 
   final List<Map<String, dynamic>> items = const [
     {'label': 'Five Gallon Bottle', 'count': '2'},
@@ -163,7 +167,7 @@ class HomeScreen_Driver extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Daily Closing Status : ",
                                   fontSize: 14,
                                   color: grey5454,
@@ -220,68 +224,75 @@ class HomeScreen_Driver extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 10,
                       ),
-                      Stack(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.only(top: 10),
+                      Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                          builder: (context44, salesManPro, salesHomePro, child) {
+                          return Container(
+                            padding: const EdgeInsets.only(top: 10),
                             child: InkWell(
-                              onTap: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => PhoneOrderScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-                                    ));
+                              onTap: () async {
+                                await salesManPro.fetchPhoneOrdersForSalesMan(userRoute, "PENDING");
+                                salesHomePro.selectCategoryPhoneOrder('Pending');
+                                callNext(PhoneOrderScreen(
+                                  addedByName: userName,
+                                  addedById: userId,
+                                  addedByPhone: userPhone,
+                                  userRouteNumber: userRoute, fromWhere: 'DRIVER',
+                                ), context);
+                                await salesManPro.markOrdersAsViewed(userId);
                               },
                               child: Container(
                                 width: width / 1,
                                 height: height / 20,
+                                alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                     color: blue8ED0,
                                     borderRadius: BorderRadius.circular(12)),
-                                child: Center(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.phone_outlined,
-                                        size: 18,
-                                        color: whiteFFFF,
-                                      ),
-                                      SizedBox(
-                                        width: 3,
-                                      ),
-                                      Text_Widget(
-                                        color: whiteFFFF,
-                                        text: "Phone Orders",
-                                        fontSize: 13,
-                                        fontweight: FontWeight.w700,
-                                      )
-                                    ],
-                                  ),
+                                child:  Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.phone_outlined,
+                                      size: 18,
+                                      color: whiteFFFF,
+                                    ),
+                                    const SizedBox(
+                                      width: 3,
+                                    ),
+                                    const Text_Widget(
+                                      color: whiteFFFF,
+                                      text: "Phone Orders",
+                                      fontSize: 13,
+                                      fontweight: FontWeight.w700,
+                                    ),const SizedBox(
+                                      width: 5,
+                                    ),
+                                    StreamBuilder<int>(
+                                        stream: salesManPro.getNotViewedPendingOrdersStream(userRoute),
+                                        initialData: 0,
+                                        builder: (context, snapshot) {
+                                          int notViewedCount = snapshot.data ?? 0;
+                                        return notViewedCount>0?
+                                          CircleAvatar(
+                                          backgroundColor:
+                                           const Color.fromARGB(255, 250, 78, 78),
+                                          radius: 9,
+                                          child: Text(
+                                            notViewedCount.toString(),
+                                            style: const TextStyle(
+                                                color: whiteFFFF, fontSize: 10),
+                                          ),
+                                        ):const SizedBox.shrink();
+                                      }
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                          showPhoneOrderCount == true
-                              ? Positioned(
-                                  right: 1,
-                                  top: 1,
-                                  child: CircleAvatar(
-                                    backgroundColor:
-                                        const Color.fromARGB(255, 250, 78, 78),
-                                    radius: 9,
-                                    child: Text(
-                                      phoneOrderCount.toString(),
-                                      style: const TextStyle(
-                                          color: whiteFFFF, fontSize: 10),
-                                    ),
-                                  ),
-                                )
-                              : SizedBox()
-                        ],
+                          );
+                        }
                       ),
                       sizedBoxHT10,
                       Container(
