@@ -129,6 +129,7 @@ class AssignToRouteScreen extends StatelessWidget {
                   text: 'Assigned',
                   onPressed: () {
                     assignSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
+                    print("SDDDDDDDDDD$addedById$addedByName$addedByPhone");
 
                     // Set a timer
                     Future.delayed(Duration(seconds: 2), () {
