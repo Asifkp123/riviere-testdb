@@ -30,11 +30,11 @@ import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from;
 
   final GlobalKey<FormState> formKey;
    AddEnquiryWatchman_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
-     required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route});
+     required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route,required this.from});
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override

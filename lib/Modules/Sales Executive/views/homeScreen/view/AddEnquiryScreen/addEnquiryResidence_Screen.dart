@@ -27,9 +27,9 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from;
   AddEnquiryResidence_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route,required this.from});
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
@@ -787,6 +787,7 @@ const SizedBox(height: 10,),
                           )),
 
                   sizedBoxWT10,
+                  from=='EDIT'?SizedBox.shrink():
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: 'Continue',
