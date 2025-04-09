@@ -246,7 +246,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   // selected Product add.........
 
-  void addCustomerPhoneOrder(bool isEdit,String docID,String customerId) async {
+  void addCustomerPhoneOrder(bool isEdit,String docID,String customerId,BuildContext context) async {
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
+
+    print(customerId+"asdf.asda;s,d");
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -254,8 +263,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 if(isEdit){
   phoneOrderId=docID;
 }
-    String formattedDate = _selectedDate != null
-        ? DateFormat('dd/MM/yy').format(_selectedDate!)
+    print(phoneOrderId+"aaaaaaaaaaaaaaaa");
+    print(selectedDate);
+
+    String formattedDate = selectedDate != null
+        ? DateFormat('dd/MM/yy').format(selectedDate!)
         : '';
 
     // Convert selected products to map
@@ -272,14 +284,14 @@ if(isEdit){
       }
       return productsMap;
     }
-
-    // Create assigned list
-    List<String> assignedTo = [];
-    if (isSalesmanSelected) assignedTo.add('Salesman');
-    if (isSalesManagerSelected) assignedTo.add('Sales Manager');
-    if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
-    if (isBranchManagerSelected) assignedTo.add('Branch Manager');
-    if (isCallCenterSelected) assignedTo.add('Call Center');
+    //
+    // // Create assigned list
+    // List<String> assignedTo = [];
+    // if (isSalesmanSelected) assignedTo.add('Salesman');
+    // if (isSalesManagerSelected) assignedTo.add('Sales Manager');
+    // if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
+    // if (isBranchManagerSelected) assignedTo.add('Branch Manager');
+    // if (isCallCenterSelected) assignedTo.add('Call Center');
 
     // Get customer data
     DocumentSnapshot customerData = await FirebaseFirestore.instance
@@ -292,14 +304,16 @@ if(isEdit){
     Map<String, dynamic> phoneOrderData = {
       "PHONE_ORDER_ID": phoneOrderId,
       "DELIVERY_DATE": formattedDate,
+      "DELIVERY_DATE_MILLIES": selectedDate,
       "PRODUCTS": convertProductsToMap(selectedProductsForCC),
       "DOCUMENT_IMAGE": '',
       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
       "PAYMENT_TYPE": _radioVal,
       "CUSTOMER_MESSAGE": customerMessageController.text,
-      "ASSIGN_TO": assignedTo,
+      "ASSIGN_TO": selectedRole,
       "ORDER_TIME": DateTime.now(),
       "CALL_TYPE": "PHONEORDER",
+      "PHONE_ORDER_DELIVERY_DATE": selectedDate,
 
       // Added customer fields
       'CUSTOMER_ID': customerId,
@@ -324,29 +338,27 @@ if(isEdit){
       'CREATED_AT': FieldValue.serverTimestamp(),
     };
 
-    await FirebaseFirestore.instance
-        .collection("PHONE_ORDER_CUSTOMER")
-        .doc(phoneOrderId)
-        .set(phoneOrderData);
 
-    await FirebaseFirestore.instance
-        .collection("CUSTOMER_CARE_LOGS")
-        .doc(phoneOrderId)
-        .set(phoneOrderData);
-
-    getCustomerPhoneOrder();
+    // getCustomerPhoneOrder();
 
     if (compressedImage != null) {
     phoneOrderData['image'] = Blob(compressedImage!);
 
     }
 
-
-     FirebaseFirestore.instance.collection("PHONE_ORDER_CUSTOMER").doc(phoneOrderId).set(phoneOrderData);
-     FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(phoneOrderData);
-     FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderData);
+    db.collection("PHONE_ORDER_CUSTOMER").doc(phoneOrderId).set(phoneOrderData,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(phoneOrderData,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderData,SetOptions(merge: true));
     // clearPhoneOrder();
-    // getCustomerPhoneOrder();
+    if(isEdit){
+      PendingTasksProvider pro =
+      Provider.of<PendingTasksProvider>(context, listen: false);
+
+      pro.fetchInitalPendingTasks("PHONEORDER");
+
+    }
+    clearPhoneOrder();
+
     notifyListeners();
   }
 
@@ -1586,8 +1598,44 @@ if(isEdit){
       print(searchController);
       errorMessage = '';
       notifyListeners();
+      // var querySnapshot =
+      //     await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      var querySnapshot = await db
+          .collection("customers_test")
+          .where("CUSTOMER_PHONE", isEqualTo: id)
+          .get();
+      if (querySnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        customerDetails = data;
+        print(customerDetails!["CUSTOMER_ID"]);
+        print("datass:${data}");
+        notifyListeners();
+        return {
+          "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+          "REGION": customerDetails!["REGION"] as String?,
+        }; // Return both CUSTOMER_ID and REGION
+      } else {
+        customerDetails = null;
+        errorMessage = "Customer not found.";
+        notifyListeners();
+        return null; // Return null if no customer found
+      }
+    } catch (e) {
+      errorMessage = "Unable to fetch customer details.";
+      print("Unable to fetch the customerDetails");
+      notifyListeners();
+      return null; // Return null on error
+    }
+  }
+  Future<Map<String, String?>?> fetchCustomerDetailsNew(String id) async {
+    try {
+      print("Fetching");
+      print(searchController);
+      errorMessage = '';
+      notifyListeners();
       var querySnapshot =
-          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+          await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
@@ -1695,6 +1743,7 @@ if(isEdit){
           .collection("CUSTOMERS")
           .where("PHONE", isEqualTo: searchController.text)
           .get();
+
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
@@ -2557,6 +2606,11 @@ if(isEdit){
           deliveryDate = map["DELIVARY_DATE"] ?? "-";
         }
 
+        String phoneOrderDeliveryDate = "-";
+        if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+          phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"] ?? "-";
+        }
+
         String fiveGallonCount = "";
 
         if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -2733,7 +2787,12 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           map["NEW_BUILDINGNAME"]??"-",
           map["NEW_CUSTOMERNAME"]??"-",
             selectedProductsForCC,
-            isUrgentOrder
+            isUrgentOrder,
+            phoneOrderDeliveryDate
+
+
+
+
 
 
         ));
@@ -6027,16 +6086,20 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
   // }
   void updatePhoneOrder(ActivityModel item) {
 
-    _selectedDate =  DateTime.parse(item.deliveryDate);
+    _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     selectedProductsForCC =  item.productModel;
     customerMessageController.text =  item.customerMessage;
+
     isUrgentOrderSelected =  item.urgentOrder;
-    selectedPhoneOrderImage =  item.photo;
+print("asdasdfasdfferr");
+
+selectedPhoneOrderImage =  item.photo;
 
 
 
     messageController.text=item.customerMessage??"";
-    // _radioVal=item.paymentType;
+    _radioVal=item.paymentType;
+print("asdadads");
     if (item.paymentType is String) {
       _radioVal = item.paymentType;
 
@@ -6058,14 +6121,13 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
           _radioSelected = 1; // Default to Cash
       }
     }
+print("lskdm,c;sd;ds;");
 
     // selectedRole=item.assignedTo;
     String assignedRole = item.assignedTo;
 
-// Reset all selections
-    for (int i = 0; i < jobRollsList.length; i++) {
-      jobRollsList[i].isJobRollSelected = false;
-    }
+
+    print("lskdmcsds");
 
 // Set the correct role as selected
     if (assignedRole != null && assignedRole.isNotEmpty) {
@@ -6077,6 +6139,8 @@ print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
         }
       }
     }
+    print("klasmdals,d;lasd");
+
     notifyListeners();
 
   }

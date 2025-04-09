@@ -54,7 +54,9 @@ class ServiceAgremenScreen extends StatelessWidget {
                   tabNames: const ["New", "Extra", "Return", "Lost", "Cancel"],
                   onCategorySelected: (selectedCategory) {
                     categoryModel.selectCategory(selectedCategory);
-
+                    if (selectedCategory == "New") {
+                      extraProvider.fetchExtraAgreements();
+                    }
                     if (selectedCategory == "Extra") {
                       extraProvider.fetchExtraAgreements();
                     }

@@ -331,21 +331,25 @@ class NavBar_storeOparator extends StatelessWidget {
                     size: 32,
                   ),
                 ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: CircleAvatar(
-                    radius: 7,
-                    backgroundColor: red3B30,
-                    child: Center(
-                      child: Text_Widget(
-                        text: "3",
-                        fontSize: font10,
-                        fontweight: wt400,
-                        color: whiteFFFF,
+                Consumer<DbProviderForStoreOperator>(
+                  builder: (context1,value,child) {
+                    return Positioned(
+                      right: 0,
+                      top: 0,
+                      child: CircleAvatar(
+                        radius: 7,
+                        backgroundColor: red3B30,
+                        child: Center(
+                          child: Text_Widget(
+                            text: value.notificationList.length.toString(),
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: whiteFFFF,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  }
                 )
               ],
             ),

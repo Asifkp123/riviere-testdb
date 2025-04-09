@@ -5,6 +5,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_service_request.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_existing_customer.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
@@ -229,7 +230,7 @@ class CustomTabsContent extends StatelessWidget {
       case 6:
         return PendingTaskOtherCalls();
       case 7:
-        return  newCustomersForAssignedTabs(context);
+        return  PendingServiceRequest();
       default:
         return const Center(child: Text("No content available"));
     }
@@ -291,7 +292,7 @@ final List<TabInfo> _tabs1 = [
     index: 6,
   ),
   const TabInfo(
-    label: "New Customer",
+    label: "Service Request",
     icon: "assets/images/group_add.png",
     index: 7,
   ),

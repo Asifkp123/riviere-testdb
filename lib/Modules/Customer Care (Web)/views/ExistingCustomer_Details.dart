@@ -290,7 +290,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
 
                                         callNext(
-                                            PhoneOrderPage_CustomerCareWeb(region: region,cusID: "",docID: "",isEdit: false,),
+                                            PhoneOrderPage_CustomerCareWeb(region: region,cusID: customer,docID: "",isEdit: false,),
                                             context);
                                       },
                                       child: Container(
@@ -354,6 +354,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             );
                                           },
                                         );
+
                                       },
                                       child: Container(
                                         height: height / 14,

@@ -171,7 +171,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                       Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                       sizedBoxWT5,
                                       Text_Widget(
-                                        text: "Transfer To : Route ${item.routeNumber}",
+                                        text: item.transferTo == "Sales Executive"
+                                            ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                            : "Transfer To: Route ${item.routeNumber}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -301,7 +303,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                       Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                       sizedBoxWT5,
                                       Text_Widget(
-                                        text: "Transfer To : Route ${item.routeNumber}",
+                                        text: item.transferTo == "Sales Executive"
+                                            ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                            : "Transfer To: Route ${item.routeNumber}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -432,7 +436,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                       Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                       sizedBoxWT5,
                                       Text_Widget(
-                                        text: "Transfer To : Route ${item.routeNumber}",
+                                        text: item.transferTo == "Sales Executive"
+                                            ? "Transfer To : ${item.executiveName ?? 'Executive'}"
+                                            : "Transfer To: Route ${item.routeNumber}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),

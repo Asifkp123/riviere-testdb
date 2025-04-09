@@ -1,11 +1,22 @@
+import 'dart:io' as html;
+
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:permission_handler/permission_handler.dart';
+import 'package:printing/printing.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 class CustomerCareWebProvider with ChangeNotifier {
   CustomerCareWebProvider() {
@@ -267,7 +278,7 @@ class CustomerCareWebProvider with ChangeNotifier {
       phoneOrderList.clear();
 
       for (var element in datas.docs) {
-        print("Data: $element");
+        print("Data dwwwwwww: $element");
         Map<String, dynamic> map = element.data();
 
         if (map.containsKey("PRODUCTS")) {
@@ -343,11 +354,27 @@ class CustomerCareWebProvider with ChangeNotifier {
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
       {String? customerId}) async {
     print("return");
+    print("Fetching agreements of type: $type, customerId: $customerId");
     try {
+
+      final sampleQuery = await db.collection("SERVICE_AGREEMENTS").limit(3).get();
+      print("Database check: Found ${sampleQuery.docs.length} documents in SERVICE_AGREEMENTS");
+
+      if (sampleQuery.docs.isNotEmpty) {
+        print("Sample document fields:");
+        final sampleDoc = sampleQuery.docs.first.data() as Map<String, dynamic>;
+        sampleDoc.forEach((key, value) {
+          print("  $key: $value");
+        });
+      }
+
+
+
       // Build the query with conditional filtering
       Query query = db
           .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", isEqualTo: type);
+
 
       print("return1");
       if (customerId?.isNotEmpty ?? false) {
@@ -356,6 +383,7 @@ class CustomerCareWebProvider with ChangeNotifier {
       }
 
       QuerySnapshot querySnapshot = await query.get();
+      print("Query returned ${querySnapshot.docs.length} documents");
 
       // Map Firestore data to model objects
       List<ServiceAgreementModel> serviceAgreements =
@@ -364,6 +392,15 @@ class CustomerCareWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>? ?? {};
 
         // Extract FIVE_GALLON_BOTTLE data with null safety
+
+        int addedByDateMillis = data["ADDED_BY_DATE_MILLIS"] as int? ?? 0;
+        print('addedByDateMillis: $addedByDateMillis');
+
+        // Optional: print as readable DateTime
+        DateTime date = DateTime.fromMillisecondsSinceEpoch(addedByDateMillis);
+        print('Readable Date: $date');
+
+
         Map<String, dynamic> fiveGallonBottleData = {};
         if (data["FIVE_GALLON_BOTTLE"] is Map) {
           final bottleData =
@@ -406,8 +443,11 @@ class CustomerCareWebProvider with ChangeNotifier {
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+
         );
+
       }).toList();
+
 
       // Sort by date, newest first
       serviceAgreements
@@ -422,7 +462,12 @@ class CustomerCareWebProvider with ChangeNotifier {
 
   Future<List<ServiceAgreementModel>> fetchExtraAgreements(
       {String? customerId}) {
+    // print("extrafndfnr");
+    // return fetchServiceAgreementsByType("CANCEL", customerId: customerId);
+    print("Trying without customer filter");
+    // Ignore the customerId parameter temporarily
     return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
+
   }
 
   Future<List<ServiceAgreementModel>> fetchReturnAgreements(
@@ -430,6 +475,19 @@ class CustomerCareWebProvider with ChangeNotifier {
     print("returndfndfnr");
     return fetchServiceAgreementsByType("RETURN", customerId: customerId);
   }
+
+  Future<List<ServiceAgreementModel>> fetchNewAgreements(
+      {String? customerId}) {
+    print("newfndfnr");
+    return fetchServiceAgreementsByType("NEW", customerId: customerId);
+  }
+
+  Future<List<ServiceAgreementModel>> fetchCancelAgreements(
+      {String? customerId}) {
+    print("cancelfndfnr");
+    return fetchServiceAgreementsByType("CANCEL", customerId: customerId);
+  }
+
 
   Future<List<ServiceAgreementModel>> fetchLostAgreements(
       {String? customerId}) {
@@ -439,14 +497,16 @@ class CustomerCareWebProvider with ChangeNotifier {
   Future<Map<String, List<ServiceAgreementModel>>>
       fetchAllAgreementsForCustomer(String customerId) async {
     if (customerId.isEmpty) {
-      return {"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
+      return {"NEW": [],"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
     }
 
     Map<String, List<ServiceAgreementModel>> result = {};
 
+    result["NEW"] = await fetchNewAgreements(customerId: customerId);
     result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
     result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
     result["LOST"] = await fetchLostAgreements(customerId: customerId);
+    result["CANCEL"] = await fetchLostAgreements(customerId: customerId);
 
     Query query = db
         .collection("SERVICE_AGREEMENTS")
@@ -717,6 +777,14 @@ class CustomerCareWebProvider with ChangeNotifier {
   int _returnCurrentPage = 1;
   int _returnTotalItems = 0;
 
+  // New agreements pagination
+  int _newCurrentPage = 1;
+  int _newTotalItems = 0;
+
+  // Cancel agreements pagination
+  int _cancelCurrentPage = 1;
+  int _cancelTotalItems = 0;
+
   // Getters for Extra
   int get extraCurrentPage => _extraCurrentPage;
   int get extraTotalPages => (_extraTotalItems / itemsPerPage).ceil();
@@ -734,6 +802,18 @@ class CustomerCareWebProvider with ChangeNotifier {
   int get returnTotalPages => (_returnTotalItems / itemsPerPage).ceil();
   int get returnStartIndex => (_returnCurrentPage - 1) * itemsPerPage;
   int get returnEndIndex => returnStartIndex + itemsPerPage;
+
+  // Getters for New
+  int get newCurrentPage => _newCurrentPage;
+  int get newTotalPages => (_newTotalItems / itemsPerPage).ceil();
+  int get newStartIndex => (_newCurrentPage - 1) * itemsPerPage;
+  int get newEndIndex => newStartIndex + itemsPerPage;
+
+  // Getters for Cancel
+  int get cancelCurrentPage => _newCurrentPage;
+  int get cancelTotalPages => (_newTotalItems / itemsPerPage).ceil();
+  int get cancelStartIndex => (_newCurrentPage - 1) * itemsPerPage;
+  int get cancelEndIndex => newStartIndex + itemsPerPage;
 
   // Methods for Extra pagination
   void setExtraTotalItems(int total) {
@@ -795,6 +875,47 @@ class CustomerCareWebProvider with ChangeNotifier {
     }
   }
 
+  // Methods for New pagination
+  void setNewTotalItems(int total) {
+    _newTotalItems = total;
+    notifyListeners();
+  }
+
+  void nextNewPage() {
+    if (_newCurrentPage < newTotalPages) {
+      _newCurrentPage++;
+      notifyListeners();
+    }
+  }
+
+  void previousNewPage() {
+    if (_newCurrentPage > 1) {
+      _newCurrentPage--;
+      notifyListeners();
+    }
+  }
+
+  // Methods for Cancel pagination
+  void setCancelTotalItems(int total) {
+    _cancelTotalItems = total;
+    notifyListeners();
+  }
+
+  void nextCancelPage() {
+    if (_cancelCurrentPage < cancelTotalPages) {
+      _cancelCurrentPage++;
+      notifyListeners();
+    }
+  }
+
+  void previousCancelPage() {
+    if (_cancelCurrentPage > 1) {
+      _cancelCurrentPage--;
+      notifyListeners();
+    }
+  }
+
+
   List<CustomerDetails> _activeCustomers = [];
   List<CustomerDetails> get activeCustomers => _activeCustomers;
 
@@ -854,6 +975,7 @@ class CustomerCareWebProvider with ChangeNotifier {
   Future<Map<String, List<ServiceAgreementModel>>> fetchCustomerAgreements(
       String customerId) async {
     Map<String, List<ServiceAgreementModel>> agreements = {
+      'NEW': [],
       'EXTRA': [],
       'LOST': [],
       'RETURN': [],
@@ -887,6 +1009,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
           products: data['PRODUCTS'],
           fiveGallonBottle: data['FIVE_GALLON_BOTTLE'],
+
         );
 
         if (agreements.containsKey(agreement.agreementType)) {
@@ -932,4 +1055,982 @@ class CustomerCareWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> exportReportToPDF(ServiceAgreementModel agreement, int index, String type) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        build: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('Service Agreement Report', style: pw.TextStyle(fontSize: 24)),
+            pw.SizedBox(height: 20),
+            pw.Text('Customer Name: ${agreement.customerName}'),
+            pw.Text('Customer ID: ${agreement.customerId}'),
+            pw.Text('Phone: ${agreement.customerPhone}'),
+            pw.Text('Added By: ${agreement.addedByName}'),
+            pw.Text('Region: ${agreement.region}'),
+            pw.Text('Route: ${agreement.route}'),
+            pw.Text('DSR: ${agreement.dsrBottle}'),
+            pw.Text('Total Price: ${agreement.totalPrice} AED'),
+            pw.SizedBox(height: 10),
+            pw.Text('Date: ${DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis)}'),
+          ],
+        ),
+      ),
+    );
+
+    // Check storage permission
+    var status = await Permission.storage.request();
+    if (status.isGranted) {
+      // Get external storage directory
+      final directory = await getExternalStorageDirectory();
+      final downloadPath = "${directory!.path}/ServiceAgreement_${agreement.customerName}_$index.pdf";
+
+      final file = html.File(downloadPath);
+      await file.writeAsBytes(await pdf.save());
+
+      print("PDF saved at: $downloadPath");
+    } else {
+      print("Storage permission not granted");
+    }
 }
+}
+
+
+///old code
+// import 'package:ant_design_flutter/ant_design_flutter.dart';
+// import 'package:cloud_firestore/cloud_firestore.dart';
+// import 'package:flutter/material.dart';
+// import 'package:intl/intl.dart';
+// import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
+//
+// import '../../Admin(web)/controllers/admin_controllers.dart';
+// import '../../Admin(web)/models/adminModels.dart';
+//
+// class CustomerCareWebProvider with ChangeNotifier {
+//   CustomerCareWebProvider() {
+//     getCustomerTypes();
+//     getCustomerPhoneOrder();
+//     fetchData();
+//   }
+//   final FirebaseFirestore db = FirebaseFirestore.instance;
+// // customer message controller...........
+//   TextEditingController customerMessageController = TextEditingController();
+//
+//   // for Add Product DropDown.....
+//
+//   bool _isDropdownVisible = false;
+//
+//   bool get isDropdownVisible => _isDropdownVisible;
+//
+//   void toggleDropdown() {
+//     _isDropdownVisible = !_isDropdownVisible;
+//     notifyListeners();
+//   }
+//
+// // delivery date picker.....
+//   DateTime? _selectedDate;
+//
+//   DateTime? get selectedDate => _selectedDate;
+//
+//   void updateDate(DateTime newDate) {
+//     _selectedDate = newDate;
+//     notifyListeners();
+//   }
+//
+//   // payment type radio botton....
+//   int _radioSelected = 1; // Default selection
+//   String _radioVal = 'Cash';
+//
+//   int get radioSelected => _radioSelected;
+//   String get radioVal => _radioVal;
+//
+//   void setRadioSelection(int value, String label) {
+//     _radioSelected = value;
+//     _radioVal = label;
+//     notifyListeners();
+//   }
+//
+//   // urgent order..........
+//   bool isUrgentOrderSelected = false;
+//
+//   void toggleUrgentOrder() {
+//     isUrgentOrderSelected = !isUrgentOrderSelected;
+//     notifyListeners();
+//   }
+//
+//   // Reschedule date picker...........
+//
+//   DateTime? selectedRescheduleDate;
+//   TextEditingController rescheduleMessageController = TextEditingController();
+//
+//   Future<void> selectRescheduleDate(BuildContext context) async {
+//     DateTime? picked = await showDatePicker(
+//       context: context,
+//       initialDate: selectedRescheduleDate ?? DateTime.now(),
+//       firstDate: DateTime.now(),
+//       lastDate: DateTime(9999),
+//     );
+//
+//     if (picked != null && picked != selectedRescheduleDate) {
+//       selectedRescheduleDate = picked;
+//       notifyListeners();
+//     }
+//   }
+//
+//   // Assign to check Box.......
+//
+//   bool isSalesmanSelected = false;
+//   bool isSalesManagerSelected = false;
+//   bool isSalesExecutiveSelected = false;
+//   bool isBranchManagerSelected = false;
+//   bool isCallCenterSelected = false;
+//
+//   void toggleSalesman(bool value) {
+//     isSalesmanSelected = value;
+//     notifyListeners();
+//   }
+//
+//   void removeProduct(int index) {
+//     // Implement the logic to remove the product at the given index
+//     selectedProducts.removeAt(index);
+//     notifyListeners();
+//   }
+//
+//   void toggleSalesManager(bool value) {
+//     isSalesManagerSelected = value;
+//     notifyListeners();
+//   }
+//
+//   void toggleSalesExecutive(bool value) {
+//     isSalesExecutiveSelected = value;
+//     notifyListeners();
+//   }
+//
+//   void toggleBranchManager(bool value) {
+//     isBranchManagerSelected = value;
+//     notifyListeners();
+//   }
+//
+//   void toggleCallCenter(bool value) {
+//     isCallCenterSelected = value;
+//     notifyListeners();
+//   }
+//
+//   // for add Product count.............
+//
+//   List<int> _counters = List.generate(10, (index) => 0);
+//
+//   int getCount(int index) => _counters[index];
+//
+//   void increment(int index) {
+//     _counters[index]++;
+//
+//     selectedProducts[index].quantity = _counters[index].toDouble();
+//     notifyListeners();
+//   }
+//
+//   void decrement(int index) {
+//     if (_counters[index] > 0) {
+//       _counters[index]--;
+//       selectedProducts[index].quantity = _counters[index].toDouble();
+//       notifyListeners();
+//     }
+//   }
+//
+//   // customer selected Product..........
+//   List<SelectedProduct> selectedProducts = [];
+//
+//   void addProductToOrder(
+//       String name, String category, AdminProvider adminProvider) {
+//     String price = '0.0';
+//     int productIndex = -1;
+//
+//     if (category == 'Accessories') {
+//       productIndex = adminProvider.accessoriesNames.indexOf(name);
+//       if (productIndex != -1 &&
+//           productIndex < adminProvider.accessoriesLocationPrices.length) {
+//         price = adminProvider
+//             .accessoriesLocationPrices[productIndex].dubai.offerPrice;
+//       }
+//     } else if (category == 'Pet Bottles') {
+//       productIndex = adminProvider.petBottlesNames.indexOf(name);
+//       if (productIndex != -1 &&
+//           productIndex < adminProvider.petBottlesLocationPrices.length) {
+//         price = adminProvider
+//             .petBottlesLocationPrices[productIndex].dubai.offerPrice;
+//       }
+//     } else if (category == 'Coupons') {
+//       price = '0.0';
+//     }
+//
+//     int existingIndex = selectedProducts.indexWhere((product) =>
+//     product.productName == name && product.productCategory == category);
+//
+//     if (existingIndex != -1) {
+//       selectedProducts[existingIndex].quantity =
+//           (selectedProducts[existingIndex].quantity ?? 0) + 1;
+//       ;
+//       _counters[existingIndex]++;
+//     } else {
+//       selectedProducts.add(SelectedProduct(productID: '',
+//         productName: name,
+//         productCategory: category,
+//         price: price,
+//         productPlan: 'Sale',
+//       ));
+//       _counters[selectedProducts.length - 1] = 1;
+//     }
+//
+//     notifyListeners();
+//   }
+//   // selected Product add.........
+//
+//   void addCustomerPhoneOrder() async {
+//     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
+//
+//     String formattedDate = _selectedDate != null
+//         ? DateFormat('dd/MM/yy').format(_selectedDate!)
+//         : '';
+//
+//     // seleted products in map..........
+//
+//     Map<String, Map<String, dynamic>> productsMap = {};
+//     for (var product in selectedProducts) {
+//       productsMap[product.productName!] = {
+//         'NAME': product.productName,
+//         'PRICE': product.productPrice,
+//         'TOTAL_PRICE': product.priceForFirebase,
+//         'CATEGORY': product.productCategory,
+//         'QUANTITY': product.quantity
+//       };
+//     }
+//
+//     // create assigned list..............
+//
+//     List<String> assignedTo = [];
+//     if (isSalesmanSelected) assignedTo.add('Salesman');
+//     if (isSalesManagerSelected) assignedTo.add('Sales Manager');
+//     if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
+//     if (isBranchManagerSelected) assignedTo.add('Branch Manager');
+//     if (isCallCenterSelected) assignedTo.add('Call Center');
+//
+//     Map<String, dynamic> phoneOrderData = {
+//       "PHONE_ORDER_ID": phoneOrderId,
+//       "DELIVERY_DATE": formattedDate,
+//       "PRODUCTS": productsMap,
+//       "DOCUMENT_IMAGE": '',
+//       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
+//       "PAYMENT_TYPE": _radioVal,
+//       "CUSTOMER_MESSAGE": customerMessageController.text,
+//       "ASSIGN_TO": assignedTo,
+//       "ORDER_TIME": DateTime.now(),
+//     };
+//     await FirebaseFirestore.instance
+//         .collection("PHONE_ORDER_CUSTOMER")
+//         .doc(phoneOrderId)
+//         .set(phoneOrderData);
+//     // clearPhoneOrder();
+//     getCustomerPhoneOrder();
+//     notifyListeners();
+//   }
+//
+//   // clear phone order field..........
+//
+//   void clearPhoneOrder() {
+//     customerMessageController.clear();
+//     _selectedDate = null;
+//     selectedProducts.clear();
+//     _counters = List.generate(10, (index) => 0);
+//     isUrgentOrderSelected = false;
+//     _radioSelected = 1;
+//     _radioVal = 'Cash';
+//     isSalesmanSelected = false;
+//     isSalesManagerSelected = false;
+//     isSalesExecutiveSelected = false;
+//     isBranchManagerSelected = false;
+//     isCallCenterSelected = false;
+//     notifyListeners();
+//   }
+//
+//   // get phoneOrder Details.........
+//
+//   List<PhoneOrderDetailsClass> phoneOrderList = [];
+//
+//   Future<void> getCustomerPhoneOrder() async {
+//     var datas = await FirebaseFirestore.instance
+//         .collection("PHONE_ORDER_CUSTOMER")
+//         .get();
+//
+//     if (datas.docs.isNotEmpty) {
+//       phoneOrderList.clear();
+//
+//       for (var element in datas.docs) {
+//         print("Data: $element");
+//         Map<String, dynamic> map = element.data();
+//
+//         if (map.containsKey("PRODUCTS")) {
+//           Map<String, dynamic> productsMap = map["PRODUCTS"];
+//
+//           // Format the timestamp properly
+//           String formattedDate = "No Date";
+//           if (map["ORDER_TIME"] != null) {
+//             DateTime orderTime = map["ORDER_TIME"].toDate();
+//             formattedDate = DateFormat('dd-MM-yyyy  hh:mm a').format(orderTime);
+//           }
+//
+//           productsMap.forEach((key, productData) {
+//             phoneOrderList.add(
+//               PhoneOrderDetailsClass(
+//                 productData["NAME"] ?? "No Name",
+//                 productData["PRICE"] != null
+//                     ? productData["PRICE"].toString()
+//                     : "0",
+//                 productData["QUANTITY"] != null
+//                     ? productData["QUANTITY"].toString()
+//                     : "0",
+//                 formattedDate,
+//               ),
+//             );
+//           });
+//         }
+//       }
+//     }
+//     notifyListeners();
+//   }
+//
+//   String _selectedCustomerType = '';
+//   String get selectedCustomerType => _selectedCustomerType;
+//   void updateCustomerType(String customerType) {
+//     _selectedCustomerType = customerType;
+//     notifyListeners();
+//   }
+//
+//   List<CustomerTypeModel> _customerTypes = [];
+//   List<String> get customerTypeNames =>
+//       _customerTypes.map((type) => type.custName).toList();
+//
+//   Future<void> getCustomerTypes() async {
+//     try {
+//       final QuerySnapshot snapshot =
+//       await db.collection("CUSTOMER_TYPES").get();
+//
+//       if (snapshot.docs.isNotEmpty) {
+//         _customerTypes.clear();
+//
+//         for (var doc in snapshot.docs) {
+//           final data = doc.data() as Map<String, dynamic>;
+//           _customerTypes.add(CustomerTypeModel(
+//             doc.id,
+//             data['CUSTOMER_NAME'] ?? '',
+//           ));
+//         }
+//
+//         print('Fetched ${_customerTypes.length} customer types');
+//       } else {
+//         print('No customer types found in Firestore');
+//       }
+//
+//       notifyListeners();
+//     } catch (e) {
+//       print('Error fetching customer types: $e');
+//       _customerTypes = [];
+//       notifyListeners();
+//     }
+//   }
+//
+//   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
+//       {String? customerId}) async {
+//     print("return");
+//     try {
+//       // Build the query with conditional filtering
+//       Query query = db
+//           .collection("SERVICE_AGREEMENTS")
+//           .where("AGREEMENT_TYPE", isEqualTo: type);
+//
+//       print("return1");
+//       if (customerId?.isNotEmpty ?? false) {
+//         query = query.where("CUSTOMER_ID", isEqualTo: customerId);
+//         print("return2");
+//       }
+//
+//       QuerySnapshot querySnapshot = await query.get();
+//
+//       // Map Firestore data to model objects
+//       List<ServiceAgreementModel> serviceAgreements =
+//       querySnapshot.docs.map((doc) {
+//         print("return3");
+//         final data = doc.data() as Map<String, dynamic>? ?? {};
+//
+//         // Extract FIVE_GALLON_BOTTLE data with null safety
+//         Map<String, dynamic> fiveGallonBottleData = {};
+//         if (data["FIVE_GALLON_BOTTLE"] is Map) {
+//           final bottleData =
+//               data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+//           // Only include fields that exist in the data
+//           if (bottleData.containsKey("DEPOSIT")) {
+//             fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+//           }
+//           if (bottleData.containsKey("FACILITY")) {
+//             fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+//           }
+//           if (bottleData.containsKey("TOTAL_PRICE")) {
+//             fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+//           }
+//           if (bottleData.containsKey("TOTAL_COUNT")) {
+//             fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+//           }
+//           fiveGallonBottleData["DEPOSIT_PRICE"] = data["DEPOSIT_PRICE"] ?? 0;
+//           fiveGallonBottleData["FACILITY_PRICE"] = data["FACILITY_PRICE"] ?? 0;
+//         }
+//
+//         return ServiceAgreementModel(
+//           floorNumber: data["FLOOR"] as String? ?? "",
+//           roomNumber: data["ROOM_NUMBER"] as String? ?? "",
+//           agreementId: data["AGREEMENT_ID"] as String? ?? "",
+//           agreementType: data["AGREEMENT_TYPE"] as String? ?? "",
+//           customerId: data["CUSTOMER_ID"] as String? ?? "",
+//           customerName: data["CUSTOMER_NAME"] as String? ?? "",
+//           customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
+//           customerType: data["CUSTOMER_TYPE"] as String? ?? "",
+//           route: data["ROUTE_NUMBER"] as String? ?? "",
+//           region: data["REGION"] as String? ?? "",
+//           buildingName: data["BUILDING_NAME"] as String? ?? "",
+//           buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
+//           addedById: data["ADDED_BY_ID"] as String? ?? "",
+//           addedByName: data["ADDED_BY_NAME"] as String? ?? "",
+//           totalPrice: (data["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
+//           addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
+//           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
+//           fiveGallonBottle: fiveGallonBottleData,
+//           dsrBottle: data["DSR_BOTTLES"] ?? 0,
+//           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+//         );
+//       }).toList();
+//
+//       // Sort by date, newest first
+//       serviceAgreements
+//           .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+//       print("return4");
+//       return serviceAgreements;
+//     } catch (e) {
+//       debugPrint("Error fetching $type agreements: $e");
+//       rethrow; // Allows error to propagate further for better debugging
+//     }
+//   }
+//
+//   Future<List<ServiceAgreementModel>> fetchExtraAgreements(
+//       {String? customerId}) {
+//     return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
+//   }
+//
+//   Future<List<ServiceAgreementModel>> fetchReturnAgreements(
+//       {String? customerId}) {
+//     print("returndfndfnr");
+//     return fetchServiceAgreementsByType("RETURN", customerId: customerId);
+//   }
+//
+//   Future<List<ServiceAgreementModel>> fetchLostAgreements(
+//       {String? customerId}) {
+//     return fetchServiceAgreementsByType("LOST", customerId: customerId);
+//   }
+//
+//   Future<Map<String, List<ServiceAgreementModel>>>
+//   fetchAllAgreementsForCustomer(String customerId) async {
+//     if (customerId.isEmpty) {
+//       return {"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
+//     }
+//
+//     Map<String, List<ServiceAgreementModel>> result = {};
+//
+//     result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
+//     result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
+//     result["LOST"] = await fetchLostAgreements(customerId: customerId);
+//
+//     Query query = db
+//         .collection("SERVICE_AGREEMENTS")
+//         .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+//         .where("CUSTOMER_ID", isEqualTo: customerId);
+//
+//     QuerySnapshot querySnapshot = await query.get();
+//     List<ServiceAgreementModel> cancelAgreements = [];
+//
+//     for (var doc in querySnapshot.docs) {
+//       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+//
+//       // Extract FIVE_GALLON_BOTTLE data with null safety
+//       Map<String, dynamic> fiveGallonBottleData = {};
+//       if (data["FIVE_GALLON_BOTTLE"] is Map) {
+//         final bottleData =
+//             data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+//         // Only include fields that exist in the data
+//         if (bottleData.containsKey("DEPOSIT")) {
+//           fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+//         }
+//         if (bottleData.containsKey("FACILITY")) {
+//           fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+//         }
+//         if (bottleData.containsKey("TOTAL_PRICE")) {
+//           fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+//         }
+//         if (bottleData.containsKey("TOTAL_COUNT")) {
+//           fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+//         }
+//       }
+//
+//       cancelAgreements.add(ServiceAgreementModel(
+//         floorNumber: data["FLOOR"] ?? "",
+//         roomNumber: data["ROOM_NUMBER"] ?? "",
+//         agreementId: data["AGREEMENT_ID"] ?? "",
+//         agreementType: data["AGREEMENT_TYPE"] ?? "",
+//         customerId: data["CUSTOMER_ID"] ?? "",
+//         customerName: data["CUSTOMER_NAME"] ?? "",
+//         customerPhone: data["CUSTOMER_PHONE"] ?? "",
+//         customerType: data["CUSTOMER_TYPE"] ?? "",
+//         route: data["ROUTE_NUMBER"] ?? "",
+//         region: data["REGION"] ?? "",
+//         buildingName: data["BUILDING_NAME"] ?? "",
+//         buildingNumber: data["BUILDING_NUMBER"] ?? "",
+//         addedById: data["ADDED_BY_ID"] ?? "",
+//         addedByName: data["ADDED_BY_NAME"] ?? "",
+//         totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
+//         addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
+//         products: data["PRODUCTS"] as Map<String, dynamic>?,
+//         fiveGallonBottle: fiveGallonBottleData,
+//         dsrBottle: data["DSR_BOTTLES"] ?? 0,
+//         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+//       ));
+//     }
+//
+//     cancelAgreements
+//         .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+//     result["CANCEL"] = cancelAgreements;
+//
+//     return result;
+//   }
+//
+//   // Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
+//   //   return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
+//   // }
+//   //
+//   // Future<List<ServiceAgreementModel>> fetchReturnAgreements({String? customerId}) {
+//   //   print("returndfndfnr");
+//   //   return fetchServiceAgreementsByType("RETURN", customerId: customerId);
+//   // }
+//   //
+//   // Future<List<ServiceAgreementModel>> fetchLostAgreements({String? customerId}) {
+//   //   return fetchServiceAgreementsByType("LOST", customerId: customerId);
+//   // }
+//   //
+//   // Future<Map<String, List<ServiceAgreementModel>>> fetchAllAgreementsForCustomer(String customerId) async {
+//   //   if (customerId.isEmpty) {
+//   //     return {
+//   //       "EXTRA": [],
+//   //       "RETURN": [],
+//   //       "LOST": [],
+//   //       "CANCEL": []
+//   //     };
+//   //   }
+//   //
+//   //   Map<String, List<ServiceAgreementModel>> result = {};
+//   //
+//   //   result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
+//   //   result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
+//   //   result["LOST"] = await fetchLostAgreements(customerId: customerId);
+//   //
+//   //
+//   //   Query query = db.collection("SERVICE_AGREEMENTS")
+//   //       .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+//   //       .where("CUSTOMER_ID", isEqualTo: customerId);
+//   //
+//   //   QuerySnapshot querySnapshot = await query.get();
+//   //   List<ServiceAgreementModel> cancelAgreements = [];
+//   //
+//   //   for (var doc in querySnapshot.docs) {
+//   //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+//   //
+//   //     cancelAgreements.add(
+//   //         ServiceAgreementModel(
+//   //           agreementId: data["AGREEMENT_ID"] ?? "",
+//   //           agreementType: data["AGREEMENT_TYPE"] ?? "",
+//   //           customerId: data["CUSTOMER_ID"] ?? "",
+//   //           customerName: data["CUSTOMER_NAME"] ?? "",
+//   //           customerPhone: data["CUSTOMER_PHONE"] ?? "",
+//   //           customerType: data["CUSTOMER_TYPE"] ?? "",
+//   //           route: data["ROUTE_NUMBER"] ?? "",
+//   //           region: data["REGION"] ?? "",
+//   //           buildingName: data["BUILDING_NAME"] ?? "",
+//   //           buildingNumber: data["BUILDING_NUMBER"] ?? "",
+//   //           addedById: data["ADDED_BY_ID"] ?? "",
+//   //           addedByName: data["ADDED_BY_NAME"] ?? "",
+//   //           totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
+//   //           addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
+//   //           products: data["PRODUCTS"] as Map<String, dynamic>?,
+//   //           fiveGallonBottle: data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?,
+//   //           dsrBottle: data["DSR_BOTTLES"] ?? 0 ,
+//   //           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+//   //         )
+//   //     );
+//   //   }
+//   //
+//   //   cancelAgreements.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+//   //   result["CANCEL"] = cancelAgreements;
+//   //
+//   //   return result;
+//   // }
+//   List<ServiceAgreementModel> _extraAgreements = [];
+//   List<ServiceAgreementModel> _returnAgreements = [];
+//   List<ServiceAgreementModel> _lostAgreements = [];
+//   bool _isLoading = true;
+//   String? _searchQuery;
+//   String? _selectedRegion = 'Selected Region';
+//   String? _selectedRoute = 'Selected Rout';
+//
+//   // Getters
+//   List<ServiceAgreementModel> get extraAgreements => _extraAgreements;
+//   List<ServiceAgreementModel> get returnAgreements => _returnAgreements;
+//   List<ServiceAgreementModel> get lostAgreements => _lostAgreements;
+//   bool get isLoading => _isLoading;
+//   String? get searchQuery => _searchQuery;
+//   String? get selectedRegion => _selectedRegion;
+//   String? get selectedRoute => _selectedRoute;
+//
+//   // Set search query
+//   void setSearchQuery(String? query) {
+//     _searchQuery = query;
+//     notifyListeners();
+//   }
+//
+//   // Set selected region
+//   void setSelectedRegion(String? region) {
+//     _selectedRegion = region;
+//     notifyListeners();
+//   }
+//
+//   // Set selected route
+//   void setSelectedRoute(String? route) {
+//     _selectedRoute = route;
+//     notifyListeners();
+//   }
+//
+//   // Fetch data with optional filters
+//   Future<void> fetchData1() async {
+//     _isLoading = true;
+//     notifyListeners();
+//
+//     try {
+//       // Build filter parameters based on search and selections
+//       String? customerId;
+//       if (_searchQuery != null && _searchQuery!.isNotEmpty) {
+//         // You might need additional logic to determine if search is ID or name
+//         customerId = _searchQuery;
+//       }
+//
+//       // Fetch agreements from the database
+//       final agreements = await fetchExtraAgreements(customerId: customerId);
+//
+//       // Apply additional filters that couldn't be done at database level
+//       var filteredAgreements = agreements;
+//
+//       if (_selectedRegion != null &&
+//           _selectedRegion != 'All' &&
+//           _selectedRegion != 'Selected Region') {
+//         filteredAgreements = filteredAgreements
+//             .where((agreement) => agreement.region == _selectedRegion)
+//             .toList();
+//       }
+//
+//       if (_selectedRoute != null &&
+//           _selectedRoute != 'All' &&
+//           _selectedRoute != 'Selected Rout') {
+//         filteredAgreements = filteredAgreements
+//             .where((agreement) => agreement.route == _selectedRoute)
+//             .toList();
+//       }
+//
+//       _extraAgreements = filteredAgreements;
+//     } catch (e) {
+//       debugPrint("Error fetching extra agreements: $e");
+//     } finally {
+//       _isLoading = false;
+//       notifyListeners();
+//     }
+//   }
+//
+//   Future<void> fetchData() async {
+//     _isLoading = true;
+//     notifyListeners();
+//
+//     try {
+//       String? customerId;
+//
+//       final agreements = await fetchExtraAgreements(customerId: customerId);
+//       final agreementsReturn =
+//       await fetchReturnAgreements(customerId: customerId);
+//       final agreementsLost = await fetchLostAgreements(customerId: customerId);
+//
+//       var filteredAgreements = agreements;
+//       var filteredAgreementsReturn = agreementsReturn;
+//       var filteredAgreementsLost = agreementsLost;
+//
+//       _extraAgreements = filteredAgreements;
+//       _returnAgreements = filteredAgreementsReturn;
+//       _lostAgreements = filteredAgreementsLost;
+//     } catch (e) {
+//       debugPrint("Error fetching extra agreements: $e");
+//     } finally {
+//       _isLoading = false;
+//       notifyListeners();
+//     }
+//   }
+//
+//   // Search agreements with current filters
+//   void searchAgreements() {
+//     fetchData();
+//   }
+//
+//   // Reset all filters and fetch data
+//   void resetFilters() {
+//     _searchQuery = null;
+//     _selectedRegion = 'Selected Region';
+//     _selectedRoute = 'Selected Rout';
+//     _extraCurrentPage = 1;
+//     _lostCurrentPage = 1;
+//     _returnCurrentPage = 1;
+//     notifyListeners();
+//     fetchData();
+//   }
+//
+//   // Add pagination properties for each screen
+//   static const int itemsPerPage = 50;
+//
+//   // Extra agreements pagination
+//   int _extraCurrentPage = 1;
+//   int _extraTotalItems = 0;
+//
+//   // Lost agreements pagination
+//   int _lostCurrentPage = 1;
+//   int _lostTotalItems = 0;
+//
+//   // Return agreements pagination
+//   int _returnCurrentPage = 1;
+//   int _returnTotalItems = 0;
+//
+//   // Getters for Extra
+//   int get extraCurrentPage => _extraCurrentPage;
+//   int get extraTotalPages => (_extraTotalItems / itemsPerPage).ceil();
+//   int get extraStartIndex => (_extraCurrentPage - 1) * itemsPerPage;
+//   int get extraEndIndex => extraStartIndex + itemsPerPage;
+//
+//   // Getters for Lost
+//   int get lostCurrentPage => _lostCurrentPage;
+//   int get lostTotalPages => (_lostTotalItems / itemsPerPage).ceil();
+//   int get lostStartIndex => (_lostCurrentPage - 1) * itemsPerPage;
+//   int get lostEndIndex => lostStartIndex + itemsPerPage;
+//
+//   // Getters for Return
+//   int get returnCurrentPage => _returnCurrentPage;
+//   int get returnTotalPages => (_returnTotalItems / itemsPerPage).ceil();
+//   int get returnStartIndex => (_returnCurrentPage - 1) * itemsPerPage;
+//   int get returnEndIndex => returnStartIndex + itemsPerPage;
+//
+//   // Methods for Extra pagination
+//   void setExtraTotalItems(int total) {
+//     _extraTotalItems = total;
+//     notifyListeners();
+//   }
+//
+//   void nextExtraPage() {
+//     if (_extraCurrentPage < extraTotalPages) {
+//       _extraCurrentPage++;
+//       notifyListeners();
+//     }
+//   }
+//
+//   void previousExtraPage() {
+//     if (_extraCurrentPage > 1) {
+//       _extraCurrentPage--;
+//       notifyListeners();
+//     }
+//   }
+//
+//   // Methods for Lost pagination
+//   void setLostTotalItems(int total) {
+//     _lostTotalItems = total;
+//     notifyListeners();
+//   }
+//
+//   void nextLostPage() {
+//     if (_lostCurrentPage < lostTotalPages) {
+//       _lostCurrentPage++;
+//       notifyListeners();
+//     }
+//   }
+//
+//   void previousLostPage() {
+//     if (_lostCurrentPage > 1) {
+//       _lostCurrentPage--;
+//       notifyListeners();
+//     }
+//   }
+//
+//   // Methods for Return pagination
+//   void setReturnTotalItems(int total) {
+//     _returnTotalItems = total;
+//     notifyListeners();
+//   }
+//
+//   void nextReturnPage() {
+//     if (_returnCurrentPage < returnTotalPages) {
+//       _returnCurrentPage++;
+//       notifyListeners();
+//     }
+//   }
+//
+//   void previousReturnPage() {
+//     if (_returnCurrentPage > 1) {
+//       _returnCurrentPage--;
+//       notifyListeners();
+//     }
+//   }
+//
+//   List<CustomerDetails> _activeCustomers = [];
+//   List<CustomerDetails> get activeCustomers => _activeCustomers;
+//
+//   Future<void> fetchActiveCustomers() async {
+//     try {
+//       final QuerySnapshot snapshot = await db
+//           .collection("CUSTOMERS")
+//           .where("STATUS", isEqualTo: "ACTIVE")
+//           .get();
+//
+//       _activeCustomers = snapshot.docs.map((doc) {
+//         final data = doc.data() as Map<String, dynamic>;
+//         return CustomerDetails(
+//           customerId: doc.id,
+//           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+//           customerName: data['NAME'] ?? '',
+//           region: data['REGION'] ?? '',
+//           routeNumber: data['ROUTE'] ?? '',
+//           location: data['LOCATION'] ?? '',
+//           streetName: data['STREET_NAME'] ?? '',
+//           mainRoad: data['MAIN_ROAD'] ?? '',
+//           mobileNumber: data['PHONE'] ?? '',
+//           whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+//           buildingName: data['BUILDING_NAME'] ?? '',
+//           buildingNumber: data['BUILDING_NUMBER'] ?? '',
+//           floor: data['FLOOR'] ?? '',
+//           roomNumber: data['ROOM_NUMBER'] ?? '',
+//           email: data['EMAIL'] ?? '',
+//           currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+//           weeklyConsumption: data['WEEKLY_CONSUMPTION'] ?? 0,
+//           currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+//           bottlePrice: (data['BOTTLE_PRICE'] ?? 0).toDouble(),
+//           numberOfDispensers: data['NUMBER_OF_DISPENSERS'] ?? 0,
+//           landMark: data['LAND_MARK'] ?? '',
+//           remark: data['REMARK'] ?? '',
+//           isBachelor: data['IS_BACHELOR'] ?? false,
+//           isExistingCustomer: data['IS_EXISTING_CUSTOMER'] ?? false,
+//           doNotDisturb: data['DO_NOT_DISTURB'] ?? false,
+//           addedDate:
+//           (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+//           buildingLocation: data['BUILDING_LOCATION'] ?? '',
+//           customerType: data['CUSTOMER_TYPE'] ?? '',
+//           status: data['STATUS'] ?? '',
+//         );
+//       }).toList();
+//
+//       // Sort customers by name
+//       _activeCustomers.sort((a, b) => a.customerName.compareTo(b.customerName));
+//     } catch (e) {
+//       debugPrint('Error fetching active customers: $e');
+//       _activeCustomers = [];
+//     } finally {
+//       notifyListeners();
+//     }
+//   }
+//
+//   Future<Map<String, List<ServiceAgreementModel>>> fetchCustomerAgreements(
+//       String customerId) async {
+//     Map<String, List<ServiceAgreementModel>> agreements = {
+//       'EXTRA': [],
+//       'LOST': [],
+//       'RETURN': [],
+//       'CANCEL': []
+//     };
+//
+//     try {
+//       final QuerySnapshot snapshot = await FirebaseFirestore.instance
+//           .collection('SERVICE_AGREEMENTS')
+//           .where('CUSTOMER_ID', isEqualTo: customerId)
+//           .get();
+//
+//       for (var doc in snapshot.docs) {
+//         final data = doc.data() as Map<String, dynamic>;
+//         final agreement = ServiceAgreementModel(
+//           agreementId: data['AGREEMENT_ID'] ?? '',
+//           agreementType: data['AGREEMENT_TYPE'] ?? '',
+//           customerId: data['CUSTOMER_ID'] ?? '',
+//           customerName: data['CUSTOMER_NAME'] ?? '',
+//           customerPhone: data['CUSTOMER_PHONE'] ?? '',
+//           customerType: data['CUSTOMER_TYPE'] ?? '',
+//           route: data['ROUTE'] ?? '',
+//           region: data['REGION'] ?? '',
+//           buildingName: data['BUILDING_NAME'] ?? '',
+//           buildingNumber: data['BUILDING_NUMBER'] ?? '',
+//           addedById: data['ADDED_BY_ID'] ?? '',
+//           addedByName: data['ADDED_BY_NAME'] ?? '',
+//           totalPrice: (data['TOTAL_PRICE'] ?? 0.0).toDouble(),
+//           dsrBottle: data['DSR_BOTTLES'] ?? 0,
+//           requiredBottle: data['REQUIRED_BOTTLES'] ?? 0,
+//           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+//           products: data['PRODUCTS'],
+//           fiveGallonBottle: data['FIVE_GALLON_BOTTLE'],
+//         );
+//
+//         if (agreements.containsKey(agreement.agreementType)) {
+//           agreements[agreement.agreementType]!.add(agreement);
+//         }
+//       }
+//
+//       // Sort each list by date
+//       agreements.forEach((key, list) {
+//         list.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+//       });
+//
+//       notifyListeners();
+//       return agreements;
+//     } catch (e) {
+//       print('Error fetching agreements: $e');
+//       return agreements;
+//     }
+//   }
+//
+//   bool _isLoadingAgreements = false;
+//   String? _agreementError;
+//   Map<String, List<ServiceAgreementModel>> _customerAgreements = {};
+//
+//   bool get isLoadingAgreements => _isLoadingAgreements;
+//   String? get agreementError => _agreementError;
+//   Map<String, List<ServiceAgreementModel>> get customerAgreements =>
+//       _customerAgreements;
+//
+//   Future<void> loadCustomerAgreements(String customerId) async {
+//     _isLoadingAgreements = true;
+//     _agreementError = null;
+//     notifyListeners();
+//
+//     try {
+//       _customerAgreements = await fetchCustomerAgreements(customerId);
+//       _agreementError = null;
+//     } catch (e) {
+//       _agreementError = e.toString();
+//       _customerAgreements = {};
+//     } finally {
+//       _isLoadingAgreements = false;
+//       notifyListeners();
+//     }
+//   }
+// }

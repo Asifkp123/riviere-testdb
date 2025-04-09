@@ -8,6 +8,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
@@ -1606,24 +1607,18 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                                               onTap: () async {
                                                               print("herererer");
 
-                                                                  var result =   await value2.fetchCustomerDetails(activity.customerId);
+                                                                  var result =   await value2.fetchCustomerDetails(activity.customerPhoneNumber);
                                                                   if (result != null && value2.customerDetails != null) {
                                                                   String? region1 = result['REGION']; // Extract region from result
-                                                                showDialog(
-                                                                  context: context,
-                                                                  builder: (context) {
-                                                                    return PhoneOrderPage_CustomerCareWeb(region: region1!,
-                                                                      cusID: "",
-                                                                      docID:activity.id ,
-                                                                      isEdit: true,
+                                                                  String? cusID = result['CUSTOMER_ID']; // Extract region from result
 
-                                                                    );
-                                                                  },
-
-
-                                                                );
-
-
+                                                                  callNext(
+                                                                      PhoneOrderPage_CustomerCareWeb(region: region1!,
+                                                                        cusID: cusID!,
+                                                                        docID:activity.id ,
+                                                                        isEdit: true,),
+                                                                      context);
+                                                                  print(activity.id+"asdasdasdasd");
 }
                                                               value2. updatePhoneOrder(activity);
                                                                                                                     },

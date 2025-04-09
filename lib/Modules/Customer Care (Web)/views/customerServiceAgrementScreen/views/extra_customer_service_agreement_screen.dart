@@ -356,11 +356,14 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                 }
 
                 final agreements = snapshot.data ?? [];
+                print("dfaaaaaaaaaa$agreements");
+                print("klnnnnnnnnnnn");
 
                 if (agreements.isEmpty) {
                   return Center(
                       child: Text("No extra service agreements found"));
                 }
+                print(",mnbvbnm");
 
                 return _buildAgreementsTable(
                   agreements,
