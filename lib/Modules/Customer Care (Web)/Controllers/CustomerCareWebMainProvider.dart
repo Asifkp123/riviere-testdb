@@ -346,6 +346,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'FORWARDED_BY_ID': forwardedById,
       'ADDED_ADMIN_TYPE': type,
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'ID': phoneOrderId,
+      'CUSTOMER_STATUS': "PENDING",
+
+
+
     };
 
 
