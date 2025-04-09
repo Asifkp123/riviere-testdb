@@ -1586,9 +1586,12 @@ if(isEdit){
       print(searchController);
       errorMessage = '';
       notifyListeners();
-      var querySnapshot =
-          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
-
+      // var querySnapshot =
+      //     await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+      var querySnapshot = await db
+          .collection("customers_test")
+          .where("CUSTOMER_PHONE", isEqualTo: id)
+          .get();
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
@@ -1695,6 +1698,7 @@ if(isEdit){
           .collection("CUSTOMERS")
           .where("PHONE", isEqualTo: searchController.text)
           .get();
+
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;

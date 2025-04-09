@@ -134,6 +134,7 @@ class ServiceAgreementModel {
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? fiveGallonBottle;
 
+
   String get derivedSaleType {
     if (fiveGallonBottle == null) return "";
 
@@ -172,10 +173,18 @@ class ServiceAgreementModel {
     required this.addedByDateMillis,
     this.products,
     this.fiveGallonBottle,
+
   });
 
   @override
   String toString() {
-    return 'ServiceAgreementModel(customerId: $customerId, customerName: $customerName, customerPhone: $customerPhone, addedByDateMillis: $addedByDateMillis, totalPrice: $totalPrice, region: $region, route: $route)';
+    return 'ServiceAgreementModel('
+        'customerId: $customerId, '
+        'customerName: $customerName, '
+        'customerPhone: $customerPhone, '
+        'addedByDateMillis: $addedByDateMillis, '
+        'totalPrice: $totalPrice, '
+        'region: $region, '
+        'route: $route)';
   }
 }
