@@ -449,7 +449,7 @@ void returnedSuccessAlertDialog(BuildContext context,String addedById,String add
       Future.delayed(const Duration(seconds: 3), () {
 
         Navigator.of(context).pop();
-        callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '',), context);
+        callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
       });
 
       return AlertDialog(

@@ -23,7 +23,8 @@ class HomeScreen_Driver extends StatelessWidget {
   String userRoute;
   String userRegionId;
   String userRegion;
-   HomeScreen_Driver({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRoute,required this.userRegionId,required this.userRegion,});
+  String userDesignation;
+   HomeScreen_Driver({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRoute,required this.userRegionId,required this.userRegion,required this.userDesignation,});
 
   final List<Map<String, dynamic>> items = const [
     {'label': 'Five Gallon Bottle', 'count': '2'},
@@ -56,8 +57,6 @@ class HomeScreen_Driver extends StatelessWidget {
     2.3,
     1,
   ];
-
-
    List<String> accessories = [
      "assets/hot&Cool Dispenser.png",
      "assets/miniwaterdispenser.png",
@@ -239,7 +238,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                   addedByName: userName,
                                   addedById: userId,
                                   addedByPhone: userPhone,
-                                  userRouteNumber: userRoute, fromWhere: 'DRIVER',
+                                  userRouteNumber: userRoute, fromWhere: 'DRIVER', userDesignation: userDesignation,
                                 ), context);
                                 await salesManPro.markOrdersAsViewed(userId);
                               },

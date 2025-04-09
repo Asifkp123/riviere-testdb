@@ -35,7 +35,8 @@ class PhoneOrderScreen2 extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String fromWhere;
-   PhoneOrderScreen2({super.key, required this.customerType,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere});
+  String userDesignation;
+   PhoneOrderScreen2({super.key, required this.customerType,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation});
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -322,7 +323,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                           if (salesManPro.phoneOrderDsrSaleCount > 0) {
                             salesManPro.createPhoneOrderBySalesManOrDriver(
                               customerData, addedById, addedByName, addedByPhone,fromWhere);
-                            showConfirmationDialog(context, addedById,addedByName,addedByPhone,fromWhere);
+                            showConfirmationDialog(context, addedById,addedByName,addedByPhone,fromWhere,userDesignation);
                           } else {
                             showSnackbar(context, "Please select sales count");
                           }
@@ -347,7 +348,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
 
 }
 
-void showConfirmationDialog(BuildContext context,String addedById,String addedByName,String addedByPhone,String fromWhere) {
+void showConfirmationDialog(BuildContext context,String addedById,String addedByName,String addedByPhone,String fromWhere,String userDesignation,) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -381,9 +382,9 @@ void showConfirmationDialog(BuildContext context,String addedById,String addedBy
                     onPressed: () async {
                       final userData = await salesManPro.getUserData();
                       if(fromWhere=="DRIVER"){
-                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion:userData["region"]??"", ), context);
+                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion:userData["region"]??"", userDesignation: userDesignation, ), context);
                       }else{
-                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userDesignation,), context);
 
                       }
                     },

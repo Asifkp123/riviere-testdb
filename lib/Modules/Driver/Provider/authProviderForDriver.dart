@@ -35,6 +35,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverRegion = "";
   String driverRegionId = "";
   String driverRouteNumber = "";
+  String staffDesignation = "";
 
   // Authentication state
   String _mobileNumber = '';
@@ -499,6 +500,7 @@ class AuthProviderForDriver with ChangeNotifier {
     driverRegion = "";
     driverRegionId = "";
     driverRouteNumber = "";
+    staffDesignation = "";
 
     debugPrint("Authorizing driver with phone: $phoneNumber");
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
@@ -520,6 +522,7 @@ class AuthProviderForDriver with ChangeNotifier {
       driverRegion = map["STAFF_REGION"] ?? "";
       driverRegionId = map["STAFF_REGION_ID"] ?? "";
       driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+      staffDesignation =  map["STAFF_JOB_ROLE"]??"";
 
       print("Loaded driver data:");
       print("ID: $driverId");
@@ -562,7 +565,7 @@ print("jcnjnusuvbsuhvbshub ");
        callNextReplacement(NavBarScreen_Driver(
          userPhone: driverPhone,
          userId: driverId,
-         userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion,
+         userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
        ), context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -69,7 +69,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                         customerData: customerDetailsModel,
                         addedByPhone: addedByPhone,
                         addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '',
+                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
                       ),
                       context,
                     );
@@ -221,7 +221,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  PendingOrderDetailForDriver({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userDesignation;
+  PendingOrderDetailForDriver({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +261,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                         customerData: customerDetailsModel,
                         addedByPhone: addedByPhone,
                         addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '',
+                        addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation,
                       ),
                       context,
                     );
@@ -408,13 +409,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userDesignation;
   SalesManPhoneOrderModel customerData;
    PendingOrderDetailCard_PhoneOrder(
       {super.key,
         this.ordersCount,
         this.customerName,
         this.isFromSalesmanRoute = false,
-        required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData
+        required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation,required this.customerData
       });
   final List<String>? ordersCount;
   final String? customerName;
@@ -448,7 +450,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 customerData: customerDetailsModel,
                 addedByPhone: addedByPhone,
                 addedById: addedById,
-                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId,), context,
+                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId, userDesignation: userDesignation,), context,
               );
             }
             else {

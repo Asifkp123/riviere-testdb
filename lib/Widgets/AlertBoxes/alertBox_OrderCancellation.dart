@@ -67,8 +67,8 @@ class AlertBoxOrderCancellation extends StatelessWidget {
 }
 class OrderCancellationConfirmation extends StatelessWidget {
   CustomerDetailsModel customerData;
-  String fromWhere,phoneOrderId;
-   OrderCancellationConfirmation({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId});
+  String fromWhere,phoneOrderId,userDesignation;
+   OrderCancellationConfirmation({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
@@ -105,14 +105,14 @@ class OrderCancellationConfirmation extends StatelessWidget {
                     onPressed: () async {
                       salesmanPro.cancelCustomerOrder(customerData,fromWhere,phoneOrderId);
                       final userData = await salesmanPro.getUserData();
-                      if(fromWhere=="DRIVER"){
+                      if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userData["route"]??"");
-                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"",), context);
+                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"", userDesignation: userData["job_role"]??"",), context);
                       }else{
-                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context);
                       }
 
                       // showDialog(

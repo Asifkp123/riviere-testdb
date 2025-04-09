@@ -29,7 +29,7 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => NavBarScreen_Driver(userPhone: addedByPhone,userId: addedById,userName: addedByName, userRouteNumber: '', userRegionId: '', userRegion: '',),
+                    builder: (context) => NavBarScreen_Driver(userPhone: addedByPhone,userId: addedById,userName: addedByName, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '',),
                   ));
             },
             icon: const Icon(Icons.keyboard_arrow_left)),

@@ -35,9 +35,10 @@ class SalesDetailsScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String fromWhere;
+  String userDesignation;
   String phoneOrderId;
   final CustomerDetailsModel customerData;
-  SalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.phoneOrderId,});
+  SalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,required this.phoneOrderId,});
 
   @override
   Widget build(BuildContext context) {
@@ -1311,10 +1312,12 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: width / 2.2,
                               text: 'Cancel Order',
                               onPressed: () {
+                                print("ddggdggddggdggdg : "+fromWhere);
+                                print("userDesignation : "+userDesignation);
                                 salesmanPro.selectedCancelReason="";
                                 salesmanPro.unAvailableReason="";
                                 salesmanPro.selectedCancellationTye("Cancelled");
-                             callNext(OrderCancellationForSalesman(customerData: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+                             callNext(OrderCancellationForSalesman(customerData: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId, userDesignation: userDesignation,), context);
                               });
                         }
                       ),
@@ -1332,7 +1335,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   showConfirmationDialog(context);
                                   Future.delayed(const Duration(seconds:2), () {
                                     back(context);
-                                    callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere,), context);
+                                    callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                   });
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");

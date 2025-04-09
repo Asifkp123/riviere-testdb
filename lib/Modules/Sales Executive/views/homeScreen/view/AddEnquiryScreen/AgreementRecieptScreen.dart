@@ -82,7 +82,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                     userPhone: userPhone,
                     region: region,
                     regionId: regionId,
-                    route: route,
+                    route: route, userDesignation: '',
                   ),
                   context);
             }
@@ -1314,7 +1314,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                             userPhone: userPhone,
                             region: region,
                             regionId: regionId,
-                            route: route,
+                            route: route, userDesignation: 'Salesman',
                           ),
                           context);
                     }

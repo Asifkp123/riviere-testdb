@@ -28,7 +28,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
   String userPhone;
   double totalAmount;
   String fromWhere;
-    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,required this.fromWhere,});
+  String userDesignation;
+    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,required this.fromWhere,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
@@ -1215,10 +1216,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       text: "Submit",
                       onPressed: () async {
                         final userData = await salesmanPro.getUserData();
-                        if(fromWhere=="DRIVER"){
-                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userName"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"",), context);
+                        if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userName"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"", userDesignation: userData["job_role"]??"",), context);
                         }else{
-                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context);
                         }
                       },
                     );

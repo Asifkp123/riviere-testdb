@@ -92,7 +92,7 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '',), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
                   // showDialog(
                   //   context: context,
                   //   builder: (BuildContext context) {
@@ -199,7 +199,7 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
                   //     );
                   //   },
                   // );
-                  callNext(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '',), context);
+                  callNext(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
                 },
               ),
             ),

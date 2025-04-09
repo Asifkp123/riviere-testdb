@@ -322,6 +322,7 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                 sizedBoxHT16,
                                 Consumer<ServiceAgreementProviderForSalesMan>(
                                   builder: (context54,serviceProvider,child) {
+
                                     return serviceProvider.isGeneratePdf?const SizedBox(
                                         height: 18,
                                         width: 18,

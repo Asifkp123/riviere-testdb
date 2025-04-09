@@ -24,7 +24,8 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String fromWhere;
-  AdvancedCreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere});
+  String userDesignation;
+  AdvancedCreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
@@ -323,7 +324,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                               onTap: () async {
                                 var customerDetailsModel = await salesmanPro.getCustomerDetails( salesmanPro.advancedSearchList[index].customerId);
                                 if (customerDetailsModel != null) {
-                                  callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere,), context);
+                                  callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: '',), context);
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(content: Text('Customer details not found'))
