@@ -3846,6 +3846,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<TransferModel2> transfers = [];
   // update status Aptove .....
+
   Future<void> updateWareHouseApproval(String transferId) async {
     try {
       // Firestore document update logic
@@ -4409,6 +4410,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   // update Closed Status ..........
+
   Future<void> closedStockTranfer(String? transferId) async {
     if (transferId == null || transferId.isEmpty) {
       print("Error: transferId is null or empty");
@@ -4441,11 +4443,23 @@ class StoreManagerWebProvider with ChangeNotifier {
       getStoreManagerApprovalPendingRoute();
       List<String> updatedTransferIds = [];
 
+      DateTime updateTimestamp = DateTime.now();
+
+
       for (var doc in routeTransfers.docs) {
-        batch.update(doc.reference, {"TRANSFER_STATUS": 'Closed'});
+        batch.set(
+          doc.reference,
+          {
+            "DAILY_CLOSING_STATUS": 'Closed',
+            "DAILY_CLOSING_UPDATED_BY_DATE": updateTimestamp,
+            "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          },
+          SetOptions(merge: true),
+        );
         updatedTransferIds.add(doc['TRANSFER_ID']);
         print("Updating document with ID: ${doc['TRANSFER_ID']}");
       }
+
 
       await batch.commit();
 
@@ -4497,16 +4511,25 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
           .get();
 
-      // Use batch update for better performance
       WriteBatch batch = db.batch();
       getStoreManagerApprovalPendingExecutive();
 
-      // List to store updated transferIds
+
       List<String> updatedTransferIds = [];
 
-      // Update all matching documents
-      for (var doc in executiveTransfers.docs) {
-        batch.update(doc.reference, {"TRANSFER_STATUS": 'Closed'});
+      DateTime updateTimestamp = DateTime.now();
+
+
+      for (var doc in transferSnapshot.docs) {
+        batch.set(
+          doc.reference,
+          {
+            "DAILY_CLOSING_STATUS": 'Closed',
+            "DAILY_CLOSING_UPDATED_BY_DATE": updateTimestamp,
+            "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          },
+          SetOptions(merge: true),
+        );
         updatedTransferIds.add(doc['TRANSFER_ID']);
         print("Updating document with ID: ${doc['TRANSFER_ID']}");
       }
@@ -4608,7 +4631,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   StaffDetailsClass? currentStaffDetails;
 
-  Future<bool> loginStoreManager(BuildContext context) async {
+  Future<bool> checkStoreManger(BuildContext context) async {
     try {
       final authProvider = Provider.of<AuthProviderForStoreManager>(context, listen: false);
       String mobileNumber = authProvider.mobileController.text.trim();

@@ -315,7 +315,7 @@ class SalesmenHomescreenProvider with ChangeNotifier {
   }
 
   void toggleMode() {
-    _selectedMode = _selectedMode == "Expand" ? "Compact" : "Expand";
+    _selectedMode = "Expand";
     notifyListeners();
   }
 

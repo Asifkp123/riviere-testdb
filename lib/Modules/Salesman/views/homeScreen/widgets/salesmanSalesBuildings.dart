@@ -184,53 +184,75 @@ class BuildingTile extends StatelessWidget {
                                ),
                              ],
                            ),
-                            Row(
-                              children: [
-                                if(fromWhere=='BUILDINGS')
-                                Consumer<SalesManProvider>(
-                                    builder: (context23,salesmanPro,child) {
-                                    return IconTextButton_Widget(
-                                      backgroundColor:building.hasYesStatus?orange9500:whiteFFFF,
-                                      borderRadius: 10,
-                                      fontSize: 14,
-                                      height: 31,
-                                      width: 130,
-                                      scale: 4,
-                                      iconColor:building.hasYesStatus?whiteFFFF:blue3F9D,
-                                      labelColor:building.hasYesStatus?whiteFFFF:blue3F9D,
-                                      image: "assets/icons/shareDeliverIcon (2).png",
-                                      label: 'Share to Driver',
-                                      onPressed: () {
-                                        if(!building.hasYesStatus){
-                                          salesmanPro.collapseAllBuildings();
-                                          callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,), context);
-                                        }else{
-                                          showSnackbar(context, "Already shared ");
-                                        }
-                                      },
-                                    );
-                                  }
-                                ),
-
-                                const SizedBox(width: 8),
-                                Container(
-                                  height: 31,
-                                  width: 31,
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      isExpanded
-                                          ? Icons.keyboard_arrow_up
-                                          : Icons.keyboard_arrow_down,
-                                      color: blue3F9D,
-                                      size: 25,
+                            Consumer<SalesmenHomescreenProvider>(
+                                builder: (context23,salesmanHomePro,child) {
+                                return Row(
+                                  children: [
+                                    if(fromWhere=='BUILDINGS'&&salesmanHomePro.selectedStatusCategory=="Pending")
+                                    Consumer<SalesManProvider>(
+                                        builder: (context23,salesmanPro,child) {
+                                        return IconTextButton_Widget(
+                                          backgroundColor:building.hasYesStatus?orange9500:whiteFFFF,
+                                          borderRadius: 10,
+                                          fontSize: 14,
+                                          height: 31,
+                                          width: 130,
+                                          scale: 4,
+                                          iconColor:building.hasYesStatus?whiteFFFF:blue3F9D,
+                                          labelColor:building.hasYesStatus?whiteFFFF:blue3F9D,
+                                          image: "assets/icons/shareDeliverIcon (2).png",
+                                          label: 'Share to Driver',
+                                          onPressed: () {
+                                            if(!building.hasYesStatus){
+                                              salesmanPro.collapseAllBuildings();
+                                              callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,), context);
+                                            }else{
+                                              showSnackbar(context, "Already shared ");
+                                            }
+                                          },
+                                        );
+                                      }
                                     ),
-                                  ),
-                                ),
-                              ],
+                                    if(fromWhere=='BUILDINGS'&&(salesmanHomePro.selectedStatusCategory=="Completed"&&building.hasYesStatus))
+                                    Consumer<SalesManProvider>(
+                                        builder: (context23,salesmanPro,child) {
+                                          return IconTextButton_Widget(
+                                            backgroundColor:whiteFFFF,
+                                            borderRadius: 10,
+                                            fontSize: 14,
+                                            height: 31,
+                                            width: 130,
+                                            scale: 4,
+                                            iconColor:green00A82A,
+                                            labelColor:green00A82A,
+                                            image: "assets/icons/shareDeliverIcon (2).png",
+                                            label: 'Shared to Driver',
+                                            onPressed: () {
+                                            },
+                                          );
+                                        }
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      height: 31,
+                                      width: 31,
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Center(
+                                        child: Icon(
+                                          isExpanded
+                                              ? Icons.keyboard_arrow_up
+                                              : Icons.keyboard_arrow_down,
+                                          color: blue3F9D,
+                                          size: 25,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
                             )
                           ],
                         ),

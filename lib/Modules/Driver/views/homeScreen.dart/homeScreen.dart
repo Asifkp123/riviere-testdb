@@ -307,7 +307,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               ),
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '${netInventory["emptyBottles"]}',
+                                                  text:"Filled",
                                                   fontSize: font12,
                                                   color: whiteFFFF,
                                                 ),
@@ -335,7 +335,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                             children: [
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '20',
+                                                  text: '${netInventory["emptyBottles"]}',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,

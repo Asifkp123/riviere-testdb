@@ -539,7 +539,6 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     children: [
                       Consumer<SalesExecutiveProvider>(
                         builder: (context24,provider,child) {
-                          print("dddddddddddddddddddd : ${provider.enquiryCustomerFollowUpDateCt.text}");
                           return TextFormField(
                             readOnly: true,
                             onTap: () => provider.followupPickDate(context,DateTime.now()),
@@ -753,7 +752,6 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
                     callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId,), context);
-                    //
                     // Navigator.push(
                     //     context, MaterialPageRoute(builder: (context) => SalesDetailsScreen(),
                     //     ));

@@ -564,8 +564,8 @@ import '../../pendingScreenSalesExecutive.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
   String addedById;
-  String addedByName;
   String addedByPhone;
+  String addedByName;
   routeHomeScreen_storeOperator(
       {super.key,
       required this.addedById,
@@ -665,8 +665,10 @@ class RouteListWidget extends StatelessWidget {
       BuildContext context, String routeName, String status) async {
     final provider =
         Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    if (status == "Pending") {
+    if (status == "Pending"||status =='') {
       await provider.getStockTransferForRouteStock(routeName);
+
+      await provider.checkApprovedByStatus(routeName);
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -678,7 +680,9 @@ class RouteListWidget extends StatelessWidget {
           settings: RouteSettings(arguments: routeName),
         ),
       );
-    } else if (status == "Approval Pending") {
+    }
+
+    else if (status == "Approval Pending") {
       await provider.getStockTransferForRouteStock(routeName);
 
       Navigator.push(
@@ -921,8 +925,7 @@ class RouteListWidget extends StatelessWidget {
                                         return FutureBuilder<String>(
                                             future: value.getRouteStatus(routeName),
                                             builder: (context, snapshot) {
-                                              String status =
-                                                  snapshot.data ?? "Pending";
+                                              String status = snapshot.data ?? "";
 
                                               Color statusColor = Colors.red;
                                               if (status == "Approval Pending") {
@@ -1041,8 +1044,9 @@ class SalesExecutiveList extends StatelessWidget {
     final provider =
         Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-    if (status == "Pending") {
+    if (status == "Pending"|| status == "") {
       await provider.getStockTransferForExecutive(executiveName);
+      await provider.checkApprovedByStatus(executiveName,isExecutive: true);
       Navigator.push(
           context,
           MaterialPageRoute(
@@ -1073,30 +1077,6 @@ class SalesExecutiveList extends StatelessWidget {
     }
   }
 
-  Stream<String> salesExecutiveStatusStream(String executiveName) {
-    return FirebaseFirestore.instance
-        .collection("STOCK_TRANSFER")
-        .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveName)
-        .snapshots()
-        .map((querySnapshot) {
-      if (querySnapshot.docs.isEmpty) {
-        return "Pending";
-      }
-
-      String firstStatus = (querySnapshot.docs.first.data()
-              as Map<String, dynamic>)["TRANSFER_STATUS"] ??
-          "Pending";
-
-      bool allSameStatus = querySnapshot.docs.every((doc) {
-        String docStatus =
-            (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ??
-                "Pending";
-        return docStatus == firstStatus;
-      });
-
-      return allSameStatus ? firstStatus : "Pending";
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1298,12 +1278,10 @@ class SalesExecutiveList extends StatelessWidget {
                                 itemBuilder: (context, index) {
                                   final executive = filteredExecutives[index];
 
-                                  return StreamBuilder<String>(
-                                      stream: salesExecutiveStatusStream(
-                                          executive.staffName),
+                                  return FutureBuilder<String>(
+                                      future: value.getRouteStatus(executive.staffName,isExecutive: true),
                                       builder: (context, snapshot) {
-                                        String status =
-                                            snapshot.data ?? "Pending";
+                                        String status = snapshot.data ?? "";
 
                                         Color statusColor;
                                         if (status == "Approval Pending") {

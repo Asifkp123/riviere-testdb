@@ -82,6 +82,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                  SizedBox(
                   child: Row(
                     children: [
+
                       if (customerData.dndStatus == "YES")
                         const Icon(
                           Icons.remove_circle,

@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/fontWeights.dart';
+import '../../Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../../Modules/Salesman/controllers/salesManProvider.dart';
 import '../../Modules/Salesman/views/navBarScreen/navBarScreen.dart';
@@ -96,14 +98,22 @@ class OrderCancellationConfirmation extends StatelessWidget {
             ),
             sizedBoxWT10,
             Expanded(
-              child:Consumer<SalesManProvider>(
-                  builder: (context32,salesmanPro,child) {
+              child:Consumer2<SalesManProvider,DriverProvider>(
+                  builder: (context32,salesmanPro,driverPro,child) {
                   return PrimaryButton_Widget(
                     text: 'Yes',
                     onPressed: () async {
                       salesmanPro.cancelCustomerOrder(customerData,fromWhere,phoneOrderId);
                       final userData = await salesmanPro.getUserData();
-                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                      if(fromWhere=="DRIVER"){
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userData["route"]??"");
+                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"",), context);
+                      }else{
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                      }
 
                       // showDialog(
                       //   barrierDismissible:true,

@@ -191,9 +191,11 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   }
 
   // Send OTP to the provided mobile number
+
+
   Future<void> sendOTP(BuildContext context, String addedById,
       String addedByName, String addedByPhone) async {
-    if (_isLoading) return; // Prevent multiple taps
+    if (_isLoading) return;
 
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -282,11 +284,9 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         _otp = generatedOTP;
         print("Generated OTP: $_otp"); // Debug print
 
-        String template =
-            "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+        String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
 
-        final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
-            '?token=140634824266559c35cb5aa4.81948085'
+        final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php''?token=140634824266559c35cb5aa4.81948085'
             '&user_id=76595417'
             '&route=TR'
             '&template_id=13908'
@@ -676,10 +676,12 @@ class AuthProviderForStoreOperator with ChangeNotifier {
                       'Yes',
                       style: TextStyle(color: Colors.white),
                     ),
-                    onPressed: () async {
-                      SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                      prefs.clear();
+                    onPressed: () async {SharedPreferences prefs = await SharedPreferences.getInstance();prefs.clear();
+
+                    Provider.of<DbProviderForStoreOperator>(context, listen: false).clearFirebaseCache();
+                    FirebaseFirestore.instance.terminate();
+                    await FirebaseFirestore.instance.clearPersistence();
+                    FirebaseFirestore.instance.settings = Settings(persistenceEnabled: false);
 
                       mobileController.clear();
                       _mobileNumber = '';

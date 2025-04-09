@@ -371,10 +371,10 @@ class AgreementPdfExport {
   }) async {
     // Create a PDF document
     final pdf = pw.Document();
-
     // Load the logo image for PDF
     final logoImage = await _loadLogoImage();
-
+    final ByteData backImageBytes = await rootBundle.load('assets/invoice_backside.png');
+    final Uint8List backImage = backImageBytes.buffer.asUint8List();
     // Add a page to the PDF
     pdf.addPage(
       pw.Page(
@@ -701,6 +701,24 @@ class AgreementPdfExport {
       ),
     );
 
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (pw.Context context) {
+          return pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+            decoration: pw.BoxDecoration(
+              image: pw.DecorationImage(
+                image: pw.MemoryImage(backImage),
+                fit: pw.BoxFit.cover,
+              ),
+            ),
+            child: pw.Container(),
+          );
+        },
+      ),
+    );
     var random = Random();
     int randomNumber = random.nextInt(99);
     final pdfBytes = await pdf.save();
