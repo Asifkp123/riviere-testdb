@@ -25,7 +25,7 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
           builder: (context1,value,child) {
             int pendingCount = value.loadedOnlyPendingList.length +
                 value.unloadedOnlyPendingList.length +
-                value.loadedAndUnloadedList.length;
+                value.loadedAndUnloadedPendingList.length;
 
             return Scaffold(
               backgroundColor: whiteF7F7,
