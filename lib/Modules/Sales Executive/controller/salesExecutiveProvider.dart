@@ -1992,7 +1992,16 @@ bool isDownloading=false;
     isDownloading=false;
     notifyListeners();
   }
+  bool isDownloadinginvoice=false;
 
+  downloadInvoiceLoaderOn(){
+    isDownloadinginvoice=true;
+    notifyListeners();
+  }
+  downloadInvoiceLoaderOff(){
+    isDownloadinginvoice=false;
+    notifyListeners();
+  }
   /// fetch customers
   List<EnquiryModel>customersList=[];
   List<EnquiryModel>filterCustomersList=[];

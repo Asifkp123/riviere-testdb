@@ -2891,7 +2891,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       var querySnapshot = await db
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .get();
+          .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
 
       print("Query returned ${querySnapshot.docs.length} documents");
 
@@ -4275,24 +4275,25 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // get the Pending list .........
   List<TransferModel> loadedOnlyPendingList = [];
   List<TransferModel> unloadedOnlyPendingList = [];
-  List<TransferModel> loadedAndUnloadedList = [];
+  List<TransferModel> loadedAndUnloadedPendingList = [];
 
   Future<void> getPendingData() async {
-    // Clear previous data
+
     loadedOnlyPendingList.clear();
     unloadedOnlyPendingList.clear();
-    loadedAndUnloadedList.clear();
+    loadedAndUnloadedPendingList.clear();
 
-    // Temporary maps to help identify pairs
+
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    // Get all transfer documents
+
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("ADDED_BY_TYPE",
-            whereIn: ["Store Operator", "Store Manager"]).get();
+        .where("APPROVED_USER_TYPE", isEqualTo: "")
+        .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
+
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
@@ -4300,8 +4301,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       if (transfer.transferType == "LOADED") {
         if (unloadedItems.containsKey(transfer.transferId)) {
-          loadedAndUnloadedList.add(transfer);
-          loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
+          loadedAndUnloadedPendingList.add(transfer);
+          loadedAndUnloadedPendingList.add(unloadedItems[transfer.transferId]!);
 
           unloadedItems.remove(transfer.transferId);
         } else {
@@ -4309,8 +4310,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       } else if (transfer.transferType == "UNLOADED") {
         if (loadedItems.containsKey(transfer.transferId)) {
-          loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
-          loadedAndUnloadedList.add(transfer);
+          loadedAndUnloadedPendingList.add(loadedItems[transfer.transferId]!);
+          loadedAndUnloadedPendingList.add(transfer);
 
           loadedItems.remove(transfer.transferId);
         } else {
@@ -4325,6 +4326,62 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     notifyListeners();
   }
+
+  // get Approved list .......
+  List<TransferModel> loadedOnlyApprovedList = [];
+  List<TransferModel> unloadedOnlyApprovedList = [];
+  List<TransferModel> loadedAndUnloadedApprovedList = [];
+
+  Future<void> getApprovedData() async {
+
+    loadedOnlyApprovedList.clear();
+    unloadedOnlyApprovedList.clear();
+    loadedAndUnloadedApprovedList.clear();
+
+
+    Map<String, TransferModel> loadedItems = {};
+    Map<String, TransferModel> unloadedItems = {};
+
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where("TRANSFER_STATUS", isEqualTo: "Pending")
+        .where("APPROVED_USER_TYPE", isEqualTo: "Driver")
+        .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
+
+    for (var doc in snapshot.docs) {
+      TransferModel transfer =
+      TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+
+      if (transfer.transferType == "LOADED") {
+        if (unloadedItems.containsKey(transfer.transferId)) {
+          loadedAndUnloadedApprovedList.add(transfer);
+          loadedAndUnloadedApprovedList.add(unloadedItems[transfer.transferId]!);
+
+          unloadedItems.remove(transfer.transferId);
+        } else {
+          loadedItems[transfer.transferId!] = transfer;
+        }
+      } else if (transfer.transferType == "UNLOADED") {
+        if (loadedItems.containsKey(transfer.transferId)) {
+          loadedAndUnloadedApprovedList.add(loadedItems[transfer.transferId]!);
+          loadedAndUnloadedApprovedList.add(transfer);
+
+          loadedItems.remove(transfer.transferId);
+        } else {
+          unloadedItems[transfer.transferId!] = transfer;
+        }
+      }
+    }
+
+    loadedOnlyApprovedList.addAll(loadedItems.values);
+
+    unloadedOnlyApprovedList.addAll(unloadedItems.values);
+
+    notifyListeners();
+  }
+
+
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
