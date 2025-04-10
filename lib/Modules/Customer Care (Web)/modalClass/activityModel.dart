@@ -67,6 +67,14 @@ class ActivityModel{
   List<SelectedProduct> productModel;
   bool urgentOrder;
   String phoneOrderDeliveryDate;
+  String calledStatus;
+
+
+
+
+
+
+
   // String image;
   ActivityModel(
       this.sl,
@@ -129,6 +137,7 @@ class ActivityModel{
       this.productModel,
       this.urgentOrder,
       this.phoneOrderDeliveryDate,
+      this.calledStatus,
 
 
       );

@@ -1614,7 +1614,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       errorMessage = '';
       notifyListeners();
       var querySnapshot =
-          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+          await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
       // var querySnapshot = await db
       //     .collection("customers_test")
       //     .where("CUSTOMER_PHONE", isEqualTo: id)
@@ -2632,6 +2632,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
 
+        String  calledStatus= "";
+        if ( map["CALLED_STATUS"] != null) {
+          calledStatus = map["CALLED_STATUS"] ?? "-";
+        }
+
         String fiveGallonCount = "";
 
         if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -2809,7 +2814,9 @@ if(map["CUSTOMER_MESSAGE"] !=null){
           map["NEW_CUSTOMERNAME"]??"-",
             selectedProductsForCC,
             isUrgentOrder,
-            phoneOrderDeliveryDate
+            phoneOrderDeliveryDate,
+            calledStatus
+
 
 
 

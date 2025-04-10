@@ -21,6 +21,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getAllProducts();
     getAllStaffDetails();
     getPendingData();
+    getApprovedData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
     getTransferReport();
@@ -64,24 +65,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // get route status ...
+
   Future<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) async {
     try {
       QuerySnapshot querySnapshot;
 
-
       if (isExecutive) {
-
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
             .get();
       } else {
-
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
             .get();
-
 
         if (querySnapshot.docs.isEmpty) {
           querySnapshot = await FirebaseFirestore.instance
@@ -95,52 +93,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
         return "";
       }
 
-      bool hasPendingWithDriver = false;
-      bool hasPendingWithoutDriver = false;
-      bool hasApprovalPending = false;
-      bool hasClosed = false;
-
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        String status = data["TRANSFER_STATUS"] ?? "";
-        String approvedBy = data["APPROVED_USER_TYPE"] ?? "";
-        String transferTo = data["TRANSFER_TO"] ?? "";
-
-
-        if (isExecutive && transferTo != "Sales Executive") {
-          continue;
-        }
-
-        if (status == "Pending") {
-          if (approvedBy == "Driver") {
-            hasPendingWithDriver = true;
-          } else {
-            hasPendingWithoutDriver = true;
-          }
-        } else if (status == "Approval Pending") {
-          hasApprovalPending = true;
-        } else if (status == "Closed") {
-          hasClosed = true;
-        }
-      }
-
-
-      if (hasPendingWithDriver) {
-        return "Pending";
-      } else if (hasPendingWithoutDriver) {
-        return "";
-      } else if (hasApprovalPending) {
-        return "Approval Pending";
-      } else if (hasClosed) {
-        return "Closed";
-      }
-
-      return "";
+      String dailyClosingStatus = querySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
+      return dailyClosingStatus;
     } catch (e) {
       print("Error getting route status: $e");
       return "";
     }
   }
+
   Future<void> clearFirebaseCache() async {
     await FirebaseFirestore.instance.terminate();
     await FirebaseFirestore.instance.clearPersistence();
@@ -1048,7 +1008,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "",
+        "DAILY_CLOSING_STATUS": "Pending",
         "DAILY_CLOSING_UPDATED_BY_DATE": "",
         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
         if (staffType == 'Sales Executive')
@@ -1089,7 +1049,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "",
+        "DAILY_CLOSING_STATUS": "Pending",
         "DAILY_CLOSING_UPDATED_BY_DATE": "",
         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
         if (staffType == 'Sales Executive')
@@ -2668,14 +2628,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .get();
 
         if (querySnapshot.docs.isNotEmpty) {
-          print(
-              "Found ${querySnapshot.docs.length} documents with TRANSFER_ID: $transferId");
+
 
           for (DocumentSnapshot doc in querySnapshot.docs) {
-            print(
-                "Updating document ID: ${doc.id} with TRANSFER_ID: $transferId");
-            batch
-                .update(doc.reference, {"TRANSFER_STATUS": "Approval Pending"});
+
+            batch.update(doc.reference, {"DAILY_CLOSING_STATUS": "Approval Pending"});
             documentsFound++;
           }
         } else {
@@ -2719,7 +2676,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       for (DocumentSnapshot doc in querySnapshot.docs) {
         print("Updating document ID: ${doc.id} for route: $routeNumber");
-        batch.update(doc.reference, {"TRANSFER_STATUS": "Approval Pending"});
+        batch.update(doc.reference, {"DAILY_CLOSING_STATUS": "Approval Pending"});
       }
 
       await batch.commit();
@@ -4291,7 +4248,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("APPROVED_USER_TYPE", isEqualTo: "")
+        .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
 
 
@@ -4345,9 +4302,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
-        .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("APPROVED_USER_TYPE", isEqualTo: "Driver")
-        .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
+        .where("TRANSFER_STATUS", isEqualTo: "Approved")
+        .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+        .where("APPROVED_USER_TYPE", isEqualTo: "Driver").get();
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =

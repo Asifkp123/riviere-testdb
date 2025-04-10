@@ -399,7 +399,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                               if (filterProvider.selectedFilter == 'Route')
                               SizedBox(
                                   width: 164,
-                                  child:routeDropdown("Select Route",context)
+                                  child:RouteSelectionWidget(width: 800,)
                               ),
                               sizedBoxWT10,
                               SizedBox(
@@ -691,64 +691,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-// rpute dropDown....
-  Widget routeDropdown(String hint, BuildContext context) {
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context, provider, child) {
-        return FutureBuilder(
-          future: provider.routeNames.isEmpty ? provider.getRoutes() : null,
-          builder: (context, snapshot) {
-            if (provider.routeNames.isEmpty) {
-              return const CircularProgressIndicator();
-            }
-
-            return Container(
-              height: 50,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: provider.selectedRouteForCurrentReport,
-                  hint: Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: Text(
-                      hint,
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                  items: provider.routeNames.map((route) {
-                    return DropdownMenuItem<String>(
-                      value: route,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
-                        child: Text(route),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      provider.setSelectedRouteForCurrentReport(value);
-                      provider.applyRouteReportFilters();
-                    }
-                  },
-                  isExpanded: true,
-                  icon: const Padding(
-                    padding: EdgeInsets.only(right: 12),
-                    child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
 
 
 
@@ -891,8 +833,173 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
+}
 
 
+
+
+class RouteSelectionWidget extends StatefulWidget {
+  final double width;
+
+  const RouteSelectionWidget({Key? key, required this.width}) : super(key: key);
+
+  @override
+  State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
+}
+
+
+
+class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
+  bool _routesLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Load routes only once when the widget initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_routesLoaded) {
+        final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+        if (userRegion.isNotEmpty) {
+          provider.loadRoutesForRegion(userRegion);
+          _routesLoaded = true;
+        }
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.grey.withOpacity(0.23),
+          width: 1,          
+        ),
+      ),
+      child: Consumer<StoreManagerWebProvider>(
+        builder: (context, provider, child) {
+          return Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (provider.assignedRoutes.isEmpty) {
+                return ['No assigned routes'];
+              }
+              return provider.assignedRoutes
+                  .where((String route) => route
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              // Get the parent Consumer's value
+              final parentValue = Provider.of<StoreManagerWebProvider>(context, listen: false);
+              parentValue.routeController = fieldTextEditingController;
+
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: "Select Routes",
+                  hintStyle: TextStyle(
+                    color: grey5454,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: wt500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedForStock.isEmpty
+                      ? GestureDetector(
+                    onTap: () => fieldFocusNode.requestFocus(),
+                    child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: grey5454),
+                  )
+                      : GestureDetector(
+                    onTap: () {
+                      provider.selectType('');
+                      fieldTextEditingController.clear();
+                    },
+                    child: const Icon(Icons.clear,
+                        size: 19, color: grey5454),
+                  ),
+                ),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectType(selection);
+              provider.applyRouteReportFilters();
+              FocusScope.of(context).unfocus();
+
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
+                    ),
+                    width: widget.width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: widget.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(option,
+                                    style: TextStyle(
+                                        fontWeight: wt500,
+                                        color: grey5454)),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
 }
 
 

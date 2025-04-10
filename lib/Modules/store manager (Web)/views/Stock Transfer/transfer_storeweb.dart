@@ -20,6 +20,7 @@ class TransferStoreWeb extends StatelessWidget {
   final String? routeNumber;
   // final bool routeVisible;
   final bool executiveVisible;
+
   const TransferStoreWeb({
     super.key,
     this.routeNumber,
@@ -138,6 +139,10 @@ class TransferStoreWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+
+
+
     final dashPro =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
@@ -310,149 +315,7 @@ class TransferStoreWeb extends StatelessWidget {
                           storeManagerProvider.staffType == 'Route'
                       ? Align(
                           alignment: Alignment.topLeft,
-                          child: Container(
-                            width: width,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                    color: Colors.black.withOpacity(0.15))),
-                            child: Consumer<StoreManagerWebProvider>(
-                              builder: (context, provider, child) {
-                                return Autocomplete<String>(
-                                  optionsBuilder:
-                                      (TextEditingValue textEditingValue) {
-                                    if (provider.routeNames.isEmpty) {
-                                      return ['Loading routes...'];
-                                    }
-                                    return provider.routeNames
-                                        .where((String route) => route
-                                            .toLowerCase()
-                                            .contains(textEditingValue.text
-                                                .toLowerCase()))
-                                        .toList();
-                                  },
-                                  displayStringForOption: (String option) =>
-                                      option,
-                                  fieldViewBuilder: (BuildContext context,
-                                      TextEditingController
-                                          fieldTextEditingController,
-                                      FocusNode fieldFocusNode,
-                                      VoidCallback onFieldSubmitted) {
-                                    routeController =
-                                        fieldTextEditingController;
-                                    return TextField(
-                                      textAlign: TextAlign.left,
-                                      focusNode: fieldFocusNode,
-                                      controller: fieldTextEditingController,
-                                      onTap: () {
-                                        if (fieldTextEditingController
-                                            .text.isEmpty) {
-                                          fieldFocusNode.requestFocus();
-                                        }
-                                      },
-                                      decoration: InputDecoration(
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                                horizontal: 20, vertical: 0),
-                                        border: const OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(8)),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        hintText: "Select Routes",
-                                        hintStyle: TextStyle(
-                                          color: grey5454,
-                                          fontSize: 14,
-                                          fontFamily: 'Poppins',
-                                          fontWeight: wt500,
-                                          height: 0,
-                                        ),
-                                        suffixIcon: value1.selected.isEmpty
-                                            ? GestureDetector(
-                                                onTap: () async {
-                                                  //  provider.getRoutes();
-                                                  // await provider.getAllProducts();
-                                                  fieldFocusNode.requestFocus();
-                                                },
-                                                child: const Icon(
-                                                    Icons.keyboard_arrow_down,
-                                                    color: grey5454),
-                                              )
-                                            : GestureDetector(
-                                                onTap: () {
-                                                  provider.selectType('');
-                                                  fieldTextEditingController
-                                                      .clear();
-                                                },
-                                                child: const Icon(Icons.clear,
-                                                    size: 19, color: grey5454),
-                                              ),
-                                      ),
-                                      style: TextStyle(
-                                          fontWeight: wt400, fontSize: 14),
-                                    );
-                                  },
-                                  onSelected: (String selection) {
-                                    provider.selectType(selection);
-                                    provider.setSelectedRoute(selection);
-                                    FocusScope.of(context).unfocus();
-                                  },
-                                  optionsViewBuilder: (BuildContext context,
-                                      AutocompleteOnSelected<String> onSelected,
-                                      Iterable<String> options) {
-                                    return Align(
-                                      alignment: Alignment.topLeft,
-                                      child: Material(
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                            color: Colors.white,
-                                          ),
-                                          width: width - 20,
-                                          height: 200,
-                                          child: ListView.builder(
-                                            padding: const EdgeInsets.all(10.0),
-                                            itemCount: options.length,
-                                            itemBuilder: (BuildContext context,
-                                                int index) {
-                                              final String option =
-                                                  options.elementAt(index);
-
-                                              return GestureDetector(
-                                                onTap: () {
-                                                  onSelected(option);
-                                                },
-                                                child: Container(
-                                                  color: Colors.white,
-                                                  height: 50,
-                                                  width: width - 30,
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(option,
-                                                          style: TextStyle(
-                                                              fontWeight: wt500,
-                                                              color: grey5454)),
-                                                      const SizedBox(
-                                                          height: 10),
-                                                    ],
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                          ),
+                          child: RouteSelectionWidget(width: width),
                         )
                       : SizedBox(),
                   sizedBoxHT20,
@@ -809,7 +672,8 @@ class TransferStoreWeb extends StatelessWidget {
                                       return; // Don't proceed further
                                     }
                                     final provider =
-                                        Provider.of<DbProviderForStoreOperator>(
+                                    // iam change db provider to Storemanager provider ....
+                                        Provider.of<StoreManagerWebProvider>(
                                             context,
                                             listen: false);
                                     final dash = Provider.of<
@@ -1417,8 +1281,7 @@ class ProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider =
-        Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -1557,8 +1420,7 @@ class BottleInputWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider =
-        Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -1672,3 +1534,167 @@ class BottleInputWidget extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+class RouteSelectionWidget extends StatefulWidget {
+  final double width;
+
+  const RouteSelectionWidget({Key? key, required this.width}) : super(key: key);
+
+  @override
+  State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
+}
+
+
+
+class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
+  bool _routesLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Load routes only once when the widget initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_routesLoaded) {
+        final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+        if (userRegion.isNotEmpty) {
+          provider.loadRoutesForRegion(userRegion);
+          _routesLoaded = true;
+        }
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Consumer<StoreManagerWebProvider>(
+        builder: (context, provider, child) {
+          return Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (provider.assignedRoutes.isEmpty) {
+                return ['No assigned routes'];
+              }
+              return provider.assignedRoutes
+                  .where((String route) => route
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              // Get the parent Consumer's value
+              final parentValue = Provider.of<StoreManagerWebProvider>(context, listen: false);
+              parentValue.routeController = fieldTextEditingController;
+
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: "Select Routes",
+                  hintStyle: TextStyle(
+                    color: grey5454,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: wt500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedForStock.isEmpty
+                      ? GestureDetector(
+                    onTap: () => fieldFocusNode.requestFocus(),
+                    child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: grey5454),
+                  )
+                      : GestureDetector(
+                    onTap: () {
+                      provider.selectType('');
+                      fieldTextEditingController.clear();
+                    },
+                    child: const Icon(Icons.clear,
+                        size: 19, color: grey5454),
+                  ),
+                ),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectType(selection);
+              FocusScope.of(context).unfocus();
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
+                    ),
+                    width: widget.width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: widget.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(option,
+                                    style: TextStyle(
+                                        fontWeight: wt500,
+                                        color: grey5454)),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+

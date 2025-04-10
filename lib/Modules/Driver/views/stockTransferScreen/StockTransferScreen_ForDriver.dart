@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
@@ -43,116 +45,229 @@ class stockTransferScreenForDriver extends StatelessWidget {
       create: (_) => DriverProvider(),
       child: DefaultTabController(
         length: 2, // Number of tabs
-        child: Scaffold(
-          backgroundColor: whiteF7F7, // Replace with your background color
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Column(
-                // mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    CrossAxisAlignment.start, // Align column items to start
-                children: [
-                  // Search bar and Transfer button
-                  SizedBox(
-                    height: 45,
-                    child: Row(
-                      children: [
-                        SearchBar_Widget(
-                          length: width / 1.63,
-                          label: "Search",
-                        ),
-                        sizedBoxWT5, // Replace with your sized box widget
-                        Expanded(
-                          flex: 1,
-                          child: FittedBox(
-                            child: InkWell(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
-                                );
+        child: Consumer<DriverProvider>(
+          builder: (context1,value1,child) {
+            return Scaffold(
+              backgroundColor: whiteF7F7,
+              body: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Column(
+                    // mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      // Search bar and Transfer button
+                      SizedBox(
+                        height: 45,
+                        child: Row(
+                          children: [
+                            SearchBar_Widget(
+                              length: width / 1.63,
+                              label: "Search",
+                              onChanged: (value) {
+
+                                 value1.searchStockTransfers(value);
                               },
-                              child: PrimaryButtonWithIcon_Widget(
-                                onPressed: () {},
-                                text: 'Transfer',
+                            ),
+                            sizedBoxWT5, // Replace with your sized box widget
+                            Expanded(
+                              flex: 1,
+                              child: FittedBox(
+                                child: InkWell(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+                                    );
+                                  },
+                                  child: PrimaryButtonWithIcon_Widget(
+                                    onPressed: () {},
+                                    text: 'Transfer',
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // TabBar Section
-                  Consumer<DriverProvider>(
-                    builder: (context, provider, _) {
-                      return Container(
-                        width: 250,
-                        alignment: Alignment
-                            .topLeft, // Align tabs to the start of the row
-                        child: TabBar(
-                          onTap: (index) {
-                            provider.setTabIndex(index);
-
-                            // Call functions based on tab index
-                            if (index == 0) {
-                              // Pending tab clicked
-                              // provider.getStockTransferPending();
-                            } else if (index == 1) {
-                              // Approved tab clicked
-                              provider.getStockTransferApproved();
-                            }
-                          },
-
-                          isScrollable: false,
-                          labelColor: Colors.black,
-                          unselectedLabelColor: Colors.grey,
-                          labelStyle: TextStyle(
-                            fontSize: font22, // Replace with your font size
-                            fontWeight: FontWeight.w500,
-                          ),
-                          unselectedLabelStyle: TextStyle(
-                            fontSize: font14, // Replace with your font size
-                            fontWeight: FontWeight.w400,
-                          ),
-                          indicator: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: blue8ED0, // Replace with your color
-                                width: 3,
-                              ),
-                            ),
-                          ),
-                          dividerColor: transparent,
-                          tabs: const [
-                            Tab(text: 'Pending'),
-                            Tab(text: 'Approved'),
                           ],
                         ),
-                      );
-                    },
+                      ),
+                      // TabBar Section
+                      Consumer<DriverProvider>(
+                        builder: (context, provider, _) {
+                          return Container(
+                            width: 250,
+                            alignment: Alignment
+                                .topLeft,
+                            child: TabBar(
+                              onTap: (index) {
+                                provider.setTabIndex(index);
+
+
+                                if (index == 0) {
+
+
+                                } else if (index == 1) {
+
+                                  provider.getStockTransferApproved();
+                                }
+                              },
+
+                              isScrollable: false,
+                              labelColor: Colors.black,
+                              unselectedLabelColor: Colors.grey,
+                              labelStyle: TextStyle(
+                                fontSize: font22,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              unselectedLabelStyle: TextStyle(
+                                fontSize: font14, // Replace with your font size
+                                fontWeight: FontWeight.w400,
+                              ),
+                              indicator: BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: blue8ED0, // Replace with your color
+                                    width: 3,
+                                  ),
+                                ),
+                              ),
+                              dividerColor: transparent,
+                              tabs: const [
+                                Tab(text: 'Pending'),
+                                Tab(text: 'Approved'),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxHT20, // Replace with your sized box widget
+                      // Tab Content based on selected tab index
+                      Consumer<DriverProvider>(
+                        builder: (context, provider, _) {
+                          return IndexedStack(
+                            index: provider.currentTabIndex,
+                            children: [
+                              StockTransferPendingScreenForDriver(),
+                              StockTransferApprovedScreenForDriver(),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                  sizedBoxHT20, // Replace with your sized box widget
-                  // Tab Content based on selected tab index
-                  Consumer<DriverProvider>(
-                    builder: (context, provider, _) {
-                      return IndexedStack(
-                        index: provider.currentTabIndex,
-                        children: [
-                          StockTransferPendingScreenForDriver(),
-                          StockTransferApprovedScreenForDriver(),
-                        ],
-                      );
-                    },
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          }
         ),
       ),
     );
   }
 }
 
+class SearchBar_Widget extends StatelessWidget {
+  final double? length;
+  final double? boxHeight;
+  final Color? iconColor;
+  final String? label;
+  final String? hintText;
+  final Color? textColor;
+  final TextEditingController? controller;
+  final void Function()? onTap;
+  final void Function(String)? onSubmitted;
+  final void Function(String)? onChanged;
+  final void Function(String)? onClear;
+  final Widget? suffixIcon;
+  final String? selectedContainer; // New parameter
+  final Widget? containerWidget;
+  final Color? borderColor;
+  final double? borderRadius;
+  final double? iconSize;
+  final double? fontSize;
+  final bool? readOnly;
+
+  const SearchBar_Widget({
+    super.key,
+    this.length,
+    this.boxHeight,
+    this.iconColor,
+    this.label,
+    this.textColor,
+    this.hintText,
+    this.suffixIcon,
+    this.controller,
+    this.onChanged,
+    this.selectedContainer,
+    this.containerWidget,
+    this.borderRadius,
+    this.borderColor,
+    this.iconSize,
+    this.fontSize,
+    this.onTap,
+    this.onSubmitted,
+    this.readOnly,
+    this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return SizedBox(
+        height: boxHeight ?? 50,
+        width: length ?? width / 1,
+        child: TextField(
+          onSubmitted: onSubmitted,
+          readOnly: readOnly ?? false,
+          onTap: onTap,
+          controller: controller,
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            contentPadding: const EdgeInsets.only(bottom: 11),
+            filled: true,
+            fillColor: whiteFFFF,
+            hintText: label,
+            hintStyle: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: fontSize ?? font14,
+                fontWeight: wt400,
+                color: textColor ?? grey5454,
+              ),
+            ),
+            prefixIcon: containerWidget ??
+                Icon(
+                  Icons.search,
+                  color: iconColor ?? black0000,
+                  size: iconSize,
+                ),
+            suffixIcon: suffixIcon,
+            border: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1.0,
+              ),
+              borderRadius: BorderRadius.circular(
+                (borderRadius ?? 12),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1.0,
+              ),
+              borderRadius: BorderRadius.circular(
+                (borderRadius ?? 12),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(borderRadius ?? 12),
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1,
+              ),
+            ),
+          ),
+        ));
+  }
+}
