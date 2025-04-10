@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -7,17 +6,13 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../../Constants/my_functions.dart';
 import '../../Admin(web)/models/adminModels.dart';
-import '../../SalesManager/views/drivers/views/stock_transfer.dart';
 import '../../Salesman/models/buildingDataModel.dart';
 import '../../Store Operator/modals/class.dart';
-import '../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import '../views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'authProviderForDriver.dart';
 
 class DriverProvider with ChangeNotifier {
+
   bool _isLoading = true;
   bool get isLoading => _isLoading;
 
@@ -30,12 +25,48 @@ class DriverProvider with ChangeNotifier {
 
     });
     getAllProducts();
-
-
-
-    getStockTransferPending();
+    // getStockTransferPending();
+    getStockTransferApproved();
 
   }
+
+
+  String get selectedForStock => _selected;
+  Future<List<String>> getRouteNumbersByRegion(String regionName) async {
+    try {
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      print("Found ${querySnapshot.docs.length} routes for region $regionName");
+
+      List<String> routes = [];
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc['ROUTE_NO'] ?? "";
+        routes.add(routeNo);
+      }
+      return routes;
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      return [];
+    }
+  }
+
+  // for stcok transfer route dropdown .........
+  TextEditingController routeController = TextEditingController();
+
+  List<String> assignedRoutes = [];
+  Future<void> loadRoutesForRegion(String regionName) async {
+    assignedRoutes = await getRouteNumbersByRegion(regionName);
+
+    if (assignedRoutes.isEmpty) {
+      assignedRoutes = ['No routes found for your region'];
+    }
+
+    notifyListeners();
+  }
+
 
   ///navigation
 
@@ -149,7 +180,8 @@ class DriverProvider with ChangeNotifier {
 
   void setTabIndex(int index) {
     currentTabIndex = index;
-
+    searchQuery = '';
+    initializeFilteredLists();
     notifyListeners();
   }
 
@@ -271,7 +303,7 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  DateTime? _selectedToDateforPhoneOrder; // Default to current date
+  DateTime? _selectedToDateforPhoneOrder;
 
   // Getter
   DateTime? get selectedToDateforPhoneOrder => _selectedToDateforPhoneOrder;
@@ -282,7 +314,7 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  DateTime? _selectedfromDate; // Default to current date
+  DateTime? _selectedfromDate;
 
   // Getter
   DateTime? get selectedfromDate => _selectedfromDate;
@@ -293,7 +325,7 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  DateTime? _selectedToDate; // Default to current date
+  DateTime? _selectedToDate;
 
   // Getter
   DateTime? get selectedToDate => _selectedToDate;
@@ -304,7 +336,7 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  DateTime? _selectedfromDateforSales; // Default to current date
+  DateTime? _selectedfromDateforSales;
 
   // Getter
   DateTime? get selectedfromDaterorSales => _selectedfromDateforSales;
@@ -315,7 +347,7 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  DateTime? _selectedToDateforSales; // Default to current date
+  DateTime? _selectedToDateforSales;
 
   // Getter
   DateTime? get selectedToDateforSales => _selectedToDateforSales;
@@ -329,13 +361,16 @@ class DriverProvider with ChangeNotifier {
   /// Driver StockTransfer...................
   // dropDown region
   String _selectedRoute = '';
+  String _selectedRouteId = '';
   bool _isRouteSelected = false;
 
   String get selectedRoute => _selectedRoute;
+  String get selectedRouteId => _selectedRouteId;
   bool get isRouteSelected => _isRouteSelected;
 
   void setSelectedRoute(String route) {
     _selectedRoute = route;
+    _selectedRouteId = route;
     _isRouteSelected = true;
     notifyListeners();
   }
@@ -363,10 +398,6 @@ class DriverProvider with ChangeNotifier {
   StaffDetailsClass? currentStaffDetails;
   List<StaffDetailsClass> loginStoreDriverList = [];
   Map<String, List<StaffDetailsClass>> regionDriver = {};
-
-  List<String> get assignedRoutes {
-    return currentStaffDetails?.staffRoute ?? [];
-  }
 
 // Helper function to safely convert to List<String>
 
@@ -1221,7 +1252,7 @@ class DriverProvider with ChangeNotifier {
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "",
+        "DAILY_CLOSING_STATUS": "Pending",
         "DAILY_CLOSING_UPDATED_BY_DATE": "",
         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
       });
@@ -1260,7 +1291,7 @@ class DriverProvider with ChangeNotifier {
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "",
+        "DAILY_CLOSING_STATUS": "Pending",
         "DAILY_CLOSING_UPDATED_BY_DATE": "",
         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
       });
@@ -2224,7 +2255,6 @@ class DriverProvider with ChangeNotifier {
   }
 
   // get penidng .......
-
   Future<void> getStockTransferPending() async {
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
@@ -2236,10 +2266,13 @@ class DriverProvider with ChangeNotifier {
         return;
       }
 
-      // Print debug info
+      if (currentStaffDetails?.staffRegionId == null || currentStaffDetails!.staffRegionId.isEmpty) {
+        print("No staff region ID found");
+        return;
+      }
       print("Staff Route array: ${currentStaffDetails?.staffRoute}");
 
-      // Safely get the route number
+
       String routeNumber = "";
       try {
         routeNumber = currentStaffDetails!.staffRoute[0].toString().trim();
@@ -2248,23 +2281,29 @@ class DriverProvider with ChangeNotifier {
         return;
       }
 
-      print("Using route number for query: $routeNumber");
 
-      // Clear current lists
+
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
       loadedAndUnloadedList.clear();
 
-      // First get all pending transfers without route filter to see what's available
+
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
       QuerySnapshot allPendingSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
-          .where('APPROVED_USER_TYPE', isEqualTo: '')
+          // .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          // .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('ADDED_BY_TYPE', whereIn:["Driver","Store Operator","Store Manager"] )
+          .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
           .get();
 
       print("Total pending transfers: ${allPendingSnapshot.docs.length}");
 
       List<QueryDocumentSnapshot> filteredDocs = [];
+
 
       for (var doc in allPendingSnapshot.docs) {
         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
@@ -2274,34 +2313,30 @@ class DriverProvider with ChangeNotifier {
         dynamic docRouteNumber = data['ROUTE_NUMBER'];
         String transferTo = data['TRANSFER_TO'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? '';
-
-        print("Checking doc: ROUTE_NUMBER=${docRouteNumber}, TRANSFER_TO=${transferTo}, TRANSFER_TYPE=${transferType}");
+        String addedByType = data['ADDED_BY_TYPE'] ?? '';
 
         bool isMatch = false;
 
-        // Check if route numbers match (handle both string and list cases)
-        if (docRouteNumber is String && docRouteNumber == routeNumber) {
-          print("Route matched as string: $docRouteNumber == $routeNumber");
+
+        if (addedByType == "Driver") {
+          isMatch = true;
+        }
+
+        else if (docRouteNumber is String && docRouteNumber == routeNumber) {
           isMatch = true;
         }
         else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
-          print("Route matched as list item: $routeNumber found in $docRouteNumber");
           isMatch = true;
         }
 
-        // Only include Sales Executive transfers if they are specifically for this driver's route
         if (transferTo == "Sales Executive" && isMatch) {
-          print("Including Sales Executive transfer for this route");
           filteredDocs.add(doc);
         }
-        // Include Route transfers if the routes match
+
         else if (transferTo == "Route" && isMatch) {
-          print("Including Route transfer for this route");
           filteredDocs.add(doc);
         }
       }
-
-      print("Filtered docs count: ${filteredDocs.length}");
 
       Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
@@ -2390,6 +2425,10 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      filteredLoadedOnlyList = List.from(loadedOnlyList);
+      filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+      filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+
       print("Loaded only list: ${loadedOnlyList.length}");
       print("Unloaded only list: ${unloadedOnlyList.length}");
       print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
@@ -2400,6 +2439,409 @@ class DriverProvider with ChangeNotifier {
       print(stackTrace);
     }
   }
+
+
+
+  //search  filtter pending and Approve data ....
+
+  List<StockTransferClass> filteredLoadedOnlyList = [];
+  List<StockTransferClass> filteredUnloadedOnlyList = [];
+  List<StockTransferClass> filteredLoadedAndUnloadedList = [];
+
+  List<StockTransferClass> filteredApprovedLoadedList = [];
+  List<StockTransferClass> filteredApprovedUnloadedList = [];
+  List<StockTransferClass> filteredApprovedLoadedAndUnloadedList = [];
+
+
+
+
+// date filter using only APPROVED_DATE ..........
+
+  void filterApprovedListsByDate(DateTime selectedDate) {
+
+    filteredApprovedLoadedList = [];
+    filteredApprovedUnloadedList = [];
+    filteredApprovedLoadedAndUnloadedList = [];
+
+
+    DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+    DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+
+    for (var item in approvedLoadedList) {
+      DateTime? itemDate = getDateFromItem(item);
+      print("LOADED Item ${item.id}: approvedDate: ${item.approvedDate}, parsed date: $itemDate");
+    }
+
+    filteredApprovedLoadedList = approvedLoadedList.where((item) {
+      DateTime? itemDate = getDateFromItem(item);
+
+
+      if (itemDate != null) {
+        bool isInRange = itemDate.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
+            itemDate.isBefore(endOfDay.add(const Duration(seconds: 1)));
+        print("Item ${item.id}: date $itemDate, in range: $isInRange");
+        return isInRange;
+      }
+      return false;
+    }).toList();
+
+    filteredApprovedUnloadedList = approvedUnloadedList.where((item) {
+      DateTime? itemDate = getDateFromItem(item);
+      return itemDate != null &&
+          itemDate.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
+          itemDate.isBefore(endOfDay.add(const Duration(seconds: 1)));
+    }).toList();
+
+
+    filteredApprovedLoadedAndUnloadedList = approvedLoadedAndUnloadedList.where((item) {
+      DateTime? itemDate = getDateFromItem(item);
+      return itemDate != null &&
+          itemDate.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
+          itemDate.isBefore(endOfDay.add(const Duration(seconds: 1)));
+    }).toList();
+
+
+
+    notifyListeners();
+  }
+
+// Helper function to extract date from item
+  DateTime? getDateFromItem(StockTransferClass item) {
+    if (item.approvedDate == null) return null;
+
+    // Handle Timestamp
+    if (item.approvedDate is Timestamp) {
+      return (item.approvedDate as Timestamp).toDate();
+    }
+    // Handle DateTime
+    else if (item.approvedDate is DateTime) {
+      return item.approvedDate as DateTime;
+    }
+    // Handle String
+    else if (item.approvedDate is String && (item.approvedDate as String).isNotEmpty) {
+      return parseApprovedDate(item.approvedDate as String);
+    }
+
+    return null;
+  }
+
+  DateTime? parseApprovedDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return null;
+
+    try {
+      // Add debug print
+      print("Trying to parse date: $dateString");
+
+      // Try parsing with the standard format
+      // Format like: "April 9, 2025 at 12:49:06 PM UTC+5:30"
+      RegExp dateRegex = RegExp(
+          r"([A-Za-z]+)\s+(\d+),\s+(\d+)\s+at\s+(\d+):(\d+):(\d+)\s+([AP]M)\s+UTC([+-])(\d+):(\d+)"
+      );
+
+      var match = dateRegex.firstMatch(dateString);
+      if (match != null) {
+        String month = match.group(1)!;
+        int day = int.parse(match.group(2)!);
+        int year = int.parse(match.group(3)!);
+        int hour = int.parse(match.group(4)!);
+        int minute = int.parse(match.group(5)!);
+        int second = int.parse(match.group(6)!);
+        String amPm = match.group(7)!;
+        String tzSign = match.group(8)!;
+        int tzHours = int.parse(match.group(9)!);
+        int tzMinutes = int.parse(match.group(10)!);
+
+        // Convert from 12-hour to 24-hour format
+        if (amPm == "PM" && hour < 12) {
+          hour += 12;
+        } else if (amPm == "AM" && hour == 12) {
+          hour = 0;
+        }
+
+        // Create DateTime without timezone adjustment
+        DateTime parsedDate = DateTime(year, getMonthNumber(month), day, hour, minute, second);
+
+        // Print parsed components and result
+        print("Parsed components: Y:$year M:${getMonthNumber(month)} D:$day H:$hour M:$minute S:$second");
+        print("Parsed date result: $parsedDate");
+
+        return parsedDate;
+      } else {
+        print("RegExp didn't match the date string");
+      }
+
+      // Other parsing methods...
+      // (keep these as they are)
+
+      print("Failed to parse date string with any format");
+      return null;
+    } catch (e) {
+      print("Error parsing date: $e");
+      return null;
+    }
+  }
+
+  int getMonthNumber(String monthName) {
+    const monthMap = {
+      'January': 1, 'February': 2, 'March': 3, 'April': 4,
+      'May': 5, 'June': 6, 'July': 7, 'August': 8,
+      'September': 9, 'October': 10, 'November': 11, 'December': 12
+    };
+
+    return monthMap[monthName] ?? 1;
+  }
+
+
+
+
+  String searchQuery = '';
+  void searchStockTransfers(String query) {
+    searchQuery = query.toLowerCase().trim();
+    print("Search query: '$searchQuery'");
+
+    // Handle search differently based on current tab
+    if (currentTabIndex == 0) {
+      // PENDING TAB SEARCH
+      // Reset filtered lists if query is empty
+      if (searchQuery.isEmpty) {
+        filteredLoadedOnlyList = List.from(loadedOnlyList);
+        filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+        filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+        notifyListeners();
+        return;
+      }
+
+      bool isRouteSearch = false;
+      if (searchQuery.contains(RegExp(r'[0-9]'))) {
+        isRouteSearch = true;
+      }
+
+      // Filter pending lists
+      filteredLoadedOnlyList = loadedOnlyList.where((transfer) {
+        if (isRouteSearch && transfer.transferTo != "Route") {
+          return false;
+        }
+
+        bool matchesExecutiveName = (transfer.executiveName ?? "").toLowerCase().contains(searchQuery);
+        bool matchesRouteNumber = false;
+        if (transfer.routeNumber != null) {
+          String routeNum = transfer.routeNumber!.toLowerCase();
+          matchesRouteNumber = routeNum.contains(searchQuery);
+        }
+
+        return matchesExecutiveName || matchesRouteNumber;
+      }).toList();
+
+      filteredUnloadedOnlyList = unloadedOnlyList.where((transfer) {
+        if (isRouteSearch && transfer.transferTo != "Route") {
+          return false;
+        }
+
+        bool matchesExecutiveName = (transfer.executiveName ?? "").toLowerCase().contains(searchQuery);
+        bool matchesRouteNumber = (transfer.routeNumber ?? "").toLowerCase().contains(searchQuery);
+        return matchesExecutiveName || matchesRouteNumber;
+      }).toList();
+
+      filteredLoadedAndUnloadedList = loadedAndUnloadedList.where((transfer) {
+        if (isRouteSearch && transfer.transferTo != "Route") {
+          return false;
+        }
+
+        bool matchesExecutiveName = (transfer.executiveName ?? "").toLowerCase().contains(searchQuery);
+        bool matchesRouteNumber = (transfer.routeNumber ?? "").toLowerCase().contains(searchQuery);
+        return matchesExecutiveName || matchesRouteNumber;
+      }).toList();
+
+    } else if (currentTabIndex == 1) {
+      // APPROVED TAB SEARCH
+      // Reset filtered lists if query is empty
+      if (searchQuery.isEmpty) {
+        filteredApprovedLoadedList = List.from(approvedLoadedList);
+        filteredApprovedUnloadedList = List.from(approvedUnloadedList);
+        filteredApprovedLoadedAndUnloadedList = List.from(approvedLoadedAndUnloadedList);
+        notifyListeners();
+        return;
+      }
+
+      bool isRouteSearch = false;
+      if (searchQuery.contains(RegExp(r'[0-9]'))) {
+        isRouteSearch = true;
+      }
+
+      // Filter approved lists
+      filteredApprovedLoadedList = approvedLoadedList.where((transfer) {
+        if (isRouteSearch && transfer.transferTo != "Route") {
+          return false;
+        }
+
+        bool matchesExecutiveName = (transfer.executiveName ?? "").toLowerCase().contains(searchQuery);
+        bool matchesRouteNumber = false;
+        if (transfer.routeNumber != null) {
+          String routeNum = transfer.routeNumber!.toLowerCase();
+          matchesRouteNumber = routeNum.contains(searchQuery);
+        }
+
+        return matchesExecutiveName || matchesRouteNumber;
+      }).toList();
+
+      filteredApprovedUnloadedList = approvedUnloadedList.where((transfer) {
+        if (isRouteSearch && transfer.transferTo != "Route") {
+          return false;
+        }
+
+        bool matchesExecutiveName = (transfer.executiveName ?? "").toLowerCase().contains(searchQuery);
+        bool matchesRouteNumber = (transfer.routeNumber ?? "").toLowerCase().contains(searchQuery);
+        return matchesExecutiveName || matchesRouteNumber;
+      }).toList();
+
+      filteredApprovedLoadedAndUnloadedList = approvedLoadedAndUnloadedList.where((transfer) {
+        if (isRouteSearch && transfer.transferTo != "Route") {
+          return false;
+        }
+
+        bool matchesExecutiveName = (transfer.executiveName ?? "").toLowerCase().contains(searchQuery);
+        bool matchesRouteNumber = (transfer.routeNumber ?? "").toLowerCase().contains(searchQuery);
+        return matchesExecutiveName || matchesRouteNumber;
+      }).toList();
+    }
+
+    notifyListeners();
+  }
+  void initializeFilteredLists() {
+    // Initialize pending filtered lists
+    filteredLoadedOnlyList = List.from(loadedOnlyList);
+    filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+    filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+
+
+    filteredApprovedLoadedList = List.from(approvedLoadedList);
+    filteredApprovedUnloadedList = List.from(approvedUnloadedList);
+    filteredApprovedLoadedAndUnloadedList = List.from(approvedLoadedAndUnloadedList);
+  }
+
+  // Dropdown filtter for pending  ..................
+
+
+  String currentSourceFilterForPending = "All";
+  String getSourceEmptyMessageForPending(String sourceType) {
+    if (sourceType == "Warehouse") {
+      return "No warehouse items found";
+    } else if (sourceType == "Route") {
+      return "No route items found";
+    } else {
+      return "No items found";
+    }
+  }
+
+  void filterStockTransfersBySource(String filterType) {
+
+    String currentSearchQuery = searchQuery;
+
+
+    filteredLoadedOnlyList = List.from(loadedOnlyList);
+    filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+    filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+
+
+    if (filterType == 'Warehouse') {
+
+      filteredLoadedOnlyList = filteredLoadedOnlyList.where((transfer) {
+        return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
+      }).toList();
+
+      filteredUnloadedOnlyList = filteredUnloadedOnlyList.where((transfer) {
+        return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
+      }).toList();
+
+      filteredLoadedAndUnloadedList = filteredLoadedAndUnloadedList.where((transfer) {
+        return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
+      }).toList();
+    }
+    else if (filterType == 'Route') {
+
+      filteredLoadedOnlyList = filteredLoadedOnlyList.where((transfer) {
+        return transfer.addedByType == "Driver";
+      }).toList();
+
+      filteredUnloadedOnlyList = filteredUnloadedOnlyList.where((transfer) {
+        return transfer.addedByType == "Driver";
+      }).toList();
+
+      filteredLoadedAndUnloadedList = filteredLoadedAndUnloadedList.where((transfer) {
+        return transfer.addedByType == "Driver";
+      }).toList();
+    }
+
+    if (currentSearchQuery.isNotEmpty) {
+      searchStockTransfers(currentSearchQuery);
+    }
+    currentSourceFilterForPending = filterType;
+
+    notifyListeners();
+  }
+
+  // Dropdown filtter for Approve  ..................
+
+  String currentSourceFilterForApprove = "All";
+  String getSourceEmptyMessageForApprove(String sourceType) {
+    if (sourceType == "Warehouse") {
+      return "No warehouse items found";
+    } else if (sourceType == "Route") {
+      return "No route items found";
+    } else {
+      return "No items found";
+    }
+  }
+
+  void filterApprovedStockTransfersBySource(String filterType) {
+
+    String currentSearchQuery = searchQuery;
+
+
+    filteredApprovedLoadedList = List.from(approvedLoadedList);
+    filteredApprovedUnloadedList = List.from(approvedUnloadedList);
+    filteredApprovedLoadedAndUnloadedList = List.from(approvedLoadedAndUnloadedList);
+
+
+    if (filterType == 'Warehouse') {
+
+      filteredApprovedLoadedList = filteredApprovedLoadedList.where((transfer) {
+        return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
+      }).toList();
+
+      filteredApprovedUnloadedList = filteredApprovedUnloadedList.where((transfer) {
+        return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
+      }).toList();
+
+      filteredApprovedLoadedAndUnloadedList = filteredApprovedLoadedAndUnloadedList.where((transfer) {
+        return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
+      }).toList();
+    }
+    else if (filterType == 'Route') {
+
+      filteredApprovedLoadedList = filteredApprovedLoadedList.where((transfer) {
+        return transfer.addedByType == "Driver";
+      }).toList();
+
+      filteredApprovedUnloadedList = filteredApprovedUnloadedList.where((transfer) {
+        return transfer.addedByType == "Driver";
+      }).toList();
+
+      filteredApprovedLoadedAndUnloadedList = filteredApprovedLoadedAndUnloadedList.where((transfer) {
+        return transfer.addedByType == "Driver";
+      }).toList();
+    }
+
+
+    if (currentSearchQuery.isNotEmpty) {
+      searchStockTransfers(currentSearchQuery);
+    }
+    currentSourceFilterForApprove =filterType;
+    notifyListeners();
+  }
+
+
 
 
   // get Aprrove passing.............
@@ -2414,6 +2856,13 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
+
+
+
+  List<StockTransferClass> approvedLoadedList = [];
+  List<StockTransferClass> approvedUnloadedList = [];
+  List<StockTransferClass> approvedLoadedAndUnloadedList = [];
+
   Future<void> getStockTransferApproved() async {
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
@@ -2426,10 +2875,14 @@ class DriverProvider with ChangeNotifier {
 
       String routeNumber = currentStaffDetails!.staffRoute[0].trim();
 
-      // Get ALL approved transfers first without filtering by ROUTE_NUMBER
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
       QuerySnapshot allApprovedSnapshot = await db
           .collection("STOCK_TRANSFER")
-          .where('TRANSFER_STATUS', isEqualTo: 'Pending')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .get();
 
@@ -2594,32 +3047,34 @@ class DriverProvider with ChangeNotifier {
     return approvingItems[itemId] == true;
   }
 
-  List<StockTransferClass> approvedLoadedList = [];
-  List<StockTransferClass> approvedUnloadedList = [];
-  List<StockTransferClass> approvedLoadedAndUnloadedList = [];
 
- bool isloadingApprove = false;
+  Map<String, bool> _itemLoadingStatus = {};
+  bool isItemLoading(String itemId) {
+    return _itemLoadingStatus[itemId] ?? false;
+  }
+
+  void setItemLoading(String itemId, bool isLoading) {
+    _itemLoadingStatus[itemId] = isLoading;
+    notifyListeners();
+  }
 
   Future approveTransfer(StockTransferClass item) async {
     try {
-      isloadingApprove = true;
-      notifyListeners();
 
+      setItemLoading(item.id ?? '', true);
       approvingItems[item.transferId ?? ''] = true;
-
+      notifyListeners();
 
       String approvedBy = currentStaffDetails?.staffId?.isNotEmpty == true
           ? currentStaffDetails!.staffId
           : currentStaffDetails?.staffId ?? "Staff";
 
       var querySnapshot;
-
       var querySnapshotString = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_ID', isEqualTo: item.transferId)
           .where('ROUTE_NUMBER', isEqualTo: item.routeNumber)
           .get();
-
 
       if (querySnapshotString.docs.isEmpty) {
         var querySnapshotArray = await db
@@ -2627,45 +3082,39 @@ class DriverProvider with ChangeNotifier {
             .where('TRANSFER_ID', isEqualTo: item.transferId)
             .where('ROUTE_NUMBER', arrayContains: item.routeNumber)
             .get();
-
         querySnapshot = querySnapshotArray;
       } else {
         querySnapshot = querySnapshotString;
       }
 
       if (querySnapshot.docs.isNotEmpty) {
+
         for (var doc in querySnapshot.docs) {
           await db.collection("STOCK_TRANSFER").doc(doc.id).set({
             'APPROVED_BY': approvedBy,
             'APPROVED_DATE': DateTime.now(),
-            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff"
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved"
           }, SetOptions(merge: true));
         }
 
+        // Update local item status
         item.transferStatus = "Approved";
-        notifyListeners();
-        await Future.delayed(Duration(seconds: 2));
 
+        // Remove item from lists immediately without delay
         loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
         unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        loadedAndUnloadedList
-            .removeWhere((e) => e.transferId == item.transferId);
-        notifyListeners();
+        loadedAndUnloadedList.removeWhere((e) => e.transferId == item.transferId);
 
+        // Refresh lists to update UI
         await getStockTransferPending();
         await getStockTransferApproved();
-        isloadingApprove = false;
-        notifyListeners();
-      } else {
-
-        isloadingApprove = false;
-        notifyListeners();
       }
-
-      approvingItems[item.transferId ?? ''] = false;
     } catch (e) {
       print("Error in approveTransfer: $e");
-      isloadingApprove = false;
+    } finally {
+      // Make sure loading state is reset regardless of success or failure
+      setItemLoading(item.id ?? '', false);
       approvingItems[item.transferId ?? ''] = false;
       notifyListeners();
     }
@@ -2683,6 +3132,7 @@ class DriverProvider with ChangeNotifier {
     String? staffId = prefs.getString('staffId');
 
     print("Saved staffJobRole: ${prefs.getString('staffJobRole')}");
+    print("Saved regionId: ${prefs.getString('staffRegionId')}");
 
     List<String> staffRoutes = [];
     List<String> staffRouteIds = [];
@@ -2924,11 +3374,15 @@ class DriverProvider with ChangeNotifier {
       routes = routes.map((route) => route.trim()).toList();
 
       print("Current route: $currentRoute");
-
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
       QuerySnapshot stockTransferSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", whereIn: routes)
-          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .get();
 
       print("Found ${stockTransferSnapshot.docs.length} documents for route $routes");

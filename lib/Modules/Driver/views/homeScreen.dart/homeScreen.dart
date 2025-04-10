@@ -95,7 +95,7 @@ class HomeScreen_Driver extends StatelessWidget {
                   return Center(child: Text("Error: ${snapshot.error}"));
                 }
 
-                // Calculate net inventory from all transfers
+
                 List<StockTransferClass> allTransfers = [];
 
                 if (snapshot.hasData) {
