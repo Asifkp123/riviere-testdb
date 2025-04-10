@@ -6,6 +6,8 @@ import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 
+import '../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
@@ -15,21 +17,27 @@ class NavBarScreen_Driver extends StatelessWidget {
   String userId;
   String userPhone;
   String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
   NavBarScreen_Driver({
     super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
     required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
   });
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
       HomeScreen_Driver(
-        addedByName: userName,
-        addedById: userId,
-        addedByPhone: userPhone,
+        userName: userName,
+        userId: userId,
+        userPhone: userPhone, userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegionId, userDesignation: userDesignation,
       ),
       stockTransferScreenForDriver(
         addedByPhone: userPhone,
@@ -41,6 +49,8 @@ class NavBarScreen_Driver extends StatelessWidget {
         userPhone: userPhone,
         userName: userName, userRouteNumber: userRouteNumber,
       ),
+      ServiceAgreementScreenForSalesMan(
+        userName: userName,route:userRouteNumber,userPhone: userPhone,userId: userId,),
       InventoryReport_driver(),
     ];
 
@@ -61,124 +71,155 @@ class NavBarScreen_Driver extends StatelessWidget {
           height: 66,
         ),
         body: _pages[driverProvider.selectedIndex],
-        bottomNavigationBar: Container(
-          height: 87,
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: black0000.withOpacity(0.2),
-                spreadRadius: 1,
-                blurRadius: 10,
-                offset: const Offset(0, 0.75),
-              ),
-            ],
-          ),
-          child: BottomNavigationBar(
-            currentIndex: driverProvider.selectedIndex,
-            // onTap: driverProvider.setSelectedIndex,
-            onTap: (index){
-              value.setSelectedIndex(index);
-              switch(index){
-                case 1:
-                  // value. getApprovedStockTransfers();
-                  break;
-                case 2:
-                  DateTime day = DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
-                  value.clearSharedDataCt();
-                  break;
-              }
-
-            },
-            backgroundColor: whiteFFFF,
-            selectedLabelStyle: TextStyle(
+        bottomNavigationBar: Consumer2<ServiceAgreementProviderForSalesMan,DriverProvider>(
+          builder: (context58,serviceProvider,value,child) {
+            return Container(
+              height: 87,
+              decoration: BoxDecoration(
                 color: whiteFFFF,
-                fontSize: font10,
-                fontWeight: FontWeight.w400),
-            unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-            unselectedItemColor: black0000,
-            unselectedFontSize: 10,
-            selectedItemColor: black0000,
-            showUnselectedLabels: true,
-            type: BottomNavigationBarType.fixed,
-            items: <BottomNavigationBarItem>[
-              BottomNavigationBarItem(
-                icon: Container(
-                  height: 29,
-                  width: 29,
-                  decoration: BoxDecoration(
-                      color:
-                          driverProvider.selectedIndex == 0 ? blue3F9D : null,
-                      borderRadius: BorderRadius.circular(9)),
-                  child: Image.asset(
-                      color: driverProvider.selectedIndex == 0
-                          ? whiteFFFF
-                          : black0000,
-                      scale: 2.5,
-                      'assets/icons/vehicleStatus_icon.png'),
-                ),
-                label: 'Current Status',
+                boxShadow: [
+                  BoxShadow(
+                    color: black0000.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 10,
+                    offset: const Offset(0, 0.75),
+                  ),
+                ],
               ),
-              BottomNavigationBarItem(
-                icon:
-                    Consumer<DriverProvider>(builder: (context1, value, child) {
-                  return Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: driverProvider.selectedIndex == 1
-                            ? blue3F9D
-                            : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        color: driverProvider.selectedIndex == 1
-                            ? whiteFFFF
-                            : black0000,
-                        scale: 2.5,
-                        'assets/icons/stockTransfer_Icon.png'),
-                  );
-                }),
-                label: 'Stock Transfer',
+              child: BottomNavigationBar(
+                currentIndex: driverProvider.selectedIndex,
+                // onTap: driverProvider.setSelectedIndex,
+                onTap: (index){
+                  value.setSelectedIndex(index);
+                  switch(index){
+                    case 1:
+                      // value. getApprovedStockTransfers();
+                      break;
+                    case 2:
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
+                      value.clearSharedDataCt();
+                      break;
+                    case 3:
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                      serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
+                      serviceProvider.updateSelectDateExtra(day);
+                      break;
+                    default:
+                      break;
+                  }
+
+                },
+                backgroundColor: whiteFFFF,
+                selectedLabelStyle: TextStyle(
+                    color: whiteFFFF,
+                    fontSize: font10,
+                    fontWeight: FontWeight.w400),
+                unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                unselectedItemColor: black0000,
+                unselectedFontSize: 10,
+                selectedItemColor: black0000,
+                showUnselectedLabels: true,
+                type: BottomNavigationBarType.fixed,
+                items: <BottomNavigationBarItem>[
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 29,
+                      width: 29,
+                      decoration: BoxDecoration(
+                          color:
+                              driverProvider.selectedIndex == 0 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Image.asset(
+                          color: driverProvider.selectedIndex == 0
+                              ? whiteFFFF
+                              : black0000,
+                          scale: 2.5,
+                          'assets/icons/vehicleStatus_icon.png'),
+                    ),
+                    label: 'Current Status',
+                  ),
+                  BottomNavigationBarItem(
+                    icon:
+                        Consumer<DriverProvider>(builder: (context1, value, child) {
+                      return Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color: driverProvider.selectedIndex == 1
+                                ? blue3F9D
+                                : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            color: driverProvider.selectedIndex == 1
+                                ? whiteFFFF
+                                : black0000,
+                            scale: 2.5,
+                            'assets/icons/stockTransfer_Icon.png'),
+                      );
+                    }),
+                    label: 'Stock Transfer',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 29,
+                      width: 29,
+                      decoration: BoxDecoration(
+                          color:
+                              driverProvider.selectedIndex == 2 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Image.asset(
+                          color: driverProvider.selectedIndex == 2
+                              ? whiteFFFF
+                              : black0000,
+                          scale: 4,
+                          'assets/icons/salesAssigedNew.png'),
+                    ),
+                    label: 'Assigned',
+                  ),
+
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 29,
+                      width: 29,
+                      decoration: BoxDecoration(
+                          color:
+                              driverProvider.selectedIndex == 3 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Image.asset(
+                          color: driverProvider.selectedIndex == 3
+                              ? whiteFFFF
+                              : black0000,
+                          scale:4,
+                          'assets/icons/serviceAgreementNew.png'),
+                    ),
+                    label: 'Service Agreements',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 29,
+                      width: 29,
+                      decoration: BoxDecoration(
+                          color:
+                              driverProvider.selectedIndex == 4 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Image.asset(
+                          color: driverProvider.selectedIndex == 4
+                              ? whiteFFFF
+                              : black0000,
+                          scale: 2.2,
+                          'assets/icons/inventory_Icon.png'),
+                    ),
+                    label: 'Inventory',
+                  ),
+                ],
               ),
-              BottomNavigationBarItem(
-                icon: Container(
-                  height: 29,
-                  width: 29,
-                  decoration: BoxDecoration(
-                      color:
-                          driverProvider.selectedIndex == 2 ? blue3F9D : null,
-                      borderRadius: BorderRadius.circular(9)),
-                  child: Image.asset(
-                      color: driverProvider.selectedIndex == 2
-                          ? whiteFFFF
-                          : black0000,
-                      scale: 4,
-                      'assets/icons/salesAssigedNew.png'),
-                ),
-                label: 'Assigned',
-              ),
-              BottomNavigationBarItem(
-                icon: Container(
-                  height: 29,
-                  width: 29,
-                  decoration: BoxDecoration(
-                      color:
-                          driverProvider.selectedIndex == 3 ? blue3F9D : null,
-                      borderRadius: BorderRadius.circular(9)),
-                  child: Image.asset(
-                      color: driverProvider.selectedIndex == 3
-                          ? whiteFFFF
-                          : black0000,
-                      scale: 2.2,
-                      'assets/icons/inventory_Icon.png'),
-                ),
-                label: 'Inventory',
-              ),
-            ],
-          ),
+            );
+          }
         ),
       );
     });

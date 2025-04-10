@@ -660,7 +660,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: '', phoneOrderId: '',),
+                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: '', phoneOrderId: '', userDesignation: '',),
                   ));
             }),
       ),

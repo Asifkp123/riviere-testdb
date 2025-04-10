@@ -20,7 +20,9 @@ class PhoneOrderScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String userRouteNumber;
-   PhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRouteNumber});
+  String fromWhere;
+  String userDesignation;
+   PhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRouteNumber,required this.fromWhere,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,8 @@ class PhoneOrderScreen extends StatelessWidget {
                 FloatingActionButton(
                   onPressed: () {
                     salesmanPro.clearPhoneOrderControllers();
-                    callNext(CreatePhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                    callNext(CreatePhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: userRouteNumber,
+                      fromWhere: fromWhere, userDesignation: userDesignation,), context);
                     // back(context);
                   },
                   backgroundColor: blue3F9D,
@@ -106,7 +109,7 @@ class PhoneOrderScreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
-        return PendingOrdersList(addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return PendingOrdersList(addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: userDesignation,);
       // case "Service Requests":
       //   return IssueListScreen();
       case "Cancelled":
@@ -114,7 +117,7 @@ class PhoneOrderScreen extends StatelessWidget {
       case "Completed":
         return CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       default:
-        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: userDesignation,);
     }
   }
 }

@@ -197,6 +197,7 @@ class SalesManProvider extends ChangeNotifier{
      notifyListeners();
    }
 
+
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
@@ -301,6 +302,7 @@ notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
+  
    Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate) async {
      isBuildingLoad = true;
      notifyListeners();
@@ -337,6 +339,17 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
+loopsalesman(){
+  db.collection('CUSTOMERS').get().then((value){
+    if(value.docs.isNotEmpty){
+      for(var element in value.docs){
+        db.collection('CUSTOMERS').doc(element.id).set({"ROUTE_NUMBER":"160"},SetOptions(merge: true));
+      }
+
+    }
+
+  });
+}
 
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
@@ -481,6 +494,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
   TextEditingController searchController = TextEditingController();
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
+    print("jnfjffnfnjfnfjfnfjn : "+route);
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
@@ -783,7 +797,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone) async {
+   createPhoneOrderBySalesManOrDriver(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
   phoneMap["PHONE_ORDER_ID"]=key;
@@ -809,7 +823,7 @@ bool customerDetailsLoading=false;
   phoneMap["ORDER_BY_NAME"]=addedByName;
   phoneMap["ORDER_BY_ID"]=addedById;
   phoneMap["ORDER_BY_PHONE"]=addedByPhone;
-  phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
+  phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
   phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
   phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
   phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;

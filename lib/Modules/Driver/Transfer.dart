@@ -63,7 +63,8 @@ class Transfer extends StatelessWidget {
           appBar: Appbar_Widget(
                     title: 'Stock Transfer',
                     onBackPressed: () {
-                     callNextReplacement(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,userRouteNumber: '',), context);
+                     callNextReplacement(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,
+                       userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '',), context);
                     },
                     height: height / 12.7,
                   ),

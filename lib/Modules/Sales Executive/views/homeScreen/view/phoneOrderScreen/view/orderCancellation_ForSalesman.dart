@@ -19,8 +19,8 @@ import '../../../../../models/customerDetailsModel.dart';
 
 class OrderCancellationForSalesman extends StatefulWidget {
   CustomerDetailsModel customerData;
-  String fromWhere,phoneOrderId;
-   OrderCancellationForSalesman({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId});
+  String fromWhere,phoneOrderId,userDesignation;
+   OrderCancellationForSalesman({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId,required this.userDesignation,});
   @override
   State<OrderCancellationForSalesman> createState() => _OrderCancellationForSalesmanState();
 }
@@ -119,11 +119,13 @@ class _OrderCancellationForSalesmanState extends State<OrderCancellationForSales
               builder: (context32,salesmanPro,child) {
                 return PrimaryButton_Widget(text: 'Continue',
                   onPressed: () {
+                  print("widget.userDesignation : "+widget.userDesignation);
+                  print("widget.fromWhere : "+widget.fromWhere);
                     showDialog(
                       barrierDismissible:true,
                       context: context,
                       builder: (BuildContext context25) {
-                        return  OrderCancellationConfirmation(customerData: widget.customerData,fromWhere: widget.fromWhere, phoneOrderId: widget.phoneOrderId,);
+                        return  OrderCancellationConfirmation(customerData: widget.customerData,fromWhere: widget.fromWhere, phoneOrderId: widget.phoneOrderId,userDesignation: widget.userDesignation,);
                       },
                     );
 

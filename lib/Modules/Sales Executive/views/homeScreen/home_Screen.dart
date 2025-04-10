@@ -423,6 +423,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 // provider.fetchPetBottlesAndAccessories(region);
                 provider.fetchPetBottlesAndAccessories(region);
                 provider.fetchLocation(provider.selectedRoute,region);
+                print('clicked');
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
               },

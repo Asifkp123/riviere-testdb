@@ -14,6 +14,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'assignedToMe_Screen.dart';
 import 'focRequestsScreen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
@@ -690,50 +691,55 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   Expanded(
                     child: Consumer2<MainProvider,SalesManagerMainProvider>(
                       builder: (context,value,salesManagerProvider,child) {
-                        return InkWell(
-                          onTap: () {
+                        return Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context2,sPro,child) {
+                            return InkWell(
+                              onTap: () {
 
-                            callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
-                            value. setRouteForAssignedToMeCategory("Pending");
-                            salesManagerProvider.fetchShiftLocationRequests();
-                          },
-                          child: Container(
-                            width: width / 2.25,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 12),
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/images/notePad.png",
-                                  scale: 3.6,
-                                ),
-                                const SizedBox(
-                                  width: 7,
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                                value. setRouteForAssignedToMeCategory("Pending");
+                                sPro.getPhoneOrderAssignedFromCustomerCare();
+                                // salesManagerProvider.fetchShiftLocationRequests();
+                              },
+                              child: Container(
+                                width: width / 2.25,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 12),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text("16",
-                                        style: GoogleFonts.inter(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 16,
-                                        )),
-                                    Text("Tasks",
-                                        style: GoogleFonts.inter(
-                                          color: grey5454,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 10,
-                                        )),
+                                    Image.asset(
+                                      "assets/images/notePad.png",
+                                      scale: 3.6,
+                                    ),
+                                    const SizedBox(
+                                      width: 7,
+                                    ),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text("16",
+                                            style: GoogleFonts.inter(
+                                              color: black1111,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 16,
+                                            )),
+                                        Text("Tasks",
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 10,
+                                            )),
+                                      ],
+                                    ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          }
                         );
                       }
                     ),
