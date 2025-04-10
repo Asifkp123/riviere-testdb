@@ -557,7 +557,7 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                             }
                           });
 
-                          provider.submitShortageToFirebase();
+                          // provider.submitShortageToFirebase();
                           back(context);
                         },
                         textColor: Colors.white,

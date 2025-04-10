@@ -24,7 +24,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
         Provider.of<AuthProviderForDriver>(context, listen: false);
     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
 
-    Timer(Duration(milliseconds: 5000), () async {
+    Timer(Duration(milliseconds: 3000), () async {
       final prefs = await SharedPreferences.getInstance();
       authProviderForSalesMan.fixedOtpChecking();
     bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;

@@ -893,17 +893,17 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-                                          SizedBox(
-                                            width: width / 10,
-                                            child: Text(
-                                              "Other",
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width/ 120,
-                                              ),
-                                            ),
-                                          ),
+                                          // SizedBox(
+                                          //   width: width / 10,
+                                          //   child: Text(
+                                          //     "Other",
+                                          //     style: GoogleFonts.poppins(
+                                          //       color: Colors.black,
+                                          //       fontWeight: FontWeight.w500,
+                                          //       fontSize: width/ 120,
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           SizedBox(
                                             width: width / 10,
                                             child: Text(
@@ -1087,6 +1087,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                 14:FixedColumnWidth(width/8.5),
                                                 15:FixedColumnWidth(width/9),
                                                 16:FixedColumnWidth(width/10),
+                                                // 17:FixedColumnWidth(width/10),
                                                 17:FixedColumnWidth(width/10),
                                                 18:FixedColumnWidth(width/10),
                                                 19:FixedColumnWidth(width/10),
@@ -1095,9 +1096,8 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                 22:FixedColumnWidth(width/10),
                                                 23:FixedColumnWidth(width/10),
                                                 24:FixedColumnWidth(width/10),
-                                                25:FixedColumnWidth(width/10),
-                                                26:FixedColumnWidth(width/9),
-                                                27:FixedColumnWidth(width/10),
+                                                25:FixedColumnWidth(width/9),
+                                                26:FixedColumnWidth(width/10),
                                               },
                                               children:List.generate(tValue.activityList.length, (index) {
 
@@ -1131,7 +1131,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.hotcoolDispenser, width, height),
                                                     tableCellText(activity.minidispenser, width, height),
                                                     tableCellText(activity.bottleRack, width, height),
-                                                    tableCellText( "other", width, height),
+
                                                     tableCellText(activity.paymentType, width, height),
                                                     // tableCellText(activity.urgentOrder.toString(), width, height),
                                                     tableCellText(activity.urgentOrder ? "Yes" : "No", width, height),

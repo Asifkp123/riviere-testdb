@@ -296,7 +296,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   List<List<String>> tableRows = [];
 
-// Fixed number of columns (6) - keeping your original structure
+
   final List<String> tableColumns = [
     'SL',
     'Date',

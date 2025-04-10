@@ -612,7 +612,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                     );
 
                                     try {
-                                      // Call the function to update status
+
                                       print("Transfer IDs to update: ${allTransferIds.length}");
                                       for (String id in allTransferIds) {
                                         print("ID: $id");

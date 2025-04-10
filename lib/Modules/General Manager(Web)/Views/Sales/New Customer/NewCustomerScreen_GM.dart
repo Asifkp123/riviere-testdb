@@ -466,7 +466,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                       ),
                                       onChanged: (value) {
                                         // Add your search logic here
-                                        print('Search query: $value');
+                                        // print('Search query: $value');
                                       },
                                     ),
                                   ),

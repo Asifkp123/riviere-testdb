@@ -70,7 +70,7 @@ class PendingTasksProvider with ChangeNotifier {
                     element.id, reg["REGION_NAME"].toString() ?? "", false));
           }}});
   }
-  int pendingTaskPageSize=10;
+  int pendingTaskPageSize=1;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=-1;
@@ -802,6 +802,11 @@ class PendingTasksProvider with ChangeNotifier {
         phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
 
       }
+      String  calledStatus= "";
+      if ( map["CALLED_STATUS"] != null) {
+        calledStatus = map["CALLED_STATUS"] ?? "-";
+      }
+
 
       pendingTaskList.add(ActivityModel(
 
@@ -863,8 +868,8 @@ class PendingTasksProvider with ChangeNotifier {
         map["NEW_CUSTOMERNAME"]??"-",
           selectedProductsForCC,
           isUrgentOrder,
-          phoneOrderDeliveryDate
-
+          phoneOrderDeliveryDate,
+          calledStatus
 
       ));
 
@@ -1283,7 +1288,10 @@ class PendingTasksProvider with ChangeNotifier {
 
         'CREATED_AT': FieldValue.serverTimestamp(),
           'CALL_TYPE': "CALL_BACK",
+          'CALLED_STATUS': "Pending",
+
       };
+
 
 
 
@@ -1303,6 +1311,35 @@ class PendingTasksProvider with ChangeNotifier {
           success: false, message: 'Failed to raise ticket: $e');
     }
   }
+
+
+
+  void changeCallingStatus(String currentStatus, String docId) {
+    print("Doc ID: $docId");
+    final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+    final ticketData = {"CALLED_STATUS": newStatus};
+
+    // Update Firestore
+    Future.wait([
+      db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+    ]).then((_) {
+      // Successfully updated Firestore, now update local state
+      final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+      if (taskIndex != -1) {
+        // Update the task's status in the local list
+        pendingTaskList[taskIndex].calledStatus = newStatus;
+        notifyListeners(); // Update UI with the modified list
+      } else {
+        print("Task with ID $docId not found in current pendingTaskList");
+      }
+    }).catchError((error) {
+      print("Failed to update status in Firestore: $error");
+      // Optionally show an error to the user
+    });
+  }
+
   void resetAndFetchPendingTaskProvider(String callType) {
     resetPendingFilters();
     fetchInitalPendingTasks(callType);

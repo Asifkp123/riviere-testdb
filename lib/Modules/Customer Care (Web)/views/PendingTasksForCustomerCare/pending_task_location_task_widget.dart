@@ -1041,26 +1041,31 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                       builder: (context,value100,child) {
                                                         return TableCell(
                                                           child: InkWell(
-                                                            onTap: () {
+                                                            onTap: () async {
                                                               print("Tapped  shiftlocation ");
                                                               print("dddddd+${activity.id}");
                                                               print("dddddd-----------+${activity.customerId}");
 
                                                               value100.isEditing = true;
-                                                              showDialog(
-                                                                context: context,
-                                                                builder: (BuildContext context) {
-                                                                  return ShiftCustomer_showDialogue(
-                                                                    cusID: activity.customerId,
-                                                                    docId: activity.id,
-                                                                    isEditing: true,
+    var result = await value100.fetchCustomerDetails(activity.customerPhoneNumber);
+    if (result != null && value100.customerDetails != null) {
+      String? region1 = result['REGION'];
+      String? cusID = result['CUSTOMER_ID'];
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return ShiftCustomer_showDialogue(
+            cusID: activity.customerId,
+            docId: activity.id,
+            isEditing: true,
+            region: region1!,
 
 
-                                                                  );
-                                                                },
-                                                              );
-                                                              value100.updateShiftLocation(activity);
-
+          );
+        },
+      );
+      value100.updateShiftLocation(activity);
+    }
                                                             },
                                                             child: Container(
                                                               alignment: Alignment.centerLeft,
