@@ -351,6 +351,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           builder: (context) {
                                             return ShiftCustomer_showDialogue(
                                               cusID: customer,
+                                              region: region,
                                             );
                                           },
                                         );
