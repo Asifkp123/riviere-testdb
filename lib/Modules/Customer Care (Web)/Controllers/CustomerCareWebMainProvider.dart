@@ -2621,10 +2621,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           deliveryDate = map["DELIVARY_DATE"] ?? "-";
         }
 
+        // String phoneOrderDeliveryDate = "-";
+        // if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        //   phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"] ?? "-";
+        // }
         String phoneOrderDeliveryDate = "-";
         if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
-          phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"] ?? "-";
+          phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+
         }
+
 
         String fiveGallonCount = "";
 
