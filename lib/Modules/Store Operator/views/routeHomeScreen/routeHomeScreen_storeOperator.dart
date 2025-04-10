@@ -991,7 +991,9 @@ class RouteListWidget extends StatelessWidget {
                                                           ],
                                                         ),
                                                         FittedBox(
-                                                          child: Text_Widget(
+                                                          child: status.isEmpty?
+                                                              SizedBox():
+                                                          Text_Widget(
                                                             text: status,
                                                             fontSize: font14,
                                                             fontweight:

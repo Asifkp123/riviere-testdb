@@ -44,7 +44,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => DriverProvider(),
       child: DefaultTabController(
-        length: 2, // Number of tabs
+        length: 2,
         child: Consumer<DriverProvider>(
           builder: (context1,value1,child) {
             return Scaffold(
