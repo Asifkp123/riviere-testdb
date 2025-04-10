@@ -40,6 +40,7 @@ class BuildingsData {
           enquiries: floorEnquiries,
         );
       });
+      // String buildingId = floorsMap.values.first.first.buildingId;
       String buildingId = floorsMap.values.first.first.buildingId;
       bool hasYes = buildingIdsWithYesStatus.contains(buildingId);
       buildings[buildingName] = Building(
