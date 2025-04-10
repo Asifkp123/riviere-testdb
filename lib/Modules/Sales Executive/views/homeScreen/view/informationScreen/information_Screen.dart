@@ -39,31 +39,31 @@ List<String>images=[
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text_Widget(
-                  text: 'Offers',
-                  fontSize: font13,
-                  fontweight: wt600,
-                ),
-              ),
-              ListView.builder(
-               shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: images.length,
-                  itemBuilder: (context56, index) {
-                    return Container(
-                      width: width / 1.1,
-                      height: height / 5.5,
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          image:  DecorationImage(
-                            image:  AssetImage(images[index]),
-                            fit: BoxFit.fill,
-                          )),
-                    );
-                  }),
+              // Align(
+              //   alignment: Alignment.centerLeft,
+              //   child: Text_Widget(
+              //     text: 'Offers',
+              //     fontSize: font13,
+              //     fontweight: wt600,
+              //   ),
+              // ),
+              // ListView.builder(
+              //  shrinkWrap: true,
+              //     physics: const NeverScrollableScrollPhysics(),
+              //     itemCount: images.length,
+              //     itemBuilder: (context56, index) {
+              //       return Container(
+              //         width: width / 1.1,
+              //         height: height / 5.5,
+              //         margin: const EdgeInsets.symmetric(vertical: 8),
+              //         decoration: BoxDecoration(
+              //             borderRadius: BorderRadius.circular(15),
+              //             image:  DecorationImage(
+              //               image:  AssetImage(images[index]),
+              //               fit: BoxFit.fill,
+              //             )),
+              //       );
+              //     }),
               sizedBoxHT10,
               Consumer<SalesManProvider>(
                 builder: (context32,salesmanPro,child) {

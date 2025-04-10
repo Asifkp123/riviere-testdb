@@ -849,17 +849,17 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-                                          SizedBox(
-                                            width: width / 9,
-                                            child: Text(
-                                              "Dispenser",
-                                              style: GoogleFonts.poppins(
-                                                color:Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width/ 120,
-                                              ),
-                                            ),
-                                          ),
+                                          // SizedBox(
+                                          //   width: width / 9,
+                                          //   child: Text(
+                                          //     "Dispenser",
+                                          //     style: GoogleFonts.poppins(
+                                          //       color:Colors.black,
+                                          //       fontWeight: FontWeight.w500,
+                                          //       fontSize: width/ 120,
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           SizedBox(
                                             width: width / 8.5,
                                             child: Text(
@@ -874,7 +874,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                           SizedBox(
                                             width: width / 9,
                                             child: Text(
-                                              "Manual Pump",
+                                              "Mini Water Dispenser",
                                               style: GoogleFonts.poppins(
                                                 color:Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -885,7 +885,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                           SizedBox(
                                             width: width / 10,
                                             child: Text(
-                                              "Manual Rak",
+                                              "Bottle Rak",
                                               style: GoogleFonts.poppins(
                                                 color:Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -1081,11 +1081,12 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                 9:FixedColumnWidth(width/9.5),
                                                 10:FixedColumnWidth(width/9),
                                                 11:FixedColumnWidth(width/8),
-                                                12:FixedColumnWidth(width/9),
-                                                13:FixedColumnWidth(width/7),
-                                                14:FixedColumnWidth(width/9),
-                                                15:FixedColumnWidth(width/8.5),
-                                                16:FixedColumnWidth(width/9),
+                                                12:FixedColumnWidth(width/7),
+                                                // 13:FixedColumnWidth(width/7),
+                                                13:FixedColumnWidth(width/9),
+                                                14:FixedColumnWidth(width/8.5),
+                                                15:FixedColumnWidth(width/9),
+                                                16:FixedColumnWidth(width/10),
                                                 17:FixedColumnWidth(width/10),
                                                 18:FixedColumnWidth(width/10),
                                                 19:FixedColumnWidth(width/10),
@@ -1095,14 +1096,15 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                 23:FixedColumnWidth(width/10),
                                                 24:FixedColumnWidth(width/10),
                                                 25:FixedColumnWidth(width/10),
-                                                26:FixedColumnWidth(width/10),
-                                                27:FixedColumnWidth(width/9),
-                                                28:FixedColumnWidth(width/10),
+                                                26:FixedColumnWidth(width/9),
+                                                27:FixedColumnWidth(width/10),
                                               },
                                               children:List.generate(tValue.activityList.length, (index) {
 
                                                 var activity=tValue.activityList[index];
                                                 print("mmmmmmmmmm ${activity.assignedTo}");
+                                                print("kmkk ${activity.deliveryDate}");
+
                                                 Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                                 return TableRow(
                                                   decoration: BoxDecoration(
@@ -1119,20 +1121,20 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.customerName, width, height),
                                                     tableCellText(activity.customerId, width, height),
                                                     tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                    tableCellText(activity.customerDeliveryDay, width, height),
+                                                    tableCellText(activity.deliveryDay, width, height),
                                                     tableCellText(activity.dsrBottles, width, height),
 
                                                     tableCellText(activity.customerBuildingName, width, height),
                                                     tableCellText(activity.customerFloorNo, width, height),
                                                     tableCellText(activity.customerRoomNo, width, height),
                                                     tableCellText(activity.fiveGallon, width, height),
-                                                    tableCellText(activity.minidispenser, width, height),
                                                     tableCellText(activity.hotcoolDispenser, width, height),
-                                                    tableCellText("manual pump", width, height),
+                                                    tableCellText(activity.minidispenser, width, height),
                                                     tableCellText(activity.bottleRack, width, height),
                                                     tableCellText( "other", width, height),
                                                     tableCellText(activity.paymentType, width, height),
-                                                    tableCellText("Urgent Order", width, height),
+                                                    // tableCellText(activity.urgentOrder.toString(), width, height),
+                                                    tableCellText(activity.urgentOrder ? "Yes" : "No", width, height),
                                                     tableCellText(activity.date, width, height),
                                                     tableCellText(activity.time, width, height),
                                                     tableCellText(activity.customerMessage, width, height),

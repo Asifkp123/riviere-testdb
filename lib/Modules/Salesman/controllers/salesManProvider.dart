@@ -197,6 +197,7 @@ class SalesManProvider extends ChangeNotifier{
      notifyListeners();
    }
 
+
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
@@ -301,6 +302,7 @@ notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
+  
    Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate) async {
      isBuildingLoad = true;
      notifyListeners();
@@ -337,6 +339,17 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
+loopsalesman(){
+  db.collection('CUSTOMERS').get().then((value){
+    if(value.docs.isNotEmpty){
+      for(var element in value.docs){
+        db.collection('CUSTOMERS').doc(element.id).set({"ROUTE_NUMBER":"160"},SetOptions(merge: true));
+      }
+
+    }
+
+  });
+}
 
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;

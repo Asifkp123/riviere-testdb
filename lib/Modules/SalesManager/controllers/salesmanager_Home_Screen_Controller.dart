@@ -1,8 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../modalClass/modalClass.dart';
+import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
+
 class SalesManagerHomeScreenProvider with ChangeNotifier {
+  final FirebaseFirestore db=FirebaseFirestore.instance;
   bool? isSubmitButtonClicked;
   void submitButtonClick() {
     isSubmitButtonClicked = true;
@@ -206,5 +211,202 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   void onItemTapped(int index) {
     _selectedIndexSalesManger = index;
     notifyListeners();
+  }
+  List<CustomerCareTaskModel> pendingCustomerCareList = [];
+  List<CustomerCareTaskModel> filteredPendingCustomerCareList = [];
+  bool pendingPhoneOrdersLoading = false;
+
+  List<CustomerCareTaskModel> assignedCustomerCaretList = [];
+  List<CustomerCareTaskModel> filteredAssignedCustomerList = [];
+  bool assignedPendingLoading = false;
+
+  Future<void> getPhoneOrderAssignedFromCustomerCare() async {
+    pendingPhoneOrdersLoading = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db.collection("CUSTOMER_CARE_LOGS")
+
+          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
+          .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+          .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
+          .orderBy("CREATED_AT",descending: true)
+          .get();
+
+      print("Total logs assigned to Store Manager: ${snapshot.docs.length}");
+      pendingCustomerCareList.clear(); // Clear previous data
+
+      for (var doc in snapshot.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          
+          print("Processing document ID: ${doc.id}");
+          String dateString = data["DATE"] is DateTime
+              ? data["DATE"].toString()
+              : data["DATE"] ?? DateTime.now().toString();
+
+          // Safely access fields with null checks
+          pendingCustomerCareList.add( CustomerCareTaskModel(
+              data["ID"]??"-",
+              data["CUSTOMER_ID"] ?? "-",
+              data["REGION"] ?? "-",
+              data["ROUTE"] ?? "-",
+              data["LOCATION"] ?? "-",
+              data["MAIN_ROAD"] ?? "-",
+              data["STREET_NAME"] ?? "-",
+              data["BUILDING_NAME"] ?? "-",
+              data["BUILDING_NUMBER"] ?? "-",
+              data["FLOOR"] ?? "-",
+              data["ROOM_NUMBER"] ?? "-",
+              data["REMARKS"] ?? "-",
+              dateString,
+              data["CUSTOMER_STATUS"] ?? "-",
+              data["ADDED_ADMIN_TYPE"] ?? "-"
+          ));
+
+          print("Customer Care Log: $data");
+          print("Successfully added customer care task for: ${data["CUSTOMER_ID"] ?? "Unknown"}");
+        } catch (docError) {
+          print("Error processing document: $docError");
+        }
+      }
+
+      // filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      filteredPendingCustomerCareList = List<CustomerCareTaskModel>.from(pendingCustomerCareList);
+      print("Successfully processed ${pendingCustomerCareList.length} customer care tasks");
+    } catch (e) {
+      print("Error fetching data from customer care to sales manager: $e");
+    } finally {
+      pendingPhoneOrdersLoading = false;
+      notifyListeners();
+    }
+  }
+  List<CustomerCareTaskModel> newAssignedList = [];
+  void fetchAssignedPhoneOrders() async {
+    print("fetching assigned phone orders....");
+    assignedPendingLoading = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db
+          .collection('CUSTOMER_CARE_LOGS')
+          .where('CUSTOMER_STATUS', isEqualTo: 'ASSIGNED')
+          .orderBy("CREATED_AT",descending: true)
+          .get();
+      assignedCustomerCaretList.clear();
+
+      for (var doc in snapshot.docs) {
+        print("xxxxxxxxxxxxx");
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String dateString = data["DATE"] is DateTime
+            ? data["DATE"].toString()
+            : data["DATE"] ?? DateTime.now().toString();
+
+        newAssignedList.add( CustomerCareTaskModel(
+            doc.id,
+            data["CUSTOMER_ID"] ?? "-",
+            data["REGION"] ?? "",
+            data["ROUTE"] ?? "",
+            data["LOCATION"] ?? "",
+            data["MAIN_ROAD"] ?? "",
+            data["STREET_NAME"] ?? "",
+            data["BUILDING_NAME"] ?? "",
+            data["BUILDING_NUMBER"] ?? "",
+            data["FLOOR"] ?? "",
+            data["ROOM_NUMBER"] ?? "",
+            data["REMARKS"] ?? "",
+            dateString,
+            data["CUSTOMER_STATUS"] ?? "",
+            data["ADDED_ADMIN_TYPE"] ?? ""
+        ));
+        print("aaaaaaaaaa");
+      }
+      assignedCustomerCaretList = newAssignedList;
+      // filteredAssignedCustomerList = List.from(assignedCustomerCaretList);
+      filteredAssignedCustomerList = List<CustomerCareTaskModel>.from(assignedCustomerCaretList);
+
+      print("Loaded ${assignedCustomerCaretList.length} assigned items");
+
+
+    } catch (e) {
+      debugPrint("Error fetching assigned shift location requests: $e");
+    } finally {
+      assignedPendingLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> assignPendingRequest(
+      BuildContext context,
+      String requestId,
+      String addedById,
+      String addedByName,
+      String addedByPhone
+      ) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+      print("sadddasdasd");
+
+      // Update the request status in Firestore
+      await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).update({
+        'CUSTOMER_STATUS': 'ASSIGNED',
+      });
+
+      print("knblk");
+      pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      filteredPendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      // Close the loading dialog
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Request assigned successfully'),
+          // backgroundColor: ,
+        ),
+      );
+
+
+      // fetchShiftLocationRequests();
+      fetchAssignedPhoneOrders();
+      notifyListeners();
+      assignSuccessAlertDialog(context, addedById, addedByName, addedByPhone);
+    } catch (e) {
+      // Close the loading dialog
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error assigning request: ${e.toString()}'),
+          // backgroundColor: Colors.red,
+        ),
+      );
+      print('Error assigning shift location request: $e');
+    }
+  }
+  // Set of expanded items
+  Set<int> expandedItems = {};
+
+// Toggle expanded state
+  void toggle(int index) {
+    if (expandedItems.contains(index)) {
+      expandedItems.remove(index);
+    } else {
+      expandedItems.add(index);
+    }
+    notifyListeners();
+  }
+
+// Check if an item is expanded
+  bool isExpanded(int index) {
+    return expandedItems.contains(index);
   }
 }

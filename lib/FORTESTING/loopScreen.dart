@@ -708,3 +708,4 @@ Future<void> bulkAddEnquiriesToFirestore(
     );
   }
 }
+
