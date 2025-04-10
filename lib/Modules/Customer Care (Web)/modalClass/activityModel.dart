@@ -73,6 +73,7 @@ class ActivityModel{
 
 
 
+
   // String image;
   ActivityModel(
       this.sl,

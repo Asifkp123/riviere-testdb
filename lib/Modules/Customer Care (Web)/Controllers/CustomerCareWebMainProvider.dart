@@ -2678,7 +2678,7 @@ String custMessage="";
 if(map["CUSTOMER_MESSAGE"] !=null){
   custMessage=map["CUSTOMER_MESSAGE"];
 }
-print( map["SHIFTED_ROUTE"]+"asdffdfsdfdsafdv");
+
 
 
         int miniDispenserCount = 0;

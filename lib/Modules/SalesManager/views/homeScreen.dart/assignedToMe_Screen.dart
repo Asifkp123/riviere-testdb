@@ -92,6 +92,7 @@ Widget pending(BuildContext context, String addedById,
 
   const String addedByType = "Customer Care";
 
+
   return Expanded(
     child: Consumer<SalesManagerHomeScreenProvider>(
         builder: (context, provider, child) {
@@ -112,7 +113,7 @@ Widget pending(BuildContext context, String addedById,
                 final item = items[index];
 
                 // String requestType = 'Shift Customer';
-                String requestType = 'Customer Care';
+                String requestType = 'Phone Order';
 
                 Map<String, String> locationIcons = {
                   'region': "assets/images/globeSearch.png",
@@ -334,7 +335,7 @@ Widget Assigned(BuildContext context) {
                 final item = items[index];
 
                 // String requestType = 'Shift Customer';
-                String requestType = 'Customer Care';
+                String requestType = 'Phone Order';
                 if (item.addedByType == 'NEW_ENQUIRY') {
                   requestType = 'New Enquiry';
                 } else if (item.addedByType == 'PHONE_ORDER') {
