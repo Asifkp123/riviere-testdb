@@ -67,6 +67,7 @@ class ActivityModel{
   List<SelectedProduct> productModel;
   bool urgentOrder;
   String phoneOrderDeliveryDate;
+  String calledStatus;
 
 
 
@@ -135,6 +136,7 @@ class ActivityModel{
       this.productModel,
       this.urgentOrder,
       this.phoneOrderDeliveryDate,
+      this.calledStatus,
 
 
       );

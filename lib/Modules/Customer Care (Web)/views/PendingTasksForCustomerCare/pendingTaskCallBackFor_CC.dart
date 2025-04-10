@@ -561,13 +561,14 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                           task.agentName, // Placeholder for Called By
                           task.date, // Placeholder for called date
                           task.time, // Placeholder for called time
-                          "Pending" // Placeholder for Status
+                          task.calledStatus // Placeholder for Status
                         ];
                         dataRows.add(
                           _buildTableRow(
                             rowData,
                             isHeading: false,
                             isOddRow: index % 2 == 1,
+                            rowIndex: index
                           ),
                         );
                       }
@@ -737,7 +738,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                       InkWell(
                         onTap: () {
                           print("NEXTtTTTT");
-                          val.fetchNextActivity("TICKET");
+                          val.fetchNextActivity("CALL_BACK");
 
 
                         },
@@ -758,6 +759,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
       List<String> cells, {
         required bool isHeading,
         bool isOddRow = false,
+        int? rowIndex, // Add rowIndex parameter
       }) {
     return TableRow(
       decoration: BoxDecoration(
@@ -765,56 +767,101 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
       ),
       children: cells.asMap().entries.map((entry) {
         final cell = entry.value;
-        final index = entry.key;
+        final cellIndex = entry.key; // This is the column index
         Widget content;
 
-        if (cell == "Pending") {
-          content = Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-            decoration: BoxDecoration(
-              color: blueECFF,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              cell,
-              style: GoogleFonts.poppins(
-                fontWeight: wt500,
-                fontSize: font12,
-                color: black1111,
-              ),
-            ),
-          );
-        } else if (cell == "Called") {
-          content = Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-            decoration: BoxDecoration(
-              color: greenFFC7,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              cell,
-              style: GoogleFonts.poppins(
-                fontWeight: wt500,
-                fontSize: font12,
-                color: black1111,
-              ),
-            ),
-          );
-        } else {
-          content = Text(
-            cell,
-            textAlign: TextAlign.center,
-            softWrap: true,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: black1111,
-            ),
-          );
-        }
+        // Use Consumer at a higher level to handle both "Pending" and "Completed"
+        content = Consumer<PendingTasksProvider>(
+          builder: (context, value1, child) {
+            // Use rowIndex to access the task
+            final task = rowIndex != null ? value1.pendingTaskList[rowIndex] : null;
+
+            if (cell == "Pending") {
+              return InkWell(
+                onTap: () {
+                  print("asdasdkamsdlad");
+                  if (task != null) {
+                    print("adsfgnhfgdfsadaaaa");
+
+                    value1.changeCallingStatus(task.calledStatus, task.id); // Assume id exists in task
+                  }
+                },
+                child: Container(
+                  width: 95,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Color(0xff008ED0),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    cell,
+                    style: GoogleFonts.poppins(
+                      fontWeight: wt500,
+                      fontSize: font12,
+                      color: clF2F2F2,
+                    ),
+                  ),
+                ),
+              );
+            } else if (cell == "Completed") {
+              return InkWell(
+                onTap: () {
+                  print("asfdgfgnhsdf");
+
+                  if (task != null) {
+                    value1.changeCallingStatus(task.calledStatus, task.id); // Allow status change
+                  }
+                },
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFC7FFC7),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    cell,
+                    style: GoogleFonts.poppins(
+                      fontWeight: wt500,
+                      fontSize: font12,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+              );
+            } else if (cell == "Called") {
+              return Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Color(0xFFADD8E6),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  cell,
+                  style: GoogleFonts.poppins(
+                    fontWeight: wt500,
+                    fontSize: font12,
+                    color: black1111,
+                  ),
+                ),
+              );
+            } else {
+              return Text(
+                cell,
+                textAlign: TextAlign.center,
+                softWrap: true,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontWeight: wt500,
+                  fontSize: font12,
+                  color: black1111,
+                ),
+              );
+            }
+          },
+        );
 
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -891,44 +938,42 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
           ),
         ],
       ),
-      child: Expanded(
-        child: ValueListenableBuilder<String?>(
-          valueListenable: selectedValueNotifier,
-          builder: (context, selectedValue, child) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: DropdownButton<String>(
-                hint: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: fontSize,
-                    color: Colors.black,
-                  ),
+      child: ValueListenableBuilder<String?>(
+        valueListenable: selectedValueNotifier,
+        builder: (context, selectedValue, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: DropdownButton<String>(
+              hint: Text(
+                label,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  color: Colors.black,
                 ),
-                value: selectedValue,
-                isExpanded: true,
-                underline: Container(),
-                icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
-                onChanged: (value) {
-                  selectedValueNotifier.value = value;
-                  onChanged(value);
-                },
-                items: items.map((String item) {
-                  return DropdownMenuItem<String>(
-                    value: item,
-                    child: Text(
-                      item,
-                      style: TextStyle(
-                        fontSize: fontSize,
-                        color: Colors.black,
-                      ),
-                    ),
-                  );
-                }).toList(),
               ),
-            );
-          },
-        ),
+              value: selectedValue,
+              isExpanded: true,
+              underline: Container(),
+              icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+              onChanged: (value) {
+                selectedValueNotifier.value = value;
+                onChanged(value);
+              },
+              items: items.map((String item) {
+                return DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      color: Colors.black,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          );
+        },
       ),
     );
   }
