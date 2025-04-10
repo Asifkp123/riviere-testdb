@@ -1609,20 +1609,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
     try {
-      print("Fetching");
+      print("Fetchinghjikbolp");
       print(searchController);
+
       errorMessage = '';
       notifyListeners();
       var querySnapshot =
-          await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
+          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
+
+
       // var querySnapshot = await db
       //     .collection("customers_test")
       //     .where("CUSTOMER_PHONE", isEqualTo: id)
       //     .get();
+
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
+
         print(customerDetails!["CUSTOMER_ID"]);
         print("datass:${data}");
         notifyListeners();
@@ -1645,13 +1650,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   Future<Map<String, String?>?> fetchCustomerDetailsNew(String id) async {
     try {
-      print("Fetching");
+      print("Fetchingnmbjvh");
       print(searchController);
+      print("dsf");
       errorMessage = '';
+      print("kjhg");
       notifyListeners();
       var querySnapshot =
           await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
-
+      print("sdfg");
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;

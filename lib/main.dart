@@ -423,7 +423,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            // home: SplashScreen(),
+            home: SplashScreen(),
             // home: LoopScreen(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
