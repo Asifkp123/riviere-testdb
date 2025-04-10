@@ -12,8 +12,8 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 
 class SalesReportScreen extends StatelessWidget {
-  String userId;
-   SalesReportScreen({super.key, this.showAppBar,required this.userId});
+  String userId,route;
+   SalesReportScreen({super.key, this.showAppBar,required this.userId,required this.route});
   final bool? showAppBar;
   @override
   Widget build(BuildContext context) {
@@ -115,7 +115,7 @@ class SalesReportScreen extends StatelessWidget {
                 builder: (context56, provider, child) {
               switch (provider.selectedCategory) {
                 case 'Dashboard':
-                  return const salesReport_dashboardScreen();
+                  return salesReport_dashboardScreen(route: route,);
                 case 'Sales Reports':
                   return SalesReportForSalesMan(userId: userId,);
                 case 'Credit Report':

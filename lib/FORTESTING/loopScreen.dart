@@ -19,7 +19,7 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(30); // Initialize here
+    enquiriesData = generateBulkData(1); // Initialize here
   }
 
   List<Map<String, dynamic>> generateBulkData(int count) {

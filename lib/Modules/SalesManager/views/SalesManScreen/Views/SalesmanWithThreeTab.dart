@@ -487,7 +487,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                           onTap: () {
                             callNext(
                                 SalesReportScreen(
-                                  showAppBar: true, userId: '',
+                                  showAppBar: true, userId: '', route: '',
                                 ),
                                 context);
                           },

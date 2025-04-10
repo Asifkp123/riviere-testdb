@@ -810,7 +810,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 String newCode=enquiryId.replaceFirst("EN", "");
                                 customerId= "CT$newCode";
                               }
-                              callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId,), context);
+                              callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                             }else{
                               value3.showSnackbar(context, "Please select customer category");
@@ -829,7 +829,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   String newCode=enquiryId.replaceFirst("EN", "");
                                   customerId= "CT$newCode";
                                 }
-                                callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
+                                callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
                               }else{
                                 value3.showSnackbar(context, "Please select customer category");
                               }
