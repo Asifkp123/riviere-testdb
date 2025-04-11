@@ -1706,7 +1706,7 @@ notifyAgreementPdf(bool value){
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
    void incrementLostQuantity(int deposit, int facility,double depositPrice) {
-     int totalQuantity = deposit + facility;
+     int totalQuantity = facility;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
        showDSRSaleCount--;
