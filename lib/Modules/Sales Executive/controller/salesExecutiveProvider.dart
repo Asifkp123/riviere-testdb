@@ -319,26 +319,28 @@ debugPrint("waterPrice $waterPrice");
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
     notifyListeners();
   }
   void decreaseDepositQuantity() {
     if (depositQuantity > 0) {
       depositQuantity--;
-      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
       notifyListeners();
     }
   }
   void increaseFacilityQuantity() {
     facilityQuantity++;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
 
     notifyListeners();
   }
   void decreaseFacilityQuantity() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
-      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
       notifyListeners();
     }
   }
@@ -1995,7 +1997,7 @@ setSelectedCurrentSupplier(){
         .fold(0.0, (total, price) => total + price);
     // 3. Accessories total
     double accessoriesTotal = accessoriesList
-        .where((product) => product.isSelected)
+        .where((product) => product.isSelected && product.plans != 'Facility')
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
     // 4. couponsTotal total
@@ -2003,9 +2005,9 @@ setSelectedCurrentSupplier(){
         .where((coupon) => coupon.isSelected!)
         .map((item) =>item.price )
         .fold(0.0, (total, price) => total + price);
+    double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
 
-
-    return fiveGallonTotal + petBottleTotal + accessoriesTotal+couponsTotal;
+    return fiveGallonTotal + petBottleTotal + accessoriesTotal+couponsTotal+waterTotal;
   }
 /// fetch sales executive routes
   int selectedRouteIndex = -1;

@@ -663,7 +663,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: '${item.price*item.salesCount} AED',
+                                                text: item.plans == 'Facility'
+                                                    ? '0 AED'
+                                                    : '${item.price * item.salesCount} AED',
+                                                // text: '${item.price*item.salesCount} AED',
                                                 fontSize: font16,
                                                 fontweight: wt500,
                                                 color: blue3F9D,
@@ -1339,7 +1342,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text:
-                                    '${(provider.facilityQuantity * provider.waterPrice).toStringAsFixed(2)} AED',
+                                    '0 AED',
                                     fontSize: font14,
                                   ),
                                 ],
@@ -1453,7 +1456,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
-                                      text: "${item.price*item.salesCount} AED",
+                                      text: item.plans == 'Facility'
+                                          ? '0 AED'
+                                          : "${item.price * item.salesCount} AED",
                                       fontSize: font14,
                                     ),
                                   ],
