@@ -187,8 +187,9 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 DateTime day = DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-               callNext(salesByCardScreen(), context);
+                reportPro.setSalesByCardDefault(day);
                reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
+                callNext(salesByCardScreen(userId: userId,), context);
               },
               child: Container_Widget(
                 backgroundColor:greenF0CC,
@@ -238,9 +239,8 @@ class salesReport_dashboardScreen extends StatelessWidget {
         // ),
         InkWell(
           onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>CorporateCustomersScreenSM()),);},
+         callNext(CorporateCustomersScreenSM(), context);
+            },
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
                 return Container_Widget(
@@ -327,22 +327,30 @@ class salesReport_dashboardScreen extends StatelessWidget {
         //       countData: '160',
         //       textColor: orange770A),
         // ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>PenaltyScreen()),);},
-          child: Consumer<SaleReportScreenProvider>(
-              builder: (context22,reportPro,child) {
-                return Container_Widget(
-                  backgroundColor:redFCFCF,
-                  title: 'Penalty',
-                  // paymentData: '+85 AED',
-                  paymentData:  "${reportPro.amountFormat(reportPro.totalPenalty)}AED",
-                  countData: reportPro.totalPenaltyCount.toString(),
-                  textColor: redF0000);
-            }
-          ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+            return InkWell(
+              onTap:(){
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.setSalesPenaltyDateDefault(day);
+                reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
+              callNext(PenaltyScreen(userId:userId,), context);
+                },
+              child: Consumer<SaleReportScreenProvider>(
+                  builder: (context22,reportPro,child) {
+                    return Container_Widget(
+                      backgroundColor:redFCFCF,
+                      title: 'Penalty',
+                      // paymentData: '+85 AED',
+                      paymentData:  "${reportPro.amountFormat(reportPro.totalPenalty)}AED",
+                      countData: reportPro.totalPenaltyCount.toString(),
+                      textColor: redF0000);
+                }
+              ),
+            );
+          }
         ),
         // InkWell(
         //   onTap:(){
