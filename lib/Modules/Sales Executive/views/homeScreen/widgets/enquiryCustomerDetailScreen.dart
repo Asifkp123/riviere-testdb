@@ -753,6 +753,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
                     print("enquiry id : ${customerData.enquiryId}");
+                    print("enquiry id : ${customerData.enquiryId}");
                     // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
 
                     callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
@@ -785,7 +786,7 @@ class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
       builder: (context23,provider,child) {
         print("isNotFollowUp ${provider.isNotFollowUp}");
         return Transform.scale(
-          scale: 0.6,
+          scale: 0.68,
           child: Switch(
             value:provider.isNotFollowUp,
             onChanged: (value){

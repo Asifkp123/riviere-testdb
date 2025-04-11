@@ -1556,24 +1556,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   provider.continueEnquiryOn();
                                   if (provider.isContinueEnquiry) {
                                     mainPro.updateTabHome('Sales');
-                                    provider.addEnquiry(
-                                      context,
-                                      route,
-                                      region,
-                                      regionId,
-                                      userName,
-                                      userId,
-                                      userPhone,
-                                      docId,
-                                      'Continue',
-                                      fromWhere,
-                                      loginUserType,
-                                    );
-                                    await provider.addEnquiryFromContinue(
-                                      docId,
-                                      customerId,
-                                      loginUserType,
-                                    );
+                                    await provider.addNewCustomerFromEnquiriesList(docId,customerId,);
+                                    await provider.addEnquiryFromContinue(docId,customerId,);
                                     print("docId: $docId");
 
                                     Future.delayed(const Duration(seconds: 2), () async {
@@ -1584,7 +1568,6 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         await provider.enquiryToBillsFromContinue(
                                           billid,
                                           customerId,
-                                          loginUserType,
                                           customerDetailsModel,
                                         );
                                         List<Map<String, dynamic>> items = [];

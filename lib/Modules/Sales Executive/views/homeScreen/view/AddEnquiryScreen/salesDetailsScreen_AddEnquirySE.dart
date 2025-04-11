@@ -1577,7 +1577,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 await provider.addEnquiryFromContinue(
                                   docId,
                                   customerId,
-                                  loginUserType,
                                 );
                                 print("docId: $docId");
 
@@ -1589,7 +1588,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       await provider.enquiryToBillsFromContinue(
                                         billid,
                                       customerId,
-                                      loginUserType,
                                       customerDetailsModel,
                                     );
                                     List<Map<String, dynamic>> items = [];
