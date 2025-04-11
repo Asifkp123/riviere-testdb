@@ -4178,7 +4178,7 @@ class DriverProvider with ChangeNotifier {
     } else {
       _shortageItems.add({'name': name, 'count': count});
     }
-    notifyListeners(); // UI Refresh
+    notifyListeners();
   }
 
   Future<void> submitShortageToFirebase() async {
@@ -4203,7 +4203,7 @@ class DriverProvider with ChangeNotifier {
     }
 
     _shortageItems.clear();
-    notifyListeners(); // UI Refresh after clearing list
+    notifyListeners();
   }
 
 // controllers ........
