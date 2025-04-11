@@ -420,21 +420,26 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(
-                                  color: black0000.withAlpha(20),
+                            child: InkWell(
+                              onTap: () {
+                                back(context);
+                              },
+                              child: Container(
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(
+                                    color: black0000.withAlpha(20),
+                                  ),
                                 ),
-                              ),
-                              child: Center(
-                                child: Text_Widget(
-                                  text: "Cancel",
-                                  fontSize: font11,
-                                  fontweight: wt600,
-                                  color: blue3F9D,
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: "Cancel",
+                                    fontSize: font11,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  ),
                                 ),
                               ),
                             ),

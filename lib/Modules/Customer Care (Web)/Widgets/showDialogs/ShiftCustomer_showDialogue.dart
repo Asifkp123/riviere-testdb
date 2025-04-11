@@ -115,7 +115,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           return GestureDetector(
                             onTap: () {
                               provider.selectRegion(index);
-                              provider.toggleRegion(region.regionName);
+                              provider.toggleRegion(region.regionName,region.regionId);
                             },
                             child: Container(
                               width: width / 12,

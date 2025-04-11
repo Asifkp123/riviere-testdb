@@ -1022,7 +1022,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                               },
                                               children:List.generate(tval.activityList.length, (index) {
                                                 var activity=tval.activityList[index];
-                                                print("shiffff:  ${activity.shiftedDate}");
+                                                // print("shiffff:  ${activity.shiftedDate}");
                                                 Color colorRow = index.isEven? Colors.white : whiteF4F4;
                                                 return TableRow(
                                                   decoration: BoxDecoration(
