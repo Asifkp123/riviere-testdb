@@ -25,9 +25,9 @@ import '../../../../controller/serviceAgreementControllerForSE.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
-  String docId;
+  String docId,fromAddedEnquiry;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
-     required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,});
+     required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
@@ -1299,10 +1299,19 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             if (totalCount != 0)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
-                                child: Text_Widget(
-                                  text: 'Water ($totalCount Item)',
-                                  fontSize: font14,
-
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Water ($totalCount)',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text:
+                                      "${provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity)} AED",
+                                      fontSize: font14,
+                                    ),
+                                  ],
                                 ),
                               ),
                             if (provider.depositQuantity != 0)
@@ -1569,7 +1578,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                                 Future.delayed(const Duration(seconds: 2), () async {
                                   final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
-
                                   if (customerDetailsModel != null) {
                                     final timestampMillis = DateTime.now().millisecondsSinceEpoch;
                                     String billid = timestampMillis.toString();
@@ -1581,7 +1589,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     );
                                     List<Map<String, dynamic>> items = [];
                                     final bottle = customerDetailsModel.fiveGallonBottle;
-                                    // Add deposit item
+
                                     if (bottle.deposit != 0) {
                                       final depositRate = provider.fiveGallonBottlePrice + provider.waterPrice;
                                       final depositAmount = bottle.deposit * depositRate;
@@ -1626,7 +1634,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     }
                                     // Add coupons
                                     if (customerDetailsModel.coupons.isNotEmpty) {
-                                      print(customerDetailsModel.customerPrice.toString()+"Fff");
                                       customerDetailsModel.coupons.forEach((key, value) {
                                         items.add({
                                           'name': value.customerName,
@@ -1665,6 +1672,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     );
                                   }
                                 });
+
                               }
                             }
                           }

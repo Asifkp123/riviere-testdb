@@ -204,6 +204,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   String staffRegionId="";
   String staffRoute = "";
   String staffEmployeeId="";
+  String staffDesignation="";
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone "+phoneNumber!);
      staffId="";
@@ -213,6 +214,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
      staffRegionId="";
      staffRoute = "";
     staffEmployeeId = "";
+    staffDesignation = "";
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -263,7 +265,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
-          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
+          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute, userDesignation: staffDesignation,), context);
           break;
         default:
           break;

@@ -22,15 +22,15 @@ import '../loginScreen/profileScreenForSalesman.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
 class NavBarScreenForSaleMan extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route;
-   NavBarScreenForSaleMan({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
+  String userId,userName,userPhone,region,regionId,route,userDesignation;
+   NavBarScreenForSaleMan({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     final List<Widget> pages = [
-       HomeScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId,),
-       SalesReportScreen(userId:userId,),
+       HomeScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId, userDesignation: '',),
+       SalesReportScreen(userId:userId,route:route),
       CurrentStatusScreen(),
        ServiceAgreementScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId,),
        CustomersScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route:route,),
@@ -182,6 +182,10 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                           break;
                           case 1:
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesReportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
                             salesReportPro.selectCategory('Dashboard');
                           break;
                           case 2:

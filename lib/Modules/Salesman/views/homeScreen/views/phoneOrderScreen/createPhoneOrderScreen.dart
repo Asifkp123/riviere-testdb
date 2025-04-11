@@ -16,7 +16,10 @@ class CreatePhoneOrderScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userRouteNumber;
+  String fromWhere;
+  String userDesignation;
+  CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRouteNumber,required this.fromWhere,required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
@@ -87,9 +90,9 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                           return FloatingActionButton(
                             onPressed: () {
                               if(salesManPro.searchController.text.isNotEmpty){
-                                salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
+                                salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
-                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(content: Text('Customer details not found'))
@@ -121,7 +124,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                     return InkWell(
                       onTap: () async {
                         salesmanPro.clearAdvanceSearchControllers();
-                      callNext(AdvancedCreatePhoneOrderScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
+                      callNext(AdvancedCreatePhoneOrderScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                       },
                       child: SizedBox(
                         width: 200,

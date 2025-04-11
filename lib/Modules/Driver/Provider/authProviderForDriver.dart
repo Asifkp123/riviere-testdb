@@ -18,6 +18,7 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Salesman/controllers/salesManProvider.dart';
 import 'Driver_provider.dart';
 
 class AuthProviderForDriver with ChangeNotifier {
@@ -34,6 +35,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverRegion = "";
   String driverRegionId = "";
   String driverRouteNumber = "";
+  String staffDesignation = "";
 
   // Authentication state
   String _mobileNumber = '';
@@ -346,21 +348,9 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  String staffId = "";
-  String staffName = "";
-  String staffPhone = "";
-  String staffRegion = "";
-  String staffRegionId = "";
-  String staffRoute = "";
-  String staffEmployeeId = "";
+
   Future<void> login(BuildContext context, String phoneNumber) async {
-    staffId = "";
-    staffName = "";
-    staffPhone = "";
-    staffRegion = "";
-    staffRegionId = "";
-    staffRoute = "";
-    staffEmployeeId = "";
+
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -510,6 +500,7 @@ class AuthProviderForDriver with ChangeNotifier {
     driverRegion = "";
     driverRegionId = "";
     driverRouteNumber = "";
+    staffDesignation = "";
 
     debugPrint("Authorizing driver with phone: $phoneNumber");
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
@@ -531,6 +522,7 @@ class AuthProviderForDriver with ChangeNotifier {
       driverRegion = map["STAFF_REGION"] ?? "";
       driverRegionId = map["STAFF_REGION_ID"] ?? "";
       driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+      staffDesignation =  map["STAFF_JOB_ROLE"]??"";
 
       print("Loaded driver data:");
       print("ID: $driverId");
@@ -544,8 +536,8 @@ class AuthProviderForDriver with ChangeNotifier {
       await prefs.setBool('isLoggedIn', true);
       prefs.setString('driverEmployeeId', driverEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
-      prefs.setString('driverRegion', driverRegion);
-      prefs.setString('driverRegionId', driverRegionId);
+      prefs.setString('region', driverRegion);
+      prefs.setString('regionId', driverRegionId);
       prefs.setString('userId', driverId);
       prefs.setString('userName', driverName);
       prefs.setString('staff_phone', driverPhone);
@@ -559,9 +551,13 @@ class AuthProviderForDriver with ChangeNotifier {
       }
       prefs.setString('route', driverRouteNumber);
       SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+      SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+print("jcnjnusuvbsuhvbshub ");
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
-
+      salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
+      salesManProvider.fetchBuildingsFloorsWise(driverRegionId,driverRouteNumber);
+      salesManProvider.fetchBuildingsRoomsWise(driverRegionId,driverRouteNumber);
       // Initialize necessary data for the driver
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 
@@ -569,7 +565,7 @@ class AuthProviderForDriver with ChangeNotifier {
        callNextReplacement(NavBarScreen_Driver(
          userPhone: driverPhone,
          userId: driverId,
-         userName: driverName, userRouteNumber:driverRouteNumber,
+         userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
        ), context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -261,7 +261,7 @@ class _LoginForm extends StatelessWidget {
                 await value.loadSavedStaffDetails();
                 await value.fetchSalesExecutives();
                 await value.getStoreManagerApprovalPendingExecutive();
-                await value.getRoutesNames();
+                // await value.getRoutesNames();
               } else {
                 print("Login failed or user data not loaded properly");
               }

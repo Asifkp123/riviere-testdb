@@ -113,3 +113,37 @@ class ShiftLocationRequestModel {
     required this.addedByType,
   });
 }
+class CustomerCareTaskModel{
+  String docId;
+  String customerId;
+  String region;
+  String route;
+  String location;
+  String mainRoad;
+  String streetName;
+  String buildingName;
+  String buildingNumber;
+  String floor;
+  String roomNumber;
+  String locationRemarks;
+  String date;
+  String customerStatus;
+  String addedByType;
+  CustomerCareTaskModel(
+      this.docId,
+      this.customerId,
+      this.region,
+      this.route,
+      this.location,
+      this.mainRoad,
+      this.streetName,
+      this.buildingName,
+      this.buildingNumber,
+      this.floor,
+      this.roomNumber,
+      this.locationRemarks,
+      this.date,
+      this.customerStatus,
+      this.addedByType,
+      );
+}

@@ -197,6 +197,7 @@ class SalesManProvider extends ChangeNotifier{
      notifyListeners();
    }
 
+
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
@@ -301,10 +302,12 @@ notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
+  
    Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate) async {
      isBuildingLoad = true;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
+     print("vdgvgscvgsvcgsd : "+today);
      final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
        Map<String, dynamic> data = doc.data();
@@ -337,6 +340,23 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
+
+loopsalesman(){
+    print("hsdbshbchsbcb");
+  db.collection('CUSTOMERS').get().then((value) async {
+    if(value.docs.isNotEmpty){
+      for(var element in value.docs){
+        // db.collection('CUSTOMERS').doc(element.id).set({"ROUTE_NUMBER":"160"},SetOptions(merge: true));
+        if(element.id!="CCE1744261739791"){
+          await db.collection('CUSTOMERS').doc(element.id).delete();
+
+        }
+      }
+
+    }
+
+  });
+}
 
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
@@ -401,7 +421,6 @@ notifyListeners();
    Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(var startDate,var endDate) async {
      isBuildingLoad = true;
      notifyListeners();
-     print("entered to billls");
      final querySnapshot = await db.collection('BILLS').where("STATUS",isEqualTo:"CANCELLED")
          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
          .where("ADDED_DATE", isLessThanOrEqualTo: endDate).get();
@@ -481,6 +500,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
   TextEditingController searchController = TextEditingController();
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
+    print("jnfjffnfnjfnfjfnfjn : "+route);
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
@@ -783,7 +803,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone) async {
+   createPhoneOrderBySalesManOrDriver(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
   phoneMap["PHONE_ORDER_ID"]=key;
@@ -809,7 +829,7 @@ bool customerDetailsLoading=false;
   phoneMap["ORDER_BY_NAME"]=addedByName;
   phoneMap["ORDER_BY_ID"]=addedById;
   phoneMap["ORDER_BY_PHONE"]=addedByPhone;
-  phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
+  phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
   phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
   phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
   phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
@@ -2229,12 +2249,16 @@ clearExtraAgreementControllers(){
    TextEditingController roomSearchCt = TextEditingController();
    List<AdvanceSearchModel>filterRouteFloorNumbersList=[];
    List<AdvanceSearchModel>filterRouteRoomNumbersList=[];
-   void filterBuildingFloors(String buildingName) {
+   FocusNode buildingFocusNode = FocusNode();
+   FocusNode floorFocusNode = FocusNode();
+   FocusNode roomFocusNode = FocusNode();
+   void filterBuildingFloors(String buildingId) {
      floorSearchCt.clear();
      roomSearchCt.clear();
      filterRouteRoomNumbersList.clear();
+     print("hdhbsbcysby : "+buildingId);
      filterRouteFloorNumbersList = routeFloorNumbersList
-         .where((e) => e.buildingName == buildingName)
+         .where((e) => e.buildingId == buildingId)
          .toList();
      print("Filtered Floors Count: ${filterRouteFloorNumbersList.length}");
      notifyListeners();
@@ -2290,29 +2314,38 @@ clearExtraAgreementControllers(){
            .get();
 
        if (querySnapshot.docs.isNotEmpty) {
-         routeBuildingList.clear();
+         // Using a Map to track unique buildings by building name
+         Map<String, AdvanceSearchModel> uniqueBuildingsMap = {};
 
-         // Using a Set to track unique buildings
-         Set<String> uniqueBuildings = {};
+         for (var doc in querySnapshot.docs) {
+           final map = doc.data();
+           String buildingName = map["BUILDING_NAME"] ?? '';
 
-         routeBuildingList = querySnapshot.docs.map((element) {
-           final map = element.data();
-           String uniqueKey = "${map["BUILDING_NAME"]}-${map["BUILDING_NUMBER"]}"; // Unique identifier
+           // Create a unique key using just the building name since that's what you display
+           // If you need to differentiate buildings with same name but different numbers,
+           // keep the original uniqueKey with both name and number
+           String uniqueKey = buildingName;
 
-           if (uniqueBuildings.add(uniqueKey)) { // Add only if it's unique
-             return AdvanceSearchModel(
+           // Only add if this unique key hasn't been seen before
+           if (!uniqueBuildingsMap.containsKey(uniqueKey)) {
+             uniqueBuildingsMap[uniqueKey] = AdvanceSearchModel(
                map["REGION"] ?? '',
                map["REGION_ID"] ?? '',
                map["ROUTE_NUMBER"] ?? '',
-               map["BUILDING_NAME"] ?? '',
+               buildingName,
                map["BUILDING_NUMBER"] ?? '',
                map["BUILDING_ID"] ?? '',
                map["FLOOR"] ?? '',
                map["ROOM_NUMBER"] ?? '',
              );
            }
-           return null;
-         }).whereType<AdvanceSearchModel>().toList(); // Remove null values
+         }
+
+         // Convert the map values to a list
+         routeBuildingList = uniqueBuildingsMap.values.toList();
+
+         // Optional: Sort the list alphabetically by building name for better UI
+         routeBuildingList.sort((a, b) => a.buildingName.compareTo(b.buildingName));
 
          debugPrint("Total Unique Buildings: ${routeBuildingList.length}");
          notifyListeners();
@@ -2325,19 +2358,22 @@ clearExtraAgreementControllers(){
        String regionId,
        String routeNumber,) async {
      try {
+       filterRouteFloorNumbersList.clear();
        routeFloorNumbersList.clear();
        routeRoomNumbersList.clear();
+
        final querySnapshot = await db.collection("FLOOR_NUMBERS")
            .where("REGION_ID", isEqualTo: regionId)
            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
            .get();
 
        if (querySnapshot.docs.isNotEmpty) {
+         filterRouteFloorNumbersList.clear();
          routeFloorNumbersList.clear();
          routeRoomNumbersList.clear();
-         routeFloorNumbersList = querySnapshot.docs.map((element) {
-           final map = element.data();
-           return AdvanceSearchModel(
+         for (var doc in querySnapshot.docs) {
+           final map = doc.data();
+           routeFloorNumbersList.add(AdvanceSearchModel(
              map["REGION"] ?? '',
              map["REGION_ID"] ?? '',
              map["ROUTE_NUMBER"] ?? '',
@@ -2346,10 +2382,10 @@ clearExtraAgreementControllers(){
              map["BUILDING_ID"] ?? '',
              map["FLOOR"] ?? '',
              map["ROOM_NUMBER"] ?? '',
-           );
-         }).toList();
+           ));
+         }
 
-         debugPrint("Total Floors: ${routeFloorNumbersList.length}");
+         debugPrint("Total Unique Floors: ${routeFloorNumbersList.length}");
          notifyListeners();
        }
      } catch (e) {

@@ -918,11 +918,11 @@ class CustomerDetailsScreen1 extends StatelessWidget {
               ),
             ),
             InkWell(
-              onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PhoneOrderScreen(),
-                  )),
+              // onTap: () => Navigator.push(
+              //     context,
+              //     MaterialPageRoute(
+              //       builder: (context) => PhoneOrderScreen(),
+              //     )),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -945,11 +945,11 @@ class CustomerDetailsScreen1 extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen()),
-                        );
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //       builder: (context) => PhoneOrderScreen()),
+                        // );
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,
