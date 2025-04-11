@@ -15,6 +15,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesmanHomeScreenController.dart';
 import '../homeScreen/widgets/DigitalCouponSaleDetailsScreen.dart';
 import 'companyAdjustment.dart';
@@ -23,7 +24,8 @@ import 'coupon_book_sale_screen.dart';
 import 'maintenance_charge_screen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
-  const salesReport_dashboardScreen({super.key});
+  String route;
+   salesReport_dashboardScreen({super.key,required this.route});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                       fontSize: font13,
                   fontweight: wt600,
                    color: blue3F9D,),
-                  Text_Widget(text: '101 A', fontSize: font12,
+                  Text_Widget(text:route, fontSize: font12,
                     fontweight: wt600,
                   color: blue3F9D,)
                 ],
@@ -111,9 +113,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
           ),
         ),
         Container(
-          height:height/8.3,
+          // height:height/8.3,
           width: width/1.1,
-          margin:  const EdgeInsets.only(top: 16,left: 16,right: 16),
+          margin:  const EdgeInsets.only(top: 16,left: 16,right: 16,),
+          padding:  const EdgeInsets.symmetric(vertical: 14,),
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
               color:whiteFFFF,
@@ -128,12 +131,17 @@ class salesReport_dashboardScreen extends StatelessWidget {
           Column(
             mainAxisAlignment:MainAxisAlignment.center,
             children: [
-              Text_Widget(text: '1,360 AED',
-                fontSize:font32,
-                fontweight: wt800,
-                color: blue3F9D,
+              Consumer<SaleReportScreenProvider>(
+                builder: (context22,reportPro,child) {
+                  return Text_Widget(text:
+                      "${reportPro.amountFormat(reportPro.totalSalesAmount)}AED",
+                    fontSize:font32,
+                    fontweight: wt800,
+                    color: blue3F9D,
+                  );
+                }
               ),
-              Text_Widget(text: 'Total Sales Amonut',
+              Text_Widget(text: 'Total Sales Amount',
                 fontSize:font14,
                 fontweight: wt500,
                 color: blue3F9D,
@@ -149,173 +157,189 @@ class salesReport_dashboardScreen extends StatelessWidget {
               MaterialPageRoute(builder: (context) =>salesByCardScreen()),
             );
           },
-          child: const Container_Widget(
-              backgroundColor:greenF0CC,
-              title: 'Sales By Card',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: green7100),
+          child: Consumer<SaleReportScreenProvider>(
+              builder: (context22,reportPro,child) {
+                return Container_Widget(
+                  backgroundColor:greenF0CC,
+                  title: 'Sales By Card',
+                  paymentData: "${reportPro.amountFormat(reportPro.totalSalesByCardAmount)}AED",
+                  countData: reportPro.totalCountByCard.toString(),
+                  textColor: green7100);
+            }
+          ),
         ),
-        InkWell(
-          onTap:(){
-              Navigator.push(
-               context,
-             MaterialPageRoute(builder: (context) =>salesByCreditScreen()),);},
-          child: const Container_Widget(
-              backgroundColor: blueF1F5,
-              title: 'Sales By Credit',
-              paymentData: '245',
-              countData: '30',
-              textColor: blueAFC2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>saleByOfflineCouponScreen()),);},
-
-          child: const Container_Widget(
-              backgroundColor:blueE0F4,
-              title: 'Sale By Offline Coupon',
-              paymentData: '170',
-              countData: '20',
-              textColor: blue51C2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>saleByOnlineCouponScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:yellowFFC1,
-              title: 'Sale by Online coupon',
-              paymentData: '340',
-              countData: '40',
-              textColor: yellowB500),
-        ),
+        // InkWell(
+        //   onTap:(){
+        //       Navigator.push(
+        //        context,
+        //      MaterialPageRoute(builder: (context) =>salesByCreditScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor: blueF1F5,
+        //       title: 'Sales By Credit',
+        //       paymentData: '245',
+        //       countData: '30',
+        //       textColor: blueAFC2),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>saleByOfflineCouponScreen()),);},
+        //
+        //   child: const Container_Widget(
+        //       backgroundColor:blueE0F4,
+        //       title: 'Sale By Offline Coupon',
+        //       paymentData: '170',
+        //       countData: '20',
+        //       textColor: blue51C2),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>saleByOnlineCouponScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:yellowFFC1,
+        //       title: 'Sale by Online coupon',
+        //       paymentData: '340',
+        //       countData: '40',
+        //       textColor: yellowB500),
+        // ),
         InkWell(
           onTap:(){
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) =>CorporateCustomersScreenSM()),);},
-          child: const Container_Widget(
-              backgroundColor:violetCCF0,
-              title: 'Corporate Customers',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: violet2E9E),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:greenf8c9,
-              title: 'Maintenance Charge',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: greenA500),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:violetC9F8,
-              title: 'Coupon Book Sale',
-              paymentData: '200 AED',
-              countData: '3',
-              textColor: violet13A2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:Color(0xffC9E9F8),
-              title: 'Digital Coupon Sale',
-              paymentData: '200 AED',
-              countData: '40',
-              textColor: Color(0xff0078B1)),
-        ),
-        const SizedBox(height: 16,),
-        SizedBox(
-          width: width/1.11,
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
-              ),
-              Text_Widget(text: 'Cash Payments',
-                fontSize: font14,
-                fontweight: wt600,
-                color: black0000,),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
-              ),
-
-            ],
+          child: Consumer<SaleReportScreenProvider>(
+              builder: (context22,reportPro,child) {
+                return Container_Widget(
+                  backgroundColor:violetCCF0,
+                  title: 'Corporate Customers',
+                  paymentData:"${reportPro.amountFormat(reportPro.totalSalesByCorporateCustomers)}AED",
+                  countData: reportPro.totalSalesByCorporateCustomersCount.toString(),
+                  textColor: violet2E9E);
+            }
           ),
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>SalesByCashScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:orangeE6D2,
-              title: 'Sales By Cash',
-              paymentData: '1,360',
-              countData: '160',
-              textColor: orange770A),
-        ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:greenf8c9,
+        //       title: 'Maintenance Charge',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: greenA500),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:violetC9F8,
+        //       title: 'Coupon Book Sale',
+        //       paymentData: '200 AED',
+        //       countData: '3',
+        //       textColor: violet13A2),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:Color(0xffC9E9F8),
+        //       title: 'Digital Coupon Sale',
+        //       paymentData: '200 AED',
+        //       countData: '40',
+        //       textColor: Color(0xff0078B1)),
+        // ),
+        // const SizedBox(height: 16,),
+        // SizedBox(
+        //   width: width/1.11,
+        //   child: Row(
+        //     children: [
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(right: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //       Text_Widget(text: 'Cash Payments',
+        //         fontSize: font14,
+        //         fontweight: wt600,
+        //         color: black0000,),
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(left: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //
+        //     ],
+        //   ),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>SalesByCashScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:orangeE6D2,
+        //       title: 'Sales By Cash',
+        //       paymentData: '1,360',
+        //       countData: '160',
+        //       textColor: orange770A),
+        // ),
         InkWell(
           onTap:(){
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) =>PenaltyScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:redFCFCF,
-              title: 'Penalty',
-              paymentData: '+85 AED',
-              countData: '10',
-              textColor: redF0000),
+          child: Consumer<SaleReportScreenProvider>(
+              builder: (context22,reportPro,child) {
+                return Container_Widget(
+                  backgroundColor:redFCFCF,
+                  title: 'Penalty',
+                  // paymentData: '+85 AED',
+                  paymentData:  "${reportPro.amountFormat(reportPro.totalPenalty)}AED",
+                  countData: reportPro.totalPenaltyCount.toString(),
+                  textColor: redF0000);
+            }
+          ),
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => CompanyAdjustmentScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:greenFF95,
-              title: 'Company Adjustment',
-              paymentData: '-85 AED',
-              countData: '10',
-              textColor: greenC500),
-        ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => CompanyAdjustmentScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:greenFF95,
+        //       title: 'Company Adjustment',
+        //       paymentData: '-85 AED',
+        //       countData: '10',
+        //       textColor: greenC500),
+        // ),
 
         Container(
           height:height/18.3,
           width: width/1.1,
           color: blueF3FF,
           margin: const EdgeInsets.all(17),
-          child: Center(
-            child: Text_Widget(text: 'Total Cash Payable 1,360 AED ',
-              fontSize:font14,
-              fontweight: wt700,
-              color: blue3F9D,
-            ),
+          alignment: Alignment.center,
+          child: Consumer<SaleReportScreenProvider>(
+              builder: (context22,reportPro,child) {
+              return Text_Widget(text: 'Total Cash Payable ${reportPro.amountFormat(reportPro.totalSalesByCashAmount)} AED ',
+                fontSize:font14,
+                fontweight: wt700,
+                color: blue3F9D,
+              );
+            }
           ),
 
         ),
