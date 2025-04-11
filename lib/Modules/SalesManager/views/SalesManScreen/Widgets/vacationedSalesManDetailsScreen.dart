@@ -428,7 +428,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                           onTap: () {
                             callNext(
                                 SalesReportScreen(
-                                  showAppBar: true, userId: '',
+                                  showAppBar: true, userId: '', route: '',
                                 ),
                                 context);
                           },

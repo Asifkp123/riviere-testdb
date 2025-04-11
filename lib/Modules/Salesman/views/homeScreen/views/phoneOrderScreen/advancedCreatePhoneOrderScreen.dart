@@ -45,238 +45,458 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
         child: ListView(
           children: [
             Consumer<SalesManProvider>(
-                builder: (context48, salesmanPro, child) {
-                return TypeAheadField<AdvanceSearchModel>(
-                  builder: (context, controller, focusNode) {
-                    return TextFormField(
-                      controller: salesmanPro.buildingSearchCt,style: const TextStyle(color: Colors.black),
-                      focusNode: focusNode,
-                      decoration: InputDecoration(
-                        enabledBorder: OutlineInputBorder(
-                          borderSide:const BorderSide(color: Colors.white10,),
-                          borderRadius: BorderRadius.circular(15),
+              builder: (context, salesmanPro, child) {
+                return Focus(
+                  onFocusChange: (hasFocus) {
+                    if (hasFocus && salesmanPro.buildingSearchCt.text.isEmpty) {
+                      // Delay to allow focus to settle before notifying
+                      Future.delayed(Duration(milliseconds: 100), () {
+                        salesmanPro.notifyListeners();
+                      });
+                    }
+                  },
+                  child: Autocomplete<AdvanceSearchModel>(
+                    optionsBuilder: (TextEditingValue textEditingValue) {
+                      final seen = <String>{};
+
+                      if (textEditingValue.text.isEmpty) {
+                        return salesmanPro.routeBuildingList
+                            .where((building) => seen.add(building.buildingName))
+                            .toList();
+                      }
+
+                      return salesmanPro.routeBuildingList
+                          .where((building) =>
+                      building.buildingName.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
+                          seen.add(building.buildingName))
+                          .toList();
+                    },
+                    displayStringForOption: (AdvanceSearchModel option) => option.buildingName,
+                    fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                      salesmanPro.buildingSearchCt = textEditingController;
+
+                      return StatefulBuilder(
+                        builder: (context, setState) {
+                          textEditingController.addListener(() {
+                            setState(() {}); // Refresh suffix icon on change
+                          });
+
+                          return TextFormField(
+                            controller: textEditingController,
+                            focusNode: focusNode,
+                            style: const TextStyle(color: Colors.black),
+                            onTap: () {
+                              if (!focusNode.hasFocus) {
+                                focusNode.requestFocus();
+                              }
+                            },
+                            decoration: InputDecoration(
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(color: Colors.white10),
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(color: Colors.white10),
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              hintStyle: GoogleFonts.poppins(
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 13.5,
+                              ),
+                              labelStyle: GoogleFonts.poppins(
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 13.5,
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(color: Colors.red),
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 16),
+                              fillColor: Colors.white,
+                              filled: true,
+                              suffixIcon: textEditingController.text.isEmpty
+                                  ? const Icon(Icons.arrow_drop_down_sharp)
+                                  : GestureDetector(
+                                onTap: () {
+                                  salesmanPro.clearSearchControllers(textEditingController, "building");
+                                  salesmanPro.notifyListeners();
+                                },
+                                child: const Icon(Icons.close),
+                              ),
+                              border: InputBorder.none,
+                              hintText: "Select Building Name",
+                              label: const Text('Select Building Name',
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey)),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Please Select Building Name';
+                              }
+                              return null;
+                            },
+                            onFieldSubmitted: (_) => onFieldSubmitted(),
+                          );
+                        },
+                      );
+                    },
+                    optionsViewBuilder: (context, onSelected, options) {
+                      return Align(
+                        alignment: Alignment.topLeft,
+                        child: Material(
+                          elevation: 4.0,
+                          child: Container(
+                            width: MediaQuery.of(context).size.width * 0.9,
+                            constraints: const BoxConstraints(maxHeight: 200),
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              itemCount: options.length,
+                              itemBuilder: (context, index) {
+                                final AdvanceSearchModel option = options.elementAt(index);
+                                return ListTile(
+                                  title: Text(option.buildingName,
+                                      style: const TextStyle(
+                                          fontSize: 14, fontWeight: FontWeight.w500)),
+                                  onTap: () {
+                                    onSelected(option);
+                                  },
+                                );
+                              },
+                            ),
+                          ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide:
-                          const BorderSide(color: Colors.white10,),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        hintStyle: GoogleFonts.poppins(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 13.5,
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 13.5,
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.red),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 16),
-                        fillColor:  Colors.white,
-                        filled: true,
-                        suffixIcon: salesmanPro.buildingSearchCt.text.isEmpty
-                            ? const Icon(Icons.arrow_drop_down_sharp)
-                            : GestureDetector(
-                          onTap: () {
-                            salesmanPro.clearSearchControllers(salesmanPro.buildingSearchCt, "building");
-                          },
-                          child: const Icon(Icons.close),
-                        ),
-                        border: InputBorder.none,
-                        hintText: "Select Building Name",
-                        label: const Text('Select Building Name',style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500,color: Colors.grey),),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please Select Building Name';
+                      );
+                    },
+                    onSelected: (AdvanceSearchModel selectedModel) {
+                      salesmanPro.floorSearchCt.clear();
+                      salesmanPro.roomSearchCt.clear();
+                      salesmanPro.buildingSearchCt.text = selectedModel.buildingName;
+                      salesmanPro.filterBuildingFloors(selectedModel.buildingId);
+                      salesmanPro.notifyListeners();
+                      FocusScope.of(context).unfocus();
+                    },
+                  ),
+                );
+              },
+            ),
+            Consumer<SalesManProvider>(
+              builder: (context, salesmanPro, child) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Focus(
+                    onFocusChange: (hasFocus) {
+                      if (hasFocus && salesmanPro.floorSearchCt.text.isEmpty) {
+                        Future.delayed(Duration(milliseconds: 100), () {
+                          salesmanPro.floorSearchCt.text = ''; // Trigger dropdown
+                          salesmanPro.notifyListeners();       // Rebuild Autocomplete
+                        });
+                      }
+                    },
+                    child: Autocomplete<AdvanceSearchModel>(
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        if (salesmanPro.buildingSearchCt.text.isEmpty) {
+                          return const Iterable<AdvanceSearchModel>.empty();
                         }
-                        return null;
+
+                        final seen = <String>{};
+
+                        if (textEditingValue.text.isEmpty) {
+                          return salesmanPro.filterRouteFloorNumbersList
+                              .where((floor) => seen.add(floor.floor))
+                              .toList();
+                        }
+
+                        return salesmanPro.filterRouteFloorNumbersList
+                            .where((item) =>
+                        item.floor.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
+                            seen.add(item.floor))
+                            .toList();
                       },
-                    );
-                  },
-                  controller: salesmanPro.buildingSearchCt,
-                  hideOnEmpty: true,
-                  suggestionsCallback: (pattern) async {
-                    return salesmanPro.routeBuildingList.where((building) {
-                      return building.buildingName.toLowerCase().trim().contains(pattern.toLowerCase().trim());
-                    }).toList();
-                  },
-                  itemBuilder: (context, AdvanceSearchModel suggestion) {
-                    return ListTile(
-                      focusColor: Colors.white,
-                      title: Text(suggestion.buildingName,style: const TextStyle(fontSize: 14,fontWeight: FontWeight.w500),),
-                    );
-                  },
-                  onSelected: (AdvanceSearchModel selectedModel) {
-                    salesmanPro.filterBuildingFloors(selectedModel.buildingName,);
-                    salesmanPro.buildingSearchCt.text = selectedModel.buildingName;
-                    FocusScope.of(context).unfocus();
-                  },hideWithKeyboard: false,
-                );
-              }
-            ),
-            Consumer<SalesManProvider>(
-                builder: (context48, salesmanPro, child) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: TypeAheadField<AdvanceSearchModel>(
-                    builder: (context, controller, focusNode) {
-                      return TextFormField(
-                        controller: salesmanPro.floorSearchCt,style: const TextStyle(color: Colors.black),
-                        focusNode: focusNode,
-                        decoration: InputDecoration(
-                          enabledBorder: OutlineInputBorder(
-                            borderSide:const BorderSide(color: Colors.white10,),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide:
-                            const BorderSide(color: Colors.white10,),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          hintStyle: GoogleFonts.poppins(
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 13.5,
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 13.5,
-                          ),
-                          errorBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(color: Colors.red),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 16),
-                          fillColor:  Colors.white,
-                          filled: true,
-                          suffixIcon: salesmanPro.floorSearchCt.text.isEmpty?
-                          const Icon(Icons.arrow_drop_down_sharp)
-                              :GestureDetector(
-                              onTap: (){
-                                salesmanPro.clearSearchControllers(salesmanPro.floorSearchCt,"floor");
+                      displayStringForOption: (AdvanceSearchModel option) => option.floor,
+                      fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                        salesmanPro.floorSearchCt = textEditingController;
+
+                        return StatefulBuilder(
+                          builder: (context, setState) {
+                            textEditingController.addListener(() {
+                              setState(() {}); // For updating suffixIcon
+                            });
+
+                            return TextFormField(
+                              controller: textEditingController,
+                              focusNode: focusNode,
+                              style: const TextStyle(color: Colors.black),
+                              onTap: () {
+                                if (!focusNode.hasFocus) {
+                                  focusNode.requestFocus();
+                                }
+
+                                if (textEditingController.text.isEmpty) {
+                                  textEditingController.text = ''; // Trigger dropdown
+                                  salesmanPro.notifyListeners();   // Rebuild Autocomplete
+                                }
                               },
-                              child: Icon(Icons.close)),
-                          border: InputBorder.none,
-                          hintText: "Select Floor ",
-                          label: const Text('Select Floor',style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500,color: Colors.grey),),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please Select Floor';
-                          }
-                          return null;
-                        },
-                      );
-                    },
-                    controller: salesmanPro.floorSearchCt,
-                    hideOnEmpty: true,
-                    suggestionsCallback: (pattern) async {
-                      return salesmanPro.filterRouteFloorNumbersList.where((building) {
-                        return building.floor.toLowerCase().trim().contains(pattern.toLowerCase().trim());
-                      }).toList();
-                    },
-                    itemBuilder: (context, AdvanceSearchModel suggestion) {
-                      return ListTile(
-                        focusColor: Colors.white,
-                        title: Text(suggestion.floor,style: const TextStyle(fontSize: 14,fontWeight: FontWeight.w500),),
-                      );
-                    },
-                    onSelected: (AdvanceSearchModel selectedModel) {
-                      FocusScope.of(context).unfocus();
-                      salesmanPro.floorSearchCt.text=selectedModel.floor;
-                      salesmanPro.filterBuildingRooms(selectedModel.buildingName,selectedModel.floor);
-                      salesmanPro.advancedSearchForCustomer(selectedModel.routeNumber,selectedModel.regionId,selectedModel.floor,'',selectedModel.buildingName);
-                    },hideWithKeyboard: false,
+                              decoration: InputDecoration(
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(color: Colors.white10),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(color: Colors.white10),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                hintStyle: GoogleFonts.poppins(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13.5,
+                                ),
+                                labelStyle: GoogleFonts.poppins(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13.5,
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(color: Colors.red),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 10, horizontal: 16),
+                                fillColor: Colors.white,
+                                filled: true,
+                                suffixIcon: textEditingController.text.isEmpty
+                                    ? const Icon(Icons.arrow_drop_down_sharp)
+                                    : GestureDetector(
+                                  onTap: () {
+                                    salesmanPro.clearSearchControllers(textEditingController, "floor");
+                                    salesmanPro.notifyListeners();
+                                  },
+                                  child: const Icon(Icons.close),
+                                ),
+                                border: InputBorder.none,
+                                hintText: "Select Floor",
+                                label: const Text('Select Floor',
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey)),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Please Select Floor';
+                                }
+                                return null;
+                              },
+                              onFieldSubmitted: (_) => onFieldSubmitted(),
+                            );
+                          },
+                        );
+                      },
+                      optionsViewBuilder: (context, onSelected, options) {
+                        return Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            elevation: 4.0,
+                            child: Container(
+                              width: MediaQuery.of(context).size.width * 0.9,
+                              constraints: const BoxConstraints(maxHeight: 200),
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                itemCount: options.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final AdvanceSearchModel option = options.elementAt(index);
+                                  return ListTile(
+                                    title: Text(option.floor,
+                                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                    onTap: () {
+                                      onSelected(option);
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      onSelected: (AdvanceSearchModel selectedModel) {
+                        // Clear room field
+                        salesmanPro.roomSearchCt.clear();
+
+                        // Set selected floor
+                        salesmanPro.floorSearchCt.text = selectedModel.floor;
+
+                        // Fetch rooms and apply advanced search
+                        salesmanPro.filterBuildingRooms(
+                          selectedModel.buildingName,
+                          selectedModel.floor,
+                        );
+
+                        salesmanPro.advancedSearchForCustomer(
+                          selectedModel.routeNumber,
+                          selectedModel.regionId,
+                          selectedModel.floor,
+                          '', // Room is empty
+                          selectedModel.buildingName,
+                        );
+
+                        FocusScope.of(context).unfocus();
+                      },
+                    ),
                   ),
                 );
-              }
+              },
             ),
             Consumer<SalesManProvider>(
-                builder: (context48, salesmanPro, child) {
+              builder: (context, salesmanPro, child) {
                 return Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: TypeAheadField<AdvanceSearchModel>(
-                    builder: (context, controller, focusNode) {
-                      return TextFormField(
-                        controller: salesmanPro.roomSearchCt,style: const TextStyle(color: Colors.black),
-                        focusNode: focusNode,
-                        decoration: InputDecoration(
-                          enabledBorder: OutlineInputBorder(
-                            borderSide:const BorderSide(color: Colors.white10,),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide:
-                            const BorderSide(color: Colors.white10,),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          hintStyle: GoogleFonts.poppins(
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 13.5,
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 13.5,
-                          ),
-                          errorBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(color: Colors.red),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 16),
-                          fillColor:  Colors.white,
-                          filled: true,
-                          suffixIcon: salesmanPro.roomSearchCt.text.isEmpty?
-                          const Icon(Icons.arrow_drop_down_sharp)
-                              :GestureDetector(
-                              onTap: (){
-                                salesmanPro.clearSearchControllers(salesmanPro.roomSearchCt,"room");
+                  child: Focus(
+                    onFocusChange: (hasFocus) {
+                      if (hasFocus && salesmanPro.roomSearchCt.text.isEmpty) {
+                        Future.delayed(const Duration(milliseconds: 100), () {
+                          salesmanPro.notifyListeners(); // To trigger options showing up on focus
+                        });
+                      }
+                    },
+                    child: Autocomplete<AdvanceSearchModel>(
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        // Ensure floor is selected before suggesting rooms
+                        if (salesmanPro.floorSearchCt.text.isEmpty) {
+                          return const Iterable<AdvanceSearchModel>.empty();
+                        }
+
+                        if (textEditingValue.text.isEmpty) {
+                          return salesmanPro.filterRouteRoomNumbersList;
+                        }
+
+                        return salesmanPro.filterRouteRoomNumbersList.where((room) {
+                          return room.roomNumber
+                              .toLowerCase()
+                              .contains(textEditingValue.text.toLowerCase().trim());
+                        }).toList();
+                      },
+                      displayStringForOption: (AdvanceSearchModel option) => option.roomNumber,
+                      fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                        salesmanPro.roomSearchCt = textEditingController;
+
+                        return StatefulBuilder(
+                          builder: (context, setState) {
+                            textEditingController.addListener(() {
+                              setState(() {}); // Rebuild to update suffix icon
+                            });
+
+                            return TextFormField(
+                              controller: textEditingController,
+                              focusNode: focusNode,
+                              style: const TextStyle(color: Colors.black),
+                              onTap: () {
+                                if (!focusNode.hasFocus) {
+                                  focusNode.requestFocus();
+                                }
                               },
-                              child: const Icon(Icons.close)),
-                          border: InputBorder.none,
-                          hintText: "Select Room",
-                          label: const Text('Select Room',style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500,color: Colors.grey),),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please Select Room';
-                          }
-                          return null;
-                        },
-                      );
-                    },
-                    controller: salesmanPro.roomSearchCt, // Still using a TextEditingController
-                    hideOnEmpty: true,
-                    suggestionsCallback: (pattern) async {
-                      return salesmanPro.filterRouteRoomNumbersList.where((room) {
-                        return room.roomNumber.toLowerCase().trim().contains(pattern.toLowerCase().trim());
-                      }).toList();
-                    },
-                    itemBuilder: (context, AdvanceSearchModel suggestion) {
-                      return ListTile(
-                        focusColor: Colors.white,
-                        title: Text(suggestion.roomNumber,style: const TextStyle(fontSize: 14,fontWeight: FontWeight.w500),),
-                      );
-                    },
-                    onSelected: (AdvanceSearchModel selectedModel) {
-                      FocusScope.of(context).unfocus();
-                      salesmanPro.roomSearchCt.text=selectedModel.roomNumber;
-                      salesmanPro.advancedSearchForCustomer(selectedModel.routeNumber,selectedModel.regionId,selectedModel.floor,selectedModel.roomNumber,selectedModel.buildingName);
-                    },hideWithKeyboard: false,
+                              decoration: InputDecoration(
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(color: Colors.white10),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(color: Colors.white10),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                hintStyle: GoogleFonts.poppins(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13.5,
+                                ),
+                                labelStyle: GoogleFonts.poppins(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13.5,
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: const BorderSide(color: Colors.red),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 10, horizontal: 16),
+                                fillColor: Colors.white,
+                                filled: true,
+                                suffixIcon: textEditingController.text.isEmpty
+                                    ? const Icon(Icons.arrow_drop_down_sharp)
+                                    : GestureDetector(
+                                  onTap: () {
+                                    salesmanPro.clearSearchControllers(textEditingController, "room");
+                                    salesmanPro.notifyListeners(); // Also triggers options list update
+                                  },
+                                  child: const Icon(Icons.close),
+                                ),
+                                border: InputBorder.none,
+                                hintText: "Select Room",
+                                label: const Text('Select Room',
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey)),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Please Select Room';
+                                }
+                                return null;
+                              },
+                              onFieldSubmitted: (_) => onFieldSubmitted(),
+                            );
+                          },
+                        );
+                      },
+                      optionsViewBuilder: (context, onSelected, options) {
+                        return Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            elevation: 4.0,
+                            child: Container(
+                              width: MediaQuery.of(context).size.width * 0.9,
+                              constraints: const BoxConstraints(maxHeight: 200),
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                itemCount: options.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final AdvanceSearchModel option = options.elementAt(index);
+                                  return ListTile(
+                                    title: Text(
+                                      option.roomNumber,
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                    ),
+                                    onTap: () {
+                                      onSelected(option);
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      onSelected: (AdvanceSearchModel selectedModel) {
+                        FocusScope.of(context).unfocus();
+
+                        salesmanPro.roomSearchCt.text = selectedModel.roomNumber;
+
+                        salesmanPro.advancedSearchForCustomer(
+                          selectedModel.routeNumber,
+                          selectedModel.regionId,
+                          selectedModel.floor,
+                          selectedModel.roomNumber,
+                          selectedModel.buildingName,
+                        );
+                      },
+                    ),
                   ),
                 );
-              }
+              },
             ),
+
 
             SizedBox(height: 26),
             Consumer<SalesManProvider>(

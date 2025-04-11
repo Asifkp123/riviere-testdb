@@ -25,6 +25,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/pendingTasksProvider.dart';
+import '../Widgets/callBackMentiningAler.dart';
 import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
@@ -192,7 +193,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   ),
                                   TextField(
                                     keyboardType: TextInputType.text,
-                                    controller: value.messageController,
+                                    controller: value.tempCustomerMessageController,
                                     decoration: InputDecoration(
                                       border: const OutlineInputBorder(
                                         borderSide: BorderSide.none,
@@ -351,6 +352,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           builder: (context) {
                                             return ShiftCustomer_showDialogue(
                                               cusID: customer,
+                                              region: region,
                                             );
                                           },
                                         );
@@ -815,7 +817,7 @@ class ExistingCustomer_Details extends StatelessWidget {
     );
   }
 }
-void markStorageDialog(BuildContext context,String customer) {
+void markStorageDialog(BuildContext context, String customer) {
   var height = MediaQuery.of(context).size.height;
 
   showDialog(
@@ -828,38 +830,41 @@ void markStorageDialog(BuildContext context,String customer) {
           borderRadius: BorderRadius.circular(20),
         ),
         content: Consumer<PendingTasksProvider>(
-          builder: (context1,value100,child) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  onTap: () {
-                    value100.addCustomerMessageToFirestore(customerId: customer, context: context);
-                  },
-                  child: Container(
-                    // width: width / 17,
-                    width:100,
-                    height: height / 27,
-                    decoration: BoxDecoration(
-
-                      borderRadius: BorderRadius.circular(20),
-                      color: blue3F9D,
-                      // color: Colors.greenAccent,
-
-                    ),
-                    child: Center(
+          builder: (context1, value100, child) {
+            return SizedBox(
+              width: 300, // Ensure a fixed width to constrain the content
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CallBackScreen(customer: customer), // Use revised CallBackScreen
+                  SizedBox(height: 10),
+                  InkWell(
+                    onTap: () {
+                      value100.addCustomerMessageToFirestore(
+                          customerId: customer, context: context);
+                    },
+                    child: Container(
+                      width: 100,
+                      height: height / 27,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        color: blue3F9D,
+                      ),
+                      child: Center(
                         child: Text_Widget(
                           text: "Save",
                           fontSize: font10,
                           fontweight: wt500,
                           color: whiteFFFF,
-                        )),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
-          }
-        )
+          },
+        ),
       );
     },
   );

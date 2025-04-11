@@ -11,8 +11,11 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class ShowAddOtherProductDialoge extends StatelessWidget {
-  const ShowAddOtherProductDialoge({super.key});
+  CustomerDetailsModel customerData;
+   ShowAddOtherProductDialoge({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +122,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                     text: "Continue",
                     onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
                         ? () {
+                      salesmanPro.salesDetailsGrandTotalSum(customerData);
                             Navigator.pop(context);
                           }
                         : () {},

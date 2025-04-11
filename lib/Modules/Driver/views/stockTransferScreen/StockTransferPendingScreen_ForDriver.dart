@@ -75,37 +75,39 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                             radius: 7,
                           ),
                           sizedBoxWT5,
-                          Text_Widget(text: 'Route', fontSize: font12),
+                          Text_Widget(text: "Route or Executive", fontSize: font12),
                         ],
                       ),
                     ),
                     sizedBoxWT10,
-                    Container(
-                        // padding: EdgeInsets.symmetric(vertical: 0),
-                        width: width / 3,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: grey.withOpacity(0.1),
-                              spreadRadius: 0,
-                              blurRadius: 2,
-                              offset: const Offset(0, 0),
-                            ),
-                          ],
-                        ),
-                        child:  DropDownButton_Widget(
-                          items: ["All", 'Warehouse', 'Route'],
-                          label: 'All',
-                          fontSize: 14,
-                          textColor: black1111,
-                          fontWeight: FontWeight.w400,
-                          onChanged: (value) {
-
-                            value1.filterStockTransfersBySource(value ?? "All");
-                          },
-                        )),
+                    Expanded(
+                      child: Container(
+                          // padding: EdgeInsets.symmetric(vertical: 0),
+                          width: width / 3,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey.withOpacity(0.1),
+                                spreadRadius: 0,
+                                blurRadius: 2,
+                                offset: const Offset(0, 0),
+                              ),
+                            ],
+                          ),
+                          child:  DropDownButton_Widget(
+                            items: ["All", 'Warehouse', "Route or Executive"],
+                            label: 'All',
+                            fontSize: 14,
+                            textColor: black1111,
+                            fontWeight: FontWeight.w400,
+                            onChanged: (value) {
+                      
+                              value1.filterStockTransfersBySource(value ?? "All");
+                            },
+                          )),
+                    ),
                   ],
                 ),
               ),
@@ -125,6 +127,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
               itemBuilder: (context, index) {
                 var item = value1.filteredLoadedOnlyList[index];
                 final bool isApproving = value1.isItemBeingApproved(item.id??"");
+
+                bool isReceivingDriver = value1.currentStaffDetails?.
+                staffRoute.contains(item.transferToRouteNumber) ?? false;
+                bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                    item.addedByType == "Store Manager");
+                bool isPendingTransfer = item.transferStatus == "Pending";
 
 
                 DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
@@ -163,9 +171,15 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                     sizedBoxWT5,
                                     Text_Widget(
-                                      text: item.transferTo == "Sales Executive"
-                                          ? "Transfer From : ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer From: Route ${item.routeNumber}",
+                                      text: item.addedByType == "Driver"
+                                          ? (isReceivingDriver
+                                          ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                          : (item.transferTo == "Sales Executive"
+                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                          : (item.transferTo == "Sales Executive"
+                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.routeNumber ?? ''}"),
                                       fontSize: font15,
                                       fontweight: wt500,
                                     ),
@@ -229,15 +243,17 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ),
                 ),
                 ):
-                      PrimaryButton_Widget(
-                        text: isApproving ? 'Approve' : 'Approve',
+
+                      (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer
+                          ?  PrimaryButton_Widget(
+                        text: isApproving ? 'Approved' : 'Approve',
                         backgroundColor: blue8ED0,
                         width: width / 1,
                         height: height / 18,
                         onPressed: () {
                           value1.approveTransfer(item);
                         },
-                      ),
+                      ):SizedBox()
                     ],
                   ),
                 );
@@ -259,12 +275,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
               itemCount: value1.filteredLoadedAndUnloadedList.length ~/ 2,
               itemBuilder: (context, index) {
 
+
                 var loadedItem = value1.filteredLoadedAndUnloadedList.firstWhere(
                       (item) => item.transferType == "LOADED" && item.transferId == value1.filteredLoadedAndUnloadedList[index * 2].transferId,
                   orElse: () => value1.filteredLoadedAndUnloadedList[index * 2],
                 );
 
-                // Get the second document (should be the unloaded one)
                 var unloadedItem = value1.filteredLoadedAndUnloadedList.firstWhere(
                       (item) => item.transferType == "UNLOADED" && item.transferId == value1.filteredLoadedAndUnloadedList[index * 2].transferId,
                   orElse: () => value1.filteredLoadedAndUnloadedList[index * 2 + 1],
@@ -277,6 +293,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
                 String formattedDate = value1.formatDateForUI(addedDate);
                 String formattedTime = value1.formatTimeForUI(addedDate);
+
+                bool isReceivingDriver = value1.currentStaffDetails?.
+                staffRoute.contains(item.transferToRouteNumber) ?? false;
+                bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                    item.addedByType == "Store Manager");
+                bool isPendingTransfer = item.transferStatus == "Pending";
 
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -308,10 +330,16 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                     sizedBoxWT5,
                                     Text_Widget(
-                                      text: item.transferTo == "Sales Executive"
-                                          ? "Transfer From : ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer From: Route ${item.routeNumber}",
-                                      fontSize: font16,
+                                      text: item.addedByType == "Driver"
+                                          ? (isReceivingDriver
+                                          ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                          : (item.transferTo == "Sales Executive"
+                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                          : (item.transferTo == "Sales Executive"
+                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                      fontSize: font15,
                                       fontweight: wt500,
                                     ),
                                   ],
@@ -380,7 +408,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         backgroundColor: warehouseinnerCardBackground ?? redE4E0,
                       ),
                       sizedBoxHT10,
+                      (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer?
                       PrimaryButton_Widget(
+
                         text: isApproving ? 'Approved' : 'Approve',
                         backgroundColor: blue8ED0,
                         width: width / 1,
@@ -388,7 +418,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         onPressed: () {
                           value1.approveTransfer(item);
                         },
-                      ),
+                      ):SizedBox()
                     ],
                   ),
                 );
@@ -414,6 +444,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
                 String formattedDate = value1.formatDateForUI(addedDate);
                 String formattedTime = value1.formatTimeForUI(addedDate);
+
+                bool isReceivingDriver = value1.currentStaffDetails?.
+                staffRoute.contains(item.transferToRouteNumber) ?? false;
+                bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                    item.addedByType == "Store Manager");
+                bool isPendingTransfer = item.transferStatus == "Pending";
 
                 return Container(
                   padding:  EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -445,10 +481,16 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                     sizedBoxWT5,
                                     Text_Widget(
-                                      text: item.transferTo == "Sales Executive"
-                                          ? "Transfer From : ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer From: Route ${item.routeNumber}",
-                                      fontSize: font16,
+                                      text: item.addedByType == "Driver"
+                                          ? (isReceivingDriver
+                                          ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                          : (item.transferTo == "Sales Executive"
+                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                          : (item.transferTo == "Sales Executive"
+                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                      fontSize: font15,
                                       fontweight: wt500,
                                     ),
                                   ],
@@ -500,7 +542,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         backgroundColor: warehouseinnerCardBackground ?? redE4E0,
                       ),
                       sizedBoxHT10,
+                      (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer?
                       PrimaryButton_Widget(
+
                         text: isApproving ? 'Approved' : 'Approve',
                         backgroundColor: blue8ED0,
                         width: width / 1,
@@ -508,7 +552,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         onPressed: () {
                           value1.approveTransfer(item);
                         },
-                      ),
+                      ):SizedBox()
                     ],
                   ),
                 );
@@ -701,6 +745,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
                 child: Text(
                   value,
                   style: TextStyle(fontSize: font12),
+                  overflow: TextOverflow.ellipsis,
                 ),
               );
             }).toList(),

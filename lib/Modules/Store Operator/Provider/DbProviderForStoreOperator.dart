@@ -74,17 +74,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
+            .where("ADDED_BY_TYPE", whereIn: ['Store Operator',"Store Manager"])
             .get();
       } else {
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
+            .where("ADDED_BY_TYPE", whereIn: ['Store Operator',"Store Manager"])
             .get();
 
         if (querySnapshot.docs.isEmpty) {
           querySnapshot = await FirebaseFirestore.instance
               .collection("STOCK_TRANSFER")
               .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
+              .where("ADDED_BY_TYPE", whereIn: ['Store Operator',"Store Manager"])
               .get();
         }
       }
@@ -3744,6 +3747,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         Map<String, dynamic> data = doc.data();
 
         StaffDetailsClass operator = StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          data['TRANSFER_TO_ROUTE_ID'] ??'',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
           data['STAFF_REGION'] ?? '',
@@ -3787,6 +3792,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           Map<String, dynamic> data = doc.data();
 
           salesExecs.add(StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             data['STAFF_ID'] ?? '',
             data['STAFF_REGION'] ?? '',
@@ -3798,9 +3805,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['STAFF_PHONE_NUMBER'] ?? '',
             data['STAFF_WHATSAPP_NUMBER'] ?? '',
             getStringList(data['STAFF_ROUTE']),
-            // Fixed
             getStringList(data['STAFF_ROUTE_ID']),
-            // Fixed
             data['ACTIVE_CUSTOMER'] ?? 'NO',
           ));
         }
@@ -3834,6 +3839,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (savedPhone != null && savedPhone.isNotEmpty) {
         if (savedRegionId != null && savedRegionId.isNotEmpty) {
           currentStaffDetails = StaffDetailsClass(
+            "",
+            "",
             'Store Operator',
             staffId ?? '',
             staffRegion ?? '',

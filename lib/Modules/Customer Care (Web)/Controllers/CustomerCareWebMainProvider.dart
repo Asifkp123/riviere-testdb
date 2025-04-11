@@ -51,7 +51,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 // customer message controller...........
-  TextEditingController customerMessageController = TextEditingController();
+//   TextEditingController f = TextEditingController();
+  TextEditingController tempCustomerMessageController = TextEditingController();
 
   // for Add Product DropDown.....
 
@@ -314,7 +315,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "DOCUMENT_IMAGE": '',
       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
       "PAYMENT_TYPE": _radioVal,
-      "CUSTOMER_MESSAGE": customerMessageController.text,
+      "CUSTOMER_MESSAGE": messageController.text,
       "ASSIGNED_TO": selectedRole,
       "ADDED_ADMIN_TYPE": selectedRole,
       "ORDER_TIME": DateTime.now(),
@@ -454,7 +455,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // clear phone order field..........
 
   void clearPhoneOrder() {
-    customerMessageController.clear();
+    messageController.clear();
     _selectedDate = null;
     selectedProducts.clear();
     // _counters = List.generate(10, (index) => 0);
@@ -1345,7 +1346,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
-      map["CUSTOMER_MESSAGE"] = customerMsgController.text;
+      map["CUSTOMER_MESSAGE"] = messageController.text;
+
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_PHONE"] = mobileNumberController.text;
       map["WHATSAPP_NUMBER"] = whatsAppNumberController.text;
@@ -1855,11 +1857,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> addCustomerMessage() async {
     print("Add message started");
     try {
+
+
+
       if (customerDetails == null || searchController.text.isEmpty) {
         errorMessage = "No customer selected.";
         notifyListeners();
         return;
       }
+
+
+      messageController.text =tempCustomerMessageController.text;
 
       String message = messageController.text.trim();
       if (message.isEmpty) {
@@ -1890,7 +1898,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         print("Customer Message Added: $message");
         // Clear the message field after successful update
-        messageController.clear();
 
         // Refresh customer details to show updated data
         await fetchCustomerDetails(searchController.text);
@@ -5005,7 +5012,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void clearRaisaTicketFormData() {
     // Reset ticket options
 
-    customerMessageController.clear();
+    messageController.clear();
     briefForTicketsController.clear();
     selectedComplaint = "";
     selectedTicetImage = null;
@@ -5495,7 +5502,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
-        'CUSTOMER_MESSAGE': customerMessageForServiceRequestCT.text,
+        'CUSTOMER_MESSAGE': messageController.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
         "CUSTOMER_STATUS": "PENDING",
@@ -6222,6 +6229,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       DateTime shiftingDate = DateTime.now();
       final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
 
+
+      Map<String,dynamic> productsMap = {};
+
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -6256,6 +6266,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ],
         'CUSTOMER_STATUS': "PENDING"
       };
+
+      for (var product in selectedProductsForCC) {
+        productsMap[product.productName] = {
+          'NAME': product.productName,
+          'PRICE': product.productPrice.toString(),
+          'PLAN': product.productPlan,
+          'TOTAL_PRICE': product.priceForFirebase.toString(),
+          'CATEGORY': product.productCategory,
+          'QUANTITY': product.quantity.toString(),
+        };
+      }
+      // Add the products map to the main map for new customers
+
+      ticketData["PRODUCTS"] = productsMap;
 
 // Add only non-empty values
       if (streetNameForShiftCustomerController.text.isNotEmpty) {
@@ -6298,9 +6322,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
       }
-      print(customerId);
 
-      print("asfvsdfafsdfds");
 
       db
           .collection("CUSTOMERS")
@@ -6837,7 +6859,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     selectedProductsForCC =  item.productModel;
-    customerMessageController.text =  item.customerMessage;
+    messageController.text =  item.customerMessage;
+    // customerMessageController.text =  item.customerMessage;
 
     isUrgentOrderSelected =  item.urgentOrder;
 print("asdasdfasdfferr");
@@ -6913,18 +6936,18 @@ print("lskdm,c;sd;ds;");
     print("date parsed successfully");
     print("date errorrrr");
     selectedProductsForCC =  item.productModel;
-    customerMessageController.text =  item.customerMessage;
+    messageController.text =  item.customerMessage;
 
     isUrgentOrderSelected =  item.urgentOrder;
     print("asdasdfasdfferr");
 
-    selectedPhoneOrderImage =  item.photo;
+selectedPhoneOrderImage =  item.photo;
 
 
 
     messageController.text=item.customerMessage??"";
     _radioVal=item.paymentType;
-    print("asdadads");
+print("asdadads");
     if (item.paymentType is String) {
       _radioVal = item.paymentType;
 
@@ -6994,5 +7017,12 @@ print("lskdm,c;sd;ds;");
       // Show error message
 
     }
+  }
+
+
+  bool isOrderclicked=false;
+  void selectionOnProduct(){
+    isOrderclicked=!isOrderclicked;
+    notifyListeners();
   }
 }

@@ -1637,6 +1637,8 @@ class AdminProvider with ChangeNotifier {
           }
 
           StaffDetailsClass staff = StaffDetailsClass(
+            map['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            map['TRANSFER_TO_ROUTE_ID'] ??'',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
             map["STAFF_REGION"]?.toString() ?? '',
