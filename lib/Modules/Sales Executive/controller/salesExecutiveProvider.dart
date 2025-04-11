@@ -1449,7 +1449,27 @@ if(fromWhere == "NEW"){
       'regionId': regionId,
     };
   }
-  addEnquiryFromContinue(String key,String customerId,String loginUserType) async {
+
+  Future<void> addNewCustomerFromEnquiriesList(String enquiryId, String customerId) async {
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+      await db.collection("ENQUIRIES").doc(enquiryId).get();
+      if (snapshot.exists && snapshot.data() != null) {
+        Map<String, dynamic> data = snapshot.data()!;
+        DateTime now = DateTime.now();
+        data["ADDED_DATE"] = now;
+        data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
+        await db.collection("CUSTOMERS").doc(customerId).set(data);
+      } else {
+        print("Enquiry with ID $enquiryId does not exist.");
+      }
+    } catch (e) {
+      print("Error adding customer from enquiry: $e");
+    }
+  }
+
+
+  addEnquiryFromContinue(String key,String customerId,) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
@@ -1521,7 +1541,7 @@ if(fromWhere == "NEW"){
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     notifyListeners();
   }
-  enquiryToBillsFromContinue(String key,String customerId,String loginUserType,CustomerDetailsModel customerData) async {
+  enquiryToBillsFromContinue(String key,String customerId,CustomerDetailsModel customerData) async {
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     Map<String, dynamic> salesMap = {};
@@ -1581,8 +1601,8 @@ if(fromWhere == "NEW"){
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_ADMIN_TYPE": loginUserType,
-      "ADDED_BY_DESIGNATION": loginUserType,
+      "ADDED_ADMIN_TYPE": userData["job_role"] ?? "",
+      "ADDED_BY_DESIGNATION": userData["job_role"] ?? "",
       "CASH": 0,
       "CREDIT": 0,
       "CARD": 0,
@@ -2268,7 +2288,7 @@ homeListLoaderOn(){
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     db.collection("ENQUIRIES").doc(enquiryData.enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
-    db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
+    // db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     notifyListeners();
   }
 

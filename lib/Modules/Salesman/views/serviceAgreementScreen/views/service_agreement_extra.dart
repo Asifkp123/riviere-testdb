@@ -130,7 +130,7 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                     fontweight: wt400,
                                     color: Colors.black),
                                 Text_Widget(
-                                    text:"${item.fiveGallonBottle.facility*item.fiveGallonBottle.facilityPrice} AED",
+                                    text:"0 AED",
                                     fontSize: font12h,
                                     fontweight: wt400,
                                     color: Colors.black),
@@ -146,22 +146,25 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                 shrinkWrap: true,
                                 itemBuilder: (BuildContext context5,int index){
                                   var productItem=item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList()[index];
-                                  return  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: '${productItem.productName}(${productItem.quantity})',
-                                        fontSize: font12h,
-                                          fontweight: wt400,
-                                          color: blue3F9D
-                                      ),
-                                      Text_Widget(
-                                        text: '${productItem.price*productItem.quantity} AED',
-                                        fontSize: font12h,
-                                          fontweight: wt400,
-                                          color: blue3F9D
-                                      )
-                                    ],
+                                  return  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical:2),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: '${productItem.productName}(${productItem.quantity})',
+                                            fontSize: font12h,
+                                            fontweight: wt400,
+                                            color: Colors.black
+                                        ),
+                                        Text_Widget(
+                                          text: '${productItem.price*productItem.quantity} AED',
+                                            fontSize: font12h,
+                                            fontweight: wt400,
+                                            color: Colors.black
+                                        )
+                                      ],
+                                    ),
                                   );
 
                                 }),

@@ -339,7 +339,6 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
          serviceDay: map["DELIVERY_DAY"]??'',
          email: map["EMAIL_ID"]??'',
        ));
-print("kvjniniuevnvevvuvne : ${serviceAgreementsBySalesMan.length}");
      }
      notifyListeners();
     }else{
@@ -414,11 +413,9 @@ print("kvjniniuevnvevvuvne : ${serviceAgreementsBySalesMan.length}");
           serviceDay: map["DELIVERY_DAY"]??'',
           email: map["EMAIL_ID"]??'',
         ));
-        print("kvjniniuevnvevvuvne : ${serviceAgreementsForCustomerList.length}");
       }
       notifyListeners();
     }else{
-      print(" else djjsnjvnsn : $customerId");
     }
   }
 

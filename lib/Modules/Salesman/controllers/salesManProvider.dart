@@ -341,23 +341,6 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
-loopsalesman(){
-    print("hsdbshbchsbcb");
-  db.collection('CUSTOMERS').get().then((value) async {
-    if(value.docs.isNotEmpty){
-      for(var element in value.docs){
-        // db.collection('CUSTOMERS').doc(element.id).set({"ROUTE_NUMBER":"160"},SetOptions(merge: true));
-        if(element.id!="CCE1744261739791"){
-          await db.collection('CUSTOMERS').doc(element.id).delete();
-
-        }
-      }
-
-    }
-
-  });
-}
-
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
      filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate);
