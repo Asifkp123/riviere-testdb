@@ -46,11 +46,12 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               Expanded(
                                 child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                                   builder: (context23,salesManPro,homeProvider,child) {
+                                    bool isPending = homeProvider.selectedStatusCategory == "Pending";
                                     return InkWell(
                                       onTap: () {
                                         salesManPro.selectDateDialogue(
                                           context: context,
-                                          lastDate: DateTime.now(),
+                                          lastDate: isPending ? DateTime(2100) : DateTime.now(),
                                           firstDate: DateTime(2015),
                                           initialDate:DateTime.now() ,
                                           iconColor: blue3F9D,
@@ -85,6 +86,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           },
                                         );
                                       },
+
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 10),
                                         decoration: BoxDecoration(
@@ -113,6 +115,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               Expanded(
                                 child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
                                     builder: (context, salesManPro, salesHomePro, child) {
+
                                       return InkWell(
                                         onTap: () async {
                                           salesManPro.buildingSearchClear();
