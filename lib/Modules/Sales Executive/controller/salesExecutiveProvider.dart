@@ -1597,6 +1597,27 @@ if(fromWhere == "NEW"){
       };
     }
     salesMap["PRODUCTS"]=productsMap;
+     if(customerData.classification=="Corporate Customer"){
+       salesMap["CREDIT"] = calculateOrderTotal();
+     } else{
+       if(salesPaymentType.length > 1){
+         for (var paymentType in salesPaymentType) {
+           String textValue = salespaymentControllers[paymentType]?.text ?? '0';
+           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+           salesMap[paymentType.toUpperCase()] = parsedValue;
+           if (parsedValue > 0 && !salesPaymentType.contains(paymentType.toUpperCase())) {
+             salesPaymentType.add(paymentType.toUpperCase());
+           }
+         }
+       }else{
+         String selectedType = salesPaymentType.first.toUpperCase();
+         for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+           salesMap[type] = (type == selectedType) ? calculateOrderTotal() : 0;
+         }
+         salesPaymentType.add(selectedType);
+       }
+
+     }
     salesMap.addAll({
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2117,11 +2138,12 @@ homeListLoaderOn(){
             .get();
         break;
       case "CUSTOMERS":
-        querySnapshot = await db.collection("ENQUIRIES")
+        querySnapshot = await db.collection("CUSTOMERS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            // .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ENQUIRY_DATE", descending: true)
@@ -2146,6 +2168,7 @@ homeListLoaderOn(){
       filterEnquiriesList.clear();
       enquiriesList.clear();
       for (var element in querySnapshot.docs) {
+        print("didsuisfuybfyubeyu : "+element.id);
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();
