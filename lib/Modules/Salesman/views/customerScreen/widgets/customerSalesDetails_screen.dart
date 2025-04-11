@@ -1,0 +1,1701 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
+import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
+import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
+import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
+
+class CustomerSalesDetailsScreen extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
+  String docId,fromAddedEnquiry;
+   CustomerSalesDetailsScreen({super.key,required this.docId,required this.userId,required this.userName,
+    required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: 'Sales Details', backgroundColor: whiteFFFF,
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+        // height: 66,
+      ),
+      body: SingleChildScrollView(
+        child: Consumer<SalesExecutiveProvider>(
+            builder: (context23,salesExecutiveProvider,child) {
+              return Column(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Five Gallon Bottle  ',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              width: width / 3.7,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Icon(
+                                    CupertinoIcons.tag,
+                                    size: 24,
+                                    color: black0000,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Deposit',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              width: width / 3.4,
+                              child: Consumer<SalesExecutiveProvider>(
+                                  builder: (context23,provider,child) {
+                                    return Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        InkWell(
+                                          onTap: provider.decreaseDepositQuantity,
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(
+                                              CupertinoIcons.minus,
+                                              color: blue3F9D,
+                                              size: 18,
+                                            ),
+                                          ),
+                                        ),
+                                        Text_Widget(
+                                          text: '${provider.depositQuantity}',
+                                          fontSize: font22,
+                                          fontweight: wt500,
+                                        ),
+                                        InkWell(
+                                          onTap: provider.increaseDepositQuantity,
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(
+                                              CupertinoIcons.plus,
+                                              color: blue3F9D,
+                                              size: 18,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              width: width / 3.7,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Icon(
+                                    CupertinoIcons.tag,
+                                    size: 24,
+                                    color: black0000,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Facility',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              width: width / 3.4,
+                              child: Consumer<SalesExecutiveProvider>(
+                                  builder: (context12,provider,child) {
+                                    return Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        InkWell(
+                                          onTap: provider.decreaseFacilityQuantity,
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(
+                                              CupertinoIcons.minus,
+                                              color: blue3F9D,
+                                              size: 18,
+                                            ),
+                                          ),
+                                        ),
+                                        Text_Widget(
+                                          text: '${provider.facilityQuantity}',
+                                          fontSize: font22,
+                                          fontweight: wt500,
+                                        ),
+                                        InkWell(
+                                          onTap: provider.increaseFacilityQuantity,
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(
+                                              CupertinoIcons.plus,
+                                              color: blue3F9D,
+                                              size: 18,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        const Divider(
+                          color: grey9B9B,
+                          thickness: 1,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Total Price',
+                              fontSize: font14,
+                              fontweight: wt600,
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context12,provider,child) {
+                                  return Text_Widget(
+                                    text: provider.fiveGallonTotalPrize!=0.0?'${provider.fiveGallonTotalPrize.toStringAsFixed(2)}AED':"0 AED",
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  );
+                                }
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        if (salesExecutiveProvider.currentIndexName == "Watchman")
+                          if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: 16,
+                              ),
+                              child: PrimaryButton_Widget(
+                                  text: 'Add FOC +',
+                                  backgroundColor: blueF3FF,
+                                  textColor: blue3F9D,
+                                  height: 41,
+                                  width: width / 1.1,
+                                  fontweight: wt400,
+                                  onPressed: () {
+                                    salesExecutiveProvider.showAddFOC();
+                                  }),
+                            )
+                          else const SizedBox(),
+                        salesExecutiveProvider.currentIndexName == "Watchman"?
+                        salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: 'FOC Bottles',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            const SizedBox(height: 10),
+                            const Text("No. of FOC Bottles"), // Space between header and content
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context33,saleExPro,child) {
+                                      return Text_Widget(
+                                        text: '${saleExPro.numberBottlesFOC}',
+                                        fontSize: font22,
+                                        fontweight: wt500,
+                                      );
+                                    }
+                                ),
+                                SizedBox(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      InkWell(
+                                        onTap: () => salesExecutiveProvider.decrementBottlesFOC(),
+                                        child: const CircleAvatar(
+                                          radius: 15,
+                                          backgroundColor: blueF3FF,
+                                          child: Icon(
+                                            CupertinoIcons.minus,
+                                            color: blue3F9D,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
+                                      sizedBoxWT20,
+                                      InkWell(
+                                        onTap: () => salesExecutiveProvider.incrementBottlesFOC(),
+                                        child: const CircleAvatar(
+                                          radius: 15,
+                                          backgroundColor: blueF3FF,
+                                          child: Icon(
+                                            CupertinoIcons.plus,
+                                            color: blue3F9D,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT10,
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text_Widget(
+                                text: "Remark",
+                                color: grey5454,
+                                fontSize: font14,
+                                fontweight: wt400,
+                              ),
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context33,saleExPro,child) {
+                                  return TextField(
+                                    controller: saleExPro.watchmanFocRemarkCt,
+                                    decoration: InputDecoration(
+                                      fillColor: whiteF4F4,
+                                      filled: true,
+                                      hintStyle: TextStyle(
+                                          color: grey5454,
+                                          fontSize: 14,
+                                          fontWeight: wt400),
+                                      hintText: 'Remark',
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius: BorderRadius.circular(14)),
+                                    ),
+                                  );
+                                }
+                            ),
+                            sizedBoxHT13,
+                            Row(
+                              children: [
+
+                                Expanded(
+                                    child: Consumer<SalesExecutiveProvider>(
+                                        builder: (context33,saleExPro,child) {
+                                          print("saleExPro.numberBottlesFOC : ${saleExPro.numberBottlesFOC}");
+                                          return PrimaryButton_Widget(
+                                              fontSize: 13,
+                                              text: 'Request Send', onPressed: () {
+                                            if(saleExPro.numberBottlesFOC>0){
+                                              print("zzzzzzzzzzzzzzzz");
+                                              saleExPro.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId);
+                                            }else{
+                                              saleExPro.showSnackbar(context, "Please select an FOC bottle price greater than zero");
+                                            }
+
+
+                                          });
+                                        }
+                                    ))
+                              ],
+                            )
+                          ],
+                        ):salesExecutiveProvider.isFocRequestSuccess?
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 10),
+                            Text_Widget(
+                              text: 'FOC Bottles',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            const SizedBox(height: 10),
+                            const Text("No. of FOC Bottles"), // Space between header and content
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context33,saleExPro,child) {
+                                      return Text_Widget(
+                                        text: '${saleExPro.numberBottlesFOC}',
+                                        fontSize: font22,
+                                        fontweight: wt500,
+                                      );
+                                    }
+                                ),
+
+                              ],
+                            ),
+                            sizedBoxHT10,
+                            Text_Widget(
+                              text: "Remark",
+                              color: grey5454,
+                              fontSize: font14,
+                              fontweight: wt400,
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context33,saleExPro,child) {
+                                  return TextField(
+                                    controller: saleExPro.watchmanFocRemarkCt,
+                                    readOnly: true,
+                                    decoration: InputDecoration(
+                                      contentPadding: EdgeInsets.zero,
+                                      fillColor: Colors.white,
+                                      filled: true,
+                                      hintStyle: TextStyle(
+                                          color: grey5454,
+                                          fontSize: 14,
+                                          fontWeight: wt400),
+                                      hintText: 'Remark',
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius: BorderRadius.circular(14)),
+                                    ),
+                                  );
+                                }
+                            ),
+
+                          ],
+                        ):
+                        const SizedBox():
+                        const SizedBox(),
+                      ],
+                    ),
+                  ),
+                  sizedBoxHT15,
+
+                  ///miniwater dispenser
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Column(
+                      children: [
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context3,provider,child) {
+                              return ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: provider.petBottleList.where((product) => product.isSelected).length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context59, int index) {
+                                    var item =provider.petBottleList.where((product) => product.isSelected).toSet().toList()[index];
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 16.0),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 13),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(24),
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            sizedBoxHT10,
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: item.productName,
+                                                  fontSize: font15,
+                                                  fontweight: wt500,
+                                                  color: blue3F9D,
+                                                ),
+                                                const Spacer(),
+                                                Text_Widget(
+                                                  text: "${item.price*item.salesCount} AED",
+                                                  fontSize: font16,
+                                                  fontweight: wt500,
+                                                  color: blue3F9D,
+                                                ),
+                                                IconButton(
+                                                    onPressed: () {
+                                                      provider.unselectPetBottles(item.productName);
+                                                    },
+                                                    icon: const Icon(Icons.close,))
+                                              ],
+                                            ),
+                                            sizedBoxHT15,
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                SizedBox(
+                                                  width: width / 3.7,
+                                                  child: Consumer<MainProvider>(
+                                                      builder: (context, value, child) {
+                                                        return Row(
+                                                          mainAxisAlignment:
+                                                          MainAxisAlignment.spaceAround,
+                                                          children: [
+                                                            const Icon(
+                                                              CupertinoIcons.tag,
+                                                              size: 24,
+                                                              color: black0000,
+                                                            ),
+                                                            Text_Widget(
+                                                              text: "Sales",
+                                                              fontSize: font16,
+                                                              fontweight: wt600,
+                                                            ),
+                                                          ],
+                                                        );
+                                                      }),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 3.4,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Consumer<SalesExecutiveProvider>(
+                                                          builder: (context56, value, child) {
+                                                            return InkWell(
+                                                              onTap: (){
+                                                                value.decrementPetBottleSale(item.productName);
+                                                              },
+                                                              child: const CircleAvatar(
+                                                                radius: 15,
+                                                                backgroundColor: blueF3FF,
+                                                                child: Icon(
+                                                                  CupertinoIcons.minus,
+                                                                  color: blue3F9D,
+                                                                  size: 18,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }),
+                                                      Text_Widget(
+                                                        text: item.salesCount.toString(),
+                                                        fontSize: font22,
+                                                        fontweight: wt500,
+                                                      ),
+                                                      Consumer<SalesExecutiveProvider>(
+                                                          builder: (context12, value, child) {
+                                                            return InkWell(
+                                                              onTap: (){
+                                                                value.incrementPetBottleSale(item.productName);
+                                                              },
+                                                              child: const CircleAvatar(
+                                                                radius: 15,
+                                                                backgroundColor: blueF3FF,
+                                                                child: Icon(
+                                                                  CupertinoIcons.plus,
+                                                                  color: blue3F9D,
+                                                                  size: 18,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT15,
+                                            const Divider(
+                                              color: grey9B9B,
+                                              thickness: 1,
+                                            ),
+                                            Consumer<SalesExecutiveProvider>(
+                                              builder: (context25, value1, child) => Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                                children: [
+                                                  Expanded(
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Radio<String>(
+                                                          value: 'One Time',
+                                                          activeColor: blue3F9D,
+                                                          groupValue: item.plans,
+                                                          onChanged:(String? value){
+                                                            value1.setPetBottlesPaymentPlans(item.productName,value!);
+                                                          },
+                                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                        ),
+                                                        Text_Widget(
+                                                          text: 'One Time',
+                                                          fontSize: 12.5,
+                                                          fontweight: wt600,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Expanded(
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Radio<String>(
+                                                          value: 'Weekly',
+                                                          activeColor: blue3F9D,
+                                                          groupValue:item.plans,
+                                                          onChanged:(String? value){
+                                                            value1.setPetBottlesPaymentPlans(item.productName,value!);
+                                                          },
+                                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                        ),
+                                                        Text_Widget(
+                                                          text: 'Weekly',
+                                                          fontSize: 12.5,
+                                                          fontweight: wt600,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Expanded(
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Radio<String>(
+                                                          value: 'Monthly',
+                                                          activeColor: blue3F9D,
+                                                          groupValue: item.plans,
+                                                          onChanged:(String? value){
+                                                            value1.setPetBottlesPaymentPlans(item.productName,value!);
+                                                          },
+                                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                        ),
+                                                        Text_Widget(
+                                                          text: 'Monthly',
+                                                          fontSize: 12.5,
+                                                          fontweight: wt600,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),)
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  });
+                            }
+                        ),
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context3,provider,child) {
+                              return ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: provider.accessoriesList.where((product) => product.isSelected).length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context59, int index) {
+                                    var item =provider.accessoriesList.where((product) => product.isSelected).toSet().toList()[index];
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 16.0),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 13),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(24),
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            sizedBoxHT10,
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: item.productName,
+                                                  fontSize: font15,
+                                                  fontweight: wt500,
+                                                  color: blue3F9D,
+                                                ),
+                                                const Spacer(),
+                                                Text_Widget(
+                                                  text: item.plans == 'Facility'
+                                                      ? '0 AED'
+                                                      : '${item.price * item.salesCount} AED',
+                                                  // text: '${item.price*item.salesCount} AED',
+                                                  fontSize: font16,
+                                                  fontweight: wt500,
+                                                  color: blue3F9D,
+                                                ),
+                                                IconButton(
+                                                    onPressed: () {
+                                                      provider.unselectAccessories(item.productName,provider.accessoriesList);
+                                                    },
+                                                    icon: const Icon(Icons.close))
+                                              ],
+                                            ),
+                                            sizedBoxHT20,
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                SizedBox(
+                                                  width: width / 3.7,
+                                                  child: Consumer<MainProvider>(
+                                                      builder: (context59, value, child) {
+                                                        return Row(
+                                                          mainAxisAlignment:
+                                                          MainAxisAlignment.spaceAround,
+                                                          children: [
+                                                            const Icon(
+                                                              CupertinoIcons.tag,
+                                                              size: 24,
+                                                              color: black0000,
+                                                            ),
+                                                            Text_Widget(
+                                                              text: "Sales",
+                                                              fontSize: font16,
+                                                              fontweight: wt600,
+                                                            ),
+                                                          ],
+                                                        );
+                                                      }),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 3.4,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Consumer<SalesExecutiveProvider>(
+                                                          builder: (context56, value, child) {
+                                                            return InkWell(
+                                                              onTap: (){
+                                                                value.decrementAccessoriesSale(item.productName);
+                                                              },
+                                                              child: const CircleAvatar(
+                                                                radius: 15,
+                                                                backgroundColor: blueF3FF,
+                                                                child: Icon(
+                                                                  CupertinoIcons.minus,
+                                                                  color: blue3F9D,
+                                                                  size: 18,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }),
+                                                      Text_Widget(
+                                                        text: item.salesCount
+                                                            .toString(),
+                                                        fontSize: font22,
+                                                        fontweight: wt500,
+                                                      ),
+                                                      Consumer<SalesExecutiveProvider>(
+                                                          builder: (context5, value, child) {
+                                                            return InkWell(
+                                                              onTap: (){
+                                                                value.incrementAccessoriesSale(item.productName);
+                                                              },
+                                                              child: const CircleAvatar(
+                                                                radius: 15,
+                                                                backgroundColor: blueF3FF,
+                                                                child: Icon(
+                                                                  CupertinoIcons.plus,
+                                                                  color: blue3F9D,
+                                                                  size: 18,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT20,
+                                            const Divider(
+                                              color: grey9B9B,
+                                              thickness: 1,
+                                            ),
+                                            Consumer<SalesExecutiveProvider>(
+                                                builder: (context58, value1, child) {
+                                                  return Row(
+                                                    mainAxisAlignment: MainAxisAlignment.end,
+                                                    children: <Widget>[
+                                                      Transform.scale(
+                                                        scale: 1.3,
+                                                        child: Radio<String>(
+                                                          value: 'Sale',
+                                                          activeColor: blue3F9D,
+                                                          groupValue: item.plans,
+                                                          onChanged:(String? value){
+                                                            value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                          },
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: 'Sale',
+                                                        fontSize: font14,
+                                                        fontweight: wt600,
+                                                      ),
+                                                      Transform.scale(
+                                                        scale: 1.3,
+                                                        child: Radio<String>(
+                                                          value: 'Facility',
+                                                          activeColor: blue3F9D,
+                                                          groupValue: item.plans,
+                                                          onChanged:(String? value){
+                                                            value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                          },
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: 'Facility',
+                                                        fontSize: font14,
+                                                        fontweight: wt600,
+                                                      ),
+                                                    ],
+                                                  );
+                                                }),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  });
+                            }
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  ///add product
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16, right: 16),
+                    child: PrimaryButton_Widget(
+                        text: 'Add other product  +',
+                        backgroundColor: blueF3FF,
+                        textColor: blue3F9D,
+                        height: 41,
+                        width: width / 1.1,
+                        fontweight: wt400,
+                        onPressed: () {
+                          // showAddOtherProductDialog2(context);
+                          callNext(const AddProductScreen_AddEnquirySE(), context);
+                        }),
+                  ),
+
+                  ///coupons redeemed
+                  // const Padding(
+                  //   padding: EdgeInsets.symmetric(horizontal: 16),
+                  //   child: CoupenRedeemedContainerWidget(),
+                  // ),
+
+                  // Consumer<SalesExecutiveProvider>(
+                  //     builder: (context56, value, child) {
+                  //   return GestureDetector(
+                  //     onTap: () {
+                  //       value.toggleDropDown();
+                  //     },
+                  //     child: Container(
+                  //       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                  //       padding:
+                  //           const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  //       decoration: BoxDecoration(
+                  //         color: whiteFFFF,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Image.asset(
+                  //             "assets/icons/coupon-percent.png",
+                  //             height: 20,
+                  //             width: 20,
+                  //           ),
+                  //           sizedBoxWT5,
+                  //           Expanded(
+                  //             child: Row(
+                  //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //               children: [
+                  //                 const Text_Widget(
+                  //                   text: "Coupons",
+                  //                   fontSize: 16,
+                  //                   fontweight: FontWeight.w500,
+                  //                 ),
+                  //                 Icon(value.isDropdown
+                  //                     ? Icons.keyboard_arrow_up
+                  //                     : Icons.keyboard_arrow_down)
+                  //               ],
+                  //             ),
+                  //           )
+                  //         ],
+                  //       ),
+                  //     ),
+                  //   );
+                  // }),
+
+                  ///coupons
+                  // if (salesExecutiveProvider.isDropdown) ...[
+                  //   Container(
+                  //     margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                  //     padding:
+                  //         const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  //     decoration: BoxDecoration(
+                  //       color: whiteFFFF,
+                  //       borderRadius: BorderRadius.circular(24),
+                  //     ),
+                  //     child: Column(
+                  //       children: [
+                  //         Row(
+                  //           children: [
+                  //             Text_Widget(
+                  //               text: 'Manual Coupons ',
+                  //               fontSize: font16,
+                  //               fontweight: wt500,
+                  //               color: blue3F9D,
+                  //             )
+                  //           ],
+                  //         ),
+                  //         Consumer<SalesExecutiveProvider>(
+                  //           builder: (context23,salesExPro,child) {
+                  //             return GridView.builder(
+                  //               physics: const NeverScrollableScrollPhysics(),
+                  //               shrinkWrap: true,
+                  //               itemCount: salesExPro.manualCouponList.length,
+                  //               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  //                 crossAxisCount: 2,
+                  //                 childAspectRatio: 1.1,
+                  //                 mainAxisSpacing: 0,
+                  //                 crossAxisSpacing: 0,
+                  //               ),
+                  //               itemBuilder: (context59, index) {
+                  //                 var item=salesExPro.manualCouponList[index];
+                  //                 // final isSelected = salesExecutiveProvider.selectedManualCoupons.contains(index); //check if selected
+                  //                 return GestureDetector(
+                  //                   onTap: () {
+                  //                     salesExPro.manualCouponSelection(index);
+                  //                   },
+                  //                   child: Container(
+                  //                     padding: const EdgeInsets.symmetric(
+                  //                         horizontal: 5, vertical: 8),
+                  //                     decoration: BoxDecoration(
+                  //                       color: whiteFFFF,
+                  //                       borderRadius: BorderRadius.circular(26),
+                  //                     ),
+                  //                     child: Container(
+                  //                       padding: const EdgeInsets.all(8),
+                  //                       decoration: BoxDecoration(
+                  //                         color: item.isSelected! ? blueF3FF : whiteFFFF,
+                  //                         borderRadius: BorderRadius.circular(8),
+                  //                         border: Border.all(
+                  //                             color: item.isSelected!
+                  //                                 ? blue8ED0
+                  //                                 : Colors.transparent),
+                  //                         boxShadow: const [
+                  //                           BoxShadow(
+                  //                             color: grey0D0D,
+                  //                             blurRadius: 1,
+                  //                             spreadRadius: 1,
+                  //                           ),
+                  //                         ],
+                  //                       ),
+                  //                       child: Column(
+                  //                         children: [
+                  //                           Container(
+                  //                             height: height / 13,
+                  //                             width: width,
+                  //                             decoration: BoxDecoration(
+                  //                               borderRadius: BorderRadius.circular(15),
+                  //                               image: const DecorationImage(
+                  //                                 image:
+                  //                                     AssetImage('assets/saleExecutive/manualCoupons.png'),
+                  //                                 fit: BoxFit.cover,
+                  //                               ),
+                  //                             ),
+                  //                             child: Column(
+                  //                               mainAxisSize: MainAxisSize.min,
+                  //                               children: [
+                  //                                 Padding(
+                  //                                   padding: const EdgeInsets.only(top: 18,left: 48),
+                  //                                   child: SizedBox(
+                  //                                     width: width*.15,
+                  //                                     child: Text_Widget(
+                  //                                         text: item.name,
+                  //                                         fontSize: 9,color: Colors.white,fontweight: FontWeight.w600,),
+                  //                                   ),
+                  //                                 ),
+                  //
+                  //                               ],
+                  //                             ),
+                  //                           ),
+                  //                           sizedBoxHT3,
+                  //                           Row(
+                  //                             children: [
+                  //                               Text_Widget(
+                  //                                   text: item.name,
+                  //                                   fontSize: font12),
+                  //                             ],
+                  //                           ),
+                  //                           sizedBoxHT3,
+                  //                           Row(
+                  //                             children: [
+                  //                               Text_Widget(
+                  //                                 text: '${item.price} AED',
+                  //                                 fontSize: font12,
+                  //                                 fontweight: wt500,
+                  //                               ),
+                  //                               sizedBoxWT5,
+                  //                               item.offer=="YES"?
+                  //                               TextLine_Widget(
+                  //                                   text: '${item.offerPrice} AED', fontSize: font11):const SizedBox()
+                  //                             ],
+                  //                           ),
+                  //
+                  //                         ],
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                 );
+                  //               },
+                  //             );
+                  //           }
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  //
+                  //   // Container(
+                  //   //   margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                  //   //   padding:
+                  //   //       const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  //   //   decoration: BoxDecoration(
+                  //   //     color: whiteFFFF,
+                  //   //     borderRadius: BorderRadius.circular(24),
+                  //   //   ),
+                  //   //   child: Column(
+                  //   //     children: [
+                  //   //       Row(
+                  //   //         children: [
+                  //   //           Text_Widget(
+                  //   //             text: 'Digital Coupons ',
+                  //   //             fontSize: font16,
+                  //   //             fontweight: wt500,
+                  //   //             color: blue3F9D,
+                  //   //           )
+                  //   //         ],
+                  //   //       ),
+                  //   //       GridView.builder(
+                  //   //         physics: NeverScrollableScrollPhysics(),
+                  //   //         shrinkWrap: true,
+                  //   //         itemCount: 4,
+                  //   //         gridDelegate:
+                  //   //             const SliverGridDelegateWithFixedCrossAxisCount(
+                  //   //           crossAxisCount: 2,
+                  //   //           mainAxisSpacing: 0,
+                  //   //           crossAxisSpacing: 0,
+                  //   //         ),
+                  //   //         itemBuilder: (context, index) {
+                  //   //           final isSelected = salesExecutiveProvider
+                  //   //               .selectedDigitalCoupons
+                  //   //               .contains(index);
+                  //   //           return GestureDetector(
+                  //   //             onTap: () {
+                  //   //               salesExecutiveProvider.toggleDigitalCoupon(index);
+                  //   //             },
+                  //   //             child: Container(
+                  //   //               padding: const EdgeInsets.symmetric(
+                  //   //                   horizontal: 8, vertical: 8),
+                  //   //               decoration: BoxDecoration(
+                  //   //                 color: whiteFFFF,
+                  //   //                 borderRadius: BorderRadius.circular(26),
+                  //   //               ),
+                  //   //               child: Container(
+                  //   //                 padding: const EdgeInsets.all(8),
+                  //   //                 decoration: BoxDecoration(
+                  //   //                   color: isSelected ? blueF3FF : whiteFFFF,
+                  //   //                   borderRadius: BorderRadius.circular(8),
+                  //   //                   border: Border.all(
+                  //   //                       color: isSelected
+                  //   //                           ? blue8ED0
+                  //   //                           : Colors.transparent),
+                  //   //                   boxShadow: const [
+                  //   //                     BoxShadow(
+                  //   //                       color: grey0D0D,
+                  //   //                       blurRadius: 1,
+                  //   //                       spreadRadius: 1,
+                  //   //                     ),
+                  //   //                   ],
+                  //   //                 ),
+                  //   //                 child: Column(
+                  //   //                   children: [
+                  //   //                     Container(
+                  //   //                       height: height / 13,
+                  //   //                       decoration: BoxDecoration(
+                  //   //                         borderRadius: BorderRadius.circular(15),
+                  //   //                         image: const DecorationImage(
+                  //   //                           image:
+                  //   //                               AssetImage('assets/coupen_Img.png'),
+                  //   //                           fit: BoxFit.cover,
+                  //   //                         ),
+                  //   //                       ),
+                  //   //                     ),
+                  //   //                     sizedBoxHT3,
+                  //   //                     Row(
+                  //   //                       children: [
+                  //   //                         Text_Widget(
+                  //   //                             text: '60 bottle + Cooler',
+                  //   //                             fontSize: font12),
+                  //   //                       ],
+                  //   //                     ),
+                  //   //                     sizedBoxHT3,
+                  //   //                     Row(
+                  //   //                       children: [
+                  //   //                         Text_Widget(
+                  //   //                           text: '420 AED',
+                  //   //                           fontSize: font12,
+                  //   //                           fontweight: wt500,
+                  //   //                         ),
+                  //   //                         sizedBoxWT5,
+                  //   //                         TextLine_Widget(
+                  //   //                             text: '425 AED', fontSize: font12)
+                  //   //                       ],
+                  //   //                     ),
+                  //   //                     sizedBoxHT3,
+                  //   //                     Row(
+                  //   //                       children: [
+                  //   //                         Text_Widget(
+                  //   //                           text: '10 Gallon Free',
+                  //   //                           fontSize: font10,
+                  //   //                           color: greenC759,
+                  //   //                         ),
+                  //   //                       ],
+                  //   //                     ),
+                  //   //                   ],
+                  //   //                 ),
+                  //   //               ),
+                  //   //             ),
+                  //   //           );
+                  //   //         },
+                  //   //       ),
+                  //   //       if (!salesExecutiveProvider.isCouponGenerated)
+                  //   //         PrimaryButton_Widget(
+                  //   //           text: "Generate Coupon",
+                  //   //           width: width,
+                  //   //           onPressed: () {
+                  //   //             salesExecutiveProvider.generateCoupon();
+                  //   //           },
+                  //   //         ),
+                  //   //       if (salesExecutiveProvider.isCouponGenerated) ...[
+                  //   //         Divider(
+                  //   //           color: greyEBEB,
+                  //   //         ),
+                  //   //         Text_Widget(
+                  //   //           text: "Generated Coupon",
+                  //   //           fontSize: 12,
+                  //   //           fontweight: FontWeight.w600,
+                  //   //           color: grey5454,
+                  //   //           textAlign: TextAlign.center,
+                  //   //         ),
+                  //   //         CouponListWidget(context)
+                  //   //       ],
+                  //   //     ],
+                  //   //   ),
+                  //   // ),
+                  // ],
+
+                  Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
+                    return Container(
+                      margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Payment Type',
+                                fontSize: font16,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          // Row(
+                          // mainAxisAlignment: MainAxisAlignment.start,
+                          // children: <Widget>[
+                          //   Transform.scale(
+                          //     scale: 1.3,
+                          //     child: Radio<String>(
+                          //       value: 'Cash',
+                          //       activeColor: blue8ED0,
+                          //       groupValue: value1.salesPaymentType,
+                          //       onChanged:(String? value){
+                          //         value1.setSelectedPaymentType(value);
+                          //       },
+                          //     ),
+                          //   ),
+                          //   Text_Widget(
+                          //     text: 'Cash',
+                          //     fontSize: font14,
+                          //     fontweight: wt600,
+                          //   ),
+                          //   sizedBoxWT50,
+                          //   Transform.scale(
+                          //     scale: 1.3,
+                          //     child: Radio<String>(
+                          //       value: 'Card',
+                          //       activeColor: blue8ED0,
+                          //       groupValue: value1.salesPaymentType,
+                          //       onChanged:(String? value){
+                          //         value1.setSelectedPaymentType(value);
+                          //       },
+                          //     ),
+                          //   ),
+                          //   Text_Widget(
+                          //     text: 'Card',
+                          //     fontSize: font14,
+                          //     fontweight: wt600,
+                          //   ),
+                          // ],
+                          //                         ),
+                          GridView.count(
+                            shrinkWrap: true,
+                            crossAxisCount: 2,
+                            childAspectRatio: 3.5,
+                            physics: const NeverScrollableScrollPhysics(),
+                            children: [
+                              buildPaymentCheckbox(context, 'Cash'),
+                              buildPaymentCheckbox(context, 'Card'),
+                              // buildPaymentCheckbox(context, 'Coupon'),
+                            ],
+                          ),
+                          if (value1.salesPaymentType.length > 1)
+                            Column(
+                              children: value1.salesPaymentType.map((payment) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(top:10),
+                                  child:  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(14.0),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: TextFormField(
+                                      controller: value1.salespaymentControllers[payment],
+                                      decoration: InputDecoration(
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                        hintText:  "$payment Amount",
+                                        hintStyle: TextStyle(
+                                            fontSize: font14, fontWeight: wt400, color: Colors.black54),
+                                        // hintText: hintText,
+                                        labelStyle: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                            fontSize: font14,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                        floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                                        border: const OutlineInputBorder(
+                                          // borderSide: BorderSide.none,
+                                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                                            borderSide: BorderSide(color: Colors.black12)
+                                        ),
+                                      ),
+                                      keyboardType: TextInputType.number,
+                                      validator: (String? value ) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Please enter Amount';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                        ],
+                      ),
+                    );
+                  }
+                  ),
+                  Container(
+                    margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      children: [
+                        sizedBoxHT3,
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Order Summary ',
+                              fontSize: font14,
+                              fontweight: wt500,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context32, provider, child) {
+                            final totalCount = provider.depositQuantity + provider.facilityQuantity;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (totalCount != 0)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Water ($totalCount)',
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text:
+                                          "${provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity)} AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (provider.depositQuantity != 0)
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Five Gallon - Deposit (${provider.depositQuantity})',
+                                        fontSize: font14,
+                                      ),
+                                      Text_Widget(
+                                        text:
+                                        '${(provider.depositQuantity * provider.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                      ),
+                                    ],
+                                  ),
+                                if (provider.facilityQuantity != 0)
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Five Gallon - Facility (${provider.facilityQuantity})',
+                                        fontSize: font14,
+                                      ),
+                                      Text_Widget(
+                                        text:
+                                        '0 AED',
+                                        fontSize: font14,
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context3, provider, child) {
+                              return  provider.petBottleList
+                                  .where((product) => product.isSelected)
+                                  .toList().isNotEmpty?
+                              Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(26)),
+                                      child: Text_Widget(
+                                        text: 'Other Items',
+                                        fontSize: font10,
+                                        color: blue3F9D,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ):const SizedBox.shrink();
+                            }
+                        ),
+                        sizedBoxHT5,
+                        // Consumer<SalesExecutiveProvider>(
+                        //     builder: (context3,provider,child) {
+                        //     return ListView.builder(
+                        //       shrinkWrap: true,
+                        //       itemCount:provider.petBottleList.where((product) => product.isSelected).length,
+                        //       itemBuilder: (BuildContext context55,int index) {
+                        //         var item=provider.petBottleList.where((product) => product.isSelected).toSet().toList()[index];
+                        //         return Padding(
+                        //           padding: const EdgeInsets.only(top: 5),
+                        //           child: Row(
+                        //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //             children: [
+                        //               Text_Widget(
+                        //                 text: "${item.productName}(${item.salesCount})",
+                        //                 fontSize: font14,
+                        //               ),
+                        //               Text_Widget(
+                        //                 text: "${item.price*item.salesCount} AED",
+                        //                 fontSize: font14,
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         );
+                        //       }
+                        //     );
+                        //   }
+                        // ),
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context3, provider, child) {
+                            return ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: provider.petBottleList
+                                  .where((product) => product.isSelected)
+                                  .toList().length,
+                              itemBuilder: (BuildContext context55, int index) {
+                                final item = provider.petBottleList
+                                    .where((product) => product.isSelected)
+                                    .toList()[index];
+                                final totalPrice = (item.price * item.salesCount).toStringAsFixed(2);
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "${item.productName} - Sale (${item.salesCount})",
+                                        fontSize: font14,
+                                      ),
+                                      Text_Widget(
+                                        text: "$totalPrice AED",
+                                        fontSize: font14,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context3,provider,child) {
+                              return ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount:provider.accessoriesList.where((product) => product.isSelected).length,
+                                  itemBuilder: (BuildContext context55,int index) {
+                                    var item=provider.accessoriesList.where((product) => product.isSelected).toSet().toList()[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: "${item.productName}-${item.plans}(${item.salesCount})",
+                                            // text: '60 bottle + Cooler Coupon',
+                                            fontSize: font14,
+                                          ),
+                                          Text_Widget(
+                                            text: item.plans == 'Facility'
+                                                ? '0 AED'
+                                                : "${item.price * item.salesCount} AED",
+                                            fontSize: font14,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }
+                              );
+                            }
+                        ),
+
+                        sizedBoxHT5,
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context3,provider,child) {
+                              return provider.manualCouponList.where((coupon) => coupon.isSelected!).isNotEmpty?
+                              ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount:provider.manualCouponList.where((coupon) => coupon.isSelected!).length,
+                                  itemBuilder: (BuildContext context55,int index) {
+                                    var item=provider.manualCouponList.where((coupon) => coupon.isSelected!).toSet().toList()[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: item.name,
+                                            fontSize: font14,
+                                          ),
+                                          Text_Widget(
+                                            text: "${item.price} AED",
+                                            fontSize: font14,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }
+                              ):const SizedBox();
+                            }
+                        ),
+
+                        sizedBoxHT5,
+                        const Divider(
+                          color: grey9B9B,
+                          thickness: 1,
+                        ),
+                        sizedBoxHT3,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Total ',
+                              fontSize: font14,
+                              fontweight: wt600,
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context56, provider, child) {
+                                  return Text_Widget(
+                                    text: '${provider.calculateOrderTotal().toStringAsFixed(2)} AED',
+                                    fontSize: font14,
+                                    fontweight: wt600,
+                                  );
+                                }
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  sizedBoxHT20,
+                  Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
+                      builder: (context23,provider,agreementPro,mainPro,child) {
+                        // provider.isContinueEnquiry=false;
+                        return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
+                            provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+                          child:provider.isContinueEnquiry?
+                          const SizedBox(
+                              height: 28,width: 28,
+                              child: CircularProgressIndicator(color: blue0DED,)):
+                          PrimaryButton_Widget(
+                              text: 'Submit',
+                              width: width / 1.1,
+                              onPressed: () async {
+                                bool hasValidationErrors = false;
+                                if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                  provider.showSnackbar(context, "Please select pet bottle sale type");
+                                  hasValidationErrors = true;
+                                }
+                                if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                  provider.showSnackbar(context, "Please select accessories sale type");
+                                  hasValidationErrors = true;
+                                }
+                                if (provider.salesPaymentType.isEmpty) {
+                                  provider.showSnackbar(context, "Please select payment type");
+                                  hasValidationErrors = true;
+                                }
+                                if (!hasValidationErrors) {
+                                  provider.continueEnquiryOn();
+                                  if (provider.isContinueEnquiry) {
+                                    mainPro.updateTabHome('Sales');
+                                    provider.addEnquiry(
+                                      context,
+                                      route,
+                                      region,
+                                      regionId,
+                                      userName,
+                                      userId,
+                                      userPhone,
+                                      docId,
+                                      'Continue',
+                                      fromWhere,
+                                      loginUserType,
+                                    );
+                                    await provider.addEnquiryFromContinue(
+                                      docId,
+                                      customerId,
+                                      loginUserType,
+                                    );
+                                    print("docId: $docId");
+
+                                    Future.delayed(const Duration(seconds: 2), () async {
+                                      final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
+                                      if (customerDetailsModel != null) {
+                                        final timestampMillis = DateTime.now().millisecondsSinceEpoch;
+                                        String billid = timestampMillis.toString();
+                                        await provider.enquiryToBillsFromContinue(
+                                          billid,
+                                          customerId,
+                                          loginUserType,
+                                          customerDetailsModel,
+                                        );
+                                        List<Map<String, dynamic>> items = [];
+
+                                        final totalCount = provider.depositQuantity + provider.facilityQuantity;
+                                        final totalWaterPrice =  provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity);
+                                        items.add({
+                                          'name': 'Water Price',
+                                          'type': 'Sale',
+                                          'quantity': totalCount,
+                                          'rate': '6.5',
+                                          'amount':totalWaterPrice.toString(),
+                                        });
+                                        final bottle = customerDetailsModel.fiveGallonBottle;
+
+                                        if (bottle.deposit != 0) {
+                                          final depositRate = provider.fiveGallonBottlePrice;
+                                          final depositAmount = bottle.deposit * depositRate;
+                                          print("Deposit Amount: $depositAmount");
+
+                                          items.add({
+                                            'name': 'Five Gallon Bottle',
+                                            'type': 'Deposit',
+                                            'quantity': bottle.deposit,
+                                            'rate': depositRate.toString(),
+                                            'amount': depositAmount.toString(),
+                                          });
+                                        }
+                                        // Add facility item
+                                        if (bottle.facility != 0) {
+                                          final facilityAmount = 0.0;
+
+                                          items.add({
+                                            'name': 'Five Gallon Bottle',
+                                            'type': 'Facility',
+                                            'quantity': bottle.facility,
+                                            'rate': '0.0',
+                                            'amount': facilityAmount.toString(),
+                                          });
+                                        }
+                                        // Add products
+                                        if (customerDetailsModel.products.isNotEmpty) {
+                                          customerDetailsModel.products.forEach((key, value) {
+                                            final planType = (value.plans == 'Sale' || value.plans == 'Facility')
+                                                ? value.plans
+                                                : 'Sale';
+                                            final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
+                                            final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
+                                            items.add({
+                                              'name': value.productName,
+                                              'type': value.productCategory != "Accessories" ? planType :value.plans,
+                                              'quantity': value.quantity,
+                                              'rate': rate,
+                                              'amount': amount.toString(),
+                                            });
+                                          });
+                                        }
+                                        // Add coupons
+                                        if (customerDetailsModel.coupons.isNotEmpty) {
+                                          customerDetailsModel.coupons.forEach((key, value) {
+                                            items.add({
+                                              'name': value.customerName,
+                                              'type': 'Sale',
+                                              'quantity': 1,
+                                              'rate': value.price?.toString() ?? '0.00',
+                                              'amount': value.price.toString(),
+                                            });
+                                          });
+                                        }
+                                        agreementPro.updateIndex(1);
+                                        agreementPro.updateAgreementGeneratedStatus(provider.accessoriesList);
+                                        double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
+                                        print("Total Amount: $totalAmount");
+
+                                        callNextReplacement(
+                                          AgreementReceiptScreenSE(
+                                            customerData: customerDetailsModel,
+                                            items: items,
+                                            totalAmount: totalAmount,
+                                            userId: userId,
+                                            userName: userName,
+                                            userPhone: userPhone,
+                                            region: region,
+                                            regionId: regionId,
+                                            route: route,
+                                            loginUserType: loginUserType,
+                                            docId:billid,
+                                          ),
+                                          context,
+                                        );
+
+                                      } else {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Customer details not found')),
+                                        );
+                                      }
+                                    });
+
+                                  }
+                                }
+                              }
+                          ),
+                        ):const SizedBox.shrink();
+                      }
+                  ),
+                  sizedBoxHT20,
+                ],
+              );
+            }
+        ),
+      ),
+    );
+  }
+}

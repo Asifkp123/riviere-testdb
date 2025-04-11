@@ -1213,7 +1213,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                 child: Consumer<SalesManProvider>(
                   builder: (context32,salesmanPro,child) {
                     return PrimaryButton_Widget(
-                      text: "Submit",
+                      text: "Home",
                       onPressed: () async {
                         final userData = await salesmanPro.getUserData();
                         if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){

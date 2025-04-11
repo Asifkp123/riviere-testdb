@@ -19,6 +19,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
+import '../../../../Salesman/views/customerScreen/widgets/customerSalesDetails_screen.dart';
 import '../../../models/customerDetailsModel.dart';
 import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
@@ -752,11 +753,11 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
                     print("enquiry id : ${customerData.enquiryId}");
+                    // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
 
-                    callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
-                    // Navigator.push(
-                    //     context, MaterialPageRoute(builder: (context) => SalesDetailsScreen(),
-                    //     ));
+                    callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
+
+
                   }else{
                     provider.updateNotRequiredFollowup(customerData);
                     finish(context);
