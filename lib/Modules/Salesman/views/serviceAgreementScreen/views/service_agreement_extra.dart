@@ -358,7 +358,7 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                               width: 7,
                                             ),
                                             Text_Widget(
-                                              text: "Download Agreement",
+                                              text: "Share Agreement",
                                               fontSize: 13,
                                               fontweight: wt500,
                                             )
