@@ -19,8 +19,10 @@ class SalesmanOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final customerData = enquiry??EnquiryModel.dummy();
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    print(customerData.customerCategory+"fddddddddddd");
     return Container(
       // height: height / 3.6,
       width: width / 1.08,
@@ -82,7 +84,8 @@ class SalesmanOrderCard extends StatelessWidget {
                 ),
               ),
                 const Spacer(),
-                customerData.dndStatus=="YES"?Row(
+                customerData.dndStatus=="YES"?
+                Row(
                  children: [
                    Icon(
                     Icons.remove_circle,
