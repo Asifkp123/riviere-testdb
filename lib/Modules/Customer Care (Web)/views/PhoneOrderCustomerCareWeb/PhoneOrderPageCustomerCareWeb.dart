@@ -71,6 +71,31 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                 ),
                 sizedBoxHT20,
                 Container(
+                  height: 70,
+                  width: 860,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 7, vertical: 13),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: TextFormField(
+                    controller: value.messageController,
+                    style: GoogleFonts.poppins(
+                      color: Colors.black,
+                      fontSize: 12,
+                    ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      hintText: "Customer Message",
+                      hintStyle: TextStyle(color: Colors.black),
+                      contentPadding: EdgeInsets.only(top: 0, left: 0),
+                    ),
+                  ),
+                ),
+                sizedBoxHT10,
+
+                Container(
                   width: 860,
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                   decoration: BoxDecoration(
@@ -270,30 +295,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                        AddOtherProductDropDown(region: region,),
 
                       // Customer message...
-                      sizedBoxHT10,
-                      Container(
-                        height: 70,
-                        width: width,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 13),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: TextFormField(
-                          controller: value.customerMessageController,
-                          style: GoogleFonts.poppins(
-                            color: Colors.black,
-                            fontSize: 12,
-                          ),
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            hintText: "Customer Message",
-                            hintStyle: TextStyle(color: Colors.black),
-                            contentPadding: EdgeInsets.only(top: 0, left: 0),
-                          ),
-                        ),
-                      ),
+
 
                       // urgent botton..........
                       sizedBoxHT20,
@@ -420,21 +422,26 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(
-                                  color: black0000.withAlpha(20),
+                            child: InkWell(
+                              onTap: () {
+                                back(context);
+                              },
+                              child: Container(
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(
+                                    color: black0000.withAlpha(20),
+                                  ),
                                 ),
-                              ),
-                              child: Center(
-                                child: Text_Widget(
-                                  text: "Cancel",
-                                  fontSize: font11,
-                                  fontweight: wt600,
-                                  color: blue3F9D,
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: "Cancel",
+                                    fontSize: font11,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  ),
                                 ),
                               ),
                             ),

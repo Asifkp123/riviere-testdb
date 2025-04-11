@@ -968,8 +968,8 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           (p) => p.productID == product.productId,
           orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
           );
-          print('asdfgdsavfvadf : ${matchedProduct.productName}'); // Debug print
-          print('product : ${matchedProduct.quantity}'); // Debug print
+          print('pname : ${matchedProduct.productName}'); // Debug print
+          print('product quantity : ${matchedProduct.quantity}'); // Debug print
 
           return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
           }(),
