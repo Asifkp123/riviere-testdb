@@ -272,8 +272,8 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["BUILDING_LOCATION"]=customerData.buildingLocation;
     cancelMap["REGION"]=customerData.region;
     cancelMap["FLOOR"]=customerData.floor;
-    cancelMap["ADDED_DATE"]=FieldValue.serverTimestamp();
-    cancelMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+    cancelMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
+    cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
     if(fromWhere=="PHONE_ORDER"){
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
@@ -1401,8 +1401,8 @@ notifyAgreementPdf(bool value){
        "REGION_ID": customerData.regionId,
        "ROOM_NUMBER": customerData.roomNumber,
        "FLOOR": customerData.floor,
-       "ADDED_DATE": FieldValue.serverTimestamp(),
-       "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+       "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": salesDetailsGrandTotal,
      });
    }

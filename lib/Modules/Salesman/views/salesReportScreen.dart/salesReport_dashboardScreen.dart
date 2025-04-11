@@ -16,6 +16,7 @@ import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/saleReportScreenController.dart';
+import '../../controllers/salesManProvider.dart';
 import '../../controllers/salesmanHomeScreenController.dart';
 import '../homeScreen/widgets/DigitalCouponSaleDetailsScreen.dart';
 import 'companyAdjustment.dart';
@@ -24,8 +25,8 @@ import 'coupon_book_sale_screen.dart';
 import 'maintenance_charge_screen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
-  String route;
-   salesReport_dashboardScreen({super.key,required this.route});
+  String route,userId;
+   salesReport_dashboardScreen({super.key,required this.route,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -58,19 +59,47 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.only(left: 12,top: 3),
-              height:height/17.5,
-              width: width/2.2,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:whiteFFFF,
-              ),
+            Consumer2<SalesManProvider,SaleReportScreenProvider>(
+                builder: (context23,salesManPro,reportPro,child) {
+                return InkWell(
+                  onTap: (){
+                    salesManPro.selectDateDialogue(
+                      context: context,
+                      lastDate: DateTime.now(),
+                      firstDate: DateTime(2015),
+                      initialDate:DateTime.now() ,
+                      iconColor: blue3F9D,
+                      onDateSelected: (DateTime selectedDate) async {
+                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                        reportPro.setDashboardDate(selectedDate);
+                        reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
 
-              child: CalendarTextfield_Widget(
-                label: 'From Date',
-                iconColor: black0000,
-              ),
+
+                      },
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.only(left: 12,top: 3),
+                    height:height/17.5,
+                    width: width/2.2,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color:whiteFFFF,
+                    ),
+
+                    child:Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text_Widget(text:reportPro.dashboardDateCt.text.isNotEmpty?reportPro.dashboardDateCt.text:"From Date", fontSize: font13),
+                        const SizedBox(width: 7,),
+                        const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                      ],
+                    ),
+
+                  ),
+                );
+              }
             ),
           ],
         ),
