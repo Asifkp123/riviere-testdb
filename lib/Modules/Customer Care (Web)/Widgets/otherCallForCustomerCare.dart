@@ -44,7 +44,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 height: height / 14,
                 width: width / 2,
                 child: TextFormField(
-                  controller: value14.customerMessageForCallOtherCT,
+                  controller: value14.messageController,
                   decoration: InputDecoration(
                     hintText: "Customer Message",
                     hintStyle: TextStyle(

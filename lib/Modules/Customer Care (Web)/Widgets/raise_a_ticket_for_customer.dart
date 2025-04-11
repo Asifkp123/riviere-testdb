@@ -176,7 +176,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     height: height / 14,
                     width: formElementWidth,
                     child: TextFormField(
-                      controller: value14.customerMessageController,
+                      controller: value14.messageController,
                       decoration: InputDecoration(
                         hintText: "Customer Message",
                         hintStyle: TextStyle(
@@ -239,7 +239,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       final result = await provider.addTicketToFirestore(
                         customerId: cusId,
                         complaintBrief: provider.briefForTicketsController.text,
-                        customerMessage: provider.customerMessageController.text,
+                        customerMessage: provider.messageController.text,
                       );
 
                       Navigator.pop(context);

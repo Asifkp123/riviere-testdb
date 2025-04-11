@@ -530,30 +530,41 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     children: [
 
                       sizedBoxHT20,
-                      Container(
-                        height: height / 23,
-                        width: width,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: "Order",
-                                fontSize: font11,
-                                fontweight: wt700,
-                                color: black1111,
-                              ),
-                              const Icon(Icons.keyboard_arrow_up_sharp)
-                            ],
+                      InkWell(
+                        onTap: () {
+                          provider.selectionOnProduct();
+                        },
+                        child: Container(
+                          height: height / 23,
+                          width: width,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Order",
+                                  fontSize: font11,
+                                  fontweight: wt700,
+                                  color: black1111,
+                                ),
+
+                                provider.isOrderclicked?
+                                const Icon(Icons.keyboard_arrow_up_sharp)
+                                    :
+                                const Icon(Icons.keyboard_arrow_down)
+
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       sizedBoxHT10,
+provider.isOrderclicked==true?
                       Container(
                         width: width,
                         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
@@ -750,33 +761,11 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 : const Text("No Products"),
                             sizedBoxHT10,
                             AddOtherProductDropDown(region: region),
-                            sizedBoxHT10,
-                            Container(
-                              height: 70,
-                              width: width,
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 13),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: TextFormField(
-                                controller: provider.customerMessageController,
-                                style: GoogleFonts.poppins(
-                                  color: Colors.black,
-                                  fontSize: 12,
-                                ),
-                                decoration: const InputDecoration(
-                                  border: InputBorder.none,
-                                  hintText: "Customer Message",
-                                  hintStyle: TextStyle(color: Colors.black),
-                                  contentPadding: EdgeInsets.only(top: 0, left: 0),
-                                ),
-                              ),
-                            ),
+
                             sizedBoxHT15,
                           ],
                         ),
-                      ),
+                      ):SizedBox(),
                       Row(
                         children: [
                           const Icon(
