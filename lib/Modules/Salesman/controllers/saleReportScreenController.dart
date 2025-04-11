@@ -426,5 +426,82 @@ class SaleReportScreenProvider with ChangeNotifier {
     }
   }
 
+double totalCardPayments=0;
+int totalCardPaymentsCount=0;
+  List<SalesReportModelForSe>filterSalesByCardList=[];
+  List<SalesReportModelForSe>salesByCardList=[];
+  fetchSalesByCardForSalesman(String userId,var startDate, var endDate) async {
+    filterSalesByCardList.clear();
+    salesByCardList.clear();
+     totalCardPayments=0;
+     totalCardPaymentsCount=0;
+    final QuerySnapshot snapshot;
+    final salesAmount = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .aggregate(sum('CARD'))
+        .get();
+
+    totalCardPayments = salesAmount.getSum('CARD') ?? 0;
+
+    final salesCount = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .where("CARD", isGreaterThan: 0)
+        .count()
+        .get();
+
+    totalCardPaymentsCount = salesCount.count ?? 0;
+
+    snapshot = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("CARD", isGreaterThan: 0)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+
+    if (snapshot.docs.isNotEmpty) {
+      filterSalesByCardList.clear();
+      salesByCardList.clear();
+      totalCardPayments=0;
+      totalCardPaymentsCount=0;
+      for (var element in snapshot.docs) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        DateTime saleDate = DateTime.now();
+        if (map['ADDED_BY_DATE'] != null) {
+          Timestamp timestamp = map['ADDED_BY_DATE'];
+          saleDate = timestamp.toDate();
+        }
+
+        salesByCardList.add(SalesReportModelForSe(
+            map["CUSTOMER_ID"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BILL_ID"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            map["FLOOR"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["REQUIRED_BOTTLES"] ?? 0,
+            map['PAYMENT_TYPE'] ?? [],
+            saleDate,
+            (map["CARD"] ?? 0).toDouble(),
+            0,
+            false,[]
+        ));
+      }
+      filterSalesByCardList = salesByCardList;
+      loadSalesReport(false);
+      notifyListeners();
+    } else {
+      loadSalesReport(false);
+      salesByCardList.clear();
+      filterSalesByCardList.clear();
+    }
+  }
+
 
 }

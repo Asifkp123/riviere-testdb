@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOnlineCouponScreen.dart';
@@ -179,23 +180,24 @@ class salesReport_dashboardScreen extends StatelessWidget {
             ],
           ),
         ),
-        InkWell(
-          onTap: (){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>salesByCardScreen()),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+            return InkWell(
+              onTap: (){
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+               callNext(salesByCardScreen(), context);
+               reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
+              },
+              child: Container_Widget(
+                backgroundColor:greenF0CC,
+                title: 'Sales By Card',
+                paymentData: "${reportPro.amountFormat(reportPro.totalSalesByCardAmount)}AED",
+                countData: reportPro.totalCountByCard.toString(),
+                textColor: green7100),
             );
-          },
-          child: Consumer<SaleReportScreenProvider>(
-              builder: (context22,reportPro,child) {
-                return Container_Widget(
-                  backgroundColor:greenF0CC,
-                  title: 'Sales By Card',
-                  paymentData: "${reportPro.amountFormat(reportPro.totalSalesByCardAmount)}AED",
-                  countData: reportPro.totalCountByCard.toString(),
-                  textColor: green7100);
-            }
-          ),
+          }
         ),
         // InkWell(
         //   onTap:(){

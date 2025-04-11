@@ -105,12 +105,16 @@ class salesByCardScreen extends StatelessWidget {
             ),
             sizedBoxHT5,
             if (value.isContainerVisible) SalesByCardDatePicker(),
-            const Container_Widget(
-                backgroundColor: greenF0CC,
-                title: 'Sales By Card',
-                paymentData: '170 AED',
-                countData: '20',
-                textColor: green7100),
+            Consumer<SaleReportScreenProvider>(
+              builder: (context21,reportPro,child) {
+                return  Container_Widget(
+                    backgroundColor: greenF0CC,
+                    title: 'Sales By Card',
+                    paymentData: '${reportPro.totalCardPayments}AED',
+                    countData: '20',
+                    textColor: green7100);
+              }
+            ),
             sizedBoxHT10,
             Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
