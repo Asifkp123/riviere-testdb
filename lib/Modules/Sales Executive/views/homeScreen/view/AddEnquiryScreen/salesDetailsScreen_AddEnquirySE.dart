@@ -1593,10 +1593,20 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       customerDetailsModel,
                                     );
                                     List<Map<String, dynamic>> items = [];
+
+                                    final totalCount = provider.depositQuantity + provider.facilityQuantity;
+                                    final totalWaterPrice =  provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity);
+                                    items.add({
+                                      'name': 'Water Price',
+                                      'type': 'Sale',
+                                      'quantity': totalCount,
+                                      'rate': '6.5',
+                                      'amount':totalWaterPrice.toString(),
+                                    });
                                     final bottle = customerDetailsModel.fiveGallonBottle;
 
                                     if (bottle.deposit != 0) {
-                                      final depositRate = provider.fiveGallonBottlePrice + provider.waterPrice;
+                                      final depositRate = provider.fiveGallonBottlePrice;
                                       final depositAmount = bottle.deposit * depositRate;
                                       print("Deposit Amount: $depositAmount");
 
@@ -1610,13 +1620,13 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     }
                                     // Add facility item
                                     if (bottle.facility != 0) {
-                                      final facilityAmount = bottle.facility * provider.waterPrice;
+                                      final facilityAmount = 0.0;
 
                                       items.add({
                                         'name': 'Five Gallon Bottle',
                                         'type': 'Facility',
                                         'quantity': bottle.facility,
-                                        'rate': provider.waterPrice.toString(),
+                                        'rate': '0.0',
                                         'amount': facilityAmount.toString(),
                                       });
                                     }
@@ -1626,13 +1636,13 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                             ? value.plans
                                             : 'Sale';
-                                        final amount = value.price * value.quantity;
-
+                                        final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
+                                        final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
                                         items.add({
                                           'name': value.productName,
-                                          'type': value.productCategory != "Accessories" ? planType : "Sale",
+                                          'type': value.productCategory != "Accessories" ? planType :value.plans,
                                           'quantity': value.quantity,
-                                          'rate': value.price?.toString() ?? '0.00',
+                                          'rate': rate,
                                           'amount': amount.toString(),
                                         });
                                       });

@@ -551,7 +551,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   if (customerData.fiveGallonBottle != null) {
                                     final bottle = customerData.fiveGallonBottle!;
                                     if (bottle.deposit != 0) {
-                                      final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
+                                      final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice);
                                       items.add({
                                         'name': 'Five Gallon Bottle',
                                         'type': 'Deposit',
@@ -562,12 +562,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     }
 
                                     if (bottle.facility != 0) {
-                                      final facilityAmount = bottle.facility *provider.waterPrice;
+                                      final facilityAmount = 0.0;
                                       items.add({
                                         'name': 'Five Gallon Bottle',
                                         'type': 'Facility',
                                         'quantity':customerData.fiveGallonBottle!.facility,
-                                        'rate': provider.waterPrice.toString(),
+                                        'rate': '0.0',
                                         'amount': facilityAmount.toString(),
                                       });
                                     }
@@ -575,12 +575,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   if(customerData.products.isNotEmpty){
                                     customerData.products.forEach((key, value) {
                                       final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                      final amount = value.price* value.quantity;
+                                      final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
+                                      final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
+
                                       items.add({
                                         'name': value.productName,
                                         'type': planType,
                                         'quantity': value.quantity,
-                                        'rate': value.price?.toString() ?? '0.00',
+                                        'rate': rate,
                                         'amount': amount.toString(),
                                       });
                                     });
@@ -639,7 +641,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     ),
                                     sizedBoxWT3,
                                     Text_Widget(
-                                      text: "Download Agreement",
+                                      text: "Share Agreement",
                                       fontSize: 13,
                                       fontweight: wt500,
                                     ),
@@ -695,10 +697,19 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   provider.downloadInvoiceLoaderOn();
                                   if(provider.isDownloadinginvoice){
                                     List<Map<String, dynamic>> items = [];
+                                    final totalCount = provider.depositQuantity + provider.facilityQuantity;
+                                    final totalWaterPrice =  provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity);
+                                    items.add({
+                                      'name': 'Water Price',
+                                      'type': 'Sale',
+                                      'quantity': totalCount,
+                                      'rate': '6.5',
+                                      'amount':totalWaterPrice.toString(),
+                                    });
                                     if (customerData.fiveGallonBottle != null) {
                                       final bottle = customerData.fiveGallonBottle!;
                                       if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
+                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice);
                                         items.add({
                                           'name': 'Five Gallon Bottle',
                                           'type': 'Deposit',
@@ -709,12 +720,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       }
 
                                       if (bottle.facility != 0) {
-                                        final facilityAmount = bottle.facility *provider.waterPrice;
+                                        final facilityAmount = 0.0;
                                         items.add({
                                           'name': 'Five Gallon Bottle',
                                           'type': 'Facility',
                                           'quantity':customerData.fiveGallonBottle!.facility,
-                                          'rate': provider.waterPrice.toString(),
+                                          'rate': '0.0',
                                           'amount': facilityAmount.toString(),
                                         });
                                       }
@@ -722,12 +733,13 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     if(customerData.products.isNotEmpty){
                                       customerData.products.forEach((key, value) {
                                         final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                        final amount = value.price* value.quantity;
+                                        final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
+                                        final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
                                         items.add({
                                           'name': value.productName,
                                           'type': planType,
                                           'quantity': value.quantity,
-                                          'rate': value.price?.toString() ?? '0.00',
+                                          'rate': rate,
                                           'amount': amount.toString(),
                                         });
                                       });
@@ -786,7 +798,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       ),
                                       sizedBoxWT3,
                                       Text_Widget(
-                                        text: "Download Invoice",
+                                        text: "Share Invoice",
                                         fontSize: 13,
                                         fontweight: wt500,
                                       ),
@@ -838,9 +850,19 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 4),
-                              child: Text_Widget(
-                                text: 'Water ($totalCount Item)',
-                                fontSize: font14,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Water ($totalCount Item)',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text:
+                                    "${provider.waterPrice*(deposit+facility)} AED",
+                                    fontSize: font14,
+                                  ),
+                                ],
                               ),
                             ),
 
@@ -870,7 +892,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     fontSize: font14,
                                   ),
                                   Text_Widget(
-                                    text: '${(facility * provider.waterPrice).toStringAsFixed(2)} AED',
+                                    text: '0.0 AED',
                                     fontSize: font14,
                                   ),
                                 ],
@@ -912,8 +934,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   text: "${item.productName}-${item.plans}(${item.quantity})",
                                   fontSize: font14,
                                 ),
+
                                 Text_Widget(
-                                  text: "${item.price*item.quantity} AED",
+                                  text: item.plans == 'Facility'
+                                      ? '0.0 AED'
+                                      : "${item.price*item.quantity} AED",
                                   fontSize: font14,
                                 ),
                               ],
