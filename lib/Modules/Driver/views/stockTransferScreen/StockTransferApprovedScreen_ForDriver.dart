@@ -115,7 +115,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                 radius: 7,
                               ),
                               sizedBoxWT5,
-                              Text_Widget(text: 'Route', fontSize: font12),
+                              Text_Widget(text:"Route or Executive", fontSize: font12),
                             ],
                           ),
                         ],
@@ -138,7 +138,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                         ],
                       ),
                       child: DropDownButton_Widget(
-                        items: ["All", 'Warehouse', 'Route'],
+                        items: ["All", 'Warehouse', "Route or Executive"],
                         label: 'All',
                         fontSize: 14,
                         textColor: black1111,
@@ -165,6 +165,13 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                     itemCount: value1.filteredApprovedLoadedList.length,
                     itemBuilder: (context, index) {
                       var item = value1.filteredApprovedLoadedList[index];
+
+                      bool isReceivingDriver = value1.currentStaffDetails?.
+                      staffRoute.contains(item.transferToRouteNumber) ?? false;
+                      bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                          item.addedByType == "Store Manager");
+                      bool isPendingTransfer = item.transferStatus == "Pending";
+
                       final bool isApproving =
                           value1.isItemBeingApproved(item.id ?? "");
 
@@ -208,11 +215,16 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                           ),
                                           sizedBoxWT5,
                                           Text_Widget(
-                                            text: item.transferTo ==
-                                                    "Sales Executive"
-                                                ? "Transfer To : ${item.executiveName ?? 'Executive'}"
-                                                : "Transfer To: Route ${item.routeNumber}",
-                                            fontSize: font16,
+                                            text: item.addedByType == "Driver"
+                                                ? (isReceivingDriver
+                                                ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                                : (item.transferTo == "Sales Executive"
+                                                ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                                : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                                : (item.transferTo == "Sales Executive"
+                                                ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                                : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                            fontSize: font15,
                                             fontweight: wt500,
                                           ),
                                         ],
@@ -333,6 +345,11 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                           value1.filteredApprovedLoadedAndUnloadedList[index];
                       final bool isApproving =
                           value1.isItemBeingApproved(item.id ?? "");
+                      bool isReceivingDriver = value1.currentStaffDetails?.
+                      staffRoute.contains(item.transferToRouteNumber) ?? false;
+                      bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                          item.addedByType == "Store Manager");
+                      bool isPendingTransfer = item.transferStatus == "Pending";
 
                       DateTime addedDate =
                           value1.getFormattedDateTime(item.addedDate);
@@ -374,11 +391,16 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                           ),
                                           sizedBoxWT5,
                                           Text_Widget(
-                                            text: item.transferTo ==
-                                                    "Sales Executive"
-                                                ? "Transfer To : ${item.executiveName ?? 'Executive'}"
-                                                : "Transfer To: Route ${item.routeNumber}",
-                                            fontSize: font16,
+                                            text: item.addedByType == "Driver"
+                                                ? (isReceivingDriver
+                                                ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                                : (item.transferTo == "Sales Executive"
+                                                ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                                : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                                : (item.transferTo == "Sales Executive"
+                                                ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                                : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                            fontSize: font15,
                                             fontweight: wt500,
                                           ),
                                         ],
@@ -485,6 +507,12 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                     itemBuilder: (context, index) {
                       var item = value1.filteredApprovedUnloadedList[index];
 
+                      bool isReceivingDriver = value1.currentStaffDetails?.
+                      staffRoute.contains(item.transferToRouteNumber) ?? false;
+                      bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                          item.addedByType == "Store Manager");
+                      bool isPendingTransfer = item.transferStatus == "Pending";
+
                       DateTime addedDate =
                           value1.getFormattedDateTime(item.addedDate);
                       String formattedDate = value1.formatDateForUI(addedDate);
@@ -525,11 +553,16 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                           ),
                                           sizedBoxWT5,
                                           Text_Widget(
-                                            text: item.transferTo ==
-                                                    "Sales Executive"
-                                                ? "Transfer To : ${item.executiveName ?? 'Executive'}"
-                                                : "Transfer To: Route ${item.routeNumber}",
-                                            fontSize: font16,
+                                            text: item.addedByType == "Driver"
+                                                ? (isReceivingDriver
+                                                ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                                : (item.transferTo == "Sales Executive"
+                                                ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                                : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                                : (item.transferTo == "Sales Executive"
+                                                ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                                : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                            fontSize: font15,
                                             fontweight: wt500,
                                           ),
                                         ],
@@ -786,6 +819,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
                 child: Text(
                   value,
                   style: TextStyle(fontSize: font12),
+                  overflow: TextOverflow.ellipsis,
                 ),
               );
             }).toList(),

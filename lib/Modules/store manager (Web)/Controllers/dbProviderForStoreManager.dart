@@ -32,6 +32,8 @@ class DBProviderForStoreManager with ChangeNotifier {
       _storeOperators = querySnapshot.docs.map((doc) {
         final data = doc.data();
         return StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
             data['STAFF_REGION'] ?? '',
@@ -76,6 +78,8 @@ class DBProviderForStoreManager with ChangeNotifier {
       _storeOperators = querySnapshot.docs.map((doc) {
         final data = doc.data();
         return StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
             data['STAFF_REGION'] ?? '',
