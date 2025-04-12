@@ -12,6 +12,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../modalClass/modalClass.dart';
+import '../../modalClass/staffModel.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
@@ -212,8 +213,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   // add Customer .............
-  Future<void> addCustomersBySalesManager() async {
-    String customerId = DateTime
+  Future<void> addCustomersBySalesManager(String addedname,String addedphone,String addedRegion) async {
+    String customerId ="SM"+DateTime
         .now()
         .millisecondsSinceEpoch
         .toString();
@@ -221,11 +222,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Map<String, dynamic> addCustomerDetails = {
       "CUSTOMER_ID": customerId,
-      "ADDED_BY_NAME": 'sreerag',
+      "ADDED_BY_NAME": addedname,
       "ADDED_ADMIN_TYPE": 'SalesManager',
-      "ADDED_BY_PHONE": '799123123',
+      "ADDED_BY_PHONE": addedphone,
       "BOTTLE_PRICE": '6.5',
-      "REGION": 'DUBAI',
+      "REGION": addedRegion,
       "SAME_AS_MOBILE": isSameAsMobileTwo ? "YES" : "NO",
       "REGION_ID": '',
       "CUSTOMER_STATUS": 'ACTIVE',
@@ -372,7 +373,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   // validate Building ............
-  void validateAndSave(BuildContext context) async {
+  void validateAndSave(BuildContext context,String addedName,String addedPhone,String addedRegion) async {
     if (
         customerBuildingLocationController.text.isEmpty
         ) {
@@ -398,7 +399,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     );
   }
 
-  void validateAndSaveNormal(BuildContext context) async {
+  void validateAndSaveNormal(BuildContext context,String addedName,String addedPhone,String addedRegion) async {
     if (customerName.text.isEmpty ||
         customerMobileNumber.text.isEmpty ||
         customerLocationController.text.isEmpty ||
@@ -415,7 +416,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       return;
     }
 
-    await addCustomersBySalesManager();
+    await addCustomersBySalesManager(addedName,addedPhone,addedRegion);
     clearAllCustomerData();
     back(context);
 
@@ -1341,6 +1342,26 @@ class SalesManagerMainProvider with ChangeNotifier {
 
 
 
+  List<StaffModel> salesManagerList = [];
+  Future<StaffModel?> fetchSalesManagerDetails() async {
+    final QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+        .get();
+
+    salesManagerList = snapshot.docs
+        .map((doc) => StaffModel.fromMap(doc.data() as Map<String, dynamic>))
+        .toList();
+
+    // Optional: Print to verify
+    for (var staff in salesManagerList) {
+      print('Name: ${staff.name}');
+      print('Phone: ${staff.phoneNumber}');
+      print('Region: ${staff.region}');
+
+      print('----------------------');
+    }
+  }
 
 
 }
