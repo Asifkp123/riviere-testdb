@@ -498,143 +498,143 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                 ),
               );
             }),
+            // Container(
+            //   width: double.infinity,
+            //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            //   margin: const EdgeInsets.symmetric(horizontal: 16),
+            //   decoration: BoxDecoration(
+            //     color: whiteFFFF,
+            //     borderRadius: BorderRadius.circular(16),
+            //     boxShadow: [
+            //       BoxShadow(
+            //         color: grey.withOpacity(0.1),
+            //         spreadRadius: 0.5,
+            //         blurRadius: 1,
+            //         offset: const Offset(0, 1),
+            //       ),
+            //     ],
+            //   ),
+            //   child: Column(
+            //     crossAxisAlignment: CrossAxisAlignment.start,
+            //     children: [
+            //       Align(
+            //         alignment: Alignment.center,
+            //         child: Text_Widget(
+            //           text: " Update Next Follow-Up",
+            //           fontSize: font15,
+            //           fontweight: wt600,
+            //         ),
+            //       ),
+            //       sizedBoxHT15,
+            //       Padding(
+            //         padding: const EdgeInsets.only(left: 8.0),
+            //         child: Text_Widget(
+            //           text: "Next Follow Up Date",
+            //           color: grey5454,
+            //           fontSize: font14,
+            //           fontweight: wt400,
+            //         ),
+            //       ),
+            //       Column(
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           Consumer<SalesExecutiveProvider>(
+            //             builder: (context24,provider,child) {
+            //               return TextFormField(
+            //                 readOnly: true,
+            //                 onTap: () => provider.followupPickDate(context,DateTime.now()),
+            //                 controller: provider.enquiryCustomerFollowUpDateCt, //
+            //                 style: const TextStyle(
+            //                     fontWeight: FontWeight.w400, fontSize: 14),
+            //                 decoration: InputDecoration(
+            //                   fillColor: Colors.grey[200],
+            //                   filled: true,
+            //                   hintText: provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty?provider.enquiryCustomerFollowUpDateCt.text:'Select Date',
+            //                   suffixIcon: const Icon(
+            //                     Icons.calendar_month_outlined,
+            //                     color: Colors.black,
+            //                   ),
+            //                   border: OutlineInputBorder(
+            //                     borderSide: BorderSide.none,
+            //                     borderRadius: BorderRadius.circular(14),
+            //                   ),
+            //                 ),
+            //               );
+            //             }
+            //           ),
+            //         ],
+            //       ),
+            //       sizedBoxHT10,
+            //       Padding(
+            //         padding: const EdgeInsets.only(left: 8.0),
+            //         child: Text_Widget(
+            //           text: "Remark",
+            //           color: grey5454,
+            //           fontSize: font14,
+            //           fontweight: wt400,
+            //         ),
+            //       ),
+            //       Consumer<SalesExecutiveProvider>(
+            //         builder: (context23,provider,child) {
+            //           return TextField(
+            //             controller: provider.enquiryCustomerRemarkCt,
+            //             keyboardType:TextInputType.multiline,
+            //             maxLines: null,
+            //             decoration: InputDecoration(
+            //               fillColor: whiteF4F4,
+            //               filled: true,
+            //               hintStyle: TextStyle(
+            //                   color: grey5454, fontSize: 14, fontWeight: wt400),
+            //               hintText: ' Remark',
+            //               border: OutlineInputBorder(
+            //                   borderSide: BorderSide.none,
+            //                   borderRadius: BorderRadius.circular(14)),
+            //             ),
+            //           );
+            //         }
+            //       ),
+            //       sizedBoxHT10,
+            //       Row(
+            //         children: [
+            //           Expanded(
+            //               child: Consumer<SalesExecutiveProvider>(
+            //                   builder: (context24,provider,child) {
+            //                   return SecondaryButton_Widget(
+            //                       text: 'Clear',
+            //                       onPressed: () {
+            //                         provider.clearPickUpControllers();
+            //                       });
+            //                 }
+            //               )),
+            //           sizedBoxWT10,
+            //           Expanded(
+            //               child: Consumer<SalesExecutiveProvider>(
+            //                 builder: (context24,provider,child) {
+            //                   return PrimaryButton_Widget(
+            //                       text: 'Update',
+            //                       onPressed: () {
+            //                         if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
+            //                           provider.updateFollowUpHistory(customerData,context);
+            //                         }else{
+            //                           ScaffoldMessenger.of(context).showSnackBar(
+            //                             const SnackBar(
+            //                                backgroundColor: Colors.red,
+            //                                 content: Text('Please select date')),
+            //                           );
+            //                         }
+            //
+            //                   });
+            //                 }
+            //               ))
+            //         ],
+            //       )
+            //     ],
+            //   ),
+            // ),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: grey.withOpacity(0.1),
-                    spreadRadius: 0.5,
-                    blurRadius: 1,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Align(
-                    alignment: Alignment.center,
-                    child: Text_Widget(
-                      text: " Update Next Follow-Up",
-                      fontSize: font15,
-                      fontweight: wt600,
-                    ),
-                  ),
-                  sizedBoxHT15,
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: Text_Widget(
-                      text: "Next Follow Up Date",
-                      color: grey5454,
-                      fontSize: font14,
-                      fontweight: wt400,
-                    ),
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Consumer<SalesExecutiveProvider>(
-                        builder: (context24,provider,child) {
-                          return TextFormField(
-                            readOnly: true,
-                            onTap: () => provider.followupPickDate(context,DateTime.now()),
-                            controller: provider.enquiryCustomerFollowUpDateCt, //
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w400, fontSize: 14),
-                            decoration: InputDecoration(
-                              fillColor: Colors.grey[200],
-                              filled: true,
-                              hintText: provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty?provider.enquiryCustomerFollowUpDateCt.text:'Select Date',
-                              suffixIcon: const Icon(
-                                Icons.calendar_month_outlined,
-                                color: Colors.black,
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                          );
-                        }
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: Text_Widget(
-                      text: "Remark",
-                      color: grey5454,
-                      fontSize: font14,
-                      fontweight: wt400,
-                    ),
-                  ),
-                  Consumer<SalesExecutiveProvider>(
-                    builder: (context23,provider,child) {
-                      return TextField(
-                        controller: provider.enquiryCustomerRemarkCt,
-                        keyboardType:TextInputType.multiline,
-                        maxLines: null,
-                        decoration: InputDecoration(
-                          fillColor: whiteF4F4,
-                          filled: true,
-                          hintStyle: TextStyle(
-                              color: grey5454, fontSize: 14, fontWeight: wt400),
-                          hintText: ' Remark',
-                          border: OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                              borderRadius: BorderRadius.circular(14)),
-                        ),
-                      );
-                    }
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    children: [
-                      Expanded(
-                          child: Consumer<SalesExecutiveProvider>(
-                              builder: (context24,provider,child) {
-                              return SecondaryButton_Widget(
-                                  text: 'Clear',
-                                  onPressed: () {
-                                    provider.clearPickUpControllers();
-                                  });
-                            }
-                          )),
-                      sizedBoxWT10,
-                      Expanded(
-                          child: Consumer<SalesExecutiveProvider>(
-                            builder: (context24,provider,child) {
-                              return PrimaryButton_Widget(
-                                  text: 'Update',
-                                  onPressed: () {
-                                    if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
-                                      provider.updateFollowUpHistory(customerData,context);
-                                    }else{
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                           backgroundColor: Colors.red,
-                                            content: Text('Please select date')),
-                                      );
-                                    }
-
-                              });
-                            }
-                          ))
-                    ],
-                  )
-                ],
-              ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              margin: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 5),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(16),
@@ -706,11 +706,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 8,),
             Container(
               padding: const EdgeInsets.only(
                 left: 16.0,
               ),
-              margin: EdgeInsets.symmetric(
+              margin: const EdgeInsets.symmetric(
                 horizontal: 15,
               ),
               height: height / 18.7,
@@ -756,7 +757,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     print("customerId id : ${customerData.customerId}");
                     // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
 
-                    callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
+                    callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '', customerCategory: customerData.classification,), context);
 
 
                   }else{

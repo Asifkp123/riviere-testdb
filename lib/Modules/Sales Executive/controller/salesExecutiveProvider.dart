@@ -705,6 +705,7 @@ fetchCustomerCategory(){
     String enquiryId="";
     String recentlyAdded="NO";
     String customerId="";
+    final userData = await getUserData();
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
@@ -783,7 +784,7 @@ if(addedType=="Continue"){
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -838,7 +839,7 @@ if(addedType=="Continue"){
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -998,6 +999,7 @@ if(fromWhere == "NEW"){
     String enquiryId="";
     String recentlyAdded="NO";
     String customerId="";
+    final userData = await getUserData();
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
@@ -1076,7 +1078,7 @@ if(fromWhere == "NEW"){
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -1128,10 +1130,11 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
+
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -1477,8 +1480,9 @@ if(fromWhere == "NEW"){
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["TOTAL_AMOUNT"]=calculateOrderTotal();
-      enquiryMap["PAYMENT_TYPE"]=salesPaymentType.isEmpty?"CASH":salesPaymentType;
-      enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
+    enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
+
+    enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
       double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
@@ -1539,6 +1543,8 @@ if(fromWhere == "NEW"){
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
+
     notifyListeners();
   }
   enquiryToBillsFromContinue(String key,String customerId,CustomerDetailsModel customerData) async {
@@ -1597,6 +1603,10 @@ if(fromWhere == "NEW"){
       };
     }
     salesMap["PRODUCTS"]=productsMap;
+    salesMap["CASH"]=0;
+    salesMap["CREDIT"]=0;
+    salesMap["CARD"]=0;
+    salesMap["COUPON"]=0;
      if(customerData.classification=="Corporate Customer"){
        salesMap["CREDIT"] = calculateOrderTotal();
      } else{
@@ -1624,10 +1634,6 @@ if(fromWhere == "NEW"){
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
       "ADDED_ADMIN_TYPE": userData["job_role"] ?? "",
       "ADDED_BY_DESIGNATION": userData["job_role"] ?? "",
-      "CASH": 0,
-      "CREDIT": 0,
-      "CARD": 0,
-      "COUPON": 0,
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": (depositQuantity+facilityQuantity),
       "LAST_SERVICE_QUANTITY": (depositQuantity+facilityQuantity),

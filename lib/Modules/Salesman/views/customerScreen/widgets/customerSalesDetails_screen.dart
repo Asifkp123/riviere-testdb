@@ -20,9 +20,9 @@ import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/sales
 
 class CustomerSalesDetailsScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
-  String docId,fromAddedEnquiry;
+  String docId,fromAddedEnquiry,customerCategory;
    CustomerSalesDetailsScreen({super.key,required this.docId,required this.userId,required this.userName,
-    required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
+    required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.customerCategory,});
 
   @override
   Widget build(BuildContext context) {
@@ -1142,7 +1142,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                   // ],
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                    return Container(
+                    return customerCategory!="Corporate Customer"?
+                      Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                       decoration: BoxDecoration(
@@ -1265,7 +1266,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                             ),
                         ],
                       ),
-                    );
+                    ):const SizedBox.shrink();
                   }
                   ),
                   Container(
@@ -1548,7 +1549,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   provider.showSnackbar(context, "Please select accessories sale type");
                                   hasValidationErrors = true;
                                 }
-                                if (provider.salesPaymentType.isEmpty) {
+                                if (provider.salesPaymentType.isEmpty&&customerCategory!="Corporate Customer") {
                                   provider.showSnackbar(context, "Please select payment type");
                                   hasValidationErrors = true;
                                 }
@@ -1560,7 +1561,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                     await provider.addEnquiryFromContinue(docId,customerId,);
                                     print("docId: $docId");
 
-                                    Future.delayed(const Duration(seconds: 2), () async {
+                                    Future.delayed(const Duration(seconds: 3), () async {
                                       final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
                                       if (customerDetailsModel != null) {
                                         final timestampMillis = DateTime.now().millisecondsSinceEpoch;

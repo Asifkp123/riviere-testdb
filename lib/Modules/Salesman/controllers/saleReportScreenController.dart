@@ -34,6 +34,12 @@ class SaleReportScreenProvider with ChangeNotifier {
     filterSalesByCardList[index].isExpandedList=!filterSalesByCardList[index].isExpandedList;
     notifyListeners();
   }
+  paymentByCardListCollapse(){
+for(var element in filterSalesByCardList){
+  element.isExpandedList=false;
+}    notifyListeners();
+  }
+
   TextEditingController salesByCardDateCt = TextEditingController(
     text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
   );
@@ -561,6 +567,12 @@ int totalCardPaymentsCount=0;
     filterPenaltyReportList[index].isExpandedList=!filterPenaltyReportList[index].isExpandedList;
     notifyListeners();
   }
+  paymentPenaltyCollapse(){
+    for(var item in filterPenaltyReportList){
+      item.isExpandedList=false;
+    }
+    notifyListeners();
+  }
   Future<void> fetchPenaltyReportForSalesman(
       String userId,
       DateTime startDate,
@@ -648,6 +660,129 @@ int totalCardPaymentsCount=0;
 
   searchPenaltyReport(String query){
     filterPenaltyReportList = penaltyReportList.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+
+  double totalCorporatePayments=0;
+  int totalTotalCorporatePaymentsCount=0;
+  List<SalesReportModelForSe>filterCorporateReportList=[];
+  List<SalesReportModelForSe>corporateReportList=[];
+  bool isLoadingCorporatePayments=false;
+  notifyCorporatePaymentsLoader(bool value){
+    isLoadingPenaltyPayments=value;
+    notifyListeners();
+  }
+  TextEditingController salesCorporateDateCt = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  setSalesCorporateDateDefault(DateTime date){
+    salesCorporateDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  paymentCorporateExpand(int index){
+    filterCorporateReportList[index].isExpandedList=!filterCorporateReportList[index].isExpandedList;
+    notifyListeners();
+  }
+  paymentCorporateCollapse(){
+for(var item in filterCorporateReportList){
+  item.isExpandedList=false;
+}
+    notifyListeners();
+  }
+
+  Future<void> fetchCorporateReportForSalesman(
+      String userId,
+      DateTime startDate,
+      DateTime endDate
+      ) async {
+    try {
+      // Start loading state
+      notifyCorporatePaymentsLoader(true);
+
+      // Clear lists at beginning of function
+      filterCorporateReportList.clear();
+      corporateReportList.clear();
+      totalCorporatePayments = 0;
+      totalTotalCorporatePaymentsCount = 0;
+
+      // Get total card payment amount
+      final salesAmount = await  db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("CREDIT", isGreaterThan: 0)
+          .aggregate(sum('CREDIT'))
+          .get();
+      totalCorporatePayments = salesAmount.getSum('CREDIT') ?? 0;
+
+      // Get total card payment count
+      final salesCount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("CREDIT", isGreaterThan: 0)
+          .count()
+          .get();
+
+      totalTotalCorporatePaymentsCount = salesCount.count ?? 0;
+      notifyListeners();
+
+      // Get detailed card payment data
+      final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("CREDIT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+
+          DateTime saleDate = DateTime.now();
+          if (map['ADDED_BY_DATE'] != null) {
+            Timestamp timestamp = map['ADDED_BY_DATE'];
+            saleDate = timestamp.toDate();
+          }
+
+          corporateReportList.add(SalesReportModelForSe(
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BILL_ID"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["FLOOR"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["DSR_BOTTLES"] ?? 0,
+              map['PAYMENT_TYPE'] ?? [],
+              saleDate,
+              (map["CREDIT"] ?? 0).toDouble(),
+              0,
+              false,
+              []
+          ));
+        }
+
+        filterCorporateReportList = List.from(corporateReportList);
+      }
+    } catch (e) {
+      print("Error fetching card sales: $e");
+    } finally {
+      notifyCorporatePaymentsLoader(false);
+      notifyListeners();
+    }
+  }
+
+  searchCorporateReport(String query){
+    filterCorporateReportList = corporateReportList.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
         element.customerType.toLowerCase().contains(query.toLowerCase()) ||
         element.customerName.toLowerCase().contains(query.toLowerCase()) ||

@@ -1147,7 +1147,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                 // ],
 
                 Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                    return Container(
+                    return value1.currentIndexName != "Corporate Customer"?
+                      Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                       decoration: BoxDecoration(
@@ -1270,7 +1271,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             ),
                         ],
                       ),
-                    );
+                    ):const SizedBox.shrink();
                   }
                 ),
                 Container(
@@ -1553,7 +1554,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               provider.showSnackbar(context, "Please select accessories sale type");
                               hasValidationErrors = true;
                             }
-                            if (provider.salesPaymentType.isEmpty) {
+                            if (provider.salesPaymentType.isEmpty&&provider.currentIndexName != "Corporate Customer") {
                               provider.showSnackbar(context, "Please select payment type");
                               hasValidationErrors = true;
                             }
@@ -1692,6 +1693,43 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                     ):const SizedBox.shrink();
                   }
+                ),
+                sizedBoxHT20,
+                Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
+                    builder: (context23,provider,agreementPro,mainPro,child) {
+                      // provider.isContinueEnquiry=false;
+                      return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
+                          provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+                        child:provider.isContinueEnquiry?
+                        const SizedBox(
+                            height: 28,width: 28,
+                            child: CircularProgressIndicator(color: blue0DED,)):
+                        PrimaryButton_Widget(
+                            text: 'Get OTP',
+                            width: width / 1.1,
+                            onPressed: () async {
+                              bool hasValidationErrors = false;
+                              if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                provider.showSnackbar(context, "Please select pet bottle sale type");
+                                hasValidationErrors = true;
+                              }
+                              if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                provider.showSnackbar(context, "Please select accessories sale type");
+                                hasValidationErrors = true;
+                              }
+                              if (provider.salesPaymentType.isEmpty) {
+                                provider.showSnackbar(context, "Please select payment type");
+                                hasValidationErrors = true;
+                              }
+                              if (!hasValidationErrors) {
+
+                              }
+                            }
+                        ),
+                      ):const SizedBox.shrink();
+                    }
                 ),
                 sizedBoxHT20,
               ],

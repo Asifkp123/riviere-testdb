@@ -188,6 +188,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 reportPro.setSalesByCardDefault(day);
+                reportPro.paymentByCardListCollapse();
                reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
                 callNext(salesByCardScreen(userId: userId,), context);
               },
@@ -237,20 +238,30 @@ class salesReport_dashboardScreen extends StatelessWidget {
         //       countData: '40',
         //       textColor: yellowB500),
         // ),
-        InkWell(
-          onTap:(){
-         callNext(CorporateCustomersScreenSM(), context);
-            },
-          child: Consumer<SaleReportScreenProvider>(
-              builder: (context22,reportPro,child) {
-                return Container_Widget(
-                  backgroundColor:violetCCF0,
-                  title: 'Corporate Customers',
-                  paymentData:"${reportPro.amountFormat(reportPro.totalSalesByCorporateCustomers)}AED",
-                  countData: reportPro.totalSalesByCorporateCustomersCount.toString(),
-                  textColor: violet2E9E);
-            }
-          ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap:(){
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.paymentCorporateCollapse();
+                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+             callNext(CorporateCustomersScreenSM(userId: userId,), context);
+                },
+              child: Consumer<SaleReportScreenProvider>(
+                  builder: (context22,reportPro,child) {
+                    return Container_Widget(
+                      backgroundColor:violetCCF0,
+                      title: 'Corporate Customers',
+                      paymentData:"${reportPro.amountFormat(reportPro.totalSalesByCorporateCustomers)}AED",
+                      countData: reportPro.totalSalesByCorporateCustomersCount.toString(),
+                      textColor: violet2E9E);
+                }
+              ),
+            );
+          }
         ),
         // InkWell(
         //   onTap:(){
@@ -334,8 +345,9 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 DateTime day = DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                reportPro.setSalesPenaltyDateDefault(day);
-                reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
+                reportPro.paymentPenaltyCollapse();
+                reportPro.setSalesCorporateDateDefault(day);
+                reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
               callNext(PenaltyScreen(userId:userId,), context);
                 },
               child: Consumer<SaleReportScreenProvider>(
