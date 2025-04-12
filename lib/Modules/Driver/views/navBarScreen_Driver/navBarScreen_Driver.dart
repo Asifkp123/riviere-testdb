@@ -214,7 +214,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                           scale: 2.2,
                           'assets/icons/inventory_Icon.png'),
                     ),
-                    label: 'Inventory',
+                    label: 'Transfer Report',
                   ),
                 ],
               ),

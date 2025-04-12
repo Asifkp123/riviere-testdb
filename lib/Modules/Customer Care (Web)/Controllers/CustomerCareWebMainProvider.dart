@@ -1244,6 +1244,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ),
         );
         break;
+      case 'five gallon bottle':
+        selectedProduct=fiveGallonListNew.firstWhere(
+              (product) =>product.productName==productName ,
+              orElse: ()=>NewProduct(
+                  productId: "",
+                  productName: productName,
+                  productCategoryName: "",
+                  productCategoryId: "",
+                  productImage: "",
+                  productDescription: "",
+                  addedBy: "",
+                  addedByName: "",
+                  addedTime: DateTime.now(),
+                  productPrices: {}
+              )
+        );
     }
 
     if (selectedProduct!.productId.isNotEmpty) {
@@ -1290,7 +1306,215 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('Product $productName not found in $category');
     }
   }
+  void updateProductPricesForRegion(String newRegion, AdminProvider adminProvider) {
+    // Update prices for all products in selectedProductsForCC
+    for (int i = 0; i < selectedProductsForCC.length; i++) {
+      SelectedProduct product = selectedProductsForCC[i];
 
+      // Find the original product data based on category
+      NewProduct? originalProduct;
+      switch (product.productCategory.toLowerCase()) {
+        case 'five gallon bottle':
+          originalProduct = fiveGallonListNew.firstWhere(
+                (p) => p.productId == product.productID,
+            orElse: () => NewProduct(
+              productId: '',
+              productName: '',
+              productCategoryName: '',
+              productCategoryId: '',
+              productImage: '',
+              productDescription: '',
+              addedBy: '',
+              addedByName: '',
+              addedTime: DateTime.now(),
+              productPrices: {},
+            ),
+          );
+          break;
+        case 'coupons':
+          originalProduct = couponsListNew.firstWhere(
+                (p) => p.productId == product.productID,
+            orElse: () => NewProduct(
+              productId: '',
+              productName: '',
+              productCategoryName: '',
+              productCategoryId: '',
+              productImage: '',
+              productDescription: '',
+              addedBy: '',
+              addedByName: '',
+              addedTime: DateTime.now(),
+              productPrices: {},
+            ),
+          );
+          break;
+        case 'accessories':
+          originalProduct = accessoriesListNew.firstWhere(
+                (p) => p.productId == product.productID,
+            orElse: () => NewProduct(
+              productId: '',
+              productName: '',
+              productCategoryName: '',
+              productCategoryId: '',
+              productImage: '',
+              productDescription: '',
+              addedBy: '',
+              addedByName: '',
+              addedTime: DateTime.now(),
+              productPrices: {},
+            ),
+          );
+          break;
+        case 'pet bottles':
+          originalProduct = petBottlesListNew.firstWhere(
+                (p) => p.productId == product.productID,
+            orElse: () => NewProduct(
+              productId: '',
+              productName: '',
+              productCategoryName: '',
+              productCategoryId: '',
+              productImage: '',
+              productDescription: '',
+              addedBy: '',
+              addedByName: '',
+              addedTime: DateTime.now(),
+              productPrices: {},
+            ),
+          );
+          break;
+      }
+
+      if (originalProduct != null && originalProduct.productId.isNotEmpty) {
+        // Get price for new region
+        final priceData = originalProduct.productPrices[newRegion] ??
+            ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+
+        print('Updating ${product.productName} price for region $newRegion');
+        print('Price data: ${priceData.price}, Offer price: ${priceData.offerPrice}');
+
+        final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+
+        // Update the price in selectedProductsForCC
+        selectedProductsForCC[i] = SelectedProduct(
+          productID: product.productID,
+          productName: product.productName,
+          productCategory: product.productCategory,
+          price: "${price.toStringAsFixed(2)} AED",
+          quantity: product.quantity,
+          offerPrice: priceData.offerPrice > 0
+              ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
+              : null,
+          offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
+              ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
+              : null,
+        );
+
+        // Also update in selectedProducts if it exists there
+        int selectedIndex = selectedProducts.indexWhere((p) => p.productID == product.productID);
+        if (selectedIndex >= 0) {
+          selectedProducts[selectedIndex] = selectedProductsForCC[i];
+        }
+      }
+    }
+
+    notifyListeners();
+    print('Updated prices for all products for region: $newRegion');
+  }
+
+  void addDefaultFiveGallonBottle(String region, AdminProvider adminProvider) {
+    // First, check if a five gallon bottle is already in the list
+    int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
+    product.productCategory.toLowerCase() == 'five gallon bottle');
+
+    if (existingBottleIndex >= 0) {
+      // Bottle exists - update its price based on the new region
+      SelectedProduct existingProduct = selectedProductsForCC[existingBottleIndex];
+
+      // Find the product data in fiveGallonListNew
+      NewProduct? bottleProduct = fiveGallonListNew.firstWhere(
+            (p) => p.productId == existingProduct.productID,
+        orElse: () => NewProduct(
+          productId: '',
+          productName: '',
+          productCategoryName: '',
+          productCategoryId: '',
+          productImage: '',
+          productDescription: '',
+          addedBy: '',
+          addedByName: '',
+          addedTime: DateTime.now(),
+          productPrices: {},
+        ),
+      );
+
+      if (bottleProduct.productId.isNotEmpty) {
+        // Get the updated price for the new region
+        final priceData = bottleProduct.productPrices[region] ??
+            ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+
+        final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+
+        // Update the existing product with new price
+        selectedProductsForCC[existingBottleIndex] = SelectedProduct(
+          productID: existingProduct.productID,
+          productName: existingProduct.productName,
+          productCategory: existingProduct.productCategory,
+          price: "${price.toStringAsFixed(2)} AED",
+          quantity: existingProduct.quantity,
+          offerPrice: priceData.offerPrice > 0
+              ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
+              : null,
+          offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
+              ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
+              : null,
+        );
+
+        // Also update in selectedProducts if it exists there
+        int selectedIndex = selectedProducts.indexWhere((p) => p.productID == existingProduct.productID);
+        if (selectedIndex >= 0) {
+          selectedProducts[selectedIndex] = selectedProductsForCC[existingBottleIndex];
+        }
+
+        print('Updated five gallon bottle price for region: $region');
+      }
+    } else if (fiveGallonListNew.isNotEmpty) {
+      // No bottle in the list yet - add the default bottle
+      NewProduct defaultBottle = fiveGallonListNew.first;
+
+      print('Adding default five gallon bottle: ${defaultBottle.productName} for region: $region');
+
+      // Add it to selected products using existing method
+      addProductForCC(
+          defaultBottle.productId,
+          defaultBottle.productName!,
+          'Five Gallon Bottle', // Ensure case consistency
+          region,
+          adminProvider
+      );
+
+      // Find the newly added product in selectedProductsForCC
+      int newBottleIndex = selectedProductsForCC.indexWhere(
+              (product) => product.productCategory.toLowerCase() == 'five gallon bottle'
+      );
+
+      // If found, make sure it's also in selectedProducts for the controller synchronization
+      if (newBottleIndex >= 0) {
+        SelectedProduct addedProduct = selectedProductsForCC[newBottleIndex];
+
+        // Check if it's already in selectedProducts
+        bool alreadyInSelected = selectedProducts.any((product) =>
+        product.productID == addedProduct.productID);
+
+        if (!alreadyInSelected) {
+          // Add to selectedProducts list with the same controller
+          selectedProducts.add(addedProduct);
+          print('Five gallon bottle synchronized with selectedProducts list');
+        }
+      }
+    }
+
+    notifyListeners();
+  }
   void addCustomerForCC() async {
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -1338,12 +1562,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String? userName = prefs.getString('user_name');
       String? type = prefs.getString('Designation');
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
-
+      String input = buildingNumberController.text.trim();
+      num? buildingNumber = int.tryParse(input) ?? double.tryParse(input);
       Map<String, dynamic> map = Map();
       // Common fields
       map["CUSTOMER_ID"] = id;
       map["CREATED_AT"] = FieldValue.serverTimestamp();
-      map["ADDED_BY_DATE_MILLIS"] = DateTime.now();
+      map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
       map["CUSTOMER_MESSAGE"] = messageController.text;
@@ -1365,7 +1590,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["MAIN_ROAD"] = mainRoadController.text;
       map["LAND_MARK"] = landMarkController.text;
       map["BUILDING_NAME"] = _selectedBuildingName;
-      map["BUILDING_NUMBER"] = buildingNumberController.text;
+      // map["BUILDING_NUMBER"] = buildingNumberController.text;
+      map["BUILDING_NUMBER"] =  buildingNumber ?? 0;
+
       map["BUILDING_ID"] = buildingId;
       map["FLOOR"] = floorController.text;
       map["ROOM_NUMBER"] = roomController.text;
@@ -1717,6 +1944,92 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
 
+  // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
+  //   // try {
+  //     print("Fetchinghjikbolp");
+  //     print(searchController);
+  //
+  //     errorMessage = '';
+  //     notifyListeners();
+  //     var querySnapshot =
+  //         await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
+  //
+  //
+  //     // var querySnapshot = await db
+  //     //     .collection("customers_test")
+  //     //     .where("CUSTOMER_PHONE", isEqualTo: id)
+  //     //     .get();
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       Map<String, dynamic> data =
+  //           querySnapshot.docs.first.data() as Map<String, dynamic>;
+  //       customerDetails = data;
+  //
+  //       print("Customer found with ID: ${customerDetails!["CUSTOMER_ID"]}");
+  //   // Create CustomerModel from the fetched data
+  //   CustomerModel customer = CustomerModel(
+  //   customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+  //   customerName: data['CUSTOMER_NAME'] ?? '-',
+  //   bachelorStatus: data['BACHELOR'] ?? '-',
+  //   customerPhone: data['CUSTOMER_PHONE'] ?? '-',
+  //   customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
+  //   customerEmail: data['EMAIL'] ?? '-',
+  //   customerLatitude: _parseToNum(data['LATITUDE']),
+  //   customerLongitude: _parseToNum(data['LONGITUDE']),
+  //   customerStreet: data['STREET_NAME'] ?? '-',
+  //   customerMainRoad: data['MAIN_ROAD'] ?? '-',
+  //   customerLandmark: data['LANDMARK'] ?? '-',
+  //   customerBuildingName: data['BUILDING_NAME'] ?? '-',
+  //   // customerBuildingNumber: data['BUILDING_NUMBER'] ?? 0,
+  //     customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
+  //   customerRegion: data['REGION'] ?? '-',
+  //   customerRoute: data['ROUTE_NUMBER'] ?? '-',
+  //   customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+  //     customerFloor: _parseToNum(data['FLOOR']),
+  //   // customerRoomNo: data['ROOM_NUMBER'] ?? 0,
+  //   customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
+  //   customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+  //   customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+  //   // customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
+  //   customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
+  //   customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
+  //   customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+  //   customerDndStatus: data['DND_STATUS'] ?? '-',
+  //   customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+  //   customerId: id,
+  //   customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+  //   addedById: data['ADDED_BY_ID'] ?? '-',
+  //   addedByName: data['ADDED_BY_NAME'] ?? '-',
+  //   addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+  //   addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+  //   addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+  //   addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+  //   );
+  //
+  //   // If you need to add it to a list (assuming customerDataList is accessible here)
+  //   customerDataList.add(customer);
+  //
+  //
+  //       notifyListeners();
+  //       return {
+  //         "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+  //         "REGION": customerDetails!["REGION"] as String?,
+  //       }; // Return both CUSTOMER_ID and REGION
+  //     } else {
+  //       customerDetails = null;
+  //       errorMessage = "Customer not found.";
+  //       print("No customer found with identifier: $id");
+  //       notifyListeners();
+  //       return null; // Return null if no customer found
+  //     // }
+  //   }
+  //   // catch (e) {
+  //   //   errorMessage = "Unable to fetch customer details.";
+  //   //   print("Unable to fetch the customerDetails");
+  //   //   notifyListeners();
+  //   //   return null; // Return null on error
+  //   // }
+  // }
   Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
     try {
       print("Fetchinghjikbolp");
@@ -1724,22 +2037,61 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       errorMessage = '';
       notifyListeners();
-      var querySnapshot =
-          await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
 
+      // First, try to find the customer by CUSTOMER_ID
+      var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
 
-      // var querySnapshot = await db
-      //     .collection("customers_test")
-      //     .where("CUSTOMER_PHONE", isEqualTo: id)
-      //     .get();
+      // If no customer found by ID, try finding by phone number
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
+      }
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
 
-        print(customerDetails!["CUSTOMER_ID"]);
-        print("datass:${data}");
+        print("Customer found with ID: ${customerDetails!["CUSTOMER_ID"]}");
+        // Create CustomerModel from the fetched data
+        CustomerModel customer = CustomerModel(
+          customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+          customerName: data['CUSTOMER_NAME'] ?? '-',
+          bachelorStatus: data['BACHELOR'] ?? '-',
+          customerPhone: data['CUSTOMER_PHONE'] ?? '-',
+          customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
+          customerEmail: data['EMAIL'] ?? '-',
+          customerLatitude: _parseToNum(data['LATITUDE']),
+          customerLongitude: _parseToNum(data['LONGITUDE']),
+          customerStreet: data['STREET_NAME'] ?? '-',
+          customerMainRoad: data['MAIN_ROAD'] ?? '-',
+          customerLandmark: data['LANDMARK'] ?? '-',
+          customerBuildingName: data['BUILDING_NAME'] ?? '-',
+          customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
+          customerRegion: data['REGION'] ?? '-',
+          customerRoute: data['ROUTE_NUMBER'] ?? '-',
+          customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+          customerFloor: _parseToNum(data['FLOOR']),
+          customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
+          customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+          customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+          customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
+          customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
+          customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+          customerDndStatus: data['DND_STATUS'] ?? '-',
+          customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          customerId: id,
+          customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+          addedById: data['ADDED_BY_ID'] ?? '-',
+          addedByName: data['ADDED_BY_NAME'] ?? '-',
+          addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+          addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+          addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+        );
+
+        // If you need to add it to a list (assuming customerDataList is accessible here)
+        customerDataList.add(customer);
+
         notifyListeners();
         return {
           "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
@@ -1748,16 +2100,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         customerDetails = null;
         errorMessage = "Customer not found.";
+        print("No customer found with identifier: $id");
         notifyListeners();
         return null; // Return null if no customer found
       }
-    } catch (e) {
-      errorMessage = "Unable to fetch customer details.";
-      print("Unable to fetch the customerDetails");
+    }
+    catch (e) {
+      errorMessage = "Unable to fetch customer details: ${e.toString()}";
+      print("Unable to fetch the customerDetails: ${e.toString()}");
       notifyListeners();
       return null; // Return null on error
     }
   }
+  num _parseToNum(dynamic value) {
+    if (value is num) return value;
+    if (value is String) return num.tryParse(value) ?? 0;
+    return 0;
+  }
+
   Future<Map<String, String?>?> fetchCustomerDetailsNew(String id) async {
     try {
       print("Fetchingnmbjvh");
@@ -1805,6 +2165,102 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     return defaultValue;
+  }
+
+  List<CustomerModel> customerDataList = [];
+
+  Future<void> loadCustomerForEdit(String customerId) async {
+    print("llllllll");
+    // First, fetch the customer details
+    await fetchCustomerDetails(customerId);
+    print("Testingg");
+    // Then populate the controllers with the fetched data
+    if (customerDetails != null) {
+      print("Set values in the controllers");
+      messageController.text = getCustomerValue("CUSTOMER_MESSAGE", "");
+      customerNameController.text = getCustomerValue("CUSTOMER_NAME", "");
+      mobileNumberController.text = getCustomerValue("CUSTOMER_PHONE", "");
+      whatsAppNumberController.text = getCustomerValue("WHATSAPP_NUMBER", "");
+      emailController.text = getCustomerValue("EMAIL_ID", "");
+      floorController.text = getCustomerValue("FLOOR", "");
+      roomController.text = getCustomerValue("ROOM_NUMBER", "");
+    }
+
+    notifyListeners();
+  }
+  Future<void> submitAfterEditCustomerDetails(BuildContext context, String cusID) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+      String? phone = prefs.getString('phone');
+      // First attempt to find customer by CUSTOMER_ID
+      var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: cusID).get();
+
+      // If not found by ID, try by phone number
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: cusID).get();
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        String docId = querySnapshot.docs.first.id;
+
+        // Create a map of the updated fields for reuse
+        Map<String, dynamic> updatedFields = {
+          "CUSTOMER_MESSAGE": messageController.text,
+          "CUSTOMER_NAME": customerNameController.text,
+          "CUSTOMER_PHONE": mobileNumberController.text,
+          "WHATSAPP_NUMBER": whatsAppNumberController.text,
+          "EMAIL_ID": emailController.text,
+          "FLOOR": floorController.text,
+          "ROOM_NUMBER": roomController.text,
+          "EDITED_DATE":DateTime.now(),
+          "EDITED_BY_ID":forwardedById,
+          "EDITED_BY_NAME":forwardedByName,
+          "EDITED_BY_PHONE":phone,
+          "EDITED_BY_ADMIN_TYPE":type,
+          "EDITED_BY_DATE_MILLIS":DateTime.now().microsecondsSinceEpoch
+          // Add any other fields you need to update
+        };
+
+        await db.collection("CUSTOMERS").doc(docId).update(updatedFields);
+
+        var careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS")
+            .where("CUSTOMER_ID", isEqualTo: cusID)
+            .get();
+
+        // If not found by ID, try by phone number
+        if (careLogsSnapshot.docs.isEmpty) {
+          careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS")
+              .where("CUSTOMER_PHONE", isEqualTo: cusID)
+              .get();
+        }
+
+        if (careLogsSnapshot.docs.isNotEmpty) {
+          String careLogsDocId = careLogsSnapshot.docs.first.id;
+          await db.collection("CUSTOMER_CARE_LOGS").doc(careLogsDocId).update(updatedFields);
+          print("Updated both collections successfully");
+        } else {
+          print("Customer care log not found, only updated CUSTOMERS collection");
+        }
+
+        // Show success message
+        showGreenSnackbar(context, "Customer details updated successfully");
+
+
+        // Close the dialog
+        Navigator.pop(context);
+        fetchCustomerDetails(cusID);
+      } else {
+        print("No customer found with ID or phone: $cusID");
+        showSnackbar(context, "Customer not found");
+      }
+    } catch (e) {
+      print("Error updating customer: $e");
+      showSnackbar(context, "Failed to update customer: $e");
+    }
   }
 
   String getFormattedDate(String key, String defaultValue) {
@@ -6814,6 +7270,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<NewProduct> couponsListNew = [];
   List<NewProduct> accessoriesListNew = [];
   List<NewProduct> petBottlesListNew = [];
+  List<NewProduct> fiveGallonListNew = [];
   bool isLoadingProducts = false;
 
   Future<void> getAllProducts() async {
@@ -6825,6 +7282,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       couponsListNew.clear();
       accessoriesListNew.clear();
       petBottlesListNew.clear();
+      fiveGallonListNew.clear();
 
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
@@ -6838,6 +7296,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             break;
           case 'pet bottles':
             petBottlesListNew.add(product);
+            break;
+          case 'five gallon bottle':
+            fiveGallonListNew.add(product);
             break;
         }
       }

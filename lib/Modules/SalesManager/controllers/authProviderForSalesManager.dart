@@ -13,6 +13,8 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:riviere/Modules/SalesManager/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 
+import '../modalClass/staffModel.dart';
+
 class AuthProviderForSalesManager with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController mobileController = TextEditingController();
@@ -125,16 +127,140 @@ class AuthProviderForSalesManager with ChangeNotifier {
     return (100000 + random.nextInt(900000)).toString();
   }
 
-  Future<void> sendOTP(BuildContext context,String addedById,
-      String addedByName,
-      String addedByPhone) async {
-    if (_isLoading) return; // Prevent multiple taps
+  // Future<void> sendOTP(BuildContext context,String addedById,
+  //     String addedByName,
+  //     String addedByPhone,String salesmanregion) async {
+  //   if (_isLoading) return; // Prevent multiple taps
+  //
+  //   if (!_isConnected) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text(
+  //             "No internet connection. Please check your connection and try again."),
+  //         backgroundColor: Colors.orange,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   if (!_canResendOtp) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text(
+  //             "Please wait $_otpValidity seconds before requesting new OTP"),
+  //         backgroundColor: Colors.orange,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   if (_mobileNumber.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter your mobile number"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   final QuerySnapshot adminSnapshot = await db
+  //       .collection("STAFF_DETAILS")
+  //       .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+  //       .where("STAFF_JOB_ROLE", isEqualTo: "Sales Manager")
+  //       .get();
+  //
+  //   if (adminSnapshot.docs.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Mobile number not found or You are not a Sales Manager"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   try {
+  //     String generatedOTP = _generateOTP();
+  //     _otp = generatedOTP;
+  //     print("Generated OTP: $_otp"); // Debug print
+  //
+  //     String template =
+  //         "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+  //
+  //     final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
+  //         '?token=140634824266559c35cb5aa4.81948085'
+  //         '&user_id=76595417'
+  //         '&route=TR'
+  //         '&template_id=13908'
+  //         '&sender_id=SPINEO'
+  //         '&language=EN'
+  //         '&template=$template'
+  //         '&contact_numbers=$_mobileNumber');
+  //
+  //     print("API URL: $uri"); // Debug print
+  //
+  //     final response = await http.get(uri);
+  //     print("API Response: ${response.body}"); // Debug print
+  //
+  //     if (response.statusCode == 200) {
+  //       // Start timer immediately after successful OTP send
+  //       _startTimer();
+  //
+  //       await db.collection("LOGINS").doc(adminId).set({
+  //         'MOBILE': _mobileNumber,
+  //         'OTP': generatedOTP,
+  //         'DESIGNATION': 'Sales Manager',
+  //         'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+  //       });
+  //
+  //       // Start SMS listener before navigation
+  //       startSmsListener();
+  //
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("OTP sent successfully!"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //
+  //       Navigator.push(
+  //         context,
+  //         MaterialPageRoute(
+  //             builder: (context) => OtpVerificationScreenSalesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,salesmanregion: salesmanregion,)),
+  //       );
+  //     } else {
+  //       throw Exception('HTTP Error: ${response.statusCode}');
+  //     }
+  //   } catch (e) {
+  //     print("Error sending OTP: $e"); // Debug print
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text("Error sending OTP: $e"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void> sendOTP(BuildContext context) async {
+    if (_isLoading) return;
 
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
+          content: Text("No internet connection. Please check and try again."),
           backgroundColor: Colors.orange,
         ),
       );
@@ -147,8 +273,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
     if (!_canResendOtp) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              "Please wait $_otpValidity seconds before requesting new OTP"),
+          content: Text("Please wait $_otpValidity seconds before requesting new OTP"),
           backgroundColor: Colors.orange,
         ),
       );
@@ -169,28 +294,33 @@ class AuthProviderForSalesManager with ChangeNotifier {
       return;
     }
 
-    final QuerySnapshot adminSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Sales Manager")
-        .get();
-
-    if (adminSnapshot.docs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Mobile number not found or You are not a Sales Manager"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
-
     try {
+      // 🔍 Fetch matching sales manager using mobile number
+      final QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_PHONE_NUMBER', isEqualTo: _mobileNumber)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Mobile number not found or You are not a Sales Manager"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      // ✅ Extract staff data
+      final data = snapshot.docs.first.data() as Map<String, dynamic>;
+      final staff = StaffModel.fromMap(data);
+
+      // 🔐 Generate and send OTP
       String generatedOTP = _generateOTP();
       _otp = generatedOTP;
-      print("Generated OTP: $_otp"); // Debug print
 
       String template =
           "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
@@ -205,23 +335,18 @@ class AuthProviderForSalesManager with ChangeNotifier {
           '&template=$template'
           '&contact_numbers=$_mobileNumber');
 
-      print("API URL: $uri"); // Debug print
-
       final response = await http.get(uri);
-      print("API Response: ${response.body}"); // Debug print
 
       if (response.statusCode == 200) {
-        // Start timer immediately after successful OTP send
         _startTimer();
 
-        await db.collection("LOGINS").doc(adminId).set({
+        await db.collection("LOGINS").doc(staff.id).set({
           'MOBILE': _mobileNumber,
           'OTP': generatedOTP,
           'DESIGNATION': 'Sales Manager',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
-        // Start SMS listener before navigation
         startSmsListener();
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -234,13 +359,19 @@ class AuthProviderForSalesManager with ChangeNotifier {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenSalesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,)),
+            builder: (context) => OtpVerificationScreenSalesManager(
+              addedById: staff.id,
+              addedByName: staff.name,
+              addedByPhone: staff.phoneNumber,
+              salesmanregion: staff.region,
+            ),
+          ),
         );
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
       }
     } catch (e) {
-      print("Error sending OTP: $e"); // Debug print
+      print("Error sending OTP: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error sending OTP: $e"),
@@ -253,9 +384,10 @@ class AuthProviderForSalesManager with ChangeNotifier {
     }
   }
 
+
   Future<void> login(BuildContext context,String addedById,
       String addedByName,
-      String addedByPhone) async {
+      String addedByPhone,String salesmanregion) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -309,7 +441,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
 
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => SalesManagerNavBarScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,)),
+          MaterialPageRoute(builder: (context) => SalesManagerNavBarScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,salesmanRegion:salesmanregion,)),
         );
 
         ScaffoldMessenger.of(context).showSnackBar(

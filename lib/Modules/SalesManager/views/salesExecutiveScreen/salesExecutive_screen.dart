@@ -22,7 +22,11 @@ import '../drivers/widgets/driversTabbar.dart';
 import 'active_screen_for_executive.dart';
 
 class SalesManagerSalesExecutiveScreen extends StatelessWidget {
-  const SalesManagerSalesExecutiveScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+   SalesManagerSalesExecutiveScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +58,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                 children: [
                   CustomtabbarSalesexecutive(
                     onCategorySelected: (category) =>
-                        mprovider.setSelectedCategoryExecutive(category),
+                        mprovider.setSelectedCategoryExecutive(category,),
                   ),
                   sizedBoxHT15,
                   SalesExecutiveSearchBarForSalesManagerSalesExecutives(
@@ -81,7 +85,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                     },
                   ),
                   sizedBoxHT15,
-                  _getContentForSelectedCategory(selectedCategory,context),
+                  _getContentForSelectedCategory(selectedCategory,context,addedById,addedByName,addedByPhone,addedregion),
                 ],
               ),
             ),
@@ -90,12 +94,12 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
       }
     );
   }
-  Widget _getContentForSelectedCategory(String category,BuildContext context) {
+  Widget _getContentForSelectedCategory(String category,BuildContext context,String addedId,String addedName,String addedPhone,String addedRegion) {
     switch (category) {
       case "Active":
-        return activeExecutive(context);
+        return activeExecutive(context,addedId,addedName,addedPhone,addedRegion);
       case "Vacation":
-        return VacationExecutive(context);
+        return VacationExecutive(context,addedId,addedName,addedPhone,addedRegion);
       default:
         return const Center(child: Text("Not Available"));
     }

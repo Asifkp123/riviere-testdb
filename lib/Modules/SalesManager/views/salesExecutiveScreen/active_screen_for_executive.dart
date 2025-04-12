@@ -13,7 +13,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
-Widget activeExecutive(BuildContext context){
+Widget activeExecutive(BuildContext context,String addedid,String addedName,String addedPhone,String addedRegion){
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;

@@ -18,7 +18,11 @@ import 'active_Customers.dart';
 import 'inactive_Customers.dart';
 
 class CustomersHomeScreen extends StatelessWidget {
-  const CustomersHomeScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+   CustomersHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +101,7 @@ class CustomersHomeScreen extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   value1.resetCustomerTabSelection();
-                                  callNext(CustomerAddEnquiryScreenForSalesManager(),
+                                  callNext(CustomerAddEnquiryScreenForSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion),
                                       context);
                                 },
                                 child: Container(

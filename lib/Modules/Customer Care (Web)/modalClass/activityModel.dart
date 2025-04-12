@@ -143,3 +143,76 @@ class ActivityModel{
       );
 
 }
+
+
+class CustomerModel {
+  final String customerCategory;
+  final String customerName;
+  final String bachelorStatus;
+  final String customerPhone;
+  final String customerWhatsapp;
+  final String customerEmail;
+  final num customerLatitude;
+  final num customerLongitude;
+  final String customerStreet;
+  final String customerMainRoad;
+  final String customerLandmark;
+  final String customerBuildingName;
+  final num customerBuildingNumber;
+  final String customerRegion;
+  final String customerRoute;
+  final String customerDeliveryDay;
+  final num customerFloor;
+  final num customerRoomNo;
+  final String customerCurrentSupplier;
+  final String customerCurrentWeeklyConsumption;
+  final num customerRequiredBottleCount;
+  final num customerBottlePrice;
+  final String customerTypeOfDispenser;
+  final String customerDndStatus; // YES/NO
+  final DateTime customerFollowupDate;
+  final String customerId;
+  final String customerStatus;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final DateTime addedByDate;
+  final String addedAdminType;
+  final num addedByDateMillis;
+
+  CustomerModel({
+    required this.customerCategory,
+    required this.customerName,
+    required this.bachelorStatus,
+    required this.customerPhone,
+    required this.customerWhatsapp,
+    required this.customerEmail,
+    required this.customerLatitude,
+    required this.customerLongitude,
+    required this.customerStreet,
+    required this.customerMainRoad,
+    required this.customerLandmark,
+    required this.customerBuildingName,
+    required this.customerBuildingNumber,
+    required this.customerRegion,
+    required this.customerRoute,
+    required this.customerDeliveryDay,
+    required this.customerFloor,
+    required this.customerRoomNo,
+    required this.customerCurrentSupplier,
+    required this.customerCurrentWeeklyConsumption,
+    required this.customerRequiredBottleCount,
+    required this.customerBottlePrice,
+    required this.customerTypeOfDispenser,
+    required this.customerDndStatus,
+    required this.customerFollowupDate,
+    required this.customerId,
+    required this.customerStatus,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedByDate,
+    required this.addedAdminType,
+    required this.addedByDateMillis,
+  });
+}
