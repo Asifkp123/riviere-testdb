@@ -421,8 +421,8 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-            home: SplashScreen(),
+            home: SplashScreenForSalesManager(),
+            // home: SplashScreen(),
 
           );
         });

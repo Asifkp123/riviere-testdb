@@ -719,7 +719,7 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                               'Tuesday',
                               'Wednesday',
                               'Thursday',
-                              'Friday',
+
                               'Saturday',
                               'Sunday',
                             ];

@@ -444,3 +444,120 @@ class CustomerCardWidgetSalesManager extends StatelessWidget {
     });
   }
 }
+class CustomerInactiveCardWidget extends StatelessWidget {
+  const CustomerInactiveCardWidget({
+    super.key,
+    required this.showRedGreenIcon,
+    required this.items,
+  });
+
+  final bool showRedGreenIcon;
+  final CustomerDetailsSalesManager items;
+  @override
+  Widget build(BuildContext context) {
+    final man = Provider.of<SalesManagerMainProvider>(context);
+    var width=MediaQuery.of(context).size.width;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: man.currentCategoryId == "Residence Customer"
+                          ? Icon(
+                        CupertinoIcons.person,
+                        color: Colors.blue,
+                        size: 13,
+                      )
+                          :  man.currentCategoryId  == "Corporate Customer"
+                          ? Image.asset(
+                        "assets/icons/corporate.png",
+                        scale: 2.5,
+                        color: blue3F9D,
+                      )
+                          :  man.currentCategoryId  == "Shop"
+                          ? Image.asset(
+                        "assets/icons/shop.png",
+                        scale: 2.5,
+                        color: blue3F9D,
+                      )
+                          : Image.asset(
+                        "assets/icons/watchman.png",
+                        scale: 2.5,
+                        color: blue3F9D,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: items.customerCategoryName.toString(),
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          sizedBoxHT10,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Container(
+                        width:width/1.44,
+                        child: Text_Widget(
+                          text:  items.customerBuildingName.toString(),
+                          fontSize: font14,
+                          fontweight: wt500,
+                          textOverflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  )
+                ],
+              ),
+              Container()
+            ],
+          ),
+          sizedBoxHT5,
+          CustomerCardWidgetSalesManager(
+            showCustomerId: false,
+            showContactButtons: false,
+            items: items,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
