@@ -28,6 +28,7 @@ class DriverProvider with ChangeNotifier {
     // getStockTransferPending();
     getStockTransferApproved();
     // fetchStockTransferData();
+    getAllProductsNameForReport();
 
   }
 
@@ -4516,18 +4517,93 @@ class DriverProvider with ChangeNotifier {
 
   /// Inventory Report ................
 
+  // Future<List<StockTransferClass>> fetchStockTransferData() async {
+  //   List<StockTransferClass> stockTransfers = [];
+  //   try {
+  //
+  //     final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
+  //         .get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       StockTransferClass transfer = StockTransferClass(
+  //         transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
+  //         executiveName: data['SALES_EXECUTIVE_NAME'],
+  //         routeNumber: data['ROUTE_NUMBER'] != null ?
+  //         (data['ROUTE_NUMBER'] is List ?
+  //         (data['ROUTE_NUMBER'] as List).join(', ') :
+  //         data['ROUTE_NUMBER'].toString()) : '',
+  //         regionName: data['REGION_NAME'],
+  //         regionId: data['REGION_ID'],
+  //         transferType: data['TRANSFER_TYPE'],
+  //         transferId: data['TRANSFER_ID'],
+  //         id: data['ID'],
+  //         fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
+  //         emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
+  //         otherProducts: data['OTHER_PRODUCTS'] is List
+  //             ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
+  //             : data['OTHER_PRODUCTS'],
+  //         addedBy: data['ADDED_BY'],
+  //         addedByType: data['ADDED_BY_TYPE'],
+  //         addedDate: data['ADDED_DATE'] is Timestamp
+  //             ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+  //             : data['ADDED_DATE'],
+  //         transferTo: data['TRANSFER_TO'],
+  //         transferStatus: data['TRANSFER_STATUS'],
+  //         approvedDate: data['APPROVED_DATE'] is Timestamp
+  //             ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
+  //             : data['APPROVED_DATE'],
+  //         approvedBy: data['APPROVED_BY'],
+  //         approvedUserType: data['APPROVED_USER_TYPE'],
+  //       );
+  //
+  //       stockTransfers.add(transfer);
+  //     }
+  //   } catch (e) {
+  //     print('eerror fetch inventory reports,..... $e');
+  //   }
+  //
+  //   return stockTransfers;
+  // }
+
+
   Future<List<StockTransferClass>> fetchStockTransferData() async {
     List<StockTransferClass> stockTransfers = [];
-
     try {
 
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      DateTime startDate = DateTime(
+          _fromDateForReport.year,
+          _fromDateForReport.month,
+          _fromDateForReport.day,
+          0, 0, 0
+      );
+
+      DateTime endDate = DateTime(
+          _toDateForReport.year,
+          _toDateForReport.month,
+          _toDateForReport.day,
+          23, 59, 59
+      );
+
+
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      // Create initial query
+      Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
-          .get();
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"]);
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
 
+      final QuerySnapshot querySnapshot = await query.get();
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
@@ -4537,8 +4613,7 @@ class DriverProvider with ChangeNotifier {
           routeNumber: data['ROUTE_NUMBER'] != null ?
           (data['ROUTE_NUMBER'] is List ?
           (data['ROUTE_NUMBER'] as List).join(', ') :
-          data['ROUTE_NUMBER'].toString()) :
-          '',
+          data['ROUTE_NUMBER'].toString()) : '',
           regionName: data['REGION_NAME'],
           regionId: data['REGION_ID'],
           transferType: data['TRANSFER_TYPE'],
@@ -4572,104 +4647,117 @@ class DriverProvider with ChangeNotifier {
     return stockTransfers;
   }
 
+
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
 
     for (var transfer in transfers) {
-      if (transfer.transferTo == "Route") {
-        final date = transfer.addedDate != null ?
-        DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!)) : '';
-        final time = transfer.addedDate != null ?
-        DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
+      if (transfer.transferTo == "Route" &&
+          (selectedRouteForReport.isEmpty ||
+              transfer.transferToRouteNumber == selectedRouteForReport)) {
 
-        final routeName = transfer.transferToRouteNumber != null && transfer.transferToRouteNumber!.isNotEmpty
-            ? " ${transfer.transferToRouteNumber}"
-            : " ${transfer.routeNumber}";
+      final date = transfer.addedDate != null ?
+      DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!)) : '';
+      final time = transfer.addedDate != null ?
+      DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
 
-        String loadedValue = "0";
-        String unloadedValue = "0";
+      final routeName = transfer.transferToRouteNumber != null && transfer.transferToRouteNumber!.isNotEmpty
+          ? " ${transfer.transferToRouteNumber}"
+          : " ${transfer.routeNumber}";
+
+      String loadedValue = "0";
+      String unloadedValue = "0";
 
         if (transfer.transferType == "LOADED") {
           if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
-            loadedValue = "${transfer.fiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              routeName,
-              loadedValue,
-              unloadedValue,
-              "0",
-            ]);
-          }
-
-          // Process empty 5 gallon bottles if they exist
-          if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
-            loadedValue = "${transfer.emptyFiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              routeName,
-              loadedValue,
-              unloadedValue,
-              "0", // Balance
-            ]);
-          }
-
-          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
-            for (var product in products) {
-              loadedValue = "${product['quantity']}";
+            if (selectedProduct.isEmpty || selectedProduct == fiveGallonProductName) {
+              loadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
                 time,
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0", // Balance
+                "0",
               ]);
+            }
+          }
+
+
+          if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
+            if (selectedProduct.isEmpty || selectedProduct == emptyFiveGallonProductName) {
+              loadedValue = "${transfer.emptyFiveGallonBottle}";
+              rows.add([
+                date,
+                time,
+                routeName,
+                loadedValue,
+                unloadedValue,
+                "0",
+              ]);
+            }
+          }
+
+          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            for (var product in products) {
+              if (selectedProduct.isEmpty || selectedProduct == product['productName']) {
+                loadedValue = "${product['quantity']}";
+                rows.add([
+                  date,
+                  time,
+                  routeName,
+                  loadedValue,
+                  unloadedValue,
+                  "0",
+                ]);
+              }
             }
           }
         }
         else if (transfer.transferType == "UNLOADED") {
-
           if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
-            unloadedValue = "${transfer.fiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              routeName,
-              loadedValue,
-              unloadedValue,
-              "0",
-            ]);
-          }
-
-
-          if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
-            unloadedValue = "${transfer.emptyFiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              routeName,
-              loadedValue,
-              unloadedValue,
-              "0",
-            ]);
-          }
-
-
-          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
-            for (var product in products) {
-              unloadedValue = "${product['quantity']}";
+            if (selectedProduct.isEmpty || selectedProduct == fiveGallonProductName) {
+              unloadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
                 time,
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0", // Balance
+                "0",
               ]);
+            }
+          }
+
+          if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
+            if (selectedProduct.isEmpty || selectedProduct == emptyFiveGallonProductName) {
+              unloadedValue = "${transfer.emptyFiveGallonBottle}";
+              rows.add([
+                date,
+                time,
+                routeName,
+                loadedValue,
+                unloadedValue,
+                "0",
+              ]);
+            }
+          }
+
+          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            for (var product in products) {
+              if (selectedProduct.isEmpty || selectedProduct == product['productName']) {
+                unloadedValue = "${product['quantity']}";
+                rows.add([
+                  date,
+                  time,
+                  routeName,
+                  loadedValue,
+                  unloadedValue,
+                  "0",
+                ]);
+              }
             }
           }
         }
@@ -4682,99 +4770,106 @@ class DriverProvider with ChangeNotifier {
     List<List<String>> rows = [];
 
     for (var transfer in transfers) {
-
       if (transfer.transferTo == "Sales Executive") {
         final date = transfer.addedDate != null ?
         DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!)) : '';
         final time = transfer.addedDate != null ?
         DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
 
-
         String loadedValue = "0";
         String unloadedValue = "0";
 
         if (transfer.transferType == "LOADED") {
           if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
-            loadedValue = "${transfer.fiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              " ${transfer.executiveName}",
-              loadedValue,
-              unloadedValue,
-              "0", // Balance
-            ]);
-          }
-
-
-          if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
-            loadedValue = "${transfer.emptyFiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              " ${transfer.executiveName}",
-              loadedValue,
-              unloadedValue,
-              "0",
-            ]);
-          }
-
-          // Process other products
-          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
-            for (var product in products) {
-              loadedValue = "${product['quantity']}";
+            if (selectedProduct.isEmpty || selectedProduct == fiveGallonProductName) {
+              loadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
                 time,
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0", // Balance
+                "0",
               ]);
             }
           }
-        }
-        else if (transfer.transferType == "UNLOADED") {
 
-          if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
-            unloadedValue = "${transfer.fiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              " ${transfer.executiveName}",
-              loadedValue,
-              unloadedValue,
-              "0",
-            ]);
-          }
 
-          // Process empty 5 gallon bottles if they exist
           if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
-            unloadedValue = "${transfer.emptyFiveGallonBottle}";
-            rows.add([
-              date,
-              time,
-              " ${transfer.executiveName}",
-              loadedValue,
-              unloadedValue,
-              "0", // Balance
-            ]);
-          }
-
-          // Process other products
-          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
-            for (var product in products) {
-              unloadedValue = "${product['quantity']}";
+            if (selectedProduct.isEmpty || selectedProduct == emptyFiveGallonProductName) {
+              loadedValue = "${transfer.emptyFiveGallonBottle}";
               rows.add([
                 date,
                 time,
                 " ${transfer.executiveName}",
                 loadedValue,
-                unloadedValue, // Unloaded value
-                "0", // Balance
+                unloadedValue,
+                "0",
               ]);
+            }
+          }
+
+
+          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            for (var product in products) {
+              if (selectedProduct.isEmpty || selectedProduct == product['productName']) {
+                loadedValue = "${product['quantity']}";
+                rows.add([
+                  date,
+                  time,
+                  " ${transfer.executiveName}",
+                  loadedValue,
+                  unloadedValue,
+                  "0",
+                ]);
+              }
+            }
+          }
+        }
+        else if (transfer.transferType == "UNLOADED") {
+          if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
+            if (selectedProduct.isEmpty || selectedProduct == fiveGallonProductName) {
+              unloadedValue = "${transfer.fiveGallonBottle}";
+              rows.add([
+                date,
+                time,
+                " ${transfer.executiveName}",
+                loadedValue,
+                unloadedValue,
+                "0",
+              ]);
+            }
+          }
+
+          if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
+            if (selectedProduct.isEmpty || selectedProduct == emptyFiveGallonProductName) {
+              unloadedValue = "${transfer.emptyFiveGallonBottle}";
+              rows.add([
+                date,
+                time,
+                " ${transfer.executiveName}",
+                loadedValue,
+                unloadedValue,
+                "0",
+              ]);
+            }
+          }
+
+          if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            for (var product in products) {
+              if (selectedProduct.isEmpty || selectedProduct == product['productName']) {
+                unloadedValue = "${product['quantity']}";
+                rows.add([
+                  date,
+                  time,
+                  " ${transfer.executiveName}",
+                  loadedValue,
+                  unloadedValue,
+                  "0",
+                ]);
+              }
             }
           }
         }
@@ -4782,5 +4877,153 @@ class DriverProvider with ChangeNotifier {
     }
     return rows;
   }
+
+
+  /// Product Drop Down   and Filtter function .......
+
+  List<String> productNamesListForReport = [];
+  Map<String, String> productCategoryMap = {};
+  String fiveGallonProductName = "";
+  String emptyFiveGallonProductName = "";
+  TextEditingController productController = TextEditingController();
+  bool isDefaultSet = false;
+  String selectedFilter = '';
+
+
+  void setSelectedProduct(String productName) {
+    productController.text = productName;
+    notifyListeners();
+  }
+
+  Future<void> getAllProductsNameForReport() async {
+    try {
+      final productData = await FirebaseFirestore.instance.collection("PRODUCTS").get();
+      Set<String> uniqueProductNames = {};
+
+      for (var doc in productData.docs) {
+        if (doc.data().containsKey('PRODUCT_NAME') && doc.data().containsKey('PRODUCT_CATEGORY_NAME')) {
+          String productName = doc['PRODUCT_NAME'];
+          String categoryName = doc['PRODUCT_CATEGORY_NAME'];
+
+          uniqueProductNames.add(productName);
+          productCategoryMap[productName] = categoryName;
+
+          if (categoryName == "Five Gallon Bottle") {
+            if (productName.toLowerCase().contains("filled")) {
+              fiveGallonProductName = productName;
+            } else if (productName.toLowerCase().contains("empty")) {
+              emptyFiveGallonProductName = productName;
+            }
+          }
+        }
+      }
+
+      productNamesListForReport = uniqueProductNames.toList();
+
+      if (!isDefaultSet && fiveGallonProductName.isNotEmpty) {
+        productController.text = fiveGallonProductName;
+        selectedProduct = fiveGallonProductName;
+        isDefaultSet = true;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Errrrror fetching products...... $e");
+    }
+  }
+
+  // filtter function ...
+
+  String selectedProduct = '';
+
+  void setSelectedFilterAndResetProduct(String filter) {
+    selectedFilter = filter;
+    selectedProduct = fiveGallonProductName;
+    productController.text = fiveGallonProductName;
+    notifyListeners();
+  }
+  void setSelectedProductFilter(String productName) {
+    productController.text = productName;
+    selectedProduct = productName;
+    notifyListeners();
+  }
+
+  /// Route Filtter ............
+
+  String selectedRouteForReport = '';
+  List<String> assignedRoutesForReport = [];
+  void setSelectedRouteForReport(String route) {
+    selectedRouteForReport = route;
+    notifyListeners();
+  }
+
+
+  Future<void> loadRoutesForRegionForReport(String regionName) async {
+    assignedRoutesForReport  = await getRouteNumbersByRegion(regionName);
+
+    if (assignedRoutesForReport.isEmpty) {
+      assignedRoutesForReport = ['No routes found for your region'];
+    }
+
+    notifyListeners();
+  }
+
+
+  // date filtter .........
+  DateTime _fromDateForReport = DateTime.now();
+  DateTime _toDateForReport = DateTime.now();
+  bool _isForReport = false;
+
+  DateTime get fromDateForReport => _fromDateForReport;
+  DateTime get toDateForReport => _toDateForReport;
+  bool get isForReport => _isForReport;
+
+  void setFromDateForReport(DateTime date) {
+    _fromDateForReport = date;
+    notifyListeners();
+    if (_toDateForReport != null) {
+      fetchStockTransferData();
+    }
+  }
+
+  void setToDateForReport(DateTime date) {
+    _toDateForReport = date;
+    notifyListeners();
+    fetchStockTransferData();
+  }
+
+  void toggleForReport(bool value) {
+    _isForReport = value;
+    notifyListeners();
+  }
+  Future<void> selectDateForReport(
+      BuildContext context,
+      DateTime initialDate,
+      Function(DateTime) onDateSelected,
+      ) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: Colors.blue,
+              onPrimary: Colors.white,
+              onSurface: Colors.black,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedDate != null) {
+      onDateSelected(pickedDate);
+    }
+  }
+
 
 }

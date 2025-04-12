@@ -88,6 +88,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                 return InkWell(
                   onTap: () async {
+                    final adminProvider =
+                    Provider.of<
+                        AdminProvider>(
+                        context,
+                        listen: false);
                     rValue.toggleRegion(region.regionName ,region.regionId);
 
                     List<String> regionRoutes = await rValue
@@ -96,6 +101,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                     // rValue.fetchCoupons(region.regionName);
                     rValue.fetchCoupons();
+                    // Update existing product prices for the new region
+                    rValue.updateProductPricesForRegion(region.regionName,adminProvider);
+                    rValue.addDefaultFiveGallonBottle(region.regionName,adminProvider );
                   },
                   borderRadius: BorderRadius.circular(18),
                   child: Container(
@@ -194,14 +202,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  offset: const Offset(0, 4),
-                  blurRadius: 8,
-                  spreadRadius: -1,
-                ),
-              ],
+              // boxShadow: [
+              //   BoxShadow(
+              //     color: Colors.black.withOpacity(0.1),
+              //     offset: const Offset(0, 4),
+              //     blurRadius: 8,
+              //     spreadRadius: -1,
+              //   ),
+              // ],
             ),
             child: TextFormField(
               onEditingComplete: onEditingComplete,
@@ -2027,15 +2035,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ],
                               ),
                             ),
-                            // Bottle counter
-                            _buildCounter(
-                              label: "Five Gallon Bottle",
-                              price: "6.5 AED / Bottle",
-                              value: log.bottleCount,
-                              onChanged: (value) {
-                                log.updateBottleCount(value);
-                              },
-                            ),
+                            // // Bottle counter
+                            // _buildCounter(
+                            //   label: "Five Gallon Bottle",
+                            //   price: "6.5 AED / Bottle",
+                            //   value: log.bottleCount,
+                            //   onChanged: (value) {
+                            //     log.updateBottleCount(value);
+                            //   },
+                            // ),
+
                             // sizedBoxHT5,
                             // value.selectedProductsForCC.isNotEmpty
                             //     ? ListView.builder(
@@ -2316,7 +2325,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   ),
                                                 ),
                                               ],
-                                            )                                          ],
+                                            )
+                                          ],
                                         ),
                                       ],
                                     ),

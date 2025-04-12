@@ -27,7 +27,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
   // bool _isDropdownVisible = false;
   @override
   Widget build(BuildContext context) {
-// In DetailsPageStockTransfer
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       provider.selectStaffType("Sales Executive");
@@ -566,16 +566,21 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  DetailsPageStockTransferForRoute({super.key, this.routeNumber,required this.addedById,required this.addedByName,required this.addedByPhone});
+  DetailsPageStockTransferForRoute({
+    super.key, this.routeNumber,required this
+      .addedById,required this.addedByName,required this.addedByPhone
+  });
+
   final String? routeNumber;
-  // bool _isDropdownVisible = false;
+
   @override
   Widget build(BuildContext context) {
-// In DetailsPageStockTransferForRoute
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       provider.selectStaffType("Route");
       provider.setSelectedRoute(routeNumber ?? "");
+      provider.setCurrentRouteNumber(routeNumber!);
     });
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     var height = MediaQuery.of(context).size.height;
@@ -583,12 +588,6 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1,value,child) {
-          if (routeNumber != null && routeNumber!.isNotEmpty) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              value.setCurrentRouteNumber(routeNumber!);
-            });
-          }
-
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(
