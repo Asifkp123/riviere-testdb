@@ -15,7 +15,8 @@ class OtpVerificationScreenSalesManager extends StatefulWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  OtpVerificationScreenSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String salesmanregion;
+  OtpVerificationScreenSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanregion});
 
   @override
   State<OtpVerificationScreenSalesManager> createState() =>
@@ -56,7 +57,7 @@ class _OtpVerificationScreenSalesManagerState
           Provider.of<AuthProviderForSalesManager>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
+      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
     }
   }
 
@@ -166,14 +167,14 @@ class _OtpVerificationScreenSalesManagerState
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
+                        authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
                       }
                     },
                   ),
                   sizedBoxHT25,
                   TextButton(
                     onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context,widget.addedById,widget.addedByName,widget.addedByPhone)
+                        ? () => authProvider.sendOTP(context)
                         : null,
                     child: Text('Resend OTP',
                         style: GoogleFonts.poppins(
@@ -209,7 +210,7 @@ class _OtpVerificationScreenSalesManagerState
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
+                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

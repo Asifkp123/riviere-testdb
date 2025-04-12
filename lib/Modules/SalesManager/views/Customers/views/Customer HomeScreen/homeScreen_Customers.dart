@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Customer/Widget/Inactive%20List.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/customerAddEnquiryScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -14,11 +15,16 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../widgets/CustomCustomersTabBar.dart';
 import '../../widgets/searchWidgetWithAutoComplete.dart';
 import 'Customer Details/active_CustomerDeatails.dart';
+import 'Customer Details/inactive_CustomerDetails.dart';
 import 'active_Customers.dart';
 import 'inactive_Customers.dart';
 
 class CustomersHomeScreen extends StatelessWidget {
-  const CustomersHomeScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+   CustomersHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
   Widget build(BuildContext context) {
@@ -56,34 +62,67 @@ class CustomersHomeScreen extends StatelessWidget {
                           ),
                           sizedBoxHT15,
 
-                       // Autocomplete................
-                          CustomerSearchBarForSalesManagerCustomers(
-                            customersList: salesVal.customersListSalesManager,
-                            label: "Search Customer",
-                            textColor: grey9B9B,
-                            onCustomerSelected: (customer) {
-                              // Navigate to customer details page when selected
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ActiveCustomerDetails(
-                                    customerName: customer.customerName ?? '',
-                                    customerMobileNumber: customer.customerMobileNumber ?? '',
-                                    customerBuildingName: customer.customerBuildingName ?? '',
-                                    customerRoute: customer.customerRoute ?? '',
-                                    customerFloor: customer.customerFloorNumber ?? '',
-                                    customerRoomNumber: customer.customerRoomNumber ?? '',
-                                    customerWhatsAppNumber: customer.customerWhatsappNumber ?? '',
-                                    customerEmail: customer.customerEmail ?? '',
-                                    customerStreetName: customer.customerStreetName ?? '',
-                                    customerMainRoade: customer.customerMainRoad ?? '',
-                                    customerLocation: customer.customerLocation ?? '',
-                                    customerId: "",
-                                  ),
-                                ),
+                          Consumer<SalesManagerMainProvider>(
+                            builder: (context, salesVal, child) {
+                              return CustomerSearchBarForSalesManagerCustomers(
+                                customersList: salesVal.filteredCustomersList,
+                                label: "Search Customer",
+                                textColor: grey9B9B,
+                                onSearchChanged: (query) {
+                                  print('Search Bar Input: $query'); // Debug
+                                  salesVal.searchCustomersForSalesManagerCustomers(
+                                    query,
+                                    selectedCategory == "Active Customers",
+                                  );
+                                },
+                                onCustomerSelected: (customer) {
+                                  print('Selected Customer: ${customer.customerName}'); // Debug
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => selectedCategory == "Active Customers"
+                                          ? ActiveCustomerDetails( customerBuildingName: customer.customerBuildingName ?? '',
+                                        customerEmail: customer.customerEmail ?? '',
+                                        customerFloor: customer.customerFloorNumber ?? '',
+                                        customerLocation: customer.customerLocation ?? '',
+                                        customerMainRoade:customer.customerMainRoad ?? '',
+                                        customerMobileNumber: customer.customerMobileNumber ?? '',
+                                        customerName: customer.customerName ?? '',
+                                        customerRoomNumber: customer.customerRoomNumber ?? '',
+                                        customerRoute: customer.customerRoute ?? '',
+                                        customerStreetName: customer.customerStreetName ?? '',
+                                        customerWhatsAppNumber: customer.customerWhatsappNumber ?? '',
+                                        customerId: customer.customerId ?? '',
+                                        customerRegion: addedregion ??'',
+                                        addedBy: addedByName ??'',
+                                        serviceDay: customer.customerDeliveryDate ?? '',)
+                                          : CustomerInactiveDetails(
+                                        customerBuildingName: customer.customerBuildingName ?? '',
+                                        customerEmail: customer.customerEmail ?? '',
+                                        customerFloor: customer.customerFloorNumber ?? '',
+                                        customerLocation: customer.customerLocation ?? '',
+                                        customerMainRoade:customer.customerMainRoad ?? '',
+                                        customerMobileNumber: customer.customerMobileNumber ?? '',
+                                        customerName: customer.customerName ?? '',
+                                        customerRoomNumber: customer.customerRoomNumber ?? '',
+                                        customerRoute: customer.customerRoute ?? '',
+                                        customerStreetName: customer.customerStreetName ?? '',
+                                        customerWhatsAppNumber: customer.customerWhatsappNumber ?? '',
+                                        customerId: customer.customerId ?? '',
+                                        customerRegion: addedregion ??'',
+                                        addedBy: addedByName ??'',
+                                        serviceDay: customer.customerDeliveryDate ?? '',
+                                      )
+                                    ),
+                                  );
+                                },
                               );
                             },
                           ),
+
+
+
+
 
                           sizedBoxHT15,
                           Row(
@@ -97,7 +136,7 @@ class CustomersHomeScreen extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   value1.resetCustomerTabSelection();
-                                  callNext(CustomerAddEnquiryScreenForSalesManager(),
+                                  callNext(CustomerAddEnquiryScreenForSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion),
                                       context);
                                 },
                                 child: Container(
@@ -127,7 +166,7 @@ class CustomersHomeScreen extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT15,
-                          _getContentForSelectedCategory(selectedCategory, context),
+                          _getContentForSelectedCategory(selectedCategory, context,addedregion),
                         ],
                       ),
                     ),
@@ -139,14 +178,24 @@ class CustomersHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+  bool hasFetchedInactiveCustomers = false;
+
+  Widget _getContentForSelectedCategory(String category, BuildContext context,String addedRegion) {
+    if (category == "Inactive Customers" && !hasFetchedInactiveCustomers) {
+      final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+      provider.getCustomersDetailsSalesManagerInactive(addedRegion);
+      hasFetchedInactiveCustomers = true;
+    }
+
     switch (category) {
       case "Active Customers":
-        return activeCustomers(context);
+        return activeCustomers(context,addedRegion,addedByName);
       case "Inactive Customers":
-        return inactiveCustomers(context);
+        return inactiveCustomers(context,addedRegion,addedByName);
       default:
         return const Center(child: Text("No Data Available"));
     }
   }
+
+
 }

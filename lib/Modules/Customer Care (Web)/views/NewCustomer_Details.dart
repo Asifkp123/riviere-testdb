@@ -305,7 +305,7 @@ class NewCustomer_Details extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          Customerdetails_Viewmore(),
+                          Customerdetails_Viewmore(CustID: '',),
                           // Container(
                           //   height: height / 2,
                           //   width: width / 2.1,

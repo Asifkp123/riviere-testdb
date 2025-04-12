@@ -73,14 +73,15 @@ class ProfileScreenForSalesMan extends StatelessWidget {
                   ),
                   Consumer<AuthProviderForSalesMan>(
                       builder: (context23,authPro,child) {
-                        return Text(
+                        return authPro.staffEmployeeId.isNotEmpty?
+                          Text(
                           'Emp ID:${authPro.staffEmployeeId}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w400,
                             fontSize: 16,
                             color: Colors.black,
                           ),
-                        );
+                        ):const SizedBox.shrink();
                       }
                   ),
                 ],

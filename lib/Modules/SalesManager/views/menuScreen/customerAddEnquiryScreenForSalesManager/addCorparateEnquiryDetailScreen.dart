@@ -21,7 +21,11 @@ import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart';
 
 class AddCorparateenquirydetailscreenSalesManager extends StatefulWidget {
-  AddCorparateenquirydetailscreenSalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+  AddCorparateenquirydetailscreenSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
   State<AddCorparateenquirydetailscreenSalesManager> createState() =>
@@ -806,10 +810,10 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                         child: PrimaryButton_Widget(
                             text: 'Save',
                             onPressed: () async {
-                              salesVal.validateAndSave(context);
+                              salesVal.validateAndSave(context,widget.addedByName,widget.addedByPhone,widget.addedregion);
                               // Then proceed with form validation
                               if (_formKey.currentState!.validate()) {
-                                await salesVal.addCustomersBySalesManager();
+                                await salesVal.addCustomersBySalesManager(widget.addedByName,widget.addedByPhone,widget.addedregion);
                                 salesVal.clearAllCustomerData();
                                 back(context);
                               }

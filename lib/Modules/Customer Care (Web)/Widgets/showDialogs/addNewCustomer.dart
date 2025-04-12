@@ -36,7 +36,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   int _assignedType = 1;
 
   bool _doNotDisturb = false;
-  bool _sameAsWhatsapp = true;
+  bool _sameAsWhatsapp = false;
   bool _isVeryUrgentOrder = false;
   // int _bottleCount = 11;
   String _selectedRegion = 'Dubai';
@@ -88,7 +88,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                 return InkWell(
                   onTap: () async {
-                    rValue.toggleRegion(region.regionName);
+                    final adminProvider =
+                    Provider.of<
+                        AdminProvider>(
+                        context,
+                        listen: false);
+                    rValue.toggleRegion(region.regionName ,region.regionId);
 
                     List<String> regionRoutes = await rValue
                         .getRoutesByRegionCC(context, region.regionName);
@@ -96,6 +101,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                     // rValue.fetchCoupons(region.regionName);
                     rValue.fetchCoupons();
+                    // Update existing product prices for the new region
+                    rValue.updateProductPricesForRegion(region.regionName,adminProvider);
+                    rValue.addDefaultFiveGallonBottle(region.regionName,adminProvider );
                   },
                   borderRadius: BorderRadius.circular(18),
                   child: Container(
@@ -194,14 +202,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  offset: const Offset(0, 4),
-                  blurRadius: 8,
-                  spreadRadius: -1,
-                ),
-              ],
+              // boxShadow: [
+              //   BoxShadow(
+              //     color: Colors.black.withOpacity(0.1),
+              //     offset: const Offset(0, 4),
+              //     blurRadius: 8,
+              //     spreadRadius: -1,
+              //   ),
+              // ],
             ),
             child: TextFormField(
               onEditingComplete: onEditingComplete,
@@ -1290,7 +1298,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               }),
                               sizedBoxHT15,
                               _buildFormField(
-                                controller: log.buildingLocationController,
+                                controller: log.customerBuildingLocation,
                                 // controller: _customerFormData
                                 //     .buildingLocationController,
                                 label: "Building Location",
@@ -1392,8 +1400,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               nValue.setBuildingNAme(selection);
                                               nValue.setBuildingNameSelection(
                                                   selection);
+                                              // Set the building ID when a name is selected
+                                              String buildingId = nValue.buildingIdMap[selection] ?? "";
+                                              nValue.setBuildingId(buildingId);
                                               print(
                                                   "Selected buildingname-----: $selection");
+                                              print("Selected building ID: $buildingId");
                                             },
                                           ),
                                         ],
@@ -1825,9 +1837,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, val, child) {
                                       return Switch(
-                                        value: val.isDoNotDistrub,
+                                        value: val.isDoNotDisturb=="yes",
                                         onChanged: (value) {
-                                          val.toggleDND(value);
+                                          val.toggleDND(value?"yes":"no");
                                         },
                                         activeColor: const Color(0xFF3F9DD1),
                                       );
@@ -2023,174 +2035,309 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ],
                               ),
                             ),
-                            // Bottle counter
-                            _buildCounter(
-                              label: "Five Gallon Bottle",
-                              price: "6.5 AED / Bottle",
-                              value: log.bottleCount,
-                              onChanged: (value) {
-                                log.updateBottleCount(value);
-                              },
-                            ),
-                            sizedBoxHT5,
-                            value.selectedProductsForCC.isNotEmpty
-                                ? ListView.builder(
-                                    shrinkWrap: true,
-                                    itemCount:
-                                        value.selectedProductsForCC.length,
-                                    itemBuilder: (context, index) {
-                                      final product =
-                                          value.selectedProductsForCC[index];
-                                      return Stack(
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.symmetric(
-                                                vertical: 4),
-                                            margin: EdgeInsets.symmetric(
-                                                vertical: 4, horizontal: 2),
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withOpacity(0.04),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 2),
-                                                ),
-                                              ],
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 12),
-                                              child: Column(
-                                                children: [
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Text_Widget(
-                                                        text: product
-                                                            .productName!,
-                                                        fontSize: font12,
-                                                        fontweight: wt400,
-                                                        color: blue3F9D,
-                                                      ),
-                                                      Text_Widget(
-                                                        text: product
-                                                            .displayPrice,
-                                                        fontSize: font12,
-                                                        fontweight: wt400,
-                                                        color: blue3F9D,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  sizedBoxHT15,
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          Icon(
-                                                              Icons
-                                                                  .sell_outlined,
-                                                              size: 17),
-                                                          sizedBoxWT10,
-                                                          Text_Widget(
-                                                            text: "Sales",
-                                                            fontSize: font12,
-                                                            fontweight: wt600,
-                                                            color: black1111,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      Row(
-                                                        children: [
-                                                          GestureDetector(
-                                                            onTap: () {
-                                                              value
-                                                                  .decreaseProductQuantity(
-                                                                      index);
-                                                            },
-                                                            child: CircleAvatar(
-                                                              backgroundColor:
-                                                                  blueF3FF,
-                                                              radius: 12,
-                                                              child: Icon(
-                                                                Icons.remove,
-                                                                color: blue3F9D,
-                                                                size: 15,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          sizedBoxWT10,
-                                                          Text_Widget(
-                                                            text:
-                                                                "${value.getProductQuantity(index)}",
-                                                            fontSize: font14,
-                                                            fontweight: wt500,
-                                                            color: black1111,
-                                                          ),
-                                                          sizedBoxWT10,
-                                                          GestureDetector(
-                                                            onTap: () {
-                                                              value
-                                                                  .increaseProductQuantity(
-                                                                      index);
-                                                            },
-                                                            child: CircleAvatar(
-                                                              radius: 12,
-                                                              backgroundColor:
-                                                                  blueF3FF,
-                                                              child: Icon(
-                                                                Icons.add,
-                                                                color: blue3F9D,
-                                                                size: 15,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          Positioned(
-                                            top: -5,
-                                            right: -5,
-                                            child: IconButton(
-                                              icon: Icon(
-                                                Icons.close,
-                                                size: 16,
-                                                color: black0000,
-                                              ),
-                                              onPressed: () {
-                                                value.removeProduct(index);
-                                              },
-                                            ),
-                                          )
-                                        ],
-                                      );
-                                    },
-                                  )
-                                : Text("No Products"),
+                            // // Bottle counter
+                            // _buildCounter(
+                            //   label: "Five Gallon Bottle",
+                            //   price: "6.5 AED / Bottle",
+                            //   value: log.bottleCount,
+                            //   onChanged: (value) {
+                            //     log.updateBottleCount(value);
+                            //   },
+                            // ),
 
-                            sizedBoxHT10,
-                            // Add other product dropdown
-                            Align(
-                              alignment: Alignment.center,
-                              child:  AddOtherProductDropDown(region: "",),
-                            ),
+                            // sizedBoxHT5,
+                            // value.selectedProductsForCC.isNotEmpty
+                            //     ? ListView.builder(
+                            //         shrinkWrap: true,
+                            //         itemCount:
+                            //             value.selectedProductsForCC.length,
+                            //         itemBuilder: (context, index) {
+                            //           final product =
+                            //               value.selectedProductsForCC[index];
+                            //           return Stack(
+                            //             children: [
+                            //               Container(
+                            //                 padding: EdgeInsets.symmetric(
+                            //                     vertical: 4),
+                            //                 margin: EdgeInsets.symmetric(
+                            //                     vertical: 4, horizontal: 2),
+                            //                 decoration: BoxDecoration(
+                            //                   color: whiteFFFF,
+                            //                   boxShadow: [
+                            //                     BoxShadow(
+                            //                       color: Colors.black
+                            //                           .withOpacity(0.04),
+                            //                       blurRadius: 8,
+                            //                       offset: const Offset(0, 2),
+                            //                     ),
+                            //                   ],
+                            //                   borderRadius:
+                            //                       BorderRadius.circular(12),
+                            //                 ),
+                            //                 child: Padding(
+                            //                   padding:
+                            //                       const EdgeInsets.symmetric(
+                            //                           horizontal: 10,
+                            //                           vertical: 12),
+                            //                   child: Column(
+                            //                     children: [
+                            //                       Row(
+                            //                         mainAxisAlignment:
+                            //                             MainAxisAlignment
+                            //                                 .spaceBetween,
+                            //                         children: [
+                            //                           Text_Widget(
+                            //                             text: product
+                            //                                 .productName!,
+                            //                             fontSize: font12,
+                            //                             fontweight: wt400,
+                            //                             color: blue3F9D,
+                            //                           ),
+                            //                           Text_Widget(
+                            //                             text: product
+                            //                                 .displayPrice,
+                            //                             fontSize: font12,
+                            //                             fontweight: wt400,
+                            //                             color: blue3F9D,
+                            //                           ),
+                            //                         ],
+                            //                       ),
+                            //                       sizedBoxHT15,
+                            //                       Row(
+                            //                         mainAxisAlignment:
+                            //                             MainAxisAlignment
+                            //                                 .spaceBetween,
+                            //                         children: [
+                            //                           Row(
+                            //                             children: [
+                            //                               Icon(
+                            //                                   Icons
+                            //                                       .sell_outlined,
+                            //                                   size: 17),
+                            //                               sizedBoxWT10,
+                            //                               Text_Widget(
+                            //                                 text: "Sales",
+                            //                                 fontSize: font12,
+                            //                                 fontweight: wt600,
+                            //                                 color: black1111,
+                            //                               ),
+                            //                             ],
+                            //                           ),
+                            //                           Row(
+                            //                             children: [
+                            //                               GestureDetector(
+                            //                                 onTap: () {
+                            //                                   value
+                            //                                       .decreaseProductQuantity(
+                            //                                           index);
+                            //                                 },
+                            //                                 child: CircleAvatar(
+                            //                                   backgroundColor:
+                            //                                       blueF3FF,
+                            //                                   radius: 12,
+                            //                                   child: Icon(
+                            //                                     Icons.remove,
+                            //                                     color: blue3F9D,
+                            //                                     size: 15,
+                            //                                   ),
+                            //                                 ),
+                            //                               ),
+                            //                               sizedBoxWT10,
+                            //                               Text_Widget(
+                            //                                 text:
+                            //                                     "${value.getProductQuantity(index)}",
+                            //                                 fontSize: font14,
+                            //                                 fontweight: wt500,
+                            //                                 color: black1111,
+                            //                               ),
+                            //                               sizedBoxWT10,
+                            //                               GestureDetector(
+                            //                                 onTap: () {
+                            //                                   value
+                            //                                       .increaseProductQuantity(
+                            //                                           index);
+                            //                                 },
+                            //                                 child: CircleAvatar(
+                            //                                   radius: 12,
+                            //                                   backgroundColor:
+                            //                                       blueF3FF,
+                            //                                   child: Icon(
+                            //                                     Icons.add,
+                            //                                     color: blue3F9D,
+                            //                                     size: 15,
+                            //                                   ),
+                            //                                 ),
+                            //                               ),
+                            //                             ],
+                            //                           ),
+                            //                         ],
+                            //                       ),
+                            //                     ],
+                            //                   ),
+                            //                 ),
+                            //               ),
+                            //               Positioned(
+                            //                 top: -5,
+                            //                 right: -5,
+                            //                 child: IconButton(
+                            //                   icon: Icon(
+                            //                     Icons.close,
+                            //                     size: 16,
+                            //                     color: black0000,
+                            //                   ),
+                            //                   onPressed: () {
+                            //                     value.removeProduct(index);
+                            //                   },
+                            //                 ),
+                            //               )
+                            //             ],
+                            //           );
+                            //         },
+                            //       )
+                            //     : Text("No Products"),
+                            //
+                            // sizedBoxHT10,
+                            // // Add other product dropdown
+                            // Align(
+                            //   alignment: Alignment.center,
+                            //   child:  AddOtherProductDropDown(region: "",),
+                            // ),
 
                             // Urgent order checkbox
+
+
+                            value.selectedProductsForCC.isNotEmpty
+                                ? ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: value.selectedProductsForCC.length,
+                              itemBuilder: (context, index) {
+                                final product = value.selectedProductsForCC[index];
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                  margin: const EdgeInsets.symmetric(vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 12),
+                                    child: Column(
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: product.productName!,
+                                              fontSize: font12,
+                                              fontweight: wt400,
+                                              color: blue3F9D,
+                                            ),
+                                            Text_Widget(
+                                              text: product.displayPrice,
+                                              fontSize: font12,
+                                              fontweight: wt400,
+                                              color: blue3F9D,
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT15,
+                                        Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.sell_outlined,
+                                                    size: 17),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text: "Sales",
+                                                  fontSize: font12,
+                                                  fontweight: wt600,
+                                                  color: black1111,
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    print(index);
+                                                    print("asdasdasdads");
+                                                    print(value.selectedProductsForCC.length.toString()+"asdvascasd");
+                                                    value.decrement(index);
+                                                    value.selectedProducts[index].proQuantity.text =
+                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
+                                                  },
+                                                  child: const CircleAvatar(
+                                                    backgroundColor: blueF3FF,
+                                                    radius: 12,
+                                                    child: Icon(
+                                                      Icons.remove,
+                                                      color: blue3F9D,
+                                                      size: 15,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT10, // Ensure this is SizedBox(width: 10)
+                                                SizedBox(
+                                                  width: 50,
+
+                                                  child: TextField(
+                                                    controller: value.selectedProducts[index].proQuantity, // Use proQuantity
+                                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                                    textAlign: TextAlign.center,
+                                                    style:  TextStyle(
+                                                      fontSize: font14,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: black1111,
+                                                    ),
+                                                    decoration: const InputDecoration(
+                                                      border: InputBorder.none,
+                                                      contentPadding: EdgeInsets.zero,
+                                                    ),
+                                                    inputFormatters: [
+                                                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')), // Allow up to 2 decimals
+                                                    ],
+                                                    onChanged: (newValue) {
+                                                      final parsedValue = double.tryParse(newValue) ?? 1.0;
+                                                      value.updateQuantity(index, parsedValue);
+                                                    },
+                                                  ),
+                                                ),
+                                                sizedBoxWT10, // Ensure this is SizedBox(width: 10)
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    value.increment(index);
+                                                    value.selectedProducts[index].proQuantity.text =
+                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
+                                                  },
+                                                  child: const CircleAvatar(
+                                                    radius: 12,
+                                                    backgroundColor: blueF3FF,
+                                                    child: Icon(
+                                                      Icons.add,
+                                                      color: blue3F9D,
+                                                      size: 15,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            )
+                                : const Text("No Products"),
+
+                            sizedBoxHT10,
+                            AddOtherProductDropDown(region: _selectedRegion,),
                             SizedBox(
                               height: 8,
                             ),

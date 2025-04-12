@@ -801,7 +801,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                   Column(
                     children: [
                       sizedBoxHT20,
-                      const ProductStatus_widget(),
+                       ProductStatus_widget(custId: customer,),
                       sizedBoxHT25,
                       // information
 

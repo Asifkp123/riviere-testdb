@@ -11,10 +11,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class LoginScreenForSalesManager extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   LoginScreenForSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+
+   LoginScreenForSalesManager({super.key,});
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +119,7 @@ class LoginScreenForSalesManager extends StatelessWidget {
               : () {
                   authProvider
                       .updateMobileNumber(authProvider.mobileController.text);
-                  authProvider.sendOTP(context,addedById,addedByName,addedByPhone);
+                  authProvider.sendOTP(context,);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

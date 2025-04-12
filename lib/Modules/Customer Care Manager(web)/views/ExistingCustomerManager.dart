@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Othe
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Customer Care (Web)/Widgets/raise_a_ticket_for_customer.dart';
 import '../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
@@ -95,6 +96,7 @@ class ExistingCustomerManager extends StatelessWidget {
                     InkWell(
                       onTap: () {
                         back(context);
+
                       },
                       child: Icon(
                         Icons.keyboard_arrow_left_outlined,
@@ -765,7 +767,7 @@ class ExistingCustomerManager extends StatelessWidget {
                 Column(
                   children: [
                     sizedBoxHT20,
-                    ProductStatus_widget(),
+                    ProductStatus_widget(custId: cusID,),
                     sizedBoxHT25,
                     // information
 

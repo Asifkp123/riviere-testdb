@@ -59,7 +59,7 @@ class CalenderBoxWithDateSalesReport extends StatelessWidget {
             Container(
               constraints: const BoxConstraints(
                 minWidth: 80,
-                maxWidth: 83,
+                maxWidth: 91,
               ),
               child: TextField(
                 onTap: () => onTapFunction(context),

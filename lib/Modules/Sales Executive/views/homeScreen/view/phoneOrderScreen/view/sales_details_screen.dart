@@ -1330,6 +1330,10 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: width / 2.2,
                               onPressed: () {
                                 agreementPro.updateIndexforinvoice(1);
+                                if (salesManProvider.dsrSaleCount == 0) {
+                                  salesExPro.showSnackbar(context, "Return count cannot be zero");
+                                  return;
+                                }
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
                                 // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
                                   String key = DateTime.now().microsecondsSinceEpoch.toString();

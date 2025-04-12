@@ -319,26 +319,28 @@ debugPrint("waterPrice $waterPrice");
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
     notifyListeners();
   }
   void decreaseDepositQuantity() {
     if (depositQuantity > 0) {
       depositQuantity--;
-      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
       notifyListeners();
     }
   }
   void increaseFacilityQuantity() {
     facilityQuantity++;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
 
     notifyListeners();
   }
   void decreaseFacilityQuantity() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
-      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
       notifyListeners();
     }
   }
@@ -365,10 +367,10 @@ double fiveGallonTotalPrize=0;
 
   void decrementAccessoriesSale(String product) {
     int index = accessoriesList.indexWhere((element) => element.productName == product);
-    if (accessoriesList[index].salesCount > 0) {
+    if (accessoriesList[index].salesCount > 1) {
       accessoriesList[index].salesCount--;
       accessoriesList[index].plans='Sale';
-      accessoriesList[index].isSelected=false;
+      // accessoriesList[index].isSelected=false;
     }
     notifyListeners();
   }
@@ -703,6 +705,7 @@ fetchCustomerCategory(){
     String enquiryId="";
     String recentlyAdded="NO";
     String customerId="";
+    final userData = await getUserData();
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
@@ -781,7 +784,7 @@ if(addedType=="Continue"){
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -836,7 +839,7 @@ if(addedType=="Continue"){
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -996,6 +999,7 @@ if(fromWhere == "NEW"){
     String enquiryId="";
     String recentlyAdded="NO";
     String customerId="";
+    final userData = await getUserData();
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
@@ -1074,7 +1078,7 @@ if(fromWhere == "NEW"){
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -1126,10 +1130,11 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
+
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
+      customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -1447,7 +1452,27 @@ if(fromWhere == "NEW"){
       'regionId': regionId,
     };
   }
-  addEnquiryFromContinue(String key,String customerId,String loginUserType) async {
+
+  Future<void> addNewCustomerFromEnquiriesList(String enquiryId, String customerId) async {
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+      await db.collection("ENQUIRIES").doc(enquiryId).get();
+      if (snapshot.exists && snapshot.data() != null) {
+        Map<String, dynamic> data = snapshot.data()!;
+        DateTime now = DateTime.now();
+        data["ADDED_DATE"] = now;
+        data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
+        await db.collection("CUSTOMERS").doc(customerId).set(data);
+      } else {
+        print("Enquiry with ID $enquiryId does not exist.");
+      }
+    } catch (e) {
+      print("Error adding customer from enquiry: $e");
+    }
+  }
+
+
+  addEnquiryFromContinue(String key,String customerId,) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
@@ -1455,8 +1480,9 @@ if(fromWhere == "NEW"){
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["TOTAL_AMOUNT"]=calculateOrderTotal();
-      enquiryMap["PAYMENT_TYPE"]=salesPaymentType.isEmpty?"CASH":salesPaymentType;
-      enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
+    enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
+
+    enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
       double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
@@ -1517,9 +1543,11 @@ if(fromWhere == "NEW"){
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
+
     notifyListeners();
   }
-  enquiryToBillsFromContinue(String key,String customerId,String loginUserType,CustomerDetailsModel customerData) async {
+  enquiryToBillsFromContinue(String key,String customerId,CustomerDetailsModel customerData) async {
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     Map<String, dynamic> salesMap = {};
@@ -1575,16 +1603,37 @@ if(fromWhere == "NEW"){
       };
     }
     salesMap["PRODUCTS"]=productsMap;
+    salesMap["CASH"]=0;
+    salesMap["CREDIT"]=0;
+    salesMap["CARD"]=0;
+    salesMap["COUPON"]=0;
+     if(customerData.classification=="Corporate Customer"){
+       salesMap["CREDIT"] = calculateOrderTotal();
+     } else{
+       if(salesPaymentType.length > 1){
+         for (var paymentType in salesPaymentType) {
+           String textValue = salespaymentControllers[paymentType]?.text ?? '0';
+           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+           salesMap[paymentType.toUpperCase()] = parsedValue;
+           if (parsedValue > 0 && !salesPaymentType.contains(paymentType.toUpperCase())) {
+             salesPaymentType.add(paymentType.toUpperCase());
+           }
+         }
+       }else{
+         String selectedType = salesPaymentType.first.toUpperCase();
+         for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+           salesMap[type] = (type == selectedType) ? calculateOrderTotal() : 0;
+         }
+         salesPaymentType.add(selectedType);
+       }
+
+     }
     salesMap.addAll({
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_ADMIN_TYPE": loginUserType,
-      "ADDED_BY_DESIGNATION": loginUserType,
-      "CASH": 0,
-      "CREDIT": 0,
-      "CARD": 0,
-      "COUPON": 0,
+      "ADDED_ADMIN_TYPE": userData["job_role"] ?? "",
+      "ADDED_BY_DESIGNATION": userData["job_role"] ?? "",
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": (depositQuantity+facilityQuantity),
       "LAST_SERVICE_QUANTITY": (depositQuantity+facilityQuantity),
@@ -1995,7 +2044,7 @@ setSelectedCurrentSupplier(){
         .fold(0.0, (total, price) => total + price);
     // 3. Accessories total
     double accessoriesTotal = accessoriesList
-        .where((product) => product.isSelected)
+        .where((product) => product.isSelected && product.plans != 'Facility')
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
     // 4. couponsTotal total
@@ -2003,9 +2052,9 @@ setSelectedCurrentSupplier(){
         .where((coupon) => coupon.isSelected!)
         .map((item) =>item.price )
         .fold(0.0, (total, price) => total + price);
+    double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
 
-
-    return fiveGallonTotal + petBottleTotal + accessoriesTotal+couponsTotal;
+    return fiveGallonTotal + petBottleTotal + accessoriesTotal+couponsTotal+waterTotal;
   }
 /// fetch sales executive routes
   int selectedRouteIndex = -1;
@@ -2095,11 +2144,12 @@ homeListLoaderOn(){
             .get();
         break;
       case "CUSTOMERS":
-        querySnapshot = await db.collection("ENQUIRIES")
+        querySnapshot = await db.collection("CUSTOMERS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            // .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ENQUIRY_DATE", descending: true)
@@ -2124,6 +2174,7 @@ homeListLoaderOn(){
       filterEnquiriesList.clear();
       enquiriesList.clear();
       for (var element in querySnapshot.docs) {
+        print("didsuisfuybfyubeyu : "+element.id);
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();
@@ -2266,7 +2317,7 @@ homeListLoaderOn(){
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     db.collection("ENQUIRIES").doc(enquiryData.enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
-    db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
+    // db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     notifyListeners();
   }
 

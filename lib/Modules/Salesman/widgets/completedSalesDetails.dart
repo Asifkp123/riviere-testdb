@@ -112,7 +112,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                             width: 7,
                                           ),
                                           Text_Widget(
-                                            text: "Download Agreement",
+                                            text: "Share Agreement",
                                             fontSize: 13,
                                             fontweight: wt500,
                                           )
@@ -182,7 +182,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                             width: 7,
                                           ),
                                           Text_Widget(
-                                            text: "Download Invoice",
+                                            text: "Share Invoice",
                                             fontSize: 13,
                                             fontweight: wt500,
                                           )

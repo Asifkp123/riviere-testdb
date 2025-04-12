@@ -2976,7 +2976,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           totalFiveGallon -= unloadedFiveGallon;
           totalEmptyFiveGallon -= unloadedEmptyFiveGallon;
 
-          // Track total unloaded quantities (for reference)
           totalUnloadedFiveGallon += unloadedFiveGallon;
           totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
 
@@ -3191,18 +3190,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
         setViewModeForRoute(loaded: true, unloaded: false, balance: false);
       }
 
-      print(
-          "Pet Bottles Route loading list length: ${petBottlesLoadingListForRoute.length}");
-      print(
-          "Accessories Route loading list length: ${accessoriesLoadingListForRoute.length}");
-      print(
-          "Pet Bottles Route unloading list length: ${petBottlesUnloadingListForRoute.length}");
-      print(
-          "Accessories Route unloading list length: ${accessoriesUnloadingListForRoute.length}");
-      print(
-          "Pet Bottles Route balance list length: ${petBottlesBalanceListUIForRoute.length}");
-      print(
-          "Accessories Route balance list length: ${accessoriesBalanceListUIForRoute.length}");
+      // print(
+      //     "Pet Bottles Route loading list length: ${petBottlesLoadingListForRoute.length}");
+      // print(
+      //     "Accessories Route loading list length: ${accessoriesLoadingListForRoute.length}");
+      // print(
+      //     "Pet Bottles Route unloading list length: ${petBottlesUnloadingListForRoute.length}");
+      // print(
+      //     "Accessories Route unloading list length: ${accessoriesUnloadingListForRoute.length}");
+      // print(
+      //     "Pet Bottles Route balance list length: ${petBottlesBalanceListUIForRoute.length}");
+      // print(
+      //     "Accessories Route balance list length: ${accessoriesBalanceListUIForRoute.length}");
 
       isLoading = false;
       notifyListeners();
@@ -3213,6 +3212,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Stack trace: $stackTrace");
     }
   }
+
+
 
   bool showLoadedForRoute = true;
   bool showUnloadedForRoute = false;
