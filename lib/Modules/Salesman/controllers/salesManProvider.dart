@@ -272,8 +272,8 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["BUILDING_LOCATION"]=customerData.buildingLocation;
     cancelMap["REGION"]=customerData.region;
     cancelMap["FLOOR"]=customerData.floor;
-    cancelMap["ADDED_DATE"]=FieldValue.serverTimestamp();
-    cancelMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+    cancelMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
+    cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
     if(fromWhere=="PHONE_ORDER"){
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
@@ -340,23 +340,6 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
-
-loopsalesman(){
-    print("hsdbshbchsbcb");
-  db.collection('CUSTOMERS').get().then((value) async {
-    if(value.docs.isNotEmpty){
-      for(var element in value.docs){
-        // db.collection('CUSTOMERS').doc(element.id).set({"ROUTE_NUMBER":"160"},SetOptions(merge: true));
-        if(element.id!="CCE1744261739791"){
-          await db.collection('CUSTOMERS').doc(element.id).delete();
-
-        }
-      }
-
-    }
-
-  });
-}
 
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
@@ -1401,8 +1384,8 @@ notifyAgreementPdf(bool value){
        "REGION_ID": customerData.regionId,
        "ROOM_NUMBER": customerData.roomNumber,
        "FLOOR": customerData.floor,
-       "ADDED_DATE": FieldValue.serverTimestamp(),
-       "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+       "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": salesDetailsGrandTotal,
      });
    }
@@ -1706,7 +1689,7 @@ notifyAgreementPdf(bool value){
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
    void incrementLostQuantity(int deposit, int facility,double depositPrice) {
-     int totalQuantity = deposit + facility;
+     int totalQuantity = facility;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
        showDSRSaleCount--;

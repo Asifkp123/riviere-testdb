@@ -313,14 +313,14 @@ class CurrentStatusScreen extends StatelessWidget {
               ),
 
               ///Coupon Book Report
-              InkWell(
-                  onTap: () {
-                    callNext(CouponBookReport(), context);
-                  },
-                  child: ButtonContainer(
-                    ButtonName: 'Coupon Book Report',
-                    buttonColor: whiteFFFF,
-                  )),
+              // InkWell(
+              //     onTap: () {
+              //       callNext(CouponBookReport(), context);
+              //     },
+              //     child: ButtonContainer(
+              //       ButtonName: 'Coupon Book Report',
+              //       buttonColor: whiteFFFF,
+              //     )),
             ],
           ),
         ));
