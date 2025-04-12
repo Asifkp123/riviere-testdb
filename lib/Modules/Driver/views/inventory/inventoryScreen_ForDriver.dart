@@ -796,11 +796,19 @@ class InventoryReport_driver extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: _buildDateField('From Date', true),
+                        child: _buildDatePickerForReport(
+                          context,
+                          value1.fromDateForReport,
+                              (date) => value1.setFromDateForReport(date),
+                        ),
                       ),
-                      sizedBoxWT10,
+                      const SizedBox(width: 16.0),
                       Expanded(
-                        child: _buildDateField('To Date', false),
+                        child: _buildDatePickerForReport(
+                          context,
+                          value1.toDateForReport,
+                              (date) => value1.setToDateForReport(date),
+                        ),
                       ),
                     ],
                   ),
@@ -1050,91 +1058,9 @@ class InventoryReport_driver extends StatelessWidget {
     );
   }
 
-  // Reusable date field widget
-  Widget _buildDateField(String label, bool isFromDate) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: LeftCalendarTextFieldWidget(
-        label: label,
-        isFromDate: isFromDate,
-      ),
-    );
-  }
+
 }
 
-class LeftCalendarTextFieldWidget extends StatelessWidget {
-  final String? label;
-  final Color? iconColor;
-  final bool isFromDate;
-
-  const LeftCalendarTextFieldWidget({
-    super.key,
-    this.label,
-    this.iconColor,
-    this.isFromDate = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-
-    final selectedDate = isFromDate
-        ? context.watch<MainProvider>().fromDate
-        : context.watch<MainProvider>().toDate;
-
-    final dateController = TextEditingController(
-      text: selectedDate != null
-          ? DateFormat('dd-MM-yyyy').format(selectedDate)
-          : '',
-    );
-
-    return Center(
-      child: TextField(
-        onTap: (){
-          if (isFromDate) {
-            context.read<MainProvider>().openFromDatePicker(context);
-          } else {
-            context.read<MainProvider>().openToDatePicker(context);
-          }
-        },
-        keyboardType: TextInputType.none,
-        style: GoogleFonts.poppins(
-          textStyle: TextStyle(
-            fontSize: font14,
-            color: black1111,
-          ),
-        ),
-        controller: dateController,
-        readOnly: true,
-        decoration: InputDecoration(
-          hintText: label,
-          hintStyle: TextStyle(fontSize: font14,fontWeight: FontWeight.w400),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          prefixIcon: IconButton(
-            icon: Icon(
-              Icons.calendar_month_outlined,
-              color: iconColor ?? Colors.blue,
-            ),
-            onPressed: () {
-              if (isFromDate) {
-                context.read<MainProvider>().openFromDatePicker(context);
-              } else {
-                context.read<MainProvider>().openToDatePicker(context);
-              }
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 
 
@@ -1296,3 +1222,54 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 }
 
 
+
+
+Widget _buildDatePickerForReport(
+    BuildContext context,
+    DateTime selectedDate,
+    Function(DateTime) onDateSelected,
+    ) {
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12.0),
+      // border: Border.all(color: Colors.grey.shade300),
+    ),
+    child: Consumer<DriverProvider>(
+      builder: (context1,value,child) {
+        return InkWell(
+          borderRadius: BorderRadius.circular(12.0),
+          onTap: () => value.selectDateForReport(context, selectedDate, onDateSelected),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.calendar_month,
+                  color: Colors.black,
+                  size: 24.0,
+                ),
+                const SizedBox(width: 12.0),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+
+                    const SizedBox(height: 4.0),
+                    Text(
+                      DateFormat('dd MMM yyyy').format(selectedDate),
+                      style: TextStyle(
+                        fontSize: 14.0,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    ),
+  );}

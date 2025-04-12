@@ -4519,16 +4519,93 @@ class DriverProvider with ChangeNotifier {
 
   /// Inventory Report ................
 
+  // Future<List<StockTransferClass>> fetchStockTransferData() async {
+  //   List<StockTransferClass> stockTransfers = [];
+  //   try {
+  //
+  //     final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
+  //         .get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       StockTransferClass transfer = StockTransferClass(
+  //         transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
+  //         executiveName: data['SALES_EXECUTIVE_NAME'],
+  //         routeNumber: data['ROUTE_NUMBER'] != null ?
+  //         (data['ROUTE_NUMBER'] is List ?
+  //         (data['ROUTE_NUMBER'] as List).join(', ') :
+  //         data['ROUTE_NUMBER'].toString()) : '',
+  //         regionName: data['REGION_NAME'],
+  //         regionId: data['REGION_ID'],
+  //         transferType: data['TRANSFER_TYPE'],
+  //         transferId: data['TRANSFER_ID'],
+  //         id: data['ID'],
+  //         fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
+  //         emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
+  //         otherProducts: data['OTHER_PRODUCTS'] is List
+  //             ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
+  //             : data['OTHER_PRODUCTS'],
+  //         addedBy: data['ADDED_BY'],
+  //         addedByType: data['ADDED_BY_TYPE'],
+  //         addedDate: data['ADDED_DATE'] is Timestamp
+  //             ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+  //             : data['ADDED_DATE'],
+  //         transferTo: data['TRANSFER_TO'],
+  //         transferStatus: data['TRANSFER_STATUS'],
+  //         approvedDate: data['APPROVED_DATE'] is Timestamp
+  //             ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
+  //             : data['APPROVED_DATE'],
+  //         approvedBy: data['APPROVED_BY'],
+  //         approvedUserType: data['APPROVED_USER_TYPE'],
+  //       );
+  //
+  //       stockTransfers.add(transfer);
+  //     }
+  //   } catch (e) {
+  //     print('eerror fetch inventory reports,..... $e');
+  //   }
+  //
+  //   return stockTransfers;
+  // }
+
+
   Future<List<StockTransferClass>> fetchStockTransferData() async {
     List<StockTransferClass> stockTransfers = [];
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+
+      DateTime startDate = DateTime(
+          _fromDateForReport.year,
+          _fromDateForReport.month,
+          _fromDateForReport.day,
+          0, 0, 0
+      );
+
+      DateTime endDate = DateTime(
+          _toDateForReport.year,
+          _toDateForReport.month,
+          _toDateForReport.day,
+          23, 59, 59
+      );
+
+
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      // Create initial query
+      Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
-          .get();
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"]);
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
 
+      final QuerySnapshot querySnapshot = await query.get();
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
@@ -4571,6 +4648,7 @@ class DriverProvider with ChangeNotifier {
 
     return stockTransfers;
   }
+
 
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
@@ -4890,6 +4968,63 @@ class DriverProvider with ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+
+  // date filtter .........
+  DateTime _fromDateForReport = DateTime.now();
+  DateTime _toDateForReport = DateTime.now();
+  bool _isForReport = false;
+
+  DateTime get fromDateForReport => _fromDateForReport;
+  DateTime get toDateForReport => _toDateForReport;
+  bool get isForReport => _isForReport;
+
+  void setFromDateForReport(DateTime date) {
+    _fromDateForReport = date;
+    notifyListeners();
+    if (_toDateForReport != null) {
+      fetchStockTransferData();
+    }
+  }
+
+  void setToDateForReport(DateTime date) {
+    _toDateForReport = date;
+    notifyListeners();
+    fetchStockTransferData();
+  }
+
+  void toggleForReport(bool value) {
+    _isForReport = value;
+    notifyListeners();
+  }
+  Future<void> selectDateForReport(
+      BuildContext context,
+      DateTime initialDate,
+      Function(DateTime) onDateSelected,
+      ) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: Colors.blue,
+              onPrimary: Colors.white,
+              onSurface: Colors.black,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedDate != null) {
+      onDateSelected(pickedDate);
+    }
   }
 
 

@@ -341,7 +341,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                             children: [
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '${netInventory["filledBottles"]}',
+                                                  text: '${netInventory["filledBottles"].abs()}',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,
@@ -377,7 +377,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                             children: [
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '${netInventory["emptyBottles"]}',
+                                                  text: '${netInventory["emptyBottles"].abs()}',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,
@@ -492,7 +492,7 @@ class HomeScreen_Driver extends StatelessWidget {
                           ),
                           const Spacer(),
                           Text_Widget(
-                            text: '${petBottle.value}',
+                            text: '${petBottle.value.abs()}',
                             fontSize: font16,
                             fontweight: wt600,
                           ),
@@ -551,7 +551,7 @@ class HomeScreen_Driver extends StatelessWidget {
                       ),
                       const Spacer(),
                       Text_Widget(
-                        text: '${accessory.value}',
+                        text: '${accessory.value.abs()}',
                         fontSize: font16,
                         fontweight: wt600,
                       ),
