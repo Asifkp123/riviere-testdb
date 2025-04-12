@@ -132,12 +132,16 @@ class CorporateCustomersScreenSM extends StatelessWidget {
             // sizedBoxHT5,
             // if (value.isCorporateCustomerContainerVisible)
             //   CorporateCustomer_DatePicker(),
-            // const Container_Widget(
-            //     backgroundColor: violetCCF0,
-            //     title: 'Corporate Customers',
-            //     paymentData: '170 AED',
-            //     countData: '20',
-            //     textColor: violet2E9E),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context88, provider, child) {
+                 return Container_Widget(
+                    backgroundColor: violetCCF0,
+                    title: 'Corporate Customers',
+                    paymentData: '${provider.totalCorporatePayments} AED',
+                    countData: '${provider.totalTotalCorporatePaymentsCount}',
+                    textColor: violet2E9E);
+               }
+             ),
             sizedBoxHT10,
             Consumer<SaleReportScreenProvider>(
                 builder: (context88, provider, child) {
