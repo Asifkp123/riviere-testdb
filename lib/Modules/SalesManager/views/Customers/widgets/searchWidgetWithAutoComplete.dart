@@ -444,6 +444,7 @@ class SalesMenSearchBarForSalesManager extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final Function(String)? onSearchChanged;
 
   const SalesMenSearchBarForSalesManager({
     Key? key,
@@ -456,6 +457,7 @@ class SalesMenSearchBarForSalesManager extends StatefulWidget {
     this.iconColor,
     this.borderColor,
     this.borderRadius,
+    this.onSearchChanged,
   }) : super(key: key);
 
   @override

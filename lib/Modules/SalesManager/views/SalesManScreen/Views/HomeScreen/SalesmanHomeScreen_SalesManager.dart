@@ -53,26 +53,38 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                       },
                     ),
                     sizedBoxHT10,
-                    SalesMenSearchBarForSalesManager(
-                      staffListSalesMen: admin.salesMenList,
-                      label: "Search Name EMP ID",
-                      textColor: grey9B9B,
-                      onCustomerSelected: (salseMen) {
-                        // Navigate to customer details page when selected
-                        callNext(SalesmanDetailsWithThreeTab(
-                          staffEMPID: salseMen.staffEmployeeId ?? '',
-                          staffEID: salseMen.staffEmiratesId??'',
-                          staffPhoneNumber: salseMen.staffPhoneNumber??'',
-                          staffImage: salseMen.staffImage??'',
-                          staffName: salseMen.staffName??'',
-                          staffRoutes: salseMen.staffRoute.join(",")??"",
-                          staffId: salseMen.staffId??'',
-                          status: salseMen.staffPhoneNumber??"",
-                          addedByPhone: addedByPhone,
-                          addedByName: addedByName,
-                          addedById: addedById,
-                        ), context);
+
+                    Consumer<SalesManagerMainProvider>(
+                        builder: (context, salesVal, child) {
+                        return SalesMenSearchBarForSalesManager(
+                          staffListSalesMen: admin.salesMenList,
+                          label: "Search Name EMP ID",
+                          textColor: grey9B9B,
+                                  onSearchChanged: (query) {
+                       print('Search Bar Input: $query'); // Debug
+                           salesVal.searchSalesForSalesManagerCustomers(
+                         query,
+                             selected == "Active",
+                        );
                       },
+            onCustomerSelected: (salseMen) {
+                            // Navigate to customer details page when selected
+                            callNext(SalesmanDetailsWithThreeTab(
+                              staffEMPID: salseMen.staffEmployeeId ?? '',
+                              staffEID: salseMen.staffEmiratesId??'',
+                              staffPhoneNumber: salseMen.staffPhoneNumber??'',
+                              staffImage: salseMen.staffImage??'',
+                              staffName: salseMen.staffName??'',
+                              staffRoutes: salseMen.staffRoute.join(",")??"",
+                              staffId: salseMen.staffId??'',
+                              status: salseMen.staffPhoneNumber??"",
+                              addedByPhone: addedByPhone,
+                              addedByName: addedByName,
+                              addedById: addedById,
+                            ), context);
+                          },
+                        );
+                      }
                     ),
                     sizedBoxHT10,
                     _getContentForSelectedCategory(selected, context,addedById,addedByName,addedByPhone),

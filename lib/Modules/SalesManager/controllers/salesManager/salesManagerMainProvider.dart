@@ -1478,4 +1478,34 @@ class SalesManagerMainProvider with ChangeNotifier {
     print('Filtered List Length: ${filteredCustomersList.length}'); // Debug
     notifyListeners();
   }
+  List<StaffDetailsClass> filteredSalesManList = [];
+  String searchesQuery='';
+  void searchSalesForSalesManagerCustomers(String query, bool isActive) {
+    searchesQuery = query.toLowerCase().trim();
+    print('Search Query: "$searchesQuery"'); // Debug
+
+    final fullList = isActive
+        ? salesMenList
+        : salesMenList;
+
+    print('Full List Length: ${fullList.length}'); // Debug
+
+    if (searchesQuery.isEmpty) {
+      filteredSalesManList = List.from(fullList);
+    } else {
+      filteredSalesManList = fullList.where((customer) {
+        final nameMatch = (customer.staffName ?? '').toLowerCase().contains(searchQuery);
+        final mobileMatch = (customer.staffPhoneNumber ?? '').toLowerCase().contains(searchQuery);
+        final buildingMatch = (customer.staffId ?? '').toLowerCase().contains(searchQuery);
+        final routeMatch = (customer.staffRegion ?? '').toLowerCase().contains(searchQuery);
+
+        print('Customer: ${customer.staffName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
+
+        return nameMatch || mobileMatch || buildingMatch || routeMatch;
+      }).toList();
+    }
+
+    print('Filtered List Length: ${filteredSalesManList.length}'); // Debug
+    notifyListeners();
+  }
 }
