@@ -19,8 +19,10 @@ class SalesmanOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final customerData = enquiry??EnquiryModel.dummy();
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    print(customerData.customerCategory+"fddddddddddd");
     return Container(
       // height: height / 3.6,
       width: width / 1.08,
@@ -82,7 +84,8 @@ class SalesmanOrderCard extends StatelessWidget {
                 ),
               ),
                 const Spacer(),
-               const Row(
+                customerData.dndStatus=="YES"?
+                Row(
                  children: [
                    Icon(
                     Icons.remove_circle,
@@ -90,31 +93,31 @@ class SalesmanOrderCard extends StatelessWidget {
                     color: red30000,
                                      ),
                  ],
-               ),
+               ):SizedBox(),
               // const SizedBox(width: 8),
-              Visibility(
-                visible: customerData.dndStatus=="Yes",
-                child: const Stack(
-                  children: [
-                    SizedBox(
-                      width: 30,
-                      child: Icon(
-                        Icons.circle,
-                        size: 14,
-                        color: greenCF08,
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: Icon(
-                        Icons.remove_circle,
-                        size: 14,
-                        color: red30000,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // Visibility(
+              //   visible:
+              //   child: const Stack(
+              //     children: [
+              //       SizedBox(
+              //         width: 30,
+              //         child: Icon(
+              //           Icons.circle,
+              //           size: 14,
+              //           color: greenCF08,
+              //         ),
+              //       ),
+              //       Positioned(
+              //         right: 0,
+              //         child: Icon(
+              //           Icons.remove_circle,
+              //           size: 14,
+              //           color: red30000,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
             ],
           ),
           Row(

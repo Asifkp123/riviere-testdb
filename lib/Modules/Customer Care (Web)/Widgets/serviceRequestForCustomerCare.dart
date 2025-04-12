@@ -44,6 +44,51 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                 color: black1111,
               ),
               sizedBoxHT20,
+
+
+              sizedBoxHT10,
+              Consumer<CustomerCareWebMainProvider>(
+                  builder: (context,value32,child) {
+                    return Container(
+                      height: height / 15,
+                      width: width / 1.1,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: TextFormField(
+                        controller: value32.messageController,
+                        keyboardType: TextInputType.name,
+                        decoration: InputDecoration(
+                          hintText: 'Customer Message',
+                          hintStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: grey9B9B,
+                              fontSize: font12,
+                              fontWeight: wt400,
+                            ),
+                          ),
+                          labelStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              fontSize: font14,
+                              color: black0000,
+                            ),
+                          ),
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          border: const OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Customer Message ';
+                          }
+                          return null;
+                        },
+                      ),
+                    );
+                  }
+              ),
               Row(
                 children: [
                   const SizedBox(
@@ -142,49 +187,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                   );
                 }
               ),
-              sizedBoxHT10,
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context,value32,child) {
-                  return Container(
-                    height: height / 15,
-                    width: width / 1.1,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: TextFormField(
-                      controller: value32.customerMessageForServiceRequestCT,
-                      keyboardType: TextInputType.name,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Message',
-                        hintStyle: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            color: grey9B9B,
-                            fontSize: font12,
-                            fontWeight: wt400,
-                          ),
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            fontSize: font14,
-                            color: black0000,
-                          ),
-                        ),
-                        floatingLabelBehavior: FloatingLabelBehavior.always,
-                        border: const OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Customer Message ';
-                        }
-                        return null;
-                      },
-                    ),
-                  );
-                }
-              ),
+
               Row(
                 children: [
                   Text_Widget(

@@ -3602,9 +3602,7 @@ class DriverProvider with ChangeNotifier {
     String? transferToRouteId = prefs.getString('transferRouteId');
     String? transferToRouteNumber = prefs.getString('transferRouteNumber');
 
-    print("Saved staffJobRole: ${prefs.getString('staffJobRole')}");
-    print("Saved regionId: ${prefs.getString('staffRegionId')}");
-    print("Saved region: $staffRegion");
+
 
     List<String> staffRoutes = [];
     List<String> staffRouteIds = [];

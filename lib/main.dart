@@ -402,7 +402,7 @@ class MyApp extends StatelessWidget {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            scrollBehavior: NoBouncingScrollBehavior(),
+            scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
@@ -431,6 +431,12 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver(),
           );
         });
+  }
+}
+class NoBouncingScrollBehavior extends ScrollBehavior {
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const ClampingScrollPhysics(); // Clamps scrolling to content bounds
   }
 }
 // riviere-store-manger

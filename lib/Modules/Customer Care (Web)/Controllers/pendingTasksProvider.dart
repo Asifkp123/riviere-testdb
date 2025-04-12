@@ -70,7 +70,7 @@ class PendingTasksProvider with ChangeNotifier {
                     element.id, reg["REGION_NAME"].toString() ?? "", false));
           }}});
   }
-  int pendingTaskPageSize=1;
+  int pendingTaskPageSize=10;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=-1;
