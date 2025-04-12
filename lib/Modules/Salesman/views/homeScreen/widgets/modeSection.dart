@@ -50,8 +50,8 @@ class Modesection extends StatelessWidget {
                       ),
                       Text(
                         salesHomePro.selectedMode == "Expand"
-                            ? "Customers"
-                            : "Buildings",
+                            ? "Buildings"
+                            : "Customers",
                         style: TextStyle(
                             color: blue3F9D, fontSize: 13, fontWeight: wt400),
                       )

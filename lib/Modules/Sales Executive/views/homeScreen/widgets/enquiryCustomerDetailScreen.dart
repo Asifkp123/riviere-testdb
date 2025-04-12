@@ -50,7 +50,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context56, value, child) {
               return InkWell(
                 onTap: () {
                   value.toggle(); // Toggle function from provider

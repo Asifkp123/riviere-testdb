@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -17,6 +18,8 @@ import '../../../../Sales Executive/controller/serviceAgreementControllerForSE.d
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
+import '../../../controllers/authProviderForSalesMan.dart';
+import '../../../controllers/salesManProvider.dart';
 
 class CustomerSalesDetailsScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
@@ -1525,8 +1528,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT20,
-                  Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
-                      builder: (context23,provider,agreementPro,mainPro,child) {
+                  Consumer3<SalesExecutiveProvider,SalesManProvider,AuthProviderForSalesMan>(
+                      builder: (context23,provider,salesmanPro,authPro,child) {
                         // provider.isContinueEnquiry=false;
                         return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
                             provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
@@ -1553,7 +1556,17 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   provider.showSnackbar(context, "Please select payment type");
                                   hasValidationErrors = true;
                                 }
+                                if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                  provider.showSnackbar(context, "Please select accessories sale type");
+                                  hasValidationErrors = true;
+                                }
                                 if (!hasValidationErrors) {
+                                  if (authPro.fixedOtpList.contains("9048521267")){
+                                    callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: 'EnquiryDetails',), context);
+                                  }else{
+                                    salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,);
+                                  }
+
                                   provider.continueEnquiryOn();
                                   if (provider.isContinueEnquiry) {
                                     mainPro.updateTabHome('Sales');

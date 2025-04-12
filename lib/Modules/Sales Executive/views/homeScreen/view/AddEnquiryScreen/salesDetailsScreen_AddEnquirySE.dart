@@ -12,6 +12,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -21,6 +22,9 @@ import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
+import '../../../../../Salesman/controllers/authProviderForSalesMan.dart';
+import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
@@ -1530,11 +1534,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT20,
-                Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
-                  builder: (context23,provider,agreementPro,mainPro,child) {
+                Consumer4<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider,SalesManProvider>(
+                  builder: (context23,provider,agreementPro,mainPro,salesmanPro,child) {
                     // provider.isContinueEnquiry=false;
-                    return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
-                        provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
+                    return salesmanPro.showSubmitButton?
                       Padding(
                       padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
                       child:provider.isContinueEnquiry?
@@ -1546,20 +1549,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           width: width / 1.1,
                           onPressed: () async {
                             bool hasValidationErrors = false;
-                            if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                              provider.showSnackbar(context, "Please select pet bottle sale type");
-                              hasValidationErrors = true;
-                            }
-                            if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                              provider.showSnackbar(context, "Please select accessories sale type");
-                              hasValidationErrors = true;
-                            }
                             if (provider.salesPaymentType.isEmpty&&provider.currentIndexName != "Corporate Customer") {
                               provider.showSnackbar(context, "Please select payment type");
                               hasValidationErrors = true;
                             }
-                            if (!hasValidationErrors) {
-                              provider.continueEnquiryOn();
+                            provider.continueEnquiryOn();
+                            if(!hasValidationErrors){
                               if (provider.isContinueEnquiry) {
                                 mainPro.updateTabHome('Sales');
                                 provider.addEnquiry(
@@ -1586,8 +1581,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   if (customerDetailsModel != null) {
                                     final timestampMillis = DateTime.now().millisecondsSinceEpoch;
                                     String billid = timestampMillis.toString();
-                                      await provider.enquiryToBillsFromContinue(
-                                        billid,
+                                    await provider.enquiryToBillsFromContinue(
+                                      billid,
                                       customerId,
                                       customerDetailsModel,
                                     );
@@ -1663,22 +1658,22 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
                                     print("Total Amount: $totalAmount");
 
-      callNextReplacement(
-        AgreementReceiptScreenSE(
-          customerData: customerDetailsModel,
-          items: items,
-          totalAmount: totalAmount,
-          userId: userId,
-          userName: userName,
-          userPhone: userPhone,
-          region: region,
-          regionId: regionId,
-          route: route,
-          loginUserType: loginUserType,
-            docId:billid,
-        ),
-        context,
-      );
+                                    callNextReplacement(
+                                      AgreementReceiptScreenSE(
+                                        customerData: customerDetailsModel,
+                                        items: items,
+                                        totalAmount: totalAmount,
+                                        userId: userId,
+                                        userName: userName,
+                                        userPhone: userPhone,
+                                        region: region,
+                                        regionId: regionId,
+                                        route: route,
+                                        loginUserType: loginUserType,
+                                        docId:billid,
+                                      ),
+                                      context,
+                                    );
 
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -1689,14 +1684,16 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                               }
                             }
+
                           }
                           ),
                     ):const SizedBox.shrink();
                   }
                 ),
                 sizedBoxHT20,
-                Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
-                    builder: (context23,provider,agreementPro,mainPro,child) {
+
+                Consumer3<SalesExecutiveProvider,SalesManProvider,AuthProviderForSalesMan>(
+                    builder: (context23,provider,salesmanPro,authPro,child) {
                       // provider.isContinueEnquiry=false;
                       return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
                           provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
@@ -1719,12 +1716,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 provider.showSnackbar(context, "Please select accessories sale type");
                                 hasValidationErrors = true;
                               }
-                              if (provider.salesPaymentType.isEmpty) {
-                                provider.showSnackbar(context, "Please select payment type");
-                                hasValidationErrors = true;
-                              }
                               if (!hasValidationErrors) {
-
+                                if (authPro.fixedOtpList.contains("9048521267")){
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267",), context);
+                                }else{
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'');
+                                }
                               }
                             }
                         ),

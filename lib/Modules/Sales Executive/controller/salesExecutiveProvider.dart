@@ -700,7 +700,7 @@ fetchCustomerCategory(){
       String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
-    print("djjjjjjjjjjjjjjj : "+docId);
+
     DateTime now = DateTime.now();
     String enquiryId="";
     String recentlyAdded="NO";
@@ -962,8 +962,7 @@ if(addedType=="Continue"){
         enquiryFollowUpDate
     );
 if(fromWhere == "NEW"){
-  if (filterEnquiriesList.isEmpty ||
-      filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
+  if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
     filterEnquiriesList.insert(0, newEnquiry);
   }
 }else{
@@ -1366,6 +1365,19 @@ if(fromWhere == "NEW"){
   }
   
 
+  clearProductsSelection(){
+    for(var element in petBottleList){
+      element.isSelected=false;
+      element.plans='';
+      element.salesCount=0;
+    }
+    for(var element in accessoriesList){
+      element.isSelected=false;
+      element.plans='';
+      element.salesCount=0;
+    }
+    notifyListeners();
+  }
   clearAddEnquiryControllers(){
     isEnquiryLoading = false;
     isExistingCustomer = false;

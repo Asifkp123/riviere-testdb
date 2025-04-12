@@ -10,6 +10,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -2175,6 +2176,84 @@ clearExtraAgreementControllers(){
 
      notifyListeners();
    }
+
+   bool showSubmitButton=false;
+   notifySubmitButton(bool value){
+     showSubmitButton=value;
+     notifyListeners();
+   }
+   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,String fromWhere) async {
+     otpLoader(true);
+     if (canResendOtp) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text(
+               "Please wait $otpValidity seconds before requesting new OTP"),
+           backgroundColor: Colors.orange,
+         ),
+       );
+       otpLoader(false);
+       return;
+     }
+     try {
+       String generatedOTP = generateOTP();
+       otpNumber = generatedOTP;
+       String template = "OTP+for+your+mobile+number+verification+is+$otpNumber.Spinecodes";
+       final uri = Uri.parse(
+           'https://m1.sarv.com/api/v2.0/sms_campaign.php'
+               '?token=140634824266559c35cb5aa4.81948085'
+               '&user_id=76595417'
+               '&route=TR'
+               '&template_id=13908'
+               '&sender_id=SPINEO'
+               '&language=EN'
+               '&template=$template'
+               '&contact_numbers=$phoneNumber'
+       );
+
+       // Send the OTP via API
+       final response = await http.get(uri);
+
+       if (response.statusCode == 200) {
+         startTimer();
+         ScaffoldMessenger.of(context).showSnackBar(
+           const SnackBar(
+             content: Text("OTP sent successfully!"),
+             backgroundColor: Colors.green,
+           ),
+         );
+         if(fromResendOtp!="ResendOtp"){
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber,), context);
+         }else{
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber,), context);
+      }
+       } else {
+         throw Exception('HTTP Error: ${response.statusCode}');
+       }
+     } catch (e) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text("Error sending OTP: $e"),
+           backgroundColor: Colors.red,
+         ),
+       );
+     } finally {
+       otpLoader(false);
+     }
+   }
+   verifyNewAgreement(BuildContext context){
+     print("entered to verifyAgreementFixedOtp");
+     notifySubmitButton(true);
+     Future.delayed(const Duration(seconds: 2), () {
+       print("entered to Future.delayed(const Duration(seconds: 2)");
+       back(context);
+       back(context);
+     });
+
+
+     notifyListeners();
+   }
+
 
    DateTime? vacationFromDate;
    DateTime? vacationToDate;
