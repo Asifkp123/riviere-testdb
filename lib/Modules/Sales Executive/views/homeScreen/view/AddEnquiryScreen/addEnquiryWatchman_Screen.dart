@@ -708,8 +708,7 @@ const SizedBox(height: 10,),
                                           userPhone,
                                           key,
                                           'Save',
-                                          fromWhere,
-                                          loginUserType);
+                                          fromWhere,);
                                     }
                                   } else{
                                     value3.showSnackbar(context, "Please select customer category");
@@ -734,8 +733,7 @@ const SizedBox(height: 10,),
                                             userPhone,
                                             key,
                                             'Save',
-                                            fromWhere,
-                                            loginUserType);
+                                            fromWhere,);
                                       }
                                     } else{
                                       value3.showSnackbar(context, "Please select customer category");
@@ -755,6 +753,7 @@ const SizedBox(height: 10,),
                         text: 'Continue',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
+                            value3.continueEnquiryOff();
                             salesmanPro.notifySubmitButton(false);
                             value3.clearSalesDetailsControllers();
                             if (loginUserType == "SALESMAN") {

@@ -1556,7 +1556,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             provider.continueEnquiryOn();
                             if(!hasValidationErrors){
                               if (provider.isContinueEnquiry) {
-                                mainPro.updateTabHome('Sales');
+                                mainPro.updateTabHome('Enquiries');
                                 provider.addEnquiry(
                                   context,
                                   route,
@@ -1568,7 +1568,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   docId,
                                   'Continue',
                                   fromWhere,
-                                  loginUserType,
                                 );
                                 await provider.addEnquiryFromContinue(
                                   docId,
@@ -1583,7 +1582,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     String billid = timestampMillis.toString();
                                     await provider.enquiryToBillsFromContinue(
                                       billid,
-                                      customerId,
                                       customerDetailsModel,
                                     );
                                     List<Map<String, dynamic>> items = [];
@@ -1614,7 +1612,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     }
                                     // Add facility item
                                     if (bottle.facility != 0) {
-                                      final facilityAmount = 0.0;
+                                      const facilityAmount = 0.0;
 
                                       items.add({
                                         'name': 'Five Gallon Bottle',
@@ -1654,7 +1652,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       });
                                     }
                                     agreementPro.updateIndex(1);
-                                    agreementPro.updateAgreementGeneratedStatus(provider.accessoriesList);
+                                    // agreementPro.updateAgreementGeneratedStatus(provider.accessoriesList);
+                                    agreementPro.notifyAgreementPdf(true);
                                     double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
                                     print("Total Amount: $totalAmount");
 
@@ -1670,7 +1669,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         regionId: regionId,
                                         route: route,
                                         loginUserType: loginUserType,
-                                        docId:billid,
+                                        docId:billid, agreementItems: [],
                                       ),
                                       context,
                                     );
@@ -1718,9 +1717,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               }
                               if (!hasValidationErrors) {
                                 if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267",), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
                                 }else{
-                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'');
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
                                 }
                               }
                             }

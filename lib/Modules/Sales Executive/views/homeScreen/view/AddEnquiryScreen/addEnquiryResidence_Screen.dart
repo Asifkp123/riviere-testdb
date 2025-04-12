@@ -743,7 +743,6 @@ const SizedBox(height: 10,),
                                         key,
                                         'Save',
                                         fromWhere,
-                                        loginUserType
                                     );
                                   }
                                 } else {
@@ -774,7 +773,6 @@ const SizedBox(height: 10,),
                                           key,
                                           'Save',
                                           fromWhere,
-                                          loginUserType
                                       );
                                     }
                                   } else {
@@ -796,6 +794,7 @@ const SizedBox(height: 10,),
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
+                          value3.continueEnquiryOff();
                           value3.clearSalesDetailsControllers();
                           salesmanPro.notifySubmitButton(false);
     if (loginUserType == "SALESMAN") {

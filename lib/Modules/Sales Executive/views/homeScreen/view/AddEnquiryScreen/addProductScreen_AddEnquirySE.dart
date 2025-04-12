@@ -21,7 +21,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
     return PopScope(
       onPopInvoked: (didPop){
-        homeProvider.clearProductsSelection();
+        // homeProvider.clearProductsSelection();
       },
       child: Scaffold(
         backgroundColor: whiteF7F7,

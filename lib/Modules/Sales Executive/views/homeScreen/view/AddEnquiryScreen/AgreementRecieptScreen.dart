@@ -35,6 +35,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
       docId;
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
+  final List<Map<String, dynamic>> agreementItems;
   final double totalAmount;
 
   AgreementReceiptScreenSE(
@@ -49,7 +50,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
       required this.regionId,
       required this.route,
       required this.loginUserType,
-      required this.docId});
+      required this.docId,
+      required this.agreementItems
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +62,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: "Invoice",
+          title:provider.selectedIndex == 1?
+          "Invoice":'Service Agreement',
           backgroundColor: whiteFFFF,
-          fontSize: 16,
+          fontSize: 15,
           fontWeight: wt500,
           onBackPressed: () {
             if (loginUserType == "SALES_EXECUTIVE") {
@@ -106,7 +110,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                   fontSize: 13,
                   fontweight: wt500,
                 ),
-                sizedBoxHT10,
+                sizedBoxHT5,
                 Text_Widget(
                   text: "Please Confirm Payment Received",
                   fontSize: 11,
@@ -123,7 +127,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               children: [
                                 provider.selectedIndex == 1
                                     ? AspectRatio(
-                                        aspectRatio: 1 / 1.5,
+                                        aspectRatio: 1 / 1.3,
                                         child: Container(
                                           width: double.infinity,
                                           padding: const EdgeInsets.symmetric(
@@ -638,13 +642,13 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                         customerData: customerData,
                                         totalAmount: totalAmount,
                                         userPhone: userPhone,
-                                        items: [],
+                                        items: agreementItems,
                                         docId: docId,
                                       ),
                               ],
                             )
                           : AspectRatio(
-                              aspectRatio: 1 / 1.5,
+                              aspectRatio: 1 / 1.3,
                               child: Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(
@@ -1361,7 +1365,7 @@ class ServiceAgreementContainer extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return AspectRatio(
-      aspectRatio: 1 / 1.41,
+      aspectRatio: 1 / 1.3,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
@@ -1437,7 +1441,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     Consumer<ServiceAgreementProviderForSalesMan>(
                         builder: (context32, agreementPro, child) {
                       return Text(
-                        "${agreementPro.serviceAgreementCategory} Agreement",
+                        "New Agreement",
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           color: Colors.black,

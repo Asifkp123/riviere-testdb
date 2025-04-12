@@ -316,8 +316,8 @@ notifyListeners();
        return data;
      }).toList();
      final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
          .get();
      List<String> billCustomerIds = billQuerySnapshot.docs
          .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
@@ -368,8 +368,8 @@ notifyListeners();
      }).toList();
 
      final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
          .get();
 
      List<String> billCustomerIds = billQuerySnapshot.docs
@@ -406,8 +406,8 @@ notifyListeners();
      isBuildingLoad = true;
      notifyListeners();
      final querySnapshot = await db.collection('BILLS').where("STATUS",isEqualTo:"CANCELLED")
-         .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-         .where("ADDED_DATE", isLessThanOrEqualTo: endDate).get();
+         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
        Map<String, dynamic> data = doc.data();
        data['id'] = doc.id; // Add the document ID
@@ -2182,7 +2182,7 @@ clearExtraAgreementControllers(){
      showSubmitButton=value;
      notifyListeners();
    }
-   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,String fromWhere) async {
+   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -2223,9 +2223,9 @@ clearExtraAgreementControllers(){
            ),
          );
          if(fromResendOtp!="ResendOtp"){
-           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber,), context);
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
          }else{
-           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber,), context);
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
       }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -2243,7 +2243,7 @@ clearExtraAgreementControllers(){
    }
    verifyNewAgreement(BuildContext context){
      print("entered to verifyAgreementFixedOtp");
-     notifySubmitButton(true);
+
      Future.delayed(const Duration(seconds: 2), () {
        print("entered to Future.delayed(const Duration(seconds: 2)");
        back(context);

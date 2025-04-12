@@ -697,7 +697,7 @@ fetchCustomerCategory(){
 
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
+      String userPhone,String docId,String addedType,String fromWhere,) async {
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
 
@@ -735,6 +735,7 @@ if(addedType=="Continue"){
     }
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
+    enquiryMap["NAME_SEARCH"]=enquiryCustomerNameCt.text.toLowerCase();
     enquiryMap["CUSTOMER_PHONE"]=enquiryCustomerPhoneCt.text;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
@@ -752,6 +753,7 @@ if(addedType=="Continue"){
     enquiryMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
     enquiryMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
     enquiryMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
+    enquiryMap["BUILDING_NAME_SEARCH"]=enquiryCustomerBuildingNameCt.text.toLowerCase();
     enquiryMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
     enquiryMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=int.parse(enquiryCustomerRequiredBottleCt.text);
@@ -784,7 +786,7 @@ if(addedType=="Continue"){
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
+      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "".toUpperCase();
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -801,7 +803,7 @@ if(addedType=="Continue"){
       enquiryMap["EDITED_BY_ID"]=userId;
       enquiryMap["EDITED_BY_NAME"]=userName;
       enquiryMap["EDITED_BY_PHONE"]=userPhone;
-      enquiryMap["EDITED_ADMIN_TYPE"]=loginUserType;
+      enquiryMap["EDITED_ADMIN_TYPE"]=userData["job_role"] ?? "".toUpperCase();
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
@@ -1488,13 +1490,15 @@ if(fromWhere == "NEW"){
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
+    String newCode = key.replaceFirst("EN", "");
+    customerId= "CT$newCode";
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["TOTAL_AMOUNT"]=calculateOrderTotal();
-    enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
-
-    enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
+    // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
+      enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
+      enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
       double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
@@ -1545,7 +1549,6 @@ if(fromWhere == "NEW"){
       };
     }
     double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
-
       enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
       enquiryMap["COUPON_AMOUNT"]=couponsTotal;
       enquiryMap["COUPON_COUNT"]=manualCouponList.where((product) => product.isSelected!).length;
@@ -1559,50 +1562,53 @@ if(fromWhere == "NEW"){
 
     notifyListeners();
   }
-  enquiryToBillsFromContinue(String key,String customerId,CustomerDetailsModel customerData) async {
-     Map<String, dynamic> productsMap = {};
-     Map<String, dynamic> couponMap = {};
-    Map<String, dynamic> salesMap = {};
-    String documentId=key;
+
+  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData) async {
+    final String documentId = key;
     final userData = await getUserData();
 
-      double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
-    salesMap["FIVE_GALLON_BOTTLE"]={
-        "DEPOSIT":depositQuantity,
-        "FACILITY":facilityQuantity,
-        "TOTAL_PRICE":totalFiveGallonPrice,
-        "TOTAL_COUNT":facilityQuantity+depositQuantity,
-        "DEPOSIT_PRICE":fiveGallonBottlePrice,
-        "FACILITY_PRICE":waterPrice,
-      };
-      // enquiryMap["PRODUCTS"]={
-      //   "DEPOSIT":depositQuantity,
-      //   "FACILITY":facilityQuantity,
-      //   "TOTAL_PRICE":fiveGallonTotalPrize,
-      //   "TOTAL_COUNT":facilityQuantity+depositQuantity,
-      // };
-      for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
-        productsMap[petBottle.productName] = {
-          'PRODUCT_ID': petBottle.productId,
-          'NAME': petBottle.productName,
-          'PRICE': petBottle.price,
-          'QUANTITY': petBottle.salesCount,
-          'PLAN': petBottle.plans,
-          'CATEGORY': petBottle.productCategory,
-        };
+    Map<String, dynamic> salesMap = {};
+    Map<String, dynamic> productsMap = {};
+    Map<String, dynamic> couponMap = {};
 
-      }
-      for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
-        productsMap[accessories.productName] = {
-          'PRODUCT_ID': accessories.productId,
-          'NAME': accessories.productName,
-          'PRICE': accessories.price,
-          'QUANTITY': accessories.salesCount,
-          'PLAN': accessories.plans,
-          'CATEGORY': accessories.productCategory,
-        };
-      }
-    for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
+    double totalFiveGallonPrice = depositQuantity * fiveGallonBottlePrice + facilityQuantity * waterPrice;
+
+    // Add bottle info
+    salesMap["FIVE_GALLON_BOTTLE"] = {
+      "DEPOSIT": depositQuantity,
+      "FACILITY": facilityQuantity,
+      "TOTAL_PRICE": totalFiveGallonPrice,
+      "TOTAL_COUNT": facilityQuantity + depositQuantity,
+      "DEPOSIT_PRICE": fiveGallonBottlePrice,
+      "FACILITY_PRICE": waterPrice,
+    };
+
+    // Add pet bottle products
+    for (var petBottle in petBottleList.where((product) => product.isSelected).toList()) {
+      productsMap[petBottle.productName] = {
+        'PRODUCT_ID': petBottle.productId,
+        'NAME': petBottle.productName,
+        'PRICE': petBottle.price,
+        'QUANTITY': petBottle.salesCount,
+        'PLAN': petBottle.plans,
+        'CATEGORY': petBottle.productCategory,
+      };
+    }
+
+    // Add accessories products
+    for (var accessories in accessoriesList.where((product) => product.isSelected).toList()) {
+      productsMap[accessories.productName] = {
+        'PRODUCT_ID': accessories.productId,
+        'NAME': accessories.productName,
+        'PRICE': accessories.price,
+        'QUANTITY': accessories.salesCount,
+        'PLAN': accessories.plans,
+        'CATEGORY': accessories.productCategory,
+      };
+    }
+
+    // Add manual coupons
+    for (var coupon in manualCouponList.where((coupon) => coupon.isSelected == true).toList()) {
       couponMap[coupon.name] = {
         'COUPON_ID': coupon.couponId,
         'NAME': coupon.name,
@@ -1614,43 +1620,52 @@ if(fromWhere == "NEW"){
         'OFFER_PERCENTAGE': coupon.offerPercentage,
       };
     }
-    salesMap["PRODUCTS"]=productsMap;
-    salesMap["CASH"]=0;
-    salesMap["CREDIT"]=0;
-    salesMap["CARD"]=0;
-    salesMap["COUPON"]=0;
-     if(customerData.classification=="Corporate Customer"){
-       salesMap["CREDIT"] = calculateOrderTotal();
-     } else{
-       if(salesPaymentType.length > 1){
-         for (var paymentType in salesPaymentType) {
-           String textValue = salespaymentControllers[paymentType]?.text ?? '0';
-           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-           salesMap[paymentType.toUpperCase()] = parsedValue;
-           if (parsedValue > 0 && !salesPaymentType.contains(paymentType.toUpperCase())) {
-             salesPaymentType.add(paymentType.toUpperCase());
-           }
-         }
-       }else{
-         String selectedType = salesPaymentType.first.toUpperCase();
-         for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-           salesMap[type] = (type == selectedType) ? calculateOrderTotal() : 0;
-         }
-         salesPaymentType.add(selectedType);
-       }
 
-     }
+    // Add product and payment defaults
+    salesMap["PRODUCTS"] = productsMap;
+    salesMap["COUPONS"] = couponMap;
+    salesMap["CASH"] = 0.0;
+    salesMap["CREDIT"] = 0.0;
+    salesMap["CARD"] = 0.0;
+    salesMap["COUPON"] = 0.0;
+
+    // Payment logic
+    if (customerData.classification == "Corporate Customer") {
+      salesMap["CREDIT"] = calculateOrderTotal();
+    } else {
+      if (salesPaymentType.length > 1) {
+        for (var paymentType in List.from(salesPaymentType)) {
+          String textValue = salespaymentControllers[paymentType]?.text ?? '0';
+          double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+          salesMap[paymentType.toUpperCase()] = parsedValue;
+
+          // Avoid modifying the list being iterated
+          if (parsedValue > 0 && !salesPaymentType.contains(paymentType.toUpperCase())) {
+            salesPaymentType.add(paymentType.toUpperCase());
+          }
+        }
+      } else {
+        String selectedType = salesPaymentType.first.toUpperCase();
+        for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+          salesMap[type] = (type == selectedType) ? calculateOrderTotal() : 0;
+        }
+        salesPaymentType.add(selectedType);
+      }
+    }
+
+
+    // Final sales map entries
     salesMap.addAll({
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_ADMIN_TYPE": userData["job_role"] ?? "",
-      "ADDED_BY_DESIGNATION": userData["job_role"] ?? "",
+      "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
+      "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
       "BILL_ID": "${customerData.route}_$documentId",
-      "DSR_BOTTLES": (depositQuantity+facilityQuantity),
-      "LAST_SERVICE_QUANTITY": (depositQuantity+facilityQuantity),
+      "DSR_BOTTLES": depositQuantity + facilityQuantity,
+      "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
       "RETURN_BOTTLES": 0,
-      "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * (depositQuantity+facilityQuantity),
+      "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * (depositQuantity + facilityQuantity),
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
@@ -1672,14 +1687,17 @@ if(fromWhere == "NEW"){
       "GRAND_TOTAL": calculateOrderTotal(),
       "TOTAL_PRICE": calculateOrderTotal(),
       "AGREEMENT_TYPE": "NEW",
-      "AGREEMENT_ID": "Nw$documentId"
+      "AGREEMENT_ID": "Nw$documentId",
     });
 
+    // Save to Firestore
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(salesMap);
-    isContinueEnquiry=false;
+
+    isContinueEnquiry = false;
     notifyListeners();
   }
+
 
   ///update follow up history
   DateTime? followUpDate =DateTime.now();
