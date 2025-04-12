@@ -22,6 +22,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -1604,6 +1605,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   ///for searching
   TextEditingController searchController = TextEditingController();
+  TextEditingController searchControllerForCallback = TextEditingController();
+
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
@@ -6247,5 +6250,45 @@ print("lskdm,c;sd;ds;");
   void selectionOnProduct(){
     isOrderclicked=!isOrderclicked;
     notifyListeners();
+  }
+
+  bool isLoadingAgents = false;
+  List<Callbackmodel> agentsList = [];
+  Callbackmodel? selectedAgent; // Add this
+// Fetch agents using the new function
+  void setSelectedAgent(Callbackmodel? agent) {
+    selectedAgent = agent;
+    notifyListeners();
+  }
+  Future<void> fetchAgentsData(String query,BuildContext context) async {
+
+    try {
+      CollectionReference users = db.collection('STAFF_DETAILS');
+      QuerySnapshot querySnapshot = await users
+          .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
+          .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
+          .get();
+
+      agentsList.clear();
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          agentsList.add(Callbackmodel(
+            agentName: data['STAFF_NAME'] ?? '',
+            agentID: doc.id,
+            agentPhone: data['STAFF_PHONE'] ?? '',
+          ));
+        }
+      }
+    }
+    catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+      print(e);
+      print("asdaaa");
+    }
+      isLoadingAgents = false;
   }
 }
