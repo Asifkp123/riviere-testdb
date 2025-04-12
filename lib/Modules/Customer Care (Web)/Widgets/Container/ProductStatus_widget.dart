@@ -10,7 +10,8 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ProductStatus_Vi
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ProductStatus_widget extends StatelessWidget {
-  const ProductStatus_widget({super.key});
+  String custId;
+   ProductStatus_widget({super.key,required this.custId});
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +40,12 @@ class ProductStatus_widget extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      value.fetchCustomerDetails(value.searchController.text);
+                      // value.fetchCustomerDetails(value.searchController.text);
+                      value.fetchCustomerDetails(custId);
+                      var customerData=value.customerDataList;
 
                     },
-                      child: Customerdetails_Viewmore()),
+                      child: Customerdetails_Viewmore(CustID: custId, )),
 
                   Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20, bottom: 10),

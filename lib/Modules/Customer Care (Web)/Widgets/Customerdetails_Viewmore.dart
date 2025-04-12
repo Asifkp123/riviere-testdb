@@ -5,11 +5,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CustomerDetails_edit.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class Customerdetails_Viewmore extends StatefulWidget {
-  const Customerdetails_Viewmore({super.key});
+  String CustID;
+
+
+   Customerdetails_Viewmore({super.key,required this.CustID});
 
   @override
   State<Customerdetails_Viewmore> createState() =>
@@ -99,9 +104,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             Column(
                               children: [
                                 Text_Widget(
-                                  text:value.getCustomerValue("NAME", "-"),
+                                  // text:value.getCustomerValue("CUSTOMER_NAME", "-"),
 
-                                  // text: "Muhammed Faris KK",
+                                  text: "Muhammed Faris KK",
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
@@ -159,29 +164,59 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   ),
                                 ),
                                 sizedBoxWT20,
-                                Container(
-                                  width: width / 17,
-                                  height: height / 25,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: blue8ED0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.edit,
-                                        color: whiteFFFF,
-                                        size: 15,
-                                      ),
-                                      sizedBoxWT5,
-                                      Text_Widget(
-                                        text: "Edit",
-                                        fontSize: font10,
-                                        fontweight: wt500,
-                                        color: whiteFFFF,
-                                      ),
-                                    ],
+                                InkWell(
+                                  onTap: () async {
+                                    print("presssssss");
+                                    print("mmmmmmmmmm${value.getCustomerValue("CUSTOMER_ID", "-")}");
+                                    print("mm idd${widget.CustID}");
+                                    await value.loadCustomerForEdit(widget.CustID);
+                                    // showDialog(
+                                    //   context: context,
+                                    //   builder: (BuildContext context) {
+                                    //    return EditCustomerCareDetails(cusID: widget.CustID,);
+                                    //
+                                    //    },
+                                    //
+                                    // );
+
+                                    // Only show dialog if customer data was found
+                                    if (value.customerDetails != null) {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return EditCustomerCareDetails(cusID: widget.CustID);
+                                        },
+                                      );
+                                    } else {
+                                      showSnackbar(context, "Customer not found. Please try again.");
+
+                                    }
+
+                                  },
+                                  child: Container(
+                                    width: width / 17,
+                                    height: height / 25,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      color: blue8ED0,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.edit,
+                                          color: whiteFFFF,
+                                          size: 15,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: "Edit",
+                                          fontSize: font10,
+                                          fontweight: wt500,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -215,7 +250,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("PHONE", "-"),
+                                  text:value.getCustomerValue("CUSTOMER_PHONE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -228,7 +263,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("PHONE", "-"),
+                                  text:value.getCustomerValue("CUSTOMER_PHONE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -337,7 +372,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("PHONE", "-"),
+                                  text:value.getCustomerValue("CUSTOMER_PHONE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -553,7 +588,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("ROUTE", "-"),
+                                  text:value.getCustomerValue("ROUTE_NUMBER", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -647,7 +682,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             Column(
                               children: [
                                 Text_Widget(
-                                  text:value.getCustomerValue("NAME", "-"),
+                                  text:value.getCustomerValue("CUSTOMER_NAME", "-"),
 
                                   // text: "Muhammed Faris KK",
                                   fontSize: font14,
@@ -709,29 +744,61 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   ),
                                 ),
                                 sizedBoxWT20,
-                                Container(
-                                  width: width / 17,
-                                  height: height / 25,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: blue8ED0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.edit,
-                                        color: whiteFFFF,
-                                        size: 15,
-                                      ),
-                                      sizedBoxWT5,
-                                      Text_Widget(
-                                        text: "Edit",
-                                        fontSize: font10,
-                                        fontweight: wt500,
-                                        color: whiteFFFF,
-                                      ),
-                                    ],
+                                InkWell(
+                                  onTap: () async {
+                                    print("presssssss");
+                                    print("mmmmmmmmmm${value.getCustomerValue("CUSTOMER_ID", "-")}");
+                                    print("mm idd${widget.CustID}");
+                                    await value.loadCustomerForEdit(widget.CustID);
+                                    // showDialog(
+                                    //   context: context,
+                                    //   builder: (BuildContext context) {
+                                    //    return EditCustomerCareDetails(cusID: widget.CustID,);
+                                    //
+                                    //    },
+                                    //
+                                    // );
+
+                                    // Only show dialog if customer data was found
+                                    if (value.customerDetails != null) {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return EditCustomerCareDetails(cusID: widget.CustID);
+                                        },
+                                      );
+                                    } else {
+                                      // Show error message if no customer found
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text("Customer not found. Please try again.")),
+                                      );
+                                    }
+
+                                  },
+                                  child: Container(
+                                    width: width / 17,
+                                    height: height / 25,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      color: blue8ED0,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.edit,
+                                          color: whiteFFFF,
+                                          size: 15,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: "Edit",
+                                          fontSize: font10,
+                                          fontweight: wt500,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -766,7 +833,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("PHONE", "-"),
+                                  text:value.getCustomerValue("CUSTOMER_PHONE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -853,7 +920,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("PHONE", "-"),
+                                  text:value.getCustomerValue("CUSTOMER_PHONE", "-"),
                                   fontSize: font10,
                                   fontweight: wt400,
                                   color: black1111,
@@ -866,7 +933,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
-                                  text:value.getCustomerValue("ROUTE", "-"),
+                                  text:value.getCustomerValue("ROUTE_NUMBER", "-"),
 
                                   fontSize: font10,
                                   fontweight: wt400,
