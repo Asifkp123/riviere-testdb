@@ -42,7 +42,6 @@ class SalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("hbhdchdbsbubdsu "+fromWhere );
     final salesDetailProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -424,6 +423,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               onPressed: () {
                                 showDialog(
                                     context: context,
+                                    barrierDismissible: false,
                                     builder: (BuildContext context) {
                                       return Dialog(
                                           insetPadding:const EdgeInsets.symmetric(horizontal: 15),
@@ -1291,8 +1291,8 @@ class SalesDetailsScreen extends StatelessWidget {
                               fontSize: font14,
                               fontweight: wt600,
                             ),
-                            Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                              builder: (context23,saleManPro,saleExPro,child) {
+                            Consumer<SalesManProvider>(
+                              builder: (context23,saleManPro,child) {
                                 return Text_Widget(
                                  text: "${saleManPro.salesDetailsGrandTotal} AED", fontSize: font14,
                                   fontweight: wt600,

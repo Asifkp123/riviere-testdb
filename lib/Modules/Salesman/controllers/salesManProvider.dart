@@ -832,8 +832,8 @@ notifyListeners();
        final querySnapshot = await db
            .collection("BILLS")
            .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
-           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();
        if (querySnapshot.docs.isNotEmpty) {
 
@@ -863,7 +863,7 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-
+print("njcfncnsnfncdnu : "+customerId);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
        final customerDetailsModel = await getCustomerDetails(customerId);
@@ -1103,16 +1103,16 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
     selectedSalePaymentType = value ?? '';
     notifyListeners();
   }
-   selectPetBottlesAndTissue(String product){
-     int index = petBottlesWithTissueList.indexWhere((element) => element.productName == product);
+   selectPetBottlesAndTissue(String productId){
+     int index = petBottlesWithTissueList.indexWhere((element) => element.productId == productId);
      petBottlesWithTissueList[index].isSelected=true;
      petBottlesWithTissueList[index].salesCount=1;
      petBottlesWithTissueList[index].plans='One Time';
      notifyListeners();
    }
 
-   unselectPetBottlesAndTissue(String product){
-     int index = petBottlesWithTissueList.indexWhere((element) => element.productName == product);
+   unselectPetBottlesAndTissue(String productId){
+     int index = petBottlesWithTissueList.indexWhere((element) => element.productId == productId);
      petBottlesWithTissueList[index].isSelected=false;
      petBottlesWithTissueList[index].plans='';
      petBottlesWithTissueList[index].salesCount=0;
@@ -1155,6 +1155,13 @@ clearSaleDetailsControllers(){
   }
      notifyListeners();
 }
+clearProducts(){
+  for(var element in petBottlesWithTissueList){
+    element.isSelected=false;
+    element.salesCount=0;
+  }
+  notifyListeners();
+}
 
 notifySalesShowCount(CustomerDetailsModel customerData){
   showDSRSaleCount=customerData.dsrBottles;
@@ -1162,14 +1169,12 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 }
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
-     salesDetailsGrandTotal = 0.0; // Ensure it's a double
+     salesDetailsGrandTotal = 0; // Ensure it's a double
      double productTotal = petBottlesWithTissueList
          .where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      salesDetailsGrandTotal = (customerData.customerPrice *
-         (dsrSaleCount +
-             extraFiveGallonFacilityQty +
-             extraFiveGallonDepositQty)) +
+         (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
          productTotal +
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +

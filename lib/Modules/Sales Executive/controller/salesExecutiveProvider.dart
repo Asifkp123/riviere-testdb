@@ -381,6 +381,14 @@ List<ProductModel>accessoriesList=[];
 List<ProductModel>extraAgreementAccessoriesList=[];
 List<ProductModel>productsList=[];
 
+clearExtraAgreements(){
+  for(var element in extraAgreementAccessoriesList){
+    element.isSelected=false;
+    element.plans='';
+    element.salesCount=0;
+  }
+  notifyListeners();
+}
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
     try {

@@ -274,10 +274,6 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   List<ServiceAgreementModelForSalesman>serviceAgreementsBySalesMan=[];
   fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
     serviceAgreementsBySalesMan.clear();
-    print("djjsnjvnsn : $userId");
-    print("agreementType : $agreementType");
-    print("endDate : $endDate");
-    print("startDate : $startDate");
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
@@ -295,7 +291,9 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
          try {
            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
            productsMap.forEach((key, value) {
-             products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+             if(value["CATEGORY"]=='Accessories') {
+               products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+             }
            });
          } catch (e) {
            print('Error parsing PRODUCTS: $e');
@@ -343,6 +341,7 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
      notifyListeners();
     }else{
       print(" else djjsnjvnsn : $userId");
+      serviceAgreementsBySalesMan.clear();
     }
   }
 
