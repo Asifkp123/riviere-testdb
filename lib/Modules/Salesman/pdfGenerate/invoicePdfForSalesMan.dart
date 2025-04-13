@@ -1283,13 +1283,16 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     for (var item in agreementData.products.values) {
-      tableData.add([
-        item.productName,
-        // item.plans,
-        "--",
-        "Sale",
-        item.quantity.toString(),
-      ]);
+        if (item.productCategory == "Accessories") {
+          tableData.add([
+            item.productName,
+            // item.plans,
+            "--",
+            // "Sale",
+            item.plans,
+            item.quantity.toString(),
+          ]);
+        }
     }
 
     return pw.Table.fromTextArray(

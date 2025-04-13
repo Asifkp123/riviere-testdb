@@ -232,25 +232,24 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     };
 
                                     items.add(item);
-
-                                    if (value.productCategory != "Pet Bottles") {
+                                    if (value.productCategory == "Accessories") {
                                       agreementItems.add(item);
                                     }
                                   });
                                 }
 
                                 // Add coupons
-                                if (customerDetailsModel.coupons.isNotEmpty) {
-                                  customerDetailsModel.coupons.forEach((key, value) {
-                                    items.add({
-                                      'name': value.customerName,
-                                      'type': 'Sale',
-                                      'quantity': 1,
-                                      'rate': value.price?.toString() ?? '0.00',
-                                      'amount': value.price.toString(),
-                                    });
-                                  });
-                                }
+                                // if (customerDetailsModel.coupons.isNotEmpty) {
+                                //   customerDetailsModel.coupons.forEach((key, value) {
+                                //     items.add({
+                                //       'name': value.customerName,
+                                //       'type': 'Sale',
+                                //       'quantity': 1,
+                                //       'rate': value.price?.toString() ?? '0.00',
+                                //       'amount': value.price.toString(),
+                                //     });
+                                //   });
+                                // }
                                 agreementPro.updateIndex(1);
                                 agreementPro.notifyAgreementPdf(true);
                                 double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);

@@ -1534,162 +1534,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT20,
-                Consumer4<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider,SalesManProvider>(
-                  builder: (context23,provider,agreementPro,mainPro,salesmanPro,child) {
-                    // provider.isContinueEnquiry=false;
-                    return salesmanPro.showSubmitButton?
-                      Padding(
-                      padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
-                      child:provider.isContinueEnquiry?
-                          const SizedBox(
-                              height: 28,width: 28,
-                              child: CircularProgressIndicator(color: blue0DED,)):
-                      PrimaryButton_Widget(
-                          text: 'Submit',
-                          width: width / 1.1,
-                          onPressed: () async {
-                            bool hasValidationErrors = false;
-                            if (provider.salesPaymentType.isEmpty&&provider.currentIndexName != "Corporate Customer") {
-                              provider.showSnackbar(context, "Please select payment type");
-                              hasValidationErrors = true;
-                            }
-                            provider.continueEnquiryOn();
-                            if(!hasValidationErrors){
-                              if (provider.isContinueEnquiry) {
-                                mainPro.updateTabHome('Enquiries');
-                                provider.addEnquiry(
-                                  context,
-                                  route,
-                                  region,
-                                  regionId,
-                                  userName,
-                                  userId,
-                                  userPhone,
-                                  docId,
-                                  'Continue',
-                                  fromWhere,
-                                );
-                                await provider.addEnquiryFromContinue(
-                                  docId,
-                                  customerId,
-                                );
-                                print("docId: $docId");
-
-                                Future.delayed(const Duration(seconds: 2), () async {
-                                  final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
-                                  if (customerDetailsModel != null) {
-                                    final timestampMillis = DateTime.now().millisecondsSinceEpoch;
-                                    String billid = timestampMillis.toString();
-                                    await provider.enquiryToBillsFromContinue(
-                                      billid,
-                                      customerDetailsModel,
-                                    );
-                                    List<Map<String, dynamic>> items = [];
-
-                                    final totalCount = provider.depositQuantity + provider.facilityQuantity;
-                                    final totalWaterPrice =  provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity);
-                                    items.add({
-                                      'name': 'Water Price',
-                                      'type': 'Sale',
-                                      'quantity': totalCount,
-                                      'rate': '6.5',
-                                      'amount':totalWaterPrice.toString(),
-                                    });
-                                    final bottle = customerDetailsModel.fiveGallonBottle;
-
-                                    if (bottle.deposit != 0) {
-                                      final depositRate = provider.fiveGallonBottlePrice;
-                                      final depositAmount = bottle.deposit * depositRate;
-                                      print("Deposit Amount: $depositAmount");
-
-                                      items.add({
-                                        'name': 'Five Gallon Bottle',
-                                        'type': 'Deposit',
-                                        'quantity': bottle.deposit,
-                                        'rate': depositRate.toString(),
-                                        'amount': depositAmount.toString(),
-                                      });
-                                    }
-                                    // Add facility item
-                                    if (bottle.facility != 0) {
-                                      const facilityAmount = 0.0;
-
-                                      items.add({
-                                        'name': 'Five Gallon Bottle',
-                                        'type': 'Facility',
-                                        'quantity': bottle.facility,
-                                        'rate': '0.0',
-                                        'amount': facilityAmount.toString(),
-                                      });
-                                    }
-                                    // Add products
-                                    if (customerDetailsModel.products.isNotEmpty) {
-                                      customerDetailsModel.products.forEach((key, value) {
-                                        final planType = (value.plans == 'Sale' || value.plans == 'Facility')
-                                            ? value.plans
-                                            : 'Sale';
-                                        final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
-                                        final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-                                        items.add({
-                                          'name': value.productName,
-                                          'type': value.productCategory != "Accessories" ? planType :value.plans,
-                                          'quantity': value.quantity,
-                                          'rate': rate,
-                                          'amount': amount.toString(),
-                                        });
-                                      });
-                                    }
-                                    // Add coupons
-                                    if (customerDetailsModel.coupons.isNotEmpty) {
-                                      customerDetailsModel.coupons.forEach((key, value) {
-                                        items.add({
-                                          'name': value.customerName,
-                                          'type': 'Sale',
-                                          'quantity': 1,
-                                          'rate': value.price?.toString() ?? '0.00',
-                                          'amount': value.price.toString(),
-                                        });
-                                      });
-                                    }
-                                    agreementPro.updateIndex(1);
-                                    // agreementPro.updateAgreementGeneratedStatus(provider.accessoriesList);
-                                    agreementPro.notifyAgreementPdf(true);
-                                    double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-                                    print("Total Amount: $totalAmount");
-
-                                    callNextReplacement(
-                                      AgreementReceiptScreenSE(
-                                        customerData: customerDetailsModel,
-                                        items: items,
-                                        totalAmount: totalAmount,
-                                        userId: userId,
-                                        userName: userName,
-                                        userPhone: userPhone,
-                                        region: region,
-                                        regionId: regionId,
-                                        route: route,
-                                        loginUserType: loginUserType,
-                                        docId:billid, agreementItems: [],
-                                      ),
-                                      context,
-                                    );
-
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Customer details not found')),
-                                    );
-                                  }
-                                });
-
-                              }
-                            }
-
-                          }
-                          ),
-                    ):const SizedBox.shrink();
-                  }
-                ),
-                sizedBoxHT20,
 
                 Consumer3<SalesExecutiveProvider,SalesManProvider,AuthProviderForSalesMan>(
                     builder: (context23,provider,salesmanPro,authPro,child) {
@@ -1713,6 +1557,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               }
                               if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                 provider.showSnackbar(context, "Please select accessories sale type");
+                                hasValidationErrors = true;
+                              }
+                              if (provider.salesPaymentType.isEmpty&&provider.currentIndexName != "Corporate Customer") {
+                                provider.showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
                               }
                               if (!hasValidationErrors) {

@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../../../Constants/pdfGenerate.dart';
+import '../../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../Salesman/views/homeScreen/views/InvoiceScreen.dart';
@@ -127,7 +128,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               children: [
                                 provider.selectedIndex == 1
                                     ? AspectRatio(
-                                        aspectRatio: 1 / 1.3,
+                                        aspectRatio: 1 / 1.43,
                                         child: Container(
                                           width: double.infinity,
                                           padding: const EdgeInsets.symmetric(
@@ -648,7 +649,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               ],
                             )
                           : AspectRatio(
-                              aspectRatio: 1 / 1.3,
+                              aspectRatio: 1 / 1.43,
                               child: Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(
@@ -1172,78 +1173,13 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               text: "Share Invoice",
                               onPressed: () async {
                                 print("sharebutton pressed");
-                                provider.downloadLoaderOn();
                                 if (provider.isDownloading) {
-                                  List<Map<String, dynamic>> items = [];
-
-                                  final totalCount = provider.depositQuantity + provider.facilityQuantity;
-                                  final totalWaterPrice =  provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity);
-                                  items.add({
-                                    'name': 'Water Price',
-                                    'type': 'Sale',
-                                    'quantity': totalCount,
-                                    'rate': '6.5',
-                                    'amount':totalWaterPrice.toString(),
-                                  });
-
-                                  final bottle = customerData.fiveGallonBottle;
-                                  if (bottle.deposit != 0) {
-                                    final depositRate = provider.fiveGallonBottlePrice;
-                                    final depositAmount = bottle.deposit * depositRate;
-                                    print("Deposit Amount: $depositAmount");
-                                    items.add({
-                                      'name': 'Five Gallon Bottle',
-                                      'type': 'Deposit',
-                                      'quantity':
-                                          customerData.fiveGallonBottle.deposit,
-                                      'rate':
-                                          provider.fiveGallonBottlePrice.toString(),
-                                      'amount': depositAmount.toString(),
-                                    });
-                                  }
-
-                                  if (bottle.facility != 0) {
-                                    final facilityAmount = 0.0;
-                                    items.add({
-                                      'name': 'Five Gallon Bottle',
-                                      'type': 'Facility',
-                                      'quantity':
-                                          customerData.fiveGallonBottle.facility,
-                                          'rate': '0.0',
-                                      'amount': facilityAmount.toString(),
-                                    });
-                                  }
-                                  if (customerData.products.isNotEmpty) {
-                                    customerData.products.forEach((key, value) {
-                                      final planType = (value.plans == 'Sale' || value.plans == 'Facility')
-                                          ? value.plans
-                                          : 'Sale';
-                                      final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
-                                      final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-
-                                      items.add({
-                                        'name': value.productName,
-                                        'type': planType,
-                                        'quantity': value.quantity,
-                                        'rate': rate,
-                                        'amount': amount.toString(),
-                                      });
-                                    });
-                                  }
-                                  if (customerData.coupons.isNotEmpty) {
-                                    customerData.coupons.forEach((key, value) {
-                                      items.add({
-                                        'name': value.customerName,
-                                        'type': 'Sale',
-                                        'quantity': 1,
-                                        'rate': value.price?.toString() ?? '0.00',
-                                        'amount': value.price.toString(),
-                                      });
-                                    });
-                                  }
-                                  double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
+                                  showCustomSnackBar(context);
+                                  return; // Exit if already processing
+                                }
+                                provider.downloadLoaderOn();
                                   final bool isInvoice = seProvider.selectedIndex == 0;
-                                  final pdfBytes = await (isInvoice!
+                                  final pdfBytes = await (isInvoice
                                     ?  AgreementPDFGenerator.generateAgreementPDF
                                      (  // Static call
                                     customerName: customerData.customerName,
@@ -1259,11 +1195,11 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     serviceDay: customerData.serviceDay,
                                     salesExecutive: customerData.serviceDay,
                                     paymentType: customerData.paymentType.join(','),
-                                    items: items,
+                                    items: agreementItems,
                                     totalAmount: totalAmount,
                                     route: customerData.route,
                                     billid: docId,
-                                    region: customerData.region,
+                                    region: customerData.region, context: context,
                                   )
                                       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
                                     customerName: customerData.customerName,
@@ -1283,23 +1219,22 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     totalAmount: totalAmount,
                                     route: customerData.route,
                                     billid: docId,
-                                    region: customerData.region,
+                                    region: customerData.region, context: context,
                                   ));
 
                                   var random = Random();
                                   int randomNumber = random.nextInt(99);
-                                  String filename = isInvoice!
+                                  String filename = isInvoice
                                 ? 'agreement_$randomNumber.pdf'
                                       :'invoice_$randomNumber.pdf';
 
+                                await Printing.sharePdf(bytes: pdfBytes, filename: filename);
+                                  // await Printing.sharePdf(
+                                  //   bytes: pdfBytes,
+                                  //   filename: filename,
+                                  // );
 
-                                  await Printing.sharePdf(
-                                    bytes: pdfBytes,
-                                    filename: filename,
-                                  );
 
-                                  provider.downloadLoaderOff();
-                                }
                               },
                             );
                     }
@@ -1365,7 +1300,7 @@ class ServiceAgreementContainer extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return AspectRatio(
-      aspectRatio: 1 / 1.3,
+      aspectRatio: 1 / 1.43,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
@@ -1565,145 +1500,145 @@ class ServiceAgreementContainer extends StatelessWidget {
               width: double.infinity,
               child:Consumer<SalesManProvider>(
                   builder: (context, salesManPro, child) {
-                    List<SalesTableItem> tableItems = [];
-                    if (salesManPro.extraFiveGallonDepositQty != 0) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: 'Five Gallon',
-                          saleType: 'Deposit',
-                          price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
-                          quantity: salesManPro.extraFiveGallonDepositQty,
-                          amount: salesManPro.extraFiveGallonTotalPrice,
-                        ),
-                      );
-                    }
-                    if (salesManPro.extraFiveGallonFacilityQty != 0) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: 'Five Gallon',
-                          saleType: 'Facility',
-                          price: 0,
-                          quantity: salesManPro.extraFiveGallonFacilityQty,
-                          amount: 0,
-                        ),
-                      );
-                    }
-
-                    for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: item.productName,
-                          saleType: item.plans,
-                          price: item.plans == "Sale" ? item.price : 0,
-                          quantity: item.salesCount,
-                          amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                        ),
-                      );
-                    }
-                    if (salesManPro.fiveGallonReturnDeposit != 0) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: 'Five Gallon',
-                          saleType: 'Deposit',
-                          price: customerData.fiveGallonBottle.depositPrice,
-                          quantity: salesManPro.fiveGallonReturnDeposit,
-                          amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
-                        ),
-                      );
-                    }
-                    if (salesManPro.fiveGallonReturnFacility != 0) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: 'Five Gallon',
-                          saleType: 'Facility',
-                          price: 0,
-                          quantity: salesManPro.fiveGallonReturnFacility,
-                          amount: 0,
-                        ),
-                      );
-                    }
-                    // Add return agreement items
-                    for (var item in salesManPro.getSelectedReturnAgreementItems()) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: item.productName,
-                          saleType: 'Facility',
-                          price: 0,
-                          quantity: item.salesCount,
-                          amount: 0,
-                        ),
-                      );
-                    }
-                    //lost agreement container
-                    if (salesManPro.fiveGallonLostDeposit != 0) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: 'Five Gallon',
-                          saleType: 'Deposit',
-                          price: customerData.fiveGallonBottle.depositPrice,
-                          quantity: salesManPro.fiveGallonLostDeposit,
-                          amount: 0,
-                        ),
-                      );
-                    }
-                    if (salesManPro.fiveGallonLostFacility != 0) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: 'Five Gallon',
-                          saleType: 'Facility',
-                          price: 0,
-                          quantity: salesManPro.fiveGallonLostFacility,
-                          amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
-                        ),
-                      );
-                    }
-                    for (var item in salesManPro.getSelectedLostAgreementItems()) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: item.productName,
-                          saleType: 'Facility',
-                          price: item.price,
-                          quantity: item.salesCount,
-                          amount: item.price*item.salesCount,
-                        ),
-                      );
-                    }
-                    if( salesManPro.isCancelAgreement=="YES"){
-                      if (customerData.fiveGallonBottle.deposit != 0) {
-                        tableItems.add(
-                          SalesTableItem(
-                            itemName: 'Five Gallon',
-                            saleType: 'Deposit',
-                            price: customerData.fiveGallonBottle.depositPrice,
-                            quantity: customerData.fiveGallonBottle.deposit,
-                            amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
-                          ),
-                        );
-                      }
-                      if (customerData.fiveGallonBottle.facility != 0) {
-                        tableItems.add(
-                          SalesTableItem(
-                            itemName: 'Five Gallon',
-                            saleType: 'Facility',
-                            price: 0,
-                            quantity: customerData.fiveGallonBottle.facility,
-                            amount: 0,
-                          ),
-                        );
-                      }
-                      for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                        tableItems.add(
-                          SalesTableItem(
-                            itemName: '${item.productName}',
-                            saleType: 'Facility',
-                            price: item.price,
-                            quantity: item.quantity,
-                            amount:0,
-                          ),
-                        );
-                      }
-                    }
-                    if (tableItems.isEmpty) {
+                    // List<SalesTableItem> tableItems = [];
+                    // if (salesManPro.extraFiveGallonDepositQty != 0) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: 'Five Gallon',
+                    //       saleType: 'Deposit',
+                    //       price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
+                    //       quantity: salesManPro.extraFiveGallonDepositQty,
+                    //       amount: salesManPro.extraFiveGallonTotalPrice,
+                    //     ),
+                    //   );
+                    // }
+                    // if (salesManPro.extraFiveGallonFacilityQty != 0) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: 'Five Gallon',
+                    //       saleType: 'Facility',
+                    //       price: 0,
+                    //       quantity: salesManPro.extraFiveGallonFacilityQty,
+                    //       amount: 0,
+                    //     ),
+                    //   );
+                    // }
+                    //
+                    // for (var item in salesManPro.getSelectedExtraAgreementItems()) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: item.productName,
+                    //       saleType: item.plans,
+                    //       price: item.plans == "Sale" ? item.price : 0,
+                    //       quantity: item.salesCount,
+                    //       amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
+                    //     ),
+                    //   );
+                    // }
+                    // if (salesManPro.fiveGallonReturnDeposit != 0) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: 'Five Gallon',
+                    //       saleType: 'Deposit',
+                    //       price: customerData.fiveGallonBottle.depositPrice,
+                    //       quantity: salesManPro.fiveGallonReturnDeposit,
+                    //       amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
+                    //     ),
+                    //   );
+                    // }
+                    // if (salesManPro.fiveGallonReturnFacility != 0) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: 'Five Gallon',
+                    //       saleType: 'Facility',
+                    //       price: 0,
+                    //       quantity: salesManPro.fiveGallonReturnFacility,
+                    //       amount: 0,
+                    //     ),
+                    //   );
+                    // }
+                    // // Add return agreement items
+                    // for (var item in salesManPro.getSelectedReturnAgreementItems()) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: item.productName,
+                    //       saleType: 'Facility',
+                    //       price: 0,
+                    //       quantity: item.salesCount,
+                    //       amount: 0,
+                    //     ),
+                    //   );
+                    // }
+                    // //lost agreement container
+                    // if (salesManPro.fiveGallonLostDeposit != 0) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: 'Five Gallon',
+                    //       saleType: 'Deposit',
+                    //       price: customerData.fiveGallonBottle.depositPrice,
+                    //       quantity: salesManPro.fiveGallonLostDeposit,
+                    //       amount: 0,
+                    //     ),
+                    //   );
+                    // }
+                    // if (salesManPro.fiveGallonLostFacility != 0) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: 'Five Gallon',
+                    //       saleType: 'Facility',
+                    //       price: 0,
+                    //       quantity: salesManPro.fiveGallonLostFacility,
+                    //       amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                    //     ),
+                    //   );
+                    // }
+                    // for (var item in salesManPro.getSelectedLostAgreementItems()) {
+                    //   tableItems.add(
+                    //     SalesTableItem(
+                    //       itemName: item.productName,
+                    //       saleType: 'Facility',
+                    //       price: item.price,
+                    //       quantity: item.salesCount,
+                    //       amount: item.price*item.salesCount,
+                    //     ),
+                    //   );
+                    // }
+                    // if( salesManPro.isCancelAgreement=="YES"){
+                    //   if (customerData.fiveGallonBottle.deposit != 0) {
+                    //     tableItems.add(
+                    //       SalesTableItem(
+                    //         itemName: 'Five Gallon',
+                    //         saleType: 'Deposit',
+                    //         price: customerData.fiveGallonBottle.depositPrice,
+                    //         quantity: customerData.fiveGallonBottle.deposit,
+                    //         amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
+                    //       ),
+                    //     );
+                    //   }
+                    //   if (customerData.fiveGallonBottle.facility != 0) {
+                    //     tableItems.add(
+                    //       SalesTableItem(
+                    //         itemName: 'Five Gallon',
+                    //         saleType: 'Facility',
+                    //         price: 0,
+                    //         quantity: customerData.fiveGallonBottle.facility,
+                    //         amount: 0,
+                    //       ),
+                    //     );
+                    //   }
+                    //   for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                    //     tableItems.add(
+                    //       SalesTableItem(
+                    //         itemName: '${item.productName}',
+                    //         saleType: 'Facility',
+                    //         price: item.price,
+                    //         quantity: item.quantity,
+                    //         amount:0,
+                    //       ),
+                    //     );
+                    //   }
+                    // }
+                    if (items.isEmpty) {
                       return const SizedBox.shrink();
                     }
                     return DataTable(
@@ -1770,11 +1705,11 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                         ),
                       ],
-                      rows: tableItems.map((item) => DataRow(
+                      rows: items.map((item) => DataRow(
                         cells: [
                           DataCell(
                             Text(
-                              item.itemName,
+                              item['name'],
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7.45,
@@ -1798,7 +1733,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                           DataCell(
                             Text(
-                              item.saleType,
+                              item['type'],
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7,
@@ -1810,7 +1745,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                           DataCell(
                             Text(
-                              item.quantity.toString(),
+                              item['quantity'].toString(),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7,
@@ -2061,18 +1996,14 @@ class ServiceAgreementContainer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                   color: Colors.white, // Background color of the container
                   border: Border.all(color: grey9B9B.withOpacity(0.3))),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Customer signed and verified details through  OTP",
-                    style: GoogleFonts.inter(
-                      fontSize: 9,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+              alignment: Alignment.center,
+              child:  Text(
+                "Customer signed and verified details through  OTP",
+                style: GoogleFonts.inter(
+                  fontSize: 9,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const Spacer(),
@@ -2121,7 +2052,7 @@ class AgreementBackContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 1 / 1.41,
+      aspectRatio: 1 / 1.43,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
