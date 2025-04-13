@@ -1378,9 +1378,9 @@ class AdminProvider with ChangeNotifier {
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
-        "STAFF_REGION_UPPERCASE":
-            _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+        "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": staffNameController.text,
+        "STAFF_NAME_LOWERCASE": staffNameController.text.toUpperCase().replaceAll(' ', '_'),
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,

@@ -106,7 +106,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     sale.getAllStaffActive("Ajman", "Sales Executive");
                   } else if (index == 3) {
                      sale.getActiveAndVacationCount();
-                    sale.getAllStaffActive("Abu Dhabi","Salesman");
+                    sale.getAllStaffActive(salesmanRegion,"Salesman");
                   } else if (index == 4) {
                     //
                   }

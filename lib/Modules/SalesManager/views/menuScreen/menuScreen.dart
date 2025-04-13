@@ -33,7 +33,7 @@ class MenuScreen extends StatelessWidget {
                   text: "Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
-                    admin.getCustomersDetailsSalesManager();
+                    admin.getCustomersDetailsSalesManager(addedregion);
                     Navigator.push(
                         context,
                         MaterialPageRoute(
