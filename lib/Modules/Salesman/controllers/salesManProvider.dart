@@ -2309,41 +2309,31 @@ clearExtraAgreementControllers(){
    }
 
    List<AdvanceSearchModel>routeBuildingList=[];
-   List<AdvanceSearchModel>routeFloorNumbersList=[];
-   List<AdvanceSearchModel>routeRoomNumbersList=[];
+   List<AdvanceSearchFloorModel>routeFloorNumbersList=[];
+   List<AdvanceSearchRoomModel>routeRoomNumbersList=[];
    TextEditingController buildingSearchCt = TextEditingController();
    TextEditingController floorSearchCt = TextEditingController();
    TextEditingController roomSearchCt = TextEditingController();
-   List<AdvanceSearchModel>filterRouteFloorNumbersList=[];
-   List<AdvanceSearchModel>filterRouteRoomNumbersList=[];
-   FocusNode buildingFocusNode = FocusNode();
-   FocusNode floorFocusNode = FocusNode();
-   FocusNode roomFocusNode = FocusNode();
+   List<AdvanceSearchFloorModel>filterRouteFloorNumbersList=[];
+   List<AdvanceSearchRoomModel>filterRouteRoomNumbersList=[];
+
    void filterBuildingFloors(String buildingId) {
      floorSearchCt.clear();
      roomSearchCt.clear();
      filterRouteRoomNumbersList.clear();
      print("hdhbsbcysby : "+buildingId);
-     filterRouteFloorNumbersList = routeFloorNumbersList
-         .where((e) => e.buildingId == buildingId)
-         .toList();
+     filterRouteFloorNumbersList = routeFloorNumbersList.where((e) => e.buildingId == buildingId).toList();
      print("Filtered Floors Count: ${filterRouteFloorNumbersList.length}");
      notifyListeners();
    }
-
-   void filterBuildingRooms(String buildingName, String floor) {
+   void filterBuildingRooms(String buildingId, String floor) {
+     print("jnhdnhbsuhbue "+buildingId);
+     print("jnhdnhbsuhbue floor "+floor);
      roomSearchCt.clear();
      filterRouteRoomNumbersList = routeRoomNumbersList
-         .where((e) => e.buildingName == buildingName && e.floor == floor)
+         .where((e) => e.buildingId == buildingId && e.floor == floor)
          .toList();
-
-     print("Filtered Rooms Count: ${filterRouteRoomNumbersList.length}");
-
-     for (var eee in filterRouteRoomNumbersList) {
-       print("Room Number: ${eee.roomNumber}");
-       print("Floor: ${eee.floor}");
-       print("Building Name: ${eee.buildingName}");
-     }
+     print("filterRouteRoomNumbersList floor "+filterRouteRoomNumbersList.length.toString());
 
      notifyListeners();
    }
@@ -2354,6 +2344,8 @@ clearExtraAgreementControllers(){
        case "building":
          floorSearchCt.clear();
          roomSearchCt.clear();
+         filterRouteFloorNumbersList.clear();
+         filterRouteRoomNumbersList.clear();
          break;
        case "floor":
          roomSearchCt.clear();
@@ -2363,14 +2355,20 @@ clearExtraAgreementControllers(){
      }
      notifyListeners();
    }
-   clearAdvanceSearchControllers(){
-     buildingSearchCt.clear();
-     floorSearchCt.clear();
-     roomSearchCt.clear();
-     filterRouteFloorNumbersList.clear();
-     filterRouteRoomNumbersList.clear();
-     notifyListeners();
+   void clearAdvanceSearchControllers() {
+     print("Clearing controllers...");
+     try {
+       buildingSearchCt.clear();
+       floorSearchCt.clear();
+       roomSearchCt.clear();
+       filterRouteFloorNumbersList.clear();
+       filterRouteRoomNumbersList.clear();
+       notifyListeners();
+     } catch (e) {
+       print("Error: $e");
+     }
    }
+
    Future<void> fetchBuildingsRouteWise(String regionId, String routeNumber) async {
      try {
        routeBuildingList.clear();
@@ -2427,8 +2425,6 @@ clearExtraAgreementControllers(){
      try {
        filterRouteFloorNumbersList.clear();
        routeFloorNumbersList.clear();
-       routeRoomNumbersList.clear();
-
        final querySnapshot = await db.collection("FLOOR_NUMBERS")
            .where("REGION_ID", isEqualTo: regionId)
            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -2437,10 +2433,9 @@ clearExtraAgreementControllers(){
        if (querySnapshot.docs.isNotEmpty) {
          filterRouteFloorNumbersList.clear();
          routeFloorNumbersList.clear();
-         routeRoomNumbersList.clear();
          for (var doc in querySnapshot.docs) {
            final map = doc.data();
-           routeFloorNumbersList.add(AdvanceSearchModel(
+           routeFloorNumbersList.add(AdvanceSearchFloorModel(
              map["REGION"] ?? '',
              map["REGION_ID"] ?? '',
              map["ROUTE_NUMBER"] ?? '',
@@ -2475,7 +2470,7 @@ clearExtraAgreementControllers(){
          routeRoomNumbersList.clear();
          routeRoomNumbersList = querySnapshot.docs.map((element) {
            final map = element.data();
-           return AdvanceSearchModel(
+           return AdvanceSearchRoomModel(
              map["REGION"] ?? '',
              map["REGION_ID"] ?? '',
              map["ROUTE_NUMBER"] ?? '',
