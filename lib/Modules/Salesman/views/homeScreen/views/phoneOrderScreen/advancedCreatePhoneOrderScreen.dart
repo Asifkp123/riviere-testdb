@@ -155,7 +155,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Autocomplete<AdvanceSearchFloorModel>(
-                    // key: ValueKey("floor-${salesmanPro.buildingSearchCt.text}"),
+                    key: ValueKey("floor-${salesmanPro.buildingSearchCt.text}"),
                     optionsBuilder: (TextEditingValue textEditingValue) {
                       return (salesmanPro.filterRouteFloorNumbersList).where((AdvanceSearchFloorModel item) => item.floor.toLowerCase().contains(textEditingValue.text.toLowerCase())).toList();
                     },
@@ -199,7 +199,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                               vertical: 10, horizontal: 16),
                           fillColor: Colors.white,
                           filled: true,
-                          suffixIcon: textEditingController.text.isEmpty
+                          suffixIcon: salesmanPro.floorSearchCt.text.isEmpty
                               ? const Icon(Icons.arrow_drop_down_sharp)
                               : GestureDetector(
                             onTap: () {
@@ -278,7 +278,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Autocomplete<AdvanceSearchRoomModel>(
-                    // key: ValueKey("room-${salesmanPro.buildingSearchCt.text}"),
+                    key: ValueKey("room-${salesmanPro.buildingSearchCt.text}"),
                     optionsBuilder: (TextEditingValue textEditingValue) {
                       return (salesmanPro.filterRouteRoomNumbersList).where((AdvanceSearchRoomModel item) => item.roomNumber.toLowerCase().contains(textEditingValue.text.toLowerCase())).toList();
                     },
@@ -321,7 +321,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                               vertical: 10, horizontal: 16),
                           fillColor: Colors.white,
                           filled: true,
-                          suffixIcon: textEditingController.text.isEmpty
+                          suffixIcon: salesmanPro.roomSearchCt.text.isEmpty
                               ? const Icon(Icons.arrow_drop_down_sharp)
                               : GestureDetector(
                             onTap: () {
