@@ -2349,6 +2349,9 @@ clearExtraAgreementControllers(){
          break;
        case "floor":
          roomSearchCt.clear();
+         floorSearchCt.clear();
+       case "room":
+         roomSearchCt.clear();
          break;
        default:
          break;
@@ -2361,6 +2364,7 @@ clearExtraAgreementControllers(){
        buildingSearchCt.clear();
        floorSearchCt.clear();
        roomSearchCt.clear();
+       advancedSearchList.clear();
        filterRouteFloorNumbersList.clear();
        filterRouteRoomNumbersList.clear();
        notifyListeners();

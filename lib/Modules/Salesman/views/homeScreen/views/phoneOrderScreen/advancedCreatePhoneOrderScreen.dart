@@ -94,6 +94,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                             : GestureDetector(
                           onTap: () {
                             salesmanPro.clearSearchControllers(textEditingController, "building");
+                            textEditingController.clear();
                           },
                           child: const Icon(Icons.close),
                         ),
@@ -154,7 +155,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Autocomplete<AdvanceSearchFloorModel>(
-                    key: ValueKey("floor-${salesmanPro.buildingSearchCt.text}"),
+                    // key: ValueKey("floor-${salesmanPro.buildingSearchCt.text}"),
                     optionsBuilder: (TextEditingValue textEditingValue) {
                       return (salesmanPro.filterRouteFloorNumbersList).where((AdvanceSearchFloorModel item) => item.floor.toLowerCase().contains(textEditingValue.text.toLowerCase())).toList();
                     },
@@ -163,8 +164,10 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                         TextEditingController textEditingController,
                         FocusNode focusNode,
                         VoidCallback onFieldSubmitted) {
-                      // salesmanPro.floorSearchCt = textEditingController;
-                      salesmanPro.floorSearchCt = textEditingController;
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        textEditingController.text=salesmanPro.floorSearchCt.text;
+                      });
+
                       return TextField(
                         controller: textEditingController,
                         focusNode: focusNode,
@@ -201,6 +204,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                               : GestureDetector(
                             onTap: () {
                               salesmanPro.clearSearchControllers(textEditingController, "floor");
+                              textEditingController.clear();
                             },
                             child: const Icon(Icons.close),
                           ),
@@ -271,11 +275,10 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
             ),
             Consumer<SalesManProvider>(
               builder: (context4, salesmanPro, child) {
-                print("jfnfenrfuynrfyneu : "+salesmanPro.filterRouteRoomNumbersList.length.toString());
                 return Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Autocomplete<AdvanceSearchRoomModel>(
-                    key: ValueKey("room-${salesmanPro.buildingSearchCt.text}"),
+                    // key: ValueKey("room-${salesmanPro.buildingSearchCt.text}"),
                     optionsBuilder: (TextEditingValue textEditingValue) {
                       return (salesmanPro.filterRouteRoomNumbersList).where((AdvanceSearchRoomModel item) => item.roomNumber.toLowerCase().contains(textEditingValue.text.toLowerCase())).toList();
                     },
@@ -284,8 +287,9 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                         TextEditingController textEditingController,
                         FocusNode focusNode,
                         VoidCallback onFieldSubmitted) {
-                      salesmanPro.roomSearchCt = textEditingController;
-
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        textEditingController.text=salesmanPro.roomSearchCt.text;
+                      });
                       return TextField(
                         controller: textEditingController,
                         focusNode: focusNode,
@@ -322,6 +326,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                               : GestureDetector(
                             onTap: () {
                               salesmanPro.clearSearchControllers(textEditingController, "room");
+                              textEditingController.clear();
                             },
                             child: const Icon(Icons.close),
                           ),

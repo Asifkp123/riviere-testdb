@@ -19,7 +19,7 @@ class CancelledModel {
     return CancelledModel(
       cancelReason: data['REASON'] ?? 'Unknown',
       cancelType: data['CANCELLATION_TYPE'] ?? 'Unknown',
-      cancelDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      cancelDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
       status: data['STATUS'] ?? 'Pending',
     );
   }
@@ -104,7 +104,7 @@ class SummaryDetailsModel {
       products:products, agreementPrice: (map['TOTAL_PRICE'] is String)
         ? double.tryParse(map['TOTAL_PRICE'] ?? '0') ?? 0.0
         : (map['TOTAL_PRICE'] ?? 0.0),
-      addedDate:map['ADDED_DATE'].toDate() ?? DateTime.now(),
+      addedDate:map['ADDED_BY_DATE'].toDate() ?? DateTime.now(),
       paymentsTypes: map['PAYMENT_TYPE']??[],
     );
   }
