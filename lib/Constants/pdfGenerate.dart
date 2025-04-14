@@ -419,7 +419,7 @@ class AgreementPDFGenerator {
                   text: pw.TextSpan(
                     style: pw.TextStyle(font: font, fontSize: 8),
                     children: [
-                      const pw.TextSpan(text: 'This agreed between both parties mentioned here under on the '),
+                      const pw.TextSpan(text: 'This is agreed between both parties mentioned here under on the '),
                       pw.TextSpan(
                         text: date,
                         style: pw.TextStyle(font: fontBold),

@@ -686,8 +686,8 @@ bool customerDetailsLoading=false;
        final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
-           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();
        if (querySnapshot.docs.isNotEmpty) {
          debugPrint('Customer with ID $customerId exists');
@@ -1378,7 +1378,7 @@ notifyAgreementPdf(bool value){
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-         'DSR_BOTTLES': showDSRSaleCount,
+         'DSR_BOTTLES': showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          'LAST_SERVICE_DATE': DateTime.now(),
          "LAST_SERVICE_QUANTITY": dsrSaleCount,
        });
@@ -1409,7 +1409,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
        "STATUS": "ACTIVE",
        "BILL_ID": "${customerData.route}_$key",
-       "DSR_BOTTLES": showDSRSaleCount,
+       "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
@@ -1566,7 +1566,7 @@ notifyAgreementPdf(bool value){
          "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "AGREEMENT_TYPE": "CANCEL",
-         "DSR_BOTTLES": showDSRSaleCount,
+         "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          "REQUIRED_BOTTLES": customerData.dsrBottles,
          "CUSTOMER_TYPE": customerData.classification,
          "CUSTOMER_ID": customerData.customerId,
@@ -1692,7 +1692,7 @@ notifyAgreementPdf(bool value){
        "PRODUCTS": productsMap,
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType,
-       "DSR_BOTTLES": showDSRSaleCount,
+       "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "REQUIRED_BOTTLES": customerData.dsrBottles,
        "CUSTOMER_TYPE": customerData.classification,
        "CUSTOMER_ID": customerData.customerId,
@@ -1977,13 +1977,13 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    void decrementExtraAccessoriesSale(ProductModel item) {
-     extraGrandTotal();
      if (item.salesCount > 0) {
        item.salesCount--;
        if (item.salesCount == 0) {
          item.isSelected = false;
        }
      }
+     extraGrandTotal();
      notifyListeners();
    }
    extraGrandTotal(){
@@ -2316,6 +2316,7 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    Future<bool> markCustomerVacation(CustomerDetailsModel customer) async {
+     final userData = await getUserData();
      if (vacationFromDate == null || vacationToDate == null) {
        debugPrint('Vacation dates not set');
        return false;
@@ -2328,12 +2329,13 @@ clearExtraAgreementControllers(){
        debugPrint('To: ${vacationToDate!.toIso8601String()}');
 
        await db.collection('CUSTOMERS').doc(customer.customerId).update({
-         'VACATION_STATUS': 'On Vacation',
+         'VACATION_STATUS': 'YES',
+         'CUSTOMER_STATUS': 'VACATION',
          'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'VACATION_REMARKS': vacationRemarkController.text.trim(),
          'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-         'VACATION_UPDATED_BY': 'Fasil',
+         'VACATION_UPDATED_BY': userData["job_role"]??"".toUpperCase(),
        });
 
        clearVacationData();

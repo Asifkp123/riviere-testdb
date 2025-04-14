@@ -589,7 +589,7 @@ class AgreementPdfExport {
                     text: pw.TextSpan(
                       children: [
                         pw.TextSpan(
-                          text: "This agreed between both parties mentioned here under on the ",
+                          text: "This is agreed between both parties mentioned here under on the ",
                           style: pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,
@@ -1117,7 +1117,7 @@ class ServiceAgreementsPdfExportInDb {
                       text: pw.TextSpan(
                         children: [
                           pw.TextSpan(
-                            text: "This agreed between both parties mentioned here under on the ",
+                            text: "This is agreed between both parties mentioned here under on the ",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,

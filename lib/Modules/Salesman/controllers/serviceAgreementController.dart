@@ -346,18 +346,13 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   }
 
   List<ServiceAgreementModelForSalesman>serviceAgreementsForCustomerList=[];
-  fetchServiceAgreementsForCustomer(String customerId,String agreementType,var startDate, var endDate) async {
+  fetchServiceAgreementsForCustomer(String customerId,String agreementType) async {
     serviceAgreementsForCustomerList.clear();
     print("djjsnjvnsn : $customerId");
     print("agreementType : $agreementType");
-    print("endDate : $endDate");
-    print("startDate : $startDate");
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("CUSTOMER_ID",isEqualTo: customerId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_BY_DATE', descending: true)
         .get();
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsForCustomerList.clear();

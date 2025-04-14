@@ -293,7 +293,15 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ],
                     ),
-
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "DSR Bottles",
+                        color: grey9B9B,
+                        fontSize: font12),
+                    sizedBoxHT5,
+                    Text_Widget(
+                        text: customerData.dsrBottles.toString(),
+                        fontSize: font14),
                     sizedBoxHT10,
                     Text_Widget(
                         text: "Building Name",
@@ -386,13 +394,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
-                                        text: "Bottle Price",
+                                        text: "Service Day",
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
                                         text:
-                                            "${customerData.customerPrice} AED",
+                                            customerData.serviceDay,
                                         fontSize: font14),
                                   ],
                                 ),
@@ -428,18 +436,18 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
-                                        text: "Service Day",
+                                        text: "Whatsapp",
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.serviceDay,
+                                        text: customerData.whatsappNumber,
                                         fontSize: font14),
                                   ],
                                 ),
                               ),
                               SizedBox(
-                                width: width / 3.88,
+                                width: width / 4.5,
                               ),
                               SizedBox(
                                 child: Column(
@@ -452,21 +460,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "12/12/2024", fontSize: font14),
+                                        text: "  -", fontSize: font14),
                                   ],
                                 ),
                               )
                             ],
                           ),
-                          sizedBoxHT10,
-                          Text_Widget(
-                              text: "WhatsApp Number",
-                              color: grey9B9B,
-                              fontSize: font12),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: customerData.whatsappNumber,
-                              fontSize: font14),
+
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -477,6 +477,15 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               text: customerData.email.isEmpty
                                   ? "Nil"
                                   : customerData.email,
+                              fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Building Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: customerData.buildingLocation,
                               fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
@@ -546,7 +555,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.previousSupplier,
+                              text: customerData.previousSupplier.isEmpty?'Nil':customerData.previousSupplier,
                               fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
@@ -555,7 +564,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.remarks, fontSize: font14),
+                              text: customerData.remarks.isEmpty?'Nil':customerData.remarks, fontSize: font14),
                         ],
                       ),
 
@@ -593,11 +602,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 builder: (context55, salesManPro,serviceProvider, child) {
               return InkWell(
                 onTap: () {
-                  DateTime day=DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                  serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW",firstDate,endDate);
-                  serviceProvider.updateSelectDateExtra(day);
+                  serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW");
                   callNext(ServiceAgreementsScreenCustomerDetails(customerData: customerData,), context);
                 },
                 child: Container(
@@ -637,11 +642,11 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             }),
             InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const PhoneOrderScreenCustomer()),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //       builder: (context) => const PhoneOrderScreenCustomer()),
+                // );
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

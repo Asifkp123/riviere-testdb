@@ -89,8 +89,6 @@ class PendingOrderDetailCard extends StatelessWidget {
                 default:
                   break;
               }
-            } catch (error) {
-
             } finally {
               salesmanPro.customerDetailsLoader(false); // Ensure loader resets
             }

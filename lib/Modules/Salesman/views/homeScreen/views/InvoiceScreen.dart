@@ -1742,7 +1742,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                             ),
                             children: [
                                TextSpan(
-                                text: "This agreed between both parties mentioned here under on the ",
+                                text: "This is agreed between both parties mentioned here under on the ",
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w400,
                                   color: Colors.black,
