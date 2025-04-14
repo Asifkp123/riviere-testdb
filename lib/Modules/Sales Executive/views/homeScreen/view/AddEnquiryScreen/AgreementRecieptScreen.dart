@@ -1337,12 +1337,15 @@ class ServiceAgreementContainer extends StatelessWidget {
                       height: 2,
                     ),
                     Text(
-                      "Riviere-Mineral-Water",
+                      "Mineral-Water",
                       style: GoogleFonts.inter(
-                        fontSize: 8,
+                        fontSize: 12,
                         color: Colors.black,
                         fontWeight: FontWeight.w500,
                       ),
+                    ),
+                    const SizedBox(
+                      height: 3,
                     ),
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
@@ -1996,7 +1999,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                   color: Colors.white, // Background color of the container
                   border: Border.all(color: grey9B9B.withOpacity(0.3))),
-              alignment: Alignment.center,
+              alignment: Alignment.centerLeft,
               child:  Text(
                 "Customer signed and verified details through  OTP",
                 style: GoogleFonts.inter(

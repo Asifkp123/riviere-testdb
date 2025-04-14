@@ -741,8 +741,8 @@ bool customerDetailsLoading=false;
        final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
-           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();
        if (querySnapshot.docs.isNotEmpty) {
          debugPrint('Customer with ID $customerId exists');
@@ -1178,7 +1178,7 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
   cancelAgreementGrandTotal=0;
   dsrSaleCount=0;
   isAgreementGenerated=false;
-  checkGrandAmountEqual=true;
+  checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
     element.isSelected=false;
     element.salesCount=0;
@@ -1330,7 +1330,8 @@ notifyAgreementPdf(bool value){
        salesMap["COUPON"] = 0.0;
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
-       }else{
+       }
+       else{
          if(selectedPaymentTypes.length > 1){
 
            for (var paymentType in selectedPaymentTypes) {
@@ -1381,7 +1382,13 @@ notifyAgreementPdf(bool value){
          'LAST_SERVICE_DATE': DateTime.now(),
          "LAST_SERVICE_QUANTITY": dsrSaleCount,
        });
+       buildingSearchClear();
 
+       DateTime day = DateTime.now();
+       DateTime firstDate = DateTime(day.year, day.month, day.day);
+       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+       updateHomeDate(DateFormat('E,dd MMM').format(day),day);
+       fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
        loadingSales(false);
        notifyListeners();

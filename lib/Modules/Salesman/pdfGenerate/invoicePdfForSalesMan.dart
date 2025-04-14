@@ -410,13 +410,14 @@ class AgreementPdfExport {
                               : pw.Container(),
                           pw.SizedBox(height: 2),
                           pw.Text(
-                            "Riviere-Mineral-Water",
+                            "Mineral-Water",
                             style: pw.TextStyle(
-                              fontSize: 8,
+                              fontSize: 12,
                               color: PdfColors.black,
-                              fontWeight: pw.FontWeight.bold,
+                              fontWeight: pw.FontWeight.normal,
                             ),
                           ),
+                          pw.SizedBox(height: 3),
                           pw.Text(
                             "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                             style: pw.TextStyle(
@@ -937,13 +938,14 @@ class ServiceAgreementsPdfExportInDb {
                                 : pw.Container(),
                             pw.SizedBox(height: 2),
                             pw.Text(
-                              "Riviere-Mineral-Water",
+                              "Mineral-Water",
                               style: pw.TextStyle(
-                                fontSize: 8,
+                                fontSize: 12,
                                 color: PdfColors.black,
-                                fontWeight: pw.FontWeight.bold,
+                                fontWeight: pw.FontWeight.normal,
                               ),
                             ),
+                            pw.SizedBox(height: 3),
                             pw.Text(
                               "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                               style: pw.TextStyle(

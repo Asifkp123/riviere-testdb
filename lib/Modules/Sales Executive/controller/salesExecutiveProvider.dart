@@ -64,7 +64,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController watchmanFocRemarkCt = TextEditingController();
 clearSalesDetailsControllers(){
   numberBottlesFOC=0;
-  checkGrandAmountEqual=true;
+  checkGrandAmountEqual=false;
   isContinueEnquiry=false;
   isExpanded = false;
   isDropdown = false;
@@ -821,7 +821,7 @@ if(addedType=="Continue"){
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
       enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "".toLowerCase();
-      enquiryMap["ADDED_BY_DATE"]=now;
+      enquiryMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
         "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
@@ -876,7 +876,7 @@ if(addedType=="Continue"){
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
       customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
-      customerMap["ADDED_BY_DATE"]=now;
+      customerMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
@@ -1114,11 +1114,11 @@ if(fromWhere == "NEW"){
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
       enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
-      enquiryMap["ADDED_BY_DATE"]=now;
+      enquiryMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
         "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
-        "ADDED_DATE": now,
+        "ADDED_DATE": FieldValue.serverTimestamp(),
         "DATE": enquiryFollowUpDate,
         "DATE_MILLI": enquiryFollowUpDate.millisecondsSinceEpoch,
         "REMARKS": enquiryCustomerRemarkCt.text,
@@ -1170,7 +1170,7 @@ if(fromWhere == "NEW"){
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
       customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
-      customerMap["ADDED_BY_DATE"]=now;
+      customerMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
@@ -1508,7 +1508,7 @@ if(fromWhere == "NEW"){
       if (snapshot.exists && snapshot.data() != null) {
         Map<String, dynamic> data = snapshot.data()!;
         DateTime now = DateTime.now();
-        data["ADDED_DATE"] = now;
+        data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         await db.collection("CUSTOMERS").doc(customerId).set(data);
       } else {

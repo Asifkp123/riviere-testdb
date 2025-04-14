@@ -480,17 +480,44 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                           ],
                         ),
 
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: InkWell(
-                            onTap: () {
-                              value.toggle(); // Toggle function from provider
-                            },
-                            child: Text_Widget(
-                              text: value.isExpanded ? "Show Less" : "Show More",
-                              fontSize: 16,
-                              color: blue3F9D,
-                              fontweight: wt500,
+                      InkWell(
+                          onTap: () {
+                            value.toggle(); // Toggle function from provider
+                          },
+                       child: Container(
+                            margin: const EdgeInsets.only(top: 8,bottom: 8),
+                            padding: const EdgeInsets.all(4),
+                            // width: width / 1.1,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              color: blueF3FF,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Column(
+                                  children: [
+                                    Icon(
+                                      Icons.keyboard_arrow_up_outlined,
+                                      color: blue3F9D,
+                                      size: 10,
+                                    ),
+                                    Icon(
+                                      Icons.keyboard_arrow_down_outlined,
+                                      color: blue3F9D,
+                                      size: 10,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: value.isExpanded? 'View Less' : 'View More',
+                                  fontSize: font11,
+                                  color: blue3F9D,
+                                  fontweight: wt500,
+                                ),
+                              ],
                             )),
                       ),
                     ],
