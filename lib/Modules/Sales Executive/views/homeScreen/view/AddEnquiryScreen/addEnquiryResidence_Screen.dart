@@ -788,7 +788,7 @@ const SizedBox(height: 10,),
                           )),
 
                   sizedBoxWT10,
-                  from=='EDIT'?SizedBox.shrink():
+                  from=='EDIT'?const SizedBox.shrink():
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: 'Continue',

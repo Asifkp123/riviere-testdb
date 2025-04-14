@@ -726,6 +726,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:"",
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -740,6 +741,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                               borderSide: BorderSide(color: Colors.black12)
                                             ),
                                           ),
+                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(payment),
                                           keyboardType: TextInputType.number,
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
@@ -1332,6 +1334,9 @@ class SalesDetailsScreen extends StatelessWidget {
                                 agreementPro.updateIndexforinvoice(1);
                                 if (salesManProvider.dsrSaleCount == 0) {
                                   salesExPro.showSnackbar(context, "Return count cannot be zero");
+                                  return;
+                                }if (salesManProvider.checkGrandAmountEqual) {
+                                  salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
                                   return;
                                 }
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){

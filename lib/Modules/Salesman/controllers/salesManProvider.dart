@@ -1138,10 +1138,39 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
    }
 
    double salesDetailsGrandTotal=0;
-clearSaleDetailsControllers(){
+   String? errorText1;
+   String? errorText2;
+   bool checkGrandAmountEqual=false;
+   void checkGrandTotalAmount(String field) {
+     double amount1 = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
+     double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+     double combined = amount1 + amount2;
+
+     if (combined != salesDetailsGrandTotal) {
+       if (field == "Cash") {
+         errorText1 = "Total must equal $salesDetailsGrandTotal AED";
+         errorText2 = null;
+       } else if (field == "Card") {
+         errorText2 = "Total must equal $salesDetailsGrandTotal AED";
+         errorText1 = null;
+       }
+       checkGrandAmountEqual=true;
+     } else {
+       checkGrandAmountEqual=false;
+       errorText1 = null;
+       errorText2 = null;
+     }
+
+     notifyListeners();
+   }
+
+
+   clearSaleDetailsControllers(){
   selectedPaymentTypes = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
+  errorText2='';
+  errorText1='';
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
   returnAgreementGrandTotal=0;
@@ -1149,6 +1178,7 @@ clearSaleDetailsControllers(){
   cancelAgreementGrandTotal=0;
   dsrSaleCount=0;
   isAgreementGenerated=false;
+  checkGrandAmountEqual=true;
   for(var element in petBottlesWithTissueList){
     element.isSelected=false;
     element.salesCount=0;

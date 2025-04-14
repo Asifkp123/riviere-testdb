@@ -64,6 +64,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController watchmanFocRemarkCt = TextEditingController();
 clearSalesDetailsControllers(){
   numberBottlesFOC=0;
+  checkGrandAmountEqual=true;
   isContinueEnquiry=false;
   isExpanded = false;
   isDropdown = false;
@@ -645,17 +646,42 @@ fetchCustomerCategory(){
   String paymentTerm="";
   bool enquiryDndStatus=false;
   List<dynamic> salesPaymentType = [];
-  Map<String, TextEditingController> salespaymentControllers = {};
+  Map<String, TextEditingController> salesPaymentControllers = {};
 
   void setSelectedPaymentType(String value) {
     if (salesPaymentType.contains(value)) {
       salesPaymentType.remove(value);
-      salespaymentControllers.remove(value);
+      salesPaymentControllers.remove(value);
     } else {
       salesPaymentType.add(value);
-      salespaymentControllers[value] = TextEditingController();
+      salesPaymentControllers[value] = TextEditingController();
     }
-    print("nhcbdfubfuvbdgb ${salesPaymentType}");
+    notifyListeners();
+  }
+
+  String? errorText1;
+  String? errorText2;
+  bool checkGrandAmountEqual=false;
+  void checkGrandTotalAmount(String field) {
+    double amount1 = double.tryParse(salesPaymentControllers["Cash"]?.text ?? '') ?? 0.0;
+    double amount2 = double.tryParse(salesPaymentControllers["Card"]?.text ?? '') ?? 0.0;
+    double combined = amount1 + amount2;
+
+    if (combined != calculateOrderTotal()) {
+      if (field == "Cash") {
+        errorText1 = "Total must equal ${calculateOrderTotal()} AED";
+        errorText2 = null;
+      } else if (field == "Card") {
+        errorText2 = "Total must equal ${calculateOrderTotal()} AED";
+        errorText1 = null;
+      }
+      checkGrandAmountEqual=true;
+    } else {
+      checkGrandAmountEqual=false;
+      errorText1 = null;
+      errorText2 = null;
+    }
+
     notifyListeners();
   }
   // String salesPaymentType = '';
@@ -1643,7 +1669,7 @@ if(fromWhere == "NEW"){
     } else {
       if (salesPaymentType.length > 1) {
         for (var paymentType in List.from(salesPaymentType)) {
-          String textValue = salespaymentControllers[paymentType]?.text ?? '0';
+          String textValue = salesPaymentControllers[paymentType]?.text ?? '0';
           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
           salesMap[paymentType.toUpperCase()] = parsedValue;
 

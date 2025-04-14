@@ -438,7 +438,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text: customerData.requiredBottles.toString(),
+                              text: customerData.dsrBottles.toString(),
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,

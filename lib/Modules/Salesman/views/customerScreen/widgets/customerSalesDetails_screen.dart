@@ -1145,8 +1145,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                   // ],
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                    return customerCategory!="Corporate Customer"?
-                      Container(
+                    return value1.currentIndexName != "Corporate Customer"?
+                    Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                       decoration: BoxDecoration(
@@ -1165,7 +1165,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          sizedBoxHT20,
+                          sizedBoxHT10,
                           // Row(
                           // mainAxisAlignment: MainAxisAlignment.start,
                           // children: <Widget>[
@@ -1234,13 +1234,14 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: TextFormField(
-                                      controller: value1.salespaymentControllers[payment],
+                                      controller: value1.salesPaymentControllers[payment],
                                       decoration: InputDecoration(
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                                         hintText:  "$payment Amount",
                                         hintStyle: TextStyle(
                                             fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                         // hintText: hintText,
+                                        errorText:payment=="Cash"?value1.errorText1:payment=="Card"?value1.errorText2:"",
                                         labelStyle: GoogleFonts.poppins(
                                           textStyle: TextStyle(
                                             fontSize: font14,
@@ -1255,6 +1256,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                             borderSide: BorderSide(color: Colors.black12)
                                         ),
                                       ),
+                                      onChanged: (value) =>value1.checkGrandTotalAmount(payment),
                                       keyboardType: TextInputType.number,
                                       validator: (String? value ) {
                                         if (value == null || value.isEmpty) {
@@ -1533,7 +1535,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
 
                         // provider.isContinueEnquiry=false;
                         return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
-                            provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
+                            provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| (provider.depositQuantity!=0||provider.facilityQuantity!=0)?
                         Padding(
                           padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
                           child:provider.isContinueEnquiry?
@@ -1548,6 +1550,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                 if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                   provider.showSnackbar(context, "Please select pet bottle sale type");
                                   hasValidationErrors = true;
+                                }
+                                if (provider.checkGrandAmountEqual) {
+                                  provider.showSnackbar(context, "The entered amount does not match the total amount");
+                                  return;
                                 }
                                 if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                   provider.showSnackbar(context, "Please select accessories sale type");
