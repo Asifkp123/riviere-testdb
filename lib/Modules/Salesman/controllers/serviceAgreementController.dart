@@ -92,9 +92,14 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   }
 
   void toggleExtra(int index) {
-    serviceAgreementsBySalesMan[index].isExpanded = !serviceAgreementsBySalesMan[index].isExpanded;
+    for (int i = 0; i < serviceAgreementsBySalesMan.length; i++) {
+      serviceAgreementsBySalesMan[i].isExpanded = i == index
+          ? !serviceAgreementsBySalesMan[i].isExpanded
+          : false;
+    }
     notifyListeners();
-  } void toggleForCustomer(int index) {
+  }
+  void toggleForCustomer(int index) {
     serviceAgreementsForCustomerList[index].isExpanded = !serviceAgreementsForCustomerList[index].isExpanded;
     notifyListeners();
   }

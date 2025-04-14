@@ -2322,7 +2322,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add table headers
     tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
     // Add sales items
-    if (summaryData.dsrBottles > 0&&(agreementType=="NEW"||agreementType=="EXTRA")) {
+    if (summaryData.dsrBottles > 0) {
       tableData.add([
         'Water',
         'Sale',
