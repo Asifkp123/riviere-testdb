@@ -895,7 +895,9 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                         Consumer<SalesManProvider>(
                             builder: (context12,salesManPro,child) {
-                              return Padding(
+                              return salesmanPro.extraFiveGallonDepositQty!=0||
+                                  salesmanPro.extraFiveGallonFacilityQty!=0?
+                                Padding(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -910,7 +912,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              );
+                              ):const SizedBox.shrink();
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1350,9 +1352,15 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: width / 2.2,
                               onPressed: () {
                                 agreementPro.updateIndexforinvoice(1);
-                                if (salesManProvider.dsrSaleCount == 0) {
-                                  salesExPro.showSnackbar(context, "Return count cannot be zero");
-                                  return;
+                                if(salesmanPro.fiveGallonLostDeposit!=0||
+                                    salesmanPro.fiveGallonLostFacility!=0
+                                    || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
+
+                                }else{
+                                  if (salesManProvider.dsrSaleCount == 0) {
+                                    salesExPro.showSnackbar(context, "Return count cannot be zero");
+                                    return;
+                                  }
                                 }
                                 if (salesManProvider.checkGrandAmountEqual) {
                                   salesExPro.showSnackbar(context, "The entered amount does not match the total amount");

@@ -656,6 +656,11 @@ fetchCustomerCategory(){
       salesPaymentType.add(value);
       salesPaymentControllers[value] = TextEditingController();
     }
+    if(salesPaymentType.length>1){
+      checkGrandAmountEqual=true;
+    }else{
+      checkGrandAmountEqual=false;
+    }
     notifyListeners();
   }
 

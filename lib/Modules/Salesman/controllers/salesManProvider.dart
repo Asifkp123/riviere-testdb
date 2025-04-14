@@ -1294,7 +1294,13 @@ notifyAgreementPdf(bool value){
        selectedPaymentTypes.add(value);
        paymentControllers[value] = TextEditingController();
      }
-     print("nhcbdfubfuvbdgb ${selectedPaymentTypes}");
+     if(selectedPaymentTypes.length>1){
+       checkGrandAmountEqual=true;
+       print("nhcbdfubfuvbdgb ${selectedPaymentTypes}");
+     }else{
+       checkGrandAmountEqual=false;
+     }
+
      notifyListeners();
    }
 
@@ -1372,6 +1378,7 @@ notifyAgreementPdf(bool value){
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
        } else {
+
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        }
 
