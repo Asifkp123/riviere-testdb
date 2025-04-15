@@ -1649,6 +1649,8 @@ class AdminProvider with ChangeNotifier {
             map["STAFF_IMAGE"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map["STAFF_LATITUDE"]?.toString() ?? '',
+            map["STAFF_LONGITUDE"]?.toString() ?? '',
             routes,
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',

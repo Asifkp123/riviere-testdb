@@ -3761,6 +3761,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           data['STAFF_IMAGE'] ?? '',
           data['STAFF_PHONE_NUMBER'] ?? '',
           data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data['STAFF_LATITUDE']?.toString() ?? '',
+          data['STAFF_LONGITUDE']?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
           data['ACTIVE_CUSTOMER'] ?? 'NO',
@@ -3806,6 +3808,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['STAFF_IMAGE'] ?? '',
             data['STAFF_PHONE_NUMBER'] ?? '',
             data['STAFF_WHATSAPP_NUMBER'] ?? '',
+            data['STAFF_LATITUDE']?.toString() ?? '',
+            data['STAFF_LONGITUDE']?.toString() ?? '',
             getStringList(data['STAFF_ROUTE']),
             getStringList(data['STAFF_ROUTE_ID']),
             data['ACTIVE_CUSTOMER'] ?? 'NO',
@@ -3852,7 +3856,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
             staffName ?? '',
             staffImage ?? '',
             savedPhone,
-            '', // staffWhatsappNumber
+            '',
+            '',
+            '',// staffWhatsappNumber
             [], // staffRoute
             [], // staffRouteId
             'YES', // activeCustomer
