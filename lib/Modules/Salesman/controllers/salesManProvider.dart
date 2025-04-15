@@ -1148,10 +1148,10 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
 
      if (combined != salesDetailsGrandTotal) {
        if (field == "Cash") {
-         errorText1 = "Total must equal $salesDetailsGrandTotal AED";
+         errorText1 = "Amount must equal Total";
          errorText2 = null;
        } else if (field == "Card") {
-         errorText2 = "Total must equal $salesDetailsGrandTotal AED";
+         errorText2 = "Amount must equal Total";
          errorText1 = null;
        }
        checkGrandAmountEqual=true;
@@ -1296,7 +1296,7 @@ notifyAgreementPdf(bool value){
      }
      if(selectedPaymentTypes.length>1){
        checkGrandAmountEqual=true;
-       print("nhcbdfubfuvbdgb ${selectedPaymentTypes}");
+
      }else{
        checkGrandAmountEqual=false;
      }
@@ -1334,18 +1334,19 @@ notifyAgreementPdf(bool value){
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
        salesMap["COUPON"] = 0.0;
+       List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
        }
        else{
          if(selectedPaymentTypes.length > 1){
-
            for (var paymentType in selectedPaymentTypes) {
              String textValue = paymentControllers[paymentType]?.text ?? '0';
              double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
              salesMap[paymentType.toUpperCase()] = parsedValue;
              if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
-               paymentTypeList.add(paymentType.toUpperCase());
+               // paymentTypeList.add(paymentType.toUpperCase());
+               paymentTypeListNew.add(paymentType.toUpperCase());
              }
            }
          }else{
@@ -1353,11 +1354,12 @@ notifyAgreementPdf(bool value){
            for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
              salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
            }
-           paymentTypeList.add(selectedType);
+           // paymentTypeList.add(selectedType);
+           paymentTypeListNew.add(selectedType);
          }
 
        }
-       salesMap["PAYMENT_TYPE"] = paymentTypeList;
+       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
        extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;

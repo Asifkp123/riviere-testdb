@@ -55,11 +55,7 @@ class NavBarScreen_Driver extends StatelessWidget {
     ];
 
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
-
     return Consumer<DriverProvider>(builder: (context1, value, child) {
-      print("Current driver: ${value.currentStaffDetails?.staffName}");
-      print("Routes: ${value.assignedRoutes}");
-
       return Scaffold(
         appBar: DriverAppbar_WidgetNew(
           addedById: userId,

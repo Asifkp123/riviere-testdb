@@ -4266,7 +4266,7 @@ class DriverProvider with ChangeNotifier {
       return BuildingsData(buildings: {});
     }
     // 2. Get customers in those shared buildings from customers_test
-    final customerSnapshot = await db.collection('customers_test')
+    final customerSnapshot = await db.collection('CUSTOMERS')
         .where("BUILDING_ID", whereIn: buildingIds)
         .get();
 
@@ -4278,8 +4278,8 @@ class DriverProvider with ChangeNotifier {
 
     // 3. Get list of CUSTOMER_IDs who have made a sale
     final billSnapshot = await db.collection("BILLS")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .get();
 
     List<String> billedCustomerIds = billSnapshot.docs
@@ -4329,7 +4329,7 @@ class DriverProvider with ChangeNotifier {
       return BuildingsData(buildings: {});
     }
     // 2. Get customers in those shared buildings from customers_test
-    final customerSnapshot = await db.collection('customers_test')
+    final customerSnapshot = await db.collection('CUSTOMERS')
         .where("BUILDING_ID", whereIn: buildingIds)
         .get();
 
@@ -4341,8 +4341,8 @@ class DriverProvider with ChangeNotifier {
 
     // 3. Get list of CUSTOMER_IDs who have made a sale
     final billSnapshot = await db.collection("BILLS")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .get();
 
     List<String> billedCustomerIds = billSnapshot.docs
@@ -4391,7 +4391,7 @@ class DriverProvider with ChangeNotifier {
       return BuildingsData(buildings: {});
     }
     // 2. Get customers in those shared buildings from customers_test
-    final customerSnapshot = await db.collection('customers_test')
+    final customerSnapshot = await db.collection('CUSTOMERS')
         .where("BUILDING_ID", whereIn: buildingIds)
         .get();
 
@@ -4404,8 +4404,8 @@ class DriverProvider with ChangeNotifier {
     // 3. Get list of CUSTOMER_IDs who have made a sale
     final billSnapshot = await db.collection("BILLS")
         .where("STATUS",isEqualTo:"CANCELLED")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .get();
 
     List<String> billedCustomerIds = billSnapshot.docs

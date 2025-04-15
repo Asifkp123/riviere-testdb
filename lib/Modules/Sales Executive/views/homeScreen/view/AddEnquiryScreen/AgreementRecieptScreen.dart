@@ -276,7 +276,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             ),
                                                           ),
                                                           Text(
-                                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber}",
                                                             style: GoogleFonts
                                                                 .inter(
                                                               fontSize: 8,
@@ -322,14 +322,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                         .w600,
                                                                 fontSize: 10),
                                                           ),
-                                                          Consumer<
-                                                                  SalesExecutiveProvider>(
-                                                              builder:
-                                                                  (context34,
-                                                                      salesExPro,
-                                                                      child) {
+                                                          Consumer<SalesExecutiveProvider>(
+                                                              builder: (context34, salesExPro, child) {
                                                             return Text(
-                                                              'Payment Mode  : ${salesExPro.salesPaymentType.join(", ")}',
+                                                              'Payment Mode  : ${salesExPro.salesPaymentType.join(", ").toUpperCase()}',
                                                               style: const TextStyle(
                                                                   fontWeight:
                                                                       FontWeight
@@ -776,7 +772,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                                  "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 8,
                                                     color: Colors.black,
@@ -813,7 +809,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     builder: (context34,
                                                         salesExPro, child) {
                                                   return Text(
-                                                    'Payment Mode  : ${salesExPro.salesPaymentType.join(", ")}',
+                                                    'Payment Mode  : ${salesExPro.salesPaymentType.join(", ").toUpperCase()}',
                                                     style: const TextStyle(
                                                         fontWeight:
                                                             FontWeight.w600,
@@ -1180,10 +1176,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                 provider.downloadLoaderOn();
                                   final bool isInvoice = seProvider.selectedIndex == 0;
                                   final pdfBytes = await (isInvoice
-                                    ?  AgreementPDFGenerator.generateAgreementPDF
-                                     (  // Static call
+                                    ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
                                     customerName: customerData.customerName,
-                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName}',
+                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber}',
                                     buildingName: customerData.buildingName,
                                     buildingNumber: customerData.buildingNumber,
                                     floorNumber: customerData.floor,
@@ -1194,7 +1189,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     date: provider.outputDateFormat.format(customerData.createdAt!),
                                     serviceDay: customerData.serviceDay,
                                     salesExecutive: customerData.serviceDay,
-                                    paymentType: customerData.paymentType.join(','),
+                                    paymentType: customerData.paymentType.join(", ").toUpperCase(),
                                     items: agreementItems,
                                     totalAmount: totalAmount,
                                     route: customerData.route,
@@ -1203,7 +1198,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                   )
                                       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
                                     customerName: customerData.customerName,
-                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName}',
+                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber}',
                                     buildingName: customerData.buildingName,
                                     buildingNumber: customerData.buildingNumber,
                                     floorNumber: customerData.floor,
@@ -1214,7 +1209,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     date: provider.outputDateFormat.format(customerData.createdAt!),
                                     serviceDay: customerData.serviceDay,
                                     salesExecutive: customerData.serviceDay,
-                                    paymentType: customerData.paymentType.join(','),
+                                    paymentType: customerData.paymentType.join(", ").toUpperCase(),
                                     items: items,
                                     totalAmount: totalAmount,
                                     route: customerData.route,
