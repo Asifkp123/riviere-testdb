@@ -437,7 +437,7 @@ class MyApp extends StatelessWidget {
 class NoBouncingScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    return const ClampingScrollPhysics(); // Clamps scrolling to content bounds
+    return const ClampingScrollPhysics();
   }
 }
 // riviere-store-manger
