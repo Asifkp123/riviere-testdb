@@ -19,7 +19,8 @@ import '../../salesExecutiveScreen/phone_orders2_screen.dart';
 // import '../../salesExecutiveScreen/phone_orders2_screen.dart';
 
 class DriverPhoneOrder extends StatelessWidget {
-  const DriverPhoneOrder({super.key});
+  String userName,route,userId,userPhone,userDesignation;
+   DriverPhoneOrder({super.key,required this.userDesignation,required this.userPhone,required this.userId,required this.route,required this.userName});
 
   @override
   Widget build(BuildContext context) {
@@ -66,18 +67,18 @@ class DriverPhoneOrder extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "Pending":
-        return pendingForPhoneOrders(context);
+        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
       case "Completed":
-        return completedForPhoneOrders(context);
+        return completedForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
       case "Cancelled":
-        return cancelledForPhoneOrders(context);
+        return cancelledForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
       default:
         return const Center(child: Text("No Data Available"));
     }
   }
 }
 
-Widget pendingForPhoneOrders(BuildContext context) {
+Widget pendingForPhoneOrders(BuildContext context,String userName,String route,String userId,String userPhone,String userDesignation) {
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -96,7 +97,10 @@ Widget pendingForPhoneOrders(BuildContext context) {
           ),
           InkWell(
             onTap: () {
-              callNext(PhoneOrders2Screen(), context);
+              callNext(PhoneOrders2Screen( addedByName: userName,
+                addedById: userId,
+                addedByPhone: userPhone,
+                userRouteNumber: route, fromWhere: 'DRIVER', userDesignation: userDesignation,), context);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -226,7 +230,7 @@ Widget pendingForPhoneOrders(BuildContext context) {
   );
 }
 
-Widget completedForPhoneOrders(BuildContext context) {
+Widget completedForPhoneOrders(BuildContext context,String userName,String route,String userId,String userPhone,String userDesignation) {
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -245,7 +249,10 @@ Widget completedForPhoneOrders(BuildContext context) {
           ),
           InkWell(
             onTap: () {
-              callNext(PhoneOrders2Screen(), context);
+              callNext(PhoneOrders2Screen( addedByName: userName,
+                addedById: userId,
+                addedByPhone: userPhone,
+                userRouteNumber: route, fromWhere: 'DRIVER', userDesignation: userDesignation,), context);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -377,7 +384,7 @@ Widget completedForPhoneOrders(BuildContext context) {
   );
 }
 
-Widget cancelledForPhoneOrders(BuildContext context) {
+Widget cancelledForPhoneOrders(BuildContext context,String userName,String route,String userId,String userPhone,String userDesignation) {
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -396,7 +403,10 @@ Widget cancelledForPhoneOrders(BuildContext context) {
           ),
           InkWell(
             onTap: () {
-              callNext(PhoneOrders2Screen(), context);
+              callNext(PhoneOrders2Screen(addedByName: userName,
+                addedById: userId,
+                addedByPhone: userPhone,
+                userRouteNumber: route, fromWhere: 'DRIVER', userDesignation: userDesignation,), context);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),

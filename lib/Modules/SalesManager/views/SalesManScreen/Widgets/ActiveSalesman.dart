@@ -10,7 +10,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
-Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone) {
+Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone,String addedRegion) {
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
@@ -41,7 +41,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       staffLongitude:item.stafflongitude,
                       addedById: addedById,
                       addedByPhone: addedByPhone,
-                      addedByName: addedByName,
+                      addedByName: addedByName,addedRegion: addedRegion,
                     ), context);
                   },
                   child:

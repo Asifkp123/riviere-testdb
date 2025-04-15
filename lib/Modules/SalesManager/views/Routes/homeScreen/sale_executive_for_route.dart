@@ -417,7 +417,8 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const PhoneOrdersScreen(),
+                                         PhoneOrdersScreen(userPhone: '',userDesignation:'' ,userName:'' ,userId:'' ,route: '',
+                                       ),
                                   ));
                             },
                             child: Container(

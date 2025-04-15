@@ -541,7 +541,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => PhoneOrdersScreen(),
+                                            builder: (context) => PhoneOrdersScreen(route:staffRoutes ,userId: staffId,userName:staffName ,userDesignation: '',userPhone:staffPhoneNumber,),
                                           ));
                                     },
                                     child: Container(

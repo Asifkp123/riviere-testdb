@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -8,12 +9,14 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class PendingSalesmenList_Salesmanager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   PendingSalesmenList_Salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   PendingSalesmenList_Salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -103,35 +106,40 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => PhoneOrdersScreen(),
-                          ));
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: blue8ED0,
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Image.asset("assets/icons/order.png", scale: 2),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Phone Orders",
-                            fontSize: 13,
-                            color: Colors.white,
+                  Consumer<SalesManagerMainProvider>(
+                      builder: (context, value, child) {
+                      return InkWell(
+                        onTap: () {
+                          value.fetchPhoneOrdersForSalesManager(addedRegion,'PENDING');
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,),
+                              ));
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: blue8ED0,
+                            borderRadius: BorderRadius.circular(22),
                           ),
-                        ],
-                      ),
-                    ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Image.asset("assets/icons/order.png", scale: 2),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Phone Orders",
+                                fontSize: 13,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
                   ),
                   Positioned(
                     top: -6,

@@ -27,6 +27,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String addedRegion;
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
@@ -46,7 +47,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
      required this.staffImage,
      required this.staffId,
      required this.status,
-     required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffLatitude,required this.staffLongitude
+     required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffLatitude,required this.staffLongitude,required this.addedRegion
    });
 
   @override
@@ -599,11 +600,11 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
     switch (categoryn) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
       case "Completed":
-        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
       case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
       // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));

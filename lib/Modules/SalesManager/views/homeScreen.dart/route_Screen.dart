@@ -13,7 +13,8 @@ class SalesManagerRouteScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   SalesManagerRouteScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   SalesManagerRouteScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +206,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                             provider.routeProgressBars[index];
                         return InkWell(
                           onTap: () {
-                            callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                            callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                           },
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
