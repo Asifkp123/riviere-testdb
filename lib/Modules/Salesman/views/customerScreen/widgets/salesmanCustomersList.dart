@@ -9,11 +9,15 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDe
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Sales Executive/views/homeScreen/salesDetailsScreenForHomeScreenTabSalesCustomers.dart';
+import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../../controllers/customerDetailScreenController.dart';
 import '../../../controllers/customerStatusScreenController.dart';
 
@@ -139,8 +143,8 @@ class SalesmanCustomersList extends StatelessWidget {
                 else
                   const SizedBox(),
 
-              Consumer<SalesExecutiveProvider>(
-                builder: (context12,salesExPro,child) {
+              Consumer2<SalesExecutiveProvider,MainProvider>(
+                  builder: (context23,salesExPro,mainPro,child) {
                   return salesExPro.isHomeListLoading?
                   Image.asset('assets/loading.gif', scale: 4.5,):
                  salesExPro.searchAllCustomersList.isEmpty?SizedBox(
@@ -167,12 +171,28 @@ class SalesmanCustomersList extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context62, index) => InkWell(
                           onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: userId,addedByPhone: userPhone,addedByName: userName,),
-                                )
-                            );
+
+                            salesExPro.clearPickUpControllers();
+                            mainPro.toggleDismiss();
+                            salesExPro.setFollowupNotRequired(false);
+                            salesExPro.getCustomerDetails(salesExPro.searchAllCustomersList[index].enquiryId).then((customerDetailsModel) {
+                              if (customerDetailsModel != null) {
+                                callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
+
+                                // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){
+                                //   callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
+                                // }else{
+                                //   callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+                                //   salesExPro.downloadLoaderOff();
+                                // }
+
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Customer details not found'))
+                                );
+                              }
+                            });
+
                           },
                           child: SalesManCustomerDetailCard(customerData:salesExPro.searchAllCustomersList[index],)),
                       separatorBuilder: (context, index) => const SizedBox(

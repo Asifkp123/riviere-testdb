@@ -1,10 +1,14 @@
 import 'dart:typed_data';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:printing/printing.dart'; // For date formatting
+import 'package:printing/printing.dart';
+import 'package:provider/provider.dart';
+
+import '../Modules/Sales Executive/controller/salesExecutiveProvider.dart'; // For date formatting
 class InvoicePDFGenerator {
   static Future<Uint8List> generateInvoicePDF({
     required String customerName,
@@ -25,6 +29,7 @@ class InvoicePDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required BuildContext context,
   }) async {
     // Create a PDF document
     final pdf = pw.Document();
@@ -226,8 +231,9 @@ class InvoicePDFGenerator {
       ),
     );
 
-
-
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    salesExecutiveProvider.downloadInvoiceLoaderOff();
+    salesExecutiveProvider.downloadLoaderOff();
     return pdf.save();
   }
 }
@@ -252,6 +258,7 @@ class AgreementPDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required BuildContext context,
   }) async {
     // Create a PDF document
     final pdf = pw.Document();
@@ -280,7 +287,7 @@ class AgreementPDFGenerator {
             decoration: pw.BoxDecoration(
               color: PdfColors.white,
               border: pw.Border.all(color: PdfColors.grey300),
-              boxShadow: [
+              boxShadow: const [
                 pw.BoxShadow(
                   color: PdfColors.black,
                   blurRadius: 6,
@@ -322,7 +329,7 @@ class AgreementPDFGenerator {
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
                         pw.Text(
-                          'Extra Agreement',
+                          'New Agreement',
                           style: pw.TextStyle(font: fontBold, fontSize: 13),
                         ),
                         pw.Text(
@@ -390,6 +397,7 @@ class AgreementPDFGenerator {
                   headerStyle: pw.TextStyle(font: fontBold, fontSize: 8),
                   cellStyle: pw.TextStyle(font: font, fontSize: 7),
                   headerDecoration: const pw.BoxDecoration(color: PdfColors.white),
+                  cellAlignment: pw.Alignment.center,
                   columnWidths: {
                     0: const pw.FlexColumnWidth(2),
                     1: const pw.FlexColumnWidth(2),
@@ -411,12 +419,12 @@ class AgreementPDFGenerator {
                   text: pw.TextSpan(
                     style: pw.TextStyle(font: font, fontSize: 8),
                     children: [
-                      pw.TextSpan(text: 'This agreed between both parties mentioned here under on the '),
+                      const pw.TextSpan(text: 'This is agreed between both parties mentioned here under on the '),
                       pw.TextSpan(
                         text: date,
                         style: pw.TextStyle(font: fontBold),
                       ),
-                      pw.TextSpan(
+                      const pw.TextSpan(
                         text: ' Riviere Mineral Water desalination & filling factory shall be called first party and ',
                       ),
                       pw.TextSpan(text: customerName, style: pw.TextStyle(font: fontBold)),
@@ -427,17 +435,19 @@ class AgreementPDFGenerator {
                 pw.SizedBox(height: 15),
 
                 // OTP Verification Container
-                pw.Container(
-                  padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: pw.BoxDecoration(
-                    border: pw.Border.all(color: PdfColors.grey300),
-                    borderRadius: pw.BorderRadius.circular(5),
-                  ),
-                  child: pw.Text(
-                    'Customer signed and verified details through OTP',
-                    style: pw.TextStyle(font: fontMedium, fontSize: 9),
-                  ),
-                ),
+               pw.Center(
+                 child:  pw.Container(
+                   padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                   decoration: pw.BoxDecoration(
+                     border: pw.Border.all(color: PdfColors.grey300),
+                     borderRadius: pw.BorderRadius.circular(5),
+                   ),
+                   child: pw.Text(
+                     'Customer signed and verified details through OTP',
+                     style: pw.TextStyle(font: fontMedium, fontSize: 9),
+                   ),
+                 ),
+               ),
                 pw.Spacer(),
 
                 // Footer Row
@@ -480,7 +490,9 @@ class AgreementPDFGenerator {
         },
       ),
     );
-
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    salesExecutiveProvider.downloadLoaderOff();
     return pdf.save();
+
   }
 }

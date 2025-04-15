@@ -33,6 +33,9 @@ class ActiveCustomerDetails extends StatelessWidget {
   final String customerMainRoade;
   final String customerLocation;
   final String customerId;
+  final String customerRegion;
+  final String serviceDay;
+  final String addedBy;
    const ActiveCustomerDetails({super.key,
    required this.customerName,
    required this.customerMobileNumber,
@@ -46,6 +49,9 @@ class ActiveCustomerDetails extends StatelessWidget {
    required this.customerMainRoade,
    required this.customerLocation,
    required this.customerId,
+   required this.customerRegion,
+   required this.serviceDay,
+   required this.addedBy,
    });
 
   @override
@@ -191,7 +197,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: 'Dubai',
+                                      text: customerRegion,
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -307,7 +313,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                                   fontSize: font12),
                                               sizedBoxHT5,
                                               Text_Widget(
-                                                  text: "Monday", fontSize: font14),
+                                                  text: serviceDay, fontSize: font14),
                                             ],
                                           ),
                                         ),
@@ -381,7 +387,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "Salesman Name",
+                                                text: addedBy,
                                                 fontSize: font14),
                                           ],
                                         ),

@@ -516,6 +516,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                   fontweight: wt400,
                   onPressed: () {
                     showDialog(
+                      barrierDismissible: false,
                         context: context,
                         builder: (BuildContext context58) {
                           return Dialog(

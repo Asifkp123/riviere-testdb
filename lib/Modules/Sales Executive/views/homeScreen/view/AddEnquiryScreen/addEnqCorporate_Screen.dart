@@ -972,7 +972,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                   }
                                   value3.isEnquiryLoaderOn();
                                   if(value3.isEnquiryLoading){
-                                    value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                    value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                   }
                                 } else{
                                   value3.showSnackbar(context, "Please select customer category");
@@ -989,7 +989,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                     }
                                     value3.isEnquiryLoaderOn();
                                     if(value3.isEnquiryLoading){
-                                      value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                      value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                     }
                                   } else{
                                     value3.showSnackbar(context, "Please select customer category");

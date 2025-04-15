@@ -40,7 +40,7 @@ class AssignedToMeScreen extends StatelessWidget {
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                  builder: (context) => SalesManagerNavBarScreen(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)),
+                  builder: (context) => SalesManagerNavBarScreen(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,salesmanRegion: '',)),
                   (route) => false,
             );
           },

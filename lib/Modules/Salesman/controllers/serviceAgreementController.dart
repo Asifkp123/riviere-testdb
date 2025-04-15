@@ -92,9 +92,14 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   }
 
   void toggleExtra(int index) {
-    serviceAgreementsBySalesMan[index].isExpanded = !serviceAgreementsBySalesMan[index].isExpanded;
+    for (int i = 0; i < serviceAgreementsBySalesMan.length; i++) {
+      serviceAgreementsBySalesMan[i].isExpanded = i == index
+          ? !serviceAgreementsBySalesMan[i].isExpanded
+          : false;
+    }
     notifyListeners();
-  } void toggleForCustomer(int index) {
+  }
+  void toggleForCustomer(int index) {
     serviceAgreementsForCustomerList[index].isExpanded = !serviceAgreementsForCustomerList[index].isExpanded;
     notifyListeners();
   }
@@ -274,10 +279,6 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   List<ServiceAgreementModelForSalesman>serviceAgreementsBySalesMan=[];
   fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
     serviceAgreementsBySalesMan.clear();
-    print("djjsnjvnsn : $userId");
-    print("agreementType : $agreementType");
-    print("endDate : $endDate");
-    print("startDate : $startDate");
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
@@ -295,7 +296,9 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
          try {
            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
            productsMap.forEach((key, value) {
-             products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+             if(value["CATEGORY"]=='Accessories') {
+               products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+             }
            });
          } catch (e) {
            print('Error parsing PRODUCTS: $e');
@@ -343,22 +346,18 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
      notifyListeners();
     }else{
       print(" else djjsnjvnsn : $userId");
+      serviceAgreementsBySalesMan.clear();
     }
   }
 
   List<ServiceAgreementModelForSalesman>serviceAgreementsForCustomerList=[];
-  fetchServiceAgreementsForCustomer(String customerId,String agreementType,var startDate, var endDate) async {
+  fetchServiceAgreementsForCustomer(String customerId,String agreementType) async {
     serviceAgreementsForCustomerList.clear();
     print("djjsnjvnsn : $customerId");
     print("agreementType : $agreementType");
-    print("endDate : $endDate");
-    print("startDate : $startDate");
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("CUSTOMER_ID",isEqualTo: customerId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_BY_DATE', descending: true)
         .get();
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsForCustomerList.clear();

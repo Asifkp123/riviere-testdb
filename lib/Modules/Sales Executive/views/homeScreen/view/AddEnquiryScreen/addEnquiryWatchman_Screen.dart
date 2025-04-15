@@ -27,6 +27,7 @@ import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
@@ -671,8 +672,8 @@ const SizedBox(height: 10,),
             ),
           ),
           sizedBoxHT10,
-          Consumer2<SalesExecutiveProvider,MainProvider>(
-              builder: (context523,value3,mainPro,child) {
+          Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+              builder: (context523,value3,mainPro,salesmanPro,child) {
                 return value3.isEnquiryLoading?
                 Container(
                     height: 30,
@@ -707,8 +708,7 @@ const SizedBox(height: 10,),
                                           userPhone,
                                           key,
                                           'Save',
-                                          fromWhere,
-                                          loginUserType);
+                                          fromWhere,);
                                     }
                                   } else{
                                     value3.showSnackbar(context, "Please select customer category");
@@ -733,8 +733,7 @@ const SizedBox(height: 10,),
                                             userPhone,
                                             key,
                                             'Save',
-                                            fromWhere,
-                                            loginUserType);
+                                            fromWhere,);
                                       }
                                     } else{
                                       value3.showSnackbar(context, "Please select customer category");
@@ -754,6 +753,8 @@ const SizedBox(height: 10,),
                         text: 'Continue',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
+                            value3.continueEnquiryOff();
+                            salesmanPro.notifySubmitButton(false);
                             value3.clearSalesDetailsControllers();
                             if (loginUserType == "SALESMAN") {
                               if (value3.selectedCustomerCategory.isNotEmpty) {

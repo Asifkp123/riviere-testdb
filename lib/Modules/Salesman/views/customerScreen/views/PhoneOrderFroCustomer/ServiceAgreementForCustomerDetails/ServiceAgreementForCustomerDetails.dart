@@ -42,11 +42,7 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
                       return ServiceScreenTabbarCustomer(
                         onCategorySelected: (category) {
                           categoryProvider.setSelectedCategory(category);
-                          DateTime day=DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                          serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,category.toUpperCase(),firstDate,endDate);
-                          serviceProvider.updateSelectDateExtra(day);
+                          serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,category.toUpperCase());
                         },
                         ServiceNew:serviceProvider.serviceAgreementsBySalesMan.length,
                         SerivceExtra:serviceProvider.serviceAgreementsBySalesMan.length,
@@ -56,7 +52,7 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
                       );
                     }
                   ),
-                  sizedBoxHT10,
+
                   // categoryProvider.selectedCategory
                   Expanded(
                     child: AgreementsScreenForCustomer(customerData: customerData,),

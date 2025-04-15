@@ -32,7 +32,6 @@ class CustomersScreen extends StatelessWidget {
           builder: (context2,provider,child) {
           return FloatingActionButton(
             onPressed: () {
-              print("djjjjjjjjjjjjjj: $region");
               // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
               provider.clearAddEnquiryControllers();
               provider.fetchPetBottlesAndAccessories(region);

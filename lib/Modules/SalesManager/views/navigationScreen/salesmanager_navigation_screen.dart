@@ -16,8 +16,9 @@ class SalesManagerNavBarScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String salesmanRegion;
 
-  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion});
 
 
 
@@ -26,9 +27,9 @@ class SalesManagerNavBarScreen extends StatelessWidget {
     final List<Widget> pages = [
       SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,),
       RoutesHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-      SalesManagerSalesExecutiveScreen(),
+      SalesManagerSalesExecutiveScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:salesmanRegion),
       SalesmanHomeScreen_SalesManager(addedById:addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
-      MenuScreen(),
+      MenuScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:salesmanRegion),
     ];
     return Consumer<SalesManagerMainProvider>(
       builder: (context2,sale,child) {
@@ -105,7 +106,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     sale.getAllStaffActive("Ajman", "Sales Executive");
                   } else if (index == 3) {
                      sale.getActiveAndVacationCount();
-                    sale.getAllStaffActive("Abu Dhabi","Salesman");
+                    sale.getAllStaffActive(salesmanRegion,"Salesman");
                   } else if (index == 4) {
                     //
                   }

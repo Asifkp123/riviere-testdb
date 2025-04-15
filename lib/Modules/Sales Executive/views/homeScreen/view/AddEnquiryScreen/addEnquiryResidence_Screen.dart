@@ -10,6 +10,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -706,8 +707,8 @@ const SizedBox(height: 10,),
             ),
           ),
           sizedBoxHT10,
-          Consumer2<SalesExecutiveProvider,MainProvider>(
-              builder: (context523,value3,mainPro,child) {
+          Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+              builder: (context523,value3,mainPro,salesmanPro,child) {
               return value3.isEnquiryLoading?
               const SizedBox(
                   height: 28,
@@ -742,20 +743,21 @@ const SizedBox(height: 10,),
                                         key,
                                         'Save',
                                         fromWhere,
-                                        loginUserType
                                     );
                                   }
                                 } else {
                                   value3.showSnackbar(context, "Please select customer category");
                                 }
-                              } else {
+                              }
+                              else {
                                 if (value3.selectedRoute.isNotEmpty) {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
                                     mainPro.updateTabHome('Enquiries');
                                     String key;
                                     if (fromWhere == "NEW") {
                                       key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                                    } else {
+                                    }
+                                    else {
                                       key = enquiryId;
                                     }
                                     value3.isEnquiryLoaderOn();
@@ -771,7 +773,6 @@ const SizedBox(height: 10,),
                                           key,
                                           'Save',
                                           fromWhere,
-                                          loginUserType
                                       );
                                     }
                                   } else {
@@ -787,13 +788,15 @@ const SizedBox(height: 10,),
                           )),
 
                   sizedBoxWT10,
-                  from=='EDIT'?SizedBox.shrink():
+                  from=='EDIT'?const SizedBox.shrink():
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
+                          value3.continueEnquiryOff();
                           value3.clearSalesDetailsControllers();
+                          salesmanPro.notifySubmitButton(false);
     if (loginUserType == "SALESMAN") {
         if (value3.selectedCustomerCategory.isNotEmpty) {
           String key;

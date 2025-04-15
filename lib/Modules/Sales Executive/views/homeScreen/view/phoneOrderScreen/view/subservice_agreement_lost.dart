@@ -207,7 +207,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
-                    text: 'Total Amount',
+                    text: 'Lost Charge',
                     fontSize: font14,
                     fontweight: wt600,
                   ),
@@ -472,7 +472,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
-                    text: 'Total Amount ',
+                    text: 'Total Lost Charge ',
                     fontSize: font14,
                     fontweight: wt600,
                   ),

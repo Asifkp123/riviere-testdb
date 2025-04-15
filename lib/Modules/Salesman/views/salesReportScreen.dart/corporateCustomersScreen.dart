@@ -229,7 +229,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                         margin: const EdgeInsets.symmetric(
                                             horizontal: 5),
                                         constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
+                                        BoxConstraints(maxWidth: width / 1.8),
                                         decoration: BoxDecoration(
                                           color: greyF3F3,
                                           borderRadius: BorderRadius.circular(16),

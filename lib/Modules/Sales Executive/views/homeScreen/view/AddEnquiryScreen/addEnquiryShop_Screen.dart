@@ -28,6 +28,7 @@ import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
@@ -735,8 +736,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Consumer2<SalesExecutiveProvider,MainProvider>(
-              builder: (context523,value3,mainPro,child) {
+          Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+              builder: (context523,value3,mainPro,salesmanPro,child) {
               return value3.isEnquiryLoading?
               const SizedBox(
                   height: 28,
@@ -761,7 +762,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                  }
                                  value3.isEnquiryLoaderOn();
                                  if(value3.isEnquiryLoading){
-                                   value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                   value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                  }
                                }
                                else{
@@ -779,7 +780,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                    }
                                    value3.isEnquiryLoaderOn();
                                    if(value3.isEnquiryLoading){
-                                     value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                     value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                    }
                                  } else{
                                    value3.showSnackbar(context, "Please select customer category");
@@ -797,6 +798,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
+                          value3.continueEnquiryOff();
+                          salesmanPro.notifySubmitButton(false);
                           value3.clearSalesDetailsControllers();
                           if (loginUserType == "SALESMAN") {
                             if (value3.selectedCustomerCategory.isNotEmpty) {

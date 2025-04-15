@@ -47,6 +47,7 @@ class _SplashScreenState extends State<SplashScreen> {
       var userName = prefs.getString("user_name");
       var password = prefs.getString("password");
       var designation = prefs.getString("Designation");
+      print(designation.toString()+"asdasdasdasdadsasd");
       if(userName!=null&&password!=null){
         String result =await  log.customerCareAuthorization(userName, password);
         if(result=="Login Success"){

@@ -326,7 +326,7 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                       children: [
                         const TextSpan(
                           text:
-                              "This agreed between both parties mentioned here under on the ",
+                              "This is agreed between both parties mentioned here under on the ",
                         ),
                         TextSpan(
                           text: "Date of 01/01/2025",

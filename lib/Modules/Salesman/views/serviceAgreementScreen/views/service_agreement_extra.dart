@@ -130,7 +130,7 @@ class ServiceAgreementForSalesMan extends StatelessWidget {
                                     fontweight: wt400,
                                     color: Colors.black),
                                 Text_Widget(
-                                    text:"0 AED",
+                                    text:item.agreementType=="LOST"?item.fiveGallonBottle.depositPrice.toString():"0 AED",
                                     fontSize: font12h,
                                     fontweight: wt400,
                                     color: Colors.black),
