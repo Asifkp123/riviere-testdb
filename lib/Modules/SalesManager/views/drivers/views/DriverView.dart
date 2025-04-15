@@ -6,6 +6,7 @@ import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_driver
 import 'package:riviere/Modules/SalesManager/views/drivers/views/salesman_assigned.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/stock_transfer.dart';
 import 'package:riviere/Widgets/containerWidgets/bottleStatus_Widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -22,6 +23,8 @@ class Driverview extends StatelessWidget {
   final String staffEid;
   final String staffImage;
   final String staffRoute;
+  final String staffLatitude;
+  final String staffLongitude;
   Driverview({super.key,
   required this.staffName,
   required this.staffEmpId,
@@ -29,6 +32,8 @@ class Driverview extends StatelessWidget {
   required this.staffEid,
   required this.staffImage,
   required this.staffRoute,
+  required this.staffLatitude,
+  required this.staffLongitude,
   });
   List<String> petbottlesName = [
     '220 ml x 1 Carton',
@@ -201,19 +206,39 @@ class Driverview extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 2.9,
+                                      InkWell(
+                                        onTap: () {
+                                          print('map Button clicked');
+                                          final double latitude = double.tryParse(staffLatitude.toString()) ?? 0.0;
+                                          final double longitude = double.tryParse(staffLongitude.toString()) ?? 0.0;
+
+                                          launchMaps(latitude, longitude);
+
+                                        },
+                                        child: Image.asset(
+                                          'assets/mapButton.png',
+                                          scale: 2.9,
+                                        ),
                                       ),
                                       //sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 3.1,
+                                      InkWell(
+                                        onTap: () {
+                                          whatsappLaunch(number:staffPhoneNumber, message: '');
+                                        },
+                                        child: Image.asset(
+                                          'assets/whatsAppButton.png',
+                                          scale: 3.1,
+                                        ),
                                       ),
                                       //sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.8,
+                                      InkWell(
+                                        onTap: () {
+                                          launchUrl(Uri.parse("tel://${staffPhoneNumber}"));
+                                        },
+                                        child: Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 2.8,
+                                        ),
                                       ),
                                     ],
                                   ),

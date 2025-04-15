@@ -41,6 +41,9 @@ Widget activeDrivers(BuildContext context) {
                           staffRoute: item.staffRoute != null ? item.staffRoute.join(",") : "",
                           staffEid: item.staffEmiratesId??"",
                           staffEmpId: item.staffEmployeeId??"",
+                          staffLatitude: item.stafflatitude??"",
+                          staffLongitude: item.stafflongitude??"",
+
                         ), context);
                       },
                       child:

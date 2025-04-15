@@ -1058,7 +1058,7 @@ class _DriverSearchState   extends State<DriverSearch> {
             },
           ),
         ),
-        if (_showSuggestions && _filteredDriverList.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -1074,7 +1074,8 @@ class _DriverSearchState   extends State<DriverSearch> {
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredDriverList.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredDriverList.length,
               itemBuilder: (context, index) {
@@ -1087,7 +1088,7 @@ class _DriverSearchState   extends State<DriverSearch> {
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -1097,8 +1098,20 @@ class _DriverSearchState   extends State<DriverSearch> {
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
+
       ],
     );
   }
