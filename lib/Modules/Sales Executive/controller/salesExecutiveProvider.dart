@@ -70,6 +70,7 @@ clearSalesDetailsControllers(){
   isDropdown = false;
   isFocRequestSuccess=false;
   watchmanFocRemarkCt.clear();
+  salesPaymentType.clear();
   notifyListeners();
 }
 
@@ -674,10 +675,10 @@ fetchCustomerCategory(){
 
     if (combined != calculateOrderTotal()) {
       if (field == "Cash") {
-        errorText1 = "Total must equal ${calculateOrderTotal()} AED";
+        errorText1 = "Amount must equal Total";
         errorText2 = null;
       } else if (field == "Card") {
-        errorText2 = "Total must equal ${calculateOrderTotal()} AED";
+        errorText2 = "Amount must equal Total";
         errorText1 = null;
       }
       checkGrandAmountEqual=true;
@@ -931,7 +932,7 @@ if(addedType=="Continue"){
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
-      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase());
+      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
         HashMap<String, Object> addMap = HashMap();
         String floorId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -955,7 +956,7 @@ if(addedType=="Continue"){
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1221,11 +1222,11 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
-      print('customerId is snackbar  '+customerId);
+      print('customerId is snackbar  $customerId');
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
-      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase());
+      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
         HashMap<String, Object> addMap = HashMap();
         String floorId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1249,7 +1250,7 @@ if(fromWhere == "NEW"){
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1326,16 +1327,19 @@ if(fromWhere == "NEW"){
   }
 
 
-  Future<bool> checkFloorNumberExist(String floorNumber) async {
+  Future<bool> checkFloorNumberExist(String floorNumber,String buildingId) async {
     final snapshot = await db
         .collection('FLOOR_NUMBERS')
+        .where('BUILDING_ID', isEqualTo: buildingId)
         .where('FLOOR', isEqualTo: floorNumber)
         .get();
     return snapshot.docs.isNotEmpty;
   }
-  Future<bool> checkRoomNumberExist(String roomNumber) async {
+  Future<bool> checkRoomNumberExist(String roomNumber,String buildingId,String floorNumber) async {
     final snapshot = await db
         .collection('ROOM_NUMBERS')
+        .where('BUILDING_ID', isEqualTo: buildingId)
+        .where('FLOOR', isEqualTo: floorNumber)
         .where('ROOM_NUMBER', isEqualTo: roomNumber)
         .get();
     return snapshot.docs.isNotEmpty;
@@ -1667,32 +1671,34 @@ if(fromWhere == "NEW"){
     salesMap["CREDIT"] = 0.0;
     salesMap["CARD"] = 0.0;
     salesMap["COUPON"] = 0.0;
-
-    // Payment logic
-    if (customerData.classification == "Corporate Customer") {
+    List<String> paymentTypeListNew = [];
+    if(customerData.classification=="Corporate Customer"){
       salesMap["CREDIT"] = calculateOrderTotal();
-    } else {
-      if (salesPaymentType.length > 1) {
-        for (var paymentType in List.from(salesPaymentType)) {
+    }
+    else{
+      if(salesPaymentType.length > 1){
+
+        for (var paymentType in salesPaymentType) {
           String textValue = salesPaymentControllers[paymentType]?.text ?? '0';
           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
           salesMap[paymentType.toUpperCase()] = parsedValue;
-
-          // Avoid modifying the list being iterated
           if (parsedValue > 0 && !salesPaymentType.contains(paymentType.toUpperCase())) {
-            salesPaymentType.add(paymentType.toUpperCase());
+            // salesPaymentType.add(paymentType.toUpperCase());
+            paymentTypeListNew.add(paymentType.toUpperCase());
           }
         }
-      } else {
+      }else{
         String selectedType = salesPaymentType.first.toUpperCase();
         for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-          salesMap[type] = (type == selectedType) ? calculateOrderTotal() : 0;
+          salesMap[type] = (type == selectedType) ?  calculateOrderTotal(): 0;
         }
-        salesPaymentType.add(selectedType);
+        // salesPaymentType.add(selectedType);
+        paymentTypeListNew.add(selectedType);
       }
+
     }
 
-
+    salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     // Final sales map entries
     salesMap.addAll({
       "ADDED_BY_ID": userData["userId"] ?? "",

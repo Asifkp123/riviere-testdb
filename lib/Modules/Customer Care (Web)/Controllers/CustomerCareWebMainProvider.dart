@@ -2036,18 +2036,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
     try {
       print("Fetchinghjikbolp");
+      print(id);
       print(searchController);
 
       errorMessage = '';
       notifyListeners();
 
       // First, try to find the customer by CUSTOMER_ID
-      var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
+      // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
 
       // If no customer found by ID, try finding by phone number
-      if (querySnapshot.docs.isEmpty) {
-        querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
-      }
+      // if (querySnapshot.docs.isEmpty) {
+      var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
+      // }
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
@@ -3913,6 +3914,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           calledStatus = map["CALLED_STATUS"] ?? "-";
         }
 
+        String  calledBy= "";
+        if ( map["CALLED_BY"] != null) {
+          calledBy = map["CALLED_BY"] ?? "-";
+        }
+        String  calledDate= "";
+        if ( map["CALLED_DATE"] != null) {
+          calledDate = map["CALLED_DATE"] ?? "-";
+        }
+        String  calledTime= "";
+        if ( map["CALLED_TIME"] != null) {
+          calledTime = map["CALLED_TIME"] ?? "-";
+        }
+
+
+
         // IMPROVED: Comprehensive Five Gallon Bottle Count handling
         String fiveGallonCount = "0"; // Default to "0"
 
@@ -4177,7 +4193,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             selectedProductsForCC,
             isUrgentOrder,
             phoneOrderDeliveryDate,
-            calledStatus
+            calledStatus,
+            calledBy,
+            calledDate,
+            calledTime
+
         ));
 
       } catch (e, stacktrace) {
@@ -7528,5 +7548,96 @@ print("asdadads");
       print("asdaaa");
     }
       isLoadingAgents = false;
+  }
+  Future<TicketResult> addCustomerMessageToFirestore({
+    required String customerId,
+    String? complaintBrief,
+    String? customerMessage,
+    String? from,
+    String? selectedAgentID,
+    required BuildContext context,
+  }) async {
+    print("1111111");
+
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database bbbbb');
+      }
+
+
+      CustomerCareWebMainProvider pro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      String message = pro.messageController.text.trim();
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'NAME': customerData['NAME'] ?? '',
+        'PHONE': customerData['PHONE'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'CUSTOMER_MESSAGE': message,
+        // 'ISSUE': selectedComplaint,
+        // 'ROLE': selectedRole,
+        // 'ASSIGNED_TO': selectedRole,
+
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "CALL_BACK",
+        'CALLED_STATUS': "Pending",
+
+
+      };
+
+      if(from=="ToOne"){
+        ticketData["SPECIFIED_ASSIGNED_ID"]=selectedAgentID;
+      }
+
+
+
+
+
+      db.collection("CALL_BACK").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // if(designationID==selectedJobRollID){
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }else{
+      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
+    }
   }
 }

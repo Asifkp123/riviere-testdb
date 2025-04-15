@@ -604,7 +604,6 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                       final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                       final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-                                      print(value.productCategory+"hbhbhxbxhbxhbbxh");
                                       if(value.productCategory=="Accessories"){
                                         items.add({
                                           'name': value.productName,
@@ -620,8 +619,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                   final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
                                     customerName: customerData.customerName,
-                                      address:
-                                      '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                                      address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
                                     buildingName: ' ${customerData.buildingName}',
                                     buildingNumber: ' ${customerData.buildingNumber}',
                                     floorNumber: ' ${customerData.floor}',
@@ -635,7 +633,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     paymentType:customerData.paymentType.join(','),
                                     items: items,
                                     totalAmount:totalAmount,
-                                    route: customerData.route,billid:'',region: customerData.region,context: context
+                                    route: customerData.route,billid:DateTime.now().millisecond.toString(),region: customerData.region,context: context
                                   );
 
                                   // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
@@ -779,7 +777,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
                                         customerName: customerData.customerName,
                                         address:
-                                        '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                                        '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
                                         buildingName: ' ${customerData.buildingName}',
                                         buildingNumber: ' ${customerData.buildingNumber}',
                                         floorNumber: ' ${customerData.floor}',
@@ -793,7 +791,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         paymentType:customerData.paymentType.join(','),
                                         items: items,
                                         totalAmount:totalAmount,
-                                        route: customerData.route,billid:'',region: customerData.region, context: context
+                                        route: customerData.route,billid:DateTime.now().millisecond.toString(),region: customerData.region, context: context
                                     );
 
                                     // await Printing.layoutPdf(onLayout: (_) => pdfBytes);

@@ -68,6 +68,9 @@ class ActivityModel{
   bool urgentOrder;
   String phoneOrderDeliveryDate;
   String calledStatus;
+  String calledBy;
+  String calledDate;
+  String calledTime;
 
 
 
@@ -138,6 +141,9 @@ class ActivityModel{
       this.urgentOrder,
       this.phoneOrderDeliveryDate,
       this.calledStatus,
+      this.calledBy,
+      this.calledDate,
+      this.calledTime,
 
 
       );

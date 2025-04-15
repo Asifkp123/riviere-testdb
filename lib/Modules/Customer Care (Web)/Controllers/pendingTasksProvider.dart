@@ -389,6 +389,9 @@ class PendingTasksProvider with ChangeNotifier {
     print("toDate: $toDate");
     print("selectedRegion: $selectedRegion");
     print("selectedRoute: $selectedRoute");
+    final prefs = await SharedPreferences.getInstance();
+
+    String userID = prefs.getString('id') ?? 'Unknown';
 
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchpendingTask = true;
@@ -398,7 +401,10 @@ class PendingTasksProvider with ChangeNotifier {
       // Base query for the collection
       var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
-
+      // Extra filter if it's a callback
+      if (callType == "CALL_BACK") {
+        collectionRef = collectionRef.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      }
 
       // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (pendingSearchController.text.isNotEmpty) {
@@ -806,6 +812,18 @@ class PendingTasksProvider with ChangeNotifier {
       if ( map["CALLED_STATUS"] != null) {
         calledStatus = map["CALLED_STATUS"] ?? "-";
       }
+      String  calledBy= "";
+      if ( map["CALLED_BY"] != null) {
+        calledBy = map["CALLED_BY"] ?? "-";
+      }
+  String  calledDate= "";
+      if ( map["CALLED_DATE"] != null) {
+        calledDate = map["CALLED_DATE"] ?? "-";
+      }
+      String  calledTime= "";
+      if ( map["CALLED_TIME"] != null) {
+        calledTime = map["CALLED_TIME"] ?? "-";
+      }
 
 
       pendingTaskList.add(ActivityModel(
@@ -869,7 +887,11 @@ class PendingTasksProvider with ChangeNotifier {
           selectedProductsForCC,
           isUrgentOrder,
           phoneOrderDeliveryDate,
-          calledStatus
+          calledStatus,
+          calledBy,
+          calledDate,
+          calledTime
+
 
       ));
 
@@ -1314,32 +1336,83 @@ class PendingTasksProvider with ChangeNotifier {
 
 
 
-  void changeCallingStatus(String currentStatus, String docId) {
+  Future<void> changeCallingStatus(String currentStatus, String docId) async {
+    // Retrieve forwarded user details from SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    String calledByID = prefs.getString('id') ?? 'Unknown';
+    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
     print("Doc ID: $docId");
     final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
-    final ticketData = {"CALLED_STATUS": newStatus};
 
-    // Update Firestore
-    Future.wait([
-      db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
-      db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
-    ]).then((_) {
-      // Successfully updated Firestore, now update local state
-      final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
-      if (taskIndex != -1) {
-        // Update the task's status in the local list
-        pendingTaskList[taskIndex].calledStatus = newStatus;
-        notifyListeners(); // Update UI with the modified list
-      } else {
-        print("Task with ID $docId not found in current pendingTaskList");
-      }
-    }).catchError((error) {
+    // Define date and time formatters
+    final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
+    final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+
+    // Prepare ticketData based on status
+    Map<String, dynamic> ticketData = {};
+    ticketData["CALLED_STATUS"] = newStatus;
+
+    String? tempCalledBy;
+    String? tempCalledDate;
+    String? tempCalledTime;
+
+    if (newStatus == "Completed") {
+      // Set fields when status is Completed
+      ticketData["CALLED_BY"] = calledBYName;
+      ticketData["CALLED_BY_ID"] = calledByID;
+      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      tempCalledBy = calledBYName;
+      tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
+      tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
+    } else {
+      // Clear fields when status is Pending
+      ticketData["CALLED_BY"] = null;
+      ticketData["CALLED_BY_ID"] = null;
+      ticketData["CALLED_TIME"] = null;
+      ticketData["CALLED_DATE"] = null;
+      tempCalledBy = "";
+      tempCalledDate = "";
+      tempCalledTime = "";
+    }
+
+    // Update local state first
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex != -1) {
+      // Update the task's status in the local list
+      pendingTaskList[taskIndex].calledStatus = newStatus;
+      pendingTaskList[taskIndex].calledBy = tempCalledBy;
+      pendingTaskList[taskIndex].calledDate = tempCalledDate;
+      pendingTaskList[taskIndex].calledTime = tempCalledTime;
+      notifyListeners(); // Update UI immediately
+    } else {
+      print("Task with ID $docId not found in current pendingTaskList");
+      return; // Exit if task not found to avoid unnecessary Firestore calls
+    }
+
+    // Update Firestore in the background
+    try {
+       Future.wait([
+        db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+    } catch (error) {
       print("Failed to update status in Firestore: $error");
-      // Optionally show an error to the user
-    });
+      // Optionally revert local state or notify user
+      if (taskIndex != -1) {
+        pendingTaskList[taskIndex].calledStatus = currentStatus; // Revert to original status
+        pendingTaskList[taskIndex].calledBy = currentStatus == "Completed" ? calledBYName : "";
+        pendingTaskList[taskIndex].calledDate = currentStatus == "Completed" ? dateFormatter.format(DateTime.now().toLocal()) : "";
+        pendingTaskList[taskIndex].calledTime = currentStatus == "Completed" ? timeFormatter.format(DateTime.now().toLocal()) : "";
+        notifyListeners(); // Update UI to reflect reversion
+      }
+      // Optionally show an error to the user (e.g., via a SnackBar)
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
+    }
   }
-
   void resetAndFetchPendingTaskProvider(String callType) {
     resetPendingFilters();
     fetchInitalPendingTasks(callType);

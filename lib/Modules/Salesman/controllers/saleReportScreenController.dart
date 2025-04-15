@@ -229,7 +229,7 @@ for(var element in filterSalesByCardList){
               map["DSR_BOTTLES"] ?? 0,
               map["PAYMENT_TYPE"]?? [],
               saleDate,
-              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
+              (map["GRAND_TOTAL"] ?? 0).toDouble(),
               0,
               false,[]
           ));

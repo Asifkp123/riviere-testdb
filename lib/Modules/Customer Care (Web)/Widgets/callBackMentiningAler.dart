@@ -125,13 +125,14 @@ class _CallBackScreenState extends State<CallBackScreen> {
                     Center(
                       child: ElevatedButton(
                         onPressed:() {
-                          // if (provider.selectedAgent != null) {
-                          //   provider.addCustomerMessageToFirestore(
-                          //     customerId: widget.customer,
-                          //     context: context,
-                          //     agent: provider.selectedAgent!,
-                          //   );
-                          // }
+
+                          if (provider.selectedAgent != null) {
+                            provider.addCustomerMessageToFirestore(
+                              customerId: widget.customer,
+                              context: context,
+                              from: "ToAll"
+                            );
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
@@ -152,13 +153,14 @@ class _CallBackScreenState extends State<CallBackScreen> {
                     const SizedBox(width: 20,),
                     ElevatedButton(
                       onPressed:() {
-                        // if (provider.selectedAgent != null) {
-                        //   provider.addCustomerMessageToFirestore(
-                        //     customerId: widget.customer,
-                        //     context: context,
-                        //     agent: provider.selectedAgent!,
-                        //   );
-                        // }
+                          provider.addCustomerMessageToFirestore(
+                              customerId: widget.customer,
+                              context: context,
+                              from: "ToOne",
+                            selectedAgentID: provider.selectedAgent!.agentID
+
+                          );
+
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,

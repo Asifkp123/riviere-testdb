@@ -1151,6 +1151,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                 // ],
 
                 Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
+                  print("djnhnuvnduyvnuyf : ${value1.salesPaymentType.toString()}");
                     return value1.currentIndexName != "Corporate Customer"?
                       Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),

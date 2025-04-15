@@ -778,26 +778,26 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             height: 10,
           ),
 
-          Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
-              return TextFormField_Widget(
-                controller:provider.enquiryCustomerNoOfDispenserCt ,
-                showMandatoryIcon: false,
-                title: "Number of Dispenser ",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(7),
-                ],
-                validator: (value) {
-                  // if (value == null || value.isEmpty) {
-                  //   return 'Please enter Number of Dispenser';
-                  // }
-                  return null;
-                },
-              );
-            }
-          ),
+          // Consumer<SalesExecutiveProvider>(
+          //     builder: (context12,provider,child) {
+          //     return TextFormField_Widget(
+          //       controller:provider.enquiryCustomerNoOfDispenserCt ,
+          //       showMandatoryIcon: false,
+          //       title: "Number of Dispenser ",
+          //       keyboardType: TextInputType.phone,
+          //       inputFormatters: [
+          //         FilteringTextInputFormatter.digitsOnly,
+          //         LengthLimitingTextInputFormatter(7),
+          //       ],
+          //       validator: (value) {
+          //         // if (value == null || value.isEmpty) {
+          //         //   return 'Please enter Number of Dispenser';
+          //         // }
+          //         return null;
+          //       },
+          //     );
+          //   }
+          // ),
 
           const SizedBox(
             height: 10,
