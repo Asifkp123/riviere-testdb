@@ -109,11 +109,15 @@ class SalesDetailsScreen extends StatelessWidget {
                               children: [
                                 Consumer<SalesManProvider>(
                                   builder: (context23,salesmanPro,child) {
-                                    return Text_Widget(
-                                      // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
-                                      text: "${salesmanPro.dsrSaleCount}",
-                                      fontSize: font22,
-                                      fontweight: wt500,
+                                    return Container(
+                                      width: width*.29,
+                                      alignment: Alignment.center,
+                                      child: Text_Widget(
+                                        // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
+                                        text: "${salesmanPro.dsrSaleCount}",
+                                        fontSize: font22,
+                                        fontweight: wt500,
+                                      ),
                                     );
                                   }
                                 ),

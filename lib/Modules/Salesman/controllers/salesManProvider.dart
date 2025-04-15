@@ -2170,6 +2170,7 @@ clearExtraAgreementControllers(){
           notifyCancelAgreement();
           break;
         case "Extra":
+          dsrSaleCount=extraFiveGallonDepositQty+extraFiveGallonFacilityQty;
           extraGrandTotal();
           break;
           case "Return":
@@ -2212,9 +2213,11 @@ clearExtraAgreementControllers(){
          cancelGrandTotal(customerData);
          break;
        case "Extra":
+         dsrSaleCount=extraFiveGallonDepositQty+extraFiveGallonFacilityQty;
         extraGrandTotal();
          break;
        case "Return":
+         // dsrSaleCount=returnFiveGallonDepositQty+extraFiveGallonFacilityQty;
          returnGrandTotal();
          break;
        case "Lost":
