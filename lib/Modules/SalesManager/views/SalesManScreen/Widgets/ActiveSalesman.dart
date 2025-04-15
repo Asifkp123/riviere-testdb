@@ -37,6 +37,8 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       staffEMPID: item.staffEmployeeId,
                       staffId: item.staffId,
                       status: item.staffId,
+                      staffLatitude:item.stafflatitude,
+                      staffLongitude:item.stafflongitude,
                       addedById: addedById,
                       addedByPhone: addedByPhone,
                       addedByName: addedByName,
@@ -140,11 +142,27 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                       color: grey5454,
                                     ),
                                     sizedBoxWT3,
-                                    Text_Widget(
-                                      text: item.staffEmployeeId,
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "EMIRATE ID ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: item.staffEmiratesId,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),

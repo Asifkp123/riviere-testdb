@@ -481,6 +481,8 @@ class DriverProvider with ChangeNotifier {
           data['STAFF_IMAGE'] ?? '',
           data['STAFF_PHONE_NUMBER'] ?? '',
           data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data["STAFF_LATITUDE"]?.toString() ?? '',
+          data["STAFF_LONGITUDE"]?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
           data['ACTIVE_CUSTOMER'] ?? 'NO',
@@ -522,6 +524,8 @@ class DriverProvider with ChangeNotifier {
             data['STAFF_IMAGE'] ?? '',
             data['STAFF_PHONE_NUMBER'] ?? '',
             data['STAFF_WHATSAPP_NUMBER'] ?? '',
+            data['STAFF_LATITUDE'] ?? '',
+            data['STAFF_LONGITUDE'] ?? '',
             getStringList(data['STAFF_ROUTE']), // Fixed
             getStringList(data['STAFF_ROUTE_ID']), // Fixed
             data['ACTIVE_CUSTOMER'] ?? 'NO',
@@ -817,6 +821,8 @@ class DriverProvider with ChangeNotifier {
           staffData['STAFF_IMAGE'] ?? "",
           staffData['STAFF_PHONE_NUMBER'] ?? "",
           staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
+          staffData['STAFF_LATITUDE'] ?? '',
+          staffData['STAFF_LONGITUDE'] ?? '',
           staffRoutes,
           staffRouteIds,
           staffData['ACTIVE_CUSTOMER'] ?? "",
@@ -3638,6 +3644,8 @@ class DriverProvider with ChangeNotifier {
         '', // staffImage
         staffPhoneNumber,
         '', // staffWhatsappNumber
+        '',
+        '',
         staffRoutes,
         staffRouteIds,
         '', // activeCustomer
