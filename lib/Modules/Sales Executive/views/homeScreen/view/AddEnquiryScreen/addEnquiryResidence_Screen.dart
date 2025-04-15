@@ -540,26 +540,26 @@ const SizedBox(height: 10,),
             ],
           ),
 
-          Consumer<SalesExecutiveProvider>(
-            builder: (context12,provider,child) {
-              return TextFormField_Widget(
-                controller:provider.enquiryCustomerNoOfDispenserCt ,
-                showMandatoryIcon: false,
-                title: "Number of Dispenser ",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                validator: (value) {
-                  // if (value == null || value.isEmpty) {
-                  //   return 'Please enter your Route';
-                  // }
-                  return null;
-                },
-              );
-            }
-          ),
+          // Consumer<SalesExecutiveProvider>(
+          //   builder: (context12,provider,child) {
+          //     return TextFormField_Widget(
+          //       controller:provider.enquiryCustomerNoOfDispenserCt ,
+          //       showMandatoryIcon: false,
+          //       title: "Number of Dispenser ",
+          //       keyboardType: TextInputType.phone,
+          //       inputFormatters: [
+          //         FilteringTextInputFormatter.digitsOnly,
+          //         LengthLimitingTextInputFormatter(6),
+          //       ],
+          //       validator: (value) {
+          //         // if (value == null || value.isEmpty) {
+          //         //   return 'Please enter your Route';
+          //         // }
+          //         return null;
+          //       },
+          //     );
+          //   }
+          // ),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 16.0),

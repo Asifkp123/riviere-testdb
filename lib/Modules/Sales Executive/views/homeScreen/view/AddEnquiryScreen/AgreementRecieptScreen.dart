@@ -1166,9 +1166,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               ),
                             )
                           : SecondaryButton_Widget(
-                              text: "Share Invoice",
+                        fontSize: 13,
+                              text:seProvider.selectedIndex == 1? "Share Invoice":"Share Agreement",
                               onPressed: () async {
-                                print("sharebutton pressed");
                                 if (provider.isDownloading) {
                                   showCustomSnackBar(context);
                                   return; // Exit if already processing
@@ -1216,7 +1216,6 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     billid: docId,
                                     region: customerData.region, context: context,
                                   ));
-
                                   var random = Random();
                                   int randomNumber = random.nextInt(99);
                                   String filename = isInvoice
