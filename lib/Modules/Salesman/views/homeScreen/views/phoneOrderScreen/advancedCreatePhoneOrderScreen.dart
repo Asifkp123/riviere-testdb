@@ -371,9 +371,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                     },
                     onSelected: (AdvanceSearchRoomModel selectedModel) {
                       // FocusScope.of(context).unfocus();
-
                       salesmanPro.roomSearchCt.text = selectedModel.roomNumber;
-
                       salesmanPro.advancedSearchForCustomer(
                         selectedModel.routeNumber,
                         selectedModel.regionId,
