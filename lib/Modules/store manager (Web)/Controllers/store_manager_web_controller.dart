@@ -74,6 +74,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_IMAGE'] ?? '',
           savedPhone,
           staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+          staffData['STAFF_LATITUDE']?.toString() ?? '',
+          staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
@@ -2297,7 +2299,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending", "Closed"])
+          .where('TRANSFER_STATUS', whereIn: ["Pending", "Approved", "Closed"])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
           .where('TRANSFER_TO', isEqualTo: "Route")
@@ -4767,6 +4769,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_IMAGE'] ?? '',
           staffData['STAFF_PHONE_NUMBER'] ?? '',
           staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+          staffData['STAFF_LATITUDE']?.toString() ?? '',
+          staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
@@ -4821,7 +4825,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               '', // staffName
               '', // staffImage
               savedPhone, // staffPhoneNumber
-              '', // staffWhatsappNumber
+              '',
+              '','',// staffWhatsappNumber
               [], // staffRoute
               [], // staffRouteId
               '', // activeCustomer

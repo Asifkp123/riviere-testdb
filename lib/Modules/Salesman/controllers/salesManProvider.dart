@@ -10,6 +10,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -315,8 +316,8 @@ notifyListeners();
        return data;
      }).toList();
      final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
          .get();
      List<String> billCustomerIds = billQuerySnapshot.docs
          .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
@@ -367,8 +368,8 @@ notifyListeners();
      }).toList();
 
      final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
          .get();
 
      List<String> billCustomerIds = billQuerySnapshot.docs
@@ -405,8 +406,8 @@ notifyListeners();
      isBuildingLoad = true;
      notifyListeners();
      final querySnapshot = await db.collection('BILLS').where("STATUS",isEqualTo:"CANCELLED")
-         .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-         .where("ADDED_DATE", isLessThanOrEqualTo: endDate).get();
+         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
        Map<String, dynamic> data = doc.data();
        data['id'] = doc.id; // Add the document ID
@@ -685,8 +686,8 @@ bool customerDetailsLoading=false;
        final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
-           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();
        if (querySnapshot.docs.isNotEmpty) {
          debugPrint('Customer with ID $customerId exists');
@@ -740,8 +741,8 @@ bool customerDetailsLoading=false;
        final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
-           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();
        if (querySnapshot.docs.isNotEmpty) {
          debugPrint('Customer with ID $customerId exists');
@@ -831,8 +832,8 @@ notifyListeners();
        final querySnapshot = await db
            .collection("BILLS")
            .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
-           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();
        if (querySnapshot.docs.isNotEmpty) {
 
@@ -862,7 +863,7 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-
+print("njcfncnsnfncdnu : "+customerId);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
        final customerDetailsModel = await getCustomerDetails(customerId);
@@ -1102,16 +1103,16 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
     selectedSalePaymentType = value ?? '';
     notifyListeners();
   }
-   selectPetBottlesAndTissue(String product){
-     int index = petBottlesWithTissueList.indexWhere((element) => element.productName == product);
+   selectPetBottlesAndTissue(String productId){
+     int index = petBottlesWithTissueList.indexWhere((element) => element.productId == productId);
      petBottlesWithTissueList[index].isSelected=true;
      petBottlesWithTissueList[index].salesCount=1;
      petBottlesWithTissueList[index].plans='One Time';
      notifyListeners();
    }
 
-   unselectPetBottlesAndTissue(String product){
-     int index = petBottlesWithTissueList.indexWhere((element) => element.productName == product);
+   unselectPetBottlesAndTissue(String productId){
+     int index = petBottlesWithTissueList.indexWhere((element) => element.productId == productId);
      petBottlesWithTissueList[index].isSelected=false;
      petBottlesWithTissueList[index].plans='';
      petBottlesWithTissueList[index].salesCount=0;
@@ -1137,10 +1138,39 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
    }
 
    double salesDetailsGrandTotal=0;
-clearSaleDetailsControllers(){
+   String? errorText1;
+   String? errorText2;
+   bool checkGrandAmountEqual=false;
+   void checkGrandTotalAmount(String field) {
+     double amount1 = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
+     double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+     double combined = amount1 + amount2;
+
+     if (combined != salesDetailsGrandTotal) {
+       if (field == "Cash") {
+         errorText1 = "Amount must equal Total";
+         errorText2 = null;
+       } else if (field == "Card") {
+         errorText2 = "Amount must equal Total";
+         errorText1 = null;
+       }
+       checkGrandAmountEqual=true;
+     } else {
+       checkGrandAmountEqual=false;
+       errorText1 = null;
+       errorText2 = null;
+     }
+
+     notifyListeners();
+   }
+
+
+   clearSaleDetailsControllers(){
   selectedPaymentTypes = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
+  errorText2='';
+  errorText1='';
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
   returnAgreementGrandTotal=0;
@@ -1148,11 +1178,19 @@ clearSaleDetailsControllers(){
   cancelAgreementGrandTotal=0;
   dsrSaleCount=0;
   isAgreementGenerated=false;
+  checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
     element.isSelected=false;
     element.salesCount=0;
   }
      notifyListeners();
+}
+clearProducts(){
+  for(var element in petBottlesWithTissueList){
+    element.isSelected=false;
+    element.salesCount=0;
+  }
+  notifyListeners();
 }
 
 notifySalesShowCount(CustomerDetailsModel customerData){
@@ -1161,14 +1199,12 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 }
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
-     salesDetailsGrandTotal = 0.0; // Ensure it's a double
+     salesDetailsGrandTotal = 0; // Ensure it's a double
      double productTotal = petBottlesWithTissueList
          .where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      salesDetailsGrandTotal = (customerData.customerPrice *
-         (dsrSaleCount +
-             extraFiveGallonFacilityQty +
-             extraFiveGallonDepositQty)) +
+         (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
          productTotal +
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
@@ -1189,16 +1225,20 @@ notifySalesShowCount(CustomerDetailsModel customerData){
              petBottlesWithTissueList[index].isSelected = false;
              break;
            case "Weekly":
-             Duration timeSinceLastService = now.difference(customerData.lastServiceDate!);
-             double daysSinceLastService = timeSinceLastService.inHours / 24.0;
-             debugPrint("Days since last service: ${daysSinceLastService.toStringAsFixed(2)}");
-             debugPrint("Hours since last service: ${timeSinceLastService.inHours}");
-             if (daysSinceLastService >= 6.0) {
-               petBottlesWithTissueList[index].isSelected = true;
-               petBottlesWithTissueList[index].plans = product.plans;
-               petBottlesWithTissueList[index].salesCount = product.quantity;
-               debugPrint("Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
+             if(customerData.lastServiceDate!=null){
+               Duration timeSinceLastService = now.difference(customerData.lastServiceDate!);
+               double daysSinceLastService = timeSinceLastService.inHours / 24.0;
+               debugPrint("Days since last service: ${daysSinceLastService.toStringAsFixed(2)}");
+               debugPrint("Hours since last service: ${timeSinceLastService.inHours}");
+               if (daysSinceLastService >= 6.0) {
+                 petBottlesWithTissueList[index].isSelected = true;
+                 petBottlesWithTissueList[index].plans = product.plans;
+                 petBottlesWithTissueList[index].salesCount = product.quantity;
+                 debugPrint("Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
+               }
              }
+
+
              break;
            case "Monthly":
              Duration timeSinceLastService = now.difference(customerData.lastServiceDate!);
@@ -1258,7 +1298,13 @@ notifyAgreementPdf(bool value){
        selectedPaymentTypes.add(value);
        paymentControllers[value] = TextEditingController();
      }
-     print("nhcbdfubfuvbdgb ${selectedPaymentTypes}");
+     if(selectedPaymentTypes.length>1){
+       checkGrandAmountEqual=true;
+
+     }else{
+       checkGrandAmountEqual=false;
+     }
+
      notifyListeners();
    }
 
@@ -1292,17 +1338,19 @@ notifyAgreementPdf(bool value){
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
        salesMap["COUPON"] = 0.0;
+       List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
-       }else{
+       }
+       else{
          if(selectedPaymentTypes.length > 1){
-
            for (var paymentType in selectedPaymentTypes) {
              String textValue = paymentControllers[paymentType]?.text ?? '0';
              double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
              salesMap[paymentType.toUpperCase()] = parsedValue;
              if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
-               paymentTypeList.add(paymentType.toUpperCase());
+               // paymentTypeList.add(paymentType.toUpperCase());
+               paymentTypeListNew.add(paymentType.toUpperCase());
              }
            }
          }else{
@@ -1310,11 +1358,12 @@ notifyAgreementPdf(bool value){
            for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
              salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
            }
-           paymentTypeList.add(selectedType);
+           // paymentTypeList.add(selectedType);
+           paymentTypeListNew.add(selectedType);
          }
 
        }
-       salesMap["PAYMENT_TYPE"] = paymentTypeList;
+       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
        extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
@@ -1335,17 +1384,24 @@ notifyAgreementPdf(bool value){
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
        } else {
+
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-         'DSR_BOTTLES': showDSRSaleCount,
+         'DSR_BOTTLES': showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          'LAST_SERVICE_DATE': DateTime.now(),
          "LAST_SERVICE_QUANTITY": dsrSaleCount,
        });
+       buildingSearchClear();
 
+       DateTime day = DateTime.now();
+       DateTime firstDate = DateTime(day.year, day.month, day.day);
+       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+       updateHomeDate(DateFormat('E,dd MMM').format(day),day);
+       fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
        loadingSales(false);
        notifyListeners();
@@ -1366,7 +1422,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
        "STATUS": "ACTIVE",
        "BILL_ID": "${customerData.route}_$key",
-       "DSR_BOTTLES": showDSRSaleCount,
+       "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
@@ -1419,11 +1475,14 @@ notifyAgreementPdf(bool value){
        returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
      }
 
+     print("fiveGallonReturnDeposit : ${fiveGallonReturnDeposit}");
+     print("fiveGallonReturnFacility : ${fiveGallonReturnFacility}");
+     print("returnFiveGallonTotalPrice : ${returnFiveGallonTotalPrice}");
+
      updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
          fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
-     if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) &&
-         customerData.customerId.isNotEmpty) {
+     if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
            returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
      }
@@ -1523,7 +1582,7 @@ notifyAgreementPdf(bool value){
          "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "AGREEMENT_TYPE": "CANCEL",
-         "DSR_BOTTLES": showDSRSaleCount,
+         "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          "REQUIRED_BOTTLES": customerData.dsrBottles,
          "CUSTOMER_TYPE": customerData.classification,
          "CUSTOMER_ID": customerData.customerId,
@@ -1616,7 +1675,7 @@ notifyAgreementPdf(bool value){
      }
    }
 
-   Future<void> createAgreement( Map<String, dynamic> salesMap,
+   Future<void> createAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> agreementMap, Map<String, dynamic> updateFiveGallonMap,
        Map<String, dynamic> productsMap, CustomerDetailsModel customerData, String key,
        Map<String, dynamic> userData, String agreementType, String prefix, String fromWhere,String phoneOrderId, double totalPrice,
@@ -1627,12 +1686,12 @@ notifyAgreementPdf(bool value){
      final fiveGallonData = {
        "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
-       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty : fiveGallonLostDeposit,
-       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty : fiveGallonLostFacility,
-       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice : lostFiveGallonTotalPrice,
-       "TOTAL_COUNT": (agreementType == "EXTRA"
-           ? extraFiveGallonDepositQty + extraFiveGallonFacilityQty
-           : fiveGallonLostDeposit + fiveGallonLostFacility),
+       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty :agreementType == "RETURN" ? fiveGallonReturnDeposit: fiveGallonLostDeposit,
+       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty :agreementType == "RETURN" ? fiveGallonReturnFacility: fiveGallonLostFacility,
+       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice :agreementType == "RETURN" ? returnFiveGallonTotalPrice: lostFiveGallonTotalPrice,
+       "TOTAL_COUNT": (agreementType == "EXTRA" ? extraFiveGallonDepositQty + extraFiveGallonFacilityQty :
+       agreementType == "RETURN" ?fiveGallonReturnDeposit+fiveGallonReturnFacility:
+       fiveGallonLostDeposit + fiveGallonLostFacility),
      };
 
      salesMap.addAll({
@@ -1649,7 +1708,7 @@ notifyAgreementPdf(bool value){
        "PRODUCTS": productsMap,
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType,
-       "DSR_BOTTLES": showDSRSaleCount,
+       "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "REQUIRED_BOTTLES": customerData.dsrBottles,
        "CUSTOMER_TYPE": customerData.classification,
        "CUSTOMER_ID": customerData.customerId,
@@ -1765,8 +1824,11 @@ notifyAgreementPdf(bool value){
    }
 
    List<ProductsModel> getSelectedLostAgreementItems() {
-     return lostAccessoriesList.where((e) => e.salesCount!=0).toList();
+     return lostAccessoriesList
+         .where((e) => e.productName != "Riviere Tissue" && e.salesCount != 0)
+         .toList();
    }
+
 
    void lostGrandTotal() {
      lostAgreementGrandTotal = 0.0;
@@ -1934,13 +1996,13 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    void decrementExtraAccessoriesSale(ProductModel item) {
-     extraGrandTotal();
      if (item.salesCount > 0) {
        item.salesCount--;
        if (item.salesCount == 0) {
          item.isSelected = false;
        }
      }
+     extraGrandTotal();
      notifyListeners();
    }
    extraGrandTotal(){
@@ -2176,6 +2238,84 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
 
+   bool showSubmitButton=false;
+   notifySubmitButton(bool value){
+     showSubmitButton=value;
+     notifyListeners();
+   }
+   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route) async {
+     otpLoader(true);
+     if (canResendOtp) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text(
+               "Please wait $otpValidity seconds before requesting new OTP"),
+           backgroundColor: Colors.orange,
+         ),
+       );
+       otpLoader(false);
+       return;
+     }
+     try {
+       String generatedOTP = generateOTP();
+       otpNumber = generatedOTP;
+       String template = "OTP+for+your+mobile+number+verification+is+$otpNumber.Spinecodes";
+       final uri = Uri.parse(
+           'https://m1.sarv.com/api/v2.0/sms_campaign.php'
+               '?token=140634824266559c35cb5aa4.81948085'
+               '&user_id=76595417'
+               '&route=TR'
+               '&template_id=13908'
+               '&sender_id=SPINEO'
+               '&language=EN'
+               '&template=$template'
+               '&contact_numbers=$phoneNumber'
+       );
+
+       // Send the OTP via API
+       final response = await http.get(uri);
+
+       if (response.statusCode == 200) {
+         startTimer();
+         ScaffoldMessenger.of(context).showSnackBar(
+           const SnackBar(
+             content: Text("OTP sent successfully!"),
+             backgroundColor: Colors.green,
+           ),
+         );
+         if(fromResendOtp!="ResendOtp"){
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+         }else{
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+      }
+       } else {
+         throw Exception('HTTP Error: ${response.statusCode}');
+       }
+     } catch (e) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text("Error sending OTP: $e"),
+           backgroundColor: Colors.red,
+         ),
+       );
+     } finally {
+       otpLoader(false);
+     }
+   }
+   verifyNewAgreement(BuildContext context){
+     print("entered to verifyAgreementFixedOtp");
+
+     Future.delayed(const Duration(seconds: 2), () {
+       print("entered to Future.delayed(const Duration(seconds: 2)");
+       back(context);
+       back(context);
+     });
+
+
+     notifyListeners();
+   }
+
+
    DateTime? vacationFromDate;
    DateTime? vacationToDate;
    TextEditingController vacationRemarkController = TextEditingController();
@@ -2195,6 +2335,7 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    Future<bool> markCustomerVacation(CustomerDetailsModel customer) async {
+     final userData = await getUserData();
      if (vacationFromDate == null || vacationToDate == null) {
        debugPrint('Vacation dates not set');
        return false;
@@ -2207,12 +2348,13 @@ clearExtraAgreementControllers(){
        debugPrint('To: ${vacationToDate!.toIso8601String()}');
 
        await db.collection('CUSTOMERS').doc(customer.customerId).update({
-         'VACATION_STATUS': 'On Vacation',
+         'VACATION_STATUS': 'YES',
+         'CUSTOMER_STATUS': 'VACATION',
          'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'VACATION_REMARKS': vacationRemarkController.text.trim(),
          'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-         'VACATION_UPDATED_BY': 'Fasil',
+         'VACATION_UPDATED_BY': userData["job_role"]??"".toUpperCase(),
        });
 
        clearVacationData();
@@ -2225,41 +2367,32 @@ clearExtraAgreementControllers(){
    }
 
    List<AdvanceSearchModel>routeBuildingList=[];
-   List<AdvanceSearchModel>routeFloorNumbersList=[];
-   List<AdvanceSearchModel>routeRoomNumbersList=[];
+   List<AdvanceSearchFloorModel>routeFloorNumbersList=[];
+   List<AdvanceSearchRoomModel>routeRoomNumbersList=[];
    TextEditingController buildingSearchCt = TextEditingController();
    TextEditingController floorSearchCt = TextEditingController();
    TextEditingController roomSearchCt = TextEditingController();
-   List<AdvanceSearchModel>filterRouteFloorNumbersList=[];
-   List<AdvanceSearchModel>filterRouteRoomNumbersList=[];
-   FocusNode buildingFocusNode = FocusNode();
-   FocusNode floorFocusNode = FocusNode();
-   FocusNode roomFocusNode = FocusNode();
+   List<AdvanceSearchFloorModel>filterRouteFloorNumbersList=[];
+   List<AdvanceSearchRoomModel>filterRouteRoomNumbersList=[];
+
    void filterBuildingFloors(String buildingId) {
+     advancedSearchList.clear();
      floorSearchCt.clear();
      roomSearchCt.clear();
      filterRouteRoomNumbersList.clear();
      print("hdhbsbcysby : "+buildingId);
-     filterRouteFloorNumbersList = routeFloorNumbersList
-         .where((e) => e.buildingId == buildingId)
-         .toList();
+     filterRouteFloorNumbersList = routeFloorNumbersList.where((e) => e.buildingId == buildingId).toList();
      print("Filtered Floors Count: ${filterRouteFloorNumbersList.length}");
      notifyListeners();
    }
-
-   void filterBuildingRooms(String buildingName, String floor) {
+   void filterBuildingRooms(String buildingId, String floor) {
+     print("jnhdnhbsuhbue "+buildingId);
+     print("jnhdnhbsuhbue floor "+floor);
      roomSearchCt.clear();
      filterRouteRoomNumbersList = routeRoomNumbersList
-         .where((e) => e.buildingName == buildingName && e.floor == floor)
+         .where((e) => e.buildingId == buildingId && e.floor == floor)
          .toList();
-
-     print("Filtered Rooms Count: ${filterRouteRoomNumbersList.length}");
-
-     for (var eee in filterRouteRoomNumbersList) {
-       print("Room Number: ${eee.roomNumber}");
-       print("Floor: ${eee.floor}");
-       print("Building Name: ${eee.buildingName}");
-     }
+     print("filterRouteRoomNumbersList floor "+filterRouteRoomNumbersList.length.toString());
 
      notifyListeners();
    }
@@ -2270,8 +2403,13 @@ clearExtraAgreementControllers(){
        case "building":
          floorSearchCt.clear();
          roomSearchCt.clear();
+         filterRouteFloorNumbersList.clear();
+         filterRouteRoomNumbersList.clear();
          break;
        case "floor":
+         roomSearchCt.clear();
+         floorSearchCt.clear();
+       case "room":
          roomSearchCt.clear();
          break;
        default:
@@ -2279,14 +2417,21 @@ clearExtraAgreementControllers(){
      }
      notifyListeners();
    }
-   clearAdvanceSearchControllers(){
-     buildingSearchCt.clear();
-     floorSearchCt.clear();
-     roomSearchCt.clear();
-     filterRouteFloorNumbersList.clear();
-     filterRouteRoomNumbersList.clear();
-     notifyListeners();
+   void clearAdvanceSearchControllers() {
+     print("Clearing controllers...");
+     try {
+       buildingSearchCt.clear();
+       floorSearchCt.clear();
+       roomSearchCt.clear();
+       advancedSearchList.clear();
+       filterRouteFloorNumbersList.clear();
+       filterRouteRoomNumbersList.clear();
+       notifyListeners();
+     } catch (e) {
+       print("Error: $e");
+     }
    }
+
    Future<void> fetchBuildingsRouteWise(String regionId, String routeNumber) async {
      try {
        routeBuildingList.clear();
@@ -2343,8 +2488,6 @@ clearExtraAgreementControllers(){
      try {
        filterRouteFloorNumbersList.clear();
        routeFloorNumbersList.clear();
-       routeRoomNumbersList.clear();
-
        final querySnapshot = await db.collection("FLOOR_NUMBERS")
            .where("REGION_ID", isEqualTo: regionId)
            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -2353,10 +2496,9 @@ clearExtraAgreementControllers(){
        if (querySnapshot.docs.isNotEmpty) {
          filterRouteFloorNumbersList.clear();
          routeFloorNumbersList.clear();
-         routeRoomNumbersList.clear();
          for (var doc in querySnapshot.docs) {
            final map = doc.data();
-           routeFloorNumbersList.add(AdvanceSearchModel(
+           routeFloorNumbersList.add(AdvanceSearchFloorModel(
              map["REGION"] ?? '',
              map["REGION_ID"] ?? '',
              map["ROUTE_NUMBER"] ?? '',
@@ -2391,7 +2533,7 @@ clearExtraAgreementControllers(){
          routeRoomNumbersList.clear();
          routeRoomNumbersList = querySnapshot.docs.map((element) {
            final map = element.data();
-           return AdvanceSearchModel(
+           return AdvanceSearchRoomModel(
              map["REGION"] ?? '',
              map["REGION_ID"] ?? '',
              map["ROUTE_NUMBER"] ?? '',

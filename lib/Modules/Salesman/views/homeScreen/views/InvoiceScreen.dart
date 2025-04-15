@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
@@ -1210,13 +1211,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
               ),
               sizedBoxWT10,
               Expanded(
-                child: Consumer<SalesManProvider>(
-                  builder: (context32,salesmanPro,child) {
+                child: Consumer2<SalesManProvider,DriverProvider>(
+                  builder: (context32,salesmanPro,driverPro,child) {
                     return PrimaryButton_Widget(
                       text: "Home",
                       onPressed: () async {
                         final userData = await salesmanPro.getUserData();
                         if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userData["route"]??"");
                           pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userName"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"", userDesignation: userData["job_role"]??"",), context);
                         }else{
                           pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context);
@@ -1282,12 +1287,15 @@ class ServiceAgreementContainer extends StatelessWidget {
                       height: 2,
                     ),
                     Text(
-                      "Riviere-Mineral-Water",
+                      "Mineral-Water",
                       style: GoogleFonts.inter(
-                        fontSize: 8,
+                        fontSize: 12,
                         color: Colors.black,
                         fontWeight: FontWeight.w500,
                       ),
+                    ),
+                    const SizedBox(
+                      height: 3,
                     ),
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
@@ -1739,7 +1747,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                             ),
                             children: [
                                TextSpan(
-                                text: "This agreed between both parties mentioned here under on the ",
+                                text: "This is agreed between both parties mentioned here under on the ",
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w400,
                                   color: Colors.black,
@@ -1796,6 +1804,7 @@ class ServiceAgreementContainer extends StatelessWidget {
             sizedBoxHT15,
             Container(
               width: double.infinity,
+              alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(5),

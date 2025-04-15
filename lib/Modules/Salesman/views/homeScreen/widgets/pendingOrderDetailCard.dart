@@ -89,10 +89,6 @@ class PendingOrderDetailCard extends StatelessWidget {
                 default:
                   break;
               }
-            } catch (error) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error: ${error.toString()}')),
-              );
             } finally {
               salesmanPro.customerDetailsLoader(false); // Ensure loader resets
             }

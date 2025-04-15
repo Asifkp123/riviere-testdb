@@ -22,7 +22,6 @@ class SalesmanOrderCard extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    print(customerData.customerCategory+"fddddddddddd");
     return Container(
       // height: height / 3.6,
       width: width / 1.08,

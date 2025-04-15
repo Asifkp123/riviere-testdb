@@ -25,50 +25,7 @@ class AgreementsScreenForCustomer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
       child: SingleChildScrollView(
         child: Column(children: [
-          Consumer3<SalesManProvider,ServiceAgreementProviderForSalesMan,CustomerdetailscreenProvider>(
-              builder: (context23,salesManPro,serviceProvider,customerDProvider,child) {
-                return InkWell(
-                  onTap: () {
-                    salesManPro.selectDateDialogue(
-                      context: context,
-                      lastDate: DateTime.now(),
-                      firstDate: DateTime(2015),
-                      initialDate:DateTime.now() ,
-                      iconColor: blue3F9D,
-                      onDateSelected: (DateTime selectedDate) async {
-                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                        serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,customerDProvider.selectedCategory.toUpperCase(),firstDate,endDate);
-                        serviceProvider.updateSelectDateExtra(selectedDate);
-                      },
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.calendar_month,
-                          color: grey5454,
-                        ),
-                        const SizedBox(width: 8),
-                        Consumer<ServiceAgreementProviderForSalesMan>(
-                            builder: (context23,serviceProvider,child) {
-                              return Text(serviceProvider.selectDateExtra);
-                            }
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-          ),
-          sizedBoxHT10,
+          sizedBoxHT12,
           Consumer<ServiceAgreementProviderForSalesMan>(
               builder: (context57, provider, child) {
                 return provider.serviceAgreementsForCustomerList.isNotEmpty?ListView.builder(

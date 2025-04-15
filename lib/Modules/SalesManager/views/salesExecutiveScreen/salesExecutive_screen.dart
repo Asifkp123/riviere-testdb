@@ -79,6 +79,8 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                             staffRoutes: salseExicutive.staffRoute.join(",")??"",
                             staffId: salseExicutive.staffId??'',
                             status: salseExicutive.staffPhoneNumber??"",
+                            staffLatitude: salseExicutive.stafflatitude??"",
+                            staffLongitude: salseExicutive.stafflongitude??"",
                           ),
                         ),
                       );

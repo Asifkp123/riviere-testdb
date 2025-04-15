@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
@@ -249,6 +250,30 @@ class AuthProviderForSalesMan with ChangeNotifier {
         }
       }
       prefs.setString('route', staffRoute);
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
+          // 🔁 Update Firestore with lat/lng
+          await db.collection("STAFF_DETAILS").doc(staffId).update({
+            "STAFF_LATITUDE": position.latitude,
+            "STAFF_LONGITUDE": position.longitude,
+          });
+        } else {
+          debugPrint("Location permission not granted");
+        }
+      } catch (e) {
+        debugPrint("Error getting location: $e");
+      }
+
       switch(packageName){
         case "com.spine.salesman":
           // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);

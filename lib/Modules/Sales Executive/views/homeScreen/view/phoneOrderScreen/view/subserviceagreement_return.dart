@@ -220,7 +220,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                           color: Colors.black,
                         ),
                         Text_Widget(
-                          text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                          text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle.depositPrice} AED',
                           fontSize: font12,
                           fontweight: wt400,
                           color: Colors.black,
@@ -458,7 +458,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             color: Colors.black,
                           ),
                           Text_Widget(
-                            text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                            text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle.depositPrice} AED',
                             fontSize: font12,
                             fontweight: wt400,
                             color: Colors.black,

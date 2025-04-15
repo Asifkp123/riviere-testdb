@@ -18,7 +18,8 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +79,8 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                               staffRoutes: salseMen.staffRoute.join(",")??"",
                               staffId: salseMen.staffId??'',
                               status: salseMen.staffPhoneNumber??"",
+                              staffLatitude:salseMen.stafflatitude??"",
+                              staffLongitude:salseMen.stafflongitude??"",
                               addedByPhone: addedByPhone,
                               addedByName: addedByName,
                               addedById: addedById,

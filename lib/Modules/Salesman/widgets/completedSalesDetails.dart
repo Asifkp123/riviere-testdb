@@ -29,8 +29,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final salesDetailsProvider =
-        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -78,13 +76,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                   return InkWell(
                                     onTap: salesManPro.isLoadingAgreement?null:() async {
                                       salesManPro.agreementLoader(true);
-                                      await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdf(
+                                      await ServiceAgreementsPdfExportInDb.shareServiceAgreementForCompletedSale(
                                         agreementType:summaryData.agreementType.isNotEmpty? summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():"",
                                         customerData: ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
                                         serviceProvider: serviceProvider,
                                         totalAmount: summaryData.agreementPrice,
                                         userPhone: addedByPhone,
-                                          context: context
+                                          context: context, summaryData: summaryData
                                       );
                                     },
                                     child: Container(
@@ -148,7 +146,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                     InkWell(
                                     onTap: salesManPro.isLoadingInvoice?null:() async {
                                       salesManPro.invoiceLoader(true);
-                                      await ServiceAgreementsPdfExportInDb.downloadInvoice(
+                                      await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
                                         agreementType: summaryData.agreementType.isNotEmpty?summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():'',
                                         customerData:customerData,
                                         totalAmount: summaryData.grandTotal,
@@ -220,7 +218,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
-                    Row(
+                    (summaryData.agreementType!="LOST"&&summaryData.agreementType!="CANCEL")? Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
@@ -232,7 +230,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                       ],
-                    ),
+                    ):const SizedBox.shrink(),
                     summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
@@ -322,7 +320,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                             fontSize: font13,
                           ),
                           Text_Widget(
-                            text: '0 AED',
+                            // text: '0 AED',
+                            text:summaryData.agreementType=="LOST"?summaryData.fiveGallonBottle.depositPrice.toString():"0 AED",
                             fontSize: font13,
                           )
                         ],

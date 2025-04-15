@@ -541,6 +541,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/ClosedPage.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
@@ -663,11 +664,13 @@ class RouteListWidget extends StatelessWidget {
 
   void _navigateToScreen(
       BuildContext context, String routeName, String status) async {
-    final provider =
-        Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    final value3 = Provider.of<DriverProvider>(context, listen: false);
     if (status == "Pending"||status =='') {
       await provider.getStockTransferForRouteStock(routeName);
-
+      await provider.getOperatorSpecialOrders(routeName);
+      await provider.fetchDamageDataForOperator(routeName);
+      await provider.getExcessShortageData(routeName);
       await provider.checkApprovedByStatus(routeName);
       Navigator.push(
         context,
