@@ -57,7 +57,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
 
     final selectedRoute = storeProvider.selectedRoutee;
     final transferType = selectedRoute?.transferType?.toUpperCase() ?? '';
-    final transferStatus = selectedRoute?.transferStatus ?? "";
+    final transferStatus = selectedRoute?.dailyClosingStatus ?? "";
     bool isLoaded = false;
     bool isUnloaded = false;
     bool isBoth = false;

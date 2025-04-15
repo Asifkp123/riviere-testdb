@@ -46,6 +46,8 @@ class UnloadedClass {
 
 class StockTransferClass {
   String? transferToRouteNumber;
+  String? dailyClosingStatus;
+  String? dailyClosingUpdatedByType;
   String? executiveName;
   String? routeNumber;
   String? regionName;
@@ -69,6 +71,8 @@ class StockTransferClass {
 
   StockTransferClass({
     this.transferToRouteNumber,
+    this.dailyClosingStatus,
+    this.dailyClosingUpdatedByType,
     this.executiveName,
     this.routeNumber,
     this.regionName,

@@ -3354,6 +3354,7 @@ class DriverProvider with ChangeNotifier {
       QuerySnapshot allApprovedSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where("DAILY_CLOSING_STATUS", isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
@@ -3868,6 +3869,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("DAILY_CLOSING_STATUS", isEqualTo: "Pending")
           .get();
 
       print("Found ${stockTransferSnapshot.docs.length} documents for route $routes");
@@ -4599,7 +4601,7 @@ class DriverProvider with ChangeNotifier {
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
       Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
-      // Create initial query
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)

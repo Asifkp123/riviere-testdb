@@ -21,7 +21,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // getStoreManagerApprovalPendingRoute();
     // getStoreManagerApprovalPendingExecutive();
     // fetchSalesExecutives();
-    fetchTransferData();
+    getPendingTransfer();
     getWarehousePending();
     getWarehouseApproved();
     getRouteTransferReports();
@@ -2294,13 +2294,19 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       Map<String, Map<String, dynamic>> routeTransfersMap = {};
 
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approved", "Closed"])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('TRANSFER_TO', isEqualTo: "Route")
+          .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .get();
 
 
@@ -2331,10 +2337,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               processedProducts = processProducts(data['OTHER_PRODUCTS'], isUnload);
             }
 
-            // Create a new map entry for this route
+
             routeTransfersMap[routeNumber] = {
               'id': doc.id,
               'routeNumber': routeNumber,
+              'dailyClosingStatus':data["DAILY_CLOSING_STATUS"],
               'regionName': data['REGION_NAME'] ?? '',
               'regionId': data['REGION_ID'] ?? '',
               'transferType': data['TRANSFER_TYPE'] ?? '',
@@ -2475,6 +2482,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         StockTransferClass transfer = StockTransferClass(
           id: data['id'],
           routeNumber: data['routeNumber'],
+          dailyClosingStatus: data["dailyClosingStatus"],
           regionName: data['regionName'],
           regionId: data['regionId'],
           transferType: data['transferType'],
@@ -2515,12 +2523,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
       Map<String, Map<String, dynamic>> routeTransfersMap = {};
-
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending", "Closed"])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
           .get();
 
@@ -2573,6 +2585,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             routeTransfersMap[groupKey] = {
               'id': doc.id,
               'routeNumber': routeNumber,
+              'dailyClosingStatus': data['DAILY_CLOSING_STATUS'] ?? '',
               'executiveName': executiveName,
               'regionName': data['REGION_NAME'] ?? '',
               'regionId': data['REGION_ID'] ?? '',
@@ -2721,6 +2734,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         StockTransferClass transfer = StockTransferClass(
           id: data['id'],
           routeNumber: data['routeNumber'],
+          dailyClosingStatus: data["dailyClosingStatus"],
           regionName: data['regionName'],
           regionId: data['regionId'],
           transferType: data['transferType'],
@@ -2851,7 +2865,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> unloadedOnlyPendingList = [];
   List<TransferModel> loadedAndUnloadedList = [];
 
-  Future<void> fetchTransferData() async {
+  Future<void> getPendingTransfer() async {
     try {
       print("Fetching transfer data...");
 
@@ -2873,10 +2887,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Get all transfer documents
       try {
+
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         QuerySnapshot snapshot = await FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
-            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("DAILY_CLOSING_STATUS", isEqualTo: "Pending")
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
             .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
             .get();
 
@@ -4522,13 +4542,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       DocumentSnapshot transferDoc = transferSnapshot.docs.first;
       String routeNumber = transferDoc['ROUTE_NUMBER'];
 
-      DateTime today = DateTime.now();
-      DateTime startOfDay = DateTime(today.year, today.month, today.day);
+      // DateTime today = DateTime.now();
+      // DateTime startOfDay = DateTime(today.year, today.month, today.day);
 
       QuerySnapshot routeTransfers = await db.collection('STOCK_TRANSFER')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('TRANSFER_STATUS', whereIn: ['Pending', 'Approval Pending'])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved',)
           .get();
 
       WriteBatch batch = db.batch();
