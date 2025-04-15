@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
@@ -12,6 +13,8 @@ import '../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
+import '../../../Store Operator/Widgets/specialOrderSection.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 import '../Stock Transfer/stocktransfer_approved_storeweb.dart';
 import '../Stock Transfer/transfer_storeweb.dart';
@@ -63,6 +66,12 @@ class RouteBottleStoreweb extends StatelessWidget {
     @override
     Widget build(BuildContext context) {
       final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+      final value4 = Provider.of<DriverProvider>(context);
+      // WidgetsBinding.instance.addPostFrameCallback((_) {
+      //
+      //   Provider.of<DbProviderForStoreOperator>(context, listen: false)
+      //       .getOperatorSpecialOrders(routeNumber!);
+      // });
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
       return Consumer<StoreManagerWebProvider>(
@@ -187,12 +196,13 @@ class RouteBottleStoreweb extends StatelessWidget {
                             ),
                           ),
                           sizedBoxHT15,
+                          SpecialOrderRequestForStoreOperator(),
                           Bottlestatus_Web(
                             showDamagedSection: true,
                             title: '5 Gallon Bottles',
                             filledCount: value.selectedRoutee?.fiveGallonBottle?.abs().toString() ?? '0',
                             emptyCount: value.selectedRoutee?.emptyFiveGallonBottle?.abs().toString() ?? '0',
-                            damagedCount: '0',
+                            damagedCount: '${value4.totalDamagedCount}',
                           ),
                           sizedBoxHT15,
 
@@ -355,81 +365,46 @@ class RouteBottleStoreweb extends StatelessWidget {
                           ),
                           Row(
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8, right: 8),
-                                child: Image.asset(
-                                  'assets/icons/shortege_Icon.png',
-                                  scale: 3,
-                                ),
+                              Image.asset("assets/icons/shortege_Icon.png", scale: 2),
+                              SizedBox(
+                                width: 4,
                               ),
                               Text_Widget(
                                 text: "Shortage",
-                                fontSize: width / 90,
-                                fontweight: FontWeight.w600,
-                                color: black1111,
-                              ),
+                                fontSize: 14,
+                                color: black0000,
+                                fontweight: FontWeight.w500,
+                              )
                             ],
                           ),
                           SizedBox(
-                            height: 15,
+                            height: 16,
                           ),
-                          Container(
-                            padding:
-                                EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            width: width / 2.4,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                color: redD0CA),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                  width: width / 8,
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      color: whiteFFFF),
-                                  child: Text_Widget(
-                                    textAlign: TextAlign.center,
-                                    text: "5 Gallon Bottle 3",
-                                    fontSize: width / 90,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
+                          Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
+                              ? Text_Widget(
+                            text: "No shortage items available",
+                            fontSize: 14,
+                            color: Colors.grey,
+                            fontweight: FontWeight.w400,
+                          )
+                              : Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            children: Provider.of<DriverProvider>(context).shortageItems.map((item) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Color.fromARGB(255, 255, 232, 229),
                                 ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                  width: width / 8,
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      color: whiteFFFF),
-                                  child: Text_Widget(
-                                    textAlign: TextAlign.center,
-                                    text: "Dispenser 1",
-                                    fontSize: width / 90,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
+                                child: Text_Widget(
+                                  text: "${item['name']} : ${item['count']}",
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                  fontweight: FontWeight.w500,
                                 ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                  width: width / 8,
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      color: whiteFFFF),
-                                  child: Text_Widget(
-                                    textAlign: TextAlign.center,
-                                    text: "330 ml 5",
-                                    fontSize: width / 90,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              );
+                            }).toList(),
                           ),
                           SizedBox(
                             height: 20,
@@ -620,6 +595,150 @@ class Bottlestatus_Web extends StatelessWidget {
           )
         ],
       ),
+    );
+  }
+}
+
+
+
+
+class SpecialOrderRequestForStoreOperator extends StatelessWidget {
+  const SpecialOrderRequestForStoreOperator(
+      {super.key, this.backgroundColor, this.itemBackgroundColor});
+  final Color? backgroundColor;
+  final Color? itemBackgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<DbProviderForStoreOperator>(
+      builder: (context, provider, child) {
+        // Show loading indicator while fetching data
+        if (provider.isLoadingSpecialOrders) {
+          return Column(
+            children: [
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/icons/specialOrderRequestIcon2.png',
+                    scale: 4,
+                  ),
+                  sizedBoxWT3,
+                  Text_Widget(
+                    text: "Special Order Request",
+                    fontSize: 14,
+                    fontweight: wt600,
+                  )
+                ],
+              ),
+              sizedBoxHT10,
+              Center(child: CircularProgressIndicator()),
+            ],
+          );
+        }
+
+        // Show message when no data is available
+        if (provider.specialOrderItems.isEmpty) {
+          return Column(
+            children: [
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/icons/specialOrderRequestIcon2.png',
+                    scale: 4,
+                  ),
+                  sizedBoxWT3,
+                  Text_Widget(
+                    text: "Special Order Request",
+                    fontSize: 14,
+                    fontweight: wt600,
+                  )
+                ],
+              ),
+              sizedBoxHT10,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                margin: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: backgroundColor ?? greenFFBA,
+                ),
+                child: Center(
+                  child: Text_Widget(
+                    text: "No special orders for this route",
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+
+
+        return Column(
+          children: [
+            Row(
+              children: [
+                Image.asset(
+                  'assets/icons/specialOrderRequestIcon2.png',
+                  scale: 4,
+                ),
+                sizedBoxWT3,
+                Text_Widget(
+                  text: "Special Order Request",
+                  fontSize: 14,
+                  fontweight: wt600,
+                )
+              ],
+            ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: backgroundColor ?? greenFFBA,
+              ),
+              child: provider.specialOrderItems.isEmpty
+                  ? Center(
+                child: Text_Widget(
+                  text: "No special orders found",
+                  fontSize: 14,
+                ),
+              )
+                  : Wrap(
+                spacing: 6.5,
+                children: provider.specialOrderItems.map((item) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: itemBackgroundColor ?? whiteFFFF,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(
+                            item["icons"],
+                            scale: 6,
+                          ),
+                          Text_Widget(
+                            fontSize: font14,
+                            text: '  ${item["label"]} : ${item["count"]}',
+                            fontweight: wt500,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

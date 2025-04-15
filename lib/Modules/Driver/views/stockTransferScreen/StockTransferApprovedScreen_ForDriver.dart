@@ -849,9 +849,11 @@ class HorizontalCalendar extends StatefulWidget {
 }
 
 class _HorizontalCalendarState extends State<HorizontalCalendar> {
-  DateTime? selectedDate = null; // Explicitly set to null - no default selection
+
   DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
   final ScrollController _scrollController = ScrollController();
+
+  DateTime? selectedDate = DateTime.now();
 
   List<DateTime> generateDateList(DateTime month) {
     int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
@@ -865,7 +867,10 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentDate();
-      // No default date selection here
+
+      if (widget.onDateSelected != null) {
+        widget.onDateSelected!(selectedDate);
+      }
     });
   }
 

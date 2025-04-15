@@ -2,12 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Store Operator/Provider/StoreOperator_provider.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../Controllers/dbProviderForStoreManager.dart';
@@ -556,66 +558,83 @@ class RouteListManager extends StatelessWidget {
                         itemCount: filteredList.length,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
+
                         final item = value3.storeManagerAprovePendingListRoute[index];
                         final String status = item.transferStatus ?? "";
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: InkWell(
-                            onTap: () {
-                              value3.setSelectedRouteee(item);
+                          child: Consumer<DbProviderForStoreOperator>(
+                            builder: (context2,value4,child) {
+                              return InkWell(
+                                onTap: () {
+                                  value3.setSelectedRouteee(item);
+                                  // print("Route data: ${item.toString()}");
+                                  // print("Route Number: ${item.routeNumber}");
+                                  if (item.routeNumber != null) {
+                                    String routeNumber = item.routeNumber ?? "";
+                                    // print("Passing Route Number: $routeNumber");
+                                    value4. fetchDamageDataForOperator(routeNumber);
+                                    value4.getOperatorSpecialOrders(routeNumber);
+                                    value4.getExcessShortageData(routeNumber);
 
-                              if (status == "Closed") {
-                                value2.showDailyClosingPage();
-                              } else {
-                                value2.showRouteBottleStoreWebScreen();
-                              }
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
-                              height: 48,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x0F000000),
-                                    offset: Offset(0, 1),
-                                    blurRadius: 16,
-                                    spreadRadius: 0,
+                                  } else {
+
+                                  }
+
+                                  if (status == "Closed") {
+                                    value2.showDailyClosingPage();
+                                  } else {
+                                    value2.showRouteBottleStoreWebScreen();
+                                  }
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
+                                  height: 48,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x0F000000),
+                                        offset: Offset(0, 1),
+                                        blurRadius: 16,
+                                        spreadRadius: 0,
+                                      ),
+                                    ],
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                ],
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: const Color(0x26008ED0),
-                                    child: Image.asset(
-                                      "assets/icons/route-03New.png",
-                                      scale: 4,
-                                      color: black0000,
-                                    ),
+                                  child: Row(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 14,
+                                        backgroundColor: const Color(0x26008ED0),
+                                        child: Image.asset(
+                                          "assets/icons/route-03New.png",
+                                          scale: 4,
+                                          color: black0000,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text_Widget(
+                                        text: item.routeNumber.toString(),
+                                        fontSize: font14,
+                                        fontweight: FontWeight.w500,
+                                      ),
+                                      const Spacer(),
+                                      Text_Widget(
+                                        text: item.transferStatus.toString(),
+                                        fontSize: font12,
+                                        fontweight: FontWeight.w600,
+                                        color: item.transferStatus == "Closed"
+                                            ? const Color(0xFF00B315)
+                                            : const Color(0xFFFF9500),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: item.routeNumber.toString(),
-                                    fontSize: font14,
-                                    fontweight: FontWeight.w500,
-                                  ),
-                                  const Spacer(),
-                                  Text_Widget(
-                                    text: item.transferStatus.toString(),
-                                    fontSize: font12,
-                                    fontweight: FontWeight.w600,
-                                    color: item.transferStatus == "Closed"
-                                        ? const Color(0xFF00B315)
-                                        : const Color(0xFFFF9500),
-                                  ),
-                                ],
-                              ),
-                            ),
+                                ),
+                              );
+                            }
                           ),
                         );
                       },

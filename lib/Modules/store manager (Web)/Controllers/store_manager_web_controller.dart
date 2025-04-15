@@ -2297,7 +2297,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending", "Closed"])
+          .where('TRANSFER_STATUS', whereIn: ["Pending", "Approved", "Closed"])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
           .where('TRANSFER_TO', isEqualTo: "Route")
