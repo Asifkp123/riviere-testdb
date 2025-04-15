@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Driver/Dialogs/model/modelClass.dart';
 import '../../Sales Executive/views/navBar/bottomNavigation_Widget.dart';
 import '../modals/class.dart';
 import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
@@ -4902,10 +4903,187 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  List<Map<String, dynamic>> specialOrderItems = [];
+  List<SpecialOrderModelClass> specialOrderList = [];
+  bool isLoadingSpecialOrders = false;
+
+  Future<void> getOperatorSpecialOrders(String routeNo) async {
+    try {
+      isLoadingSpecialOrders = true;
+      notifyListeners();
+
+      specialOrderItems = [];
+      specialOrderList = [];
 
 
 
 
+      final db = FirebaseFirestore.instance;
 
+      DateTime now = DateTime.now();
+      DateTime today = DateTime(now.year, now.month, now.day);
+      DateTime tomorrow = today.add(Duration(days: 1));
+
+      QuerySnapshot querySnapshot = await db
+          .collection("SPECIAL_ORDER_REQUEST")
+          .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
+          .where('VIEW_DATE', isLessThan: tomorrow)
+          .where("ROUTE_NUMBER", arrayContains: routeNo)
+          .get();
+
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        SpecialOrderModelClass orderModel = SpecialOrderModelClass.fromFirestore(doc.id, data);
+        specialOrderList.add(orderModel);
+
+        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (filledBottles > 0) {
+          specialOrderItems.add({
+            'label': '5 Gallon Bottle',
+            'count': filledBottles,
+            'icons': 'assets/manual pump.png'
+          });
+        }
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        for (var product in otherProducts) {
+          specialOrderItems.add({
+            'label': product['productName'],
+            'count': product['quantity'],
+            'icons': 'assets/manual pump.png'
+          });
+        }
+      }
+
+      isLoadingSpecialOrders = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingSpecialOrders = false;
+      notifyListeners();
+      print("Error fetching special orders: $e");
+    }
+  }
+
+  int _totalFilledDamage = 0;
+  int _totalEmptyDamage = 0;
+  int _totalDamagedCount = 0;
+
+
+  int get totalFilledDamage => _totalFilledDamage;
+  int get totalEmptyDamage => _totalEmptyDamage;
+  int get totalDamagedCount => _totalDamagedCount;
+
+  Future<void> fetchDamageDataForOperator(String routeNumber) async {
+    try {
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_NUMBER", arrayContains: routeNumber)
+          .get();
+
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+
+      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+
+
+      _totalFilledDamage = totalFilledDamage;
+      _totalEmptyDamage = totalEmptyDamage;
+      _totalDamagedCount = totalDamagedBottles;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching damage data for operator: $e");
+    }
+  }
+
+
+  List<Map<String, dynamic>> shortageItems = [];
+  List<Map<String, dynamic>> excessItems = [];
+  bool isLoadingExcessShortage = false;
+
+  Future<void> getExcessShortageData(String route) async {
+    try {
+      isLoadingExcessShortage = true;
+      notifyListeners();
+
+      shortageItems = [];
+      excessItems = [];
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      final db = FirebaseFirestore.instance;
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_NUMBER", arrayContains: route)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "Excess";
+
+        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (filledBottles > 0) {
+          Map<String, dynamic> item = {
+            'name': '5 Gallon Bottle',
+            'count': filledBottles
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        for (var product in otherProducts) {
+          Map<String, dynamic> item = {
+            'name': product['productName'],
+            'count': product['quantity']
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+      }
+
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching excess/shortage data: $error");
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    }
+  }
 
 }

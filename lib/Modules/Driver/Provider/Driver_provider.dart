@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Salesman/models/buildingDataModel.dart';
 import '../../Store Operator/modals/class.dart';
+import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
 
 class DriverProvider with ChangeNotifier {
@@ -29,6 +30,10 @@ class DriverProvider with ChangeNotifier {
     getStockTransferApproved();
     // fetchStockTransferData();
     getAllProductsNameForReport();
+    reloadStockTransferDataLists();
+    fetchDamageData();
+    getSpecialOrders();
+    getExcessShortageData();
 
   }
 
@@ -2715,8 +2720,8 @@ class DriverProvider with ChangeNotifier {
       QuerySnapshot allPendingSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          // .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('ADDED_BY_TYPE', whereIn:["Driver","Store Operator","Store Manager"])
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
           .get();
@@ -2879,7 +2884,7 @@ class DriverProvider with ChangeNotifier {
 
 // date filter using only APPROVED_DATE ..........
 
-  void filterApprovedListsByDate(DateTime selectedDate) {
+  void filterApprovedListsByDate(DateTime selectedDate) async {
 
     filteredApprovedLoadedList = [];
     filteredApprovedUnloadedList = [];
@@ -2924,7 +2929,7 @@ class DriverProvider with ChangeNotifier {
     }).toList();
 
 
-
+    await getStockTransferApproved(filterDate: selectedDate);
     notifyListeners();
   }
 
@@ -3330,7 +3335,7 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> approvedUnloadedList = [];
   List<StockTransferClass> approvedLoadedAndUnloadedList = [];
 
-  Future<void> getStockTransferApproved() async {
+  Future<void> getStockTransferApproved({DateTime? filterDate}) async {
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
         await loadSavedData();
@@ -3342,15 +3347,15 @@ class DriverProvider with ChangeNotifier {
 
       String routeNumber = currentStaffDetails!.staffRoute[0].trim();
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime selectedDay = filterDate ?? DateTime.now();
+      DateTime firstDate = DateTime(selectedDay.year, selectedDay.month, selectedDay.day);
+      DateTime endDate = DateTime(selectedDay.year, selectedDay.month, selectedDay.day, 23, 59, 59);
 
       QuerySnapshot allApprovedSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          // .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .get();
 
@@ -3851,7 +3856,7 @@ class DriverProvider with ChangeNotifier {
 
       routes = routes.map((route) => route.trim()).toList();
 
-      print("Current route: $currentRoute");
+      // print("Current route: $currentRoute");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -4166,44 +4171,44 @@ class DriverProvider with ChangeNotifier {
 
   // shortage ....
 
-  List<Map<String, dynamic>> _shortageItems = [];
-
-  List<Map<String, dynamic>> get shortageItems => _shortageItems;
-  void addShortageItem(String name, int count) {
-    final existingIndex =
-        _shortageItems.indexWhere((item) => item['name'] == name);
-    if (existingIndex != -1) {
-      _shortageItems[existingIndex]['count'] += count;
-    } else {
-      _shortageItems.add({'name': name, 'count': count});
-    }
-    notifyListeners();
-  }
-
-  Future<void> submitShortageToFirebase() async {
-    if (_shortageItems.isEmpty) return;
-
-    final CollectionReference shortageRef =
-        FirebaseFirestore.instance.collection('shortages');
-
-    for (var item in _shortageItems) {
-      QuerySnapshot query =
-          await shortageRef.where('name', isEqualTo: item['name']).get();
-
-      if (query.docs.isNotEmpty) {
-        // If item exists, update the count
-        await shortageRef
-            .doc(query.docs.first.id)
-            .update({'count': FieldValue.increment(item['count'])});
-      } else {
-        // If item does not exist, add new
-        await shortageRef.add(item);
-      }
-    }
-
-    _shortageItems.clear();
-    notifyListeners();
-  }
+  // List<Map<String, dynamic>> _shortageItems = [];
+  //
+  // List<Map<String, dynamic>> get shortageItems => _shortageItems;
+  // void addShortageItem(String name, int count) {
+  //   final existingIndex =
+  //       _shortageItems.indexWhere((item) => item['name'] == name);
+  //   if (existingIndex != -1) {
+  //     _shortageItems[existingIndex]['count'] += count;
+  //   } else {
+  //     _shortageItems.add({'name': name, 'count': count});
+  //   }
+  //   notifyListeners();
+  // }
+  //
+  // Future<void> submitShortageToFirebase() async {
+  //   if (_shortageItems.isEmpty) return;
+  //
+  //   final CollectionReference shortageRef =
+  //       FirebaseFirestore.instance.collection('shortages');
+  //
+  //   for (var item in _shortageItems) {
+  //     QuerySnapshot query =
+  //         await shortageRef.where('name', isEqualTo: item['name']).get();
+  //
+  //     if (query.docs.isNotEmpty) {
+  //       // If item exists, update the count
+  //       await shortageRef
+  //           .doc(query.docs.first.id)
+  //           .update({'count': FieldValue.increment(item['count'])});
+  //     } else {
+  //       // If item does not exist, add new
+  //       await shortageRef.add(item);
+  //     }
+  //   }
+  //
+  //   _shortageItems.clear();
+  //   notifyListeners();
+  // }
 
 // controllers ........
   TextEditingController loadingFiveGallonBottleController =
@@ -5026,4 +5031,389 @@ class DriverProvider with ChangeNotifier {
   }
 
 
-}
+  /// Special Order Request ........
+
+  List<LoadedClass> productList = [];
+
+  Future<void> reloadStockTransferDataLists() async {
+    try {
+      productList.clear();
+
+      var productData = await db.collection("PRODUCTS").get();
+
+      for (var doc in productData.docs) {
+        Map<String, dynamic> productMap = doc.data();
+
+        LoadedClass loadedProduct = LoadedClass(
+          productId: productMap['PRODUCT_ID'] ?? '',
+          productName: productMap['PRODUCT_NAME'] ?? '',
+          productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          quantity: 0,
+        );
+
+        productList.add(loadedProduct);
+      }
+
+      notifyListeners();
+    } catch (error) {
+      print("Stock Transfer error : $error");
+    }
+  }
+
+  // add Special Order .......
+  Future<void> addSpecialRequest() async {
+    String id = DateTime.now().millisecondsSinceEpoch.toString();
+    String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    List<LoadedClass> petBottlesWithQuantity = loadingList
+        .where((product) =>
+    product.productCategory == "Pet Bottles" &&
+        product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
+
+    List<LoadedClass> accessoriesWithQuantity = productList
+        .where((product) =>
+    product.productCategory == "Accessories" &&
+        product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
+
+    List<Map<String, dynamic>> loadedProducts = [];
+
+
+    for (var product in petBottlesWithQuantity) {
+      int quantityToTransfer = int.parse(product.controller.text);
+      loadedProducts.add({
+        'productName': product.productName,
+        'productCategory': product.productCategory,
+        'productId': product.productId,
+        'quantity': quantityToTransfer,
+        'transferId': transferId,
+      });
+    }
+
+    // Add accessories
+    for (var product in accessoriesWithQuantity) {
+      int quantityToTransfer = int.parse(product.controller.text);
+      loadedProducts.add({
+        'productName': product.productName,
+        'productCategory': product.productCategory,
+        'productId': product.productId,
+        'quantity': quantityToTransfer,
+        'transferId': transferId,
+      });
+    }
+
+
+    if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
+
+      DateTime now = DateTime.now();
+      DateTime forOperator = DateTime(now.year, now.month, now.day + 1);
+
+
+      Map<String, dynamic> orderDate = {
+        "ID": id,
+        "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+        "ROUTE_ID": currentStaffDetails?.staffRouteId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "OTHER_PRODUCTS": loadedProducts,
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "ADDED_DATE": now,
+        "VIEW_DATE": forOperator,
+        "FILLED_FIVE_GALLON_BOTTLE":
+        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+      };
+
+      db.collection("SPECIAL_ORDER_REQUEST").doc(id).set(orderDate);
+      await getSpecialOrders();
+      notifyListeners();
+    }
+  }
+
+
+  List<Map<String, dynamic>> specialOrderItems = [];
+  List<SpecialOrderModelClass> specialOrderList = [];
+  bool isLoadingSpecialOrders = false;
+
+  Future<void> getSpecialOrders() async {
+    try {
+      isLoadingSpecialOrders = true;
+      notifyListeners();
+
+      specialOrderItems = [];
+      specialOrderList = [];
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      final db = FirebaseFirestore.instance;
+      QuerySnapshot querySnapshot = await db
+          .collection("SPECIAL_ORDER_REQUEST")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+        SpecialOrderModelClass orderModel = SpecialOrderModelClass.fromFirestore(doc.id, data);
+        specialOrderList.add(orderModel);
+
+
+        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (filledBottles > 0) {
+          specialOrderItems.add({
+            'label': '5 Gallon Bottle',
+            'count': filledBottles
+          });
+        }
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        for (var product in otherProducts) {
+          specialOrderItems.add({
+            'label': product['productName'],
+            'count': product['quantity']
+          });
+        }
+      }
+
+      isLoadingSpecialOrders = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching special orders: $error");
+      isLoadingSpecialOrders = false;
+      notifyListeners();
+    }
+  }
+
+// addDamage ........
+  int _totalDamagedCount = 0;
+
+  int get totalDamagedCount => _totalDamagedCount;
+
+  Future<void> addDamage() async {
+    String id = DateTime.now().millisecondsSinceEpoch.toString();
+
+    int filledFiveGallonCount = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+    int emptyFiveGallonCount = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+
+    if (filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
+      DateTime now = DateTime.now();
+
+      Map<String, dynamic> damageData = {
+        "ID": id,
+        "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+        "ROUTE_ID": currentStaffDetails?.staffRouteId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "ADDED_DATE": now,
+        "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
+        "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+      };
+
+      await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+      await fetchDamageData();
+
+      loadingFiveGallonBottleController.clear();
+      loadedEmptyFiveGallonBottleController.clear();
+
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> fetchDamageData() async {
+    try {
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+
+      _totalDamagedCount = totalDamagedBottles;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching damage data $e");
+    }
+  }
+
+
+
+
+  // add Shortege ....................
+
+  String _selectedExcessShortageTab = "Shortage";
+
+  List<Map<String, dynamic>> shortageItems = [];
+  List<Map<String, dynamic>> excessItems = [];
+  bool isLoadingExcessShortage = false;
+
+  String get selectedExcessShortageTab => _selectedExcessShortageTab;
+
+  void setExcessShortageTab(String tab) {
+    _selectedExcessShortageTab = tab;
+    notifyListeners();
+  }
+
+  Future<void> addExcessOrShortage() async {
+    String id = DateTime.now().millisecondsSinceEpoch.toString();
+    String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    List<LoadedClass> petBottlesWithQuantity = loadingList
+        .where((product) =>
+    product.productCategory == "Pet Bottles" &&
+        product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
+
+    List<LoadedClass> accessoriesWithQuantity = productList
+        .where((product) =>
+    product.productCategory == "Accessories" &&
+        product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
+
+    List<Map<String, dynamic>> loadedProducts = [];
+
+    for (var product in petBottlesWithQuantity) {
+      int quantityToTransfer = int.parse(product.controller.text);
+      loadedProducts.add({
+        'productName': product.productName,
+        'productCategory': product.productCategory,
+        'productId': product.productId,
+        'quantity': quantityToTransfer,
+        'transferId': transferId,
+      });
+    }
+
+    // Add accessories
+    for (var product in accessoriesWithQuantity) {
+      int quantityToTransfer = int.parse(product.controller.text);
+      loadedProducts.add({
+        'productName': product.productName,
+        'productCategory': product.productCategory,
+        'productId': product.productId,
+        'quantity': quantityToTransfer,
+        'transferId': transferId,
+      });
+    }
+
+    if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
+      DateTime now = DateTime.now();
+
+      Map<String, dynamic> orderData = {
+        "ID": id,
+        "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+        "ROUTE_ID": currentStaffDetails?.staffRouteId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "OTHER_PRODUCTS": loadedProducts,
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "ADDED_DATE": now,
+        "FILLED_FIVE_GALLON_BOTTLE":
+        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+        "TYPE": _selectedExcessShortageTab,
+      };
+
+      await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderData);
+      await getExcessShortageData();
+      notifyListeners();
+    }
+  }
+
+  Future<void> getExcessShortageData() async {
+    try {
+      isLoadingExcessShortage = true;
+      notifyListeners();
+
+      shortageItems = [];
+      excessItems = [];
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      final db = FirebaseFirestore.instance;
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "Excess";
+
+        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (filledBottles > 0) {
+          Map<String, dynamic> item = {
+            'name': '5 Gallon Bottle',
+            'count': filledBottles
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        for (var product in otherProducts) {
+          Map<String, dynamic> item = {
+            'name': product['productName'],
+            'count': product['quantity']
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+      }
+
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching excess/shortage data: $error");
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    }
+  }
+  }
