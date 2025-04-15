@@ -2366,6 +2366,7 @@ clearExtraAgreementControllers(){
    List<AdvanceSearchRoomModel>filterRouteRoomNumbersList=[];
 
    void filterBuildingFloors(String buildingId) {
+     advancedSearchList.clear();
      floorSearchCt.clear();
      roomSearchCt.clear();
      filterRouteRoomNumbersList.clear();

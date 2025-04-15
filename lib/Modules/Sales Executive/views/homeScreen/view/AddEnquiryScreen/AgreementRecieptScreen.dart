@@ -276,7 +276,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             ),
                                                           ),
                                                           Text(
-                                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber}",
+                                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
                                                             style: GoogleFonts
                                                                 .inter(
                                                               fontSize: 8,
@@ -772,7 +772,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber}",
+                                                  "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 8,
                                                     color: Colors.black,
@@ -1178,7 +1178,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                   final pdfBytes = await (isInvoice
                                     ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
                                     customerName: customerData.customerName,
-                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber}',
+                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
                                     buildingName: customerData.buildingName,
                                     buildingNumber: customerData.buildingNumber,
                                     floorNumber: customerData.floor,
@@ -1198,7 +1198,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                   )
                                       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
                                     customerName: customerData.customerName,
-                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber}',
+                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
                                     buildingName: customerData.buildingName,
                                     buildingNumber: customerData.buildingNumber,
                                     floorNumber: customerData.floor,

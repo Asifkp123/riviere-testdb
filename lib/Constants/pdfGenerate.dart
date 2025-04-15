@@ -308,7 +308,7 @@ class AgreementPDFGenerator {
                         pw.Image(pw.MemoryImage(logoImage), width: 50),
                         pw.SizedBox(height: 2),
                         pw.Text(
-                          'Riviere-Mineral-Water',
+                          'Mineral-Water',
                           style: pw.TextStyle(font: fontMedium, fontSize: 8),
                         ),
                         pw.Text(

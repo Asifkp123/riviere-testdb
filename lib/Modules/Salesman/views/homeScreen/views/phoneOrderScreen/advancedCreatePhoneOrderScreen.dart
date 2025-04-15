@@ -47,6 +47,9 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: ListView(
           children: [
+            const SizedBox(
+              height: 12,
+            ),
             Consumer<SalesManProvider>(
               builder: (context45, salesmanPro, child) {
                 return Autocomplete<AdvanceSearchModel>(

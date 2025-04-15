@@ -932,7 +932,7 @@ if(addedType=="Continue"){
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
-      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase());
+      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
         HashMap<String, Object> addMap = HashMap();
         String floorId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -956,7 +956,7 @@ if(addedType=="Continue"){
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1222,11 +1222,11 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
-      print('customerId is snackbar  '+customerId);
+      print('customerId is snackbar  $customerId');
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
-      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase());
+      bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
         HashMap<String, Object> addMap = HashMap();
         String floorId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1250,7 +1250,7 @@ if(fromWhere == "NEW"){
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1327,16 +1327,19 @@ if(fromWhere == "NEW"){
   }
 
 
-  Future<bool> checkFloorNumberExist(String floorNumber) async {
+  Future<bool> checkFloorNumberExist(String floorNumber,String buildingId) async {
     final snapshot = await db
         .collection('FLOOR_NUMBERS')
+        .where('BUILDING_ID', isEqualTo: buildingId)
         .where('FLOOR', isEqualTo: floorNumber)
         .get();
     return snapshot.docs.isNotEmpty;
   }
-  Future<bool> checkRoomNumberExist(String roomNumber) async {
+  Future<bool> checkRoomNumberExist(String roomNumber,String buildingId,String floorNumber) async {
     final snapshot = await db
         .collection('ROOM_NUMBERS')
+        .where('BUILDING_ID', isEqualTo: buildingId)
+        .where('FLOOR', isEqualTo: floorNumber)
         .where('ROOM_NUMBER', isEqualTo: roomNumber)
         .get();
     return snapshot.docs.isNotEmpty;
