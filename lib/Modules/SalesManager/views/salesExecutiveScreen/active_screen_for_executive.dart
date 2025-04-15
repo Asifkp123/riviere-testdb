@@ -39,6 +39,8 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                     staffEMPID: item.staffEmployeeId,
                     staffId: item.staffId,
                     status: item.staffId,
+                      staffLatitude:item.stafflatitude,
+                      staffLongitude:item.stafflongitude,
                   ), context);
                 },
                 child: Container(
@@ -133,15 +135,15 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                                             ),
                                           ),
                                           sizedBoxWT3,
-                                          const Text_Widget(
-                                            text: "055 7483347",
+                                           Text_Widget(
+                                            text:item.staffPhoneNumber,
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: grey5454,
                                           ),
                                           sizedBoxWT3,
                                            Text_Widget(
-                                            text: "EID ${item.staffEmiratesId}",
+                                            text: "EMIRATE ID ${item.staffEmiratesId}",
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: grey5454,
