@@ -203,7 +203,7 @@ for(var element in filterSalesByCardList){
     salesReportListForSalesman.clear();
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("STATUS", isEqualTo: "ACTIVE").where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true)
         .get().then((value) {
       if (value.docs.isNotEmpty) {
