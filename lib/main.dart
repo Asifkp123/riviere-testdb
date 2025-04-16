@@ -422,16 +422,10 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            // home: LoginScreen(),
-            // home: LoopScreen(),
-            // home: LoginScreenForDriver(addedById: '',),
-            // home: SplashScreenForSalesMan(),
-            // home: SalesManagerNavBarScreen(),
             // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-            // home: SplashScreen(),
+            home: SplashScreen(),
             // home: SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
-            home: SalesManagerNavBarScreen(addedById: '',addedByName: '',addedByPhone: '',salesmanRegion:'',),
             // home: SplashScreenForDriver(),
             // home: HomeScreenForAdmin(),
 
