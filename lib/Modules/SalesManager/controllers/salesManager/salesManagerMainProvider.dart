@@ -1719,6 +1719,11 @@ fetchCancelledDsr(var startDate,var endDate) async {
       .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
       .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
   if(querySnapshot.docs.isNotEmpty){
+    for(var element in querySnapshot.docs){
+      Map<dynamic,dynamic>map=element.data();
+      // cancelledDsrList.add(CancelledModel(cancelReason: cancelReason, cancelType: cancelType, cancelDate: cancelDate, status: status));
+
+    }
 
   }
 
