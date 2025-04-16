@@ -429,11 +429,11 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
             // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
-            home: SplashScreenForStoreOperator(),
+            // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
           );
         });
   }

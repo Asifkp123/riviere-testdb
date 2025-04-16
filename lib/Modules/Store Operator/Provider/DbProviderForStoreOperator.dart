@@ -2366,18 +2366,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
         } else if (transferType == "UNLOADED") {
-          int unloadedFiveGallon =
-              int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ??
-                  0;
-          int unloadedEmptyFiveGallon =
-              int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int unloadedFiveGallon = int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
-          totalFiveGallon -= unloadedFiveGallon;
-          totalEmptyFiveGallon -= unloadedEmptyFiveGallon;
-
-          // Track total unloaded quantities (for reference)
           totalUnloadedFiveGallon += unloadedFiveGallon;
           totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
+
 
           // Add to UI lists
           if (unloadedFiveGallon > 0) {
@@ -2828,6 +2822,402 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<UnloadedClass> routeUnloadedList = [];
 
 
+  // Future<void> getStockTransferForRouteStock(String routeNumber) async {
+  //   try {
+  //     _stockTransferDataForRoute = StockTransferClass(
+  //       fiveGallonBottle: 0,
+  //       emptyFiveGallonBottle: 0,
+  //       unloadedFiveGallonBottle: 0,
+  //       unloadedEmptyFiveGallonBottle: 0,
+  //     );
+  //     isLoading = true;
+  //     print("Starting to fetch data for route: $routeNumber");
+  //
+  //     routeLoadingList.clear();
+  //     routeUnloadedList.clear();
+  //     fiveGallonLoadingListForRoute.clear();
+  //     fiveGallonUnloadingListForRoute.clear();
+  //     petBottlesLoadingListForRoute.clear();
+  //     petBottlesUnloadingListForRoute.clear();
+  //     accessoriesLoadingListForRoute.clear();
+  //     accessoriesUnloadingListForRoute.clear();
+  //     petBottlesBalanceListForRoute.clear();
+  //     accessoriesBalanceListForRoute.clear();
+  //     petBottlesBalanceListUIForRoute.clear();
+  //     accessoriesBalanceListUIForRoute.clear();
+  //     notifyListeners();
+  //
+  //
+  // DateTime day = DateTime.now();
+  // DateTime firstDate = DateTime(day.year, day.month, day.day);
+  // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     var querySnapshot = await db
+  //         .collection("STOCK_TRANSFER")
+  //         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+  //         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"]).get();
+  //
+  //     print("Query returned ${querySnapshot.docs.length} documents");
+  //
+  //     if (querySnapshot.docs.isEmpty) {
+  //       print("No stock transfer data found for route: $routeNumber");
+  //       isLoading = false;
+  //       notifyListeners();
+  //       return;
+  //     }
+  //
+  //     int totalFiveGallon = 0;
+  //     int totalEmptyFiveGallon = 0;
+  //     int totalUnloadedFiveGallon = 0;
+  //     int totalUnloadedEmptyFiveGallon = 0;
+  //
+  //     Map<String, int> petBottleLoaded = {};
+  //     Map<String, int> accessoriesLoaded = {};
+  //     Map<String, int> petBottleUnloaded = {};
+  //     Map<String, int> accessoriesUnloaded = {};
+  //
+  //     // Process each document
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
+  //       String transferId = docData["TRANSFER_ID"] ?? "";
+  //       String transferType = docData["TRANSFER_TYPE"] ?? "";
+  //
+  //       // Process five gallon bottles
+  //       if (transferType == "LOADED") {
+  //         int loadedFiveGallon =
+  //             int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ??
+  //                 0;
+  //         int loadedEmptyFiveGallon =
+  //             int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+  //
+  //         totalFiveGallon += loadedFiveGallon;
+  //         totalEmptyFiveGallon += loadedEmptyFiveGallon;
+  //
+  //         // Add to UI lists
+  //         if (loadedFiveGallon > 0) {
+  //           fiveGallonLoadingListForRoute.add({
+  //             'productName': "Five Gallon Bottle",
+  //             'quantity': loadedFiveGallon,
+  //             'transferType': 'LOADED',
+  //             'transferId': transferId
+  //           });
+  //         }
+  //
+  //         if (loadedEmptyFiveGallon > 0) {
+  //           fiveGallonLoadingListForRoute.add({
+  //             'productName': "Empty Five Gallon",
+  //             'quantity': loadedEmptyFiveGallon,
+  //             'transferType': 'LOADED',
+  //             'isEmpty': true,
+  //             'transferId': transferId
+  //           });
+  //         }
+  //
+  //         // Process PET bottles and accessories for LOADED
+  //         var otherProducts = docData["OTHER_PRODUCTS"];
+  //         if (otherProducts is List) {
+  //           for (var product in otherProducts) {
+  //             if (product is Map) {
+  //               String category = product["productCategory"] ?? "";
+  //               String productName = product["productName"] ?? "";
+  //               int quantity = product["quantity"] ?? 0;
+  //
+  //               if (category.toLowerCase() == "pet bottles") {
+  //                 // Add to loaded pet bottles map
+  //                 petBottleLoaded[productName] =
+  //                     (petBottleLoaded[productName] ?? 0) + quantity;
+  //
+  //                 // Add to UI loading list
+  //                 routeLoadingList.add(LoadedClass(
+  //                     productId: product["productId"] ?? "",
+  //                     productName: productName,
+  //                     productCategory: "Pet Bottles",
+  //                     quantity: quantity,
+  //                     transferType: "LOADED",
+  //                     transferId: transferId));
+  //
+  //                 // Add to pet bottles loading list
+  //                 petBottlesLoadingListForRoute.add({
+  //                   'productId': product["productId"] ?? "",
+  //                   'productName': productName,
+  //                   'quantity': quantity,
+  //                   'transferType': 'LOADED',
+  //                   'transferId': transferId
+  //                 });
+  //               } else if (category.toLowerCase() == "accessories") {
+  //                 // Add to loaded accessories map
+  //                 accessoriesLoaded[productName] =
+  //                     (accessoriesLoaded[productName] ?? 0) + quantity;
+  //
+  //                 // Add to UI loading list
+  //                 routeLoadingList.add(LoadedClass(
+  //                     productId: product["productId"] ?? "",
+  //                     productName: productName,
+  //                     productCategory: "Accessories",
+  //                     quantity: quantity,
+  //                     transferType: "LOADED",
+  //                     transferId: transferId));
+  //
+  //                 // Add to accessories loading list
+  //                 accessoriesLoadingListForRoute.add({
+  //                   'productId': product["productId"] ?? "",
+  //                   'productName': productName,
+  //                   'quantity': quantity,
+  //                   'transferType': 'LOADED',
+  //                   'transferId': transferId
+  //                 });
+  //               }
+  //             }
+  //           }
+  //         }
+  //       } else if (transferType == "UNLOADED") {
+  //         int unloadedFiveGallon =
+  //             int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ??
+  //                 0;
+  //         int unloadedEmptyFiveGallon =
+  //             int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+  //
+  //         totalFiveGallon -= unloadedFiveGallon;
+  //         totalEmptyFiveGallon -= unloadedEmptyFiveGallon;
+  //
+  //         totalUnloadedFiveGallon += unloadedFiveGallon;
+  //         totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
+  //
+  //         // Add to UI lists
+  //         if (unloadedFiveGallon > 0) {
+  //           fiveGallonUnloadingListForRoute.add({
+  //             'productName': "Five Gallon Bottle",
+  //             'quantity': unloadedFiveGallon,
+  //             'transferType': 'UNLOADED',
+  //             'transferId': transferId
+  //           });
+  //         }
+  //
+  //         if (unloadedEmptyFiveGallon > 0) {
+  //           fiveGallonUnloadingListForRoute.add({
+  //             'productName': "Empty Five Gallon",
+  //             'quantity': unloadedEmptyFiveGallon,
+  //             'transferType': 'UNLOADED',
+  //             'isEmpty': true,
+  //             'transferId': transferId
+  //           });
+  //         }
+  //
+  //         // Process accessories and PET bottles for UNLOADED
+  //         var otherProducts = docData["OTHER_PRODUCTS"];
+  //         if (otherProducts is List) {
+  //           for (var product in otherProducts) {
+  //             if (product is Map) {
+  //               String category = product["productCategory"] ?? "";
+  //               String productName = product["productName"] ?? "";
+  //               int quantity = product["quantity"] ?? 0;
+  //
+  //               if (category.toLowerCase() == "pet bottles") {
+  //                 // FIXED: Add unloaded quantities for PET bottles (using positive values)
+  //                 petBottleUnloaded[productName] =
+  //                     (petBottleUnloaded[productName] ?? 0) + quantity;
+  //
+  //                 // Check if product already exists in unloading list
+  //                 var existingProductIndex = petBottlesUnloadingListForRoute
+  //                     .indexWhere((item) => item['productName'] == productName);
+  //
+  //                 if (existingProductIndex == -1) {
+  //                   // If product doesn't exist, add to unloading list
+  //                   petBottlesUnloadingListForRoute.add({
+  //                     'productId': product["productId"] ?? "",
+  //                     'productName': productName,
+  //                     'quantity': quantity,
+  //                     'transferType': 'UNLOADED',
+  //                     'transferId': transferId
+  //                   });
+  //
+  //                   routeUnloadedList.add(UnloadedClass(
+  //                       productId: product["productId"] ?? "",
+  //                       productName: productName,
+  //                       productCategory: "Pet Bottles",
+  //                       quantity: quantity,
+  //                       transferType: "UNLOADED",
+  //                       transferId: transferId));
+  //                 } else {
+  //                   // FIXED: If product exists, add its quantity instead of subtracting
+  //                   petBottlesUnloadingListForRoute[existingProductIndex]
+  //                       ['quantity'] += quantity;
+  //
+  //                   // Update UI unloaded list
+  //                   for (var i = 0; i < routeUnloadedList.length; i++) {
+  //                     if (routeUnloadedList[i].productName == productName) {
+  //                       routeUnloadedList[i].quantity += quantity;
+  //                       break;
+  //                     }
+  //                   }
+  //                 }
+  //               } else if (category.toLowerCase() == "accessories") {
+  //                 // FIXED: Add unloaded quantities for accessories (using positive values)
+  //                 accessoriesUnloaded[productName] =
+  //                     (accessoriesUnloaded[productName] ?? 0) + quantity;
+  //
+  //                 // Check if product already exists in unloading list
+  //                 var existingProductIndex = accessoriesUnloadingListForRoute
+  //                     .indexWhere((item) => item['productName'] == productName);
+  //
+  //                 if (existingProductIndex == -1) {
+  //                   // If product doesn't exist, add to unloading list
+  //                   accessoriesUnloadingListForRoute.add({
+  //                     'productId': product["productId"] ?? "",
+  //                     'productName': productName,
+  //                     'quantity': quantity,
+  //                     'transferType': 'UNLOADED',
+  //                     'transferId': transferId
+  //                   });
+  //
+  //                   routeUnloadedList.add(UnloadedClass(
+  //                       productId: product["productId"] ?? "",
+  //                       productName: productName,
+  //                       productCategory: "Accessories",
+  //                       quantity: quantity,
+  //                       transferType: "UNLOADED",
+  //                       transferId: transferId));
+  //                 } else {
+  //                   // FIXED: If product exists, add its quantity instead of subtracting
+  //                   accessoriesUnloadingListForRoute[existingProductIndex]
+  //                       ['quantity'] += quantity;
+  //
+  //                   // Update UI unloaded list
+  //                   for (var i = 0; i < routeUnloadedList.length; i++) {
+  //                     if (routeUnloadedList[i].productName == productName) {
+  //                       routeUnloadedList[i].quantity += quantity;
+  //                       break;
+  //                     }
+  //                   }
+  //                 }
+  //               }
+  //             }
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // Calculate balances for PET bottles
+  //     petBottleLoaded.forEach((productName, loadedQuantity) {
+  //       int unloadedQuantity = petBottleUnloaded[productName] ?? 0;
+  //       int balance = loadedQuantity - unloadedQuantity;
+  //
+  //       if (balance > 0) {
+  //         // Find product ID from one of the loaded items
+  //         String productId = "";
+  //         for (var item in petBottlesLoadingListForRoute) {
+  //           if (item['productName'] == productName) {
+  //             productId = item['productId'] ?? "";
+  //             break;
+  //           }
+  //         }
+  //
+  //         petBottlesBalanceListForRoute.add({
+  //           'productId': productId,
+  //           'productName': productName,
+  //           'quantity': balance,
+  //         });
+  //
+  //         petBottlesBalanceListUIForRoute.add(LoadedClass(
+  //             productId: productId,
+  //             productName: productName,
+  //             productCategory: "Pet Bottles",
+  //             quantity: balance,
+  //             transferType: "BALANCE"));
+  //       }
+  //     });
+  //
+  //     // Calculate balances for accessories
+  //     accessoriesLoaded.forEach((productName, loadedQuantity) {
+  //       int unloadedQuantity = accessoriesUnloaded[productName] ?? 0;
+  //       int balance = loadedQuantity - unloadedQuantity;
+  //
+  //       if (balance > 0) {
+  //         // Find product ID from one of the loaded items
+  //         String productId = "";
+  //         for (var item in accessoriesLoadingListForRoute) {
+  //           if (item['productName'] == productName) {
+  //             productId = item['productId'] ?? "";
+  //             break;
+  //           }
+  //         }
+  //
+  //         accessoriesBalanceListForRoute.add({
+  //           'productId': productId,
+  //           'productName': productName,
+  //           'quantity': balance,
+  //         });
+  //
+  //         accessoriesBalanceListUIForRoute.add(LoadedClass(
+  //             productId: productId,
+  //             productName: productName,
+  //             productCategory: "Accessories",
+  //             quantity: balance,
+  //             transferType: "BALANCE"));
+  //       }
+  //     });
+  //
+  //     // Set stock transfer data with totals
+  //     _stockTransferDataForRoute = StockTransferClass(
+  //       fiveGallonBottle: totalFiveGallon,
+  //       emptyFiveGallonBottle: totalEmptyFiveGallon,
+  //       unloadedFiveGallonBottle: totalUnloadedFiveGallon,
+  //       unloadedEmptyFiveGallonBottle: totalUnloadedEmptyFiveGallon,
+  //     );
+  //
+  //     // Store original data for reference
+  //     _originalLoadedDataForRoute = {
+  //       'fiveGallon': totalFiveGallon,
+  //       'emptyFiveGallon': totalEmptyFiveGallon,
+  //       'petBottles': petBottlesLoadingList,
+  //       'accessories': accessoriesLoadingList
+  //     };
+  //
+  //     _originalUnloadedDataForRoute = {
+  //       'fiveGallon': totalUnloadedFiveGallon,
+  //       'emptyFiveGallon': totalUnloadedEmptyFiveGallon,
+  //       'petBottles': petBottlesUnloadingList,
+  //       'accessories': accessoriesUnloadingList
+  //     };
+  //
+  //     // Set view mode based on available data
+  //     if (petBottlesBalanceListUIForRoute.isNotEmpty ||
+  //         accessoriesBalanceListUIForRoute.isNotEmpty) {
+  //       setViewModeForRoute(loaded: false, unloaded: false, balance: true);
+  //     } else if (petBottlesLoadingListForRoute.isNotEmpty ||
+  //         accessoriesLoadingListForRoute.isNotEmpty) {
+  //       setViewModeForRoute(loaded: true, unloaded: false, balance: false);
+  //     } else if (petBottlesUnloadingListForRoute.isNotEmpty ||
+  //         accessoriesUnloadingListForRoute.isNotEmpty) {
+  //       setViewModeForRoute(loaded: false, unloaded: true, balance: false);
+  //     } else {
+  //       setViewModeForRoute(loaded: true, unloaded: false, balance: false);
+  //     }
+  //
+  //     // print(
+  //     //     "Pet Bottles Route loading list length: ${petBottlesLoadingListForRoute.length}");
+  //     // print(
+  //     //     "Accessories Route loading list length: ${accessoriesLoadingListForRoute.length}");
+  //     // print(
+  //     //     "Pet Bottles Route unloading list length: ${petBottlesUnloadingListForRoute.length}");
+  //     // print(
+  //     //     "Accessories Route unloading list length: ${accessoriesUnloadingListForRoute.length}");
+  //     // print(
+  //     //     "Pet Bottles Route balance list length: ${petBottlesBalanceListUIForRoute.length}");
+  //     // print(
+  //     //     "Accessories Route balance list length: ${accessoriesBalanceListUIForRoute.length}");
+  //
+  //     isLoading = false;
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     isLoading = false;
+  //     notifyListeners();
+  //     print("Error getting stock transfers for route $routeNumber: $e");
+  //     print("Stack trace: $stackTrace");
+  //   }
+  // }
   Future<void> getStockTransferForRouteStock(String routeNumber) async {
     try {
       _stockTransferDataForRoute = StockTransferClass(
@@ -2853,10 +3243,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesBalanceListUIForRoute.clear();
       notifyListeners();
 
-
-  DateTime day = DateTime.now();
-  DateTime firstDate = DateTime(day.year, day.month, day.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       var querySnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -2893,8 +3282,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // Process five gallon bottles
         if (transferType == "LOADED") {
           int loadedFiveGallon =
-              int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ??
-                  0;
+              int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int loadedEmptyFiveGallon =
               int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
@@ -2980,14 +3368,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
           }
         } else if (transferType == "UNLOADED") {
           int unloadedFiveGallon =
-              int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ??
-                  0;
+              int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
           int unloadedEmptyFiveGallon =
               int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
-          totalFiveGallon -= unloadedFiveGallon;
-          totalEmptyFiveGallon -= unloadedEmptyFiveGallon;
-
+          // Fix: Add these values to the total unloaded counts instead of subtracting
           totalUnloadedFiveGallon += unloadedFiveGallon;
           totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
 
@@ -3021,7 +3406,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 int quantity = product["quantity"] ?? 0;
 
                 if (category.toLowerCase() == "pet bottles") {
-                  // FIXED: Add unloaded quantities for PET bottles (using positive values)
+                  // Add unloaded quantities for PET bottles (using positive values)
                   petBottleUnloaded[productName] =
                       (petBottleUnloaded[productName] ?? 0) + quantity;
 
@@ -3047,9 +3432,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         transferType: "UNLOADED",
                         transferId: transferId));
                   } else {
-                    // FIXED: If product exists, add its quantity instead of subtracting
+                    // If product exists, add its quantity
                     petBottlesUnloadingListForRoute[existingProductIndex]
-                        ['quantity'] += quantity;
+                    ['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < routeUnloadedList.length; i++) {
@@ -3060,7 +3445,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     }
                   }
                 } else if (category.toLowerCase() == "accessories") {
-                  // FIXED: Add unloaded quantities for accessories (using positive values)
+                  // Add unloaded quantities for accessories (using positive values)
                   accessoriesUnloaded[productName] =
                       (accessoriesUnloaded[productName] ?? 0) + quantity;
 
@@ -3086,9 +3471,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         transferType: "UNLOADED",
                         transferId: transferId));
                   } else {
-                    // FIXED: If product exists, add its quantity instead of subtracting
+                    // If product exists, add its quantity
                     accessoriesUnloadingListForRoute[existingProductIndex]
-                        ['quantity'] += quantity;
+                    ['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < routeUnloadedList.length; i++) {
@@ -3135,13 +3520,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       });
 
-      // Calculate balances for accessories
+
       accessoriesLoaded.forEach((productName, loadedQuantity) {
         int unloadedQuantity = accessoriesUnloaded[productName] ?? 0;
         int balance = loadedQuantity - unloadedQuantity;
 
         if (balance > 0) {
-          // Find product ID from one of the loaded items
+
           String productId = "";
           for (var item in accessoriesLoadingListForRoute) {
             if (item['productName'] == productName) {
@@ -3165,7 +3550,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       });
 
-      // Set stock transfer data with totals
+
       _stockTransferDataForRoute = StockTransferClass(
         fiveGallonBottle: totalFiveGallon,
         emptyFiveGallonBottle: totalEmptyFiveGallon,
@@ -3173,7 +3558,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         unloadedEmptyFiveGallonBottle: totalUnloadedEmptyFiveGallon,
       );
 
-      // Store original data for reference
+
       _originalLoadedDataForRoute = {
         'fiveGallon': totalFiveGallon,
         'emptyFiveGallon': totalEmptyFiveGallon,
@@ -3188,7 +3573,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
         'accessories': accessoriesUnloadingList
       };
 
-      // Set view mode based on available data
       if (petBottlesBalanceListUIForRoute.isNotEmpty ||
           accessoriesBalanceListUIForRoute.isNotEmpty) {
         setViewModeForRoute(loaded: false, unloaded: false, balance: true);
@@ -3202,19 +3586,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
         setViewModeForRoute(loaded: true, unloaded: false, balance: false);
       }
 
-      // print(
-      //     "Pet Bottles Route loading list length: ${petBottlesLoadingListForRoute.length}");
-      // print(
-      //     "Accessories Route loading list length: ${accessoriesLoadingListForRoute.length}");
-      // print(
-      //     "Pet Bottles Route unloading list length: ${petBottlesUnloadingListForRoute.length}");
-      // print(
-      //     "Accessories Route unloading list length: ${accessoriesUnloadingListForRoute.length}");
-      // print(
-      //     "Pet Bottles Route balance list length: ${petBottlesBalanceListUIForRoute.length}");
-      // print(
-      //     "Accessories Route balance list length: ${accessoriesBalanceListUIForRoute.length}");
-
       isLoading = false;
       notifyListeners();
     } catch (e, stackTrace) {
@@ -3224,7 +3595,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Stack trace: $stackTrace");
     }
   }
-
 
 
   bool showLoadedForRoute = true;
@@ -3569,22 +3939,22 @@ class DbProviderForStoreOperator with ChangeNotifier {
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
       List<Map<String, dynamic>> unloadedAccessories) {
-    // 1. Calculate 5-gallon bottle remaining quantities
+
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
 
     int emptyBottlesRemaining = (stockDetails.emptyFiveGallonBottle ?? 0) -
         (stockDetails.unloadedEmptyFiveGallonBottle ?? 0);
 
-    // 2. Calculate pet bottle remaining quantities
+
     List<Map<String, dynamic>> remainingPetBottles =
         calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
 
-    // 3. Calculate accessories remaining quantities
+
     List<Map<String, dynamic>> remainingAccessories =
         calculateProductRemaining(loadedAccessories, unloadedAccessories);
 
-    // Return all calculated values in a structured format
+
     return {
       'filledBottlesRemaining': filledBottlesRemaining,
       'emptyBottlesRemaining': emptyBottlesRemaining,

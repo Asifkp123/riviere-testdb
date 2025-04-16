@@ -3841,7 +3841,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 // get the storeOperator added transfer data in driver................
-
+  String dailyClosingStatus = "No Status";
   Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransfer() async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
@@ -3917,6 +3917,7 @@ class DriverProvider with ChangeNotifier {
 
           StockTransferClass transfer = StockTransferClass(
             executiveName: data["SALES_EXECUTIVE_NAME"],
+            dailyClosingStatus: data["DAILY_CLOSING_STATUS"],
             routeNumber: data["ROUTE_NUMBER"],
             regionName: data["REGION_NAME"],
             regionId: data["REGION_ID"],
@@ -3939,6 +3940,7 @@ class DriverProvider with ChangeNotifier {
             approvedBy: data["APPROVED_BY"],
             approvedUserType: data["APPROVED_USER_TYPE"],
           );
+          dailyClosingStatus = data["DAILY_CLOSING_STATUS"] ?? "Pending";
 
 
           if (data["TRANSFER_TYPE"] == "LOADED") {
@@ -5418,4 +5420,76 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  // notification ....
+  // Notification Fetch ...........
+  List<NotificationModel> notificationList = [];
+
+  Future<void> getNotification() async {
+    try {
+      notificationList.clear();
+      //  get login user routes.........
+      List<String> currentUserRoutes = [];
+      if (currentStaffDetails != null &&
+          currentStaffDetails!.staffRoute != null) {
+        currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
+      }
+
+      var notificationsQuery = db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Driver", "All"]);
+
+      var querySnapshot = await notificationsQuery.get();
+
+      for (var doc in querySnapshot.docs) {
+        var data = doc.data();
+
+
+        List<String> notificationRoutes = [];
+        if (data["NOTIFICATION_ROUTES"] != null) {
+          notificationRoutes = List<String>.from(data["NOTIFICATION_ROUTES"]);
+        }
+
+        // Check if any of the notification routes match the current user's routes
+        bool routeMatches = false;
+        for (String route in notificationRoutes) {
+          if (currentUserRoutes.contains(route)) {
+            routeMatches = true;
+            break;
+          }
+        }
+
+        if (routeMatches) {
+          DateTime notificationTime;
+          if (data["NOTIFICATION_TIME"] != null) {
+            notificationTime =
+                (data["NOTIFICATION_TIME"] as Timestamp).toDate();
+          } else {
+            notificationTime = DateTime.now();
+          }
+
+          NotificationModel notification = NotificationModel(
+            doc.id,
+            data["NOTIFICATION_TITLE"] ?? "",
+            data["NOTIFICATION_DESCRIPTION"] ?? "",
+            notificationTime,
+            notificationRoutes,
+          );
+
+          notificationList.add(notification);
+        }
+      }
+
+      notificationList.sort((a, b) => b.time!.compareTo(a.time!));
+      notificationList = notificationList;
+
+      print("Found ${notificationList.length} notifications for the operator");
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching notifications: $e");
+    }
+  }
+
+
   }

@@ -968,7 +968,20 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         });
       }
 
-      final counts = await provider.getStatusCounts(isExecutiveView: false);
+      // നേരിട്ട് ഇവിടെ സ്റ്റാറ്റസ് കൗണ്ട് കണക്കാക്കാം
+      Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+
+      for (String route in routes) {
+        String status = await provider.getRouteStatus(route);
+        if (status.isEmpty) {
+          status = "Pending"; // Empty status is treated as Pending
+        }
+
+        if (counts.containsKey(status)) {
+          counts[status] = (counts[status] ?? 0) + 1;
+        }
+      }
+
       if (mounted) {
         setState(() {
           statusCounts = counts;
@@ -1317,6 +1330,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   }
 }
 
+
+
 class SalesExecutiveList extends StatelessWidget {
   String addedById;
   String addedByName;
@@ -1392,7 +1407,7 @@ class SalesExecutiveList extends StatelessWidget {
     try {
       if (status == "Pending"|| status == "") {
         await Future.wait([
-          provider.getStockTransferForRoute(executiveName),
+          provider.getStockTransferForExecutive(executiveName),
           provider.checkApprovedByStatus(executiveName, isExecutive: true)
         ]);
 

@@ -92,10 +92,10 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       //     ),
                       //   ],
                       // ),
-                      SpecialOrderRequestForStoreOperator(
-                        backgroundColor: whiteFFFF,
-                        itemBackgroundColor: whiteF7F7,
-                      ),
+                      // SpecialOrderRequestForStoreOperator(
+                      //   backgroundColor: whiteFFFF,
+                      //   itemBackgroundColor: whiteF7F7,
+                      // ),
                       Row(
                         children: [
                           InkWell(
