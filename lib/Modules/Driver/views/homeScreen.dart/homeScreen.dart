@@ -112,48 +112,15 @@ class HomeScreen_Driver extends StatelessWidget {
 
                 Map<String, dynamic> netInventory = value.calculateNetInventory(allTransfers);
 
-                // Get the PET bottles and accessories maps
+
                 Map<String, int> petBottlesMap = netInventory['petBottles'];
                 Map<String, int> accessoriesMap = netInventory['accessories'];
 
-                // Convert maps to lists for ListView
+
                 List<MapEntry<String, int>> petBottlesList = petBottlesMap.entries.toList();
                 List<MapEntry<String, int>> accessoriesList = accessoriesMap.entries.toList();
 
-          // body: FutureBuilder<Map<String, List<StockTransferClass>>>(
-          //     future: value.getStoreOperatorAddedStockTransfer(),
-          //     builder: (context, snapshot) {
-          //       if (snapshot.connectionState == ConnectionState.waiting) {
-          //         return Center(child: CircularProgressIndicator());
-          //       }
-          //
-          //       if (snapshot.hasError) {
-          //         return Center(child: Text("Error: ${snapshot.error}"));
-          //       }
-          //
-          //       if (!snapshot.hasData ||
-          //           (snapshot.data!['loadedOnly']!.isEmpty &&
-          //               snapshot.data!['unloadedOnly']!.isEmpty &&
-          //               snapshot.data!['loadedAndUnloaded']!.isEmpty)) {
-          //         return Center(child: Text("No stock transfer data available"));
-          //       }
-          //
-          //       // Calculate net inventory from all transfers
-          //       List<StockTransferClass> allTransfers = [
-          //         ...snapshot.data!['loadedOnly']!,
-          //         ...snapshot.data!['unloadedOnly']!,
-          //         ...snapshot.data!['loadedAndUnloaded']!
-          //       ];
-          //
-          //       Map<String, dynamic> netInventory = value.calculateNetInventory(allTransfers);
-          //
-          //       // Get the PET bottles and accessories maps
-          //       Map<String, int> petBottlesMap = netInventory['petBottles'];
-          //       Map<String, int> accessoriesMap = netInventory['accessories'];
-          //
-          //       // Convert maps to lists for ListView
-          //       List<MapEntry<String, int>> petBottlesList = petBottlesMap.entries.toList();
-          //       List<MapEntry<String, int>> accessoriesList = accessoriesMap.entries.toList();
+
 
               return Consumer<DriverProvider>(
                 builder: (context2,driver,child) {

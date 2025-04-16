@@ -574,11 +574,11 @@ class CustomAlertDialogForExcess extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<DriverProvider>(
         builder: (context1,value,child) {
-          List<LoadedClass> petBottlesLoadingList = value.productList
+          List<LoadedClass> petBottlesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Pet Bottles")
               .toList();
 
-          List<LoadedClass> accessoriesLoadingList = value.productList
+          List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories")
               .toList();
           return SingleChildScrollView(
@@ -597,6 +597,16 @@ class CustomAlertDialogForExcess extends StatelessWidget {
                   bottleText: value.fiveGallonList.isNotEmpty
                       ? value.fiveGallonList.first.productName
                       : 'loading.....',
+                  packageImagePath: 'assets/icons/package-received.png',
+                  // productId:value.fiveGallonList.first.productId  ,
+                ),
+                sizedBoxHT10,
+                BottleInputWidget(
+                  controller: value.loadedEmptyFiveGallonBottleController,
+                  backgroundColor: whiteFFFF,
+                  bottleImagePath: 'assets/emptySmall.png',
+                  quantityBoxColor: greyF4F5,
+                  bottleText: "Empty Five Gallon Bottle",
                   packageImagePath: 'assets/icons/package-received.png',
                   // productId:value.fiveGallonList.first.productId  ,
                 ),
@@ -869,7 +879,7 @@ class CustomAlertDialogForExcess extends StatelessWidget {
                                         children: [
                                           InkWell(
                                             onTap: () async {
-                                              value.addSpecialRequest();
+                                              value.addExcessOrShortage();
                                               callNextReplacement(
                                                   NavBarScreen_Driver(
                                                     userRouteNumber: '',

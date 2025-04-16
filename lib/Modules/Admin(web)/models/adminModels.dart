@@ -7,7 +7,7 @@ class RegionModel {
 
   RegionModel(this.regionId, this.regionName, this.isSelected);
 
-  // Factory constructor to create a RegionModel from Firestore/JSON data
+
   factory RegionModel.fromMap(Map<String, dynamic> map) {
     return RegionModel(
       map['regionId'] ?? '',
@@ -16,7 +16,7 @@ class RegionModel {
     );
   }
 
-  // Convert RegionModel to Map for Firestore or JSON serialization
+
   Map<String, dynamic> toMap() {
     return {
       'regionId': regionId,
@@ -26,7 +26,7 @@ class RegionModel {
   }
 }
 
-// Update BuildingsDetails class to include route and location
+
 class BuildingsDetails {
   String buildingId;
   String buldingRegion;
@@ -36,8 +36,8 @@ class BuildingsDetails {
   double buildingLatitude;
   double buildingLongitude;
   String buildingStreetName;
-  String route;       // Add this
-  String location;    // Add this
+  String route;
+  String location;
 
   BuildingsDetails(
     this.buildingId,
@@ -48,8 +48,8 @@ class BuildingsDetails {
     this.buildingLatitude,
     this.buildingLongitude,
     this.buildingStreetName,
-    this.route ,  // Make optional with default value
-    this.location, // Make optional with default value
+    this.route ,
+    this.location,
   );
 }
 
@@ -73,7 +73,7 @@ class StaffDetailsClass {
   String activeCustomer;
   bool isDeactivated = false;
 
-  // Constructor
+
   StaffDetailsClass(
       this.transferToRouteNumber,
       this.transferToRouteId,

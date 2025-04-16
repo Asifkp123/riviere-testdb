@@ -715,7 +715,7 @@ class inventoryPending extends StatelessWidget {
                               ? Color.fromRGBO(186, 255, 186, 0.5)
                               : Color.fromRGBO(255, 208, 202, 0.5),
                         ),
-                        if(value.currentStaffDetails?.staffRegionId == transfer.regionId)
+                        if(value.currentStaffDetails?.staffRegion == transfer.transferTo)
                         PrimaryButton_Widget(
                           width: double.infinity,
                           backgroundColor: Color(0xff008ED0),
@@ -750,11 +750,7 @@ class inventoryPending extends StatelessWidget {
                                 );
                               }
                             },
-                          text: transfer.transferStatus == "Pending"
-                              ? '${value.currentStaffDetails?.staffRegionId}'
-                              ':${value.currentStaffDetails?.staffRegion} Approve '
-                              ': ${transfer.regionId}:${transfer.regionName}'
-                              : 'Approved',
+                          text: transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
                         )
                       ],
                     ),
@@ -945,43 +941,43 @@ class inventoryPending extends StatelessWidget {
                           backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
                           items2: [],
                         ),
-                        value.currentStaffDetails?.staffRegionId == loadedTransfer.regionId?
-                        SizedBox():
-                            sizedBoxHT10,
-                        PrimaryButton_Widget(
-                          backgroundColor: Color(0xff008ED0),
-                          onPressed: () async {
-                            try {
+                        if(value.currentStaffDetails?.staffRegion == loadedTransfer.transferTo)
+                          PrimaryButton_Widget(
+                            width: double.infinity,
+                            backgroundColor: Color(0xff008ED0),
+                            onPressed: () async {
+                              try {
 
-                              if (loadedTransfer.transferId == null || loadedTransfer.transferId!.isEmpty) {
+                                if (loadedTransfer.transferId == null || loadedTransfer.transferId!.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Invalid Transfer ID: ${loadedTransfer.transferId}'),
+                                        backgroundColor: Colors.red,
+                                      )
+                                  );
+                                  return;
+                                }
+
+                                await value.updateWareHouseApproval(loadedTransfer.transferId!);
+
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Invalid Transfer ID: ${loadedTransfer.transferId}'),
+                                      content: Text('Transfer Approved Successfully'),
+                                      backgroundColor: Colors.green,
+                                    )
+                                );
+                                await value.updateWareHouseApproval(loadedTransfer.transferId!);
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Approval Failed: ${e.toString()}'),
                                       backgroundColor: Colors.red,
                                     )
                                 );
-                                return;
                               }
-
-                              await value.updateWareHouseApproval(loadedTransfer.transferId!);
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Transfer Approved Successfully'),
-                                    backgroundColor: Colors.green,
-                                  )
-                              );
-                              await value.updateWareHouseApproval(loadedTransfer.transferId!);
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Approval Failed: ${e.toString()}'),
-                                    backgroundColor: Colors.red,
-                                  )
-                              );
-                            }
-                          }, text: loadedTransfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
-                        )
+                            },
+                            text: loadedTransfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
+                          )
                       ],
                     ),
                   );
@@ -1084,43 +1080,43 @@ class inventoryPending extends StatelessWidget {
                           color: grey5454,
                           backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
                         ),
-                        value.currentStaffDetails?.staffRegionId == transfer.regionId?
-                        SizedBox():
-                            sizedBoxHT10,
-                        PrimaryButton_Widget(
-                          backgroundColor: Color(0xff008ED0),
-                          onPressed: () async {
-                            try {
+                        if(value.currentStaffDetails?.staffRegion == transfer.transferTo)
+                          PrimaryButton_Widget(
+                            width: double.infinity,
+                            backgroundColor: Color(0xff008ED0),
+                            onPressed: () async {
+                              try {
 
-                              if (transfer.transferId == null || transfer.transferId!.isEmpty) {
+                                if (transfer.transferId == null || transfer.transferId!.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Invalid Transfer ID: ${transfer.transferId}'),
+                                        backgroundColor: Colors.red,
+                                      )
+                                  );
+                                  return;
+                                }
+
+                                await value.updateWareHouseApproval(transfer.transferId!);
+
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Invalid Transfer ID: ${transfer.transferId}'),
+                                      content: Text('Transfer Approved Successfully'),
+                                      backgroundColor: Colors.green,
+                                    )
+                                );
+                                await value.updateWareHouseApproval(transfer.transferId!);
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Approval Failed: ${e.toString()}'),
                                       backgroundColor: Colors.red,
                                     )
                                 );
-                                return;
                               }
-
-                              await value.updateWareHouseApproval(transfer.transferId!);
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Transfer Approved Successfully'),
-                                    backgroundColor: Colors.green,
-                                  )
-                              );
-                              await value.updateWareHouseApproval(transfer.transferId!);
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Approval Failed: ${e.toString()}'),
-                                    backgroundColor: Colors.red,
-                                  )
-                              );
-                            }
-                          }, text: transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
-                        )
+                            },
+                            text: transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
+                          )
                       ],
                     ),
                   );

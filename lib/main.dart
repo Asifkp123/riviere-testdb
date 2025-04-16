@@ -432,8 +432,8 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoopScreen(),
-            // home: SplashScreenForDriver(),
-            home: SplashScreenForStoreManager(),
+            home: SplashScreenForDriver(),
+            // home: SplashScreenForStoreManager(),
           );
         });
   }
