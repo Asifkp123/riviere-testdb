@@ -26,6 +26,7 @@ import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/Widget/CouponList Widget.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
@@ -47,7 +48,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getComplaintCategory();
     fetchJobRoles();
     _generateDateRangesForCurrentMonth();
-    getAllProducts();
+    // getAllProducts();
     // fetchTicketImage();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -6036,6 +6037,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool hasError = false;
   List<JobRolls> jobRollsList = [];
   String? errorMessageNew;
+  // Future<void> fetchJobRoles() async {
+  //   try {
+  //     // Set loading state
+  //     isLoadingJobRoles = true;
+  //     hasError = false;
+  //     errorMessageNew = null;
+  //     notifyListeners();
+  //
+  //     // Fetch data from Firestore
+  //     final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+  //     jobRollsList.clear();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var doc in snapshot.docs) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         if (data['JOBROLL_TITLE'] != null) {
+  //           // Create JobRolls object and add it to the list
+  //           JobRolls jobRoll = JobRolls(
+  //             isJobRollSelected: false,
+  //             jobRollID: data['JOBROLL_ID'].toString(),
+  //             jobRollName: data['JOBROLL_TITLE'].toString(),
+  //           );
+  //           jobRollsList.add(jobRoll);
+  //         }
+  //       }
+  //       print('Fetched ${jobRollsList.length} job roles');
+  //     } else {
+  //       print('No job roles found in Firestore');
+  //     }
+  //   } catch (e) {
+  //     print('Error fetching job roles: $e');
+  //     jobRollsList = [];
+  //     hasError = true;
+  //     errorMessage = e.toString();
+  //   } finally {
+  //     // Reset loading state
+  //     isLoadingJobRoles = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchJobRoles() async {
     try {
       // Set loading state
@@ -6052,13 +6093,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
           if (data['JOBROLL_TITLE'] != null) {
-            // Create JobRolls object and add it to the list
-            JobRolls jobRoll = JobRolls(
-              isJobRollSelected: false,
-              jobRollID: data['JOBROLL_ID'].toString(),
-              jobRollName: data['JOBROLL_TITLE'].toString(),
-            );
-            jobRollsList.add(jobRoll);
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only Sales Manager and Customer Care
+            if (jobRollTitle == "Sales Manager" || jobRollTitle == "Customer Care") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              jobRollsList.add(jobRoll);
+            }
           }
         }
         print('Fetched ${jobRollsList.length} job roles');
@@ -6076,7 +6120,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   List<CustomerDetails> _allCustomers = []; // Store all customers
   List<CustomerDetails> customerList = []; // Store filtered customers
 
@@ -7296,7 +7339,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<NewProduct> fiveGallonListNew = [];
   bool isLoadingProducts = false;
 
-  Future<void> getAllProducts() async {
+  // Future<void> getAllProducts() async {
+  //   isLoadingProducts = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+  //     couponsListNew.clear();
+  //     accessoriesListNew.clear();
+  //     petBottlesListNew.clear();
+  //     fiveGallonListNew.clear();
+  //
+  //     for (var doc in snapshot.docs) {
+  //       NewProduct product = NewProduct.fromFirestore(
+  //           doc.data() as Map<String, dynamic>, doc.id);
+  //       switch (product.productCategoryName.toLowerCase()) {
+  //         case 'coupons':
+  //           couponsListNew.add(product);
+  //           break;
+  //         case 'accessories':
+  //           accessoriesListNew.add(product);
+  //           break;
+  //         case 'pet bottles':
+  //           petBottlesListNew.add(product);
+  //           break;
+  //         case 'five gallon bottle':
+  //           fiveGallonListNew.add(product);
+  //           break;
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print('Error fetching products: $e');
+  //   } finally {
+  //     isLoadingProducts = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> getAllProducts(String? religion) async {
     isLoadingProducts = true;
     notifyListeners();
 
@@ -7306,6 +7386,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       accessoriesListNew.clear();
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
+      selectedProductsForCC.clear(); // Clear to avoid duplicates
 
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
@@ -7322,6 +7403,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             break;
           case 'five gallon bottle':
             fiveGallonListNew.add(product);
+            // Assuming we need to pick a price from productPrices
+            // For example, using a default region key or first available price
+            String price = '0';
+            if (product.productPrices.isNotEmpty) {
+              // Example: Use first available price or specify a region key
+              // Replace 'default' with actual region key or logic to select region
+              ProductPrice? selectedPrice = product.productPrices[religion] ??
+                  product.productPrices.values.first;
+              price = selectedPrice.price.toString();
+            }
+            selectedProductsForCC.add(SelectedProduct(
+              productID: doc.id,
+              productName: product.productName,
+              productCategory: product.productCategoryName,
+              price: price,
+              quantity: 1.0, // Default quantity
+            ));
             break;
         }
       }
@@ -7639,5 +7737,11 @@ print("asdadads");
       return TicketResult(
           success: false, message: 'Failed to raise ticket: $e');
     }
+  }
+  void selectSingleRole(int selectedIndex) {
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
   }
 }

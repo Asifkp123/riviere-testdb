@@ -1442,7 +1442,7 @@ class PendingTasksProvider with ChangeNotifier {
       ticketData["CALLED_BY_ID"] = calledByID;
       ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
       ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
-      ticketData["CALLED_COMPLAINT_BRIEF"] = cancelledAlertCT.text;
+      ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
       tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
@@ -1467,7 +1467,7 @@ class PendingTasksProvider with ChangeNotifier {
       pendingTaskList[taskIndex].calledBy = tempCalledBy;
       pendingTaskList[taskIndex].calledDate = tempCalledDate;
       pendingTaskList[taskIndex].calledTime = tempCalledTime;
-      pendingTaskList[taskIndex].complaintBrief = cancelledAlertCT.text;
+      pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
       notifyListeners(); // Update UI immediately
     } else {
       print("Task with ID $docId not found in current pendingTaskList");
@@ -1499,6 +1499,7 @@ class PendingTasksProvider with ChangeNotifier {
 
   TextEditingController  cancelledAlertCT=TextEditingController();
   void cancelledOrderAlert(BuildContext context, String currentStatus, String docId) {
+    cancelledAlertCT.clear();
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -1516,7 +1517,7 @@ class PendingTasksProvider with ChangeNotifier {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Colors.blue,
-                  fontSize: 24,
+                  fontSize: 15,
                 ),
               ),
             ],

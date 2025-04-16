@@ -789,22 +789,27 @@ provider.isOrderclicked==true?
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            height: height / 23,
-                            width: width / 3.9,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(25),
-                              border: Border.all(
-                                color: black0000.withAlpha(20),
+                          InkWell(
+                            onTap: () {
+                              finish(context);
+                            },
+                            child: Container(
+                              height: height / 23,
+                              width: width / 3.9,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(
+                                  color: black0000.withAlpha(20),
+                                ),
                               ),
-                            ),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "Cancel",
-                                fontSize: font11,
-                                fontweight: wt600,
-                                color: blue3F9D,
+                              child: Center(
+                                child: Text_Widget(
+                                  text: "Cancel",
+                                  fontSize: font11,
+                                  fontweight: wt600,
+                                  color: blue3F9D,
+                                ),
                               ),
                             ),
                           ),

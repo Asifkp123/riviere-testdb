@@ -558,10 +558,10 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                             task.time,
                             task.agentName,
                             task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
-                            task.agentName, // Placeholder for Called By
-                            task.date, // Placeholder for called date
-                            task.time, // Placeholder for called time
-                            task.calledStatus, // Placeholder for Status
+                            task.calledBy, // Placeholder for Called By
+                            task.calledDate, // Placeholder for called date
+                            task.calledTime, // Placeholder for called time
+                            task.calledStatus // Placeholder for Status
                           ];
                           dataRows.add(
                             _buildTableRow(
