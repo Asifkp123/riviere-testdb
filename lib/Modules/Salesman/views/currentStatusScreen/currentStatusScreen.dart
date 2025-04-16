@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import 'couponBookReport.dart';
 
@@ -75,6 +76,11 @@ class CurrentStatusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<CustomerStatusScreenProvider>(context);
+    CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
+    alertDialog.show(
+      context: context,
+      message: "This section will commence only after the successful completion of all tasks and functionalities related to the driver module, ensuring that all required processes are fully implemented and operational",
+    );
     return Scaffold(
         backgroundColor: greyF3F3,
         body: Padding(
@@ -86,7 +92,7 @@ class CurrentStatusScreen extends StatelessWidget {
                 height: 41,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(8)),
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text_Widget(

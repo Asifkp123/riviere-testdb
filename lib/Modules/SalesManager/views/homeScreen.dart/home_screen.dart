@@ -23,7 +23,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
   List<String> productType = [
     'Building',
     'Customers',
@@ -97,7 +98,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       // Header
                       InkWell(
                         onTap: () {
-                          callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                          callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
                         child: SizedBox(
                           // height: height / 8,

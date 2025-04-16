@@ -13,7 +13,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
-Widget activeExecutive(BuildContext context){
+Widget activeExecutive(BuildContext context,String addedid,String addedName,String addedPhone,String addedRegion){
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
@@ -39,6 +39,8 @@ Widget activeExecutive(BuildContext context){
                     staffEMPID: item.staffEmployeeId,
                     staffId: item.staffId,
                     status: item.staffId,
+                      staffLatitude:item.stafflatitude,
+                      staffLongitude:item.stafflongitude,
                   ), context);
                 },
                 child: Container(
@@ -133,15 +135,15 @@ Widget activeExecutive(BuildContext context){
                                             ),
                                           ),
                                           sizedBoxWT3,
-                                          const Text_Widget(
-                                            text: "055 7483347",
+                                           Text_Widget(
+                                            text:item.staffPhoneNumber,
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: grey5454,
                                           ),
                                           sizedBoxWT3,
                                            Text_Widget(
-                                            text: "EID ${item.staffEmiratesId}",
+                                            text: "EMIRATE ID ${item.staffEmiratesId}",
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: grey5454,

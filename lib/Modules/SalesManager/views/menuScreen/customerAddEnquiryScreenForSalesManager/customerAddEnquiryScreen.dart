@@ -11,7 +11,11 @@ import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiry
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
-  CustomerAddEnquiryScreenForSalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+  CustomerAddEnquiryScreenForSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
 
 
@@ -196,15 +200,15 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
   Widget getContentForSelectedCategory(int index) {
     switch (index) {
       case 0:
-        return AddResidenceCustomerDetailscreenSalesManager();
+        return AddResidenceCustomerDetailscreenSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion);
       case 1:
-        return AddWhatchManenquirydetailscreenSalesManager();
+        return AddWhatchManenquirydetailscreenSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion);
       case 2:
-        return AddCorparateenquirydetailscreenSalesManager();
+        return AddCorparateenquirydetailscreenSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion);
       case 3:
-        return AddShopEnquiryDetailscreenSalesManager();
+        return AddShopEnquiryDetailscreenSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion);
       default:
-        return AddResidenceCustomerDetailscreenSalesManager();
+        return AddResidenceCustomerDetailscreenSalesManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion);
     }
   }
 }

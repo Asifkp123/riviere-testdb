@@ -3,17 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Modules/SalesManager/views/loginScreen/loginScreenForSalesManager.dart';
 
 class SplashScreenForSalesManager extends StatefulWidget {
-  late String addedById;
-  late String addedByName;
-  late String addedByPhone;
 
 
-  SplashScreenForSalesManager({
-    required this.addedById,
-    required this.addedByName,
-    required this.addedByPhone,
 
-  });
+  SplashScreenForSalesManager();
 
   @override
   _SplashScreenForSalesManagerState createState() =>
@@ -40,7 +33,7 @@ class _SplashScreenForSalesManagerState
       //   // 🔹 If user is not logged in, go to Login Screen
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => LoginScreenForSalesManager(addedById:widget.addedById,addedByName: widget.addedByName,addedByPhone: widget.addedByPhone,)),
+        MaterialPageRoute(builder: (context) => LoginScreenForSalesManager()),
       );
     }
         // }

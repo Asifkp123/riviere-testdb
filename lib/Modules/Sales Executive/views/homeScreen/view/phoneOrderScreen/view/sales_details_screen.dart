@@ -42,8 +42,6 @@ class SalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("hbhdchdbsbubdsu "+fromWhere );
-    final salesDetailProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -74,7 +72,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        sizedBoxHT10,
+                        sizedBoxHT8,
                         Row(
                           children: [
                             Text_Widget(
@@ -85,7 +83,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             )
                           ],
                         ),
-                        sizedBoxHT20,
+                        sizedBoxHT15,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -111,11 +109,15 @@ class SalesDetailsScreen extends StatelessWidget {
                               children: [
                                 Consumer<SalesManProvider>(
                                   builder: (context23,salesmanPro,child) {
-                                    return Text_Widget(
-                                      text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
-                                      // text: "${salesDetailsProvider.saleCount}",
-                                      fontSize: font22,
-                                      fontweight: wt500,
+                                    return Container(
+                                      width: width*.29,
+                                      alignment: Alignment.center,
+                                      child: Text_Widget(
+                                        // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
+                                        text: "${salesmanPro.dsrSaleCount}",
+                                        fontSize: font22,
+                                        fontweight: wt500,
+                                      ),
                                     );
                                   }
                                 ),
@@ -424,6 +426,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               onPressed: () {
                                 showDialog(
                                     context: context,
+                                    barrierDismissible: false,
                                     builder: (BuildContext context) {
                                       return Dialog(
                                           insetPadding:const EdgeInsets.symmetric(horizontal: 15),
@@ -726,6 +729,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:"",
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -740,6 +744,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                               borderSide: BorderSide(color: Colors.black12)
                                             ),
                                           ),
+                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(payment),
                                           keyboardType: TextInputType.number,
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
@@ -803,11 +808,11 @@ class SalesDetailsScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: 'Water (${salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} Item)',
+                                  text: 'Water (${salesManPro.dsrSaleCount} Item)',
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount+salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} AED",
+                                  text:"${customerData.customerPrice*salesManPro.dsrSaleCount} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -893,6 +898,28 @@ class SalesDetailsScreen extends StatelessWidget {
                             }
                         ),
                         Consumer<SalesManProvider>(
+                            builder: (context12,salesManPro,child) {
+                              return salesmanPro.extraFiveGallonDepositQty!=0||
+                                  salesmanPro.extraFiveGallonFacilityQty!=0?
+                                Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Water (${(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} Item)',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text:"${customerData.customerPrice*(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} AED",
+                                      fontSize: font14,
+                                    ),
+                                  ],
+                                ),
+                              ):const SizedBox.shrink();
+                            }
+                        ),
+                        Consumer<SalesManProvider>(
                             builder: (context23,salesManPro,child) {
                               return salesManPro.extraFiveGallonDepositQty!=0?
                               Padding(
@@ -908,8 +935,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       text: '${salesManPro.extraFiveGallonTotalPrice} AED',
                                       fontSize: font14,
                                     )
-                                  ],
-                                                            ),
+                                  ],),
                                 ):const SizedBox.shrink();
                             }
                         ),
@@ -1291,8 +1317,8 @@ class SalesDetailsScreen extends StatelessWidget {
                               fontSize: font14,
                               fontweight: wt600,
                             ),
-                            Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                              builder: (context23,saleManPro,saleExPro,child) {
+                            Consumer<SalesManProvider>(
+                              builder: (context23,saleManPro,child) {
                                 return Text_Widget(
                                  text: "${saleManPro.salesDetailsGrandTotal} AED", fontSize: font14,
                                   fontweight: wt600,
@@ -1330,10 +1356,25 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: width / 2.2,
                               onPressed: () {
                                 agreementPro.updateIndexforinvoice(1);
-                                if (salesManProvider.dsrSaleCount == 0) {
-                                  salesExPro.showSnackbar(context, "Return count cannot be zero");
+                                if(salesmanPro.fiveGallonLostDeposit!=0||
+                                    salesmanPro.fiveGallonLostFacility!=0
+                                    || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
+
+                                }else{
+                                  if (salesManProvider.dsrSaleCount == 0) {
+                                    salesExPro.showSnackbar(context, "Return count cannot be zero");
+                                    return;
+                                  }
+                                }
+                                if (salesManProvider.checkGrandAmountEqual) {
+                                  salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
                                   return;
                                 }
+                                if (customerData.customerStatus == "VACATION") {
+                                  salesExPro.showSnackbar(context, "The customer is on vacation");
+                                  return;
+                                }
+
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
                                 // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
                                   String key = DateTime.now().microsecondsSinceEpoch.toString();

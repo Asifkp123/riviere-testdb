@@ -13,7 +13,11 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'new_customers.dart';
 
 class MenuScreen extends StatelessWidget {
-  const MenuScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+   MenuScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +33,11 @@ class MenuScreen extends StatelessWidget {
                   text: "Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
+                    admin.getCustomersDetailsSalesManager(addedregion);
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => CustomersHomeScreen(),
+                          builder: (context) => CustomersHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion),
                         ));
                   }),
               sizedBoxHT10,
@@ -46,7 +51,7 @@ class MenuScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) {
                           if (admin.driverList.isEmpty) {
-                            admin.getDriver("Abu Dhabi"
+                            admin.getDriver(addedregion
                             );
                           }
                           return DriversMainScreen();

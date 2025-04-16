@@ -15,7 +15,8 @@ class RoutesHomeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -60,9 +61,9 @@ class RoutesHomeScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "Normal View":
-        return normalViewScreen(context,addedById,addedByName,addedByPhone);
+        return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
       case "Statistics View":
-        return statisticsViewScreen(context,addedById,addedByName,addedByPhone);
+        return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
       default:
         return const Center(child: Text("No Data Available"));
     }

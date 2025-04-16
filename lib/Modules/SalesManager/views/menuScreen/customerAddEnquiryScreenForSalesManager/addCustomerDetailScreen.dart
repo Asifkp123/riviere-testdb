@@ -21,7 +21,11 @@ import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart';
 
 class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
-  AddResidenceCustomerDetailscreenSalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+  AddResidenceCustomerDetailscreenSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
   final _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
@@ -418,7 +422,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                           builder: (context12, provider, child) {
                         return Container(
                             padding: const EdgeInsets.only(left: 12, top: 2),
-                            height: height / 18.7,
+                            height: height / 14.7,
                             width: double.infinity,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
@@ -795,10 +799,10 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                         child: PrimaryButton_Widget(
                             text: 'Save',
                             onPressed: () async {
-                              salesVal.validateAndSave(context);
+                              salesVal.validateAndSave(context,addedByName,addedByPhone,addedregion);
                               // Then proceed with form validation
                               if (_formKey.currentState!.validate()) {
-                                await salesVal.addCustomersBySalesManager();
+                                await salesVal.addCustomersBySalesManager(addedByName,addedByPhone,addedregion);
                                 salesVal.clearAllCustomerData();
                                 back(context);
                               }

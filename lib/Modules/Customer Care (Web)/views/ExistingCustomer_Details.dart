@@ -829,19 +829,25 @@ void markStorageDialog(BuildContext context, String customer) {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        content: Consumer<PendingTasksProvider>(
+        content: Consumer<CustomerCareWebMainProvider>(
           builder: (context1, value100, child) {
             return SizedBox(
-              width: 300, // Ensure a fixed width to constrain the content
+              width: 300,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CallBackScreen(customer: customer), // Use revised CallBackScreen
-                  SizedBox(height: 10),
+                  CallBackScreen(customer: customer),
+                  const SizedBox(height: 10),
+/*
                   InkWell(
-                    onTap: () {
-                      value100.addCustomerMessageToFirestore(
-                          customerId: customer, context: context);
+                    onTap: value100.selectedAgent == null
+                        ? null
+                        : () {
+                      // value100.addCustomerMessageToFirestore(
+                      //   customerId: customer,
+                      //   context: context,
+                      //   agent: value100.selectedAgent!,
+                      // );
                     },
                     child: Container(
                       width: 100,
@@ -860,6 +866,7 @@ void markStorageDialog(BuildContext context, String customer) {
                       ),
                     ),
                   ),
+*/
                 ],
               ),
             );

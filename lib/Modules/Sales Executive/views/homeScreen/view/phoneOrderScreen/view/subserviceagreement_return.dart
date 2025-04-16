@@ -77,7 +77,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Deposit ${customerData.fiveGallonBottle!.deposit}',
+                            text: 'Deposit ${customerData.fiveGallonBottle.deposit}',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -91,7 +91,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Facility ${customerData.fiveGallonBottle!.facility}',
+                            text: 'Facility ${customerData.fiveGallonBottle.facility}',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -161,7 +161,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){
-                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.fiveGallonBottle!.depositPrice);
+                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle.depositPrice);
                                 },
                                 child: const CircleAvatar(
                                   radius: 15,
@@ -195,7 +195,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                       color: blue3F9D,
                     ),
                     Text_Widget(
-                      text: '${(customerData.fiveGallonBottle!.depositPrice)*customerData.fiveGallonBottle!.deposit} AED',
+                      text: '${(customerData.fiveGallonBottle.depositPrice)*customerData.fiveGallonBottle.deposit} AED',
                       fontSize: font12,
                       fontweight: wt400,
                       color: blue3F9D,
@@ -220,7 +220,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                           color: Colors.black,
                         ),
                         Text_Widget(
-                          text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                          text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle.depositPrice} AED',
                           fontSize: font12,
                           fontweight: wt400,
                           color: Colors.black,
@@ -458,7 +458,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             color: Colors.black,
                           ),
                           Text_Widget(
-                            text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                            text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle.depositPrice} AED',
                             fontSize: font12,
                             fontweight: wt400,
                             color: Colors.black,

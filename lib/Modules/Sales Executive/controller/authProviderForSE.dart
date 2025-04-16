@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/myColors.dart';
 import '../../../updateScreen.dart';
 import '../loginScreen.dart';
+import 'package:geolocator/geolocator.dart';
 
 class AuthProviderForSE with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -501,6 +502,30 @@ userAuthorizedForSE(phoneNumber, context);
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
       String staffRoute=salesExecutiveRouteList.first;
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
+          // 🔁 Update Firestore with lat/lng
+          await db.collection("STAFF_DETAILS").doc(staffId).update({
+            "STAFF_LATITUDE": position.latitude,
+            "STAFF_LONGITUDE": position.longitude,
+          });
+        } else {
+          debugPrint("Location permission not granted");
+        }
+      } catch (e) {
+        debugPrint("Error getting location: $e");
+      }
+
                   switch(packageName){
                    case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);

@@ -7,7 +7,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
-Widget statisticsViewScreen(BuildContext context ,String addedById,String addedByName,String addedByPhone){
+Widget statisticsViewScreen(BuildContext context ,String addedById,String addedByName,String addedByPhone,String addedRegion){
   List<String> allColumns = ['Route', 'Monday', 'Tuesday', 'Wednesday','Thursday','Friday','Saturday','Sunday'];
   List<List<String>> allRows = [
     ['01', '125','89', '90','80','90','80','89'],
@@ -78,7 +78,7 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows,BuildContex
               GestureDetector(
                 onTap: (){
 
-                  callNext( RouteDetailsScreen(addedById: '', addedByName: '', addedByPhone: '',), context);
+                  callNext( RouteDetailsScreen(addedById: '', addedByName: '', addedByPhone: '',addedRegion: '',), context);
                 },
                 child: Text_Widget(
                   text: cellData,

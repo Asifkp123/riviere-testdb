@@ -199,9 +199,10 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                         borderSide: BorderSide.none,
                                         borderRadius: BorderRadius.circular(12),
                                       ),
-                                      hintText: "Search Customer",
+                                      hintText: "Search Customer or Buildings",
                                       contentPadding: const EdgeInsets.only(top: 5),
                                       hintStyle: const TextStyle(
+                                        fontSize: 11,
                                           color: grey5454, fontWeight: FontWeight.w400),
                                       fillColor: whiteFFFF,
                                       filled: true,

@@ -27,7 +27,8 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   RouteDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   RouteDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
 
@@ -206,7 +207,7 @@ class RouteDetailsScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             return InkWell(
               onTap: () {
-                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]], addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
+                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]], addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
               },
               child: Container(
                 child: _buildOptimizedSection(

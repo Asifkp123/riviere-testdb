@@ -50,6 +50,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
               ),
               Consumer<SalesManProvider>(
                   builder: (context3,salesmanPro,child) {
+                    print("sjjjjdjjjdjjdjdj : ${salesmanPro.petBottlesWithTissueList.length}");
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: salesmanPro.petBottlesWithTissueList.length,
@@ -59,10 +60,13 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               if(item.isSelected){
-                                salesmanPro.unselectPetBottlesAndTissue(item.productName);
+                                salesmanPro.unselectPetBottlesAndTissue(item.productId);
                               }else{
-                                salesmanPro.selectPetBottlesAndTissue(item.productName);
+                                salesmanPro.selectPetBottlesAndTissue(item.productId);
+                                Navigator.pop(context);
                               }
+                              salesmanPro.salesDetailsGrandTotalSum(customerData);
+
                             },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(
@@ -111,26 +115,26 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                         });
                   }
               ),
-
-              Consumer<SalesManProvider>(
-                  builder: (context56, salesmanPro,child) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 10),
-                  child: PrimaryButton_Widget(
-                    width: double.maxFinite,
-                    text: "Continue",
-                    onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
-                        ? () {
-                      salesmanPro.salesDetailsGrandTotalSum(customerData);
-                            Navigator.pop(context);
-                          }
-                        : () {},
-
-                    // Disable button if nothing is selected
-                  ),
-                );
-              }),
+              sizedBoxHT15,
+              // Consumer<SalesManProvider>(
+              //     builder: (context56, salesmanPro,child) {
+              //   return Padding(
+              //     padding: const EdgeInsets.symmetric(
+              //         horizontal: 16.0, vertical: 10),
+              //     child: PrimaryButton_Widget(
+              //       width: double.maxFinite,
+              //       text: "Continue",
+              //       onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
+              //           ? () {
+              //         salesmanPro.salesDetailsGrandTotalSum(customerData);
+              //               Navigator.pop(context);
+              //             }
+              //           : () {},
+              //
+              //       // Disable button if nothing is selected
+              //     ),
+              //   );
+              // }),
 
               // Accessories Section
               // Padding(
@@ -226,11 +230,17 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
         Positioned(
             top: 0,
             right: 0,
-            child: IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: Icon(Icons.close)))
+            child:  Consumer<SalesManProvider>(
+                builder: (context56, salesmanPro,child) {
+                return IconButton(
+                    onPressed: () {
+                      salesmanPro.clearProducts();
+                      Navigator.pop(context);
+                      salesmanPro.salesDetailsGrandTotalSum(customerData);
+                    },
+                    icon: const Icon(Icons.close));
+              }
+            ))
       ],
     );
   }
@@ -283,6 +293,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                 salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }else{
                                 salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
+                                Navigator.pop(context);
                               }
                               salesmanPro.extraGrandTotal();
                             },
@@ -333,23 +344,24 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                         });
                   }
                 ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context33, salesExPro, child) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 10),
-                    child: PrimaryButton_Widget(
-                      width: double.maxFinite,
-                      text: "Continue",
-                      onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
-                          ? () {
-                              // saleValue.clearSelections();
-                              Navigator.pop(context);
-                            }
-                          : () {}, // Disable button if nothing is selected
-                    ),
-                  );
-                }),
+                sizedBoxHT15,
+                // Consumer<SalesExecutiveProvider>(
+                //     builder: (context33, salesExPro, child) {
+                //   return Padding(
+                //     padding: const EdgeInsets.symmetric(
+                //         horizontal: 16.0, vertical: 10),
+                //     child: PrimaryButton_Widget(
+                //       width: double.maxFinite,
+                //       text: "Continue",
+                //       onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
+                //           ? () {
+                //               // saleValue.clearSelections();
+                //               Navigator.pop(context);
+                //             }
+                //           : () {}, // Disable button if nothing is selected
+                //     ),
+                //   );
+                // }),
               ],
             ),
           );
@@ -357,11 +369,16 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
         Positioned(
             top: 0,
             right: 0,
-            child: IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: Icon(Icons.close)))
+            child: Consumer<SalesExecutiveProvider>(
+                builder: (context33,salesExPro,child) {
+                return IconButton(
+                    onPressed: () {
+                      salesExPro.clearExtraAgreements();
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(Icons.close));
+              }
+            ))
       ],
     );
   }

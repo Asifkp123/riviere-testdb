@@ -10,7 +10,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
-Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone) {
+Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone,String addedRegion) {
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
@@ -37,9 +37,11 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       staffEMPID: item.staffEmployeeId,
                       staffId: item.staffId,
                       status: item.staffId,
+                      staffLatitude:item.stafflatitude,
+                      staffLongitude:item.stafflongitude,
                       addedById: addedById,
                       addedByPhone: addedByPhone,
-                      addedByName: addedByName,
+                      addedByName: addedByName,addedRegion: addedRegion,
                     ), context);
                   },
                   child:
@@ -140,11 +142,27 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                       color: grey5454,
                                     ),
                                     sizedBoxWT3,
-                                    Text_Widget(
-                                      text: item.staffEmployeeId,
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "EMIRATE ID ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: item.staffEmiratesId,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),

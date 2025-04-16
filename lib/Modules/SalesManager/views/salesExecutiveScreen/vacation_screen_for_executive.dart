@@ -13,7 +13,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 
-Widget VacationExecutive(BuildContext context){
+Widget VacationExecutive(BuildContext context,String addedid,String addedName,String addedPhone,String addedRegion){
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
   return Column(

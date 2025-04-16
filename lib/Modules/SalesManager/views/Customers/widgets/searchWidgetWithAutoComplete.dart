@@ -21,6 +21,8 @@ class CustomerSearchBarForSalesManagerCustomers extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final Function(String)? onSearchChanged; // Add this to handle the search input.
+
 
   const CustomerSearchBarForSalesManagerCustomers({
     Key? key,
@@ -33,6 +35,7 @@ class CustomerSearchBarForSalesManagerCustomers extends StatefulWidget {
     this.iconColor,
     this.borderColor,
     this.borderRadius,
+    this.onSearchChanged,
   }) : super(key: key);
 
   @override
@@ -41,7 +44,6 @@ class CustomerSearchBarForSalesManagerCustomers extends StatefulWidget {
 
 class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSearchBarForSalesManagerCustomers> {
   final TextEditingController _controller = TextEditingController();
-  List<CustomerDetailsSalesManager> _filteredCustomers = [];
   final FocusNode _focusNode = FocusNode();
   bool _showSuggestions = false;
 
@@ -60,36 +62,20 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
   }
 
   void _onSearchChanged() {
-    if (_controller.text.isEmpty) {
-      setState(() {
-        _filteredCustomers = [];
-        _showSuggestions = false;
-      });
-      return;
-    }
-
-    final query = _controller.text.toLowerCase();
-    final results = widget.customersList.where((customer) {
-
-      return (customer.customerName?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerMobileNumber?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerBuildingName?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerEmail?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerLocation?.toLowerCase().contains(query) ?? false);
-    }).toList();
-
+    final query = _controller.text.trim();
+    widget.onSearchChanged?.call(query); // Call provider’s search function
     setState(() {
-      _filteredCustomers = results;
-      _showSuggestions = true;
+      _showSuggestions = query.isNotEmpty; // Show suggestions only if query exists
     });
   }
 
   void _clearSearch() {
+    _controller.clear();
+    widget.onSearchChanged?.call(''); // Notify provider to reset
     setState(() {
-      _controller.clear();
-      _filteredCustomers = [];
       _showSuggestions = false;
     });
+    _focusNode.unfocus();
   }
 
   void _selectCustomer(CustomerDetailsSalesManager customer) {
@@ -132,11 +118,8 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
               ),
               suffixIcon: _controller.text.isNotEmpty
                   ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed:() {
-                    _controller.clear();
-                    FocusScope.of(context).unfocus();
-                  }
+                icon: const Icon(Icons.clear),
+                onPressed: _clearSearch, // Use _clearSearch
               )
                   : null,
               border: OutlineInputBorder(
@@ -144,18 +127,14 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
                   color: widget.borderColor ?? greyDEDEDE,
                   width: 1.0,
                 ),
-                borderRadius: BorderRadius.circular(
-                  (widget.borderRadius ?? 12),
-                ),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
                   color: widget.borderColor ?? greyDEDEDE,
                   width: 1.0,
                 ),
-                borderRadius: BorderRadius.circular(
-                  (widget.borderRadius ?? 12),
-                ),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
@@ -174,7 +153,7 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
             },
           ),
         ),
-        if (_showSuggestions && _filteredCustomers.isNotEmpty)
+        if (_showSuggestions && widget.customersList.isNotEmpty)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -192,27 +171,47 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
             ),
             child: ListView.builder(
               shrinkWrap: true,
-              itemCount: _filteredCustomers.length,
+              itemCount: widget.customersList.length,
               itemBuilder: (context, index) {
-                final customer = _filteredCustomers[index];
+                final customer = widget.customersList[index];
                 return ListTile(
                   title: Text(
                     customer.customerName ?? 'No Name',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(
-                    '${customer.customerMobileNumber } | Route - ${customer.customerRoute}',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                    ),
+                    '${customer.customerMobileNumber ?? ''} | Route - ${customer.customerRoute ?? ''}',
+                    style: GoogleFonts.poppins(fontSize: 12),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            ),
+          )
+        else if (_showSuggestions)
+          Container(
+            width: widget.length ?? width,
+            constraints: const BoxConstraints(maxHeight: 200),
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text(
+                "No data found",
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
             ),
           ),
       ],
@@ -386,7 +385,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
             },
           ),
         ),
-        if (_showSuggestions && _filteredCustomers.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -402,7 +401,8 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredCustomers.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredCustomers.length,
               itemBuilder: (context, index) {
@@ -415,7 +415,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -425,8 +425,18 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                :
+               const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text(
+                  "No data found",
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+              ),
             ),
-          ),
+
+
       ],
     );
   }
@@ -445,6 +455,7 @@ class SalesMenSearchBarForSalesManager extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final Function(String)? onSearchChanged;
 
   const SalesMenSearchBarForSalesManager({
     Key? key,
@@ -457,6 +468,7 @@ class SalesMenSearchBarForSalesManager extends StatefulWidget {
     this.iconColor,
     this.borderColor,
     this.borderRadius,
+    this.onSearchChanged,
   }) : super(key: key);
 
   @override
@@ -598,7 +610,7 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
             },
           ),
         ),
-        if (_showSuggestions && _filteredSalesMen.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -614,7 +626,8 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredSalesMen.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredSalesMen.length,
               itemBuilder: (context, index) {
@@ -627,7 +640,7 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -637,8 +650,20 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
+
       ],
     );
   }
@@ -1033,7 +1058,7 @@ class _DriverSearchState   extends State<DriverSearch> {
             },
           ),
         ),
-        if (_showSuggestions && _filteredDriverList.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -1049,7 +1074,8 @@ class _DriverSearchState   extends State<DriverSearch> {
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredDriverList.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredDriverList.length,
               itemBuilder: (context, index) {
@@ -1062,7 +1088,7 @@ class _DriverSearchState   extends State<DriverSearch> {
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -1072,8 +1098,20 @@ class _DriverSearchState   extends State<DriverSearch> {
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
+
       ],
     );
   }

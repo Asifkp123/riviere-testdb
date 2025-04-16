@@ -104,44 +104,44 @@ class salesReport_dashboardScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20,),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                height:height/28.1,
-                width: width/2.29,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:greenF1E9,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(text: 'Store Status : ', fontSize: font13),
-                    Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
-                  ],
-                ),
-              ),
-              Container(
-                height:height/28.1,
-                width: width/2.1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:greenF1E9,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(text: 'Account Status : ', fontSize: font13),
-                    Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
-                  ],
-                ),),
-            ],
-          ),
-        ),
+
+        // Padding(
+        //   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //     children: [
+        //       Container(
+        //         height:height/28.1,
+        //         width: width/2.29,
+        //         decoration: BoxDecoration(
+        //           borderRadius: BorderRadius.circular(14),
+        //           color:greenF1E9,
+        //         ),
+        //         child: Row(
+        //           mainAxisAlignment: MainAxisAlignment.center,
+        //           children: [
+        //             Text_Widget(text: 'Store Status : ', fontSize: font13),
+        //             Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
+        //           ],
+        //         ),
+        //       ),
+        //       Container(
+        //         height:height/28.1,
+        //         width: width/2.1,
+        //         decoration: BoxDecoration(
+        //           borderRadius: BorderRadius.circular(14),
+        //           color:greenF1E9,
+        //         ),
+        //         child: Row(
+        //           mainAxisAlignment: MainAxisAlignment.center,
+        //           children: [
+        //             Text_Widget(text: 'Account Status : ', fontSize: font13),
+        //             Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
+        //           ],
+        //         ),),
+        //     ],
+        //   ),
+        // ),
         Container(
           // height:height/8.3,
           width: width/1.1,
@@ -179,6 +179,27 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
             ],
           ),
+        ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap: (){
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.setSalesByCashDefault(day);
+                  reportPro.paymentByCashListCollapse();
+                  reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
+                  callNext(SalesByCashScreen(userId: userId,), context);
+                },
+                child: Container_Widget(
+                    backgroundColor:orangeE6D2,
+                    title: 'Sales By Cash',
+                    paymentData: "${reportPro.amountFormat(reportPro.totalSalesByCashAmount)}AED",
+                    countData: reportPro.totalSalesByCashAmountCount.toString(),
+                    textColor: orange770A),
+              );
+            }
         ),
         Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {

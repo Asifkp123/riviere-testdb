@@ -413,7 +413,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                             children: [
                                               FittedBox(
                                                 child: Text_Widget(
-                                                  text: '0',
+                                                  text: '${value.totalDamagedCount}',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,
@@ -572,21 +572,40 @@ class HomeScreen_Driver extends StatelessWidget {
                           },
                           child: ButtonContainer(ButtonName: 'Special Order Request')),
                         sizedBoxHT15,
-                      // InkWell(
-                      //     onTap: () {
-                      //       markStorageDialog(context);
-                      //     },
-                      //     child: ButtonContainer(ButtonName: 'Mark Shortage or Excess')
-                      // ),
+
                       InkWell(
                           onTap: () {
-                            value.getAllProducts();
-                            showSpecialOrderDialog(context);
+                            callNext(markExess(), context);
                           },
-                          child: ButtonContainer(ButtonName: 'Mark Shortage or Excess')
-                      ),
+                          child: ButtonContainer(ButtonName: 'Mark Shortage or Excess')),
                       SizedBox(
                         height: 13,
+                      ),
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return Dialog(
+                                insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                                child: Container(
+                                  height: 300,
+
+                                  decoration: BoxDecoration(
+                                    color: whiteF7F7,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ClipRRect(
+
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: MarckDamage(),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        child: ButtonContainer(ButtonName: 'Mark Damage'),
                       ),
                     ],
                   ),
@@ -807,49 +826,67 @@ class SpecialOrderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
+    return Consumer<DriverProvider>(
+      builder: (context1,value,child) {
+        return Column(
           children: [
-            Image.asset("assets/icons/package-sent.png", scale: 4),
-            sizedBoxWT8,
-            Text_Widget(
-              text: "Special Orders",
-              fontSize: 13,
-              color: black0000,
-              fontweight: FontWeight.w600,
+            Row(
+              children: [
+                Image.asset("assets/icons/package-sent.png", scale: 4),
+                sizedBoxWT8,
+                Text_Widget(
+                  text: "Special Orders",
+                  fontSize: 13,
+                  color: black0000,
+                  fontweight: FontWeight.w600,
+                ),
+              ],
             ),
+            SizedBox(
+              height: 12,
+            ),
+
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+              decoration: BoxDecoration(
+                color: blueF3FF,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: value.isLoadingSpecialOrders
+                  ? Center(child: CircularProgressIndicator())
+                  : value.specialOrderItems.isEmpty
+                  ? Center(
+                child: Text_Widget(
+                  text: "No special orders",
+                  fontSize: font14,
+                  fontweight: wt500,
+                ),
+              )
+                  : Wrap(
+                spacing: 5,
+                runSpacing: 5,
+                children: value.specialOrderItems.map((item) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 7, vertical: 5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Text_Widget(
+                      text: "${item['label']} : ${item['count']}",
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  );
+                }).toList(),
+              ),
+            )
+
           ],
-        ),
-        SizedBox(
-          height: 12,
-        ),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          decoration: BoxDecoration(
-              color: blueF3FF, borderRadius: BorderRadius.circular(11)),
-          child: Wrap(
-            spacing: 5,
-            runSpacing: 5,
-            children: items
-                .map((item) => Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                      ),
-                      child: Text_Widget(
-                        text: "${item['label']} : ${item['count']}",
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    ))
-                .toList(),
-          ),
-        )
-      ],
+        );
+      }
     );
   }
 }

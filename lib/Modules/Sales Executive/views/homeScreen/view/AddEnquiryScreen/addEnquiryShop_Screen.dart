@@ -28,6 +28,7 @@ import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
@@ -183,15 +184,15 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerEmailCt,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your email';
+                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                    //   return 'Please enter a valid email';
+                    // }
                     return null;
                   },
                 );
@@ -568,26 +569,26 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               ),
             ],
           ),
-          Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
-                return TextFormField_Widget(
-                  controller:provider.enquiryCustomerNoOfDispenserCt ,
-                  showMandatoryIcon: false,
-                  title: "Number of Dispenser ",
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(6),
-                  ],
-                  validator: (value) {
-                    // if (value == null || value.isEmpty) {
-                    //   return 'Please enter your Route';
-                    // }
-                    return null;
-                  },
-                );
-              }
-          ),
+          // Consumer<SalesExecutiveProvider>(
+          //     builder: (context12,provider,child) {
+          //       return TextFormField_Widget(
+          //         controller:provider.enquiryCustomerNoOfDispenserCt ,
+          //         showMandatoryIcon: false,
+          //         title: "Number of Dispenser ",
+          //         keyboardType: TextInputType.phone,
+          //         inputFormatters: [
+          //           FilteringTextInputFormatter.digitsOnly,
+          //           LengthLimitingTextInputFormatter(6),
+          //         ],
+          //         validator: (value) {
+          //           // if (value == null || value.isEmpty) {
+          //           //   return 'Please enter your Route';
+          //           // }
+          //           return null;
+          //         },
+          //       );
+          //     }
+          // ),
 
           const SizedBox(
             height: 10,
@@ -735,8 +736,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Consumer2<SalesExecutiveProvider,MainProvider>(
-              builder: (context523,value3,mainPro,child) {
+          Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+              builder: (context523,value3,mainPro,salesmanPro,child) {
               return value3.isEnquiryLoading?
               const SizedBox(
                   height: 28,
@@ -761,7 +762,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                  }
                                  value3.isEnquiryLoaderOn();
                                  if(value3.isEnquiryLoading){
-                                   value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                   value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                  }
                                }
                                else{
@@ -779,7 +780,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                    }
                                    value3.isEnquiryLoaderOn();
                                    if(value3.isEnquiryLoading){
-                                     value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                     value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                    }
                                  } else{
                                    value3.showSnackbar(context, "Please select customer category");
@@ -797,6 +798,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
+                          value3.continueEnquiryOff();
+                          salesmanPro.notifySubmitButton(false);
                           value3.clearSalesDetailsControllers();
                           if (loginUserType == "SALESMAN") {
                             if (value3.selectedCustomerCategory.isNotEmpty) {
@@ -810,7 +813,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 String newCode=enquiryId.replaceFirst("EN", "");
                                 customerId= "CT$newCode";
                               }
-                              callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+                              callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                             }else{
                               value3.showSnackbar(context, "Please select customer category");

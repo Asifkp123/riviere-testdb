@@ -22,13 +22,14 @@ class InHandProductForSalesman extends StatelessWidget {
      ),
      body: Padding(
        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 14),
-       child: Column(
-         children: [
+       child: SingleChildScrollView(
+         child: Column(
+           children: [
 
-
-           InhandProductsPageSalesMen(),
-
-         ],
+             InhandProductsPageSalesMen(),
+         
+           ],
+         ),
        ),
      ),
    );
