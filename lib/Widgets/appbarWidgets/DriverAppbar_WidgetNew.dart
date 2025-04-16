@@ -109,39 +109,48 @@ class DriverAppbar_WidgetNew extends StatelessWidget
           //   ],
           // )
           //
-          Stack(
-            children: [
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NotificationScreen_Driver(),
-                      ));
-                },
-                child: const Icon(
-                  Icons.notifications_outlined,
-                  size: 28,
-                  color: blue3F9D,
-                ),
-              ),
-              Positioned(
-                right: 0,
-                top: 0,
-                child: CircleAvatar(
-                  radius: 7,
-                  backgroundColor: red3B30,
-                  child: Center(
-                    child: Text_Widget(
-                      text: "3",
-                      fontSize: font10,
-                      fontweight: wt400,
-                      color: whiteFFFF,
+          Consumer<DriverProvider>(
+              builder: (context4,value4,child) {
+              return Stack(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      value4.getNotification();
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => NotificationScreen_Driver(),
+                          ));
+                    },
+                    child: const Icon(
+                      Icons.notifications_outlined,
+                      size: 28,
+                      color: blue3F9D,
                     ),
                   ),
-                ),
-              )
-            ],
+                  Consumer<DriverProvider>(
+                    builder: (context1,value,child) {
+                      return Positioned(
+                        right: 0,
+                        top: 0,
+                        child: CircleAvatar(
+                          radius: 7,
+                          backgroundColor: red3B30,
+                          child: Center(
+                            child: Text_Widget(
+                              text: value.notificationList.length.toString(),
+                              fontSize: font10,
+                              fontweight: wt400,
+                              color: whiteFFFF,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  )
+                ],
+              );
+            }
           ),
           sizedBoxWT10,
           IconButton(

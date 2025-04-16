@@ -172,3 +172,79 @@ Widget buildDropdownField(
     ),
   );
 }
+Widget buildDropdownFieldService(
+    String label,
+    List<String> items,
+    ValueNotifier<String?> selectedValueNotifier,
+    Function(String?) onChanged,
+    double width,
+    double height,
+    double fontSize,
+    double iconSize,
+    ) {
+  return Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(30),
+      color: Colors.white,
+      border: Border.all(color: const Color(0xFF9B9B9B)),
+      // boxShadow: [
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.1),
+      //     blurRadius: 4,
+      //     offset: const Offset(0, 2),
+      //   ),
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.2),
+      //     blurRadius: 6,
+      //     spreadRadius: -0.25,
+      //     offset: const Offset(0, 4),
+      //   ),
+      // ],
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: ValueListenableBuilder<String?>(
+            valueListenable: selectedValueNotifier,
+            builder: (context, selectedValue, child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: DropdownButton<String>(
+                  hint: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      color: Colors.black,
+                    ),
+                  ),
+                  value: selectedValue,
+                  isExpanded: true,
+                  underline: Container(),
+                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+                  onChanged: (value) {
+                    selectedValueNotifier.value = value;
+                    onChanged(value);
+                  },
+                  items: items.map((String item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        style: TextStyle(
+                          fontSize: fontSize,
+                          color: Colors.black,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+}

@@ -119,7 +119,7 @@ class HomeScreenForAdmin extends StatelessWidget {
           if (sidebarProvider.showBuildSettings == true)
             return BuildingSettingsForAdmin();
           if (sidebarProvider.showRouteDetail == true)
-             RouteDetailScreenForAdmin(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,);
+             RouteDetailScreenForAdmin(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,addedRegion: '',);
 
           return sections[2];
         case 4:

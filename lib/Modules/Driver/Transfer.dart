@@ -499,6 +499,17 @@ class Transfer extends StatelessWidget {
                     );
                     return;
                   }
+                  if ((value.staffType == 'Sales Executive' && value.selectedExecutive.isEmpty) ||
+                      (value.staffType == 'Route' && value.selectedRoute.isEmpty)) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Please select assigned values"),
+                        duration: Duration(seconds: 3),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
                   bool hasAtLeastOneCount = false;
 
                   if ((int.tryParse(
@@ -611,7 +622,7 @@ class Transfer extends StatelessWidget {
                         .otherProducts as Map<String, dynamic>)
                         : {};
 
-                    // Update the LOADED list in otherProducts
+
                     otherProducts['LOADED'] = [
                       ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                           .where((product) =>
@@ -625,7 +636,7 @@ class Transfer extends StatelessWidget {
                       ...loadedAccessoriesData,
                     ];
 
-                    // Update the UNLOADED list in otherProducts
+
                     otherProducts['UNLOADED'] = [
                       ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                           .where((product) =>
@@ -639,7 +650,7 @@ class Transfer extends StatelessWidget {
                       ...unloadedAccessoriesData,
                     ];
 
-                    // Update the stock transfer data
+
                     provider.updateStockTransferData(StockTransferClass(
                       fiveGallonBottle: int.tryParse(
                           value.loadingFiveGallonBottleController.text) ??

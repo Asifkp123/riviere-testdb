@@ -12,7 +12,8 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   completedSalesmenList_salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   completedSalesmenList_salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +80,10 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
             Spacer(),
             InkWell(
               onTap: () {
-                callNext(PhoneOrdersScreen(), context);
+                callNext(PhoneOrdersScreen(userName: addedByName,
+                  userId: addedById,
+                  userPhone: addedByPhone,
+                  userDesignation: 'SALESMAN',route: addedRegion,), context);
               },
               child: Stack(
                 children: [

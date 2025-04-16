@@ -12,7 +12,8 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   cancelledOrderList_salesmenSalesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   cancelledOrderList_salesmenSalesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +81,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
 
             InkWell(
               onTap: () {
-                callNext(PhoneOrdersScreen(), context);
+                callNext(PhoneOrdersScreen(userPhone:addedByPhone ,route: addedRegion, userName: addedByName,userDesignation:'SALESMAN' ,userId:addedById ),context);
               },
               child: Stack(
                 children: [

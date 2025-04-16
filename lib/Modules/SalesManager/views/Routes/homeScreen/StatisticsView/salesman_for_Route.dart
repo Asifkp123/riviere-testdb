@@ -29,11 +29,12 @@ class SalesManForRoute extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String addedRegion;
   SalesManForRoute(
       {super.key,
       required this.personName,
       required this.personImage,
-      required this.personRoute,required this.addedById,required this.addedByName,required this.addedByPhone});
+      required this.personRoute,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -489,11 +490,11 @@ class SalesManForRoute extends StatelessWidget {
     switch (category) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return  PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return  PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       case "Completed":
-        return  completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return  completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       case "Cancelled":
-        return  cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return  cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));
