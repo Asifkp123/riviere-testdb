@@ -58,7 +58,7 @@ class Sidebar extends StatelessWidget {
               label: 'Stock Transfer',
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
-                value.fetchTransferData();
+                value.getPendingTransfer();
                 sidebarProvider.setSelectedIndex(1);
                 sidebarProvider.routeVisible = false;
               },
