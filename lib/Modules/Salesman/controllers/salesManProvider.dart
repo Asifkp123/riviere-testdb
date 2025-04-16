@@ -249,6 +249,7 @@ class SalesManProvider extends ChangeNotifier{
     phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+    phoneOrderMap["CALLED_STATUS"]="Pending";
     if(cancellationTye=="Cancelled"){
       cancelMap["REASON"]=selectedCancelReason;
       phoneOrderMap["REASON"]=selectedCancelReason;

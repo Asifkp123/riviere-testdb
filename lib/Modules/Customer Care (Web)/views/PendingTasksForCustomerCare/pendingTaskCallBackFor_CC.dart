@@ -779,10 +779,9 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
             if (cell == "Pending") {
               return InkWell(
                 onTap: () {
-                  print("asdasdkamsdlad");
                   if (task != null) {
-                    print("adsfgnhfgdfsadaaaa");
-
+print(task.agentName);
+print("taskaaaa");
                     value1.changeCallingStatus(task.calledStatus, task.id); // Assume id exists in task
                   }
                 },

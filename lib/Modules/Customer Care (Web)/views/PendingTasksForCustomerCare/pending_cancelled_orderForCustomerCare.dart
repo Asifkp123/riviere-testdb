@@ -26,20 +26,21 @@ class PendingCancelledOrderforcustomercare extends StatefulWidget {
   const PendingCancelledOrderforcustomercare({super.key});
 
   @override
-  _PendingTaskCallBackForCCState createState() => _PendingTaskCallBackForCCState();
+
+  State<PendingCancelledOrderforcustomercare> createState() => _PendingCancelledOrderforcustomercareState();
 }
 
-class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcustomercare> {
+class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledOrderforcustomercare> {
   @override
+
   void initState() {
     super.initState();
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("CALL_BACK");
+          .fetchInitalPendingTasks("CANCELLED_ORDER");
     });
   }
-
   @override
   Widget build(BuildContext context) {
     var width=MediaQuery.of(context).size.width;
@@ -91,7 +92,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 5), // Replace with `sizedBoxWT5`
+                              const SizedBox(width: 5), // Replace with `sizedBoxWT5`
                               Consumer<PendingTasksProvider>(
                                 builder: (context, value, child) {
                                   return ElevatedButton(
@@ -117,7 +118,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                          SizedBox(width: 8),
+                                          const SizedBox(width: 8),
                                           Text(  formatDate(value.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                         ],
                                       ),
@@ -125,7 +126,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                   );
                                 },
                               ),
-                              SizedBox(width: 5),
+                              const SizedBox(width: 5),
                               Consumer<PendingTasksProvider>(
                                 builder: (context, value, child) {
                                   return ElevatedButton(
@@ -151,7 +152,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                          SizedBox(width: 8),
+                                          const SizedBox(width: 8),
                                           Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                         ],
                                       ),
@@ -159,7 +160,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                   );
                                 },
                               ),
-                              SizedBox(width: 5),
+                              const SizedBox(width: 5),
 
                               Consumer<PendingTasksProvider>(
                                   builder: (context, cu, _) {
@@ -285,7 +286,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                         });
                                   }),
 
-                              SizedBox(width: 5),
+                              const SizedBox(width: 5),
                               Consumer<PendingTasksProvider>(
                                   builder: (context, cu, _) {
                                     return Consumer<PendingTasksProvider>(
@@ -460,7 +461,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                               sizedBoxWT5,
 
 
-                              SizedBox(width: 5),
+                              const SizedBox(width: 5),
                               Consumer<PendingTasksProvider>(
                                   builder: (context,value100,child) {
                                     return ElevatedButton(
@@ -470,7 +471,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                       ),
                                       onPressed: () {
-                                        value100.fetchInitalPendingTasks("CALL_BACK");
+                                        value100.fetchInitalPendingTasks("CANCELLED_ORDER");
 
                                         // Implement search logic here using the filter values
                                       },
@@ -489,7 +490,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Icon(Icons.search, color: Colors.white, size: width / 50),
-                                            SizedBox(width: 5),
+                                            const SizedBox(width: 5),
                                             Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
                                           ],
                                         ),
@@ -497,7 +498,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                     );
                                   }
                               ),
-                              SizedBox(width: 5),
+                              const SizedBox(width: 5),
                               Consumer<PendingTasksProvider>(
                                   builder: (context,value10,child) {
                                     return ElevatedButton(
@@ -508,7 +509,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                       ),
                                       onPressed: () {
 
-                                        value10.resetAndFetchPendingTaskProvider("CALL_BACK");
+                                        value10.resetAndFetchPendingTaskProvider("CANCELLED_ORDER");
                                         // Reset filters or reload data
                                       },
                                       child: Container(
@@ -531,14 +532,14 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                           );
                         }
                     ),
-                    SizedBox(height: 20,),
+                    const SizedBox(height: 20,),
                     Consumer<PendingTasksProvider>(
                       builder: (context, val, _) {
                         final headings = [
                           "SL.No", "Region", "Route", "Customer Name",
                           "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
                           "Forwarded By", "Remarks", "Called By", "Date", "Time",
-                          "Status"
+                          "Status",
                         ];
 
                         // Map pendingTasks to table rows
@@ -560,13 +561,15 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                             task.agentName, // Placeholder for Called By
                             task.date, // Placeholder for called date
                             task.time, // Placeholder for called time
-                            "Pending" // Placeholder for Status
+                            task.calledStatus, // Placeholder for Status
                           ];
                           dataRows.add(
                             _buildTableRow(
                               rowData,
                               isHeading: false,
                               isOddRow: index % 2 == 1,
+                                rowIndex: index
+
                             ),
                           );
                         }
@@ -596,7 +599,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                           return Container(
                             height: height / 12,
                             padding: EdgeInsets.only(left: height / 97),
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               color: Colors.white,
                             ),
                             child: Row(
@@ -607,9 +610,9 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                     print("Pevioussss");
                                     val.fetchPreviousActivity();
                                   },
-                                  child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
+                                  child: const Icon(Icons.arrow_back_ios_rounded,size: 15,),
                                 ),
-                                SizedBox(width: 20),
+                                const SizedBox(width: 20),
                                 Row(
                                   children: [
                                     if (val.pendingTaskCurrentPageIndex > 1)
@@ -619,7 +622,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           '1',
                                           style: TextStyle(
                                             fontWeight: 1 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: 1 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: 1 == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -630,14 +633,14 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           '2',
                                           style: TextStyle(
                                             fontWeight: 2 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: 2 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: 2 == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
 
                                     if (val.pendingTaskCurrentPageIndex > 3 && totalPages > 5)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 4.0),
                                         child: Text("..."),
                                       ),
 
@@ -649,7 +652,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           (val.pendingTaskCurrentPageIndex - 2).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -660,7 +663,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           (val.pendingTaskCurrentPageIndex - 1).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -669,7 +672,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
                                         val.pendingTaskCurrentPageIndex.toString(),
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: Color(0xffEE2724),
                                         ),
@@ -684,7 +687,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           (val.pendingTaskCurrentPageIndex + 1).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -696,14 +699,14 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           (val.pendingTaskCurrentPageIndex + 2).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
 
                                     if (val.pendingTaskCurrentPageIndex < totalPages - 3)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 4.0),
                                         child: Text("..."),
                                       ),
                                     if (val.pendingTaskCurrentPageIndex > 5)
@@ -713,14 +716,14 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
                                           val.pendingTaskCurrentPageIndex.toString(),
                                           style: TextStyle(
                                             fontWeight: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                            color: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                                            color: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
                                   ],
                                 ),
 
-                                SizedBox(width: 20),
+                                const SizedBox(width: 20),
 
                                 InkWell(
                                   onTap: () {
@@ -729,7 +732,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
 
 
                                   },
-                                  child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
+                                  child: const Icon(Icons.arrow_forward_ios_outlined,size: 15,),
                                 ),
                               ],
                             ),
@@ -753,6 +756,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
       List<String> cells, {
         required bool isHeading,
         bool isOddRow = false,
+        int? rowIndex, // Add rowIndex parameter
       }) {
     return TableRow(
       decoration: BoxDecoration(
@@ -760,56 +764,106 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
       ),
       children: cells.asMap().entries.map((entry) {
         final cell = entry.value;
-        final index = entry.key;
+        final cellIndex = entry.key; // This is the column index
         Widget content;
 
-        if (cell == "Pending") {
-          content = Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-            decoration: BoxDecoration(
-              color: blueECFF,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              cell,
-              style: GoogleFonts.poppins(
-                fontWeight: wt500,
-                fontSize: font12,
-                color: black1111,
-              ),
-            ),
-          );
-        } else if (cell == "Called") {
-          content = Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-            decoration: BoxDecoration(
-              color: greenFFC7,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              cell,
-              style: GoogleFonts.poppins(
-                fontWeight: wt500,
-                fontSize: font12,
-                color: black1111,
-              ),
-            ),
-          );
-        } else {
-          content = Text(
-            cell,
-            textAlign: TextAlign.center,
-            softWrap: true,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: black1111,
-            ),
-          );
-        }
+        // Use Consumer at a higher level to handle both "Pending" and "Completed"
+        content = Consumer<PendingTasksProvider>(
+          builder: (context, value1, child) {
+            // Use rowIndex to access the task
+
+            final task = rowIndex != null ? value1.pendingTaskList[rowIndex] : null;
+            if (cell == "Pending") {
+              print("sdfsdfsdf");
+              return InkWell(
+                onTap: () {
+                  print(task!.calledStatus);
+
+                  if (task != null) {
+                    value1.cancelledOrderAlert(context,task.calledStatus, task.id);
+
+                    // value1.changeCallingStatusCancelledOrder(); // Assume id exists in task
+                  }
+                },
+                child: Container(
+                  width: 95,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Color(0xff008ED0),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    cell,
+                    style: GoogleFonts.poppins(
+                      fontWeight: wt500,
+                      fontSize: font12,
+                      color: clF2F2F2,
+                    ),
+                  ),
+                ),
+              );
+            } else if (cell == "Completed") {
+              return InkWell(
+                onTap: () {
+
+                  print("asdffbcccc");
+
+                  if (task != null) {
+                    print("lllalaalla");
+
+                    value1.changeCallingStatusCancelledOrder(task.calledStatus, task.id); // Allow status change
+                  }
+                },
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFC7FFC7),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    cell,
+                    style: GoogleFonts.poppins(
+                      fontWeight: wt500,
+                      fontSize: font12,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+              );
+            } else if (cell == "Called") {
+              return Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Color(0xFFADD8E6),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  cell,
+                  style: GoogleFonts.poppins(
+                    fontWeight: wt500,
+                    fontSize: font12,
+                    color: black1111,
+                  ),
+                ),
+              );
+            } else {
+              return Text(
+                cell,
+                textAlign: TextAlign.center,
+                softWrap: true,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontWeight: wt500,
+                  fontSize: font12,
+                  color: black1111,
+                ),
+              );
+            }
+          },
+        );
 
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -931,6 +985,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
       ),
     );
   }
+
   Widget buildSearchButton() {
     return ElevatedButton(
       onPressed: () {},
@@ -953,6 +1008,7 @@ class _PendingTaskCallBackForCCState extends State<PendingCancelledOrderforcusto
     );
   }
 }
+
 class NoBouncingScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
