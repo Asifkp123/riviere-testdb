@@ -272,6 +272,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["BUILDING_ID"]=customerData.buildingId;
     cancelMap["BUILDING_LOCATION"]=customerData.buildingLocation;
     cancelMap["REGION"]=customerData.region;
+    cancelMap["REGION_ID"]=customerData.regionId;
     cancelMap["FLOOR"]=customerData.floor;
     cancelMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
     cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
@@ -340,7 +341,6 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
-
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
      buildingCustomersCount=0;
      filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate);
@@ -740,6 +740,7 @@ bool customerDetailsLoading=false;
        final querySnapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
+           .where('STATUS', isEqualTo: "CANCELLED")
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
            .get();

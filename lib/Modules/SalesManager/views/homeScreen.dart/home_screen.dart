@@ -749,7 +749,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   Expanded(
                     child: InkWell(
                       onTap: () {
-
                         callNext(const Cancelleddsrscreen(), context);
                       },
                       child: Container(
