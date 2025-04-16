@@ -161,10 +161,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             Future.delayed(const Duration(seconds: 2), () async {
                               final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
                               if (customerDetailsModel != null) {
-                                final timestampMillis = DateTime.now().millisecondsSinceEpoch;
-                                String billid = timestampMillis.toString();
+                                final timestampMillis = DateTime.now().microsecondsSinceEpoch;
+                                String billId = timestampMillis.toString();
                                 await provider.enquiryToBillsFromContinue(
-                                  billid,
+                                  billId,
                                   customerDetailsModel,
                                 );
                                 List<Map<String, dynamic>> items = [];
@@ -267,7 +267,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     regionId: regionId,
                                     route: route,
                                     loginUserType: '',
-                                    docId:billid, agreementItems: agreementItems,
+                                    docId:billId, agreementItems: agreementItems,
                                   ),
                                   context,
                                 );

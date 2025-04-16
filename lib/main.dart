@@ -90,6 +90,7 @@ import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
@@ -424,7 +425,8 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
             // home: SplashScreen(),
             // home: SplashScreenForSE(),
-            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
+            home: SalesManagerNavBarScreen(addedById: '',addedByName: '',addedByPhone: '',salesmanRegion:'',),
             // home: SplashScreenForDriver(),
             // home: HomeScreenForAdmin(),
 

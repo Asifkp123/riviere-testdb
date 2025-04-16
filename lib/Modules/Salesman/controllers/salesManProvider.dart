@@ -277,15 +277,14 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
     if(fromWhere=="PHONE_ORDER"){
+      cancelMap["ORDER_TYPE"]='PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
     }else{
+      cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
     }
-
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(cancelMapForCustomerCare,SetOptions(merge: true));
-
-
 
 notifyListeners();
   }

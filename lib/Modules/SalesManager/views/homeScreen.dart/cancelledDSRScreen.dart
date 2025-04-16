@@ -34,23 +34,13 @@ class Cancelleddsrscreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
           child: Consumer<SalesExecutiveScreenProvider>(
-              builder: (context, value, child) {
-            String selectedCategory = value.selectedPhoneOrderCategory;
+              builder: (context56, value, child) {
             return Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                CustomCustomerTabBar(
-                  categories: const ["Pending", "Assigned", 'Feedback'],
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setPhoneOrderCategory(category);
-                  },
-                  onTabIndexChanged: (index) {
-                    value.selectedPhoneOrderCategoryIndex;
-                  },
-                ),
-                //sizedBoxHT10,
+
                 CustomAutocomplete(
                   title: "",
                   hintText: "Select Route",
@@ -60,53 +50,12 @@ class Cancelleddsrscreen extends StatelessWidget {
                   borderRadius: 14,
                 ),
                 sizedBoxHT15,
-                _getContentForSelectedCategory(selectedCategory, context),
+                pendingCancelledDSR(context),
               ],
             );
           }),
         ),
       ),
-      bottomNavigationBar:
-          Consumer<RouteProvider>(builder: (context1, value1, child) {
-        return Consumer<SalesExecutiveScreenProvider>(
-          builder: (context, value, child) {
-            bool anyCustomerSelected = value1.isSelected.contains(true);
-
-            return value.selectedPhoneOrderCategory == "Pending"
-                ? Padding(
-                    padding: const EdgeInsets.only(
-                        right: 15.0, left: 15, bottom: 15),
-                    child: InkWell(
-                      onTap: () {
-                        if (value.selectedPhoneOrderCategory == "Pending" &&
-                            anyCustomerSelected) {
-                          callNext(SalesExecutiveListForAssignCancelDSRScreen(),
-                              context);
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          // Remove the condition and always use blue3F9D
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        height: 50,
-                        width: double.infinity,
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Assign To Sales Executive",
-                            fontSize: 14,
-                            fontweight: wt600,
-                            color: whiteFFFF,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                : SizedBox.shrink();
-          },
-        );
-      }),
     );
   }
 
@@ -125,6 +74,8 @@ class Cancelleddsrscreen extends StatelessWidget {
 }
 
 Widget pendingCancelledDSR(BuildContext context) {
+  var width = MediaQuery.of(context).size.width;
+
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -147,129 +98,102 @@ Widget pendingCancelledDSR(BuildContext context) {
               //   child:
               // ),
               child: Consumer<RouteProvider>(
-                builder: (context, provider, child) {
-                  return GestureDetector(
-                    onTap: () {
-                      provider.toggleSelectedCustomerIndexx(index);
-                    },
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                builder: (context55, provider, child) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text_Widget(
+                                    text: "Cancelled Reason",
+                                    fontSize: 9,
+                                    fontweight: FontWeight.w400,
+                                    color: grey5454,
+                                  ),
+                                ),
+                                 Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text_Widget(
+                                    text:
+                                        "The product failed quality check before dispatch",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: redF0303,
+                                  ),
+                                ),
+                              ],
+                            ),],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Row(
                                 children: [
-                                  const Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text_Widget(
-                                      text: "Cancelled Reason",
-                                      fontSize: 9,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
+                                  const Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(vertical: 3),
+                                    child: Icon(
+                                      CupertinoIcons.person,
+                                      color: blue3F9D,
+                                      size: 13,
                                     ),
                                   ),
-                                  const Align(
-                                    alignment: Alignment.centerLeft,
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                        top: 3, bottom: 3, left: 5),
                                     child: Text_Widget(
-                                      text:
-                                          "The product failed quality check before dispatch",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: redF0303,
+                                      text: 'Residency Customer',
+                                      fontSize: font11,
+                                      color: blue3F9D,
                                     ),
                                   ),
                                 ],
                               ),
-                              Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: provider.isSelected[index]
-                                      ? greenC346
-                                      : Colors.transparent,
-                                  border: Border.all(
-                                    color: provider.isSelected[index]
-                                        ? greenC346
-                                        : Colors.grey,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: provider.isSelected[index]
-                                    ? Icon(Icons.check,
-                                        color: whiteFFFF, size: 18)
-                                    : null, // Show green check when selected
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                                decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 3),
-                                      child: Icon(
-                                        CupertinoIcons.person,
-                                        color: blue3F9D,
-                                        size: 13,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                          top: 3, bottom: 3, left: 5),
-                                      child: Text_Widget(
-                                        text: 'Residency Customer',
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              Image.asset(
-                                "assets/images/corporate_fare.png",
-                                scale: 4,
-                              ),
-                              sizedBoxWT5,
-                              const Text_Widget(
-                                text: "Demo Building Name",
-                                fontSize: 14,
-                                fontweight: FontWeight.w500,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          CustomerCardWidget(
-                            showContactButtons: true,
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/corporate_fare.png",
+                              scale: 4,
+                            ),
+                            sizedBoxWT5,
+                            const Text_Widget(
+                              text: "Demo Building Name",
+                              fontSize: 14,
+                              fontweight: FontWeight.w500,
+                              color: black1111,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        CustomerCardWidget(
+                          showContactButtons: true,
+                        ),
+                      ],
                     ),
                   );
                 },
