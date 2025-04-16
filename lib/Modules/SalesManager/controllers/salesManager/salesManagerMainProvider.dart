@@ -13,6 +13,7 @@ import '../../../Admin(web)/models/adminModels.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
+import '../../../Salesman/models/salesDetailsModel.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
@@ -1708,6 +1709,25 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
 
   }
+
+List<CancelledModel>cancelledDsrList=[];
+fetchCancelledDsr(var startDate,var endDate) async {
+  cancelledDsrList.clear();
+  final querySnapshot = await db.collection('BILLS')
+      .where("STATUS",isEqualTo:"CANCELLED")
+      .where("ORDER_TYPE",isEqualTo:"DSR")
+      .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+  if(querySnapshot.docs.isNotEmpty){
+    for(var element in querySnapshot.docs){
+      Map<dynamic,dynamic>map=element.data();
+      // cancelledDsrList.add(CancelledModel(cancelReason: cancelReason, cancelType: cancelType, cancelDate: cancelDate, status: status));
+
+    }
+
+  }
+
+}
 
 }
 
