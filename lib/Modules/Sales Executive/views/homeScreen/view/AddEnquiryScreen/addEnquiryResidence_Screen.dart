@@ -217,15 +217,15 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
               return TextFormField_Widget(
                 controller: provider.enquiryCustomerEmailCt,
-                showMandatoryIcon: true,
+                showMandatoryIcon: false,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your email';
-                  } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    return 'Please enter a valid email';
-                  }
+                  // if (value == null || value.isEmpty) {
+                  //   return 'Please enter your email';
+                  // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                  //   return 'Please enter a valid email';
+                  // }
                   return null;
                 },
               );
@@ -540,26 +540,26 @@ const SizedBox(height: 10,),
             ],
           ),
 
-          Consumer<SalesExecutiveProvider>(
-            builder: (context12,provider,child) {
-              return TextFormField_Widget(
-                controller:provider.enquiryCustomerNoOfDispenserCt ,
-                showMandatoryIcon: false,
-                title: "Number of Dispenser ",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                validator: (value) {
-                  // if (value == null || value.isEmpty) {
-                  //   return 'Please enter your Route';
-                  // }
-                  return null;
-                },
-              );
-            }
-          ),
+          // Consumer<SalesExecutiveProvider>(
+          //   builder: (context12,provider,child) {
+          //     return TextFormField_Widget(
+          //       controller:provider.enquiryCustomerNoOfDispenserCt ,
+          //       showMandatoryIcon: false,
+          //       title: "Number of Dispenser ",
+          //       keyboardType: TextInputType.phone,
+          //       inputFormatters: [
+          //         FilteringTextInputFormatter.digitsOnly,
+          //         LengthLimitingTextInputFormatter(6),
+          //       ],
+          //       validator: (value) {
+          //         // if (value == null || value.isEmpty) {
+          //         //   return 'Please enter your Route';
+          //         // }
+          //         return null;
+          //       },
+          //     );
+          //   }
+          // ),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 16.0),
@@ -809,7 +809,7 @@ const SizedBox(height: 10,),
             String newCode=enquiryId.replaceFirst("EN", "");
             customerId= "CT$newCode";
           }
-          callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
         }else{
           value3.showSnackbar(context, "Please select customer category");

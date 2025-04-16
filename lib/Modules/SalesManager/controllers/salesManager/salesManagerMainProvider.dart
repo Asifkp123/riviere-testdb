@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +13,7 @@ import '../../../Admin(web)/models/adminModels.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
+import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
@@ -565,6 +568,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["STAFF_IMAGE"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE'] ?.toString() ?? '',
+            map['STAFF_LONGITUDE'] ?.toString() ?? '',
             routes,
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
@@ -650,6 +655,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["STAFF_IMAGE"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE'] ?.toString() ?? '',
+            map['STAFF_LONGITUDE']?.toString() ?? '',
             routes,
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
@@ -1508,4 +1515,199 @@ class SalesManagerMainProvider with ChangeNotifier {
     print('Filtered List Length: ${filteredSalesManList.length}'); // Debug
     notifyListeners();
   }
+
+  DateTime? fromDateCustomer;
+  DateTime? toDateCustomer;
+  void pickDate(BuildContext context, bool isFromDate, Function(DateTime) onDateSelected) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null) {
+      if (isFromDate) {
+        fromDateCustomer = picked;
+        notifyListeners();
+      }
+      onDateSelected(picked);
+    }
+  }
+
+  String phoneOrderSelectDatetimesm="";
+  DateTime? phoneOrderSelectDatetime;
+  phoneDateSelected(String pickedDate){
+    phoneOrderSelectDatetimesm=pickedDate;
+    notifyListeners();
+  }
+  TextEditingController searchControllerSalesMan = TextEditingController();
+  Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetailsforSalesmgr(String route,String regionId,String query) async {
+    print("jnfjffnfnjfnfjfnfjn : "+route);
+    try {
+      final phoneSnapshot = await db
+          .collection('CUSTOMERS')
+      // .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION", isEqualTo: route)
+          .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+      // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
+      // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
+          .get();
+      if (phoneSnapshot.docs.first.exists) {
+        debugPrint('Customer with phone  exist');
+        try{
+          return CustomerDetailsModel.fromMap(phoneSnapshot.docs.first.data(), phoneSnapshot.docs.first.id);
+        }
+        catch(e){
+        }
+      } else {
+        debugPrint('Customer with phone does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
+  int phoneOrderDsrSaleCountSM=0;
+  void incrementPhoneOrderSaleSM() {
+    phoneOrderDsrSaleCountSM++;
+    notifyListeners();
+  }
+  void decrementPhoneOrderSaleSM() {
+    if (phoneOrderDsrSaleCountSM > 0) {
+      phoneOrderDsrSaleCountSM--;
+      notifyListeners();
+    }
+  }
+  createPhoneOrderBySalesManager(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
+    HashMap<String, Object> phoneMap = HashMap();
+    String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+    phoneMap["PHONE_ORDER_ID"]=key;
+    phoneMap["ADDED_DATE"]=DateTime.now();
+    phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+    phoneMap["CUSTOMER_NAME"]=customerData.customerName;
+    phoneMap["CUSTOMER_PHONE"]=customerData.customerPhone;
+    phoneMap["CUSTOMER_ID"]=customerData.customerId;
+    phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
+    phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
+    phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
+    phoneMap["BUILDING_NAME"]=customerData.buildingName;
+    phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+    phoneMap["FLOOR"]=customerData.floor;
+    phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
+    phoneMap["REGION"]=customerData.region;
+    phoneMap["REGION_ID"]=customerData.regionId;
+    phoneMap["ROUTE_NUMBER"]=customerData.route;
+    phoneMap["DELIVERED_TIME_CREATED"]="YES";
+
+    phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
+    phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+    phoneMap["ORDER_BY_NAME"]=addedByName;
+    phoneMap["ORDER_BY_ID"]=addedById;
+    phoneMap["ORDER_BY_PHONE"]=addedByPhone;
+    phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
+    phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCountSM;
+    phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
+    phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
+    phoneMap["PHONE_ORDER_STATUS"]="PENDING";
+    phoneMap["DND_STATUS"]=customerData.dndStatus;
+    phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
+    await db.collection("PHONE_ORDERS").doc(key).set({
+      ...phoneMap,
+      "VIEWED_BY": null,
+    });
+    notifyListeners();
+  }
+  List<SalesManagerPhoneOrderModel>saleManagerPhoneOrdersList=[];
+  List<SalesManagerPhoneOrderModel>filterSaleManagerPhoneOrdersList=[];
+  fetchPhoneOrdersForSalesManager(String routeNumber,String orderStatus) async {
+    saleManagerPhoneOrdersList.clear();
+    filterSaleManagerPhoneOrdersList.clear();
+    DateTime now =DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month,now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final querySnapshot;
+    switch(orderStatus){
+      case "PENDING":
+        querySnapshot= await db.collection("PHONE_ORDERS").where("REGION",isEqualTo:routeNumber)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
+        break;
+      case "COMPLETED":
+        querySnapshot= await db.collection("PHONE_ORDERS").where("REGION",isEqualTo:routeNumber)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
+        break;
+      default:
+        querySnapshot= await db.collection("PHONE_ORDERS").where("REGION",isEqualTo:routeNumber)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
+        break;
+    }
+
+    if(querySnapshot.docs.isNotEmpty){
+      saleManagerPhoneOrdersList.clear();
+      filterSaleManagerPhoneOrdersList.clear();
+      for(var element in querySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        DateTime orderDate = DateTime.now();
+        if (map['ORDER_BY_DATE'] != null) {
+          Timestamp timestamp = map['ORDER_BY_DATE'];
+          orderDate = timestamp.toDate();
+        }
+        DateTime dateTime = DateTime.now();
+        String dateTimeString = "";
+        switch (orderStatus) {
+          case "PENDING":
+            dateTimeString = "ADDED_DATE";
+            break;
+          case "COMPLETED":
+            dateTimeString = "COMPLETED_BY_DATE";
+            break;
+          default:
+            dateTimeString = "CANCELLED_DATE";
+            break;
+        }
+        if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
+          dateTime = (map[dateTimeString] as Timestamp).toDate();
+        }
+
+        saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
+            map["PHONE_ORDER_ID"]??"",
+            map["CUSTOMER_ID"]??"",
+            map["CUSTOMER_NAME"]??"",
+            map["CUSTOMER_CATEGORY"]??"",
+            map["CUSTOMER_PHONE"]??"",
+            map["PHONE_ORDER_STATUS"]??"",
+            map["REGION"]??"",
+            map["REGION_ID"]??"",
+            map["BUILDING_NAME"]??"",
+            map["BUILDING_NUMBER"]??"",
+            map["BUILDING_ID"]??"",
+            map["ROOM_NUMBER"]??"",
+            map["ROUTE_NUMBER"]??"",
+            map["FLOOR"]??"",
+            map["DELIVERY_TIME"]??"",
+            map["CUSTOMER_STATUS"]??"",
+            map["DND_STATUS"]??"",
+            orderDate,
+            map['FIVE_GALLON_BOTTLE']??0,
+            map["CUSTOMER_PRICE"]??0,
+            map["REASON"]??'',
+            map["CANCELLATION_TYPE"]??'',dateTime
+        ));
+      }
+      filterSaleManagerPhoneOrdersList=saleManagerPhoneOrdersList;
+      notifyListeners();
+    }
+
+  }
+
 }
+

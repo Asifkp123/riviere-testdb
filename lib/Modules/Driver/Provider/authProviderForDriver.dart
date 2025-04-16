@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
 import 'Driver_provider.dart';
+import 'package:geolocator/geolocator.dart';
 
 class AuthProviderForDriver with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -550,6 +551,30 @@ class AuthProviderForDriver with ChangeNotifier {
         }
       }
       prefs.setString('route', driverRouteNumber);
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
+          // 🔁 Update Firestore with lat/lng
+          await db.collection("STAFF_DETAILS").doc(driverId).update({
+            "STAFF_LATITUDE": position.latitude,
+            "STAFF_LONGITUDE": position.longitude,
+          });
+        } else {
+          debugPrint("Location permission not granted");
+        }
+      } catch (e) {
+        debugPrint("Error getting location: $e");
+      }
+
       SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
 print("jcnjnusuvbsuhvbshub ");
@@ -558,6 +583,7 @@ print("jcnjnusuvbsuhvbshub ");
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsFloorsWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsRoomsWise(driverRegionId,driverRouteNumber);
+      salesManProvider.fetchPetBottlesAndTissue();
       // Initialize necessary data for the driver
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 

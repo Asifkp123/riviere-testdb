@@ -15,6 +15,7 @@ import '../Modules/SalesManager/Widgets/customerCardWidget.dart';
 import '../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 class CustomerCardWidget extends StatelessWidget {
+
   CustomerCardWidget({
     super.key,
     this.items,

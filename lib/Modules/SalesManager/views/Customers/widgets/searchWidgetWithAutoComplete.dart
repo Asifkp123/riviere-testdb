@@ -385,7 +385,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
             },
           ),
         ),
-        if (_showSuggestions && _filteredCustomers.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -401,7 +401,8 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredCustomers.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredCustomers.length,
               itemBuilder: (context, index) {
@@ -414,7 +415,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -424,8 +425,18 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                :
+               const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text(
+                  "No data found",
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+              ),
             ),
-          ),
+
+
       ],
     );
   }
@@ -599,7 +610,7 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
             },
           ),
         ),
-        if (_showSuggestions && _filteredSalesMen.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -615,7 +626,8 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredSalesMen.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredSalesMen.length,
               itemBuilder: (context, index) {
@@ -628,7 +640,7 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -638,8 +650,20 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
+
       ],
     );
   }
@@ -1034,7 +1058,7 @@ class _DriverSearchState   extends State<DriverSearch> {
             },
           ),
         ),
-        if (_showSuggestions && _filteredDriverList.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -1050,7 +1074,8 @@ class _DriverSearchState   extends State<DriverSearch> {
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredDriverList.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredDriverList.length,
               itemBuilder: (context, index) {
@@ -1063,7 +1088,7 @@ class _DriverSearchState   extends State<DriverSearch> {
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -1073,8 +1098,20 @@ class _DriverSearchState   extends State<DriverSearch> {
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
+
       ],
     );
   }

@@ -66,6 +66,8 @@ class StaffDetailsClass {
   String staffImage;
   String staffPhoneNumber;
   String staffWhatsappNumber;
+  String stafflatitude;
+  String stafflongitude;
   List<String> staffRoute;
   List<String> staffRouteId;
   String activeCustomer;
@@ -85,6 +87,8 @@ class StaffDetailsClass {
       this.staffImage,
       this.staffPhoneNumber,
       this.staffWhatsappNumber,
+      this.stafflatitude,
+      this.stafflongitude,
       this.staffRoute,
       this.staffRouteId,
       this.activeCustomer,

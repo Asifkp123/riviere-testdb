@@ -25,10 +25,10 @@ class SalesManagerNavBarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
-      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,),
-      RoutesHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion:salesmanRegion),
+      RoutesHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:salesmanRegion),
       SalesManagerSalesExecutiveScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:salesmanRegion),
-      SalesmanHomeScreen_SalesManager(addedById:addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
+      SalesmanHomeScreen_SalesManager(addedById:addedById, addedByName: addedByName, addedByPhone: addedByPhone,addedRegion:salesmanRegion),
       MenuScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:salesmanRegion),
     ];
     return Consumer<SalesManagerMainProvider>(
@@ -103,7 +103,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                   } else if (index == 1) {
                    //
                   } else if (index == 2) {
-                    sale.getAllStaffActive("Ajman", "Sales Executive");
+                    sale.getAllStaffActive(salesmanRegion, "Sales Executive");
                   } else if (index == 3) {
                      sale.getActiveAndVacationCount();
                     sale.getAllStaffActive(salesmanRegion,"Salesman");

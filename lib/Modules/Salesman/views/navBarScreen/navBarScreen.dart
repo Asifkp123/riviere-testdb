@@ -120,19 +120,19 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                 ],
               ),
               actions: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => NotificationScreen(),
-                        ));
-                  },
-                  icon: const Icon(
-                    Icons.notifications_outlined,
-                    color: blue3F9D,
-                  ),
-                ),
+                // IconButton(
+                //   onPressed: () {
+                //     Navigator.push(
+                //         context,
+                //         MaterialPageRoute(
+                //           builder: (context) => NotificationScreen(),
+                //         ));
+                //   },
+                //   icon: const Icon(
+                //     Icons.notifications_outlined,
+                //     color: blue3F9D,
+                //   ),
+                // ),
                 Consumer<SalesManProvider>(
                   builder: (context45,salesmanPro,child) {
                     return IconButton(
@@ -257,7 +257,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           child: Image.asset(
                               scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
                         ),
-                        label: 'Service Agreements',
+                        label: 'Agreements',
                       ),
                       BottomNavigationBarItem(
                         icon: Container(

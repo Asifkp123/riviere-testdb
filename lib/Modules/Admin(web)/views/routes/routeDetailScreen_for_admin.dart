@@ -24,7 +24,8 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  RouteDetailScreenForAdmin({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+  RouteDetailScreenForAdmin({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
   AdminProvider mainPro = AdminProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
@@ -246,7 +247,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   callNext(
-                                       SalesManagerRouteScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                                       SalesManagerRouteScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion,), context);
                                 },
                                 child: SizedBox(
                                   // height: height / 8,

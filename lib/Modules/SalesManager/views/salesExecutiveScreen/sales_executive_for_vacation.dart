@@ -449,7 +449,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => PhoneOrdersScreen(),
+                                  builder: (context) => PhoneOrdersScreen(userPhone: '',userDesignation: '',userName: '',userId:'' ,route: '',),
                                 ));
                           },
                           child: Container(

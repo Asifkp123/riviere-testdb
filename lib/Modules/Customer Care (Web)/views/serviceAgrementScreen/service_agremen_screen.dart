@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
@@ -20,6 +21,7 @@ class ServiceAgremenScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final paginationProvider = Provider.of<PaginationScreenProvider>(context);
     final categoryModel = Provider.of<HomeScreenProvider>(context);
+    final carePro = Provider.of<CustomerCareWebMainProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -55,15 +57,20 @@ class ServiceAgremenScreen extends StatelessWidget {
                   onCategorySelected: (selectedCategory) {
                     categoryModel.selectCategory(selectedCategory);
                     if (selectedCategory == "New") {
-                      extraProvider.fetchExtraAgreements();
+                      extraProvider.fetchActivityRegions();
+                      extraProvider.fetchNewAgreements();
                     }
                     if (selectedCategory == "Extra") {
+                      extraProvider.fetchActivityRegions();
                       extraProvider.fetchExtraAgreements();
                     }
                   if (selectedCategory == "Return") {
+                    extraProvider.fetchActivityRegions();
                   extraProvider.fetchReturnAgreements();
+                  //   extraProvider.fetchInitialService("RETURN");
                   }
                     if (selectedCategory == "Lost") {
+                      extraProvider.fetchActivityRegions();
                       extraProvider.fetchLostAgreements();
                     }
 

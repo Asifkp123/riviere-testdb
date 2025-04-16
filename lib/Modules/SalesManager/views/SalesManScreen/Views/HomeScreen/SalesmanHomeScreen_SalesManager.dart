@@ -18,7 +18,8 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+   SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -78,9 +79,11 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                               staffRoutes: salseMen.staffRoute.join(",")??"",
                               staffId: salseMen.staffId??'',
                               status: salseMen.staffPhoneNumber??"",
+                              staffLatitude:salseMen.stafflatitude??"",
+                              staffLongitude:salseMen.stafflongitude??"",
                               addedByPhone: addedByPhone,
                               addedByName: addedByName,
-                              addedById: addedById,
+                              addedById: addedById,addedRegion: addedRegion,
                             ), context);
                           },
                         );
@@ -101,11 +104,11 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context, String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Active":
-        return ActiveSalesman(context,addedById,addedByName,addedByPhone);
+        return ActiveSalesman(context,addedById,addedByName,addedByPhone,addedRegion);
       case "Vacation":
-        return VacationedSalesman(context,addedById,addedByName,addedByPhone);
+        return VacationedSalesman(context,addedById,addedByName,addedByPhone,addedRegion);
       default:
-        return ActiveSalesman(context,addedById,addedByName,addedByPhone);
+        return ActiveSalesman(context,addedById,addedByName,addedByPhone,addedRegion);
       // const Center(child: Text("No Data Available"));
     }
   }

@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Sales Executive/models/customerDetailsModel.dart';
+
 class SalesmanProvider_SalesManager with ChangeNotifier {
   //salesmen homescreen
 
@@ -460,6 +462,8 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       throw "Could not open the map.";
     }
   }
+
+
 }
 
 // Progress bar item class

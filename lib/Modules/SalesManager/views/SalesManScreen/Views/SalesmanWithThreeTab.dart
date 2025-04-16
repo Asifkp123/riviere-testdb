@@ -14,6 +14,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/comple
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -26,6 +27,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String addedRegion;
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
@@ -34,6 +36,8 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
   final String staffImage;
   final String staffId;
   final String status;
+  final String staffLatitude;
+  final String staffLongitude;
    SalesmanDetailsWithThreeTab({super.key,
      required this.staffName,
      required this.staffEMPID,
@@ -43,7 +47,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
      required this.staffImage,
      required this.staffId,
      required this.status,
-     required this.addedById,required this.addedByName,required this.addedByPhone
+     required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffLatitude,required this.staffLongitude,required this.addedRegion
    });
 
   @override
@@ -99,143 +103,182 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                               ),
 
                               Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                              text: staffName,
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w500,
-                                              color: black1111,
-                                            ),
-                                            RichText(
-                                              text: TextSpan(
-                                                children: [
-                                                  TextSpan(
-                                                    text: "EMP ID ",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 10,
-                                                      color: grey5454,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                    ),
-                                                  ),
-                                                  TextSpan(
-                                                    text: staffEMPID,
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 12,
-                                                      color: blue008E,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Text_Widget(
-                                              text: staffPhoneNumber,
-                                              fontSize: 10,
-                                              fontweight: FontWeight.w400,
-                                              color: grey5454,
-                                            ),
-                                            Text_Widget(
-                                              text: staffEID,
-                                              fontSize: 10,
-                                              fontweight: FontWeight.w400,
-                                              color: grey5454,
-                                            ),
-                                          ],
-                                        ),
-                                        Flexible(
-                                          child: Column(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Column(
                                             crossAxisAlignment:
-                                                CrossAxisAlignment.end,
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              // InkWell(
-                                              //   onTap: () {
-                                              //     callNext(
-                                              //         EditSalesManForRoute(),
-                                              //         context);
-                                              //   },
-                                              //   child: Image.asset(
-                                              //     "assets/images/edits.png",
-                                              //     scale: 4,
-                                              //   ),
-                                              // ),
-                                              sizedBoxHT10,
-                                              Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.end,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  sizedBoxWT5,
-                                                  Image.asset(
-                                                    'assets/mapButton.png',
-                                                    scale: 2.9,
-                                                  ),
-                                                  //sizedBoxWT5,
-                                                  Image.asset(
-                                                    'assets/whatsAppButton.png',
-                                                    scale: 3.1,
-                                                  ),
-                                                  //sizedBoxWT5,
-                                                  Image.asset(
-                                                    'assets/callButton.png',
-                                                    scale: 2.8,
-                                                  ),
-                                                ],
+                                              Text_Widget(
+                                                text: staffName,
+                                                fontSize: 14,
+                                                fontweight: FontWeight.w500,
+                                                color: black1111,
+                                              ),
+                                              RichText(
+                                                text: TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: "EMP ID ",
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 10,
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: staffEMPID,
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 12,
+                                                        color: blue008E,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Text_Widget(
+                                                text: staffPhoneNumber,
+                                                fontSize: 10,
+                                                fontweight: FontWeight.w400,
+                                                color: grey5454,
+                                              ),
+                                              RichText(
+                                                text: TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: "EMIRATE ID ",
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 10,
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: staffEID,
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 12,
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ],
                                           ),
-                                        ),
+                                          Flexible(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.end,
+                                              children: [
+                                                // InkWell(
+                                                //   onTap: () {
+                                                //     callNext(
+                                                //         EditSalesManForRoute(),
+                                                //         context);
+                                                //   },
+                                                //   child: Image.asset(
+                                                //     "assets/images/edits.png",
+                                                //     scale: 4,
+                                                //   ),
+                                                // ),
+                                                sizedBoxHT10,
+                                                Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.end,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        print('map Button clicked');
+                                                        final double latitude = double.tryParse(staffLatitude.toString()) ?? 0.0;
+                                                        final double longitude = double.tryParse(staffLongitude.toString()) ?? 0.0;
 
-                                        // Column(
-                                        //   children: [
-                                        //     InkWell(
-                                        //       onTap: () => callNext(
-                                        //           EditSalesManForRoute(), context),
-                                        //       child: Image.asset(
-                                        //         "assets/images/edits.png",
-                                        //         scale: 4,
-                                        //       ),
-                                        //     ),
-                                        //     Expanded(
-                                        //       child: Row(
-                                        //         mainAxisAlignment:
-                                        //         MainAxisAlignment.spaceEvenly,
-                                        //         children: [
-                                        //           Image.asset(
-                                        //             'assets/mapButton.png',
-                                        //             scale: 2.8,
-                                        //           ),
-                                        //           //sizedBoxWT5,
-                                        //           Image.asset(
-                                        //             'assets/whatsAppButton.png',
-                                        //             scale: 2.8,
-                                        //           ),
-                                        //           //sizedBoxWT5,
-                                        //           Image.asset(
-                                        //             'assets/callButton.png',
-                                        //             scale: 2.6,
-                                        //           ),
-                                        //         ],
-                                        //       ),
-                                        //     ),
-                                        //   ],
-                                        // ),
-                                      ],
-                                    ),
-                                  ],
+                                                        launchMaps(latitude, longitude);
+
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/mapButton.png',
+                                                        scale: 2.9,
+                                                      ),
+                                                    ),
+                                                    //sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        whatsappLaunch(number:staffPhoneNumber, message: '');
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/whatsAppButton.png',
+                                                        scale: 3.1,
+                                                      ),
+                                                    ),
+                                                    //sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        launchUrl(Uri.parse("tel://${staffPhoneNumber}"));
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/callButton.png',
+                                                        scale: 2.8,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+
+                                          // Column(
+                                          //   children: [
+                                          //     InkWell(
+                                          //       onTap: () => callNext(
+                                          //           EditSalesManForRoute(), context),
+                                          //       child: Image.asset(
+                                          //         "assets/images/edits.png",
+                                          //         scale: 4,
+                                          //       ),
+                                          //     ),
+                                          //     Expanded(
+                                          //       child: Row(
+                                          //         mainAxisAlignment:
+                                          //         MainAxisAlignment.spaceEvenly,
+                                          //         children: [
+                                          //           Image.asset(
+                                          //             'assets/mapButton.png',
+                                          //             scale: 2.8,
+                                          //           ),
+                                          //           //sizedBoxWT5,
+                                          //           Image.asset(
+                                          //             'assets/whatsAppButton.png',
+                                          //             scale: 2.8,
+                                          //           ),
+                                          //           //sizedBoxWT5,
+                                          //           Image.asset(
+                                          //             'assets/callButton.png',
+                                          //             scale: 2.6,
+                                          //           ),
+                                          //         ],
+                                          //       ),
+                                          //     ),
+                                          //   ],
+                                          // ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
@@ -557,11 +600,11 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
     switch (categoryn) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
       case "Completed":
-        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
       case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
       // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));

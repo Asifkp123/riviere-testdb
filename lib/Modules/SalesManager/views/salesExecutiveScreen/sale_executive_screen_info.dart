@@ -11,6 +11,7 @@ import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_tr
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarBox_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -40,6 +41,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
   final String staffImage;
   final String staffId;
   final String status;
+  final String staffLatitude;
+  final String staffLongitude;
    SaleExecutiveScreenInfo({super.key,
    required this.staffName,
    required this.staffEMPID,
@@ -49,6 +52,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
    required this.staffImage,
    required this.staffId,
    required this.status,
+   required this.staffLatitude,
+   required this.staffLongitude,
    });
 
   @override
@@ -103,7 +108,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 children: [
                                   Container(
                                     height: height / 10,
-                                    width: width / 4,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(17),
                                       image: staffImage != null && staffImage.isNotEmpty
@@ -156,71 +161,78 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: grey5454,
                                       ),
-                                      Text_Widget(
-                                        text: staffEID,
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: grey5454,
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "EMIRATE ID ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text:staffEID,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        // InkWell(
-                                        //     onTap: () {
-                                        //       callNext(EditSalesExecutiveForRoute(),
-                                        //           context);
-                                        //     },
-                                        //     child: Image.asset(
-                                        //       "assets/images/edits.png",
-                                        //       scale: 3.56,
-                                        //     )),
-                                        SizedBox(height: 44,),
-                                        Consumer<SalesManagerHomeScreenProvider>(
-                                            builder: (context1, value1, child) {
-                                          return Row(
-                                            // crossAxisAlignment: CrossAxisAlignment.end,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              sizedBoxWT10,
-                                              InkWell(
-                                                onTap: () {
-                                                  value1.launchGoogleMaps();
-                                                },
-                                                child: Image.asset(
-                                                  'assets/mapButton.png',
-                                                  scale: 3,
-                                                ),
-                                              ),
-                                              // SizedBox(width: 1,),
-                                              InkWell(
-                                                onTap: () {
-                                                  value1.launchWhatsApp();
-                                                },
-                                                child: Image.asset(
-                                                  'assets/whatsAppButton.png',
-                                                  scale: 3,
-                                                ),
-                                              ),
-                                              // SizedBox(width: 1,),
-                                              InkWell(
-                                                onTap: () {
-                                                  value1.launchPhoneDialer();
-                                                },
-                                                child: Image.asset(
-                                                  'assets/callButton.png',
-                                                  scale: 2.8,
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        }),
-                                      ],
-                                    ),
-                                  ),
+                                  SizedBox(height: 44,),
+                                  Consumer<SalesManagerHomeScreenProvider>(
+                                      builder: (context1, value1, child) {
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 20.0,horizontal: 20),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                                        children: [
+                                          sizedBoxWT10,
+                                          InkWell(
+                                            onTap: () {
+                                              print('map Button clicked');
+                                              final double latitude = double.tryParse(staffLatitude.toString()) ?? 0.0;
+                                              final double longitude = double.tryParse(staffLongitude.toString()) ?? 0.0;
+
+                                              launchMaps(latitude, longitude);
+                                            },
+                                            child: Image.asset(
+                                              'assets/mapButton.png',
+                                              scale: 3,
+                                            ),
+                                          ),
+                                          SizedBox(width: 10,),
+                                          InkWell(
+                                            onTap: () {
+                                              whatsappLaunch(number:staffPhoneNumber, message: '');
+                                            },
+                                            child: Image.asset(
+                                              'assets/whatsAppButton.png',
+                                              scale: 3,
+                                            ),
+                                          ),
+                                          SizedBox(width: 10,),
+                                          InkWell(
+                                            onTap: () {
+                                              launchUrl(Uri.parse("tel://${staffPhoneNumber}"));
+                                            },
+                                            child: Image.asset(
+                                              'assets/callButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
                                 ],
                               ),
                               sizedBoxHT10,
@@ -529,7 +541,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => PhoneOrdersScreen(),
+                                            builder: (context) => PhoneOrdersScreen(route:staffRoutes ,userId: staffId,userName:staffName ,userDesignation: '',userPhone:staffPhoneNumber,),
                                           ));
                                     },
                                     child: Container(

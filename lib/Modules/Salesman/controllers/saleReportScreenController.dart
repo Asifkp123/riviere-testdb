@@ -203,7 +203,7 @@ for(var element in filterSalesByCardList){
     salesReportListForSalesman.clear();
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("STATUS", isEqualTo: "ACTIVE").where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true)
         .get().then((value) {
       if (value.docs.isNotEmpty) {
@@ -229,7 +229,7 @@ for(var element in filterSalesByCardList){
               map["DSR_BOTTLES"] ?? 0,
               map["PAYMENT_TYPE"]?? [],
               saleDate,
-              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
+              (map["GRAND_TOTAL"] ?? 0).toDouble(),
               0,
               false,[]
           ));

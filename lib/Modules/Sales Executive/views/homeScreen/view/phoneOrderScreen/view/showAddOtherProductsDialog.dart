@@ -50,6 +50,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
               ),
               Consumer<SalesManProvider>(
                   builder: (context3,salesmanPro,child) {
+                    print("sjjjjdjjjdjjdjdj : ${salesmanPro.petBottlesWithTissueList.length}");
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: salesmanPro.petBottlesWithTissueList.length,

@@ -74,6 +74,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_IMAGE'] ?? '',
           savedPhone,
           staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+          staffData['STAFF_LATITUDE']?.toString() ?? '',
+          staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
@@ -4786,6 +4788,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_IMAGE'] ?? '',
           staffData['STAFF_PHONE_NUMBER'] ?? '',
           staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+          staffData['STAFF_LATITUDE']?.toString() ?? '',
+          staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
@@ -4840,7 +4844,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               '', // staffName
               '', // staffImage
               savedPhone, // staffPhoneNumber
-              '', // staffWhatsappNumber
+              '',
+              '','',// staffWhatsappNumber
               [], // staffRoute
               [], // staffRouteId
               '', // activeCustomer

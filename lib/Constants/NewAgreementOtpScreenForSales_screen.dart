@@ -216,7 +216,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   agreementItems.add(facilityItem); // Add to agreementItems
                                 }
 
-// -- Other Products --
+// -- Other Products -
                                 if (customerDetailsModel.products.isNotEmpty) {
                                   customerDetailsModel.products.forEach((key, value) {
                                     final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans : 'Sale';

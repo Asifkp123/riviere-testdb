@@ -92,7 +92,7 @@ class CurrentStatusScreen extends StatelessWidget {
                 height: 41,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(8)),
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text_Widget(
