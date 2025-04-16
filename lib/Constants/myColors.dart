@@ -205,6 +205,7 @@ const greenF5E9 = Color(0xffE5F5E9);
 const green9E2D = Color(0xff009E2D);
 const green00A82A = Color(0xff00A82A);
 const Color clr818181 = Color(0xFF818181);
+const Color clr34c759 = Color(0xFF34C759);
 
 
 

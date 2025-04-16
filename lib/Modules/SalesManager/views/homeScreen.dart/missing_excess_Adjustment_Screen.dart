@@ -16,17 +16,13 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Widgets/CustomTabBar_ForRoute.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../modalClass/MissingAndExcessModel.dart';
 
 class MissingExcessAdjustmentScreen extends StatelessWidget {
    MissingExcessAdjustmentScreen({super.key});
 
-  List<String> routeHeads=[
-    "Route 105",
-    "Route 106",
-    "Route 107",
-    "Route 108",
-    "Route 109",
-  ];
+
 
   @override
   Widget build(BuildContext context) {
@@ -51,24 +47,92 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
 
                 return Column(
                 children: [
-                  CustomToggleSwitchForRoute(
-                    categories: const ['Missing','Excess'],
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setRouteCategoryForMissingOrExcessAdjust(category);
-                    },
-                    onToggleIndexChanged: (index) {
-                      value.setPageIndex;
-                    },
+                  Consumer<SalesManagerMainProvider>(
+                      builder: (context,salesManagerPro,child) {
+                      return CustomToggleSwitchForRoute(
+                        categories: const ['Missing','Excess'],
+                        selectedCategory: selectedCategory,
+                        onCategorySelected: (category) {
+                          value.setRouteCategoryForMissingOrExcessAdjust(category);
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          if(category=="Excess"){
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",'All');
+                            salesManagerPro.clearExcessControllers();
+                          }else{
+                            salesManagerPro.clearMissingControllers();
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000",'All');
+                          }
+                        },
+                        onToggleIndexChanged: (index) {
+                          value.setPageIndex;
+                        },
+                      );
+                    }
                   ),
 
                   sizedBoxHT15,
-                  const DropDownButton_Widget(
-                    items: ["Route 109",'Route 110','Route 112'],
-                    label: 'Route 109',
-                    textColor: black1111,
-                  ),
-                  SizedBox(height: 5,),
+                  Consumer<SalesManagerMainProvider>(
+                      builder: (context32,salesManagerPro,child) {
+                       return PopupMenuButton<RoutesForSalesManagerModel>(
+                         position: PopupMenuPosition.under,
+                         color: Colors.white,
+                         child: Container(
+                           width: width,
+                           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                           decoration: BoxDecoration(
+                             color: Colors.white,
+                             border: Border.all(color: Colors.white),
+                             borderRadius: BorderRadius.circular(14),
+                           ),
+                           child:  Row(
+                             mainAxisSize: MainAxisSize.min,
+                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                             children: [
+                               Text(
+                                 salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                                 style: const TextStyle(
+                                   fontSize: 14,
+                                   fontFamily: "Poppins",
+                                   color: Colors.black,
+                                 ),
+                               ),
+                               const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                             ],
+                           ),
+                         ),
+                         onSelected: (RoutesForSalesManagerModel newValue) {
+                           salesManagerPro.selectRouteNumber(newValue.routeName);
+                           DateTime day = DateTime.now();
+                           DateTime firstDate = DateTime(day.year, day.month, day.day);
+                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                           if(value.selectedRouteCategoryForMissingOrExcessAdjust=="Missing"){
+                             salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000",newValue.routeName);
+                           }else{
+                             salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",newValue.routeName);
+                           }
+
+                         },
+                         itemBuilder: (BuildContext context58) {
+                           return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+                             return PopupMenuItem<RoutesForSalesManagerModel>(
+                               value: value,
+                               child: Text(
+                                 value.routeName,
+                                 style: const TextStyle(
+                                   fontSize: 14,
+                                   fontFamily: "Poppins",
+                                   color: Colors.black,
+                                 ),
+                               ),
+                             );
+                           }).toList();
+                         },
+                       );
+                     }
+                   ),
+                  const SizedBox(height: 5,),
                   _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,context)
 
                 ],
@@ -82,9 +146,9 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
 Widget _getContentForSelectedCategoryForMissingOrExcess(String category,BuildContext context) {
   switch (category) {
     case "Missing":
-      return MissingViewScreen(context);
+      return missingViewScreen(context);
     case "Excess":
-      return ExcessViewScreen(context);
+      return excessViewScreen(context);
     default:
       return const Center(child: Text("No Data Available"));
   }

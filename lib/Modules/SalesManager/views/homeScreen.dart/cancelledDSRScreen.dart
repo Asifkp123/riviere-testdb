@@ -12,9 +12,11 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/customerCardWidget.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../Widgets/custom_autocomplete_search.dart';
 import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 
 class Cancelleddsrscreen extends StatelessWidget {
@@ -50,7 +52,116 @@ class Cancelleddsrscreen extends StatelessWidget {
                   borderRadius: 14,
                 ),
                 sizedBoxHT15,
-                pendingCancelledDSR(context),
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context32,salesManagerPro,child) {
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: salesManagerPro.cancelledDsrList.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context47, index) {
+                        var item= salesManagerPro.cancelledDsrList[index];
+                        return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Text_Widget(
+                                              text: "Cancelled Reason",
+                                              fontSize: 9,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                          ),
+                                          Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Text_Widget(
+                                              text: item.cancelReason,
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: redF0303,
+                                            ),
+                                          ),
+                                        ],
+                                      ),],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(
+                                        padding:
+                                        const EdgeInsets.symmetric(horizontal: 8),
+                                        decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Padding(
+                                              padding:
+                                              EdgeInsets.symmetric(vertical: 3),
+                                              child: Icon(
+                                                CupertinoIcons.person,
+                                                color: blue3F9D,
+                                                size: 13,
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  top: 3, bottom: 3, left: 5),
+                                              child: Text_Widget(
+                                                text: item.customerCategory,
+                                                fontSize: font11,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/corporate_fare.png",
+                                        scale: 4,
+                                      ),
+                                      sizedBoxWT5,
+                                       Text_Widget(
+                                        text: item.buildingName,
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  CustomerCardWidget(
+                                    items: EnquiryModel.fromSalesManagerCancelledDsr(item),
+                                    showContactButtons: true,
+                                  ),
+                                ],
+                              ),
+                            ));
+                      },
+                    );
+                  }
+                ),
               ],
             );
           }),
@@ -84,122 +195,7 @@ Widget pendingCancelledDSR(BuildContext context) {
   ];
   return Column(
     children: [
-      ListView.builder(
-        shrinkWrap: true,
-        itemCount: customerName.length,
-        physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, index) {
-          return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              // child: InkWell(
-              //   onTap: () {
-              //     callNext(CustomerDetailScreenForSalesExecutive(), context);
-              //   },
-              //   child:
-              // ),
-              child: Consumer<RouteProvider>(
-                builder: (context55, provider, child) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text_Widget(
-                                    text: "Cancelled Reason",
-                                    fontSize: 9,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                ),
-                                 Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text_Widget(
-                                    text:
-                                        "The product failed quality check before dispatch",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: redF0303,
-                                  ),
-                                ),
-                              ],
-                            ),],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                              decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(vertical: 3),
-                                    child: Icon(
-                                      CupertinoIcons.person,
-                                      color: blue3F9D,
-                                      size: 13,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                        top: 3, bottom: 3, left: 5),
-                                    child: Text_Widget(
-                                      text: 'Residency Customer',
-                                      fontSize: font11,
-                                      color: blue3F9D,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Image.asset(
-                              "assets/images/corporate_fare.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT5,
-                            const Text_Widget(
-                              text: "Demo Building Name",
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        CustomerCardWidget(
-                          showContactButtons: true,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ));
-        },
-      ),
+
     ],
   );
 }

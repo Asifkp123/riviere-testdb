@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/myColors.dart';
 import '../../../Admin(web)/models/adminModels.dart';
@@ -14,7 +15,9 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
+import '../../modalClass/MissingAndExcessModel.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
+import '../../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
@@ -1710,24 +1713,344 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   }
 
-List<CancelledModel>cancelledDsrList=[];
-fetchCancelledDsr(var startDate,var endDate) async {
+List<CancelledDsrModelForSalesManager>cancelledDsrList=[];
+fetchCancelledDsr(DateTime startDate,DateTime endDate,String regionId) async {
   cancelledDsrList.clear();
   final querySnapshot = await db.collection('BILLS')
       .where("STATUS",isEqualTo:"CANCELLED")
+      .where("REGION_ID",isEqualTo:regionId)
       .where("ORDER_TYPE",isEqualTo:"DSR")
       .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
       .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
   if(querySnapshot.docs.isNotEmpty){
+    cancelledDsrList.clear();
     for(var element in querySnapshot.docs){
       Map<dynamic,dynamic>map=element.data();
-      // cancelledDsrList.add(CancelledModel(cancelReason: cancelReason, cancelType: cancelType, cancelDate: cancelDate, status: status));
+      DateTime addedDate=DateTime.now();
+      if (map['ADDED_BY_DATE'] != null) {
+        Timestamp timestamp = map['ADDED_BY_DATE'];
+        addedDate= timestamp.toDate();
+      }
+      cancelledDsrList.add(CancelledDsrModelForSalesManager(
+          element.id,
+          map["CUSTOMER_CATEGORY"]??"",
+          map["CANCELLATION_TYPE"]??"",
+          map["REASON"]??"",
+          map["BUILDING_NAME"]??"",
+          map["BUILDING_ID"]??"",
+          map["BUILDING_NUMBER"]??"",
+          map["FLOOR"]??"",
+          map["ROOM_NUMBER"]??"",
+          map["REGION"]??"",
+          map["REGION_ID"]??"",
+          map["ROUTE_NUMBER"]??"",
+          map["DSR_BOTTLES"]??0,
+          map["CUSTOMER_PRICE"]??0,
+          map["CUSTOMER_ID"]??'',
+          map["CUSTOMER_NAME"]??'',
+          map["CUSTOMER_PHONE"]??'',
+          addedDate));
 
     }
+    notifyListeners();
 
   }
 
 }
+  List<MissingAndExcessModel>missingProductsList=[];
+
+  Future<void> fetchMissingProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+    try {
+      missingProductsList.clear();
+      var querySnapshot;
+
+      if(routeNumber=="All"){
+        querySnapshot = await db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: "Shortage")
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+      }else{
+        querySnapshot = await db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: 'Shortage')
+            .where("ROUTE_NUMBER",arrayContains:routeNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+      }
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String routeNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            routeNumber = routeList.first.toString();
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_BY_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["price"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        missingProductsList.add(
+          MissingAndExcessModel(
+            doc.id,
+            routeNumber,
+            data["ORDER_STATUS"] ?? "",
+            data["TYPE"] ?? "",
+            productList,
+            addedDate,
+          ),
+        );
+      }
+      notifyListeners();
+    } catch (e, stacktrace) {
+      debugPrint('🔥 Error in fetchMissingAndExcess: $e');
+    }
+  }
+
+  String missingToDate="";
+  setMissingTodDate(DateTime date){
+    missingToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  clearMissingControllers(){
+    missingToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    missingFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    missingFromDateTime=null;
+    selectedRoute="All";
+    notifyListeners();
+  }
+  String missingFromDate="";
+  DateTime? missingFromDateTime=DateTime.now();
+  setMissingFromDate(DateTime date){
+    missingToDate="";
+    missingFromDateTime=date;
+    missingFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  List<MissingAndExcessModel>excessProductsList=[];
+  Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+    try {
+      excessProductsList.clear();
+      var querySnapshot;
+      if(routeNumber=="All"){
+        querySnapshot = await db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: "Excess")
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+      }else{
+        print("dnjsnncuhnuhcnuh");
+        querySnapshot = await db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: 'Excess')
+            .where("ROUTE_NUMBER",arrayContains:routeNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+      }
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String routeNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            routeNumber = routeList.first.toString();
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_BY_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["price"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        excessProductsList.add(
+          MissingAndExcessModel(
+            doc.id,
+            routeNumber,
+            data["ORDER_STATUS"] ?? "",
+            data["TYPE"] ?? "",
+            productList,
+            addedDate,
+          ),
+        );
+      }
+      notifyListeners();
+    }catch(e){}
+  }
+String excessToDate="";
+  setExcessTodDate(DateTime date){
+    excessToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  clearExcessControllers(){
+    excessToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    excessFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    excessFromDateTime=null;
+    selectedRoute="All";
+    notifyListeners();
+  }
+  String excessFromDate="";
+  DateTime? excessFromDateTime=DateTime.now();
+  setExcessFromDate(DateTime date){
+    excessToDate="";
+    excessFromDateTime=date;
+    excessFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  Future<Map<String, String?>> getUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? phoneNumber = prefs.getString('phoneNumber');
+    String? route =  prefs.getString('route');
+    String? region =   prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+
+    return {
+      'userId': userId,
+      'userName': userName,
+      'phoneNumber': phoneNumber,
+      'route': route,
+      'region': region,
+      'regionId': regionId,
+    };
+  }
+
+List<RoutesForSalesManagerModel>salesManagerRoutes=[];
+  String selectedRoute="";
+  void selectRouteNumber(String value) {
+    selectedRoute = value;
+    String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    missingFromDate = today;
+    missingToDate = today;
+    excessFromDate = today;
+    excessToDate = today; // Assuming you meant to set this as well
+    notifyListeners();
+  }
+
+  Future<void> fetchSalesMangerRoutes(String regionId) async {
+    try {
+      salesManagerRoutes.clear();
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "",
+        "All",
+        "", '',
+      ),);
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        salesManagerRoutes.add(
+          RoutesForSalesManagerModel(
+            data["ROUTE_ID"] ?? "",
+            data["ROUTE_NAME"] ?? "",
+            data["REGION_NAME"] ?? "",
+            regionId,
+          ),
+        );
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("❌ Error fetching sales manager routes: $e");
+    }
+  }
+  void incrementMissing(ProductsForSalesManagerModel product) {
+    product.quantity++;
+    notifyListeners();
+  }
+  void decrementMissing(ProductsForSalesManagerModel product) {
+    if (product.quantity>0) {
+      product.quantity--;
+    }
+    notifyListeners();
+  }
+  Future<void> sendMissingApprovalRequest(String docId) async {
+    try {
+      int index = missingProductsList.indexWhere((e) => e.docId == docId);
+      if (index == -1) {
+        print("Document with ID $docId not found.");
+        return;
+      }
+
+      missingProductsList[index].orderStatus = "IN_REVIEW";
+      DateTime now = DateTime.now();
+      final userData = await getUserData();
+      final map = <String, dynamic>{
+        "APPROVAL_REQUEST_DATE": now,
+        "APPROVAL_REQUEST_DATE_MILLI": now.millisecondsSinceEpoch,
+        "APPROVAL_REQUEST_ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+        "APPROVAL_REQUEST_ADDED_BY_NAME": userData["userName"] ?? "",
+        "APPROVAL_REQUEST_ADDED_BY_ID": userData["userId"] ?? "",
+        "ORDER_STATUS": "IN_REVIEW",
+        "OTHER_PRODUCTS": missingProductsList[index].productsList
+            .map((product) => {
+          "productId": product.productId,
+          "category": product.category,
+          "productName": product.productName,
+          "quantity": product.quantity,
+          "price": product.price,
+        })
+            .toList(), // Convert to List<Map<String, dynamic>>
+      };
+      await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
+      notifyListeners();
+    } catch (e) {
+      print("Error sending approval request: $e");
+    }
+  }
+
 
 }
 

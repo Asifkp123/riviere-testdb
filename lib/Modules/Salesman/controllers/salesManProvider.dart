@@ -263,6 +263,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["LAST_SERVICE_QUANTITY"]=0;
     cancelMap["RETURN_BOTTLES"]=0;
     cancelMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*dsrSaleCount;
+    cancelMap["CUSTOMER_CATEGORY"]=customerData.classification;
     cancelMap["CUSTOMER_ID"]=customerData.customerId;
     cancelMap["CUSTOMER_PHONE"]=customerData.customerPhone;
     cancelMap["CUSTOMER_NAME"]=customerData.customerName;
@@ -274,6 +275,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["REGION"]=customerData.region;
     cancelMap["REGION_ID"]=customerData.regionId;
     cancelMap["FLOOR"]=customerData.floor;
+    cancelMap["ROOM_NUMBER"]=customerData.roomNumber;
     cancelMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
     cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
