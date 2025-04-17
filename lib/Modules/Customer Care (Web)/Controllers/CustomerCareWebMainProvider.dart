@@ -1556,9 +1556,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners(); // If using Provider
   }
 
+
   String selectedPlan = '';
+  // Mobile number and WhatsApp data
+  List<String> customerMobileNumbers = [];
+  Set<int> selectedWhatsAppIndexes = {};
+  List<String> whatsappNumbers = [];
+
+  // void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes) {
+  //   customerMobileNumbers = numbers;
+  //   selectedWhatsAppIndexes = whatsappIndexes;
+  //
+  //   // Convert indexes to actual WhatsApp numbers
+  //   whatsappNumbers = [];
+  //   for (int index in whatsappIndexes) {
+  //     if (index < numbers.length) {
+  //       whatsappNumbers.add(numbers[index]);
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  // }
+  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes) {
+    customerMobileNumbers = numbers;
+    selectedWhatsAppIndexes = whatsappIndexes;
+
+    // Convert indexes to actual WhatsApp numbers
+    whatsappNumbers = [];
+    for (int index in whatsappIndexes) {
+      if (index < numbers.length) {
+        whatsappNumbers.add(numbers[index]);
+      }
+    }
+
+    notifyListeners();
+  }
+
   Future<void> addNewCustomerForCC(BuildContext context) async {
     try {
+
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
@@ -1576,8 +1612,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_MESSAGE"] = messageController.text;
 
       map["CUSTOMER_NAME"] = customerNameController.text;
-      map["CUSTOMER_PHONE"] = mobileNumberController.text;
-      map["WHATSAPP_NUMBER"] = whatsAppNumberController.text;
+
+      // // Handle mobile numbers
+      // if (customerMobileNumbers.isNotEmpty) {
+      //   print("Debug - Using numbers from list: ${customerMobileNumbers[0]}");
+      //   map["CUSTOMER_PHONE"] = customerMobileNumbers;
+      // } else {
+      //   String mainNumber = mobileNumberController.text.trim();
+      //   print("Debug - Using number from controller: $mainNumber");
+      //   if (mainNumber.isNotEmpty) {
+      //     map["CUSTOMER_PHONE"] = [mainNumber];
+      //   }
+      // }
+      //
+      // // Handle WhatsApp numbers
+      // if (whatsappNumbers.isNotEmpty) {
+      //   map["WHATSAPP_NUMBER"] = whatsappNumbers;
+      // }
+      // // Fallback to the controller if no WhatsApp numbers are selected
+      // else if (whatsAppNumberController.text.trim().isNotEmpty) {
+      //   map["WHATSAPP_NUMBER"] = [whatsAppNumberController.text.trim()];
+      // }
+
+      if (customerMobileNumbers.isNotEmpty) {
+        map["CUSTOMER_PHONE"] = customerMobileNumbers;
+      } else {
+        String mainNumber = mobileNumberController.text.trim();
+        if (mainNumber.isNotEmpty) {
+          map["CUSTOMER_PHONE"] = [mainNumber];
+        }
+      }
+
+      // Handle WhatsApp numbers
+      if (whatsappNumbers.isNotEmpty) {
+        map["WHATSAPP_NUMBER"] = whatsappNumbers;
+      }
+
       map["EMAIL_ID"] = emailController.text;
       map["REMARKS"] = remarkController.text;
       map["ADDED_BY_NAME"] = userName;
@@ -2376,31 +2446,94 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  int _selectedRegionIndex = -1;
+
+  int get selectedRegionIndex => _selectedRegionIndex;
+
+  void updateSelectedRegion(int index) {
+    _selectedRegionIndex = index;
+    filterOffersByRegion();
+    notifyListeners();
+  }
+
+  List<OfferModel> filteredOffersList = [];
+
+  void updateSelectedOfferRegion(int index) {
+    _selectedRegionIndex = index;
+    filterOffersByRegion(); // call filtering when region changes
+    notifyListeners();
+  }
+
+
+  void filterOffersByRegion() {
+    if (_selectedRegionIndex == -1) {
+      // Show all offers
+      filteredOffersList = List.from(offerslList);
+    } else {
+      final selectedRegion = regionsList[_selectedRegionIndex].regionName;
+      filteredOffersList = offerslList
+          .where((offer) => offer.regionName == selectedRegion)
+          .toList();
+    }
+  }
+
+
+
 
   ///fetch offer
   List<OfferModel> offerslList = [];
   Future<void> getOffersForCC() async {
-    db
-        .collection("OFFERS")
+    db.collection("OFFERS")
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then((value) {
-      print("Fetched ${value.docs.length} offers from Firestore");
       offerslList.clear();
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
           Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
 
-          offerslList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
+          offerslList.add(OfferModel(
+              element.id,
+              offer["OFFER_REGION"] ?? "",
               offer["OFFER_IMAGE"] ?? ""));
         }
-        print("Processedeeeeeeeeeeeeeeee ${offerslList.length} offers");
       }
+
+      // After fetching offers, apply current region filter
+      filterOffersByRegion();
       notifyListeners();
     }).catchError((error) {
       print("Error fetching offers: $error");
     });
   }
+
+  // Future<void> getOffersForCC() async {
+  //   db
+  //       .collection("OFFERS")
+  //       .orderBy("ADDED_DATE", descending: true)
+  //       .get()
+  //       .then((value) {
+  //     print("Fetched ${value.docs.length} offers from Firestore");
+  //     offerslList.clear();
+  //     if (value.docs.isNotEmpty) {
+  //       for (var element in value.docs) {
+  //         Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
+  //
+  //         offerslList.add(OfferModel
+  //           (
+  //             element.id,
+  //             offer["OFFER_REGION"] ?? "",
+  //             offer["OFFER_IMAGE"] ?? ""
+  //         )
+  //         );
+  //       }
+  //       print("Processedeeeeeeeeeeeeeeee ${offerslList.length} offers");
+  //     }
+  //     notifyListeners();
+  //   }).catchError((error) {
+  //     print("Error fetching offers: $error");
+  //   });
+  // }
 
   TextEditingController titleController = TextEditingController();
   TextEditingController subtitleController = TextEditingController();
