@@ -151,12 +151,16 @@ Widget missingViewScreen(BuildContext context) {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("20",
-                          style: GoogleFonts.inter(
-                            color: black1111,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          )),
+                      Consumer<SalesManagerMainProvider>(builder:
+                          (context58, salesManagerPro, child) {
+                          return Text(salesManagerPro.totalMissingRequestsCount.toString(),
+                              style: GoogleFonts.inter(
+                                color: black1111,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ));
+                        }
+                      ),
                       Text("Total Missing Requests",
                           style: GoogleFonts.inter(
                             color: grey5454,
@@ -170,7 +174,7 @@ Widget missingViewScreen(BuildContext context) {
             ),
             Container(
               width: width / 2.25,
-              padding: EdgeInsets.symmetric(horizontal: 9, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 15),
               decoration: BoxDecoration(
                   color: blueDAEE, borderRadius: BorderRadius.circular(10)),
               child: Row(
@@ -181,18 +185,22 @@ Widget missingViewScreen(BuildContext context) {
                     scale: 4,
                     color: blue008E,
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 6,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("6",
-                          style: GoogleFonts.inter(
-                            color: black1111,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          )),
+                      Consumer<SalesManagerMainProvider>(builder:
+                          (context58, salesManagerPro, child) {
+                        return Text(salesManagerPro.totalCompanyAdjustedCount.toString(),
+                              style: GoogleFonts.inter(
+                                color: black1111,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ));
+                        }
+                      ),
                       Text("Company Adjusted",
                           style: GoogleFonts.inter(
                             color: grey5454,

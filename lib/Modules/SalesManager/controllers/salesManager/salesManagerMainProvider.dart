@@ -1883,12 +1883,27 @@ fetchCancelledDsr(DateTime startDate,DateTime endDate,String regionId) async {
 
 }
   List<MissingAndExcessModel>missingProductsList=[];
-
+int totalMissingRequestsCount=0;
+int totalCompanyAdjustedCount=0;
   Future<void> fetchMissingProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+     totalMissingRequestsCount=0;
+     totalCompanyAdjustedCount=0;
     try {
       missingProductsList.clear();
       var querySnapshot;
-
+      final results = await Future.wait([
+        db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Shortage")
+            .count().get(),
+        db.collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ORDER_STATUS", isEqualTo: "APPROVED")
+            .count().get(),
+      ]);
+      totalMissingRequestsCount = results[0].count ?? 0;
+      totalCompanyAdjustedCount = results[1].count ?? 0;
+      notifyListeners();
       if(routeNumber=="All"){
         querySnapshot = await db
             .collection('SHORTAGE_OR_EXCESS')
