@@ -2015,8 +2015,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController searchControllerForCallback = TextEditingController();
 
   bool isTyping = false;
-  Map<String, dynamic>? customerDetails;
-  String errorMessage = '';
 
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
   //   // try {
@@ -2104,87 +2102,234 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   //   return null; // Return null on error
   //   // }
   // }
-  Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
-    try {
-      print("Fetchinghjikbolp");
-      print(id);
-      print(searchController);
+  // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
+  //   try {
+  //     print("Fetchinghjikbolp");
+  //     print(id);
+  //     print(searchController);
+  //
+  //     errorMessage = '';
+  //     notifyListeners();
+  //
+  //     // First, try to find the customer by CUSTOMER_ID
+  //     // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
+  //
+  //     // If no customer found by ID, try finding by phone number
+  //     // if (querySnapshot.docs.isEmpty) {
+  //     var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
+  //     // }
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       Map<String, dynamic> data =
+  //       querySnapshot.docs.first.data() as Map<String, dynamic>;
+  //       customerDetails = data;
+  //
+  //       print("Customer found with ID: ${customerDetails!["CUSTOMER_ID"]}");
+  //       // Create CustomerModel from the fetched data
+  //       CustomerModel customer = CustomerModel(
+  //         customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+  //         customerName: data['CUSTOMER_NAME'] ?? '-',
+  //         bachelorStatus: data['BACHELOR'] ?? '-',
+  //         customerPhone: data['CUSTOMER_PHONE'] ?? '-',
+  //         customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
+  //         customerEmail: data['EMAIL'] ?? '-',
+  //         customerLatitude: _parseToNum(data['LATITUDE']),
+  //         customerLongitude: _parseToNum(data['LONGITUDE']),
+  //         customerStreet: data['STREET_NAME'] ?? '-',
+  //         customerMainRoad: data['MAIN_ROAD'] ?? '-',
+  //         customerLandmark: data['LANDMARK'] ?? '-',
+  //         customerBuildingName: data['BUILDING_NAME'] ?? '-',
+  //         customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
+  //         customerRegion: data['REGION'] ?? '-',
+  //         customerRoute: data['ROUTE_NUMBER'] ?? '-',
+  //         customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+  //         customerFloor: _parseToNum(data['FLOOR']),
+  //         customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
+  //         customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+  //         customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+  //         customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
+  //         customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
+  //         customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+  //         customerDndStatus: data['DND_STATUS'] ?? '-',
+  //         customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+  //         customerId: id,
+  //         customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+  //         addedById: data['ADDED_BY_ID'] ?? '-',
+  //         addedByName: data['ADDED_BY_NAME'] ?? '-',
+  //         addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+  //         addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+  //         addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+  //         addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+  //       );
+  //
+  //       // If you need to add it to a list (assuming customerDataList is accessible here)
+  //       customerDataList.add(customer);
+  //
+  //       notifyListeners();
+  //       return {
+  //         "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+  //         "REGION": customerDetails!["REGION"] as String?,
+  //       }; // Return both CUSTOMER_ID and REGION
+  //     } else {
+  //       customerDetails = null;
+  //       errorMessage = "Customer not found.";
+  //       print("No customer found with identifier: $id");
+  //       notifyListeners();
+  //       return null; // Return null if no customer found
+  //     }
+  //   }
+  //   catch (e) {
+  //     errorMessage = "Unable to fetch customer details: ${e.toString()}";
+  //     print("Unable to fetch the customerDetails: ${e.toString()}");
+  //     notifyListeners();
+  //     return null; // Return null on error
+  //   }
+  // }
 
+  List<Map<String, dynamic>> _customerData = [];
+  String errorMessage = '';
+  Map<String, dynamic>? customerDetails;
+
+  List<Map<String, dynamic>> get customerData => _customerData;
+
+  TextEditingController searchControllerForSearch = TextEditingController();
+
+  Future<List<Map<String, dynamic>>?> fetchCustomerDetails(String phoneNumber) async {
+    try {
       errorMessage = '';
       notifyListeners();
 
-      // First, try to find the customer by CUSTOMER_ID
-      // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
-
-      // If no customer found by ID, try finding by phone number
-      // if (querySnapshot.docs.isEmpty) {
-      var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: id).get();
-      // }
+      var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: phoneNumber).get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        Map<String, dynamic> data =
-        querySnapshot.docs.first.data() as Map<String, dynamic>;
-        customerDetails = data;
-
-        print("Customer found with ID: ${customerDetails!["CUSTOMER_ID"]}");
-        // Create CustomerModel from the fetched data
-        CustomerModel customer = CustomerModel(
-          customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
-          customerName: data['CUSTOMER_NAME'] ?? '-',
-          bachelorStatus: data['BACHELOR'] ?? '-',
-          customerPhone: data['CUSTOMER_PHONE'] ?? '-',
-          customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
-          customerEmail: data['EMAIL'] ?? '-',
-          customerLatitude: _parseToNum(data['LATITUDE']),
-          customerLongitude: _parseToNum(data['LONGITUDE']),
-          customerStreet: data['STREET_NAME'] ?? '-',
-          customerMainRoad: data['MAIN_ROAD'] ?? '-',
-          customerLandmark: data['LANDMARK'] ?? '-',
-          customerBuildingName: data['BUILDING_NAME'] ?? '-',
-          customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
-          customerRegion: data['REGION'] ?? '-',
-          customerRoute: data['ROUTE_NUMBER'] ?? '-',
-          customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
-          customerFloor: _parseToNum(data['FLOOR']),
-          customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
-          customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-          customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
-          customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
-          customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
-          customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
-          customerDndStatus: data['DND_STATUS'] ?? '-',
-          customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          customerId: id,
-          customerStatus: data['CUSTOMER_STATUS'] ?? '-',
-          addedById: data['ADDED_BY_ID'] ?? '-',
-          addedByName: data['ADDED_BY_NAME'] ?? '-',
-          addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
-          addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
-          addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
-        );
-
-        // If you need to add it to a list (assuming customerDataList is accessible here)
-        customerDataList.add(customer);
-
+        _customerData = querySnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+        for (var data in _customerData) {
+          //   // Create CustomerModel from the fetched data
+            CustomerModel customer = CustomerModel(
+            customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+            customerName: data['CUSTOMER_NAME'] ?? '-',
+            bachelorStatus: data['BACHELOR'] ?? '-',
+            customerPhone: data['CUSTOMER_PHONE'] ?? '-',
+            customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
+            customerEmail: data['EMAIL'] ?? '-',
+            customerLatitude: _parseToNum(data['LATITUDE']),
+            customerLongitude: _parseToNum(data['LONGITUDE']),
+            customerStreet: data['STREET_NAME'] ?? '-',
+            customerMainRoad: data['MAIN_ROAD'] ?? '-',
+            customerLandmark: data['LANDMARK'] ?? '-',
+            customerBuildingName: data['BUILDING_NAME'] ?? '-',
+            // customerBuildingNumber: data['BUILDING_NUMBER'] ?? 0,
+              customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
+            customerRegion: data['REGION'] ?? '-',
+            customerRoute: data['ROUTE_NUMBER'] ?? '-',
+            customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+              customerFloor: _parseToNum(data['FLOOR']),
+            // customerRoomNo: data['ROOM_NUMBER'] ?? 0,
+            customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
+            customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+            customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+            // customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
+            customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
+            customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
+            customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+            customerDndStatus: data['DND_STATUS'] ?? '-',
+            customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            customerId: data['CUSTOMER_ID'] ,
+            customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+            addedById: data['ADDED_BY_ID'] ?? '-',
+            addedByName: data['ADDED_BY_NAME'] ?? '-',
+            addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+            addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+            addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+            );
+          //
+          customerDataList.add(customer);
+        }
         notifyListeners();
-        return {
-          "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
-          "REGION": customerDetails!["REGION"] as String?,
-        }; // Return both CUSTOMER_ID and REGION
+        return _customerData;
       } else {
+        _customerData = [];
         customerDetails = null;
-        errorMessage = "Customer not found.";
-        print("No customer found with identifier: $id");
+        errorMessage = "No customer found.";
+        print("No customer found with phone: $phoneNumber");
         notifyListeners();
-        return null; // Return null if no customer found
+        return null;
       }
-    }
-    catch (e) {
+    } catch (e) {
       errorMessage = "Unable to fetch customer details: ${e.toString()}";
       print("Unable to fetch the customerDetails: ${e.toString()}");
       notifyListeners();
-      return null; // Return null on error
+      return null;
+    }
+  }
+
+
+  int _selectedIndexForNewStructure = 0;
+
+  int get selectedIndexForNewStructure => _selectedIndexNewStructure;
+
+  void changeTab(int index) {
+    _selectedIndexNewStructure = index;
+    notifyListeners();
+  }
+
+  List<Map<String, dynamic>> customerDataForNewStructireHome = [];
+  int _selectedIndexNewStructure = -1; // Track the index of the selected customer (-1 for none)
+
+  List<Map<String, dynamic>> get customerDataForNewStructire => _customerData;
+  int get selectedIndex => _selectedIndexNewStructure;
+
+
+  String  selectedCustomerIDForNewStructure ="";
+  String  selectedCustomerRegionForNewStructure ="";
+  // Setter for selected index
+  void setSelectedIndexNewStructure(int index) {
+    if (index >= 0 && index < customerDataForNewStructireHome.length) {
+      _selectedIndexNewStructure = index;
+      selectedCustomerRegionForNewStructure = customerDataForNewStructireHome[index]['REGION'] ?? '';
+      selectedCustomerIDForNewStructure = customerDataForNewStructireHome[index]['CUSTOMER_ID'] ?? '';
+
+
+    } else {
+      _selectedIndexNewStructure = -1;
+      selectedCustomerRegionForNewStructure = "";
+      selectedCustomerIDForNewStructure = "";
+    }
+
+
+    notifyListeners(); // Notify UI to rebuild
+  }
+  // Existing fetch method
+  Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(String phoneNumber) async {
+    try {
+      errorMessage = '';
+      notifyListeners();
+
+      var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: phoneNumber).get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print("sadasdads");
+        customerDataForNewStructireHome = querySnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+        print(customerDataForNewStructireHome.length);
+        print("_customerDataForNewStructire.length");
+        setSelectedIndexNewStructure(0); // Set the first index as selected
+        notifyListeners();
+        return customerDataForNewStructireHome;
+      } else {
+        customerDataForNewStructireHome = [];
+        errorMessage = "No customer found.";
+        print(errorMessage);
+        setSelectedIndexNewStructure(-1); // Reset selection if no data
+        notifyListeners();
+        return null;
+      }
+    } catch (e) {
+      errorMessage = "Unable to fetch customer details: ${e.toString()}";
+      print(errorMessage);
+      this.setSelectedIndexNewStructure(-1); // Reset selection on error
+      notifyListeners();
+      return null;
     }
   }
   num _parseToNum(dynamic value) {
@@ -6779,14 +6924,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  int _selectedIndex = 0;
-
-  int get selectedIndex => _selectedIndex;
-
-  void changeTab(int index) {
-    _selectedIndex = index;
-    notifyListeners();
-  }
 
   // Region list for dropdown
   List<RegionModel> _regionsList = [];
