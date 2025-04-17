@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_Custom
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
+import '../Modules/Customer Care (Web)/Controllers/home_screen_provider.dart';
 import '../Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
 import '../Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
 
@@ -43,17 +44,22 @@ class _SplashScreenState extends State<SplashScreen> {
     //   });
     // });
     AuthProviderForCustomerCare log=Provider.of<AuthProviderForCustomerCare>(context,listen:false);
+    HomeScreenProviderForCC pro=Provider.of<HomeScreenProviderForCC>(context,listen:false);
+
     Future.delayed(Duration(seconds: 2),() async {
       var userName = prefs.getString("user_name");
       var password = prefs.getString("password");
       var designation = prefs.getString("Designation");
-      print(designation.toString()+"asdasdasdasdadsasd");
+      print(designation.toString()+" asdasdasdasdadsasd");
       if(userName!=null&&password!=null){
         String result =await  log.customerCareAuthorization(userName, password);
+        pro.fetchProfileDetails();
         if(result=="Login Success"){
           if(designation=="Customer Care"){
 
             pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
+            log.usernameController.clear;
+            log.passwordController.clear;
             // pushAndRemoveUntil(PendingTasksHomeForCustomerCare(), context);
           }
         }else{

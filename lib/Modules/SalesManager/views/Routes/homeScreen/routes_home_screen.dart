@@ -47,10 +47,10 @@ class RoutesHomeScreen extends StatelessWidget {
               ),
               sizedBoxHT15,
 
-              Expanded(
-                child:
-                    _getContentForSelectedCategory(selectedCategory, context),
-              )
+              // Expanded(
+              //   child:
+              //       _getContentForSelectedCategory(selectedCategory, context),
+              // )
             ],
           );
         }),
@@ -58,14 +58,14 @@ class RoutesHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
-    switch (category) {
-      case "Normal View":
-        return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
-      case "Statistics View":
-        return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
-      default:
-        return const Center(child: Text("No Data Available"));
-    }
-  }
+  // Widget _getContentForSelectedCategory(String category, BuildContext context) {
+  //   switch (category) {
+  //     case "Normal View":
+  //       return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
+  //     case "Statistics View":
+  //       return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
+  //     default:
+  //       return const Center(child: Text("No Data Available"));
+  //   }
+  // }
 }

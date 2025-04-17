@@ -1,5 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreenProviderForCC with ChangeNotifier {
   String selectedStatus = 'Active'; // Initial selected value
@@ -275,4 +277,34 @@ class HomeScreenProviderForCC with ChangeNotifier {
     _currentPage = 1;
     notifyListeners();
   }
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  String agentName = "";
+  String agentPhone = "";
+  String agentId = "";
+  Future<void> fetchProfileDetails() async {
+    try {
+      final pref = await SharedPreferences.getInstance();
+      agentId = pref.getString("id") ?? "Unknown";        // ✅ assigning to class variable
+      agentName = pref.getString("user_name") ?? "Unknown";
+      agentPhone = pref.getString("phone") ?? "Unknown";
+
+      final docSnapshot = await db.collection("STAFF_DETAILS").doc(agentId).get();
+
+      if (docSnapshot.exists) {
+        Map<String, dynamic> profileData = docSnapshot.data() as Map<String, dynamic>;
+
+        notifyListeners();
+      } else {
+        print("No staff details found for ID: $agentId");
+      }
+    } catch (e) {
+      print("Error fetching profile details: $e");
+    }
+  }
+  Future<void> clearFirebaseCache() async {
+    await FirebaseFirestore.instance.terminate();
+    await FirebaseFirestore.instance.clearPersistence();
+  }
+
 }
