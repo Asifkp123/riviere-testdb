@@ -3105,54 +3105,78 @@ loadSalesReport(bool value){
 
   /// fetch stock transfer
   List<StockTransferModel>stockTransferList=[];
+  List<StockTransferModel>filterStockTransferList=[];
 
-fetchStockTransfer(){
+fetchStockTransfer(String regionId,) async {
   stockTransferList.clear();
-    db.collection("STOCK_TRANSFER").get().then((value){
-      if(value.docs.isNotEmpty){
-        for(var element in value.docs){
-          Map<dynamic,dynamic>map =element.data();
-          DateTime addedDate=DateTime.now();
-          if (map['ADDED_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_DATE'];
-            addedDate= timestamp.toDate();
-          }
-          DateTime approvedDate=DateTime.now();
-          if (map['APPROVED_DATE'] != ""&&map['APPROVED_DATE'] != null) {
-            Timestamp timestamp = map['APPROVED_DATE'];
-            approvedDate= timestamp.toDate();
-          }
-          List<OtherProductModel> loadedProducts = [];
-          if (map.containsKey('OTHER_PRODUCTS')) {
-            List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-            for (var product in otherProducts) {
-              loadedProducts.add(OtherProductModel(
-                  product['productId']??"",
-                  product['productName']??"",
-                  product['productCategory']??"",
-                  product['quantity']??0,
-                  product['transferId']??"", product['transferType']??""));
-            }
-          }
-          stockTransferList.add(StockTransferModel(
-              map["TRANSFER_ID"]??"",
-              map["REGION_NAME"]??"",
-              map["REGION_ID"]??"",
-              map["ROUTE_NUMBER"]??"",
-              map["TRANSFER_STATUS"]??"",
-              map["TRANSFER_TYPE"]??"",
-              map["TRANSFER_TO"]??"",
-              map["EMPTY_FIVE_GALLON_BOTTLE"]??"",
-              map["LOADED_FIVE_GALLON_BOTTLE"]??"",
-              addedDate,
-              approvedDate,
-              loadedProducts));
-
-        }
-        notifyListeners();
+  filterStockTransferList.clear();
+  final querySnapshot = await db.collection("STOCK_TRANSFER")
+        .where("TRANSFER_STATUS",isEqualTo: "Pending")
+        .where("REGION_ID",isEqualTo: regionId)
+        .where("ROUTE_NUMBER",arrayContains: "55555555")
+        .where("TRANSFER_TO_ID",isEqualTo: "1742781618131")
+        .get();
+  final querySnapshot1 = await db.collection("STOCK_TRANSFER")
+      .where("TRANSFER_STATUS",isEqualTo: "Pending")
+      .where("REGION_ID",isEqualTo: regionId)
+      .where("ROUTE_NUMBER",arrayContains: "55555555")
+      .where("ADDED_BY",isEqualTo: "1742781618131")
+      .get();
+  final combinedDocs = [...querySnapshot.docs, ...querySnapshot1.docs];
+  if(combinedDocs.isNotEmpty){
+    for(var element in combinedDocs){
+      Map<dynamic,dynamic>map =element.data();
+      DateTime addedDate=DateTime.now();
+      if (map['ADDED_DATE'] != null) {
+        Timestamp timestamp = map['ADDED_DATE'];
+        addedDate= timestamp.toDate();
       }
-    });
-    
+      DateTime approvedDate=DateTime.now();
+      if (map['APPROVED_DATE'] != ""&&map['APPROVED_DATE'] != null) {
+        Timestamp timestamp = map['APPROVED_DATE'];
+        approvedDate= timestamp.toDate();
+      }
+      List<OtherProductModel> loadedProducts = [];
+      if (map.containsKey('OTHER_PRODUCTS')) {
+        List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+        for (var product in otherProducts) {
+          loadedProducts.add(OtherProductModel(
+              product['productId']??"",
+              product['productName']??"",
+              product['productCategory']??"",
+              product['quantity']??0,
+              product['transferId']??""
+              , product['transferType']??""));
+        }
+      }
+      List<dynamic> routeNumbers = [];
+      if (map["ROUTE_NUMBER"] != null) {
+        if (map["ROUTE_NUMBER"] is List) {
+          routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+        } else {
+          routeNumbers = [map["ROUTE_NUMBER"].toString()];
+        }
+      }
+      stockTransferList.add(StockTransferModel(
+          map["TRANSFER_ID"]??"",
+          map["ADDED_BY_TYPE"]??"",
+          map["REGION_NAME"]??"",
+          map["REGION_ID"]??"",
+          routeNumbers,
+          map["TRANSFER_STATUS"]??"",
+          map["TRANSFER_TYPE"]??"",
+          map["TRANSFER_TO"]??"",
+          map["EMPTY_FIVE_GALLON_BOTTLE"]??0,
+          map["LOADED_FIVE_GALLON_BOTTLE"]??0,
+          addedDate,
+          approvedDate,
+          loadedProducts));
+
+    }
+    filterStockTransferList=stockTransferList;
+    print("djnjsdnjcnunv : ${stockTransferList.length}");
+    notifyListeners();
+  }
 }
 
 }

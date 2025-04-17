@@ -232,7 +232,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     };
 
                                     items.add(item);
-                                    if (value.productCategory == "Accessories") {
+                                    if (value.productCategory == "Accessories"&&value.productName!="Riviere Tissue") {
                                       agreementItems.add(item);
                                     }
                                   });

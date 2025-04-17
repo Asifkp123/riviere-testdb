@@ -24,7 +24,7 @@ class StockTransferPending_Screen extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
+          child: SizedBox(
             height: 45,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -60,7 +60,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                       ),
                       sizedBoxWT5,
                       Text_Widget(text: 'Route', fontSize: font12),
-                      sizedBoxWT40,
+                      sizedBoxWT20,
                     ],
                   ),
                 ),
@@ -91,9 +91,9 @@ class StockTransferPending_Screen extends StatelessWidget {
             ),
           ),
         ),
-        warehouseListStockTranfer(),
-        sizedBoxHT15,
-        tranferListStockTranfer(context),
+        warehouseListStockTranfer(context),
+        // sizedBoxHT15,
+        // tranferListStockTranfer(context),
         sizedBoxHT20,
       ],
     );

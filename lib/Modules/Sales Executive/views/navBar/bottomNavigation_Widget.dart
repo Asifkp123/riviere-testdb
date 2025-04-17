@@ -300,8 +300,7 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
                         case 3:
-                          // saleExPro.fetchStockTransfer();
-                          break;
+                          saleExPro.fetchStockTransfer('1743744545116000');
                           break;
                         default:
                           break;

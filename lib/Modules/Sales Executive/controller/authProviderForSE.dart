@@ -482,7 +482,6 @@ userAuthorizedForSE(phoneNumber, context);
         .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
-      print("jhbdhdbh d nhdn");
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
