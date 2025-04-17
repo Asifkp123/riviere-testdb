@@ -968,13 +968,12 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         });
       }
 
-      // നേരിട്ട് ഇവിടെ സ്റ്റാറ്റസ് കൗണ്ട് കണക്കാക്കാം
       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
 
       for (String route in routes) {
         String status = await provider.getRouteStatus(route);
         if (status.isEmpty) {
-          status = "Pending"; // Empty status is treated as Pending
+          status = "Pending";
         }
 
         if (counts.containsKey(status)) {
@@ -1159,7 +1158,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                       sizedBoxWT5,
                       _buildStatusContainer(
                         context,
-                        value: statusCounts['Pending'] ?? 0,
+                        value: 0,
                         label: "Pending",
                         colors: [
                           Color.fromARGB(255, 255, 0, 0),
