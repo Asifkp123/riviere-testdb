@@ -368,75 +368,183 @@ class CustomAlertDialog extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT10,
+                  // Expanded(
+                  //   child: PrimaryButton_Widget(
+                  //     text: "Submit",
+                  //     onPressed: () {
+                  //       onSubmit();
+                  //       showDialog(
+                  //         context: context,
+                  //         builder: (BuildContext context) {
+                  //           return AlertDialog(
+                  //             backgroundColor: whiteFFFF,
+                  //             shape: RoundedRectangleBorder(
+                  //               borderRadius: BorderRadius.circular(15),
+                  //             ),
+                  //             content: Column(
+                  //               mainAxisSize: MainAxisSize.min,
+                  //               crossAxisAlignment: CrossAxisAlignment.start,
+                  //               children: [
+                  //                 Text_Widget(
+                  //                   text: 'Submit Request',
+                  //                   fontSize: font16,
+                  //                   fontweight: wt500,
+                  //                 ),
+                  //                 Text_Widget(
+                  //                   text:
+                  //                       'Are you sure you want to submit this request?',
+                  //                   fontSize: font12,
+                  //                   fontweight: wt400,
+                  //                 ),
+                  //                 sizedBoxHT10,
+                  //                 Row(
+                  //                   mainAxisAlignment: MainAxisAlignment.end,
+                  //                   children: [
+                  //                     InkWell(
+                  //                       onTap: () async{
+                  //                         value.addSpecialRequest();
+                  //                        callNextReplacement(NavBarScreen_Driver(
+                  //                          userRouteNumber: '',
+                  //                          userName: '',
+                  //                          userId: '',
+                  //                          userPhone: '',
+                  //                          userDesignation: '',
+                  //                          userRegion: '',
+                  //                          userRegionId: '',
+                  //                        ), context);
+                  //                       },
+                  //                       child: Container(
+                  //                         height: height / 23,
+                  //                         width: width / 5,
+                  //                         decoration: BoxDecoration(
+                  //                           borderRadius: BorderRadius.circular(8),
+                  //                           color: blue3F9D,
+                  //                         ),
+                  //                         child: Center(
+                  //                           child: Text_Widget(
+                  //                             text: "Submit",
+                  //                             fontSize: font14,
+                  //                             fontweight: wt600,
+                  //                             color: whiteFFFF,
+                  //                           ),
+                  //                         ),
+                  //                       ),
+                  //                     ),
+                  //                   ],
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           );
+                  //         },
+                  //       );
+                  //     },
+                  //     textColor: whiteFFFF,
+                  //     backgroundColor: blue3F9D,
+                  //     fontSize: 13,
+                  //     fontweight: FontWeight.w600,
+                  //   ),
+                  // )
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: "Submit",
                       onPressed: () {
-                        onSubmit();
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return AlertDialog(
-                              backgroundColor: whiteFFFF,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              content: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Submit Request',
-                                    fontSize: font16,
-                                    fontweight: wt500,
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                        'Are you sure you want to submit this request?',
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      InkWell(
-                                        onTap: () async{
-                                          value.addSpecialRequest();
-                                         callNextReplacement(NavBarScreen_Driver(
-                                           userRouteNumber: '',
-                                           userName: '',
-                                           userId: '',
-                                           userPhone: '',
-                                           userDesignation: '',
-                                           userRegion: '',
-                                           userRegionId: '',
-                                         ), context);
-                                        },
-                                        child: Container(
-                                          height: height / 23,
-                                          width: width / 5,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(8),
-                                            color: blue3F9D,
-                                          ),
-                                          child: Center(
-                                            child: Text_Widget(
-                                              text: "Submit",
-                                              fontSize: font14,
-                                              fontweight: wt600,
-                                              color: whiteFFFF,
+                        bool hasValue = false;
+
+                        // Check ALL controllers in one go - main controller first
+                        if (value.loadingFiveGallonBottleController.text.isNotEmpty &&
+                            value.loadingFiveGallonBottleController.text != '0') {
+                          hasValue = true;
+                        }
+
+                        // Then check all other controllers in loadingList
+                        for (var item in value.loadingList) {
+                          if (item.controller.text.isNotEmpty &&
+                              item.controller.text != '0') {
+                            hasValue = true;
+                            break;  // Exit the loop once we find any value
+                          }
+                        }
+
+                        if (hasValue) {
+                          // If any value exists, continue with submission
+                          onSubmit();
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                backgroundColor: whiteFFFF,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                content: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Submit Request',
+                                      fontSize: font16,
+                                      fontweight: wt500,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Are you sure you want to submit this request?',
+                                      fontSize: font12,
+                                      fontweight: wt400,
+                                    ),
+                                    sizedBoxHT10,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        InkWell(
+                                          onTap: () async {
+                                            value.addSpecialRequest();
+                                            callNextReplacement(
+                                                NavBarScreen_Driver(
+                                                  userRouteNumber: '',
+                                                  userName: '',
+                                                  userId: '',
+                                                  userPhone: '',
+                                                  userDesignation: '',
+                                                  userRegion: '',
+                                                  userRegionId: '',
+                                                ),
+                                                context
+                                            );
+                                          },
+                                          child: Container(
+                                            height: height / 23,
+                                            width: width / 5,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(8),
+                                              color: blue3F9D,
+                                            ),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: "Submit",
+                                                fontSize: font14,
+                                                fontweight: wt600,
+                                                color: whiteFFFF,
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        } else {
+                          // Show snackbar if all controllers are empty
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Please enter at least one product quantity"),
+                              backgroundColor: Colors.red,
+                              behavior: SnackBarBehavior.floating,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
                       },
                       textColor: whiteFFFF,
                       backgroundColor: blue3F9D,
@@ -466,11 +574,11 @@ class CustomAlertDialogForExcess extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<DriverProvider>(
         builder: (context1,value,child) {
-          List<LoadedClass> petBottlesLoadingList = value.productList
+          List<LoadedClass> petBottlesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Pet Bottles")
               .toList();
 
-          List<LoadedClass> accessoriesLoadingList = value.productList
+          List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories")
               .toList();
           return SingleChildScrollView(
@@ -489,6 +597,16 @@ class CustomAlertDialogForExcess extends StatelessWidget {
                   bottleText: value.fiveGallonList.isNotEmpty
                       ? value.fiveGallonList.first.productName
                       : 'loading.....',
+                  packageImagePath: 'assets/icons/package-received.png',
+                  // productId:value.fiveGallonList.first.productId  ,
+                ),
+                sizedBoxHT10,
+                BottleInputWidget(
+                  controller: value.loadedEmptyFiveGallonBottleController,
+                  backgroundColor: whiteFFFF,
+                  bottleImagePath: 'assets/emptySmall.png',
+                  quantityBoxColor: greyF4F5,
+                  bottleText: "Empty Five Gallon Bottle",
                   packageImagePath: 'assets/icons/package-received.png',
                   // productId:value.fiveGallonList.first.productId  ,
                 ),
@@ -634,75 +752,181 @@ class CustomAlertDialogForExcess extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
+                    // Expanded(
+                    //   child: PrimaryButton_Widget(
+                    //     text: "Submit",
+                    //     onPressed: () {
+                    //       onSubmit();
+                    //       showDialog(
+                    //         context: context,
+                    //         builder: (BuildContext context) {
+                    //           return AlertDialog(
+                    //             backgroundColor: whiteFFFF,
+                    //             shape: RoundedRectangleBorder(
+                    //               borderRadius: BorderRadius.circular(15),
+                    //             ),
+                    //             content: Column(
+                    //               mainAxisSize: MainAxisSize.min,
+                    //               crossAxisAlignment: CrossAxisAlignment.start,
+                    //               children: [
+                    //                 Text_Widget(
+                    //                   text: 'Submit Request',
+                    //                   fontSize: font16,
+                    //                   fontweight: wt500,
+                    //                 ),
+                    //                 Text_Widget(
+                    //                   text:
+                    //                   'Are you sure you want to submit this request?',
+                    //                   fontSize: font12,
+                    //                   fontweight: wt400,
+                    //                 ),
+                    //                 sizedBoxHT10,
+                    //                 Row(
+                    //                   mainAxisAlignment: MainAxisAlignment.end,
+                    //                   children: [
+                    //                     InkWell(
+                    //                       onTap: () async{
+                    //                         value.addExcessOrShortage();
+                    //                         callNextReplacement(NavBarScreen_Driver(
+                    //                           userRouteNumber: '',
+                    //                           userName: '',
+                    //                           userId: '',
+                    //                           userPhone: '',
+                    //                           userDesignation: '',
+                    //                           userRegion: '',
+                    //                           userRegionId: '',
+                    //                         ), context);
+                    //                       },
+                    //                       child: Container(
+                    //                         height: height / 23,
+                    //                         width: width / 5,
+                    //                         decoration: BoxDecoration(
+                    //                           borderRadius: BorderRadius.circular(8),
+                    //                           color: blue3F9D,
+                    //                         ),
+                    //                         child: Center(
+                    //                           child: Text_Widget(
+                    //                             text: "Submit",
+                    //                             fontSize: font14,
+                    //                             fontweight: wt600,
+                    //                             color: whiteFFFF,
+                    //                           ),
+                    //                         ),
+                    //                       ),
+                    //                     ),
+                    //                   ],
+                    //                 ),
+                    //               ],
+                    //             ),
+                    //           );
+                    //         },
+                    //       );
+                    //     },
+                    //     textColor: whiteFFFF,
+                    //     backgroundColor: blue3F9D,
+                    //     fontSize: 13,
+                    //     fontweight: FontWeight.w600,
+                    //   ),
+                    // )
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Submit",
                         onPressed: () {
-                          onSubmit();
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return AlertDialog(
-                                backgroundColor: whiteFFFF,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                content: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Submit Request',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                    ),
-                                    Text_Widget(
-                                      text:
-                                      'Are you sure you want to submit this request?',
-                                      fontSize: font12,
-                                      fontweight: wt400,
-                                    ),
-                                    sizedBoxHT10,
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        InkWell(
-                                          onTap: () async{
-                                            value.addExcessOrShortage();
-                                            callNextReplacement(NavBarScreen_Driver(
-                                              userRouteNumber: '',
-                                              userName: '',
-                                              userId: '',
-                                              userPhone: '',
-                                              userDesignation: '',
-                                              userRegion: '',
-                                              userRegionId: '',
-                                            ), context);
-                                          },
-                                          child: Container(
-                                            height: height / 23,
-                                            width: width / 5,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(8),
-                                              color: blue3F9D,
-                                            ),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: "Submit",
-                                                fontSize: font14,
-                                                fontweight: wt600,
-                                                color: whiteFFFF,
+                          bool hasValue = false;
+
+
+                          if (value.loadingFiveGallonBottleController.text.isNotEmpty &&
+                              value.loadingFiveGallonBottleController.text != '0') {
+                            hasValue = true;
+                          }
+
+                          for (var item in value.loadingList) {
+                            if (item.controller.text.isNotEmpty &&
+                                item.controller.text != '0') {
+                              hasValue = true;
+                              break;
+                            }
+                          }
+
+                          if (hasValue) {
+
+                            onSubmit();
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  backgroundColor: whiteFFFF,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Submit Request',
+                                        fontSize: font16,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: 'Are you sure you want to submit this request?',
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          InkWell(
+                                            onTap: () async {
+                                              value.addExcessOrShortage();
+                                              callNextReplacement(
+                                                  NavBarScreen_Driver(
+                                                    userRouteNumber: '',
+                                                    userName: '',
+                                                    userId: '',
+                                                    userPhone: '',
+                                                    userDesignation: '',
+                                                    userRegion: '',
+                                                    userRegionId: '',
+                                                  ),
+                                                  context
+                                              );
+                                            },
+                                            child: Container(
+                                              height: height / 23,
+                                              width: width / 5,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(8),
+                                                color: blue3F9D,
+                                              ),
+                                              child: Center(
+                                                child: Text_Widget(
+                                                  text: "Submit",
+                                                  fontSize: font14,
+                                                  fontweight: wt600,
+                                                  color: whiteFFFF,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          );
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Please enter at least one product quantity"),
+                                backgroundColor: Colors.red,
+                                behavior: SnackBarBehavior.floating,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
                         },
                         textColor: whiteFFFF,
                         backgroundColor: blue3F9D,
@@ -786,8 +1010,38 @@ sizedBoxHT15,
                     child: PrimaryButton_Widget(
                       text: "Submit",
                       onPressed: () {
-                        onSubmit();
-                        value.addDamage();
+                        bool hasValue = false;
+
+
+                        if (value.loadingFiveGallonBottleController.text.isNotEmpty &&
+                            value.loadingFiveGallonBottleController.text != '0') {
+                          hasValue = true;
+                        }
+
+
+                        for (var item in value.loadingList) {
+                          if (item.controller.text.isNotEmpty &&
+                              item.controller.text != '0') {
+                            hasValue = true;
+                            break;
+                          }
+                        }
+
+                        if (hasValue) {
+
+                          onSubmit();
+                          value.addDamage();
+                        } else {
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Please enter at least one product quantity"),
+                              backgroundColor: Colors.red,
+                              behavior: SnackBarBehavior.floating,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
                       },
                       textColor: whiteFFFF,
                       backgroundColor: blue3F9D,

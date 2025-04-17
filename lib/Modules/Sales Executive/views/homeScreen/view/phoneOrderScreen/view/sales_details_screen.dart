@@ -1340,8 +1340,6 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: width / 2.2,
                               text: 'Cancel Order',
                               onPressed: () {
-                                print("ddggdggddggdggdg : "+fromWhere);
-                                print("userDesignation : "+userDesignation);
                                 salesmanPro.selectedCancelReason="";
                                 salesmanPro.unAvailableReason="";
                                 salesmanPro.selectedCancellationTye("Cancelled");

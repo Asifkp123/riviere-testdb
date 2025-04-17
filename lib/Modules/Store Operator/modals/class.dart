@@ -1,11 +1,14 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../Admin(web)/models/adminModels.dart';
 import '../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
 
 
 class LoadedClass {
   String productId;
+  Map<String, dynamic>? productPrice;
+  Map<String, RegionPrice>? regionalPrices;
   String productName;
   TextEditingController controller;
   String productCategory;
@@ -15,6 +18,8 @@ class LoadedClass {
 
   LoadedClass({
     this.productId = '',
+    this.productPrice,
+    this.regionalPrices,
     this.productName = '',
     this.productCategory = '',
     this.quantity = 0,
@@ -27,6 +32,7 @@ class LoadedClass {
 class UnloadedClass {
   String productId;
   String productName;
+  Map<String, RegionPrice>? regionalPrices;
   TextEditingController controller;
   String productCategory;
   int quantity;
@@ -36,6 +42,7 @@ class UnloadedClass {
   UnloadedClass({
     this.productId = '',
     this.productName = '',
+    this.regionalPrices,
     this.productCategory = '',
     this.quantity = 0,
     this.transferType = '',
@@ -46,6 +53,8 @@ class UnloadedClass {
 
 class StockTransferClass {
   String? transferToRouteNumber;
+  String? dailyClosingStatus;
+  String? dailyClosingUpdatedByType;
   String? executiveName;
   String? routeNumber;
   String? regionName;
@@ -69,6 +78,8 @@ class StockTransferClass {
 
   StockTransferClass({
     this.transferToRouteNumber,
+    this.dailyClosingStatus,
+    this.dailyClosingUpdatedByType,
     this.executiveName,
     this.routeNumber,
     this.regionName,

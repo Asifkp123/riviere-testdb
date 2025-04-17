@@ -111,11 +111,11 @@ class RouteListManager extends StatelessWidget {
         int pendingCount = 0;
         int approvalPendingCount = 0;
         for (var item in value3.storeManagerAprovePendingListRoute) {
-          if (item.transferStatus == "Closed") {
+          if (item.dailyClosingStatus == "Closed") {
             closedCount++;
-          } else if (item.transferStatus == "Pending") {
+          } else if (item.dailyClosingStatus == "Pending") {
             pendingCount++;
-          } else if (item.transferStatus == "Approval Pending") {
+          } else if (item.dailyClosingStatus == "Approval Pending") {
             approvalPendingCount++;
           }
         }
@@ -560,7 +560,7 @@ class RouteListManager extends StatelessWidget {
                       itemBuilder: (context, index) {
 
                         final item = value3.storeManagerAprovePendingListRoute[index];
-                        final String status = item.transferStatus ?? "";
+                        final String status = item.dailyClosingStatus ?? "";
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -623,10 +623,10 @@ class RouteListManager extends StatelessWidget {
                                       ),
                                       const Spacer(),
                                       Text_Widget(
-                                        text: item.transferStatus.toString(),
+                                        text: item.dailyClosingStatus.toString(),
                                         fontSize: font12,
                                         fontweight: FontWeight.w600,
-                                        color: item.transferStatus == "Closed"
+                                        color: item.dailyClosingStatus == "Closed"
                                             ? const Color(0xFF00B315)
                                             : const Color(0xFFFF9500),
                                       ),
@@ -673,11 +673,11 @@ class ExecutiveListManager extends StatelessWidget {
               int pendingCount = 0;
               int approvalPendingCount = 0;
               for (var item in value3.storeManagerAprovePendingListExecutive) {
-                if (item.transferStatus == "Closed") {
+                if (item.dailyClosingStatus == "Closed") {
                   closedCount++;
-                } else if (item.transferStatus == "Pending") {
+                } else if (item.dailyClosingStatus == "Pending") {
                   pendingCount++;
-                } else if (item.transferStatus == "Approval Pending") {
+                } else if (item.dailyClosingStatus == "Approval Pending") {
                   approvalPendingCount++;
                 }
               }
@@ -1123,7 +1123,7 @@ class ExecutiveListManager extends StatelessWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           final item = value3.storeManagerAprovePendingListExecutive[index];
-                          final String status = item.transferStatus ?? "";
+                          final String status = item.dailyClosingStatus ?? "";
                           print("Building item at index $index: ${item.executiveName}");
 
                           return Padding(
@@ -1174,10 +1174,10 @@ class ExecutiveListManager extends StatelessWidget {
                                     ),
                                     const Spacer(),
                                     Text_Widget(
-                                      text: item.transferStatus.toString(),
+                                      text: item.dailyClosingStatus.toString(),
                                       fontSize: font12,
                                       fontweight: FontWeight.w600,
-                                      color: item.transferStatus == "Closed"
+                                      color: item.dailyClosingStatus == "Closed"
                                           ? const Color(0xFF00B315)
                                           : const Color(0xFFFF9500),
                                     ),

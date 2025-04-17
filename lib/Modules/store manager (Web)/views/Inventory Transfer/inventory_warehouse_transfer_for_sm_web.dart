@@ -19,8 +19,8 @@ import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 import '../homeScreen/home_screen.dart';
 
-class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
-   InventoryWarehouseTransferForSmWeb({super.key});
+class wareHouseTransferScreen extends StatelessWidget {
+   wareHouseTransferScreen({super.key});
 
   // Extract reusable widgets
   Widget _buildBackButton(BuildContext context) {
@@ -51,7 +51,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider =
+    final providerDash =
     Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
@@ -121,7 +121,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                       // Route Selection
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('Warehowuse',
+                        child: Text('WareHouse',
                             style: GoogleFonts.poppins(
                               textStyle: const TextStyle(
                                 fontSize: 14,
@@ -510,7 +510,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                 child: SecondaryButton_Widget(
                                   text: 'Clear',
                                   onPressed: () {
-                                    provider.backToPreviousScreen();
+                                    providerDash.backToPreviousScreen();
                                   },
                                 )),
                             sizedBoxWT20,
@@ -519,7 +519,6 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                 text: 'Continue',
                                 onPressed: () {
                                   final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
                                   showDialog(
                                     context: context,
                                     builder: (BuildContext context) {
@@ -533,6 +532,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                         stockInventoryTransferScreenForStoreManagerWeb: true,
                                         onConfirm: () {
                                           provider.addStockTranferStoreManagerWareHouse();
+                                          Navigator.pop(context);
                                           // callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
                                         },
                                         onCancel: () {
@@ -547,6 +547,8 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
 
                               ),
                             ),
+
+
                           ],
                         ),
                       ],

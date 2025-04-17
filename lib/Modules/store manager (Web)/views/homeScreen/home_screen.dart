@@ -89,7 +89,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
 
       case 2:
         if (sidebarProvider.showInventoryTransfer == true) {
-          return InventoryWarehouseTransferForSmWeb();
+          return wareHouseTransferScreen();
         }
         break;
 

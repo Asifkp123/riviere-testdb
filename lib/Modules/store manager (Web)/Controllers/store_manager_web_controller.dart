@@ -21,7 +21,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // getStoreManagerApprovalPendingRoute();
     // getStoreManagerApprovalPendingExecutive();
     // fetchSalesExecutives();
-    fetchTransferData();
+    getPendingTransfer();
     getWarehousePending();
     getWarehouseApproved();
     getRouteTransferReports();
@@ -2296,13 +2296,19 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       Map<String, Map<String, dynamic>> routeTransfersMap = {};
 
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approved", "Closed"])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('TRANSFER_TO', isEqualTo: "Route")
+          .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .get();
 
 
@@ -2333,10 +2339,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               processedProducts = processProducts(data['OTHER_PRODUCTS'], isUnload);
             }
 
-            // Create a new map entry for this route
+
             routeTransfersMap[routeNumber] = {
               'id': doc.id,
               'routeNumber': routeNumber,
+              'dailyClosingStatus':data["DAILY_CLOSING_STATUS"],
               'regionName': data['REGION_NAME'] ?? '',
               'regionId': data['REGION_ID'] ?? '',
               'transferType': data['TRANSFER_TYPE'] ?? '',
@@ -2477,6 +2484,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         StockTransferClass transfer = StockTransferClass(
           id: data['id'],
           routeNumber: data['routeNumber'],
+          dailyClosingStatus: data["dailyClosingStatus"],
           regionName: data['regionName'],
           regionId: data['regionId'],
           transferType: data['transferType'],
@@ -2517,12 +2525,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
       Map<String, Map<String, dynamic>> routeTransfersMap = {};
-
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', whereIn: ["Pending", "Approval Pending", "Closed"])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
           .get();
 
@@ -2575,6 +2587,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             routeTransfersMap[groupKey] = {
               'id': doc.id,
               'routeNumber': routeNumber,
+              'dailyClosingStatus': data['DAILY_CLOSING_STATUS'] ?? '',
               'executiveName': executiveName,
               'regionName': data['REGION_NAME'] ?? '',
               'regionId': data['REGION_ID'] ?? '',
@@ -2723,6 +2736,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         StockTransferClass transfer = StockTransferClass(
           id: data['id'],
           routeNumber: data['routeNumber'],
+          dailyClosingStatus: data["dailyClosingStatus"],
           regionName: data['regionName'],
           regionId: data['regionId'],
           transferType: data['transferType'],
@@ -2853,7 +2867,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> unloadedOnlyPendingList = [];
   List<TransferModel> loadedAndUnloadedList = [];
 
-  Future<void> fetchTransferData() async {
+  Future<void> getPendingTransfer() async {
     try {
       print("Fetching transfer data...");
 
@@ -2875,10 +2889,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Get all transfer documents
       try {
+
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         QuerySnapshot snapshot = await FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
-            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("DAILY_CLOSING_STATUS", isEqualTo: "Pending")
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
             .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
             .get();
 
@@ -3723,8 +3743,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       Map<String, TransferModel2> loadedItemsForInventory = {};
       Map<String, TransferModel2> unloadedItemsForInventory = {};
 
-      // FIX 2: Get transfers where either current region is sender OR receiver
-      // First query - for transfers where current region is part of PARTICIPANTS
+
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -3732,7 +3751,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("PARTICIPANTS", arrayContains: currentStaffDetails?.staffRegionId)
           .get();
 
-      // Second query - for transfers where current region is the receiver (TRANSFER_TO)
+
       QuerySnapshot receiverSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -4524,13 +4543,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       DocumentSnapshot transferDoc = transferSnapshot.docs.first;
       String routeNumber = transferDoc['ROUTE_NUMBER'];
 
-      DateTime today = DateTime.now();
-      DateTime startOfDay = DateTime(today.year, today.month, today.day);
+      // DateTime today = DateTime.now();
+      // DateTime startOfDay = DateTime(today.year, today.month, today.day);
 
       QuerySnapshot routeTransfers = await db.collection('STOCK_TRANSFER')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('TRANSFER_STATUS', whereIn: ['Pending', 'Approval Pending'])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved',)
           .get();
 
       WriteBatch batch = db.batch();
@@ -4881,13 +4899,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        // Convert Timestamp to DateTime for filtering
+
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
-        // Check date filters
+
         bool passesDateFilter = true;
         if (fromDate != null) {
-          // Set fromDate to start of day (00:00:00)
+
           DateTime fromDateStart = DateTime(fromDate.year, fromDate.month, fromDate.day);
           if (documentDate.isBefore(fromDateStart)) {
             passesDateFilter = false;
@@ -4895,14 +4913,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (toDate != null && passesDateFilter) {
-          // Set toDate to end of day (23:59:59)
+
           DateTime toDateEnd = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
           if (documentDate.isAfter(toDateEnd)) {
             passesDateFilter = false;
           }
         }
 
-        // Skip this document if it doesn't pass date filter
+
         if (!passesDateFilter) {
           continue;
         }
@@ -4915,9 +4933,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
 
-        // Check if we should include Empty Bottles
+
         if (productId == null || productId == 'empty_bottles' || productId == data['EMPTY_BOTTLE_PRODUCT_ID']) {
-          // Empty Five Gallon Bottles
           rows.add([
             dateStr,
             timeStr,
@@ -4927,9 +4944,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           ]);
         }
 
-        // Check if we should include Filled Bottles
         if (productId == null || productId == 'filled_bottles' || productId == data['FILLED_BOTTLE_PRODUCT_ID']) {
-          // Filled Five Gallon Bottles
+
           rows.add([
             dateStr,
             timeStr,
@@ -4943,8 +4959,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (data['OTHER_PRODUCTS'] != null) {
           List<dynamic> products = data['OTHER_PRODUCTS'];
           for (var product in products) {
-            // Only include this product if no product filter is specified
-            // or if this product matches the filter
+
             String currentProductId = product['productId'] ?? '';
             if (productId == null || productId == currentProductId) {
               rows.add([
@@ -4967,7 +4982,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         inventoryOutRows = rows;
       }
 
-      // Notify UI to update
+
       notifyListeners();
 
       return rows;
@@ -5130,7 +5145,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   void applyRouteReportFilters() async {
     print("Starting route report filtering process...");
 
-    // Start with all rows from route data
+
     List<List<String>> filteredRows = List.from(routeRows);
     int originalCount = filteredRows.length;
     if (selectedRouteForCurrentReport != null && selectedRouteForCurrentReport!.isNotEmpty) {
@@ -5157,7 +5172,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           fromDateCurrentReportRoute!.day
       );
 
-      // Add one day to make it inclusive
+
       final toDate = DateTime(
           toDateCurrentReportRoute!.year,
           toDateCurrentReportRoute!.month,
@@ -5204,12 +5219,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("After date filtering: ${filteredRows.length} rows");
     }
 
-    // Then, apply product filter if selected
     if (selectedRouteProduct != null && selectedRouteProduct!.isNotEmpty) {
       String productId = selectedRouteProduct!;
 
 
-      // Find product name for debugging
       String? productName;
       for (var product in allProducts) {
         if (product.productId == productId) {
@@ -5259,7 +5272,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             addedDate = DateTime.tryParse(data['ADDED_DATE']?.toString() ?? '') ?? DateTime.now();
           }
 
-          // Check date range here before adding row
+
           if (fromDateCurrentReportRoute != null && toDateCurrentReportRoute != null) {
             final fromDate = DateTime(
                 fromDateCurrentReportRoute!.year,
@@ -5273,7 +5286,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 toDateCurrentReportRoute!.day
             ).add(Duration(days: 1));
 
-            // Skip documents outside the date range
+
             if (addedDate.isBefore(fromDate) || addedDate.isAfter(toDate)) {
               continue;
             }
@@ -5282,11 +5295,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           String formattedDate = addedDate.toString().split(' ')[0];
           String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
 
-          // Get Five Gallon data
+
           int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
 
-          // Only add rows that have Five Gallon data
+
           if (loadedFiveGallonBottle > 0 || emptyFiveGallonBottle > 0) {
             productFilteredRows.add([
               formattedDate,
@@ -5339,7 +5352,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             ).add(Duration(days: 1));
 
 
-            // Skip documents outside the date range
             if (addedDate.isBefore(fromDate) || addedDate.isAfter(toDate)) {
 
               continue;
@@ -5354,7 +5366,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
 
           for (var product in otherProducts) {
-            // Convert both IDs to string for safe comparison
+
             String productIdInDoc = product['productId']?.toString() ?? '';
             String selectedProductId = productId.toString();
 
@@ -5377,7 +5389,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "0", // Balance column
               ];
 
-              // Store this specific row with the document key
+
               if (!productSpecificRowsByDocKey.containsKey(docKey)) {
                 productSpecificRowsByDocKey[docKey] = [];
               }
@@ -5388,7 +5400,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
 
-        // Add only the specific product rows
+
         productSpecificRowsByDocKey.forEach((docKey, rows) {
           productFilteredRows.addAll(rows);
         });
@@ -5396,11 +5408,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       }
 
-      // Update filtered rows
+
       filteredRows = productFilteredRows;
     }
 
-    // Finally, set the filtered rows and notify listeners
+
     this.filteredRouteRows = filteredRows;
     notifyListeners();
   }
@@ -5458,7 +5470,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (isFiveGallonBottle) {
-          // Only add five gallon bottle data if it matches
+
           if (loadedFiveGallonBottle > 0) {
             executiveRow.add([
               formattedDate,
@@ -5608,7 +5620,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             if (year != null && month != null && day != null) {
               final rowDate = DateTime(year, month, day);
 
-              // Check if date is within range (inclusive)
+
               bool isInRange = (rowDate.isAtSameMomentAs(fromDate) || rowDate.isAfter(fromDate)) &&
                   (rowDate.isAtSameMomentAs(toDate.subtract(Duration(days: 1))) || rowDate.isBefore(toDate));
 
@@ -5629,7 +5641,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("After date filtering: ${filteredRows.length} rows");
     }
 
-    // Then, apply product filter if selected
+
     if (selectedSalesExecutiveProduct != null && selectedSalesExecutiveProduct!.isNotEmpty) {
       String productId = selectedSalesExecutiveProduct!;
       print("Filtering by product ID: $productId");
@@ -5644,7 +5656,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
 
-      // Special case for Five Gallon Bottle
+
       bool isFiveGallonBottleProduct = false;
       if (productName != null) {
         isFiveGallonBottleProduct = productName.toLowerCase().contains("five gallon") ||
@@ -5730,14 +5742,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       } else {
 
-        // Create a map to store product-specific rows by document key
+
         Map<String, List<List<String>>> productSpecificRowsByDocKey = {};
 
-        // Process each document
+
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-          // Check if this document is for the selected executive
+
           String executiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
           if (selectedExecutiveForCurrentReport != null &&
               selectedExecutiveForCurrentReport!.isNotEmpty &&
@@ -5745,7 +5757,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             continue;
           }
 
-          // Get date info
+
           DateTime addedDate;
           if (data['ADDED_DATE'] is Timestamp) {
             addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
@@ -5768,7 +5780,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             ).add(Duration(days: 1));
 
 
-            // Skip documents outside the date range
+
             if (addedDate.isBefore(fromDate) || addedDate.isAfter(toDate)) {
               print("Skipping document with date $addedDate as outside range");
               continue;
@@ -5779,12 +5791,12 @@ class StoreManagerWebProvider with ChangeNotifier {
           String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
           String docKey = '${formattedDate}_${formattedTime}_${executiveName}';
 
-          // Check for matching product in OTHER_PRODUCTS array
+
           List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
           print("Document has ${otherProducts.length} other products");
 
           for (var product in otherProducts) {
-            // Convert both IDs to string for safe comparison
+
             String productIdInDoc = product['productId']?.toString() ?? '';
             String selectedProductId = productId.toString();
 
@@ -5797,17 +5809,16 @@ class StoreManagerWebProvider with ChangeNotifier {
               int quantity = product['quantity'] ?? 0;
               String transferType = product['transferType'] ?? '';
 
-              // Create a specific row for this product
+
               List<String> productRow = [
                 formattedDate,
                 formattedTime,
                 executiveName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
                 transferType == 'UNLOADED' ? quantity.toString() : '0',
-                "0", // Balance column
+                "0",
               ];
 
-              // Store this specific row with the document key
               if (!productSpecificRowsByDocKey.containsKey(docKey)) {
                 productSpecificRowsByDocKey[docKey] = [];
               }
@@ -5819,7 +5830,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 
-        // Add only the specific product rows
+
         productSpecificRowsByDocKey.forEach((docKey, rows) {
           productFilteredRows.addAll(rows);
         });
@@ -5827,11 +5838,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       }
 
-      // Update filtered rows
+
       filteredRows = productFilteredRows;
     }
 
-    // Finally, set the filtered rows and notify listeners
+
     this.filteredExecutiveRows = filteredRows;
     notifyListeners();
   }
@@ -5846,13 +5857,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    // Start with basic query
+
     Query query = FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
         .where("TYPE", isEqualTo: 'wareHouse');
 
-    // Get the snapshot
+
     QuerySnapshot stockTransferSnapshot = await query.get();
 
     List<QueryDocumentSnapshot> combinedDocs = stockTransferSnapshot.docs;
@@ -5866,16 +5877,15 @@ class StoreManagerWebProvider with ChangeNotifier {
           : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
           ?? DateTime.now();
 
-      // Apply date filtering here
+
       if (fromDate != null && addedDate.isBefore(fromDate)) {
-        continue; // Skip documents before fromDate
+        continue;
       }
 
       if (toDate != null) {
-        // Add one day to include the full selected day
         DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
         if (addedDate.isAfter(endDate)) {
-          continue; // Skip documents after toDate
+          continue;
         }
       }
 
@@ -5886,7 +5896,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
 
-      // If no specific product filter or if "5 Gallon Bottle" is selected
+
       if (productId == null || productId == "5_GALLON_BOTTLE") {
         wareHouseRow.add([
           formattedDate,

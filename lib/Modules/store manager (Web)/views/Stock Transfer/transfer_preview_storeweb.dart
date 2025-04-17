@@ -704,7 +704,7 @@ class AlertBox_ProcessCompletedForStoreManager extends StatelessWidget {
 
                       // Wait for stock transfer to complete
                       await value.addStockTranferStoreManager();
-                      await value.fetchTransferData();
+                      await value.getPendingTransfer();
 
                       // Close loading dialog
                       Navigator.of(context).pop();

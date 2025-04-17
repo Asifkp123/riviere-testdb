@@ -224,11 +224,13 @@ class NavBar_storeOparator extends StatelessWidget {
         addedById: addedById,
         addedByPhone: addedByPhone,
       ),
+
       stockTranscferWithContinue2_ForStoreOperator(
         addedByPhone: addedByPhone,
         addedById: addedById,
         addedByName: addedByName,
       ),
+
       const StockTransferScreen_StoreOprator(),
       InventoryStoreOperator(),
     ];
