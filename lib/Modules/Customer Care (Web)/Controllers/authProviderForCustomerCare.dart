@@ -257,7 +257,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
           .get();
 
       if (querySnapshot.docs.isEmpty) {
-
+              print("kkkkjjjj");
         return {"status": "User Name not found!", "designation": ""};
       }
 
@@ -287,12 +287,14 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         };
 
 
+
       } else {
         return {"status": "Incorrect password!", "designation": ""};
       }
     } catch (e) {
       return {"status": "Error: ${e.toString()}", "designation": ""};
     }
+
   }
   Future<String> customerCareAuthorization(String name, String password) async {
     Map<String, String> result=await loginCustomerCare(name,password);
@@ -302,6 +304,10 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       return "Login Failed";
     }
   }
+
+
+
+
 
   @override
   void dispose() {

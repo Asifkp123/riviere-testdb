@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../Cashier(Web)/Views/cashier_searchscreen.dart';
+import '../Controllers/home_screen_provider.dart';
 
 class LoginScreen_CustomerCare extends StatelessWidget {
   const LoginScreen_CustomerCare({super.key});
@@ -21,6 +22,7 @@ class LoginScreen_CustomerCare extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final pro = Provider.of<HomeScreenProviderForCC>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Center(
@@ -145,7 +147,10 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                         width: width / 2.8,
                         height: height/18,
                         onPressed: () async {
+
+
                           Map<String, String> result=await  log.loginCustomerCare(log.usernameController.text, log.passwordController.text);
+                          pro.fetchProfileDetails();
                             if(result["status"] == "Login successful!"){
                               showGreenSnackbar(context,result["status"]!,);
                             pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
