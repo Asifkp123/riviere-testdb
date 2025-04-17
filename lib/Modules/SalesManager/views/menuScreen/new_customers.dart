@@ -19,14 +19,14 @@ class NewCustomersForSalesManager extends StatelessWidget {
   List<String> generateRoutes() {
     return List.generate(
       55,
-      (index) => 'Route-${101 + index}',
+          (index) => 'Route-${101 + index}',
     );
   }
 
   List<String> count() {
     return List.generate(
       15,
-      (index) => "${index}",
+          (index) => "${index}",
     );
   }
 
@@ -35,31 +35,25 @@ class NewCustomersForSalesManager extends StatelessWidget {
     'Customer',
     'Joined Date',
     'Sales Executive',
-    'Initial Bottles',
     'DSR Bottles',
-    'This Week',
-    'Last Week',
-    '2nd Last Week'
   ];
 
   List<String> weekOptions = ['All', 'This Week', 'Last Week', '2nd Last Week'];
 
-
   @override
   Widget build(BuildContext context) {
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<SalesManagerMainProvider>(context, listen: false)
-          .getSalesExecutiveCustomerDetails(filterById: false);
+          .getSalesManagerCustomerDetails(filterById: false);
     });
 
     final width = MediaQuery.of(context).size.width;
     return Consumer<SalesManagerMainProvider>(
-      builder: (context1,value,child) {
+      builder: (context1, value, child) {
         return Scaffold(
           backgroundColor: whiteF4F4,
           appBar: const Appbar_Widget(
-            title: 'New Customers',
+            title: 'Inactive Customers',
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -70,63 +64,6 @@ class NewCustomersForSalesManager extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      // week dropdown............
-                      Expanded(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Consumer<SalesManagerMainProvider>(
-                            builder: (context, provider, child) {
-                              return TextField(
-                                readOnly: true,
-                                controller: TextEditingController(
-                                  text: provider.selectedDateForCustomer != null
-                                      ? DateFormat('dd/MM/yyyy').format(provider.selectedDateForCustomer!)
-                                      : "",
-                                ),
-                                style: TextStyle(
-                                  color: grey5454, // Custom text color
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                  fontWeight: wt400,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: "Select Date",
-                                  hintStyle: TextStyle(
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontFamily: 'Poppins',
-                                    fontWeight: wt400,
-                                  ),
-                                  border: InputBorder.none,
-                                  suffixIcon: Icon(Icons.calendar_month_outlined, color: Colors.black,size: 26,),
-                                  contentPadding: EdgeInsets.only(top: 13, ),
-                                ),
-                                onTap: () async {
-                                  DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    initialDate: provider.selectedDateForCustomer ?? DateTime.now(),
-                                    firstDate: DateTime(2000),
-                                    lastDate: DateTime(2100),
-                                  );
-                                  if (pickedDate != null) {
-                                    provider.setSelectedDateCustomer(pickedDate);
-                                  }
-                                },
-
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-
-
-                      sizedBoxWT5,
-
-                      // SalesExecutive dropDown............
                       Expanded(
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 12),
@@ -137,16 +74,20 @@ class NewCustomersForSalesManager extends StatelessWidget {
                           child: DropdownButtonHideUnderline(
                             child: Consumer<SalesManagerMainProvider>(
                               builder: (context, provider, child) {
+                                final routeList = provider.routeNumber.toSet().toList();
+                                final selectedRoute = routeList.contains(provider.routes)
+                                    ? provider.routes
+                                    : "Select Route";
+
                                 return DropdownButton<String>(
-                                  value: provider.salesExecutive,
-                                  items:
-                                      provider.salesExecutives.map((String name) {
+                                  value: selectedRoute,
+                                  items: routeList.map((route) {
                                     return DropdownMenuItem<String>(
-                                      value: name,
+                                      value: route,
                                       child: Text(
-                                        name,
+                                        route,
                                         style: TextStyle(
-                                          color: grey5454, // Custom text color
+                                          color: grey5454,
                                           fontSize: 14,
                                           fontFamily: 'Poppins',
                                           fontWeight: wt400,
@@ -154,23 +95,64 @@ class NewCustomersForSalesManager extends StatelessWidget {
                                       ),
                                     );
                                   }).toList(),
-                                  onChanged: (String? newValue) {
+                                  onChanged: (newValue) {
                                     if (newValue != null) {
-                                      provider.setSalesExecutive(newValue);
-                                      String? selectedUserId = provider.salesExecutiveMap[newValue];
-                                      print("Selected Sales Executive ID $selectedUserId");
-
-                                      if (selectedUserId != null) {
-                                        // provider.getSalesExecutiveCustomerDetails(addedById: selectedUserId,filterById: true);
-                                      }
+                                      provider.setRoutes(newValue);
                                     }
                                   },
-
-                                  icon: Icon(Icons.keyboard_arrow_down,
-                                      color: Colors.black),
+                                  icon: Icon(Icons.keyboard_arrow_down, color: Colors.black),
                                   dropdownColor: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  elevation: 0, // Remove shadow
+                                  elevation: 1,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 5),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: Consumer<SalesManagerMainProvider>(
+                              builder: (context, provider, child) {
+                                final list = provider.salesExecutiveList.toSet().toList();
+                                final selected = list.contains(provider.salesExecutivees)
+                                    ? provider.salesExecutivees
+                                    : "Select Sales Executive";
+
+                                return DropdownButton<String>(
+                                  value: selected,
+                                  items: list.map((String name) {
+                                    return DropdownMenuItem<String>(
+                                      value: name,
+                                      child: Text(
+                                        name,
+                                        style: TextStyle(
+                                          color: grey5454,
+                                          fontSize: 12,
+                                          fontFamily: 'Poppins',
+                                          fontWeight: wt400,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: (String? newValue) async {
+                                    if (newValue != null) {
+                                      await provider.setSalesExecutives(newValue);
+                                      String? selectedUserId = provider.salesExecutivesMap[newValue];
+                                      print("Selected Sales Executive ID: $selectedUserId");
+                                    }
+                                  },
+                                  icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+                                  dropdownColor: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  elevation: 0,
                                 );
                               },
                             ),
@@ -184,58 +166,6 @@ class NewCustomersForSalesManager extends StatelessWidget {
                     height: 47,
                     child: Row(
                       children: [
-
-                        // Route DropDown...........
-                        Expanded(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: Consumer<SalesManagerMainProvider>(
-                                builder: (context, provider, child) {
-                                  return DropdownButton<String>(
-
-                                    value: provider.routeNumbers.contains(provider.routes)
-                                        ? provider.routes
-                                        : "All",
-
-                                    items: provider.routeNumbers.map((String route) {
-                                      return DropdownMenuItem<String>(
-                                        value: route,
-                                        child: Text(
-                                          route,
-                                          style: TextStyle(
-                                            color: grey5454,
-                                            fontSize: 14,
-                                            fontFamily: 'Poppins',
-                                            fontWeight: wt400,
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-
-                                    onChanged: (String? newValue) {
-                                      if (newValue != null) {
-                                        provider.setRoutes(newValue);
-                                      }
-                                    },
-                                    icon: Icon(Icons.keyboard_arrow_down,
-                                        color: Colors.black),
-                                    dropdownColor: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    elevation: 1, // Remove shadow
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // DsrBottles.......
-                        sizedBoxWT5,
                         Expanded(
                           child: Container(
                             decoration: BoxDecoration(
@@ -243,11 +173,11 @@ class NewCustomersForSalesManager extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
-                              controller: value.dsrBottles, // Use the controller from your provider
-                              keyboardType: TextInputType.number, // Set keyboard type to number
+                              controller: value.dsrBottles,
+                              keyboardType: TextInputType.number,
                               textAlign: TextAlign.start,
                               decoration: InputDecoration(
-                                contentPadding: EdgeInsets.only(left: 12, ),
+                                contentPadding: EdgeInsets.only(left: 12),
                                 border: const OutlineInputBorder(
                                   borderRadius: BorderRadius.all(Radius.circular(8)),
                                   borderSide: BorderSide(width: 0.5, color: Colors.transparent),
@@ -276,199 +206,172 @@ class NewCustomersForSalesManager extends StatelessWidget {
                             ),
                           ),
                         ),
+                        sizedBoxWT5,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              int? dsrBottleCount;
+                              if (value.dsrBottles.text.isNotEmpty) {
+                                dsrBottleCount = int.tryParse(value.dsrBottles.text);
+                              }
 
+                              if (value.salesExecutive != "All" ||
+                                  value.routes != "All" ||
+                                  dsrBottleCount != null ||
+                                  value.selectedDateForCustomer != null) {
+                                String? salesExecId = value.salesExecutive != "All"
+                                    ? value.salesExecutiveMap[value.salesExecutive]
+                                    : null;
+
+                                value.getSalesManagerCustomerDetails(
+                                  addedById: salesExecId,
+                                  filterById: value.salesExecutive != "All",
+                                ).then((_) {
+                                  var filteredList = value.salesManagerCustomerDetailsList;
+
+                                  if (value.routes != "All") {
+                                    filteredList = filteredList
+                                        .where((customer) => customer.route == value.routes)
+                                        .toList();
+                                  }
+
+                                  if (dsrBottleCount != null) {
+                                    filteredList = filteredList
+                                        .where((customer) {
+                                      final int totalCount =
+                                      (customer.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                      return totalCount == dsrBottleCount;
+                                    })
+                                        .toList();
+                                  }
+
+                                  if (value.selectedDateForCustomer != null) {
+                                    final selectedDate = value.selectedDateForCustomer!;
+                                    filteredList = filteredList
+                                        .where((customer) {
+                                      if (customer.createdAt == null) return false;
+
+                                      DateTime customerCreatedDate;
+                                      try {
+                                        if (customer.createdAt is String) {
+                                          customerCreatedDate =
+                                              DateTime.parse(customer.createdAt as String);
+                                        } else if (customer.createdAt is DateTime) {
+                                          customerCreatedDate = customer.createdAt as DateTime;
+                                        } else {
+                                          return false;
+                                        }
+
+                                        return customerCreatedDate.year == selectedDate.year &&
+                                            customerCreatedDate.month == selectedDate.month &&
+                                            customerCreatedDate.day == selectedDate.day;
+                                      } catch (e) {
+                                        return false;
+                                      }
+                                    })
+                                        .toList();
+                                  }
+
+                                  filteredList.sort((a, b) {
+                                    int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                    int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                    return aCount.compareTo(bCount);
+                                  });
+
+                                  value.salesManagerCustomerDetailsList = filteredList;
+                                  value.notifyListeners();
+                                });
+                              } else {
+                                value.getSalesManagerCustomerDetails(
+                                  addedById: null,
+                                  filterById: false,
+                                ).then((_) {
+                                  value.salesManagerCustomerDetailsList.sort((a, b) {
+                                    int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                    int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                    return aCount.compareTo(bCount);
+                                  });
+                                  value.notifyListeners();
+                                });
+                              }
+                            },
+                            child: Container(
+                              width: width,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blue3F9D,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.search_sharp, color: whiteFFFF),
+                                  sizedBoxWT5,
+                                  Text(
+                                    "Search",
+                                    style: TextStyle(
+                                        fontSize: font16,
+                                        fontWeight: FontWeight.w500,
+                                        color: whiteFFFF),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   sizedBoxHT10,
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            // Get entered DSR bottle count (if any)
-                            int? dsrBottleCount;
-                            if (value.dsrBottles.text.isNotEmpty) {
-                              dsrBottleCount = int.tryParse(value.dsrBottles.text);
-                            }
-                        
-                            if (value.salesExecutive != "All" || value.routes != "All" || dsrBottleCount != null || value.selectedDateForCustomer != null) {
-                              // Get salesExecutive id.........
-                              String? salesExecId = value.salesExecutive != "All"
-                                  ? value.salesExecutiveMap[value.salesExecutive]
-                                  : null;
-                        
-                              // Get data by sales executive......
-                              value.getSalesExecutiveCustomerDetails(
-                                addedById: salesExecId,
-                                filterById: value.salesExecutive != "All",
-                              ).then((_) {
-                                // Apply filters......
-                                var filteredList = value.salesExecutiveCustomerDetailsList;
-                        
-                                // Route filter.....
-                                if (value.routes != "All") {
-                                  filteredList = filteredList
-                                      .where((customer) => customer.route == value.routes)
-                                      .toList();
-                                }
-                        
-                                // DSR Bottles filter.....
-                                if (dsrBottleCount != null) {
-                                  filteredList = filteredList
-                                      .where((customer) {
-                                    // Get the total count of bottles
-                                    final int totalCount = (customer.fiveGallonBottle?.totalCount ?? 0).toInt();
-                                    // Check if it matches the specified count
-                                    return totalCount == dsrBottleCount;
-                                  })
-                                      .toList();
-                                }
-                        
-                                // Date filter - fixed type handling
-                                if (value.selectedDateForCustomer != null) {
-                                  final selectedDate = value.selectedDateForCustomer!; // Non-null assertion
-                                  filteredList = filteredList
-                                      .where((customer) {
-                                    // Check if customer has a createdAt date
-                                    if (customer.createdAt == null) return false;
-                        
-                                    // Parse the customer's creation date
-                                    DateTime customerCreatedDate;
-                                    try {
-                                      if (customer.createdAt is String) {
-                                        customerCreatedDate = DateTime.parse(customer.createdAt as String);
-                                      } else if (customer.createdAt is DateTime) {
-                                        customerCreatedDate = customer.createdAt as DateTime;
-                                      } else {
-                                        return false;
-                                      }
-                        
-                                      // Compare only year, month, and day
-                                      return customerCreatedDate.year == selectedDate.year &&
-                                          customerCreatedDate.month == selectedDate.month &&
-                                          customerCreatedDate.day == selectedDate.day;
-                                    } catch (e) {
-                                      // Handle parsing errors
-                                      return false;
-                                    }
-                                  })
-                                      .toList();
-                                }
-                        
-                                // Sort the list by DSR bottle count in ascending order
-                                filteredList.sort((a, b) {
-                                  int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
-                                  int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
-                                  return aCount.compareTo(bCount); // This sorts in ascending order (0,1,2,3...)
-                                });
-                        
-                                // Update the list with all applied filters and sorting
-                                value.salesExecutiveCustomerDetailsList = filteredList;
-                                value.notifyListeners();
-                              });
-                            } else {
-                              // If all select all details see...
-                              value.getSalesExecutiveCustomerDetails(
-                                addedById: null,
-                                filterById: false,
-                              ).then((_) {
-                                // Sort the complete list by DSR bottle count
-                                value.salesExecutiveCustomerDetailsList.sort((a, b) {
-                                  int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
-                                  int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
-                                  return aCount.compareTo(bCount);
-                                });
-                                value.notifyListeners();
-                              });
-                            }
-                          },
-                          child: Container(
-                            width: width,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.search_sharp, color: whiteFFFF),
-                                sizedBoxWT5,
-                                Text(
-                                  "Search",
-                                  style: TextStyle(
-                                      fontSize: font16,
-                                      fontWeight: FontWeight.w500,
-                                      color: whiteFFFF),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      InkWell(
-                        onTap: () {
-                          value.clearSearchCustomer();
-                        },
-                        child: Container(
-                            height: 45,
-                            padding: EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: grey),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Icon(
-                                Icons.replay,
-                                size: 25,
-                                color: black0000,
-                              ),
-                            )),
-                      ),
-                    ],
-                  ),
-
-
                   sizedBoxHT10,
-                  _buildDataTable(allColumns, value.salesExecutiveCustomerDetailsList),
+                  _buildDataTable(allColumns, value.salesManagerCustomerDetailsList),
                 ],
               ),
             ),
           ),
         );
-      }
+      },
     );
   }
 
-  List<DataRow> buildDataRows(List<CustomerDetailsModel> rowData) {
+  List<DataRow> buildDataRows(List<CustomerDetailsModel> rowData, List<String> columns) {
     return rowData.map((customer) {
       final int totalCount = (customer.fiveGallonBottle?.totalCount ?? 0).toInt();
 
-      return DataRow(
-        cells: [
-          DataCell(Text_Widget(text: customer.route, fontSize: font14)),
-          DataCell(Text_Widget(text: customer.customerName, fontSize: font14)),
-          DataCell(
-            Text_Widget(
+      // Generate cells dynamically based on the columns list
+      final cells = columns.map((column) {
+        switch (column) {
+          case 'Route':
+            return DataCell(Text_Widget(text: customer.route ?? 'N/A', fontSize: font14));
+          case 'Customer':
+            return DataCell(Text_Widget(text: customer.customerName ?? 'N/A', fontSize: font14));
+          case 'Joined Date':
+            return DataCell(Text_Widget(
               text: customer.createdAt != null
-                  ? DateFormat('dd/MM/yy').format(customer.createdAt!)
+                  ? DateFormat('dd/MM/yy').format(customer.createdAt is String
+                  ? DateTime.parse(customer.createdAt as String)
+                  : customer.createdAt as DateTime)
                   : 'N/A',
-              fontSize: font14,),),
-          DataCell(Text_Widget(text: customer.addedByName, fontSize: font14)),
-          DataCell(Text_Widget(text: totalCount.toString(), fontSize: font14)),
-          DataCell(Text_Widget(text: totalCount.toString(), fontSize: font14)),
-          DataCell(Text_Widget(text: "12", fontSize: font14)),
-          DataCell(Text_Widget(text: "10", fontSize: font14)),
-          DataCell(Text_Widget(text: "14", fontSize: font14)),
-        ],
-      );
+              fontSize: font14,
+            ));
+          case 'Sales Executive':
+            return DataCell(Text_Widget(text: customer.addedByName ?? 'N/A', fontSize: font14));
+          case 'DSR Bottles':
+            return DataCell(Text_Widget(text: customer.dsrBottles.toString(), fontSize: font14));
+
+
+          default:
+            return DataCell(Text_Widget(text: 'N/A', fontSize: font14));
+        }
+      }).toList();
+
+      print('Row cells: ${cells.length}, Columns: ${columns.length}');
+      return DataRow(cells: cells);
     }).toList();
   }
 
   List<DataColumn> buildDataColumns(List<String> columnLabels) {
+    print('Building columns: $columnLabels');
     return columnLabels.map((label) {
       if ([
         'Joined Date',
@@ -507,6 +410,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
   }
 
   Widget _buildDataTable(List<String> columns, List<CustomerDetailsModel> rows) {
+    print('Number of columns: ${columns.length}');
     if (rows.isEmpty) {
       return Center(
         child: Text(
@@ -522,11 +426,10 @@ class NewCustomersForSalesManager extends StatelessWidget {
         dividerThickness: 0,
         border: TableBorder.all(color: whiteF7F7),
         columns: buildDataColumns(columns),
-        rows: buildDataRows(rows),
+        rows: buildDataRows(rows, columns), // Pass columns to buildDataRows
         headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
         dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
       ),
     );
   }
-
 }
