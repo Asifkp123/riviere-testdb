@@ -747,47 +747,55 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   ),
                   sizedBoxWT15,
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(const Cancelleddsrscreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 13),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/icons/canceldsricon.png",
-                              scale: 3.6,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer<SalesManagerMainProvider>(
+                      builder: (context32,salesManagerPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R1739871714485000");
+                            callNext(const Cancelleddsrscreen(), context);
+                          },
+                          child: Container(
+                            width: width / 2.25,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 13),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("10",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Cancelled DSR",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/icons/canceldsricon.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text("10",
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("Cancelled DSR",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                 ],
@@ -844,51 +852,61 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 13,
                   ),
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(MissingExcessAdjustmentScreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 13),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/playlist_add_check.png",
-                              scale: 3.6,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer<SalesManagerMainProvider>(
+                        builder: (context32,salesManagerPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesManagerPro.fetchSalesMangerRoutes("1743744545116000");
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000","All");
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",'All');
+                            callNext(MissingExcessAdjustmentScreen(), context);
+                          },
+                          child: Container(
+                            width: width / 2.25,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 13),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("32",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Missing / Excess",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/playlist_add_check.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text("32",
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("Missing / Excess",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                 ],

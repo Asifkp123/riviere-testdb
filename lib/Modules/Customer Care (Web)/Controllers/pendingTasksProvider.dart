@@ -1413,6 +1413,171 @@ class PendingTasksProvider with ChangeNotifier {
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
     }
   }
+  Future<void> changeCallingStatusCancelledOrder(String currentStatus, String docId) async {
+    // Retrieve forwarded user details from SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    String calledByID = prefs.getString('id') ?? 'Unknown';
+    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+    print("Doc ID: $docId");
+    final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+
+    // Define date and time formatters
+    final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
+    final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+
+    // Prepare ticketData based on status
+    Map<String, dynamic> ticketData = {};
+    ticketData["CALLED_STATUS"] = newStatus;
+
+    String? tempCalledBy;
+    String? tempCalledDate;
+    String? tempCalledTime;
+    String? tempCalledComplaintBrief;
+
+    if (newStatus == "Completed") {
+      // Set fields when status is Completed
+      ticketData["CALLED_BY"] = calledBYName;
+      ticketData["CALLED_BY_ID"] = calledByID;
+      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
+      tempCalledBy = calledBYName;
+      tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
+      tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
+      tempCalledComplaintBrief =cancelledAlertCT.text;
+    } else {
+      // Clear fields when status is Pending
+      ticketData["CALLED_BY"] = null;
+      ticketData["CALLED_BY_ID"] = null;
+      ticketData["CALLED_TIME"] = null;
+      ticketData["CALLED_DATE"] = null;
+      tempCalledBy = "";
+      tempCalledDate = "";
+      tempCalledTime = "";
+      tempCalledComplaintBrief = "";
+    }
+
+    // Update local state first
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex != -1) {
+      // Update the task's status in the local list
+      pendingTaskList[taskIndex].calledStatus = newStatus;
+      pendingTaskList[taskIndex].calledBy = tempCalledBy;
+      pendingTaskList[taskIndex].calledDate = tempCalledDate;
+      pendingTaskList[taskIndex].calledTime = tempCalledTime;
+      pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
+      notifyListeners(); // Update UI immediately
+    } else {
+      print("Task with ID $docId not found in current pendingTaskList");
+      return; // Exit if task not found to avoid unnecessary Firestore calls
+    }
+
+    // Update Firestore in the background
+    try {
+       Future.wait([
+        db.collection("CANCELLED_ORDER").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+    } catch (error) {
+      print("Failed to update status in Firestore: $error");
+      // Optionally revert local state or notify user
+      if (taskIndex != -1) {
+        pendingTaskList[taskIndex].calledStatus = currentStatus; // Revert to original status
+        pendingTaskList[taskIndex].calledBy = currentStatus == "Completed" ? calledBYName : "";
+        pendingTaskList[taskIndex].calledDate = currentStatus == "Completed" ? dateFormatter.format(DateTime.now().toLocal()) : "";
+        pendingTaskList[taskIndex].calledTime = currentStatus == "Completed" ? timeFormatter.format(DateTime.now().toLocal()) : "";
+        pendingTaskList[taskIndex].complaintBrief = currentStatus == "Completed" ? cancelledAlertCT.text : "";
+        notifyListeners(); // Update UI to reflect reversion
+      }
+      // Optionally show an error to the user (e.g., via a SnackBar)
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
+    }
+  }
+
+  TextEditingController  cancelledAlertCT=TextEditingController();
+  void cancelledOrderAlert(BuildContext context, String currentStatus, String docId) {
+    cancelledAlertCT.clear();
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          backgroundColor: Colors.blue.shade50, // Changed to blue theme
+          title: const Row(
+            children: [
+              Icon(Icons.edit, color: Colors.blue, size: 28),
+              SizedBox(width: 10),
+              Text(
+                'Complaint brief',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: cancelledAlertCT,
+                decoration: InputDecoration(
+                  labelText: 'Your Input',
+                  labelStyle: const TextStyle(color: Colors.blue),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+                  ),
+                  prefixIcon: const Icon(Icons.text_fields, color: Colors.blue),
+                ),
+                style: const TextStyle(fontSize: 16, color: Colors.black87),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  changeCallingStatusCancelledOrder(currentStatus, docId); // Assume id exists in task
+                  Navigator.of(context).pop();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  elevation: 5,
+                  shadowColor: Colors.blueAccent.withOpacity(0.5),
+                ),
+                child: const Text(
+                  'Save',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
   void resetAndFetchPendingTaskProvider(String callType) {
     resetPendingFilters();
     fetchInitalPendingTasks(callType);

@@ -123,7 +123,38 @@ Future<bool?> showExitDialog(BuildContext context) {
     ),
   );
 }
+Future<void> selectDateDialogue({
+  required BuildContext context,
+  required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  Color? iconColor,
+  Function(DateTime)? onDateSelected,
+}) async {
+  DateTime? pickedDate = await showDatePicker(
+    context: context,
+    lastDate:lastDate,
+    firstDate:firstDate,
+    initialDate: initialDate,
+    builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: iconColor != null
+              ? ColorScheme.light(primary: iconColor)
+              : Theme.of(context).colorScheme,
+        ),
+        child: child!,
+      );
+    },
+  );
 
+  if (pickedDate != null) {
+    if (onDateSelected != null) {
+      onDateSelected(pickedDate);
+    }
+  }
+  return;
+}
 class CapitalizeFirstLetterFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(

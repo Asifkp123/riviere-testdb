@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../Salesman/models/SalesManPhoneOrderModel.dart';
 
 class EnquiryModel {
@@ -97,6 +98,31 @@ class EnquiryModel {
       order.orderByDate.add(const Duration(days: 7)), // followUpDate
     );
   }
+  factory EnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
+    return EnquiryModel(
+      '',           // enquiryId
+      order.customerCategory,       // customerCategory
+      order.buildingName,           // buildingName
+      order.buildingId,           // buildingName
+      order.customerName,           // customerName
+      order.customerPhone,          // customerPhone
+      order.customerId,             // customerId
+      order.routeNumber,                  // route
+      order.buildingNumber,         // buildingNumber
+      '',              // dndStatus
+      "NO",                         // recentlyAdded (default)
+      '',             // vacationStatus (default)
+      "",                      // enquiryStatus (default)
+      "",                 // followUpStatus (default)
+      order.roomNumber,             // roomNumber
+      order.floor,                  // floor
+     order.dsrBottle.toInt(),       // requiredBottles
+      order.customerPrice,                          // customerPrice (default, adjust if needed)
+      order.addedDate,            // enquiryDate
+    DateTime.now().add(const Duration(days: 7)), // followUpDate
+    );
+  }
+
   // Factory Constructor to create an object from a Map
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     return EnquiryModel(

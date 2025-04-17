@@ -169,7 +169,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                 if (result != null && carePro.customerDetails != null) {
                                                   String? region = result['REGION']; // Extract region from result
                                                   String? cusID = result['CUSTOMER_ID']; // Extract region from result
-
+                                                  carePro.getAllProducts(region);
                                                   callNext(
                                                     ExistingCustomer_Details(
                                                       customer: cusID!,

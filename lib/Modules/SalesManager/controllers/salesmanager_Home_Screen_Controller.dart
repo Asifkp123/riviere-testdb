@@ -16,10 +16,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<bool> isSubmitButtonClickedList = List.filled(5, false);
 
-  void submitButtonClickk(int index) {
-    isSubmitButtonClickedList[index] = true;
-    notifyListeners();
-  }
+
 
   int _facilityQuantity = 0;
 

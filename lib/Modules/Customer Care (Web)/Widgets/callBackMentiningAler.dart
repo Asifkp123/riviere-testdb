@@ -111,7 +111,7 @@ class _CallBackScreenState extends State<CallBackScreen> {
                 onSelected: (Callbackmodel selectedAgent) {
                   FocusScope.of(context).unfocus();
                   provider.setSelectedAgent(selectedAgent);
-                  provider.searchController.text=selectedAgent.agentName;
+                  provider.searchControllerForCallback.text=selectedAgent.agentName;
                 },
               ),
               const SizedBox(height: 10),
