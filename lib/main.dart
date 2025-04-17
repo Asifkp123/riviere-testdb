@@ -405,8 +405,8 @@ class MyApp extends StatelessWidget {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
-            // scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
+            // scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
+            scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
@@ -421,13 +421,19 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-            home: SplashScreen(),
-            // home: SplashScreenForSE(),
+            // home: LoginScreen(),
+            // home: LoopScreen(),
+            // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForDriver(),
+            // home: SalesManagerNavBarScreen(),
+            // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
+            // home: SplashScreen(),
+            // home: LoginScreenForCustomerCare(),
+            // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
-
+            // home: LoopScreen(),
+            home: SplashScreenForDriver(),
+            // home: SplashScreenForStoreManager(),
           );
         });
   }
@@ -443,35 +449,35 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   }
 }
 
-// class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
-//   @override
-//   ScrollPhysics getScrollPhysics(BuildContext context) {
-//     return const ClampingScrollPhysics();
-//   }
-//
-//   @override
-//   Set<PointerDeviceKind> get dragDevices => {
-//     PointerDeviceKind.touch,
-//     PointerDeviceKind.mouse,
-//     PointerDeviceKind.stylus,
-//     PointerDeviceKind.trackpad,
-//     PointerDeviceKind.unknown,
-//   };
-//
-//   @override
-//   Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
-//     return child;
-//   }
-//
-//   @override
-//   bool shouldNotify(ScrollBehavior oldDelegate) {
-//     return true;
-//   }
-//
-//   @override
-//   bool platformNavigation(PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
-//     // Prevent horizontal scroll events from triggering browser navigation
-//     return false;
-//   }
-// }
+class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const ClampingScrollPhysics();
+  }
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.unknown,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+    return child;
+  }
+
+  @override
+  bool shouldNotify(ScrollBehavior oldDelegate) {
+    return true;
+  }
+
+  @override
+  bool platformNavigation(PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
+    // Prevent horizontal scroll events from triggering browser navigation
+    return false;
+  }
+}
 // riviere-store-manger
