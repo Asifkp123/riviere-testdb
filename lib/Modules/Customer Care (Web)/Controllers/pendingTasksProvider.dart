@@ -1344,7 +1344,7 @@ class PendingTasksProvider with ChangeNotifier {
     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
     print("Doc ID: $docId");
-    final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+      final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
 
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14

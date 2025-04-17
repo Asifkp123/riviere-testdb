@@ -125,6 +125,7 @@ class CustomerDetailsModel {
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
+
     return CustomerDetailsModel(
       addedByName: "",  // Set a default or get from somewhere
       enquiryId: '',  // Using billId as enquiryId
@@ -574,7 +575,7 @@ class CustomerDetailsModel {
       buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
-      route: map['ROUTE_NUMBER'] ?? '',
+      route: map['ROUTE'] ?? '',
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
@@ -611,8 +612,8 @@ class CustomerDetailsModel {
           ? (map['VACATION_TO'] as Timestamp).toDate()
           : null,
       vacationRemarks: map['VACATION_REMARKS'] ?? '',
-      createdAt: map['ENQUIRY_DATE'] != null
-          ? (map['ENQUIRY_DATE'] as Timestamp).toDate()
+      createdAt: map['ADDED_DATE'] != null
+          ? (map['ADDED_DATE'] as Timestamp).toDate()
           : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()

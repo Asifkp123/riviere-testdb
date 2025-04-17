@@ -1,15 +1,12 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
-import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
@@ -46,7 +43,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
             return Row(
               children: [
                 Container(
-                  width: width / 5.5,
+                  width: width / 6.5,
                   height: height / 17,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
@@ -77,7 +74,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: 5),
+                const SizedBox(width: 5),
                 Consumer<PendingTasksProvider>(
                   builder: (context, value, child) {
                     return ElevatedButton(
@@ -110,7 +107,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(formatDate(value.fromDate),
                                 style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                           ],
@@ -119,7 +116,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                     );
                   },
                 ),
-                SizedBox(width: 5),
+                const SizedBox(width: 5),
                 Consumer<PendingTasksProvider>(
                   builder: (context, value, child) {
                     return ElevatedButton(
@@ -152,7 +149,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(formatDate(value.toDate),
                                 style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                           ],
@@ -161,7 +158,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                     );
                   },
                 ),
-                SizedBox(width: 5),
+                const SizedBox(width: 5),
                 Consumer<PendingTasksProvider>(
                   builder: (context, cu, _) {
                     return Consumer<PendingTasksProvider>(
@@ -250,7 +247,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                     );
                   },
                 ),
-                SizedBox(width: 5),
+                const SizedBox(width: 5),
                 Consumer<PendingTasksProvider>(
                   builder: (context, cu, _) {
                     return Consumer<PendingTasksProvider>(
@@ -358,7 +355,6 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                           (value) {
                         value100.selectedPendingTaskRegion.value = value;
                         value100.fetchRoutesByRegion(value!);
-                        print("Selected status: $value");
                       },
                       width / 9.3,
                       height / 17,
@@ -376,7 +372,6 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                       value123.selectedPendingTaskRoute,
                           (value) {
                         value123.selectedPendingTaskRoute.value = value;
-                        print("Selected status: $value");
                       },
                       width / 9.3,
                       height / 17,
@@ -386,7 +381,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                   },
                 ),
                 sizedBoxWT5,
-                SizedBox(width: 5),
+                const SizedBox(width: 5),
                 Consumer<PendingTasksProvider>(
                   builder: (context, value100, child) {
                     return ElevatedButton(
@@ -396,10 +391,10 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                       ),
                       onPressed: () {
-                        value100.fetchInitalPendingTasks("CALL_BACK");
+                        value100.fetchInitalPendingTasks("PHONEORDER");
                       },
                       child: Container(
-                        width: width / 10.7,
+                        width: width / 12.7,
                         height: height / 17,
                         decoration: BoxDecoration(
                           color: Colors.blue,
@@ -413,7 +408,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.search, color: Colors.white, size: width / 50),
-                            SizedBox(width: 5),
+                            const SizedBox(width: 5),
                             Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
                           ],
                         ),
@@ -421,7 +416,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                     );
                   },
                 ),
-                SizedBox(width: 5),
+                const SizedBox(width: 5),
                 Consumer<PendingTasksProvider>(
                   builder: (context, value10, child) {
                     return ElevatedButton(
@@ -431,10 +426,10 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                       ),
                       onPressed: () {
-                        value10.resetAndFetchPendingTaskProvider("CALL_BACK");
+                        value10.resetAndFetchPendingTaskProvider("PHONEORDER");
                       },
                       child: Container(
-                        width: width / 38,
+                        width: width / 40,
                         height: height / 17,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
@@ -461,7 +456,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           children: [
           Container(
           height: height / 12.5,
-          width: width / 4.8,
+          width: width / 5.8,
           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
           child: Padding(
           padding: const EdgeInsets.all(5),
@@ -484,7 +479,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           sizedBoxWT5,
           Container(
           height: height / 12.5,
-          width: width / 4.8,
+          width: width / 5.8,
           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
           child: Padding(
           padding: const EdgeInsets.all(5),
@@ -520,7 +515,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           sizedBoxWT5,
           Container(
           height: height / 12.5,
-          width: width / 4.8,
+          width: width / 5.8,
           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
           child: Padding(
           padding: const EdgeInsets.all(5),
@@ -542,7 +537,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           },
           child: Container(
           height: height / 12.5,
-          width: width / 7.5,
+          width: width / 8.5,
           decoration: BoxDecoration(
           color: blue3F9D,
           borderRadius: BorderRadius.circular(28),
@@ -866,7 +861,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           fontSize: width / 120,
           ),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Image.asset(
           "assets/images/sort icon.png",
           scale: height / 125,
@@ -963,13 +958,13 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           for (var product in val.accessoriesListNew)
           tableCellText(
           () {
-          print('Checking productId: ${product.productId}'); // Debug print
+          // Debug print
           var matchedProduct = activity.productModel.firstWhere(
           (p) => p.productID == product.productId,
           orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
           );
-          print('pname : ${matchedProduct.productName}'); // Debug print
-          print('product quantity : ${matchedProduct.quantity}'); // Debug print
+          // Debug print
+          // Debug print
 
           return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
           }(),
@@ -980,13 +975,11 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           for (var product in val.petBottlesListNew)
           tableCellText(
           () {
-            print('accessoriesListNew productId: ${product.productId}');
 
             // Print all productIds from activity.productModel
             for (var modelProduct in activity.productModel) {
-              print('activity.productModel productId: ${modelProduct.productName}');
             }
-          print('Checking productId: ${product.productId}'); // Debug print
+          // Debug print
           var matchedProduct = activity.productModel.firstWhere(
           (p) => p.productID == product.productId,
           orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
@@ -1099,21 +1092,19 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           return TableCell(
           child: InkWell(
           onTap: () async {
-          print("herererer");
-          var result = await value2.fetchCustomerDetails(activity.customerPhoneNumber);
-          if (result != null && value2.customerDetails != null) {
-          String? region1 = result['REGION'];
-          String? cusID = result['CUSTOMER_ID'];
+          var customers = await value2.fetchCustomerDetails(activity.customerPhoneNumber);
+          if (customers != null && value2.customerDetails != null) {
+            String? region = customers.first['REGION']; // Use first customer's region
+            String? cusID = customers.first['CUSTOMER_ID'];
           callNext(
           PhoneOrderPage_CustomerCareWeb(
-          region: region1!,
+          region: region!,
           cusID: cusID!,
           docID: activity.id,
           isEdit: true,
           ),
           context,
           );
-          print(activity.id + "asdasdasdasd");
           }
           value2.updatePhoneOrder(activity);
           },
@@ -1202,18 +1193,17 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           return Container(
           height: height / 12,
           padding: EdgeInsets.only(left: height / 97),
-          decoration: BoxDecoration(color: Colors.white),
+          decoration: const BoxDecoration(color: Colors.white),
           child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
           InkWell(
           onTap: () {
-          print("Pevioussss");
           val.fetchPreviousActivity();
           },
-          child: Icon(Icons.arrow_back_ios_rounded, size: 15),
+          child: const Icon(Icons.arrow_back_ios_rounded, size: 15),
           ),
-          SizedBox(width: 20),
+          const SizedBox(width: 20),
           Row(
           children: [
           if (val.pendingTaskCurrentPageIndex > 1)
@@ -1223,7 +1213,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           '1',
           style: TextStyle(
           fontWeight: 1 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: 1 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: 1 == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
@@ -1234,13 +1224,13 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           '2',
           style: TextStyle(
           fontWeight: 2 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: 2 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: 2 == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
           if (val.pendingTaskCurrentPageIndex > 3 && totalPages > 5)
-          Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.0),
           child: Text("..."),
           ),
           if (val.pendingTaskCurrentPageIndex > 3)
@@ -1250,7 +1240,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           (val.pendingTaskCurrentPageIndex - 2).toString(),
           style: TextStyle(
           fontWeight: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
@@ -1261,7 +1251,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           (val.pendingTaskCurrentPageIndex - 1).toString(),
           style: TextStyle(
           fontWeight: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
@@ -1269,7 +1259,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4.0),
           child: Text(
           val.pendingTaskCurrentPageIndex.toString(),
-          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xffEE2724)),
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xffEE2724)),
           ),
           ),
           if (val.pendingTaskCurrentPageIndex < totalPages)
@@ -1279,7 +1269,7 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           (val.pendingTaskCurrentPageIndex + 1).toString(),
           style: TextStyle(
           fontWeight: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
@@ -1290,13 +1280,13 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           (val.pendingTaskCurrentPageIndex + 2).toString(),
           style: TextStyle(
           fontWeight: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
           if (val.pendingTaskCurrentPageIndex < totalPages - 3)
-          Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.0),
           child: Text("..."),
           ),
           if (val.pendingTaskCurrentPageIndex < totalPages - 2)
@@ -1306,19 +1296,18 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
           totalPages.toString(),
           style: TextStyle(
           fontWeight: totalPages == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-          color: totalPages == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+          color: totalPages == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
           ),
           ),
           ),
           ],
           ),
-          SizedBox(width: 20),
+          const SizedBox(width: 20),
           InkWell(
           onTap: () {
-          print("NEXTtTTTT");
           val.fetchNextActivity("TICKET");
           },
-          child: Icon(Icons.arrow_forward_ios_outlined, size: 15),
+          child: const Icon(Icons.arrow_forward_ios_outlined, size: 15),
           ),
           ],
           ));
