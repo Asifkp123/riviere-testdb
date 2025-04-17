@@ -426,13 +426,13 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
-            // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
+            home: SplashScreenForSalesManager(),
             // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoopScreen(),
-            home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver(),
             // home: SplashScreenForStoreManager(),
           );
         });
