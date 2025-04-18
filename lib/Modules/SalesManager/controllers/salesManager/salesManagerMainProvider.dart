@@ -2592,24 +2592,29 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
   int buildingsCount = 0;
   int customersCount = 0;
-  int bottlesCount = 0;
+  int dasrBottlesCount = 0;
   int phoneOrdersCount = 0;
   int petBottlesCount = 0;
 
   List<BuildingModel> buildingDataList = [];
   List<CustomerModel> customerDataList = [];
+  List<PhoneOrderModel> phoneOrderList = [];
 
   Future<void> fetchBuildingsForRoute(String routeNumber) async {
     try {
+
       buildingDataList.clear();
       customerDataList.clear();
+      phoneOrderList.clear();
+      buildingsCount = 0;
+      customersCount = 0;
+      dasrBottlesCount = 0;
+      phoneOrdersCount = 0;
+      petBottlesCount = 0;
 
       String region = currentStaff!.staffRegion;
       String regionId = currentStaff!.staffRegionId;
 
-      print('Step 1: Getting data for route: $routeNumber');
-
-      // First try-catch block
       try {
         QuerySnapshot buildingsSnapshot = await FirebaseFirestore.instance
             .collection('BUILDINGS')
@@ -2617,33 +2622,26 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             .where('REGION', isEqualTo: region)
             .get();
 
-        print('Step 2: Got buildings snapshot. Count: ${buildingsSnapshot.docs.length}');
-
-        // Second try-catch block
         try {
           for (var doc in buildingsSnapshot.docs) {
-            // Third try-catch block for each document
             try {
               Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-              print('Step 3: Processing building data: ${data['BUILDING_ID']}');
               BuildingModel building = BuildingModel.fromJson(data);
               buildingDataList.add(building);
             } catch (e) {
-              print('Error in building data processing: $e');
-              print('Document that failed: ${doc.id}');
+              print('Error in building data processing........: $e');
+              print('Document that failed......: ${doc.id}');
             }
           }
 
-          print('Step 4: Setting buildingsCount');
           buildingsCount = buildingDataList.length;
         } catch (e) {
-          print('Error in buildings loop: $e');
+          // Error in buildings loop
         }
       } catch (e) {
-        print('Error in buildings query: $e');
+        // Error in buildings query
       }
 
-      // Similar structure for customers...
       try {
         QuerySnapshot customersSnapshot = await FirebaseFirestore.instance
             .collection('CUSTOMERS')
@@ -2652,29 +2650,36 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
             .get();
 
-        print('Step 5: Got customers snapshot. Count: ${customersSnapshot.docs.length}');
-
         try {
           for (var doc in customersSnapshot.docs) {
             try {
               Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
               CustomerModel customer = CustomerModel.fromJson(data);
               customerDataList.add(customer);
+
+              if (data.containsKey('DSR_BOTTLES') && data['DSR_BOTTLES'] != null) {
+                if (data['DSR_BOTTLES'] is int) {
+                  dasrBottlesCount += data['DSR_BOTTLES'] as int;
+                } else if (data['DSR_BOTTLES'] is double) {
+                  dasrBottlesCount += (data['DSR_BOTTLES'] as double).toInt();
+                } else if (data['DSR_BOTTLES'] is String) {
+                  dasrBottlesCount += int.tryParse(data['DSR_BOTTLES'] as String) ?? 0;
+                }
+              }
+
             } catch (e) {
-              print('Error in customer data processing: $e');
+              print('Error processing customer: $e');
             }
           }
 
-          print('Step 6: Setting customersCount');
           customersCount = customerDataList.length;
         } catch (e) {
-          print('Error in customers loop: $e');
+          print('Error in customer loop: $e');
         }
       } catch (e) {
         print('Error in customers query: $e');
       }
 
-      print('Step 7: Calling notifyListeners()');
       notifyListeners();
 
     } catch (e) {

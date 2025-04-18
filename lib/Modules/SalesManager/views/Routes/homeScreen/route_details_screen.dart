@@ -85,7 +85,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     List<int> itemCounts = [
                       provider.buildingsCount,
                       provider.customersCount,
-                      provider.bottlesCount,
+                      provider.dasrBottlesCount,
                       provider.phoneOrdersCount,
                       provider.petBottlesCount
                     ];
