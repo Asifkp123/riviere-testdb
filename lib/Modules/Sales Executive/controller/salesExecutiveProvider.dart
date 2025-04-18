@@ -250,6 +250,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     int index = petBottleList.indexWhere((element) => element.productName == product);
     petBottleList[index].isSelected=true;
     petBottleList[index].salesCount=1;
+    petBottleList[index].plans="One Time";
     notifyListeners();
   }
 
@@ -320,12 +321,14 @@ debugPrint("waterPrice $waterPrice");
   
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
+    salesPaymentType = [];
     depositQuantity++;
     // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
     fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
     notifyListeners();
   }
   void decreaseDepositQuantity() {
+    salesPaymentType = [];
     if (depositQuantity > 0) {
       depositQuantity--;
       // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
@@ -334,12 +337,14 @@ double fiveGallonTotalPrize=0;
     }
   }
   void increaseFacilityQuantity() {
+    salesPaymentType = [];
     facilityQuantity++;
     // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
 
     notifyListeners();
   }
   void decreaseFacilityQuantity() {
+    salesPaymentType = [];
     if (facilityQuantity > 0) {
       facilityQuantity--;
       // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
@@ -348,12 +353,14 @@ double fiveGallonTotalPrize=0;
   }
 
   void incrementPetBottleSale(String product) {
+    salesPaymentType = [];
     int index = petBottleList.indexWhere((element) => element.productName == product);
     petBottleList[index].salesCount++;
     notifyListeners();
   }
 
   void decrementPetBottleSale(String product) {
+    salesPaymentType = [];
     int index = petBottleList.indexWhere((element) => element.productName == product);
     if (petBottleList[index].salesCount > 1) {
       petBottleList[index].salesCount--;
@@ -362,12 +369,14 @@ double fiveGallonTotalPrize=0;
   }
 
   void incrementAccessoriesSale(String product) {
+    salesPaymentType = [];
     int index = accessoriesList.indexWhere((element) => element.productName == product);
     accessoriesList[index].salesCount++;
     notifyListeners();
   }
 
   void decrementAccessoriesSale(String product) {
+    salesPaymentType = [];
     int index = accessoriesList.indexWhere((element) => element.productName == product);
     if (accessoriesList[index].salesCount > 1) {
       accessoriesList[index].salesCount--;

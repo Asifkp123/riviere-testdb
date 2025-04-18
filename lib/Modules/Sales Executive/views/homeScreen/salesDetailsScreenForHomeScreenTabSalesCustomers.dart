@@ -585,7 +585,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         items.add({
                                           'name': 'Five Gallon Bottle',
                                           'type': 'Deposit',
-                                          'quantity':customerData.fiveGallonBottle!.deposit,
+                                          'quantity':customerData.fiveGallonBottle.deposit,
                                           'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
                                           'amount': depositAmount.toString(),
                                         });
@@ -628,14 +628,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           roomNumber: ' ${customerData.roomNumber}',
                                           phone: customerData.customerPhone,
                                           email: customerData.email,
-                                          refNo:customerData.customerId.substring(customerData.customerId.length - 3),
+                                          refNo:customerData.customerId,
                                           date: provider.outputDateFormat.format(customerData.createdAt!),
                                           serviceDay:customerData.serviceDay,
                                           salesExecutive:customerData.serviceDay ,
                                           paymentType:customerData.paymentType.join(','),
                                           items: items,
                                           totalAmount:totalAmount,
-                                          route: customerData.route,billid:DateTime.now().millisecond.toString(),region: customerData.region,context: context
+                                          route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region,context: context
                                       );
 
                                       // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
@@ -719,62 +719,39 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       }
                                       provider.downloadInvoiceLoaderOn();
                                       List<Map<String, dynamic>> items = [];
-                                      final totalCount = provider.depositQuantity + provider.facilityQuantity;
-                                      final totalWaterPrice =  provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity);
+
+                                      final bottle = customerData.fiveGallonBottle;
+                                      final totalCount = bottle.deposit + bottle.facility;
+                                      final totalWaterPrice =  provider.waterPrice*(bottle.deposit+totalCount);
                                       items.add({
                                         'name': 'Water Price',
                                         'type': 'Sale',
                                         'quantity': totalCount,
                                         'rate': '6.5',
-                                        'amount':totalWaterPrice.toString(),
+                                        'amount': totalWaterPrice.toString(),
                                       });
-                                      final bottle = customerData.fiveGallonBottle;
-                                      if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice);
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Deposit',
-                                          'quantity':customerData.fiveGallonBottle.deposit,
-                                          'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
-                                          'amount': depositAmount.toString(),
-                                        });
-                                      }
+                                      
 
-                                      if (bottle.facility != 0) {
-                                        const facilityAmount = 0.0;
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Facility',
-                                          'quantity':customerData.fiveGallonBottle.facility,
-                                          'rate': '0.0',
-                                          'amount': facilityAmount.toString(),
-                                        });
-                                      }
                                       if(customerData.products.isNotEmpty){
                                         customerData.products.forEach((key, value) {
                                           final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                           final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                           final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-                                          items.add({
-                                            'name': value.productName,
-                                            'type': planType,
-                                            'quantity': value.quantity,
-                                            'rate': rate,
-                                            'amount': amount.toString(),
-                                          });
+
+                                          if (value.productCategory == "Accessories"&&value.productName!="Riviere Tissue") {
+                                            if(value.plans == 'Sale'){
+                                              items.add({
+                                                'name': value.productName,
+                                                'type': planType,
+                                                'quantity': value.quantity,
+                                                'rate': rate,
+                                                'amount': amount.toString(),
+                                              });
+                                            }
+                                          }
                                         });
                                       }
-                                      if(customerData.coupons.isNotEmpty){
-                                        customerData.coupons.forEach((key, value) {
-                                          items.add({
-                                            'name': value.customerName,
-                                            'type': 'Sale',
-                                            'quantity':1,
-                                            'rate': value.price?.toString() ?? '0.00',
-                                            'amount': value.price.toString(),
-                                          });
-                                        });
-                                      }
+
                                       double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                       final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
                                           customerName: customerData.customerName,
@@ -786,14 +763,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           roomNumber: ' ${customerData.roomNumber}',
                                           phone: customerData.customerPhone,
                                           email: customerData.email,
-                                          refNo:customerData.customerId.substring(customerData.customerId.length - 3),
+                                          refNo:customerData.customerId,
                                           date: provider.outputDateFormat.format(customerData.createdAt!),
                                           serviceDay:customerData.serviceDay,
                                           salesExecutive:customerData.serviceDay ,
                                           paymentType:customerData.paymentType.join(','),
                                           items: items,
                                           totalAmount:totalAmount,
-                                          route: customerData.route,billid:DateTime.now().millisecond.toString(),region: customerData.region, context: context
+                                          route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context
                                       );
 
                                       // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
