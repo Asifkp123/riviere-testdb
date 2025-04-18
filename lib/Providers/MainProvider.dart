@@ -1,12 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
+import '../Modules/Sales Executive/models/customerDetailsModel.dart';
+import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
 class MainProvider with ChangeNotifier {
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
@@ -22,6 +25,7 @@ class MainProvider with ChangeNotifier {
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
+
 
   void setLoading(bool loading) {
     _isLoading = loading;
@@ -2464,6 +2468,194 @@ class MainProvider with ChangeNotifier {
   void setSalesManagerPageIndex(int index) {
     _selectedSalesManagerPageIndex = index;
     notifyListeners();
+  }
+  List<ServiceAgreementModelForSalesmanager>serviceAgreementsBySalesManager=[];
+  List<ServiceAgreementModelForSalesmanager>filterserviceAgreementsBySalesManager=[];
+  void toggleExtra(int index) {
+    for (int i = 0; i < serviceAgreementsBySalesManager.length; i++) {
+      serviceAgreementsBySalesManager[i].isExpanded = i == index
+          ? !serviceAgreementsBySalesManager[i].isExpanded
+          : false;
+    }
+    notifyListeners();
+  }
+  bool isExtraExpanded(int index) => _isExpandedList[index];
+  bool isCancelExpanded(int index) => _isExpandedList[index];
+  bool isLostExpanded(int index) => _isExpandedList[index];
+  bool isReturnExpanded(int index) => _isExpandedList[index];
+  List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
+
+
+
+
+  void toggleLost(int index) {
+    _isExpandedList[index] = !_isExpandedList[index];
+    notifyListeners();
+  }
+
+  void toggleReturn(int index) {
+    _isExpandedList[index] = !_isExpandedList[index];
+    notifyListeners();
+  }
+
+  void toggleCancel(int index) {
+    _isExpandedList[index] = !_isExpandedList[index];
+    notifyListeners();
+  }
+
+  String serviceAgreementCategory = "Extra";
+
+  String _selectDateExtra = ''; // Default to current date
+
+// Getter
+  String get selectDateExtra => _selectDateExtra;
+  void updateSelectDateExtra(DateTime date) {
+    _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
+    notifyListeners();
+  }
+  List<String> regionRoutes = ['ALL'];
+  String? selectedRoute;
+  Future<List<String>> fetchRoutesForRegion(String addedByRegion) async {
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .where('REGION', isEqualTo: addedByRegion)
+          .get();
+
+      final routes = <String>{};
+      for (var doc in querySnapshot.docs) {
+        final route = doc.data()['ROUTE_NUMBER'] as String?;
+        if (route != null && route.isNotEmpty) {
+          routes.add(route);
+        }
+      }
+
+      final routeList = routes.toList()..sort();
+      print('Fetched routes for region $addedByRegion: $routeList');
+      return routeList.isNotEmpty ? routeList : ['No Routes Available'];
+    } catch (e) {
+      print('Error fetching routes for region $addedByRegion: $e');
+      return ['Error Fetching Routes'];
+    }
+  }
+
+  void setSelectedRoute(String? route) {
+    if (route != null && regionRoutes.contains(route)) {
+      selectedRoute = route;
+      notifyListeners();
+    }
+  }
+  String searchesQuery='';
+  void searchServiceAgreementsSalesManagerCustomers(String query) {
+    searchesQuery = query.toLowerCase().trim();
+    print('Search Query: "$searchesQuery"'); // Debug
+
+    print('Full List Length: ${serviceAgreementsBySalesManager.length}'); // Debug
+
+    if (searchesQuery.isEmpty) {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    } else {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager.where((customer) {
+        final nameMatch = (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch;
+      }).toList();
+    }
+
+    print('Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
+    notifyListeners();
+  }
+  Future<void> fetchServiceAgreementsForSalesManager(
+      String addedByRegion, String agreementType, DateTime startDate, DateTime endDate) async {
+    try {
+      // Fetch routes for the region
+      regionRoutes = await fetchRoutesForRegion(addedByRegion);
+
+      notifyListeners();
+
+      // Fetch service agreements
+      final billQuerySnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION", isEqualTo: addedByRegion)
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (billQuerySnapshot.docs.isNotEmpty) {
+        serviceAgreementsBySalesManager.clear();
+        for (var element in billQuerySnapshot.docs) {
+          Map<dynamic, dynamic> map = element.data();
+
+          Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null) {
+            try {
+              final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+              productsMap.forEach((key, value) {
+                if (value["CATEGORY"] == 'Accessories') {
+                  products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+                }
+              });
+            } catch (e) {
+              print('Error parsing PRODUCTS: $e');
+            }
+          }
+
+          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+            deposit: 0,
+            facility: 0,
+            totalPrice: 0,
+            totalCount: 0,
+            depositPrice: 0,
+            facilityPrice: 0,
+          );
+          if (map['FIVE_GALLON_BOTTLE'] != null) {
+            try {
+              fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                  map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+            } catch (e) {
+              print('Error parsing FIVE_GALLON_BOTTLE: $e');
+            }
+          }
+
+          serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
+            billId: map["BILL_ID"] ?? '',
+            customerId: map["CUSTOMER_ID"] ?? '',
+            customerName: map["CUSTOMER_NAME"] ?? '',
+            customerPhone: map["CUSTOMER_PHONE"] ?? '',
+            agreementType: map["AGREEMENT_TYPE"] ?? '',
+            buildingName: map["BUILDING_NAME"] ?? '',
+            buildingNumber: map["BUILDING_NUMBER"] ?? '',
+            buildingId: map["BUILDING_ID"] ?? '',
+            region: map["REGION"] ?? '',
+            landMark: map["LANDMARK"] ?? "",
+            roomNumber: map["ROOM_NUMBER"] ?? '',
+            route: map["ROUTE_NUMBER"] ?? '',
+            floor: map["FLOOR"] ?? '',
+            addedDate: map["ADDED_BY_DATE"].toDate(),
+            fiveGallonBottle: fiveGallonBottle,
+            products: products,
+            isExpanded: false,
+            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            serviceDay: map["DELIVERY_DAY"] ?? '',
+            email: map["EMAIL_ID"] ?? '',
+            addedByName: map['ADDED_BY_NAME']??'',
+              addedBy:map['ADDED_ADMIN_TYPE']??''
+          ));
+        }
+        filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+      } else {
+        print("No service agreements found for region: $addedByRegion :$agreementType");
+        serviceAgreementsBySalesManager.clear();
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching service agreements: $e");
+      serviceAgreementsBySalesManager.clear();
+      regionRoutes = ['Error Fetching Routes'];
+      selectedRoute = null;
+      notifyListeners();
+    }
   }
 
   bool showDateRow = false;

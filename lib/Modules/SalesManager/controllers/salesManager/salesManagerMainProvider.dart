@@ -1017,7 +1017,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 // week dropdown  dropDown.....
   void clearAllSelections() {
     _selectedWeek = "All";
-    _salesExecutive = "All";
+    _salesExecutives = "All";
     _routes = "All";
     dsrBottles.clear();
 
@@ -1312,7 +1312,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   void clearSearchCustomer() {
     _selectedWeek = "All";
-    _salesExecutive = "All";
+    _salesExecutives = "All";
     _routes = "All";
     dsrBottles.clear();
     selectedDateForCustomer = null;
