@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../models/serviceAgreement_model.dart';
 
 class ServiceAgreementProviderForSalesMan with ChangeNotifier {
