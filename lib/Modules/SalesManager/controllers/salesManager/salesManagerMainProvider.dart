@@ -689,7 +689,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<EnquiryModel> salesExecutiveEnquiryList = [];
   bool isDateFilterActive = false;
 
-  Future<void> getSalesExecutiveEnquiry(String staffId, String status,
+  Future<void> getSalesExecutiveEnquiry(String staffId, String status,String region,
       {bool filterByDate = false}) async {
     if (!isDateFilterActive && !filterByDate) {
       await getExecutiveCounts(staffId);
@@ -701,7 +701,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     Query query = FirebaseFirestore.instance
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ENQUIRY_STATUS", isEqualTo: status);
+        .where("ENQUIRY_STATUS", isEqualTo: status)
+        .where("REGION", isEqualTo: region);
 
     QuerySnapshot querySnapshot = await query.get();
 
@@ -781,8 +782,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["BUILDING_ID"] ?? "",
-            map["NAME"] ?? "",
-            map["PHONE"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
             map["CUSTOMER_ID"] ?? "",
             map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
@@ -794,9 +795,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
-            map["BOTTLE_PRICE"] ?? 0,
+            map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,
+
           ));
         }
       }
@@ -858,7 +860,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         currentStatus = "FOLLOW_UP";
       }
     }
-    getSalesExecutiveEnquiry("", currentStatus, filterByDate: true);
+    getSalesExecutiveEnquiry("", currentStatus,'', filterByDate: true);
     notifyListeners();
   }
 

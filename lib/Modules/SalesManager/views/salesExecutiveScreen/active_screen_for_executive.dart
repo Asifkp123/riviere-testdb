@@ -30,6 +30,11 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
               final item = admin.salesExecutiveListAcitve[index];
               return   InkWell(
                 onTap: () {
+                  admin.getSalesExecutiveEnquiry(
+                      item.staffId,
+                      'SAVED',item.staffRegion,
+                      filterByDate: true
+                  );
                   callNext(SaleExecutiveScreenInfo(
                     staffName: item.staffName,
                     staffImage: item.staffImage,
@@ -41,6 +46,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                     status: item.staffId,
                       staffLatitude:item.stafflatitude,
                       staffLongitude:item.stafflongitude,
+                    staffRegion: item.staffRegion,
                   ), context);
                 },
                 child: Container(

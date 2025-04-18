@@ -43,6 +43,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
   final String status;
   final String staffLatitude;
   final String staffLongitude;
+  final String staffRegion;
    SaleExecutiveScreenInfo({super.key,
    required this.staffName,
    required this.staffEMPID,
@@ -54,6 +55,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
    required this.status,
    required this.staffLatitude,
    required this.staffLongitude,
+   required this.staffRegion,
    });
 
   @override
@@ -420,7 +422,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                           EnquiriesCount:sale.enquiriesCount,
                           followUpCount: 4,
                           SalesCount: sale.salesCount,
-                         staffId: staffId,
+                         staffId: staffId,staffRegion: staffRegion,
                         ),
                         sizedBoxHT10,
                         Consumer<SalesExecutiveScreenProvider>(
@@ -453,7 +455,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                               Expanded(
                                 child: CalenderBox_Widget(
                                   staffId: staffId,
-                                  currentTab: currentTab,
+                                  currentTab: currentTab,staffregion: staffRegion,
                                 ),
                               )
                             ],
@@ -695,6 +697,32 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 150,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.person_2_outlined,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: Text_Widget(
+                                text: enquiry.customerCategory,
+                                fontSize: font10,
+                                color: blue3F9D,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+
                       Row(
                         children: [
                           Image.asset(
@@ -959,12 +987,14 @@ class CalenderBox_Widget extends StatelessWidget {
   final Color? iconColor;
   final String staffId;
   final String currentTab;
+  final String staffregion;
 
   const CalenderBox_Widget({
     super.key,
     this.iconColor,
     required this.staffId,
     required this.currentTab,
+    required this.staffregion,
   });
 
   @override
@@ -1003,7 +1033,7 @@ class CalenderBox_Widget extends StatelessWidget {
         // Load data for selected tab with date filter
         salesManagerProvider.getSalesExecutiveEnquiry(
             staffId,
-            status,
+            status,staffregion,
             filterByDate: true
         );
       }
