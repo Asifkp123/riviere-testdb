@@ -1237,32 +1237,37 @@ class AgreementReceiptScreenSE extends StatelessWidget {
               ),
               sizedBoxWT10,
               Expanded(
-                child: PrimaryButton_Widget(
-                  text: "Submit",
-                  onPressed: () {
-                    if (loginUserType == "SALES_EXECUTIVE") {
-                      pushAndRemoveUntil(
-                          BottomNavigation(
-                            userId: userId,
-                            userName: userName,
-                            userPhone: userPhone,
-                            region: region,
-                            regionId: regionId,
-                          ),
-                          context);
-                    } else {
-                      pushAndRemoveUntil(
-                          NavBarScreenForSaleMan(
-                            userId: userId,
-                            userName: userName,
-                            userPhone: userPhone,
-                            region: region,
-                            regionId: regionId,
-                            route: route, userDesignation: 'Salesman',
-                          ),
-                          context);
-                    }
-                  },
+                child: Consumer<SalesManProvider>(
+                  builder: (context34,salesmanPro,child) {
+                    return PrimaryButton_Widget(
+                      text: "Submit",
+                      onPressed: () async {
+                        final userData = await salesmanPro.getUserData();
+                        if (userData["job_role"] == "Sales Executive") {
+                          pushAndRemoveUntil(
+                              BottomNavigation(
+                                userId: userId,
+                                userName: userName,
+                                userPhone: userPhone,
+                                region: region,
+                                regionId: regionId,
+                              ),
+                              context);
+                        } else {
+                          pushAndRemoveUntil(
+                              NavBarScreenForSaleMan(
+                                userId: userId,
+                                userName: userName,
+                                userPhone: userPhone,
+                                region: region,
+                                regionId: regionId,
+                                route: route, userDesignation: 'Salesman',
+                              ),
+                              context);
+                        }
+                      },
+                    );
+                  }
                 ),
               ),
             ],

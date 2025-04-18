@@ -575,7 +575,7 @@ class CustomerDetailsModel {
       buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
-      route: map['ROUTE'] ?? '',
+      route: map['ROUTE_NUMBER'] ?? '',
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null

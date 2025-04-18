@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -7,14 +8,17 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/containerWidgets/tranferListStockTranferPending.dart';
 import '../../../../Widgets/containerWidgets/wareHouseListStockTransferPending.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controller/salesExecutiveProvider.dart';
 
 class StockTransferPending_Screen extends StatelessWidget {
-  const StockTransferPending_Screen({super.key});
+  String region,regionId;
+   StockTransferPending_Screen({super.key,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +57,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                       ),
                       sizedBoxWT5,
                       Text_Widget(text: 'Warehouse', fontSize: font12),
-                      sizedBoxWT20,
+                      sizedBoxWT15,
                       const CircleAvatar(
                         backgroundColor: blueF3FF,
                         radius: 7,
@@ -80,10 +84,18 @@ class StockTransferPending_Screen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: DropDownButton_Widget(
-                      label: 'All',
-                      items: ['All', 'Warehouse', 'Route'],
-                      // hint:'Rainbow Water LLC' ,
+                    child: Consumer<SalesExecutiveProvider>(
+                      builder: (context23,salesExPro,child) {
+                        return DropDownButton_Widget(
+                          label: 'All',
+                          items: const ['All', 'Warehouse', 'Route'],
+                          onChanged: (item){
+                            print("rrrrrrrrrrrrrrrr : "+item!);
+                            salesExPro.filterPendingStockList(item);
+                          },
+                          // hint:'Rainbow Water LLC' ,
+                        );
+                      }
                     ),
                   ),
                 ),
@@ -91,7 +103,228 @@ class StockTransferPending_Screen extends StatelessWidget {
             ),
           ),
         ),
-        warehouseListStockTranfer(context),
+        Consumer<SalesExecutiveProvider>(
+            builder: (context12, saleExPro, child) {
+              return saleExPro.filterStockTransferList.isEmpty?
+              SizedBox(
+                height: height/2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                    Text_Widget(
+                      text: "No Data found",
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: Colors.black,
+                    ),
+                  ],
+                ),
+              ):ListView.builder(
+                shrinkWrap: true,
+                scrollDirection: Axis.vertical,
+                physics: const ScrollPhysics(),
+                itemCount: saleExPro.filterStockTransferList.length,
+                itemBuilder: (context56, index) {
+                  var item=saleExPro.filterStockTransferList[index];
+                  return item.addedByType=="Driver"||item.addedByType=="Sales Executive"?
+                  Container(
+                    padding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                    margin:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        CupertinoIcons.arrow_down_circle_fill,
+                                        color: grey5D5D,
+                                        size: 18,
+                                      ),
+                                      sizedBoxWT3,
+                                      Text_Widget(
+                                        text: 'Transfer From : ',
+                                        fontSize: font16,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text:item.transferRoute, // Change this dynamically if needed
+                                        fontSize: font16,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  Text_Widget(
+                                    text: outputTimeFormat.format(item.addedDate),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Pending',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color: red30000,
+                                  ),
+                                  Text_Widget(
+                                    text: outputTimeFormat.format(item.addedDate),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        StockTransferContainer_Widget(
+                          backgroundColor: const Color.fromARGB(255, 204, 255, 204),
+                          filledCount: item.filledFiveGallonBottle,
+                          emptyCount: item.emptyFiveGallonBottle,
+                          items:item.otherProductsList.map((product) {
+                            return {
+                              'label': product.productName,
+                              'count': product.quantity.toString(),
+                            };
+                          }).toList(),
+                        ),
+                        sizedBoxHT5,
+                        PrimaryButton_Widget(
+                          text: 'Approve',
+                          backgroundColor: blue8ED0,
+                          width: width / 1.25,
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
+                              },
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ):
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                    margin: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: yellowEB,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    // text:item.unitName,
+                                    text:"Warehouse AUH",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+                                  Text_Widget(
+                                    text: outputDateFormat1.format(item.addedDate),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Pending',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color: red30000,
+                                  ),
+                                  Text_Widget(
+                                    text: outputTimeFormat.format(item.addedDate),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        StockTransferContainer_Widget(
+                          title: item.transferType=="LOADED"?'Loaded':'Unloaded',
+                          filledCount: item.filledFiveGallonBottle,
+                          emptyCount: item.emptyFiveGallonBottle,
+                          items: item.otherProductsList.map((product) {
+                            return {
+                              'label': product.productName,
+                              'count': product.quantity.toString(),
+                            };
+                          }).toList(),
+                          icon: item.transferType=="LOADED"?CupertinoIcons.arrow_up_circle_fill:CupertinoIcons.arrow_down_circle_fill,
+                          color:item.transferType=="LOADED"?greenA140:null,
+                          backgroundColor:item.transferType=="LOADED"?null:const Color.fromARGB(255, 255, 228, 224),
+                        ),
+                        sizedBoxHT5,
+                        PrimaryButton_Widget(
+                            text: 'Approve',
+                            backgroundColor: blue8ED0,
+                            width: MediaQuery.of(context).size.width / 1.25,
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
+                                },
+                              );
+                            }
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            }),
         // sizedBoxHT15,
         // tranferListStockTranfer(context),
         sizedBoxHT20,

@@ -465,7 +465,8 @@ userAuthorizedForSE(phoneNumber, context);
   String staffPhone= "";
   String staffRegion= "";
   String staffRegionId= "";
-
+  List<dynamic> salesExecutiveRouteList=[];
+  List<String> salesExecutiveAllRouteList=[];
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
@@ -473,6 +474,7 @@ userAuthorizedForSE(phoneNumber, context);
      staffPhone= "";
      staffRegion= "";
      staffRegionId= "";
+     salesExecutiveRouteList.clear();
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
@@ -490,16 +492,22 @@ userAuthorizedForSE(phoneNumber, context);
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
            String staffRegionId= map["STAFF_REGION_ID"]??"";
+           String staffJobRole= map["STAFF_JOB_ROLE"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+      prefs.setString('userName', staffName);
+      prefs.setString('userId', staffId);
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
+      prefs.setString('job_role', staffJobRole);
 
-      List<dynamic> salesExecutiveRouteList=[];
+
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+      salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
+
       String staffRoute=salesExecutiveRouteList.first;
       Position? position;
       try {

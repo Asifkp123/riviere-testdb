@@ -1,8 +1,11 @@
 class StockTransferModel {
+  String docId;
   String transferId;
+  String unitName;
   String addedByType;
   String region;
   String regionId;
+  String transferRoute;
   List<dynamic> routeNumber;
   String transferStatus;
   String transferType;
@@ -13,10 +16,13 @@ class StockTransferModel {
   DateTime approvedDate;
   List<OtherProductModel>otherProductsList;
   StockTransferModel(
+      this.docId,
       this.transferId,
+      this.unitName,
       this.addedByType,
       this.region,
       this.regionId,
+      this.transferRoute,
       this.routeNumber,
       this.transferStatus,
       this.transferType,

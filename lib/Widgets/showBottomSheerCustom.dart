@@ -100,6 +100,7 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                   ),
                   child: InkWell(
                     onTap: (){
+                      finish(context);
                       addNewLocationBottomSheet(context,route,region,formKey);
                     },
                     child: Row(
@@ -471,7 +472,9 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                   ),
                   child: InkWell(
                     onTap: (){
+                      finish(context);
                       addNewBuildingBottomSheet(context,route,region,formKey);
+
                     },
                     child: Row(
                       children: [
@@ -829,6 +832,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                   ),
                   child: InkWell(
                     onTap: (){
+                      finish(context);
                       addNewSupplierBottomSheet(context,route,region,formKey);
                     },
                     child: Row(
