@@ -289,3 +289,143 @@ class CustomerModel {
     );
   }
 }
+
+class PhoneOrderModel {
+  final String? id;
+  final Timestamp? addedDate;
+  final int? addedDateMilli;
+  final String? buildingName;
+  final String? buildingNumber;
+  final String? customerCategory;
+  final String? customerId;
+  final double? customerLatitude;
+  final double? customerLongitude;
+  final String? customerName;
+  final String? customerPhone;
+  final double? customerPrice;
+  final String? customerStatus;
+  final String? deliveredTimeCreated;
+  final String? dndStatus;
+  final int? dsrBottle;
+  final int? fiveGallonBottle;
+  final String? floor;
+  final Timestamp? orderByDate;
+  final int? orderByDateMilli;
+  final String? orderByDesignation;
+  final String? orderById;
+  final String? orderByName;
+  final String? orderByPhone;
+  final String? phoneOrderId;
+  final String? phoneOrderStatus;
+  final String? region;
+  final String? regionId;
+  final String? roomNumber;
+  final String? routeNumber;
+  final dynamic viewedBy;
+
+  PhoneOrderModel({
+    this.id,
+    this.addedDate,
+    this.addedDateMilli,
+    this.buildingName,
+    this.buildingNumber,
+    this.customerCategory,
+    this.customerId,
+    this.customerLatitude,
+    this.customerLongitude,
+    this.customerName,
+    this.customerPhone,
+    this.customerPrice,
+    this.customerStatus,
+    this.deliveredTimeCreated,
+    this.dndStatus,
+    this.dsrBottle,
+    this.fiveGallonBottle,
+    this.floor,
+    this.orderByDate,
+    this.orderByDateMilli,
+    this.orderByDesignation,
+    this.orderById,
+    this.orderByName,
+    this.orderByPhone,
+    this.phoneOrderId,
+    this.phoneOrderStatus,
+    this.region,
+    this.regionId,
+    this.roomNumber,
+    this.routeNumber,
+    this.viewedBy,
+  });
+
+  factory PhoneOrderModel.fromJson(Map<String, dynamic> json) {
+    return PhoneOrderModel(
+      id: json['id'],
+      addedDate: json['ADDED_DATE'],
+      addedDateMilli: json['ADDED_DATE_MILLI'],
+      buildingName: json['BUILDING_NAME'],
+      buildingNumber: json['BUILDING_NUMBER'],
+      customerCategory: json['CUSTOMER_CATEGORY'],
+      customerId: json['CUSTOMER_ID'],
+      customerLatitude: json['CUSTOMER_LATITUDE'],
+      customerLongitude: json['CUSTOMER_LONGITUDE'],
+      customerName: json['CUSTOMER_NAME'],
+      customerPhone: json['CUSTOMER_PHONE'],
+      customerPrice: json['CUSTOMER_PRICE'],
+      customerStatus: json['CUSTOMER_STATUS'],
+      deliveredTimeCreated: json['DELIVERED_TIME_CREATED'],
+      dndStatus: json['DND_STATUS'],
+      dsrBottle: json['DSR_BOTTLE'],
+      fiveGallonBottle: json['FIVE_GALLON_BOTTLE'],
+      floor: json['FLOOR'],
+      orderByDate: json['ORDER_BY_DATE'],
+      orderByDateMilli: json['ORDER_BY_DATE_MILLI'],
+      orderByDesignation: json['ORDER_BY_DESIGNATION'],
+      orderById: json['ORDER_BY_ID'],
+      orderByName: json['ORDER_BY_NAME'],
+      orderByPhone: json['ORDER_BY_PHONE'],
+      phoneOrderId: json['PHONE_ORDER_ID'],
+      phoneOrderStatus: json['PHONE_ORDER_STATUS'],
+      region: json['REGION'],
+      regionId: json['REGION_ID'],
+      roomNumber: json['ROOM_NUMBER'],
+      routeNumber: json['ROUTE_NUMBER'],
+      viewedBy: json['VIEWED_BY'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'ADDED_DATE': addedDate,
+      'ADDED_DATE_MILLI': addedDateMilli,
+      'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
+      'CUSTOMER_CATEGORY': customerCategory,
+      'CUSTOMER_ID': customerId,
+      'CUSTOMER_LATITUDE': customerLatitude,
+      'CUSTOMER_LONGITUDE': customerLongitude,
+      'CUSTOMER_NAME': customerName,
+      'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_PRICE': customerPrice,
+      'CUSTOMER_STATUS': customerStatus,
+      'DELIVERED_TIME_CREATED': deliveredTimeCreated,
+      'DND_STATUS': dndStatus,
+      'DSR_BOTTLE': dsrBottle,
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle,
+      'FLOOR': floor,
+      'ORDER_BY_DATE': orderByDate,
+      'ORDER_BY_DATE_MILLI': orderByDateMilli,
+      'ORDER_BY_DESIGNATION': orderByDesignation,
+      'ORDER_BY_ID': orderById,
+      'ORDER_BY_NAME': orderByName,
+      'ORDER_BY_PHONE': orderByPhone,
+      'PHONE_ORDER_ID': phoneOrderId,
+      'PHONE_ORDER_STATUS': phoneOrderStatus,
+      'REGION': region,
+      'REGION_ID': regionId,
+      'ROOM_NUMBER': roomNumber,
+      'ROUTE_NUMBER': routeNumber,
+      'VIEWED_BY': viewedBy,
+    };
+  }
+}
