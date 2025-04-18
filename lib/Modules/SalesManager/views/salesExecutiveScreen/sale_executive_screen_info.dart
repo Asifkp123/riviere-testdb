@@ -71,8 +71,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
 
         return Consumer<SalesManagerMainProvider>(
           builder: (context1,sale,child) {
-            String currentTabStatus = sale.salesExecutiveEnquiryList.isNotEmpty
-                ? sale.salesExecutiveEnquiryList.first.enquiryStatus
+            String currentTabStatus = sale.filtersalesExecutiveEnquiryList.isNotEmpty
+                ? sale.filtersalesExecutiveEnquiryList.first.enquiryStatus
                 : "SAVED";
 
             // Convert status to tab name
@@ -425,42 +425,40 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                          staffId: staffId,staffRegion: staffRegion,
                         ),
                         sizedBoxHT10,
-                        Consumer<SalesExecutiveScreenProvider>(
-                            builder: (context2, value2, child) {
-                          return Row(
-                            // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Expanded(
-                                flex: value2.isDateVisible ? 2 : 7,
-                                child:    SalesExecutiveDetailsPageSearch(
-                                  staffDetailPageListSalesExecutive: admin.salesExecutiveEnquiryList,
-                                  label: "Search",
-                                  textColor: grey9B9B,
-                                  onCustomerSelected: (salseMen)async {
-                                    String enquiryId = salseMen.enquiryId; // Get enquiryId
-
-                                    // Fetch customer details
-                                    CustomerDetailsModel? customerDetails = await exe.getCustomerDetails(enquiryId);
-
-                                    // Navigate to customer details page when selected
-                                    callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
-                                      customer:customerDetails! ,
-                                    ), context);
-
-                                  },
+                        Consumer<SalesManagerMainProvider>(
+                          builder: (context2, value2, child) {
+                            return Row(
+                              children: [
+                                Expanded(
+                                  flex: value2.isDateVisible ? 2 : 7,
+                                  child: SalesExecutiveDetailsPageSearch(
+                                    staffDetailPageListSalesExecutive: admin.salesExecutiveEnquiryList,
+                                    label: "Search",
+                                    textColor: grey9B9B,
+                                    onCustomerSelected: (salesMen) async {
+                                      value2.searchExecutiveEnquiry(salesMen.customerName);
+                                      // If you want to get customer details & navigate, you can uncomment below:
+                                      // String enquiryId = salesMen.enquiryId;
+                                      // CustomerDetailsModel? customerDetails = await exe.getCustomerDetails(enquiryId);
+                                      // callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
+                                      //   customer: customerDetails!,
+                                      // ), context);
+                                    },
+                                  ),
                                 ),
-                              ),
-                              // Filter_Widget(onPressed: () {}),
-                              sizedBoxWT5,
-                              Expanded(
-                                child: CalenderBox_Widget(
-                                  staffId: staffId,
-                                  currentTab: currentTab,staffregion: staffRegion,
-                                ),
-                              )
-                            ],
-                          );
-                        }),
+                                sizedBoxWT5,
+                                Expanded(
+                                  child: CalenderBox_Widget(
+                                    staffId: staffId,
+                                    currentTab: currentTab,
+                                    staffregion: staffRegion,
+                                  ),
+                                )
+                              ],
+                            );
+                          },
+                        ),
+
                         sizedBoxHT12,
                         SizedBox(
                           width: width / 1.08,
@@ -661,7 +659,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
         DateTime selectedDate = saleExe.selectedDateAsDateTime;
 
 
-        final filteredEnquiries = saleExe.salesExecutiveEnquiryList.where((enquiry) {
+        final filteredEnquiries = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
           return enquiry.enquiryDate != null &&
               DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
                   DateFormat('dd-MM-yyyy').format(selectedDate);
@@ -802,7 +800,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
         DateTime selectedDate = saleExe.selectedDateAsDateTime; // Convert String to DateTime
 
         // Filter enquiries based on selectedDate
-        final filteredList = saleExe.salesExecutiveEnquiryList.where((enquiry) {
+        final filteredList = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
           return enquiry.enquiryDate != null &&
               DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
                   DateFormat('dd-MM-yyyy').format(selectedDate);
@@ -877,7 +875,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
             .selectedDateAsDateTime; // Convert String to DateTime
 
         // Filter enquiries based on selectedDate
-        final filteredList = saleExe.salesExecutiveEnquiryList.where((enquiry) {
+        final filteredList = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
           return enquiry.enquiryDate != null &&
               DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
                   DateFormat('dd-MM-yyyy').format(selectedDate);
@@ -886,10 +884,10 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
         return filteredList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
-          itemCount: saleExe.salesExecutiveEnquiryList.length,
+          itemCount: saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            final enquiry = saleExe.salesExecutiveEnquiryList[index];
+            final enquiry = saleExe.filtersalesExecutiveEnquiryList[index];
 
 
             return Padding(
