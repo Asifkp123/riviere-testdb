@@ -20,6 +20,7 @@ import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
+import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
@@ -686,9 +687,36 @@ class SalesManagerMainProvider with ChangeNotifier {
 // get saleseExecutiveActive Enquiry.......
 
   List<EnquiryModel> salesExecutiveEnquiryList = [];
+  List<EnquiryModel> filtersalesExecutiveEnquiryList = [];
   bool isDateFilterActive = false;
+  String searchQuerySalesExecutive = '';
+  void searchExecutiveEnquiry(String query,) {
+    searchesQuery = query.toLowerCase().trim();
+    print('Search Query: "$searchesQuery"'); // Debug
 
-  Future<void> getSalesExecutiveEnquiry(String staffId, String status,
+
+
+    print('Full List Length: ${filtersalesExecutiveEnquiryList.length}'); // Debug
+
+    if (searchesQuery.isEmpty) {
+      filtersalesExecutiveEnquiryList = List.from(salesExecutiveEnquiryList);
+    } else {
+      filtersalesExecutiveEnquiryList = salesExecutiveEnquiryList.where((customer) {
+        final nameMatch = (customer.customerName ?? '').toLowerCase().contains(searchQuery);
+        final mobileMatch = (customer.customerPhone ?? '').toLowerCase().contains(searchQuery);
+        final buildingMatch = (customer.buildingName ?? '').toLowerCase().contains(searchQuery);
+        final routeMatch = (customer.route ?? '').toLowerCase().contains(searchQuery);
+
+        print('Customer: ${customer.customerName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
+
+        return nameMatch || mobileMatch || buildingMatch || routeMatch;
+      }).toList();
+    }
+
+    print('Filtered List Length: ${filtersalesExecutiveEnquiryList.length}'); // Debug
+    notifyListeners();
+  }
+  Future<void> getSalesExecutiveEnquiry(String staffId, String status,String region,
       {bool filterByDate = false}) async {
     if (!isDateFilterActive && !filterByDate) {
       await getExecutiveCounts(staffId);
@@ -700,7 +728,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     Query query = FirebaseFirestore.instance
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ENQUIRY_STATUS", isEqualTo: status);
+        .where("ENQUIRY_STATUS", isEqualTo: status)
+        .where("REGION", isEqualTo: region);
 
     QuerySnapshot querySnapshot = await query.get();
 
@@ -780,8 +809,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["BUILDING_ID"] ?? "",
-            map["NAME"] ?? "",
-            map["PHONE"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
             map["CUSTOMER_ID"] ?? "",
             map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
@@ -793,9 +822,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
-            map["BOTTLE_PRICE"] ?? 0,
+            map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,
+
           ));
         }
       }
@@ -810,6 +840,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         followUpCount = isDateFilterActive ? filteredCount : followUpCount;
         print("Follow Count ${followUpCount}");
       }
+      filtersalesExecutiveEnquiryList=salesExecutiveEnquiryList;
     } else {
       // If no records found, set the count to 0
       if (status == "SAVED") {
@@ -849,15 +880,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     // After updating date, refresh the current tab data with the new date filter
     String currentStatus = "SAVED"; // Default to Enquiries tab
-    if (salesExecutiveEnquiryList.isNotEmpty) {
+    if (filtersalesExecutiveEnquiryList.isNotEmpty) {
       // Try to determine which tab is currently active based on the loaded data
-      if (salesExecutiveEnquiryList.first.enquiryStatus == "SALE") {
+      if (filtersalesExecutiveEnquiryList.first.enquiryStatus == "SALE") {
         currentStatus = "SALE";
-      } else if (salesExecutiveEnquiryList.first.enquiryStatus == "FOLLOW_UP") {
+      } else if (filtersalesExecutiveEnquiryList.first.enquiryStatus == "FOLLOW_UP") {
         currentStatus = "FOLLOW_UP";
       }
     }
-    getSalesExecutiveEnquiry("", currentStatus, filterByDate: true);
+    getSalesExecutiveEnquiry("", currentStatus,'', filterByDate: true);
     notifyListeners();
   }
 
@@ -1017,7 +1048,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 // week dropdown  dropDown.....
   void clearAllSelections() {
     _selectedWeek = "All";
-    _salesExecutive = "All";
+    _salesExecutives = "All";
     _routes = "All";
     dsrBottles.clear();
 
@@ -1312,7 +1343,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   void clearSearchCustomer() {
     _selectedWeek = "All";
-    _salesExecutive = "All";
+    _salesExecutives = "All";
     _routes = "All";
     dsrBottles.clear();
     selectedDateForCustomer = null;
@@ -2190,6 +2221,500 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       print("Error sending approval request: $e");
     }
   }
+
+
+
+
+  ///  Fetch  salesManager data.........
+
+  StaffDetailsClass? currentStaff;
+
+
+  bool isLoadingForList = false;
+  String error = '';
+
+
+  Future<bool> checkSalesManager(String phoneNumber) async {
+    isLoadingForList = true;
+    error = '';
+    notifyListeners();
+
+    try {
+
+      QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_PHONE_NUMBER', isEqualTo: phoneNumber)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+          .get();
+
+      if (staffSnapshot.docs.isEmpty) {
+        error = 'No sales manager found with this mobile number';
+        isLoadingForList = false;
+        notifyListeners();
+        return false;
+      }
+
+      DocumentSnapshot staffDoc = staffSnapshot.docs.first;
+      Map<String, dynamic> staffData = staffDoc.data() as Map<String, dynamic>;
+      // print('Fetched manager data .............: $staffData');
+      currentStaff = StaffDetailsClass(
+          '', // transferToRouteNumber
+          '', // transferToRouteId
+          staffData['STAFF_JOB_ROLE'] ?? '',
+          staffData['STAFF_ID'] ?? '',
+          staffData['STAFF_REGION'] ?? '',
+          staffData['STAFF_REGION_ID'] ?? '',
+          staffData['STAFF_EMPLOYEE_ID'] ?? '',
+          staffData['STAFF_EMIRATES_ID'] ?? '',
+          staffData['STAFF_NAME'] ?? '',
+          staffData['STAFF_IMAGE'] ?? '',
+          staffData['STAFF_PHONE_NUMBER'] ?? '',
+          staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+          '', // stafflatitude
+          '', // stafflongitude
+          List<String>.from(staffData['STAFF_ROUTE'] ?? []),
+          List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
+          staffData['ACTIVE_CUSTOMER'] ?? '',
+          isDeactivated: false
+      );
+
+      await getSalesManagerRoutes();
+
+      isLoadingForList = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      error = 'Login failed: $e';
+      isLoadingForList = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // fetch routes ....
+
+  List<Map<String, dynamic>> routesForListing = [];
+  Map<String, Map<String, int>> routeCustomerCounts = {};
+
+  Future<void> getSalesManagerRoutes() async {
+    if (currentStaff == null || currentStaff!.staffRegionId.isEmpty) {
+      error = 'SalesManager not found.........';
+      notifyListeners();
+      return;
+    }
+
+    try {
+      String regionId = currentStaff!.staffRegionId;
+
+
+      QuerySnapshot routesSnapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+
+      routesForListing = routesSnapshot.docs
+          .map((doc) => doc.data() as Map<String, dynamic>)
+          .toList();
+      filteredRoutesForListing = List.from(routesForListing);
+
+
+      await getCustomerCountsByRouteAndDay();
+
+      notifyListeners();
+    } catch (e) {
+      error = 'Routes not get.............: $e';
+      notifyListeners();
+    }
+  }
+
+
+//  customer details fetch ......
+  String convertDayToShortFormat(String fullDay) {
+    switch(fullDay) {
+      case 'Sunday': return 'Sun';
+      case 'Monday': return 'Mon';
+      case 'Tuesday': return 'Tue';
+      case 'Wednesday': return 'Wed';
+      case 'Thursday': return 'Thu';
+      case 'Saturday': return 'Sat';
+      default: return '';
+    }
+  }
+
+  Future getCustomerCountsByRouteAndDay() async {
+    try {
+      routeCustomerCounts = {};
+
+      // print("Routes for listing//////////////////////////////////: ${routesForListing.length}");
+
+      for (var route in routesForListing) {
+        String routeNumber = route['ROUTE_NO'] ??
+            route['ROUTE_NUMBER'] ??
+            route['ROUTE_NO_NUMBER'] ?? "";
+
+        // print("Processing route: $routeNumber");
+
+        if (routeNumber.isNotEmpty) {
+          routeCustomerCounts[routeNumber] = {
+            'Sun': 0,
+            'Mon': 0,
+            'Tue': 0,
+            'Wed': 0,
+            'Thu': 0,
+            'Sat': 0,
+          };
+        }
+      }
+
+      String regionId = currentStaff!.staffRegionId;
+      QuerySnapshot customersSnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+
+      for (var customerDoc in customersSnapshot.docs) {
+        Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+        String routeNumber = customerData['ROUTE_NUMBER'] ?? '';
+        String deliveryDay = customerData['DELIVERY_DAY'] ?? '';
+
+        routeNumber = routeNumber.trim();
+        deliveryDay = deliveryDay.trim();
+
+        String shortDay = convertDayToShortFormat(deliveryDay);
+
+        if (routeNumber.isNotEmpty &&
+            shortDay.isNotEmpty) {
+          if (!routeCustomerCounts.containsKey(routeNumber)) {
+            routeCustomerCounts[routeNumber] = {
+              'Sun': 0,
+              'Mon': 0,
+              'Tue': 0,
+              'Wed': 0,
+              'Thu': 0,
+              'Sat': 0,
+            };
+          }
+
+          if (routeCustomerCounts[routeNumber]!.containsKey(shortDay)) {
+            routeCustomerCounts[routeNumber]![shortDay] =
+                (routeCustomerCounts[routeNumber]![shortDay] ?? 0) + 1;
+            // print("Updated count for $routeNumber on $shortDay: ${routeCustomerCounts[routeNumber]![shortDay]}");
+          } else {
+            // print("Invalid day: $shortDay");
+          }
+        } else {
+          print("Skipping customer with empty route or invalid day");
+        }
+      }
+
+      // print("Final route counts: $routeCustomerCounts");
+
+      notifyListeners();
+    } catch (e) {
+      error = 'Error fetching customer counts: $e';
+      print("ERROR: $error");
+      notifyListeners();
+    }
+  }
+
+
+  // search function...
+  TextEditingController searchController = TextEditingController();
+  List<Map<String, dynamic>> filteredRoutesForListing = [];
+
+  void searchRoutes(String searchText) {
+    if (searchText.isEmpty) {
+      filteredRoutesForListing = List.from(routesForListing);
+    } else {
+      filteredRoutesForListing = routesForListing.where((route) {
+        String routeNumber = route['ROUTE_NO'] ??
+            route['ROUTE_NUMBER'] ??
+            route['ROUTE_NO_NUMBER'] ?? "";
+        return routeNumber.toLowerCase().contains(searchText.toLowerCase());
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  // fetch executive , salesMen , Driver ......
+
+  // executive....
+
+  List<StaffDetailsClass> executivesForRoute = [];
+
+  Future<void> getExecutivesForRoute(String routeNumber) async {
+    try {
+      executivesForRoute.clear();
+      QuerySnapshot executivesSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .get();
+      executivesForRoute = executivesSnapshot.docs.map((doc) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Extract route arrays........
+        List<String> routes = [];
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
+          routes = List<String>.from(data['STAFF_ROUTE']);
+        }
+
+        List<String> routeIds = [];
+        if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
+          routeIds = List<String>.from(data['STAFF_ROUTE_ID']);
+        }
+
+        return StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['TRANSFER_TO_ROUTE_ID'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data['STAFF_LATITUDE'] ?? '',
+          data['STAFF_LONGITUDE'] ?? '',
+          routes,
+          routeIds,
+          data['ACTIVE_CUSTOMER'] ?? '',
+          isDeactivated: data['IS_DEACTIVATED'] == true,
+        );
+      }).toList();
+
+      notifyListeners();
+    } catch (e) {
+      error = 'Failed to fetch executives for route $routeNumber: $e';
+      notifyListeners();
+    }
+  }
+
+  // SalesMen....
+
+  List<StaffDetailsClass> salesMenForRoute = [];
+
+  Future<void> salesMenForRouteSelect(String routeNumber) async {
+    try {
+      salesMenForRoute.clear();
+      QuerySnapshot executivesSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .get();
+      // print("Searching for route number: $routeNumber");
+      salesMenForRoute = executivesSnapshot.docs.map((doc) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Extract route arrays........
+        List<String> routes = [];
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
+          routes = List<String>.from(data['STAFF_ROUTE']);
+        }
+
+        List<String> routeIds = [];
+        if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
+          routeIds = List<String>.from(data['STAFF_ROUTE_ID']);
+        }
+
+        return StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['TRANSFER_TO_ROUTE_ID'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data['STAFF_LATITUDE'] ?? '',
+          data['STAFF_LONGITUDE'] ?? '',
+          routes,
+          routeIds,
+          data['ACTIVE_CUSTOMER'] ?? '',
+          isDeactivated: data['IS_DEACTIVATED'] == true,
+        );
+      }).toList();
+
+      notifyListeners();
+    } catch (e) {
+      error = 'Failed to fetch executives for route $routeNumber: $e';
+      notifyListeners();
+    }
+  }
+
+  // Driver......
+  List<StaffDetailsClass> driverForRoute = [];
+
+  Future<void> driverForRouteSelect(String routeNumber) async {
+    try {
+      driverForRoute.clear();
+      QuerySnapshot executivesSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .get();
+      // print("Searching for route number: $routeNumber");
+      driverForRoute = executivesSnapshot.docs.map((doc) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Extract route arrays........
+        List<String> routes = [];
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
+          routes = List<String>.from(data['STAFF_ROUTE']);
+        }
+
+        List<String> routeIds = [];
+        if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
+          routeIds = List<String>.from(data['STAFF_ROUTE_ID']);
+        }
+
+        return StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['TRANSFER_TO_ROUTE_ID'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data['STAFF_LATITUDE'] ?? '',
+          data['STAFF_LONGITUDE'] ?? '',
+          routes,
+          routeIds,
+          data['ACTIVE_CUSTOMER'] ?? '',
+          isDeactivated: data['IS_DEACTIVATED'] == true,
+        );
+      }).toList();
+
+      notifyListeners();
+    } catch (e) {
+      error = 'Failed to fetch executives for route $routeNumber: $e';
+      notifyListeners();
+    }
+  }
+
+// Progress bar functions..........
+
+  List<ProgressBarItem> progressBars = [
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
+    ProgressBarItem(percentage1: 10.0, percentage2: 60.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 20.0, percentage2: 60.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 00.0),
+  ];
+
+  int buildingsCount = 0;
+  int customersCount = 0;
+  int dasrBottlesCount = 0;
+  int phoneOrdersCount = 0;
+  int petBottlesCount = 0;
+
+  List<BuildingModel> buildingDataList = [];
+  List<CustomerModel> customerDataList = [];
+  List<PhoneOrderModel> phoneOrderList = [];
+
+  Future<void> fetchBuildingsForRoute(String routeNumber) async {
+    try {
+
+      buildingDataList.clear();
+      customerDataList.clear();
+      phoneOrderList.clear();
+      buildingsCount = 0;
+      customersCount = 0;
+      dasrBottlesCount = 0;
+      phoneOrdersCount = 0;
+      petBottlesCount = 0;
+
+      String region = currentStaff!.staffRegion;
+      String regionId = currentStaff!.staffRegionId;
+
+      try {
+        QuerySnapshot buildingsSnapshot = await FirebaseFirestore.instance
+            .collection('BUILDINGS')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('REGION', isEqualTo: region)
+            .get();
+
+        try {
+          for (var doc in buildingsSnapshot.docs) {
+            try {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              BuildingModel building = BuildingModel.fromJson(data);
+              buildingDataList.add(building);
+            } catch (e) {
+              print('Error in building data processing........: $e');
+              print('Document that failed......: ${doc.id}');
+            }
+          }
+
+          buildingsCount = buildingDataList.length;
+        } catch (e) {
+          // Error in buildings loop
+        }
+      } catch (e) {
+        // Error in buildings query
+      }
+
+      try {
+        QuerySnapshot customersSnapshot = await FirebaseFirestore.instance
+            .collection('CUSTOMERS')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+            .get();
+
+        try {
+          for (var doc in customersSnapshot.docs) {
+            try {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              CustomerModel customer = CustomerModel.fromJson(data);
+              customerDataList.add(customer);
+
+              if (data.containsKey('DSR_BOTTLES') && data['DSR_BOTTLES'] != null) {
+                if (data['DSR_BOTTLES'] is int) {
+                  dasrBottlesCount += data['DSR_BOTTLES'] as int;
+                } else if (data['DSR_BOTTLES'] is double) {
+                  dasrBottlesCount += (data['DSR_BOTTLES'] as double).toInt();
+                } else if (data['DSR_BOTTLES'] is String) {
+                  dasrBottlesCount += int.tryParse(data['DSR_BOTTLES'] as String) ?? 0;
+                }
+              }
+
+            } catch (e) {
+              print('Error processing customer: $e');
+            }
+          }
+
+          customersCount = customerDataList.length;
+        } catch (e) {
+          print('Error in customer loop: $e');
+        }
+      } catch (e) {
+        print('Error in customers query: $e');
+      }
+
+      notifyListeners();
+
+    } catch (e) {
+      print('Error in main function: $e');
+    }
+  }
+
 
 
 }

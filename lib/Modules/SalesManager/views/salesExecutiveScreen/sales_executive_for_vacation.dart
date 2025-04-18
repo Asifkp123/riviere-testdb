@@ -307,7 +307,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => Customers_salesexecutive())),
+                              builder: (_) => Customers_salesexecutive(addedByName: '',region: '',))),
                     ),
                     _buildColumn(
                       "Report",

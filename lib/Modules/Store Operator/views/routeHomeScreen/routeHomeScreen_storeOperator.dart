@@ -922,6 +922,413 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
 //     }
 //   }
 
+// class RouteListWidget extends StatefulWidget {
+//   final StaffDetailsClass? currentStaffDetails;
+//   final String addedById;
+//   final String addedByName;
+//   final String addedByPhone;
+//
+//   RouteListWidget({
+//     this.currentStaffDetails,
+//     super.key,
+//     required this.addedById,
+//     required this.addedByName,
+//     required this.addedByPhone,
+//   });
+//
+//   @override
+//   _RouteListWidgetState createState() => _RouteListWidgetState();
+// }
+//
+// class _RouteListWidgetState extends State<RouteListWidget> {
+//   final TextEditingController searchController = TextEditingController();
+//   final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
+//   List<String> allRoutes = [];
+//   bool isLoading = true;
+//   Map<String, int> statusCounts = {};
+//   bool isStatusLoading = true;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _loadData();
+//   }
+//
+//   Future<void> _loadData() async {
+//     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+//     String? userRegion = widget.currentStaffDetails?.staffRegion;
+//
+//     if (userRegion != null) {
+//       final routes = await provider.getRouteNumbersByRegion(userRegion);
+//       if (mounted) {
+//         setState(() {
+//           allRoutes = routes;
+//           filteredRoutesNotifier.value = routes;
+//           isLoading = false;
+//         });
+//       }
+//
+//       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+//
+//       for (String route in routes) {
+//         String status = await provider.getRouteStatus(route);
+//         if (status.isEmpty) {
+//           status = "Pending";
+//         }
+//
+//         if (counts.containsKey(status)) {
+//           counts[status] = (counts[status] ?? 0) + 1;
+//         }
+//       }
+//
+//       if (mounted) {
+//         setState(() {
+//           statusCounts = counts;
+//           isStatusLoading = false;
+//         });
+//       }
+//     }
+//   }
+//
+//   void _navigateToScreen(BuildContext context, String routeName, String status) async {
+//     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+//     final value3 = Provider.of<DriverProvider>(context, listen: false);
+//
+//     showDialog(
+//       context: context,
+//       barrierDismissible: false,
+//       builder: (BuildContext context) {
+//         return Center(
+//           child: Image.asset('assets/loading.gif', scale: 5),
+//         );
+//       },
+//     );
+//
+//
+//     try {
+//       if (status == "Pending" || status == '') {
+//         await Future.wait([
+//           provider.getStockTransferForRouteStock(routeName),
+//           provider.getOperatorSpecialOrders(routeName),
+//           provider.fetchDamageDataForOperator(routeName),
+//           provider.getExcessShortageData(routeName),
+//           provider.checkApprovedByStatus(routeName),
+//         ]);
+//       } else if (status == "Approval Pending" || status == "Closed") {
+//         await provider.getStockTransferForRouteStock(routeName);
+//       }
+//
+//       Navigator.pop(context);
+//
+//
+//       if (status == "Pending" || status == '') {
+//         Navigator.push(
+//           context,
+//           MaterialPageRoute(
+//             builder: (context) => RoutePendingScreen(
+//               addedById: "",
+//               addedByName: "addedByName",
+//               addedByPhone: "addedByPhone",
+//             ),
+//             settings: RouteSettings(arguments: routeName),
+//           ),
+//         );
+//       } else if (status == "Approval Pending") {
+//         Navigator.push(
+//           context,
+//           MaterialPageRoute(
+//             builder: (context) => DailyfinalclosingscreenForRoute(
+//               routeName: routeName,
+//               addedByPhone: "addedByPhone",
+//               addedById: "addedById",
+//               addedByName: "addedByName",
+//               isApprovalPending: true,
+//             ),
+//             settings: RouteSettings(arguments: routeName),
+//           ),
+//         );
+//       } else if (status == "Closed") {
+//         Navigator.push(
+//           context,
+//           MaterialPageRoute(
+//             builder: (context) => ClosedScreen(),
+//             settings: RouteSettings(arguments: routeName),
+//           ),
+//         );
+//       }
+//     } catch (e) {
+//
+//       Navigator.pop(context);
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(content: Text("Error loading data: ${e.toString()}")),
+//       );
+//     }
+//   }
+//
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     if (isLoading) {
+//       return Center(child: Image.asset('assets/loading.gif', scale: 5));
+//     }
+//
+//     if (allRoutes.isEmpty) {
+//       return Center(child: Text("No Routes"));
+//     }
+//
+//     return SingleChildScrollView(
+//       child: Column(
+//         children: [
+//           sizedBoxHT10,
+//           Padding(
+//             padding:
+//             const EdgeInsets.symmetric(horizontal: 8),
+//             child: Container(
+//               padding: const EdgeInsets.symmetric(
+//                   horizontal: 10, vertical: 10),
+//               decoration: BoxDecoration(
+//                 borderRadius: BorderRadius.circular(12),
+//                 gradient: LinearGradient(
+//                   colors: [
+//                     Color.fromRGBO(44, 63, 157, 1),
+//                     Color.fromRGBO(0, 127, 230, 1),
+//                   ],
+//                   begin: Alignment.topLeft,
+//                   end: Alignment.bottomRight,
+//                 ),
+//               ),
+//               child: Column(
+//                 children: [
+//                   Text(
+//                     "Status",
+//                     style: TextStyle(
+//                       color: Colors.white,
+//                       fontSize: 20,
+//                       fontWeight: FontWeight.w500,
+//                     ),
+//                   ),
+//                   Container(
+//                     height: 0.5,
+//                     decoration: BoxDecoration(
+//                       gradient: LinearGradient(
+//                         colors: [
+//                           Color.fromRGBO(
+//                               255, 255, 255, 0), // Pure white
+//                           Color.fromRGBO(245, 245, 245,
+//                               1), // Slightly off-white
+//                           Color.fromRGBO(235, 235, 235,
+//                               0), // Light grayish-white
+//                         ],
+//                         stops: [
+//                           0.0,
+//                           0.5,
+//                           1.0
+//                         ], // Color stops for equal distribution
+//                         begin: Alignment
+//                             .topLeft, // Gradient starts here
+//                         end: Alignment
+//                             .bottomRight, // Gradient ends here
+//                       ),
+//                     ),
+//                   ),
+//                   SizedBox(height: 10),
+//                   Row(
+//                     mainAxisAlignment:
+//                     MainAxisAlignment.spaceAround,
+//                     children: [
+//                       _buildStatusContainer(
+//                         context,
+//                         value: filteredRoutesNotifier.value.length,
+//                         label: "Total Routes",
+//                         colors: [
+//                           Color.fromARGB(255, 5, 150, 253),
+//                           Color.fromARGB(255, 0, 127, 230),
+//                         ],
+//                       ),
+//                       sizedBoxWT5,
+//                       _buildStatusContainer(
+//                         context,
+//                         value: statusCounts['Closed'] ?? 0,
+//                         label: "Closed",
+//                         colors: [
+//                           Color.fromARGB(255, 0, 207, 117),
+//                           Color.fromARGB(255, 0, 188, 94),
+//                         ],
+//                       ),
+//                       sizedBoxWT5,
+//                       _buildStatusContainer(
+//                         context,
+//                         value: statusCounts['Pending'] ?? 0,
+//                         label: "Pending",
+//                         colors: [
+//                           Color.fromARGB(255, 255, 0, 0),
+//                           Color.fromARGB(255, 220, 0, 0),
+//                         ],
+//                       ),
+//                       sizedBoxWT5,
+//                       _buildStatusContainer(
+//                         context,
+//                         value: statusCounts[
+//                         'Approval Pending'] ??
+//                             0,
+//                         label: "Approval Pending",
+//                         colors: [
+//                           Color.fromARGB(255, 248, 186, 0),
+//                           Color.fromARGB(255, 246, 169, 0),
+//                         ],
+//                       ),
+//                     ],
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ),
+//
+//           SizedBox(height: 10),
+//           Padding(
+//             padding: const EdgeInsets.symmetric(horizontal: 12),
+//             child: Container(
+//               height: 50,
+//               decoration: BoxDecoration(
+//                 color: Colors.white,
+//                 borderRadius: BorderRadius.circular(12),
+//                 border: Border.all(color: Colors.grey.withOpacity(0.34)),
+//               ),
+//               child: TextField(
+//                 controller: searchController,
+//                 decoration: InputDecoration(
+//                   hintText: "Search Routes",
+//                   prefixIcon: Icon(Icons.search),
+//                   suffixIcon: ValueListenableBuilder<TextEditingValue>(
+//                     valueListenable: searchController,
+//                     builder: (context, value, child) {
+//                       return value.text.isNotEmpty
+//                           ? IconButton(
+//                         icon: Icon(Icons.close, color: Colors.grey),
+//                         onPressed: () {
+//                           searchController.clear();
+//                           FocusScope.of(context).unfocus();
+//                           filteredRoutesNotifier.value = allRoutes;
+//                         },
+//                       )
+//                           : SizedBox();
+//                     },
+//                   ),
+//                   border: InputBorder.none,
+//                   contentPadding: EdgeInsets.symmetric(vertical: 12),
+//                 ),
+//                 onChanged: (searchText) {
+//                   filteredRoutesNotifier.value = searchText.isEmpty
+//                       ? allRoutes
+//                       : allRoutes
+//                       .where((route) => route
+//                       .toLowerCase()
+//                       .contains(searchText.toLowerCase()))
+//                       .toList();
+//                 },
+//               ),
+//             ),
+//           ),
+//
+//           sizedBoxHT10,
+//           ValueListenableBuilder<List<String>>(
+//             valueListenable: filteredRoutesNotifier,
+//             builder: (context, filteredRoutes, _) {
+//               return ListView.builder(
+//                 shrinkWrap: true,
+//                 physics: NeverScrollableScrollPhysics(),
+//                 itemCount: filteredRoutes.length,
+//                 padding: EdgeInsets.zero,
+//                 itemBuilder: (context, index) {
+//                   final routeName = filteredRoutes[index];
+//
+//                   return FutureBuilder<String>(
+//                       future: Provider.of<DbProviderForStoreOperator>(context, listen: false)
+//                           .getRouteStatus(routeName),
+//                       builder: (context, snapshot) {
+//                         String status = snapshot.data ?? "";
+//
+//                         Color statusColor = Colors.red;
+//                         if (status == "Approval Pending") {
+//                           statusColor = Colors.orange;
+//                         } else if (status == "Closed") {
+//                           statusColor = Colors.green;
+//                         }
+//
+//
+//                         return Padding(
+//                           padding: EdgeInsets.only(bottom: 10),
+//                           child: InkWell(
+//                             onTap: () {
+//                               _navigateToScreen(context, routeName, status);
+//                             },
+//                             child: Container(
+//                               margin: EdgeInsets.symmetric(horizontal: 12),
+//                               width: double.infinity,
+//                               height: 53,
+//                               padding: EdgeInsets.symmetric(horizontal: 16),
+//                               decoration: BoxDecoration(
+//                                 color: whiteFFFF,
+//                                 borderRadius: BorderRadius.circular(12),
+//                                 boxShadow: [
+//                                   BoxShadow(
+//                                     color: Colors.grey.withOpacity(0.10),
+//                                     blurRadius: 2,
+//                                     offset: Offset(2, 4),
+//                                   ),
+//                                 ],
+//                               ),
+//                               child: Row(
+//                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                                 children: [
+//                                   Row(
+//                                     children: [
+//                                       CircleAvatar(
+//                                         radius: 14,
+//                                         backgroundColor: const Color(0x26008ED0),
+//                                         child: Image.asset(
+//                                           "assets/icons/route-03New.png",
+//                                           scale: 4,
+//                                           color: black0000,
+//                                         ),
+//                                       ),
+//                                       SizedBox(width: 8),
+//                                       FittedBox(
+//                                         child: Text_Widget(
+//                                           text: routeName,
+//                                           fontSize: font14,
+//                                           fontweight: FontWeight.w500,
+//                                         ),
+//                                       ),
+//                                     ],
+//                                   ),
+//                                   FittedBox(
+//                                     child: status.isEmpty
+//                                         ? SizedBox()
+//                                         : Text_Widget(
+//                                       text: status,
+//                                       fontSize: font14,
+//                                       fontweight: FontWeight.w600,
+//                                       color: statusColor,
+//                                     ),
+//                                   ),
+//                                 ],
+//                               ),
+//                             ),
+//                           ),
+//                         );
+//                       }
+//                   );
+//                 },
+//               );
+//             },
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+
 class RouteListWidget extends StatefulWidget {
   final StaffDetailsClass? currentStaffDetails;
   final String addedById;
@@ -947,6 +1354,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   bool isLoading = true;
   Map<String, int> statusCounts = {};
   bool isStatusLoading = true;
+  Map<String, String> routeStatusMap = {};
 
   @override
   void initState() {
@@ -959,22 +1367,19 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     String? userRegion = widget.currentStaffDetails?.staffRegion;
 
     if (userRegion != null) {
+
       final routes = await provider.getRouteNumbersByRegion(userRegion);
-      if (mounted) {
-        setState(() {
-          allRoutes = routes;
-          filteredRoutesNotifier.value = routes;
-          isLoading = false;
-        });
-      }
 
       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
 
       for (String route in routes) {
         String status = await provider.getRouteStatus(route);
+
         if (status.isEmpty) {
-          status = "Pending";
+          status = "";
         }
+
+        routeStatusMap[route] = status;
 
         if (counts.containsKey(status)) {
           counts[status] = (counts[status] ?? 0) + 1;
@@ -983,7 +1388,10 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
       if (mounted) {
         setState(() {
+          allRoutes = routes;
+          filteredRoutesNotifier.value = routes;
           statusCounts = counts;
+          isLoading = false;
           isStatusLoading = false;
         });
       }
@@ -1004,7 +1412,6 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       },
     );
 
-
     try {
       if (status == "Pending" || status == '') {
         await Future.wait([
@@ -1020,15 +1427,14 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
       Navigator.pop(context);
 
-
       if (status == "Pending" || status == '') {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => RoutePendingScreen(
-              addedById: "",
-              addedByName: "addedByName",
-              addedByPhone: "addedByPhone",
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              addedByPhone: widget.addedByPhone,
             ),
             settings: RouteSettings(arguments: routeName),
           ),
@@ -1039,9 +1445,9 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           MaterialPageRoute(
             builder: (context) => DailyfinalclosingscreenForRoute(
               routeName: routeName,
-              addedByPhone: "addedByPhone",
-              addedById: "addedById",
-              addedByName: "addedByName",
+              addedByPhone: widget.addedByPhone,
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
               isApprovalPending: true,
             ),
             settings: RouteSettings(arguments: routeName),
@@ -1057,14 +1463,12 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         );
       }
     } catch (e) {
-
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error loading data: ${e.toString()}")),
       );
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -1081,11 +1485,9 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         children: [
           sizedBoxHT10,
           Padding(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 gradient: LinearGradient(
@@ -1112,29 +1514,19 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Color.fromRGBO(
-                              255, 255, 255, 0), // Pure white
-                          Color.fromRGBO(245, 245, 245,
-                              1), // Slightly off-white
-                          Color.fromRGBO(235, 235, 235,
-                              0), // Light grayish-white
+                          Color.fromRGBO(255, 255, 255, 0),
+                          Color.fromRGBO(245, 245, 245, 1),
+                          Color.fromRGBO(235, 235, 235, 0),
                         ],
-                        stops: [
-                          0.0,
-                          0.5,
-                          1.0
-                        ], // Color stops for equal distribution
-                        begin: Alignment
-                            .topLeft, // Gradient starts here
-                        end: Alignment
-                            .bottomRight, // Gradient ends here
+                        stops: [0.0, 0.5, 1.0],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
                     ),
                   ),
                   SizedBox(height: 10),
                   Row(
-                    mainAxisAlignment:
-                    MainAxisAlignment.spaceAround,
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _buildStatusContainer(
                         context,
@@ -1158,7 +1550,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                       sizedBoxWT5,
                       _buildStatusContainer(
                         context,
-                        value: 0,
+                        value: statusCounts['Pending'] ?? 0,
                         label: "Pending",
                         colors: [
                           Color.fromARGB(255, 255, 0, 0),
@@ -1168,9 +1560,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                       sizedBoxWT5,
                       _buildStatusContainer(
                         context,
-                        value: statusCounts[
-                        'Approval Pending'] ??
-                            0,
+                        value: statusCounts['Approval Pending'] ?? 0,
                         label: "Approval Pending",
                         colors: [
                           Color.fromARGB(255, 248, 186, 0),
@@ -1183,7 +1573,6 @@ class _RouteListWidgetState extends State<RouteListWidget> {
               ),
             ),
           ),
-
           SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1221,15 +1610,13 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                   filteredRoutesNotifier.value = searchText.isEmpty
                       ? allRoutes
                       : allRoutes
-                      .where((route) => route
-                      .toLowerCase()
-                      .contains(searchText.toLowerCase()))
+                      .where((route) =>
+                      route.toLowerCase().contains(searchText.toLowerCase()))
                       .toList();
                 },
               ),
             ),
           ),
-
           sizedBoxHT10,
           ValueListenableBuilder<List<String>>(
             valueListenable: filteredRoutesNotifier,
@@ -1242,82 +1629,77 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                 itemBuilder: (context, index) {
                   final routeName = filteredRoutes[index];
 
-                  return FutureBuilder<String>(
-                      future: Provider.of<DbProviderForStoreOperator>(context, listen: false)
-                          .getRouteStatus(routeName),
-                      builder: (context, snapshot) {
-                        String status = snapshot.data ?? "";
 
-                        Color statusColor = Colors.red;
-                        if (status == "Approval Pending") {
-                          statusColor = Colors.orange;
-                        } else if (status == "Closed") {
-                          statusColor = Colors.green;
-                        }
+                  String status = routeStatusMap[routeName] ?? '';
+                  if (status.isEmpty) status = "";
 
+                  Color statusColor = Colors.red;
+                  if (status == "Approval Pending") {
+                    statusColor = Colors.orange;
+                  } else if (status == "Closed") {
+                    statusColor = Colors.green;
+                  }
 
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: 10),
-                          child: InkWell(
-                            onTap: () {
-                              _navigateToScreen(context, routeName, status);
-                            },
-                            child: Container(
-                              margin: EdgeInsets.symmetric(horizontal: 12),
-                              width: double.infinity,
-                              height: 53,
-                              padding: EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.10),
-                                    blurRadius: 2,
-                                    offset: Offset(2, 4),
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      onTap: () {
+                        _navigateToScreen(context, routeName, status);
+                      },
+                      child: Container(
+                        margin: EdgeInsets.symmetric(horizontal: 12),
+                        width: double.infinity,
+                        height: 53,
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.10),
+                              blurRadius: 2,
+                              offset: Offset(2, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: const Color(0x26008ED0),
+                                  child: Image.asset(
+                                    "assets/icons/route-03New.png",
+                                    scale: 4,
+                                    color: black0000,
                                   ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 14,
-                                        backgroundColor: const Color(0x26008ED0),
-                                        child: Image.asset(
-                                          "assets/icons/route-03New.png",
-                                          scale: 4,
-                                          color: black0000,
-                                        ),
-                                      ),
-                                      SizedBox(width: 8),
-                                      FittedBox(
-                                        child: Text_Widget(
-                                          text: routeName,
-                                          fontSize: font14,
-                                          fontweight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
+                                ),
+                                SizedBox(width: 8),
+                                FittedBox(
+                                  child: Text_Widget(
+                                    text: routeName,
+                                    fontSize: font14,
+                                    fontweight: FontWeight.w500,
                                   ),
-                                  FittedBox(
-                                    child: status.isEmpty
-                                        ? SizedBox()
-                                        : Text_Widget(
-                                      text: status,
-                                      fontSize: font14,
-                                      fontweight: FontWeight.w600,
-                                      color: statusColor,
-                                    ),
-                                  ),
-                                ],
+                                ),
+                              ],
+                            ),
+                            FittedBox(
+                              child: status.isEmpty
+                                  ? SizedBox()
+                                  : Text_Widget(
+                                text: status,
+                                fontSize: font14,
+                                fontweight: FontWeight.w600,
+                                color: statusColor,
                               ),
                             ),
-                          ),
-                        );
-                      }
+                          ],
+                        ),
+                      ),
+                    ),
                   );
                 },
               );

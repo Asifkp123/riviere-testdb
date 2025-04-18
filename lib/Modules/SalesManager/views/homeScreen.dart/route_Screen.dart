@@ -206,7 +206,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                             provider.routeProgressBars[index];
                         return InkWell(
                           onTap: () {
-                            callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
+                            callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,routeNumber: '',), context);
                           },
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
