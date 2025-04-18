@@ -90,6 +90,7 @@ import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
@@ -425,14 +426,14 @@ class MyApp extends StatelessWidget {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
-            // home: SalesManagerNavBarScreen(),
-            // home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
+            // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
+            // home: SplashScreenForSalesManager(),
             // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
-            // home: SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoopScreen(),
-            home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver(),
             // home: SplashScreenForStoreManager(),
           );
         });

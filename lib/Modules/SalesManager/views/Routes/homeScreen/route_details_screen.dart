@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
@@ -16,6 +18,8 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
@@ -28,7 +32,14 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
-   RouteDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+  String routeNumber;
+  RouteDetailsScreen({
+    super.key,required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedRegion,
+    required this.routeNumber,
+  });
 
   @override
 
@@ -59,10 +70,282 @@ class RouteDetailsScreen extends StatelessWidget {
                   child: _buildStatusLegend(),
                   bottomPadding: 10,
                 ),
-                _buildOptimizedSection(
-                  child: _buildProgressBarsColumn(context),
-                  bottomPadding: 10,
+
+                // Progress bar ........
+
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context, provider, _) {
+                    List<String> productType = [
+                      'Building',
+                      'Customers',
+                      'Bottles',
+                      'PhoneOrders',
+                      'PetBottles'
+                    ];
+                    List<int> itemCounts = [
+                      provider.buildingsCount,
+                      provider.customersCount,
+                      provider.bottlesCount,
+                      provider.phoneOrdersCount,
+                      provider.petBottlesCount
+                    ];
+                    var height = MediaQuery.of(context).size.height;
+                    var width = MediaQuery.of(context).size.width;
+                    return SizedBox(
+                      child: ListView.separated(
+                        separatorBuilder: (BuildContext context, int index) {
+                          return const SizedBox(
+                            height: 10,
+                          );
+                        },
+                        itemCount: provider.progressBars.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final progressBarItem = provider.progressBars[index];
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Progress Bar for each item
+                              Container(
+                                width: width,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 10),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(6),
+                                    color: whiteFFFF),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 53,
+                                      child: Column(
+                                        children: [
+                                          index == 0
+                                              ? Image.asset(
+                                            "assets/images/buildings.png",
+                                            scale: 4,
+                                          )
+                                              : index == 1
+                                              ? Image.asset(
+                                            "assets/images/user-group.png",
+                                            color: blue2C3F,
+                                            scale: 3.8,
+                                          )
+                                              : index == 2
+                                              ? Image.asset(
+                                            "assets/images/waterbottle.png",
+                                            scale: 4,
+                                          )
+                                              : index == 3
+                                              ? Image.asset(
+                                            "assets/images/orderbox.png",
+                                            scale: 4,
+                                          )
+                                              : Image.asset(
+                                            "assets/images/petBottle.png",
+                                            scale: 4,
+                                          ),
+                                          SizedBox(height: 3,),
+                                          Text(productType[index],
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 7.34,
+                                            ),
+                                            maxLines: 1,
+                                          ),
+                                        ],
+                                      )
+                                      ,
+                                    ),
+                                    const SizedBox(
+                                      width: 20,
+                                    ),
+                                    Expanded(
+                                      flex: 78,
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            width: width / 1.5,
+                                            height: 22,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                              BorderRadius.circular(4),
+                                              color: Colors.grey[300],
+                                            ),
+                                          ),
+                                          Row(
+                                            children: [
+                                              // First Section
+                                              Expanded(
+                                                flex: progressBarItem.percentage1
+                                                    .toInt(),
+                                                child: Container(
+                                                  height: 22,
+                                                  decoration: BoxDecoration(
+                                                    color: green34C7,
+                                                    borderRadius:
+                                                    BorderRadius.horizontal(
+                                                      left: const Radius.circular(
+                                                          4),
+                                                      right: Radius.circular(
+                                                        progressBarItem.percentage2 ==
+                                                            0 &&
+                                                            progressBarItem
+                                                                .percentage3 ==
+                                                                0
+                                                            ? 4
+                                                            : 0,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                    Alignment.centerLeft,
+                                                    child: progressBarItem
+                                                        .percentage1 !=
+                                                        0
+                                                        ? Padding(
+                                                      padding:
+                                                      const EdgeInsets
+                                                          .only(
+                                                          left: 3),
+                                                      child: Text(
+                                                          "${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                          style: GoogleFonts
+                                                              .inter(
+                                                            color:
+                                                            whiteFFFF,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                            fontSize: 14,
+                                                          )),
+                                                    )
+                                                        : const SizedBox(),
+                                                  ),
+                                                ),
+                                              ),
+                                              // Second Section
+                                              Expanded(
+                                                flex: progressBarItem.percentage2
+                                                    .toInt(),
+                                                child: Container(
+                                                  height: 22,
+                                                  color: Colors.red.shade400,
+                                                  child: Align(
+                                                    alignment:
+                                                    Alignment.centerLeft,
+                                                    child: progressBarItem
+                                                        .percentage2 !=
+                                                        0
+                                                        ? Padding(
+                                                      padding:
+                                                      const EdgeInsets
+                                                          .only(
+                                                          left: 3),
+                                                      child: Text(
+                                                          "${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                          style: GoogleFonts
+                                                              .inter(
+                                                            color:
+                                                            whiteFFFF,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                            fontSize: 14,
+                                                          )),
+                                                    )
+                                                        : const SizedBox(),
+                                                  ),
+                                                ),
+                                              ),
+                                              // Third Section
+                                              Expanded(
+                                                flex: progressBarItem.percentage3
+                                                    .toInt(),
+                                                child: Container(
+                                                  height: 22,
+                                                  decoration: BoxDecoration(
+                                                    color: blue32AD,
+                                                    borderRadius:
+                                                    BorderRadius.horizontal(
+                                                      right:
+                                                      const Radius.circular(
+                                                          4),
+                                                      left: Radius.circular(
+                                                        progressBarItem.percentage1 ==
+                                                            0 &&
+                                                            progressBarItem
+                                                                .percentage2 ==
+                                                                0
+                                                            ? 4
+                                                            : 0,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                    Alignment.centerLeft,
+                                                    child: progressBarItem
+                                                        .percentage3 !=
+                                                        0
+                                                        ? Padding(
+                                                      padding:
+                                                      const EdgeInsets
+                                                          .only(
+                                                          left: 3),
+                                                      child: Text(
+                                                        "${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                        style: GoogleFonts
+                                                            .inter(
+                                                          color:
+                                                          whiteFFFF,
+                                                          fontWeight:
+                                                          FontWeight
+                                                              .w600,
+                                                          fontSize: 14,
+                                                        ),
+                                                      ),
+                                                    )
+                                                        : const SizedBox(),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    Container(
+                                      // height: 10,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 5),
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          color: blueDBF3),
+                                      child: Text(
+                                          "${itemCounts[index]}",
+                                          style: GoogleFonts.inter(
+                                            color: black1111,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12,
+                                          )),
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
+
                 _buildOptimizedSection(
                   child: _buildRowContainers(),
                   bottomPadding: 20,
@@ -149,38 +432,35 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildSalesExecutiveContent(BuildContext context) {
-    List<List<String>> routeNumbersList = [
-      ["102", "110", "111"],
-      ["202", "210", "211"],
-      ["302", "310", "311"],
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
-    ];
-    List<String> personNames = [
-      'Arif Khan',
-      'Meera Patel',
-      'John Doe',
 
-    ];
+    if (managerProvider.executivesForRoute.isEmpty) {
+      return Center(child: Text('No Sales Executives found for this route'));
+    }
+
     return _buildOptimizedSection(
       child:
           ListView.builder(
-            itemCount: personNames.length,
+            itemCount: managerProvider.executivesForRoute.length,
             shrinkWrap: true,
             physics: ScrollPhysics(),
             itemBuilder: (context, index) {
+              final executive = managerProvider.executivesForRoute[index];
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
 
                 child: InkWell(
                   onTap: () {
-                    callNext(SaleExecutiveForRoute(personName: personNames[index], routeNumber: routeNumbersList[index]), context);
+                    // callNext(SaleExecutiveForRoute(personName: personNames[index], routeNumber: routeNumbersList[index]), context);
                   },
                   child: Container(
                     child:  _buildContainersCard(
                       context,
-                      routeNumbers:routeNumbersList[index],
-                      personImage: 'assets/images/personimg.png',
-                      personName:personNames[index],
+                      staffData: executive,
+                      personImage: executive.staffImage.isNotEmpty ?
+                      executive.staffImage : 'assets/images/personimg.png',
+                      personName: executive.staffName,
                     ),
                   ),
                 ));
@@ -191,76 +471,84 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildSalesmanContent(BuildContext context) {
-    List<String> personImage = [
-      'assets/images/Rahman.png',
-      "assets/images/rashid.png"
-    ];
-    List<String> personName = ["Rahman", "Rashid"];
-    List<String> personRoute = ["109-A", "109-B"];
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
-    return Column(
-      children: [
-        ListView.builder(
-          itemCount: personName.length, // Use the length of your lists
-          shrinkWrap: true,
-          physics: const ScrollPhysics(),
-          itemBuilder: (context, index) {
-            return InkWell(
-              onTap: () {
-                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]], addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
-              },
-              child: Container(
-                child: _buildOptimizedSection(
-                  child: _buildContainersCard(
+
+    if (managerProvider.salesExecutives.isEmpty) {
+      return Center(child: Text('No SalesMen found for this route'));
+    }
+
+    return _buildOptimizedSection(
+      child:
+      ListView.builder(
+        itemCount: managerProvider.salesMenForRoute.length,
+        shrinkWrap: true,
+        physics: ScrollPhysics(),
+        itemBuilder: (context, index) {
+          final executive = managerProvider.salesMenForRoute[index];
+          return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+
+              child: InkWell(
+                onTap: () {
+                  // callNext(SaleExecutiveForRoute(personName: personNames[index], routeNumber: routeNumbersList[index]), context);
+                },
+                child: Container(
+                  child:  _buildContainersCard(
                     context,
-                    routeNumbers: [personRoute[index]], // Pass as a list
-                    personImage: personImage[index],
-                    personName: personName[index],
+                    staffData: executive,
+                    personImage: executive.staffImage.isNotEmpty ?
+                    executive.staffImage : 'assets/images/personimg.png',
+                    personName: executive.staffName,
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-      ],
+              ));
+
+        },),
+
     );
   }
 
 
   Widget _buildDriverContent(BuildContext context) {
-    // Separate lists for route numbers and person names
-    List<String> routeNumbers = ["109", "110", "111", "112",];
-    List<String> personNames = [
-      "Ahsan Abdullah",
-      "Bilal Ahmed",
-      "Faisal Khan",
-      "Hassan Ali",
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
-    ];
 
-    return ListView.builder(
-      itemCount: routeNumbers.length,
-      shrinkWrap: true,
-      physics: const ScrollPhysics(),
-      itemBuilder: (context, index) {
-        return InkWell(
-          onTap: () {
-            callNext(DriverForRoute(personName: personNames[index], routeNumber: [routeNumbers[index]],), context);
-          },
-          child: Container(
-            child: _buildOptimizedSection(
-              child: _buildContainersCard(
-                context,
-                routeNumbers: [routeNumbers[index]],
-                personImage: 'assets/images/Ahsan.png',
-                personName: personNames[index],
-              ),
-            ),
-          ),
-        );
-      },
+    if (managerProvider.driverForRoute.isEmpty) {
+      return Center(child: Text('No driver found for this route'));
+    }
+
+    return _buildOptimizedSection(
+      child:
+      ListView.builder(
+        itemCount: managerProvider.driverForRoute.length,
+        shrinkWrap: true,
+        physics: ScrollPhysics(),
+        itemBuilder: (context, index) {
+          final executive = managerProvider.driverForRoute[index];
+          return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+
+              child: InkWell(
+                onTap: () {
+                  // callNext(SaleExecutiveForRoute(personName: personNames[index], routeNumber: routeNumbersList[index]), context);
+                },
+                child: Container(
+                  child:  _buildContainersCard(
+                    context,
+                    staffData: executive,
+                    personImage: executive.staffImage.isNotEmpty ?
+                    executive.staffImage : 'assets/images/personimg.png',
+                    personName: executive.staffName,
+                  ),
+                ),
+              ));
+
+        },),
+
     );
   }
+
 
 
   Widget _buildCalendarContainer() {
@@ -399,7 +687,7 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildContainersCard(BuildContext context,{
-        required List<String> routeNumbers,
+    required StaffDetailsClass staffData,
         required String personImage,
         required String personName,
       }) {
@@ -421,10 +709,13 @@ class RouteDetailsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17),
                   image: DecorationImage(
-                    image: AssetImage(personImage),
+                    image: personImage.startsWith('http')
+                        ? NetworkImage(personImage)
+                        : AssetImage(personImage) as ImageProvider,
                     fit: BoxFit.cover,
                   ),
                 ),
+
               ),
               sizedBoxWT5,
               Expanded(
@@ -440,37 +731,7 @@ class RouteDetailsScreen extends StatelessWidget {
                           fontweight: FontWeight.w500,
                           color: black1111,
                         ),
-                        GestureDetector(
-                          onTap: (){
-                            showChangeRouteDialog(context);
-                          },
-                          child: Container(
-                            width: 97,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: blueDBF3,
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.change_circle_outlined,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: 'Change',
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+
                       ],
                     ),
                     Row(
@@ -492,7 +753,7 @@ class RouteDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: "1030",
+                                      text: staffData.staffEmployeeId,
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: blue008E,
@@ -503,15 +764,15 @@ class RouteDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT3,
-                              const Text_Widget(
-                                text: "055 7483347",
+                               Text_Widget(
+                                text: staffData.staffPhoneNumber,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
                               ),
                               sizedBoxWT3,
-                              const Text_Widget(
-                                text: "EID 784 9876 12345671",
+                               Text_Widget(
+                                text: staffData.staffEmiratesId,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
@@ -519,8 +780,54 @@ class RouteDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        sizedBoxHT20,
+                        // sizedBoxHT20,
+                        Consumer<SalesManagerHomeScreenProvider>(
+                            builder: (context1, value1, child) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 0.0,horizontal: 20),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
+                                  children: [
+                                    sizedBoxWT10,
+                                    InkWell(
+                                      onTap: () {
+                                        print('map Button clicked');
+                                        // final double latitude = double.tryParse(staffLatitude.toString()) ?? 0.0;
+                                        // final double longitude = double.tryParse(staffLongitude.toString()) ?? 0.0;
+
+                                        // launchMaps(latitude, longitude);
+                                      },
+                                      child: Image.asset(
+                                        'assets/mapButton.png',
+                                        scale: 3,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10,),
+                                    InkWell(
+                                      onTap: () {
+                                        // whatsappLaunch(number:staffPhoneNumber, message: '');
+                                      },
+                                      child: Image.asset(
+                                        'assets/whatsAppButton.png',
+                                        scale: 3,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10,),
+                                    InkWell(
+                                      onTap: () {
+                                        // launchUrl(Uri.parse("tel://${staffPhoneNumber}"));
+                                      },
+                                      child: Image.asset(
+                                        'assets/callButton.png',
+                                        scale: 2.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
                       ],
                     ),
 
@@ -535,7 +842,7 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              routeNumbers.length > 1
+              staffData.staffRoute.length > 1
                   ? Container(
                 padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                 decoration: const BoxDecoration(
@@ -559,7 +866,7 @@ class RouteDetailsScreen extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          ...routeNumbers.map((route) {
+                          ... staffData.staffRoute.map((route) {
                             return Padding(
                               padding: const EdgeInsets.only(left: 5),
                               child: Container(
@@ -611,7 +918,7 @@ class RouteDetailsScreen extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text_Widget(
-                          text: routeNumbers[0],
+                          text: staffData.staffRoute.isEmpty ? 'None' : staffData.staffRoute[0],
                           fontSize: 12,
                           fontweight: FontWeight.w400,
                           color: Colors.black,
@@ -624,7 +931,6 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxWT5,
             ],
           )
-
         ],
       ),
     );
@@ -648,26 +954,26 @@ class RouteDetailsScreen extends StatelessWidget {
             fontSize: 16,
           ),
         ),
-        InkWell(
-          onTap: onTap,
-          child: Container(
-            width: 80,
-            padding: const EdgeInsets.only(top: 4,  bottom: 4,),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: blue3F9D, width: 1),
-              color: Colors.transparent,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.add_circle_outline, color: blue3F9D,size: 18,),
-                const SizedBox(width: 3),
-                Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
-              ],
-            ),
-          ),
-        ),
+        // InkWell(
+        //   onTap: onTap,
+        //   child: Container(
+        //     width: 80,
+        //     padding: const EdgeInsets.only(top: 4,  bottom: 4,),
+        //     decoration: BoxDecoration(
+        //       borderRadius: BorderRadius.circular(30),
+        //       border: Border.all(color: blue3F9D, width: 1),
+        //       color: Colors.transparent,
+        //     ),
+        //     child: Row(
+        //       mainAxisAlignment: MainAxisAlignment.center,
+        //       children: [
+        //         const Icon(Icons.add_circle_outline, color: blue3F9D,size: 18,),
+        //         const SizedBox(width: 3),
+        //         Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+        //       ],
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }
@@ -1161,3 +1467,167 @@ Widget _buildContainersCard(BuildContext context, {
   );
 }
 
+class HorizontalCalendar extends StatefulWidget {
+  const HorizontalCalendar({super.key});
+
+  @override
+  _HorizontalCalendarState createState() => _HorizontalCalendarState();
+}
+
+class _HorizontalCalendarState extends State<HorizontalCalendar> {
+  late DateTime selectedDate;
+  DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  final ScrollController _scrollController = ScrollController();
+
+  List<DateTime> generateDateList(DateTime month) {
+    int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    return List<DateTime>.generate(daysInMonth, (index) {
+      return DateTime(month.year, month.month, index + 1);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    final now = DateTime.now();
+    selectedDate = DateTime(now.year, now.month, now.day);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+  }
+
+  void _scrollToCurrentDate() {
+    List<DateTime> dateList = generateDateList(currentMonth);
+    int currentIndex = dateList.indexWhere((date) => date.day == selectedDate.day);
+
+    if (currentIndex != -1) {
+      double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+      _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<DateTime> dateList = generateDateList(currentMonth);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back_ios, size: 12),
+                onPressed: () {
+                  setState(() {
+                    currentMonth = DateTime(
+                      currentMonth.year,
+                      currentMonth.month - 1,
+                    );
+                  });
+                  WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+                },
+              ),
+              Text_Widget(
+                text: DateFormat.yMMMM().format(currentMonth),
+                fontSize: font14,
+                fontweight: wt600,
+              ),
+              IconButton(
+                icon: const Icon(Icons.arrow_forward_ios, size: 12),
+                onPressed: () {
+                  setState(() {
+                    currentMonth = DateTime(
+                      currentMonth.year,
+                      currentMonth.month + 1,
+                    );
+                  });
+                  WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+                },
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 65,
+          child: ListView.builder(
+            controller: _scrollController,
+            scrollDirection: Axis.horizontal,
+            itemCount: dateList.length,
+            itemBuilder: (context, index) {
+              DateTime date = dateList[index];
+              bool isSelected = date.day == selectedDate.day &&
+                  date.month == selectedDate.month &&
+                  date.year == selectedDate.year;
+              bool isToday = date.day == DateTime.now().day &&
+                  date.month == DateTime.now().month &&
+                  date.year == DateTime.now().year;
+              bool isPastOrToday = !date.isAfter(DateTime(
+                  DateTime.now().year,
+                  DateTime.now().month,
+                  DateTime.now().day,
+                  23, 59, 59
+              ));
+              bool isFuture = date.isAfter(DateTime.now());
+
+              return GestureDetector(
+                onTap: isPastOrToday
+                    ? () {
+                  setState(() {
+                    selectedDate = date;
+                  });
+                }
+                    : null,
+                child: Container(
+                  width: 60,
+                  margin: const EdgeInsets.symmetric(horizontal: 5),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isSelected || isToday
+                          ? [blueE9FF, blueFAFC, whiteFFFF]
+                          : [transparent, transparent],
+                      begin: FractionalOffset.bottomCenter,
+                      end: FractionalOffset.topCenter,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        DateFormat.d().format(date),
+                        style: TextStyle(
+                          fontSize: font16,
+                          color: isSelected || isToday ? blue3F9D : isFuture ? Colors.grey.withOpacity(0.5) : Colors.black,
+                          fontWeight:
+                          isSelected || isToday ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                      Text(
+                        DateFormat.E().format(date),
+                        style: TextStyle(
+                          fontSize: font16,
+                          color: isSelected || isToday ? blue3F9D : isFuture ? Colors.grey.withOpacity(0.5) : Colors.black,
+                        ),
+                      ),
+                      if (isSelected || isToday)
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: blue3F9D,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
