@@ -63,13 +63,13 @@ class MenuScreen extends StatelessWidget {
               ),
               sizedBoxHT10,
               ListContainer(
-                  text: "New Customers",
+                  text: "Inactive Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
-                    admin.getSalesExecutiveNames();
-                    admin.getRouteNumbers();
+                    admin.getSalesExecutiveName();
+                    admin.getRouteNumbersForSalesExecutive();
                     admin.clearAllSelections();
-                    admin.getSalesExecutiveCustomerDetails();
+                    admin.getSalesManagerCustomerDetails();
                     callNext(NewCustomersForSalesManager(), context);
                   })
             ],

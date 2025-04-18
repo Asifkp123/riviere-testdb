@@ -517,7 +517,7 @@ class PendingTaskHomeScreen extends StatelessWidget {
       case "Call Back":
         return const PendingTaskCallBack();
       case "Assigned to Call Center":
-        return Expanded(child: CustomTabsForAssignedToCallCenter());
+        return const Expanded(child: CustomTabsForAssignedToCallCenter());
       case "Cancelled Orders":
         return const PendingTaskCancelledOrders();
       default:
@@ -553,7 +553,7 @@ class PendingTaskHomeScreen extends StatelessWidget {
         decoration: InputDecoration(
           prefixIcon: Icon(Icons.search, color: grey9B9B, size: iconSize),
           hintText: "Search Customer Name , Id",
-          hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
+          hintStyle: const TextStyle(color: grey9B9B, fontSize: 14),
           filled: true,
           fillColor: Colors.white,
           contentPadding:

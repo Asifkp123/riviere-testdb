@@ -1102,13 +1102,13 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                         child: InkWell(
                                                           onTap: () async {
                                                             print("pressed edit button");
-                                                            var result = await value2.fetchCustomerDetails(activity.customerPhoneNumber);
-                                                            if (result != null && value2.customerDetails != null) {
-                                                              String? region1 = result['REGION'];
-                                                              String? cusID = result['CUSTOMER_ID'];
+                                                            var customers = await value2.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                            if (customers != null && value2.customerDetails != null) {
+                                                              String? region = customers.first['REGION']; // Use first customer's region
+                                                              String? cusID = customers.first['CUSTOMER_ID'];
                                                               callNext(
                                                                 PhoneOrderPage_CustomerCareWeb(
-                                                                  region: region1!,
+                                                                  region: region!,
                                                                   cusID: cusID!,
                                                                   docID: activity.id,
                                                                   isEdit: true,

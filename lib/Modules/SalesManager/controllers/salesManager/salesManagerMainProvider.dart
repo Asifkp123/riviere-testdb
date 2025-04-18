@@ -1039,6 +1039,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   String _salesExecutive = "All";
   List<String> salesExecutives = ["All"];
   List<String> allRoutes = ["All"];
+  List<String> routeNumbers = ["All"];
   Map<String, String> salesExecutiveMap = {};
 
 
@@ -1115,9 +1116,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   // Routes DropDown......
 
-  String _routes = "All";
-  List<String> routeNumbers = ["All"];
-
+  String _routes = "Select Route";
+  List<String> routeNumber = ["Select Route"];
+  List<String> allRoutesSalesExecutive = ["Select Route"];
 
   String get routes => _routes;
 
@@ -1125,6 +1126,66 @@ class SalesManagerMainProvider with ChangeNotifier {
     _routes = newRoute;
     notifyListeners();
   }
+
+  Future<void> getRouteNumbersForSalesExecutive() async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .get();
+
+      final fetchedRoutes = querySnapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return data['ROUTE_NO'] as String;
+      }).toList();
+
+      allRoutesSalesExecutive = ["Select Route", ...fetchedRoutes];
+      routeNumber = List.from(allRoutesSalesExecutive);
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route numbers: $e");
+    }
+  }
+
+
+  String _salesExecutives = "Select Sales Executive";
+  List<String> salesExecutiveList = ["Select Sales Executive"];
+  Map<String, String> salesExecutivesMap = {};
+  String get salesExecutivees => _salesExecutives;
+
+  Future<void> getSalesExecutiveName() async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      salesExecutiveList = ["Select Sales Executive"];
+      salesExecutivesMap.clear();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String name = data['STAFF_NAME'] as String;
+        String id = doc.id;
+
+        salesExecutiveList.add(name);
+        salesExecutivesMap[name] = id;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching Sales Executives: $e");
+    }
+  }
+
+  Future<void> setSalesExecutives(String newValue) async {
+    _salesExecutives = newValue;
+    await setRoutesForSalesExecutive();
+    notifyListeners();
+  }
+
+
+
+
 
   // get routes......
 
@@ -1143,7 +1204,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .toList());
 
       // Update current routeNumbers
-      routeNumbers = List.from(allRoutes);
+      routeNumber = List.from(allRoutes);
 
       notifyListeners();
     } catch (e) {
@@ -1177,6 +1238,70 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // print("Fetched ${salesExecutiveCustomerDetailsList.length} customers");
       salesExecutiveCustomerDetailsList.forEach((customer) {
+        // print("Customer: ${customer.name}");
+      });
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching customers: $e");
+    }
+  }
+  Future<void> setRoutesForSalesExecutive() async {
+    try {
+      if (_salesExecutives == "Select Sales Executive") {
+        await getRouteNumbersForSalesExecutive();
+      } else {
+        QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .where('STAFF_NAME', isEqualTo: _salesExecutives)
+            .get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          var staffData = querySnapshot.docs.first.data() as Map<String,
+              dynamic>;
+          List<String> assignedRoutes = List<String>.from(
+              staffData['STAFF_ROUTE'] ?? []);
+
+          routeNumber= ["Select Route"];
+          routeNumber.addAll(assignedRoutes);
+        } else {
+          routeNumber = ["Select Route"]; // If no routes assigned, show "All"
+        }
+      }
+
+      // reset the current route selection to "All" when changing executives
+      _routes = "Select Route";
+
+      notifyListeners();
+    } catch (e) {
+      print("Error filtering routes for Sales Executive: $e");
+    }
+  }
+  List<CustomerDetailsModel> salesManagerCustomerDetailsList = [];
+
+
+  Future<void> getSalesManagerCustomerDetails(
+      {String? addedById, bool filterById = true}) async {
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ADDED_ADMIN_TYPE', isEqualTo: "SalesManager").where('CUSTOMER_STATUS',isEqualTo: 'INACTIVE');
+
+      if (filterById && addedById != null) {
+        query = query.where('ADDED_BY_ID', isEqualTo: addedById);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      salesManagerCustomerDetailsList = querySnapshot.docs.map((doc) {
+        return CustomerDetailsModel.fromMap(
+            doc.data() as Map<String, dynamic>, addedById ?? "");
+      }).toList();
+
+      // print("Fetched ${salesExecutiveCustomerDetailsList.length} customers");
+      salesManagerCustomerDetailsList.forEach((customer) {
+        print('Customer: ${customer.customerName}, CreatedAt: ${customer.createdAt},route${customer.route}');
+
         // print("Customer: ${customer.name}");
       });
 
@@ -1759,12 +1884,27 @@ fetchCancelledDsr(DateTime startDate,DateTime endDate,String regionId) async {
 
 }
   List<MissingAndExcessModel>missingProductsList=[];
-
+int totalMissingRequestsCount=0;
+int totalCompanyAdjustedCount=0;
   Future<void> fetchMissingProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+     totalMissingRequestsCount=0;
+     totalCompanyAdjustedCount=0;
     try {
       missingProductsList.clear();
       var querySnapshot;
-
+      final results = await Future.wait([
+        db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Shortage")
+            .count().get(),
+        db.collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ORDER_STATUS", isEqualTo: "APPROVED")
+            .count().get(),
+      ]);
+      totalMissingRequestsCount = results[0].count ?? 0;
+      totalCompanyAdjustedCount = results[1].count ?? 0;
+      notifyListeners();
       if(routeNumber=="All"){
         querySnapshot = await db
             .collection('SHORTAGE_OR_EXCESS')
