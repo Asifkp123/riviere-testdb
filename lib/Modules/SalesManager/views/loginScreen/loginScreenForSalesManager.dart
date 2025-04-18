@@ -10,6 +10,8 @@ import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesMan
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
+
 class LoginScreenForSalesManager extends StatelessWidget {
 
    LoginScreenForSalesManager({super.key,});
@@ -116,9 +118,10 @@ class LoginScreenForSalesManager extends StatelessWidget {
           height: 50,
           onPressed: authProvider.isLoading
               ? null
-              : () {
-                  authProvider
-                      .updateMobileNumber(authProvider.mobileController.text);
+              : () async{
+                  authProvider.updateMobileNumber(authProvider.mobileController.text);
+                  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                  await managerProvider.checkSalesManager(authProvider.mobileController.text);
                   authProvider.sendOTP(context,);
                 },
           child: authProvider.isLoading

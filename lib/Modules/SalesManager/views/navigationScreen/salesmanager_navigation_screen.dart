@@ -82,7 +82,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
             ),
             body: pages[value1.selectedIndexSalesManager],
             bottomNavigationBar: Container(
-              height: 90,
+              height: 91,
               decoration: BoxDecoration(
                 color: blue3F9D,
                 boxShadow: [
