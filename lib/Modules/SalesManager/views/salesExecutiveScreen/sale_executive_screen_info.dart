@@ -382,7 +382,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (_) => Customers_salesexecutive())),
+                                        builder: (_) => Customers_salesexecutive(addedByName: staffName,region: staffRegion,))),
                               ),
                               _buildColumn(
                                 "Report",
