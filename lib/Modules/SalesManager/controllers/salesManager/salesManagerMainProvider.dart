@@ -2620,7 +2620,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
   int buildingsCount = 0;
   int customersCount = 0;
-  int dasrBottlesCount = 0;
+  int dsrBottlesCount = 0;
   int phoneOrdersCount = 0;
   int petBottlesCount = 0;
 
@@ -2630,13 +2630,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
   Future<void> fetchBuildingsForRoute(String routeNumber) async {
     try {
-
       buildingDataList.clear();
       customerDataList.clear();
       phoneOrderList.clear();
       buildingsCount = 0;
       customersCount = 0;
-      dasrBottlesCount = 0;
+      dsrBottlesCount = 0;
       phoneOrdersCount = 0;
       petBottlesCount = 0;
 
@@ -2687,11 +2686,11 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
               if (data.containsKey('DSR_BOTTLES') && data['DSR_BOTTLES'] != null) {
                 if (data['DSR_BOTTLES'] is int) {
-                  dasrBottlesCount += data['DSR_BOTTLES'] as int;
+                  dsrBottlesCount += data['DSR_BOTTLES'] as int;
                 } else if (data['DSR_BOTTLES'] is double) {
-                  dasrBottlesCount += (data['DSR_BOTTLES'] as double).toInt();
+                  dsrBottlesCount += (data['DSR_BOTTLES'] as double).toInt();
                 } else if (data['DSR_BOTTLES'] is String) {
-                  dasrBottlesCount += int.tryParse(data['DSR_BOTTLES'] as String) ?? 0;
+                  dsrBottlesCount += int.tryParse(data['DSR_BOTTLES'] as String) ?? 0;
                 }
               }
 
@@ -2708,6 +2707,33 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         print('Error in customers query: $e');
       }
 
+
+      try {
+        QuerySnapshot phoneOrdersSnapshot = await FirebaseFirestore.instance
+            .collection('PHONE_ORDERS')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('REGION_ID', isEqualTo: regionId)
+            .get();
+
+        try {
+          for (var doc in phoneOrdersSnapshot.docs) {
+            try {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              PhoneOrderModel phoneOrder = PhoneOrderModel.fromJson(data);
+              phoneOrderList.add(phoneOrder);
+            } catch (e) {
+              print('Error processing phone order: $e');
+            }
+          }
+
+          phoneOrdersCount = phoneOrderList.length;
+        } catch (e) {
+          print('Error in phone orders loop: $e');
+        }
+      } catch (e) {
+        print('Error in phone orders query: $e');
+      }
+
       notifyListeners();
 
     } catch (e) {
@@ -2716,6 +2742,141 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
+  /// fetch buildings and floors .......
+
+
+  Map<String, bool> _expandedBuildings = {};
+  Map<String, Map<String, bool>> _expandedFloors = {};
+
+
+  bool isBuildingExpanded(String buildingName) {
+    return _expandedBuildings[buildingName] ?? false;
+  }
+
+
+  void toggleBuilding(String buildingName) {
+    _expandedBuildings[buildingName] = !(_expandedBuildings[buildingName] ?? false);
+    notifyListeners();
+  }
+
+
+  bool isFloorExpanded(String buildingName, String floorName) {
+    if (!_expandedFloors.containsKey(buildingName)) {
+      _expandedFloors[buildingName] = {};
+    }
+    return _expandedFloors[buildingName]![floorName] ?? false;
+  }
+
+  void toggleFloor(String buildingName, String floorName) {
+    if (!_expandedFloors.containsKey(buildingName)) {
+      _expandedFloors[buildingName] = {};
+    }
+    _expandedFloors[buildingName]![floorName] = !(_expandedFloors[buildingName]![floorName] ?? false);
+    notifyListeners();
+  }
+
+
+  List<CustomerModel> buildingNames = [];
+  Map<String, List<CustomerModel>> floorsByBuilding = {};
+
+  Future<void> getBuildingsAndFloorsByRoute(String routeNumber) async {
+    try {
+
+      buildingNames.clear();
+      floorsByBuilding.clear();
+
+      String region = currentStaff!.staffRegion;
+      String regionId = currentStaff!.staffRegionId;
+
+      QuerySnapshot customersSnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      Map<String, CustomerModel> uniqueBuildingsMap = {};
+
+      for (var doc in customersSnapshot.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerModel customer = CustomerModel.fromJson(data);
+
+
+          String buildingId = customer.buildingId;
+
+          if (!uniqueBuildingsMap.containsKey(buildingId)) {
+            uniqueBuildingsMap[buildingId] = customer;
+
+            if (!floorsByBuilding.containsKey(buildingId)) {
+              floorsByBuilding[buildingId] = [];
+            }
+          }
+
+
+          floorsByBuilding[buildingId]!.add(customer);
+        } catch (e) {
+
+        }
+      }
+
+
+      buildingNames = uniqueBuildingsMap.values.toList();
+
+
+      notifyListeners();
+    } catch (e) {
+      print('errorr Building .......... : $e');
+      notifyListeners();
+    }
+  }
+  List<FloorModel> getFloorsList(String buildingId) {
+
+    List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
+
+    Map<String, List<CustomerModel>> customersGroupedByFloor = {};
+
+    for (var customer in customers) {
+      String floorNumber = customer.floor;
+
+      if (!customersGroupedByFloor.containsKey(floorNumber)) {
+        customersGroupedByFloor[floorNumber] = [];
+      }
+      customersGroupedByFloor[floorNumber]!.add(customer);
+    }
+
+
+    List<FloorModel> floorsList = [];
+
+    customersGroupedByFloor.forEach((floorNumber, floorCustomers) {
+      int dsrBottles = 0;
+
+
+      if (floorCustomers.isNotEmpty) {
+        dsrBottles = floorCustomers.fold(0,
+                (sum, customer) => sum + (customer.dsrBottles ?? 0));
+      }
+
+      floorsList.add(FloorModel(
+        name: floorNumber,
+        customers: floorCustomers,
+        dsrBottles: dsrBottles,
+      ));
+    });
+
+    return floorsList;
+  }
+
+  // dsr Total function ...
+  int getTotalDSRBottlesForBuilding(String buildingId) {
+    List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
+    int totalBottles = 0;
+
+    for (var customer in customers) {
+      totalBottles += customer.dsrBottles ?? 0;
+    }
+
+    return totalBottles;
+  }
 
 }
 
