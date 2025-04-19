@@ -1369,18 +1369,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         spacing: 10,
                         runSpacing: 10,
                         children: [
-                          _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Quality'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Service Issue'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Equipment Issue'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Support Agent'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Replacement'),
-                          _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Other'),
+
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Quality'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Service Issue'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Equipment Issue'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Support Agent'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Replacement'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Other'),
                         ],
                       ),
 

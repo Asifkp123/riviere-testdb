@@ -1332,7 +1332,7 @@ class TicketsraisedForAssignedtabs extends StatelessWidget {
                                     // Implement search logic here using the filter values
                                   },
                                   child: Container(
-                                    width: width / 10.7,
+                                    width: width / 12.7,
                                     height: height / 17,
                                     decoration: BoxDecoration(
                                       color: Colors.blue, // Replace with `blue3F9D`
@@ -1849,41 +1849,66 @@ class TicketsraisedForAssignedtabs extends StatelessWidget {
                                                           tableCellText(activity.assignedTo, width, height),
                                                           ///edit
                                                           TableCell(
-                                                            child: InkWell(
-                                                              onTap: () {
-                                                                showDialog(
-                                                                  context: context,
-                                                                  builder: (context) {
-                                                                    print("Customer message+${activity .customerMessage}");
-                                                                    print("Customer complaint+${activity .complaintBrief}");
-                                                                    print("Customer issue+${activity .issue}");
-                                                                    print("Assigned to+${activity .assignedTo}");
-                                                                    return raise_a_ticket(
-                                                                      id: activity.id,
-                                                                      customerMessage: activity.customerMessage,
-                                                                      issue: activity.issue,
+                                                            child: Consumer<CustomerCareWebMainProvider>(
+                                                              builder: (context,provider1,child) {
+                                                                return InkWell(
+                                                                  onTap: () {
+                                                                    print("wdsaasdadsadsasd");
+                                                                    // print(activity.photo);
+                                                                    // print(provider1.selectedTicetImage);
+
+                                                                    provider1 .initializeTicketData(
+                                                                      mainIssue: activity.mainIssue,
+                                                                      subIssue: activity.subIssue,
+                                                                      subDetailsIssue: activity.subDetailIssue,
+
                                                                       briefComplaint: activity.complaintBrief,
+                                                                      customerMessage: activity.customerMessage,
                                                                       assignedTo: activity.assignedTo,
+                                                                      photo: activity.photo
+
 
                                                                     );
+
+                                                                    showDialog(
+                                                                      context: context,
+                                                                      builder: (context) {
+
+                                                                        print("Customer issue+${activity .mainIssue}");
+                                                                        print("Customer issue+${activity .subIssue}");
+                                                                        print("Customer issue+${activity .subDetailIssue}");
+                                                                        print("Assigned to+${activity .assignedTo}");
+                                                                        return raise_a_ticket(
+                                                                          id: activity.id,
+                                                                          customerMessage: activity.customerMessage,
+                                                                          mainIssue: activity.mainIssue,
+                                                                          subIssue: activity.subIssue,
+                                                                          subDetailsIssue: activity.subDetailIssue,
+
+                                                                          briefComplaint: activity.complaintBrief,
+                                                                          assignedTo: activity.assignedTo,
+
+                                                                        );
+                                                                      },
+                                                                    );
                                                                   },
+                                                                  child: Container(
+                                                                    alignment: Alignment.centerLeft,
+                                                                    height: height / 15,
+                                                                    child: Container(
+                                                                      width: width/18,
+                                                                      height: height/26,
+                                                                      decoration: BoxDecoration(
+                                                                        color: Colors.blueAccent,
+                                                                        borderRadius: BorderRadius.circular(8),
+                                                                      ),
+                                                                      child: Center(
+                                                                          child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                                      ),
+                                                                    ),
+                                                                  ),
                                                                 );
-                                                              },
-                                                              child: Container(
-                                                                alignment: Alignment.centerLeft,
-                                                                height: height / 15,
-                                                                child: Container(
-                                                                  width: width/18,
-                                                                  height: height/26,
-                                                                  decoration: BoxDecoration(
-                                                                    color: Colors.blueAccent,
-                                                                    borderRadius: BorderRadius.circular(8),
-                                                                  ),
-                                                                  child: Center(
-                                                                      child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                                  ),
-                                                                ),
-                                                              ),
+                                                              }
                                                             ),
                                                           ),
                                                           ///status

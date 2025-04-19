@@ -182,7 +182,6 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
-                                                  // carePro.transferData();
                                                   var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text);
                                                   if (customers != null) {
                                                     String? region = customers.first['REGION']; // Use first customer's region

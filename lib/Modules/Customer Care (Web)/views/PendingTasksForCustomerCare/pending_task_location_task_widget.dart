@@ -431,7 +431,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                       // Implement search logic here using the filter values
                     },
                     child: Container(
-                      width: width / 10.7,
+                      width: width / 12.7,
                       height: height / 17,
                       decoration: BoxDecoration(
                         color: Colors.blue, // Replace with `blue3F9D`

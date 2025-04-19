@@ -1016,6 +1016,19 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                       TableCell(
                                                         child: InkWell(
                                                           onTap: () {
+provider.initializeTicketData(
+              mainIssue: activity.mainIssue,
+              subIssue: activity.subIssue,
+              subDetailsIssue: activity.subDetailIssue,
+
+              briefComplaint: activity.complaintBrief,
+              customerMessage: activity.customerMessage,
+              assignedTo: activity.assignedTo,
+              photo: activity.photo
+
+
+            );
+
                                                             showDialog(
                                                               context: context,
                                                               builder: (context) {
@@ -1026,7 +1039,12 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                                 return raise_a_ticket(
                                                                   id: activity.id,
                                                                   customerMessage: activity.customerMessage,
-                                                                  issue: activity.issue,
+                                                                  mainIssue: activity.issue,
+                                                                  subIssue: activity.subIssue,
+                                                                  subDetailsIssue: activity.subDetailIssue,
+                                                                  photo: activity.photo,
+
+
                                                                   briefComplaint: activity.complaintBrief,
                                                                   assignedTo: activity.assignedTo,
 
