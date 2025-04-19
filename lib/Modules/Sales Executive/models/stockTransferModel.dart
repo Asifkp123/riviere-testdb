@@ -1,26 +1,34 @@
 class StockTransferModel {
+  String docId;
   String transferId;
+  String unitName;
+  String addedByType;
   String region;
   String regionId;
-  String routeNumber;
+  String transferRoute;
+  List<dynamic> routeNumber;
   String transferStatus;
   String transferType;
   String transferTo;
-  String emptyFiveGallonBottle;
-  String loaderFiveGallonBottle;
+  int emptyFiveGallonBottle;
+  int filledFiveGallonBottle;
   DateTime addedDate;
   DateTime approvedDate;
   List<OtherProductModel>otherProductsList;
   StockTransferModel(
+      this.docId,
       this.transferId,
+      this.unitName,
+      this.addedByType,
       this.region,
       this.regionId,
+      this.transferRoute,
       this.routeNumber,
       this.transferStatus,
       this.transferType,
       this.transferTo,
       this.emptyFiveGallonBottle,
-      this.loaderFiveGallonBottle,
+      this.filledFiveGallonBottle,
       this.addedDate,
       this.approvedDate,
       this.otherProductsList,

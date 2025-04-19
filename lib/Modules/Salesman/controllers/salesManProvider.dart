@@ -41,6 +41,7 @@ class SalesManProvider extends ChangeNotifier{
      String? route =  prefs.getString('route');
      String? region =   prefs.getString('region');
      String? regionId = prefs.getString('regionId');
+     String? jobRole = prefs.getString('job_role');
 
      return {
        'userId': userId,
@@ -49,6 +50,7 @@ class SalesManProvider extends ChangeNotifier{
        'route': route,
        'region': region,
        'regionId': regionId,
+       'job_role': jobRole,
      };
    }
 

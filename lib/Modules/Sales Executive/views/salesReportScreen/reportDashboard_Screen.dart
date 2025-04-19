@@ -203,7 +203,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                 DateTime day=DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                saleExPro.fetchSalesByCashOrCard(userId,"Card",firstDate,endDate);
+                saleExPro.fetchSalesByCashOrCard(userId,"CARD",firstDate,endDate);
               callNext(salesByCardScreen(userId: userId,), context);
               },
               child:  Consumer<SalesExecutiveProvider>(
@@ -301,7 +301,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                 DateTime day=DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                salesExPro.fetchSalesByCashOrCard(userId,"Cash",firstDate,endDate);
+                salesExPro.fetchSalesByCashOrCard(userId,"CASH",firstDate,endDate);
                 callNext(SalesByCashScreen(userId: userId,), context);
               },
               child:  Container_Widget(
@@ -313,25 +313,26 @@ class ReportDashboard_Screen extends StatelessWidget {
             );
           }
         ),
-        Consumer<SalesExecutiveProvider>(
-            builder: (context58,salesExPro,child) {
-            return InkWell(
-              onTap: () {
-                DateTime day=DateTime.now();
-                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                callNext(CouponBookForExecutive(userId: userId,), context);
-                salesExPro.fetchCouponsBookData(userId,firstDate,endDate);
-              },
-              child:  Container_Widget(
-                  backgroundColor: violetC9F8,
-                  title: 'Coupon Book Sale',
-                  paymentData: '${salesExPro.amountFormat(salesExPro.totalCouponBookSaleAmount)} AED',
-                  countData: salesExPro.totalCouponBookSaleCount.toString(),
-                  textColor: violet13A2),
-            );
-          }
-        ),
+        // Consumer<SalesExecutiveProvider>(
+        //     builder: (context58,salesExPro,child) {
+        //     return InkWell(
+        //       onTap: () {
+        //         DateTime day=DateTime.now();
+        //         DateTime firstDate = DateTime(day.year, day.month, day.day);
+        //         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        //         callNext(CouponBookForExecutive(userId: userId,), context);
+        //         salesExPro.fetchCouponsBookData(userId,firstDate,endDate);
+        //       },
+        //       child:  Container_Widget(
+        //           backgroundColor: violetC9F8,
+        //           title: 'Coupon Book Sale',
+        //           paymentData: '${salesExPro.amountFormat(salesExPro.totalCouponBookSaleAmount)} AED',
+        //           countData: salesExPro.totalCouponBookSaleCount.toString(),
+        //           textColor: violet13A2),
+        //     );
+        //   }
+        // ),
+
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           width: width / 1.1,

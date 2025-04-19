@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -10,6 +11,7 @@ import '../../../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.da
 import '../../../../Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
 import '../../../../Widgets/containerWidgets/petbottlesDropdownContainerTransferFrom.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controller/authProviderForSE.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import 'TransferPreviewScreenForSalesExecutive.dart';
 import '../../../../Widgets/containerWidgets/filled_EmptyGallonBottle_From_Widget.dart';
@@ -57,105 +59,101 @@ class TransferForSalesExecutives extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Container(
                 color: whiteFFFF,
-                child: Autocomplete<String>(
-                  optionsBuilder: (TextEditingValue textEditingValue) {
-                    return generateRoutes()
-                        .where((String route) => route
+                child: Consumer<AuthProviderForSE>(
+                  builder: (context32, seAuthPro, child) {
+                    return Autocomplete<String>(
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        return seAuthPro.salesExecutiveAllRouteList
+                            .where((route) => route
                             .toLowerCase()
-                            .contains(textEditingValue.text.toLowerCase()))
-                        .toList();
-                  },
-                  displayStringForOption: (String option) => option,
-                  fieldViewBuilder: (BuildContext context,
-                      TextEditingController fieldTextEditingController,
-                      FocusNode fieldFocusNode,
-                      VoidCallback onFieldSubmitted) {
-                    return TextField(
-                      textAlign: TextAlign.left,
-                      focusNode: fieldFocusNode,
-                      controller: fieldTextEditingController,
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
-                        border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          borderSide: BorderSide(
-                              width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
-                        focusedBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          borderSide: BorderSide(
-                              width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          borderSide: BorderSide(
-                              width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
-                        hintText: "Select Routes",
-                        hintStyle: TextStyle(
-                          color: grey5454,
-                          fontSize: 14,
-                          fontFamily: 'Poppins',
-                          fontWeight: wt500,
-                          height: 0,
-                        ),
-                        suffixIcon: GestureDetector(
-                          onTap: () {
-                            fieldFocusNode.requestFocus();
-                          },
-                          child: const Icon(Icons.keyboard_arrow_down,
-                              color: grey5454),
-                        ),
-                      ),
-                      style: TextStyle(fontWeight: wt400, fontSize: 14),
-                    );
-                  },
-                  onSelected: (String selection) {
-                    salesExecutiveProvider.updateSelectedRoute(selection);
-                    print("Selected route: $selection");
-                  },
-                  optionsViewBuilder: (BuildContext context,
-                      AutocompleteOnSelected<String> onSelected,
-                      Iterable<String> options) {
-                    return Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        child: Container(
-                          width: width - 30,
-                          height: 200,
-                          color: Colors.white,
-                          child: ListView.builder(
-                            padding: const EdgeInsets.all(10.0),
-                            itemCount: options.length,
-                            itemBuilder: (BuildContext context, int index) {
-                              final String option = options.elementAt(index);
-
-                              return GestureDetector(
-                                onTap: () {
-                                  onSelected(option);
-                                },
-                                child: Container(
-                                  color: Colors.white,
-                                  height: 50,
-                                  width: width - 30,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(option,
-                                          style: TextStyle(
-                                              fontWeight: wt500,
-                                              color: grey5454)),
-                                      const SizedBox(height: 10),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                            .contains(textEditingValue.text.toLowerCase())).toList();
+                      },
+                      displayStringForOption: (option) => option,
+                      fieldViewBuilder: (BuildContext context,
+                          TextEditingController fieldTextEditingController,
+                          FocusNode fieldFocusNode,
+                          VoidCallback onFieldSubmitted) {
+                        return TextField(
+                          textAlign: TextAlign.left,
+                          focusNode: fieldFocusNode,
+                          controller: fieldTextEditingController,
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            border: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)),
+                            ),
+                            focusedBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)),
+                            ),
+                            enabledBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)),
+                            ),
+                            hintText: "Select Routes",
+                            hintStyle: TextStyle(
+                              color: grey5454,
+                              fontSize: 14,
+                              fontFamily: 'Poppins',
+                              fontWeight: wt500,
+                              height: 0,
+                            ),
+                            suffixIcon: GestureDetector(
+                              onTap: () {
+                                fieldFocusNode.requestFocus();
+                              },
+                              child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
+                            ),
                           ),
-                        ),
-                      ),
+                          style: TextStyle(fontWeight: wt400, fontSize: 14),
+                        );
+                      },
+                      onSelected: (selection) {
+                        // salesExecutiveProvider.updateSelectedRoute(selection);
+                        print("Selected route: $selection");
+                      },
+                      optionsViewBuilder: (BuildContext context,
+                          AutocompleteOnSelected<String> onSelected,
+                          Iterable<String> options) {
+                        return Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            child: Container(
+                              width: width - 30,
+                              height: 200,
+                              color: Colors.white,
+                              child: ListView.builder(
+                                padding: const EdgeInsets.all(10.0),
+                                itemCount: options.length,
+                                itemBuilder: (BuildContext context58, int index) {
+                                  final String option = options.elementAt(index);
+
+                                  return GestureDetector(
+                                    onTap: () {
+                                      onSelected(option);
+                                    },
+                                    child: Container(
+                                      color: Colors.white,
+                                      height: 50,
+                                      width: width - 30,
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(option,
+                                              style: TextStyle(
+                                                  fontWeight: wt500, color: grey5454)),
+                                          const SizedBox(height: 10),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     );
                   },
                 ),

@@ -7,6 +7,7 @@ import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenCon
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/serviceAgrementSE.dart';
 import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -16,16 +17,20 @@ import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/Dialogs/deactivateCustomersDialog.dart';
 import '../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../Sales Executive/activity_Screen.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/phoneOrder_Screen.dart';
 import '../../../Sales Executive/sales_Screen.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 
 class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
-   CustomerDetailScreenForSalesExecutive({super.key});
+  EnquiryModel? customerData;
+  String? customerRegion;
+   CustomerDetailScreenForSalesExecutive({super.key, this.customerData, this.customerRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -117,12 +122,12 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: 'Muhammed Al Waris P ',
+                                text:customerData?.customerName??"test",
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: '+0548392361',
+                                text: customerData?.customerPhone??"test",
                                 fontSize: font14,
                               ),
                               Container(
@@ -141,7 +146,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.only(left: 2),
                                       child: Text_Widget(
-                                        text: 'Residence Customer',
+                                        text: customerData?.customerCategory??"test",
                                         fontSize: font10,
                                         color: blue3F9D,
                                       ),
@@ -233,7 +238,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "6.5 AED", fontSize: font14),
+                            Text_Widget(
+                              text: (customerData?.customerPrice != null ? '${customerData!.customerPrice} AED' : "test"),
+                              fontSize: font14,
+                            )
+
                           ],
                         ),
                         Consumer<SalesExecutiveScreenProvider>(
@@ -244,7 +253,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                               children: [
                                 InkWell(
                                   onTap: () {
-                                    value1.launchGoogleMaps();
+                                    // launchMaps(customerData?.latitude,customerData?.longitude);
                                     print('map Button clicked');
                                   },
                                   child: Image.asset(
@@ -255,7 +264,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    value1.launchWhatsApp();
+                                    whatsappLaunch(number: customerData?.customerPhone, message: '');
                                     print('whatapp Button clicked');
                                   },
                                   child: Image.asset(
@@ -266,7 +275,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    value1.launchPhoneDialer();
+                                    launchUrl(Uri.parse("tel://${customerData?.customerPhone}"));
                                     print('call Button clicked');
                                   },
                                   child: Image.asset(
@@ -289,7 +298,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                     sizedBoxHT5,
 
                     Text_Widget(
-                        text: "Shadhiya STC Building", fontSize: font14),
+                        text:  customerData?.buildingName??'test', fontSize: font14),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -304,7 +313,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "Dubai", fontSize: font14),
+                              Text_Widget(text: customerRegion.toString(), fontSize: font14),
                             ],
                           ),
                         ),
@@ -318,7 +327,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "105", fontSize: font14),
+                              Text_Widget(text: customerData?.route??'test', fontSize: font14),
                             ],
                           ),
                         ),
@@ -332,7 +341,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "12", fontSize: font14),
+                              Text_Widget(text:  customerData?.floor??'test', fontSize: font14),
                             ],
                           ),
                         ),
@@ -346,7 +355,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "313", fontSize: font14),
+                              Text_Widget(text:  customerData?.roomNumber??'test', fontSize: font14),
                             ],
                           ),
                         )
@@ -375,7 +384,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "12313", fontSize: font14),
+                                          text:  customerData?.customerId??'test', fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -398,7 +407,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "Monday", fontSize: font14),
+                                          text: 'MONDAY', fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -429,7 +438,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "+027741491", fontSize: font14),
+                          Text_Widget(text:  customerData?.customerPhone??'test', fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",

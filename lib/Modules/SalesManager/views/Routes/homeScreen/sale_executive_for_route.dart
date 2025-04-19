@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
@@ -11,9 +12,12 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
@@ -23,10 +27,16 @@ import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart'
 import 'customers_for_route.dart';
 
 class SaleExecutiveForRoute extends StatelessWidget {
-  String personName;
-  List<String> routeNumber;
+  final StaffDetailsClass? executive;
+  final bool isSalesMen;
+  final bool isSalesExecutive;
+  final bool isDriver;
   SaleExecutiveForRoute(
-      {super.key, required this.personName, required this.routeNumber});
+      {super.key,  this.executive,
+        this.isSalesMen = false,
+        this.isSalesExecutive = false,
+        this.isDriver = false,
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +46,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: "Sale Executive",
+        title: isSalesExecutive
+            ? "Sale Executive"
+            : isSalesMen
+            ? "Sales Man"
+            : isDriver
+            ? "Driver"
+            : "Staff Details",
         fontSize: 16,
         fontWeight: wt600,
       ),
@@ -45,6 +61,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
         child: SingleChildScrollView(
           child: Consumer<SalesExecutiveScreenProvider>(
               builder: (context, value, child) {
+                void showChangeRouteDialog(BuildContext context) {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext dialogContext) {
+                      return _buildOptimizedRouteChangeDialog(dialogContext);
+                    },
+                  );
+                }
             String selectedCategory = value.selectedCategory;
 
             return Column(
@@ -68,11 +92,12 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 width: width / 4,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
-                                  image: const DecorationImage(
-                                      image: AssetImage(
-                                        "assets/images/Rahman.png",
-                                      ),
-                                      fit: BoxFit.fill),
+                                  image: DecorationImage(
+                                    image: executive != null && executive!.staffImage.isNotEmpty
+                                        ? NetworkImage(executive!.staffImage) as ImageProvider
+                                        : const AssetImage("assets/images/Rahman.png"),
+                                    fit: BoxFit.fill,
+                                  ),
                                 ),
                               ),
                               sizedBoxWT5,
@@ -90,7 +115,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
-                                              text: personName,
+                                              text: executive!.staffName,
                                               fontSize: 14,
                                               fontweight: FontWeight.w500,
                                               color: black1111,
@@ -108,7 +133,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     ),
                                                   ),
                                                   TextSpan(
-                                                    text: "1030",
+                                                    text:  executive!.staffEmployeeId,
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 12,
                                                       color: blue008E,
@@ -120,13 +145,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: "055 7483347",
+                                              text:  executive!.staffPhoneNumber,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
                                             Text_Widget(
-                                              text: "EID 784 9876 1234567 1",
+                                              text:  executive!.staffEmiratesId,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
@@ -138,15 +163,47 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.end,
                                             children: [
-                                              InkWell(
-                                                onTap: () {
-                                                  callNext(
-                                                      EditSalesExecutiveForRoute(),
-                                                      context);
+                                              // InkWell(
+                                              //   onTap: () {
+                                              //     callNext(
+                                              //         EditSalesExecutiveForRoute(),
+                                              //         context);
+                                              //   },
+                                              //   child: Image.asset(
+                                              //     "assets/images/edits.png",
+                                              //     scale: 4,
+                                              //   ),
+                                              // ),
+
+                                              GestureDetector(
+                                                onTap: (){
+                                                  showChangeRouteDialog(context);
                                                 },
-                                                child: Image.asset(
-                                                  "assets/images/edits.png",
-                                                  scale: 4,
+                                                child: Container(
+                                                  width: 97,
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 8, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: blueDBF3,
+                                                    borderRadius: BorderRadius.circular(30),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      const Icon(
+                                                        Icons.change_circle_outlined,
+                                                        color: blue3F9D,
+                                                        size: 18,
+                                                      ),
+                                                      sizedBoxWT3,
+                                                      Text_Widget(
+                                                        text: 'Change',
+                                                        fontSize: 14,
+                                                        fontweight: wt500,
+                                                        color: blue3F9D,
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                               sizedBoxHT10,
@@ -226,26 +283,26 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F),
                                     sizedBoxWT5,
-                                    ...routeNumber.map(
-                                      (route) {
-                                        return Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(18)),
-                                          child: Center(
-                                            child: Text_Widget(
-                                              text: route,
-                                              fontSize: 12,
-                                              fontweight: FontWeight.w400,
-                                              color: Colors.black,
+                                    if (executive != null && executive!.staffRoute != null)
+                                      ...executive!.staffRoute.map(
+                                            (route) {
+                                          return Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius: BorderRadius.circular(18)),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: route,
+                                                fontSize: 12,
+                                                fontweight: FontWeight.w400,
+                                                color: Colors.black,
+                                              ),
                                             ),
-                                          ),
-                                        );
-                                      },
-                                    ).toList(),
+                                          );
+                                        },
+                                      ).toList(),
                                   ],
                                 ),
                               ),
@@ -743,4 +800,66 @@ class SaleExecutiveForRoute extends StatelessWidget {
       },
     );
   }
+}
+
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
+  return AlertDialog(
+    backgroundColor: whiteF4F4,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+    ),
+    content: Container(
+      width: 400,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text_Widget(
+            text: 'Change Route',
+            fontSize: font14,
+            fontweight: wt600,
+            color: black1111,
+          ),
+          // Existing dialog content remains the same
+          const CustomDropDownButton(
+            items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+            label: 'Dubai',
+            title: 'Region',
+            textColor: black1111,
+
+          ),
+          const CustomDropDownButton(
+            items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+            label: 'Dubai',
+            title: 'Change to',
+            textColor: black1111,
+          ),
+          const CustomDropDownButton(
+            items: ['Section A','Section B'],
+            label: 'Section A',
+            title: 'Building Section',
+            textColor: black1111,
+          ),
+
+          sizedBoxHT10,
+          Row(
+            children: [
+              Expanded(
+                child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+                  back(context);
+                }),
+              ),
+              sizedBoxWT5,
+              Expanded(
+                child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
+                  back(context);
+                }),
+              )
+            ],
+          )
+        ],
+      ),
+    ),
+  );
 }

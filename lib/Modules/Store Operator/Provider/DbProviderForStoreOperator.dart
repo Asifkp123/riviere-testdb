@@ -417,15 +417,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       QuerySnapshot querySnapshot;
 
-      // Choose query based on whether checking for executive or route
+
       if (isExecutive) {
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
             .get();
       } else {
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
             .where("ROUTE_NUMBER", isEqualTo: searchValue)
             .get();
       }
@@ -4186,6 +4197,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       // Now fetch all Sales Executives for these regions
       for (String region in regions) {
+
         final salesExecSnapshot = await FirebaseFirestore.instance
             .collection("STAFF_DETAILS")
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
@@ -4200,7 +4212,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         for (var doc in salesExecSnapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
@@ -4224,6 +4235,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // Store the sales executives for this region
         regionSalesExecutives[region] = salesExecs;
+
       }
 
       notifyListeners();

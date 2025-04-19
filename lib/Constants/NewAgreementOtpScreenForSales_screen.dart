@@ -196,7 +196,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     'amount': depositAmount.toString(),
                                   };
 
-                                  items.add(depositItem);
+                                  // items.add(depositItem);
                                   agreementItems.add(depositItem); // Add to agreementItems
                                 }
 
@@ -212,7 +212,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     'amount': facilityAmount.toString(),
                                   };
 
-                                  items.add(facilityItem);
+                                  // items.add(facilityItem);
                                   agreementItems.add(facilityItem); // Add to agreementItems
                                 }
 
@@ -231,9 +231,11 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                       'amount': amount,
                                     };
 
-                                    items.add(item);
-                                    if (value.productCategory == "Accessories") {
-                                      agreementItems.add(item);
+                                    agreementItems.add(item);
+                                    if (value.productCategory == "Accessories"&&value.productName!="Riviere Tissue") {
+                                      if(value.plans == 'Sale'){
+                                        items.add(item);
+                                      }
                                     }
                                   });
                                 }

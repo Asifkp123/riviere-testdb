@@ -13,18 +13,30 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
+import '../../../modalClass/modalClass.dart';
 
 class Customers_salesexecutive extends StatelessWidget {
-  const Customers_salesexecutive({super.key});
+  String addedByName;
+  String region;
+
+  Customers_salesexecutive(
+      {super.key, required this.addedByName, required this.region});
 
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<SalesmanProvider_SalesManager>(context);
+    Provider.of<SalesmanProvider_SalesManager>(context);
     final custPro = Provider.of<SalesExecutiveScreenProvider>(context);
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery
+        .of(context)
+        .size
+        .width;
+    var height = MediaQuery
+        .of(context)
+        .size
+        .height;
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -52,42 +64,42 @@ class Customers_salesexecutive extends StatelessWidget {
                 controller: custPro.searchController,
                 containerWidget: custPro.selectedContainer.isNotEmpty
                     ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text_Widget(
-                              text: custPro.selectedContainer,
-                              fontSize: font14,
-                              fontweight: wt400,
-                              color: blue3F9D,
-                            ),
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.close, color: blue3F9D),
-                            onPressed: () {
-                              custPro.clearContainer();
-                              custPro.searchController.clear();
-                            },
-                            constraints: BoxConstraints(),
-                            padding: EdgeInsets.zero,
-                          ),
-                        ],
-                      )
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text_Widget(
+                        text: custPro.selectedContainer,
+                        fontSize: font14,
+                        fontweight: wt400,
+                        color: blue3F9D,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close, color: blue3F9D),
+                      onPressed: () {
+                        custPro.clearContainer();
+                        custPro.searchController.clear();
+                      },
+                      constraints: BoxConstraints(),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ],
+                )
                     : null,
                 onChanged: (value) {},
                 suffixIcon: custPro.searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.close, color: blue3F9D),
-                        onPressed: () {
-                          custPro.searchController.clear();
-                        },
-                      )
+                  icon: const Icon(Icons.close, color: blue3F9D),
+                  onPressed: () {
+                    custPro.searchController.clear();
+                  },
+                )
                     : null,
               ),
               sizedBoxHT10,
@@ -139,7 +151,8 @@ class Customers_salesexecutive extends StatelessWidget {
 
               sizedBoxHT10,
               getContentForSelectedCategory(
-                phoneOrderProvider.selectedForsalesExeCustCategory,
+                phoneOrderProvider.selectedForsalesExeCustCategory, context,
+                region, addedByName,
               ),
             ],
           ),
@@ -148,17 +161,59 @@ class Customers_salesexecutive extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
-    // Return different widgets based on selected category
+  Widget getContentForSelectedCategory(
+      String category,
+      BuildContext context,
+      String region,
+      String addedByName,
+      ) {
+    final phoneOrderProvider = Provider.of<SalesmanProvider_SalesManager>(context);
+    final custPro = Provider.of<SalesExecutiveScreenProvider>(context);
+
     switch (category) {
-      case "All Customers":
-        return CustomersTab();
       case "My Referrals":
-        return Customer_Refused();
+        print("Rendering My Referrals widget");
+        phoneOrderProvider.getCustomersDetailsReferralsSalesManager(
+          region,
+          addedByName,
+          'salesexecutive',
+        );
+
+        return ListView.builder(
+          itemCount: phoneOrderProvider.customersRefferalListSalesManager.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, index) {
+            // Convert CustomerDetailsSalesManager to EnquiryModel using the factory
+            EnquiryModel enquiryModel = EnquiryModel.convertToEnquiryModel(
+                phoneOrderProvider.customersRefferalListSalesManager[index]
+            );
+
+            return Customer_Refused(
+              customerData: enquiryModel, customerregion: region,// Pass the converted EnquiryModel
+              onTap: () {
+                print("Tapped referral at index $index");
+              },
+            );
+          },
+        );
+
       case "Inactive":
-        return CustomerNotReachable();
+        return CustomerNotReachable(
+          onTap: () {
+            print("Inactive function triggered!");
+          },
+        );
+
       default:
-        return CustomersTab();
+        phoneOrderProvider.getCustomersDetailsReferralsSalesManager(
+          region,
+          addedByName,
+          'salesexecutive',
+        );
+        return const Center(child: Text("Please select a category."));
     }
   }
+
+
 }

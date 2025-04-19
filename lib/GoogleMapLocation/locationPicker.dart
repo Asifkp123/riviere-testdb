@@ -107,7 +107,6 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         };
       });
     } catch (e) {
-      _showSnackBar('Error getting address: $e',context);
     }
   }
 

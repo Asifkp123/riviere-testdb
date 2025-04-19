@@ -78,7 +78,7 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows,BuildContex
               GestureDetector(
                 onTap: (){
 
-                  callNext( RouteDetailsScreen(addedById: '', addedByName: '', addedByPhone: '',addedRegion: '',), context);
+                  callNext( RouteDetailsScreen(addedById: '', addedByName: '', addedByPhone: '',addedRegion: '',routeNumber: '',), context);
                 },
                 child: Text_Widget(
                   text: cellData,
