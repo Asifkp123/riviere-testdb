@@ -606,14 +606,17 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                           final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                           final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
+
                                           if(value.productCategory=="Accessories"){
-                                            items.add({
-                                              'name': value.productName,
-                                              'type': planType,
-                                              'quantity': value.quantity,
-                                              'rate': rate,
-                                              'amount': amount.toString(),
-                                            });
+                                            if(value.plans != 'Sale'){
+                                              items.add({
+                                                'name': value.productName,
+                                                'type': planType,
+                                                'quantity': value.quantity,
+                                                'rate': rate,
+                                                'amount': amount.toString(),
+                                              });
+                                            }
                                           }
                                         });
                                       }
@@ -738,7 +741,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                           final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
 
-                                          if (value.productCategory == "Accessories"&&value.productName!="Riviere Tissue") {
+                                          if (value.productCategory == "Accessories") {
                                             if(value.plans == 'Sale'){
                                               items.add({
                                                 'name': value.productName,
@@ -748,6 +751,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 'amount': amount.toString(),
                                               });
                                             }
+                                          }else{
+                                            items.add({
+                                              'name': value.productName,
+                                              'type': planType,
+                                              'quantity': value.quantity,
+                                              'rate': rate,
+                                              'amount': amount.toString(),
+                                            });
                                           }
                                         });
                                       }
@@ -919,7 +930,6 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                             itemBuilder: (BuildContext context55,int index) {
                               var productsList = customerData.products.values.toList();
                               var item = productsList[index];
-                              print("Products List: $productsList");
                               return Padding(
                                 padding: const EdgeInsets.only(top: 5),
                                 child: Row(

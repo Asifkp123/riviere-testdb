@@ -453,6 +453,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                             setState(() {
                               searchController.clear();
                               provider.enquiryCustomerBuildingNameCt.clear();
+                              provider.enquiryCustomerBuildingNumberCt.clear();
                               provider.filteredBuildingsList = List.from(provider.buildingsList);
                             });
                           },
@@ -502,7 +503,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setBuildingName(item.buildingName,item.buildingId);
+                                provider.setBuildingName(item.buildingName,item.buildingId,item.buildingNumber);
                               });
                               finish(context);
                             },
@@ -697,10 +698,9 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                             return Expanded(
                               child: InkWell(
                                 onTap: () {
-
                                   if (formKey.currentState!.validate()) {
                                     if (searchController.text.isNotEmpty) {
-                                      provider.setBuildingName(searchController.text,'');
+                                      provider.setBuildingName(searchController.text,'','');
                                       finish(context);
                                       finish(context);
                                     }

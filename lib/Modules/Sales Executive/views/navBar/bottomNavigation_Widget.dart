@@ -112,51 +112,55 @@ class BottomNavigation extends StatelessWidget {
                       ],
                     ),
                     actions: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => NotificationforSalesExecutive(),
-                            ),
-                          );
-                        },
-                        icon: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            const Icon(
-                              Icons.notifications_outlined,
-                              color: blue3F9D, // Replace with your blue color
-                              size: 24,
-                            ),
-                            Positioned(
-                              right: -2,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.all(2),
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
+                      StreamBuilder<int>(
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute),
+                          initialData: 0,
+                          builder: (context47, snapshot) {
+                            int notViewedCount = snapshot.data ?? 0;
+                          return IconButton(
+                            onPressed: () {
+                             callNext(const NotificationforSalesExecutive(), context);
+                             provider.markNotificationsAsViewed(userId);
+                            },
+                            icon: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                const Icon(
+                                  Icons.notifications_outlined,
+                                  color: blue3F9D, // Replace with your blue color
+                                  size: 24,
                                 ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 17,
-                                  minHeight: 17,
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    '3',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
+                                if (notViewedCount > 0)
+                                Positioned(
+                                  right: -2,
+                                  top: -4,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.red,
+                                      shape: BoxShape.circle,
                                     ),
-                                    textAlign: TextAlign.center,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 17,
+                                      minHeight: 17,
+                                    ),
+                                    child:  Center(
+                                      child: Text(
+                                        notViewedCount.toString(),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        }
                       ),
                       IconButton(
                         onPressed: () {
@@ -285,6 +289,7 @@ class BottomNavigation extends StatelessWidget {
                       switch(index){
                         case 0:
                           saleExPro.clearCalenderController();
+                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.selectedRoute);
                           break;
                           case 1:
                             saleExHomePro.notifyDateCt();

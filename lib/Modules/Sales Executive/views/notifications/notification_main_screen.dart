@@ -4,11 +4,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationCompletedOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationPendingOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationTabBar.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../SalesManager/controllers/notificationScreenController.dart';
 import 'notification_completed_for_executive.dart';
@@ -19,6 +21,8 @@ class NotificationforSalesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: AppBar(
@@ -33,57 +37,60 @@ class NotificationforSalesExecutive extends StatelessWidget {
         backgroundColor: whiteFFFF,
         elevation: 0,
       ),
-      body: ListView.builder(
-        padding: EdgeInsets.all(16),
-        itemCount: 3,
-        itemBuilder: (context, index) {
-          return Container(
-            margin: EdgeInsets.only(bottom: 10),
-            padding: EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(8),
+      body: Consumer<SalesExecutiveProvider>(
+        builder: (context32,saleExPro,child) {
+          return saleExPro.notificationsList.isEmpty? Container(
+            height: height/1.7,
+            alignment: Alignment.center,
+            child: Text_Widget(
+              text: "No notifications  found",
+              fontSize: font14,
+              fontweight: wt500,
+              color: Colors.black,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text_Widget(
-                  text: index == 0
-                      ? 'New Message from Manager'
-                      : index == 1
-                          ? 'New Phone Order'
-                          : 'Customer Enquiry',
-                  fontSize: font14,
-                  fontweight: wt600,
-                  color: black0000,
+          ):ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: saleExPro.notificationsList.length,
+            itemBuilder: (context89, index) {
+              var item=saleExPro.notificationsList[index];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                sizedBoxHT10,
-                Text_Widget(
-                  text: index== 0
-                      ? 'You have received a new message from your manager.'
-                      : index == 1
-                          ? 'You have received a new phone order.'
-                          : index == 2
-                              ? 'You have received a new customer enquiry'
-                              : 'Urgent delivery request from Building B.',
-                  fontSize: font14,
-                  color: grey5454,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: item.title,
+                      fontSize: font14,
+                      fontweight: wt600,
+                      color: black0000,
+                    ),
+                    sizedBoxHT10,
+                    Text_Widget(
+                      text: item.description,
+                      fontSize: font14,
+                      color: grey5454,
+                    ),
+                    sizedBoxHT10,
+                    Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text_Widget(
+                        text:outputDateTimeFormat.format(item.addedDate),
+                        fontSize: 10,
+                        fontweight: wt500,
+                        color: grey8585,
+                      ),
+                    ),
+                  ],
                 ),
-                sizedBoxHT10,
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Text_Widget(
-                    text:
-                        '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year} ${DateTime.now().hour > 12 ? DateTime.now().hour - 12 : DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')} ${DateTime.now().hour >= 12 ? 'PM' : 'AM'}',
-                    fontSize: 10,
-                    fontweight: wt500,
-                    color: grey8585,
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           );
-        },
+        }
       ),
     );
   }

@@ -502,13 +502,12 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
 
-
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
       salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
-
       String staffRoute=salesExecutiveRouteList.first;
+      notifyListeners();
       Position? position;
       try {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -540,7 +539,10 @@ userAuthorizedForSE(phoneNumber, context);
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.setHomeFromDate(day);
+                     salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
+                     salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:

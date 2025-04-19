@@ -231,11 +231,14 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                       'amount': amount,
                                     };
 
-                                    agreementItems.add(item);
-                                    if (value.productCategory == "Accessories"&&value.productName!="Riviere Tissue") {
+                                    if (value.productCategory == "Accessories") {
                                       if(value.plans == 'Sale'){
                                         items.add(item);
+                                      }else{
+                                        agreementItems.add(item);
                                       }
+                                    }else{
+                                      items.add(item);
                                     }
                                   });
                                 }
@@ -255,7 +258,6 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 agreementPro.updateIndex(1);
                                 agreementPro.notifyAgreementPdf(true);
                                 double totalAmount = items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-                                print("Total Amount: $totalAmount");
 
                                 callNextReplacement(
                                   AgreementReceiptScreenSE(

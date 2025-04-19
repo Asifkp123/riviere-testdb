@@ -491,7 +491,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                             DataCell(
                                                                               Text(
                                                                                 item['name'],
-                                                                                textAlign: TextAlign.center,
+                                                                                textAlign: TextAlign.start,
                                                                                 style: GoogleFonts.inter(
                                                                                   fontSize: 7.45,
                                                                                   color: Colors.black,
@@ -944,7 +944,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   item['name'],
                                                                   textAlign:
                                                                       TextAlign
-                                                                          .center,
+                                                                          .start,
                                                                   style:
                                                                       GoogleFonts
                                                                           .inter(
@@ -1736,7 +1736,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           DataCell(
                             Text(
                               item['name'],
-                              textAlign: TextAlign.center,
+                              textAlign: TextAlign.start,
                               style: GoogleFonts.inter(
                                 fontSize: 7.45,
                                 color: Colors.black,

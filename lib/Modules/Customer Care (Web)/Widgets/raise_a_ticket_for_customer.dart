@@ -5,9 +5,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AssignCheckBoxForCustomer.dart';
-import '../../Admin(web)/models/adminModels.dart';
+import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
 class RaiseATicketForCustomer extends StatelessWidget {
@@ -21,7 +20,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     // Define a consistent width for form elements
-    const formElementWidth = 800.0; // Adjust as needed for your design
+    const formElementWidth = 800.0;
 
     return AlertDialog(
       backgroundColor: whiteF7F7,
@@ -29,12 +28,12 @@ class RaiseATicketForCustomer extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       content: Container(
-        width: width/2, // Set a consistent width for the dialog content
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), // Consistent padding
+        width: width / 2,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start, // Align children to the start
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
                 child: Text_Widget(
@@ -44,7 +43,42 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   color: black1111,
                 ),
               ),
-              sizedBoxHT10, // Standardized spacing
+              sizedBoxHT10,
+              Text_Widget(
+                text: "Customer Message",
+                fontSize: font11,
+                color: grey5454,
+                fontweight: wt400,
+              ),
+              sizedBoxHT5,
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context, value14, child) {
+                  return SizedBox(
+                    height: height / 14,
+                    width: formElementWidth,
+                    child: TextFormField(
+                      controller: value14.messageController,
+                      decoration: InputDecoration(
+                        hintText: "Customer Message",
+                        hintStyle: TextStyle(
+                          fontSize: font11,
+                          fontWeight: wt400,
+                          color: grey5454,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        filled: true,
+                        fillColor: whiteFFFF,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              sizedBoxHT10,
+
               Text_Widget(
                 text: "Complaint",
                 fontSize: font11,
@@ -52,27 +86,9 @@ class RaiseATicketForCustomer extends StatelessWidget {
                 fontweight: wt400,
               ),
               sizedBoxHT5,
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value199, child) {
-                  return Container(
-                    width: formElementWidth,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: DropDownButton_Widget(
-                      label: 'Select Complaint',
-                      items: value199.complaintCategoryList
-                          .map((ComplaintModel item) => item.complaintName)
-                          .toList(),
-                      onChanged: (String? selectedItem) {
-                        if (selectedItem != null) {
-                          value199.complaintSelection(selectedItem);
-                        }
-                      },
-                    ),
-                  );
-                },
+              SizedBox(
+                width: formElementWidth,
+                child: ComplaintForm(),
               ),
               sizedBoxHT10,
               Text_Widget(
@@ -163,39 +179,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                 },
               ),
               sizedBoxHT10,
-              Text_Widget(
-                text: "Customer Message",
-                fontSize: font11,
-                color: grey5454,
-                fontweight: wt400,
-              ),
-              sizedBoxHT5,
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value14, child) {
-                  return SizedBox(
-                    height: height / 14,
-                    width: formElementWidth,
-                    child: TextFormField(
-                      controller: value14.messageController,
-                      decoration: InputDecoration(
-                        hintText: "Customer Message",
-                        hintStyle: TextStyle(
-                          fontSize: font11,
-                          fontWeight: wt400,
-                          color: grey5454, // Changed to grey for consistency
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        filled: true,
-                        fillColor: whiteFFFF,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      ),
-                    ),
-                  );
-                },
-              ),
+
               sizedBoxHT10,
               Text_Widget(
                 text: "Assign to",
@@ -215,7 +199,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     },
                     child: Container(
                       height: height / 23,
-                      width: formElementWidth / 3 , // Half of form width minus spacing
+                      width: formElementWidth / 3,
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(25),
@@ -233,40 +217,53 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       ),
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () async {
-                      final provider = context.read<CustomerCareWebMainProvider>();
-                      final result = await provider.addTicketToFirestore(
-                        customerId: cusId,
-                        complaintBrief: provider.briefForTicketsController.text,
-                        customerMessage: provider.messageController.text,
-                      );
+                  Consumer<CustomerCareWebMainProvider>(
+                    builder: (context, value10, child) {
+                      return GestureDetector(
+                        onTap: () async {
+                          if (value10.validateForm()) {
+                            final result = await value10.addTicketToFirestore(
+                              customerId: cusId,
+                              complaintBrief: value10.briefForTicketsController.text,
+                              customerMessage: value10.messageController.text,
+                            );
 
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(result.message),
-                          backgroundColor: result.success ? Colors.green : Colors.red,
-                          duration: const Duration(seconds: 2),
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(result.message),
+                                backgroundColor: result.success ? Colors.green : Colors.red,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please Select a complaint"),
+                                backgroundColor: Colors.red,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                        child: Container(
+                          height: height / 23,
+                          width: formElementWidth / 3,
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text: "Submit",
+                              fontSize: font11,
+                              fontweight: wt600,
+                              color: whiteFFFF,
+                            ),
+                          ),
                         ),
                       );
                     },
-                    child: Container(
-                      height: height / 23,
-                      width: formElementWidth / 3 , // Half of form width minus spacing
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Submit",
-                          fontSize: font11,
-                          fontweight: wt600,
-                          color: whiteFFFF,
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),
