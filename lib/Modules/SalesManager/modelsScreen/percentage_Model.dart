@@ -13,7 +13,7 @@ class ProgressBarItem {
 }
 
 
-// building ..
+// building ....
 
 class BuildingModel {
   final String buildingId;
@@ -114,10 +114,10 @@ class CustomerModel {
   final String buildingNameSearch;
   final String buildingNumber;
   final Map<String, dynamic> coupons;
-  final double couponAmount; // Changed to double
+  final double couponAmount;
   final int couponCount;
   final String couponPurchased;
-  final double currentPrize; // Changed to double
+  final double currentPrize;
   final String currentSupplier;
   final int currentWeeklyConsumption;
   final String customerCategory;
@@ -289,6 +289,22 @@ class CustomerModel {
     );
   }
 }
+
+
+class FloorModel {
+  final String name;
+  final List<CustomerModel> customers;
+  final int dsrBottles;
+  bool isExpanded = false;
+
+  FloorModel({
+    required this.name,
+    required this.customers,
+    required this.dsrBottles,
+    this.isExpanded = false,
+  });
+}
+
 
 class PhoneOrderModel {
   final String? id;

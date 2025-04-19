@@ -36,6 +36,8 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
   return InkWell(
     onTap: () {
+
+      managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
       managerProvider.getExecutivesForRoute(routeNumber);
       managerProvider.salesMenForRouteSelect(routeNumber);
       managerProvider.driverForRouteSelect(routeNumber);
