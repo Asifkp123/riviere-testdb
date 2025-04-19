@@ -4197,6 +4197,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       // Now fetch all Sales Executives for these regions
       for (String region in regions) {
+
         final salesExecSnapshot = await FirebaseFirestore.instance
             .collection("STAFF_DETAILS")
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
@@ -4211,7 +4212,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         for (var doc in salesExecSnapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
@@ -4235,6 +4235,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         // Store the sales executives for this region
         regionSalesExecutives[region] = salesExecs;
+
       }
 
       notifyListeners();

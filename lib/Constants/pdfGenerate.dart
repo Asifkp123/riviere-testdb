@@ -404,12 +404,15 @@ class AgreementPDFGenerator {
                     2: const pw.FlexColumnWidth(2),
                     3: const pw.FlexColumnWidth(1),
                   },
-                  headers: ['ITEM', 'SERIAL NUMBER', 'SALE TYPE', 'QTY'],
+                  headers: ['ITEM', 'SALE TYPE','PRICE' ,'QTY','TOTAL'],
                   data: items.map((item) => [
                     item['name'],
-                    '--',
                     item['type'],
+                    item['rate'].toString(),
                     item['quantity'].toString(),
+                    ((item['rate'] is num ? item['rate'].toDouble() : double.tryParse(item['rate'].toString()) ?? 0) *
+                        (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0))
+                        .toStringAsFixed(2),
                   ]).toList(),
                 ),
                 pw.SizedBox(height: 10),

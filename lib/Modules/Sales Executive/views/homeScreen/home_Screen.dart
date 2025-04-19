@@ -68,8 +68,10 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 value.updateTabHome('Enquiries');
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,endDate);
+                                final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(day);
+                                saleExProvider.setHomeToDate(day);
+                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
 
                               },
                             ),
@@ -93,8 +95,10 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 value.updateTabHome('Enquiries');
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,endDate);
+                                final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(day);
+                                saleExProvider.setHomeToDate(day);
+                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
 
                               },
                             ),
@@ -116,11 +120,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 saleExProvider.clearCalenderController();
-                                value.updateTabHome('Enquiries');
+                                value.updateTabHome('Sales');
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,endDate);
+                                final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(day);
+                                saleExProvider.setHomeToDate(day);
+                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
 
                               },
                             ),
@@ -140,11 +146,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 saleExProvider.clearCalenderController();
-                                value.updateTabHome('Enquiries');
+                                value.updateTabHome('Sales');
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,endDate);
+                                final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(day);
+                                saleExProvider.setHomeToDate(day);
+                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
 
                               },
                             ),
@@ -170,7 +178,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+                                final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(now);
+                                saleExProvider.setHomeToDate(now);
                                 saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
 
                               },
@@ -196,7 +206,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+                                final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(now);
+                                saleExProvider.setHomeToDate(now);
                                 saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
                               },
                             ),
@@ -207,61 +219,139 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 );
               }),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal:15),
+              child: Row(
+                children: [
+                  Consumer2<SalesExecutiveProvider,MainProvider>(
+                      builder: (context44, salesExPro, mainPro,child) {
+                        return Expanded(
+                          flex: 1,
+                          child: InkWell(
+                            onTap: (){
+                              selectDateDialogue(
+                                context: context,
+                                lastDate: DateTime.now(),
+                                firstDate: DateTime(2015),
+                                initialDate:DateTime.now() ,
+                                iconColor: blue3F9D,
+                                onDateSelected: (DateTime selectedDate) async {
+                                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                  salesExPro.setHomeFromDate(selectedDate);
+                                  salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.selectedRoute,firstDate,endDate);
+                                },
+                              );
+                            },
+                            child: Container(
+                              height:height/17.5,
+                              // width: width/2.2,/
+                              padding: const EdgeInsets.symmetric(horizontal: 15),
+                              // margin: const EdgeInsets.symmetric(horizontal: 15),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color:whiteFFFF,
+                              ),
+
+                              child:Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(text:salesExPro.homeFromDate.isNotEmpty?salesExPro.homeFromDate:"From Date", fontSize: font13),
+                                  const SizedBox(width: 7,),
+                                  const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                ],
+                              ),
+
+                            ),
+                          ),
+                        );
+                      }
+                  ),
+                sizedBoxWT15,
+                  Consumer2<SalesExecutiveProvider,MainProvider>(
+                      builder: (context44, salesExPro,mainPro, child) {
+                        return Expanded(
+                          flex: 1,
+                          child: InkWell(
+                            onTap: (){
+                              selectDateDialogue(
+                                context: context,
+                                lastDate: DateTime.now(),
+                                firstDate: DateTime(2015),
+                                initialDate:DateTime.now() ,
+                                iconColor: blue3F9D,
+                                onDateSelected: (DateTime selectedDate) async {
+                                  if(salesExPro.homeFromDateTime!=null){
+                                    if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
+                                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                      salesExPro.setHomeToDate(selectedDate);
+                                      salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.selectedRoute,salesExPro.homeFromDateTime,endDate);
+                                    }else{
+                                      showSnackbar(context,"Please select a To Date that is after the From Date");
+                                    }
+                                  }else{
+                                    showSnackbar(context,"Please select from Date");
+                                  }
+
+                                },
+                              );
+                            },
+                            child: Container(
+                              height:height/17.5,
+                              // width: width/2.2,/
+                              padding: const EdgeInsets.symmetric(horizontal: 15),
+                              // margin: const EdgeInsets.symmetric(horizontal: 15),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color:whiteFFFF,
+                              ),
+
+                              child:Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(text:salesExPro.homeToDate.isNotEmpty?salesExPro.homeToDate:"To Date", fontSize: font13),
+                                  const SizedBox(width: 7,),
+                                  const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                ],
+                              ),
+
+                            ),
+                          ),
+                        );
+                      }
+                  ),
+                ],
+              ),
+            ),
+            sizedBoxHT10,
             Consumer<SalesExecutiveProvider>(
               builder: (context58,salesExProvider,child) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 13, left: 13),
-                  child: SizedBox(
-                    height: 50,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            width: salesExProvider.homeSearchController.text.isNotEmpty
-                                ? width * 0.75
-                                : width * 0.56,
-                            child: SearchBar_Widget(
-                              controller: salesExProvider.homeSearchController,
-                              fontSize: 11,
-                              label: "Search Building Name & Customer Name",
-                              length: width / 1.3,
-                              onSubmitted: (text){
-                                salesExProvider.searchEnquiriesList(text);
-                              },
-                              onChanged: (text) {
-                                salesExProvider.searchEnquiriesList(text);
-                              },
-                              suffixIcon: salesExProvider.homeSearchController.text.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(Icons.close),
-                                      onPressed: () {
-                                        salesExProvider.clearTextField();
-                                      },
-                                    )
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT5,
-                        Expanded(
-                          flex: 1,
-                          child: Consumer2<SalesExecutiveProvider,MainProvider>(
-                            builder: (context22,provider,mainPro,child) {
-                              return AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
-                                  child:  CalenderBoxWithDate_Widget(
-                                      iconColor: blue3F9D, userId: userId,regionId:regionId, route:provider.selectedRoute ,enquiryStatus: provider.enquiryStatusName(mainPro.currentTabHome),)
-                                  // Hide when text field is empty
-                                  );
-                            }
-                          ),
-                        ),
-
-                      ],
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    width:width*.94,
+                    child: SearchBar_Widget(
+                      controller: salesExProvider.homeSearchController,
+                      fontSize: 11,
+                      label: "Search by Building, Customer Name, or Phone",
+                      length: width / 1.3,
+                      onSubmitted: (text){
+                        salesExProvider.searchEnquiriesList(text);
+                      },
+                      onChanged: (text) {
+                        salesExProvider.searchEnquiriesList(text);
+                      },
+                      suffixIcon: salesExProvider.homeSearchController.text.isNotEmpty
+                          ? IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          salesExProvider.clearTextField();
+                        },
+                      )
+                          : null,
                     ),
                   ),
                 );
@@ -423,7 +513,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 // provider.fetchPetBottlesAndAccessories(region);
                 provider.fetchPetBottlesAndAccessories(region);
                 provider.fetchLocation(provider.selectedRoute,region);
-                print('clicked');
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
               },

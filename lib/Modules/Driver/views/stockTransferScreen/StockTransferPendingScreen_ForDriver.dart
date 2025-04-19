@@ -120,7 +120,6 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 ? Center(child: Text("Pending list empty"))
                 :
             ListView.separated(
-
               physics: NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               itemCount: value1.filteredLoadedOnlyList.length,

@@ -76,7 +76,6 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
                   Consumer<SalesExecutiveProvider>(
                     builder: (context3,provider,child) {
-                      print("dddddddddddddddd : "+provider.petBottleList.length.toString());
                       return ListView.builder(
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: provider.petBottleList.length,

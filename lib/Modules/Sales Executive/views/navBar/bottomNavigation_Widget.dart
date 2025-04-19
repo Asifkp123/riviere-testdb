@@ -30,7 +30,7 @@ class BottomNavigation extends StatelessWidget {
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(userId:userId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
-      StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,),
+      StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
       VehicleStatusScreen(),
     ];
 
@@ -300,8 +300,8 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
                         case 3:
-                          // saleExPro.fetchStockTransfer();
-                          break;
+                          mainPro.updateStockTransferTab('Pending');
+                          saleExPro.fetchStockTransfer('1743744545116000');
                           break;
                         default:
                           break;
