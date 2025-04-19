@@ -264,7 +264,7 @@ class BottomNavigation extends StatelessWidget {
             ),
             bottomNavigationBar: Container(
               width: 410,
-              height: 70,
+              height: 80,
               decoration: BoxDecoration(
                 color: blue3F9D,
                 boxShadow: [
