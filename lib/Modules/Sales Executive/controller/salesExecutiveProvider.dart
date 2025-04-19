@@ -809,7 +809,10 @@ if(addedType=="Continue"){
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     enquiryMap["NAME_SEARCH"]=enquiryCustomerNameCt.text.toLowerCase();
-    enquiryMap["CUSTOMER_PHONE"]=enquiryCustomerPhoneCt.text;
+    List<String> phoneNumbers = customerPhoneControllers
+        .map((controller) => controller.text.trim()).toList();
+    enquiryMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+    enquiryMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -918,7 +921,10 @@ if(addedType=="Continue"){
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
-      customerMap["CUSTOMER_PHONE"] = enquiryCustomerPhoneCt.text;
+      List<String> phoneNumbers = customerPhoneControllers
+          .map((controller) => controller.text.trim()).toList();
+      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+      customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -1100,7 +1106,10 @@ if(fromWhere == "NEW"){
     }
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
-    enquiryMap["CUSTOMER_PHONE"]=enquiryCustomerPhoneCt.text;
+    List<String> phoneNumbers = customerPhoneControllers
+        .map((controller) => controller.text.trim()).toList();
+    enquiryMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+    enquiryMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -1209,7 +1218,10 @@ if(fromWhere == "NEW"){
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
-      customerMap["CUSTOMER_PHONE"] = enquiryCustomerPhoneCt.text;
+      List<String> phoneNumbers = customerPhoneControllers
+          .map((controller) => controller.text.trim()).toList();
+      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+      customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -1452,6 +1464,12 @@ if(fromWhere == "NEW"){
     isEnquiryLoading = false;
     isExistingCustomer = false;
     isBachelor = false;
+    customerPhoneControllers.clear();
+    for (final controller in customerPhoneControllers) {
+      controller.dispose(); // Dispose each controller
+    }
+    customerPhoneControllers.clear(); // Clear the list
+    customerPhoneControllers.add(TextEditingController());
     enquiryCustomerNameCt.clear();
     enquiryCustomerPhoneCt.clear();
     enquiryCustomerEmailCt.clear();
@@ -4772,6 +4790,18 @@ List<NotificationModelForSe>notificationsList=[];
       });
     }
     await batch.commit();
+  }
+  List<TextEditingController> customerPhoneControllers = [TextEditingController()];
+
+  void addNewPhoneField() {
+    if(customerPhoneControllers.length<5){
+      customerPhoneControllers.add(TextEditingController());
+    }
+notifyListeners();
+  }
+  void removePhoneField(int index) {
+    customerPhoneControllers.removeAt(index);
+    notifyListeners();
   }
 
 }
