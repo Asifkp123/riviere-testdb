@@ -59,7 +59,8 @@ class StockTransferScreen extends StatelessWidget {
                       flex: 1,
                       child: InkWell(
                         onTap: () {
-                          callNext(TransferForSalesExecutives(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                          callNext(TransferForSalesExecutives(addedByPhone:
+                          addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                         child: PrimaryButtonWithIcon_Widget(
                           onPressed: () {},

@@ -431,11 +431,11 @@ class MyApp extends StatelessWidget {
             // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
-            // home: HomeScreenForAdmin(),
+            home: HomeScreenForAdmin(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForStoreManager(),
-            home: SplashScreenForSE(),
+            // home: SplashScreenForSE(),
           );
         });
   }
