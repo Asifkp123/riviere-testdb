@@ -540,6 +540,8 @@ userAuthorizedForSE(phoneNumber, context);
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.setHomeFromDate(day);
+                     salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;

@@ -3461,7 +3461,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     Map<String, dynamic> addNotifications = {
-      "NOTIFICATION_ADDED_BY": "",
+      "NOTIFICATION_ADDED_BY": "ADMIN",
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
@@ -3472,6 +3472,7 @@ class AdminProvider with ChangeNotifier {
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
       "NOTIFICATION_TITLE": notificationTitleController.text.trim(),
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
+      "VIEWED_BY": null,
     };
 
     db

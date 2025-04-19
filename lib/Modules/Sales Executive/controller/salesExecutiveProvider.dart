@@ -3422,6 +3422,14 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     }
     notifyListeners();
   }
+List<NotificationModelForSe>notificationsList=[];
+  fetchNotificationForSalesExecutive(String regionId,String route) async {
+    notificationsList.clear();
+    final QuerySnapshot snapshot = await db.collection("NOTIFICATIONS").where("NOTIFICATION_REGION_ID",isEqualTo:regionId).
+    where("NOTIFICATION_ROUTES",isEqualTo:route).get();
+
+  }
+
 }
 class UpdateButtonState {
   static bool isProcessing = false;
