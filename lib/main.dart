@@ -5,6 +5,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/web_splashscreen.dart';
@@ -141,6 +142,7 @@ void main() async {
   } else {
     await Firebase.initializeApp();
     //sreerag
+    debugPaintSizeEnabled = false;
     FirebaseDatabase.instance.databaseURL =
         "https://riviere-a1ff4-default-rtdb.firebaseio.com";
   }
@@ -426,6 +428,7 @@ class MyApp extends StatelessWidget {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
             home: SplashScreenForSE(),
+            // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(),
             // home: SalesManagerNavBarScreen(addedById: '',addedByName: '',addedByPhone: '',salesmanRegion:'',),
             // home: SplashScreen(),

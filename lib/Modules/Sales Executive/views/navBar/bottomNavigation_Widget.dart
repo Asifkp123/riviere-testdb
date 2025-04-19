@@ -164,11 +164,7 @@ class BottomNavigation extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>  Information_Screen()),
-                          );
+                          callNext(Information_Screen(), context);
                         },
                         icon: const Icon(
                           Icons.info_outline,
