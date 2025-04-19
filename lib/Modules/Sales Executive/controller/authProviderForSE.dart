@@ -543,6 +543,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
+                     salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:

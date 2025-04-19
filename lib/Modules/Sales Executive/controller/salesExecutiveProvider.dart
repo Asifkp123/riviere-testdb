@@ -3423,27 +3423,118 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     notifyListeners();
   }
 List<NotificationModelForSe>notificationsList=[];
-  fetchNotificationForSalesExecutive(String regionId,String route) async {
+  fetchNotificationForSalesExecutive(String regionId, String route) async {
+
     notificationsList.clear();
-    final QuerySnapshot snapshot = await db.collection("NOTIFICATIONS").where("NOTIFICATION_REGION_ID",isEqualTo:regionId).
-    where("NOTIFICATION_ROUTES",isEqualTo:route).get();
-    if(snapshot.docs.isNotEmpty){
-      for(var element in snapshot.docs){
-        Map<dynamic,dynamic>map=element.data() as Map;
-        // notificationsList.add(NotificationModelForSe(
-        //     element.id,
-        //     map["NOTIFICATION_TITLE"]??"",
-        //     map["NOTIFICATION_DESCRIPTION"]??"",
-        //     region,
-        //     regionId,
-        //     routes,
-        //     viewedBy,
-        //     addedBy,
-        //     addedDate));
+    final snapshot = await db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .get();
+    if (snapshot.docs.isNotEmpty) {
+      for (var element in snapshot.docs) {
+        Map<dynamic, dynamic> map = element.data() as Map;
 
+        // Manually check if route exists in NOTIFICATION_ROUTES
+        List<dynamic> routes = [];
+        if (map["NOTIFICATION_ROUTES"] is List) {
+          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+        } else if (map["NOTIFICATION_ROUTES"] != null) {
+          routes = [map["NOTIFICATION_ROUTES"].toString()];
+        }
+
+        if (!routes.contains(route)) continue; // Skip if route not matched
+
+        // Parse other fields
+        List<dynamic> regions = [];
+        if (map["NOTIFICATION_REGION"] is List) {
+          regions = List<String>.from(map["NOTIFICATION_REGION"]);
+        } else if (map["NOTIFICATION_REGION"] != null) {
+          regions = [map["NOTIFICATION_REGION"].toString()];
+        }
+
+        List<dynamic> regionIds = [];
+        if (map["NOTIFICATION_REGION_ID"] is List) {
+          regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+        } else if (map["NOTIFICATION_REGION_ID"] != null) {
+          regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
+        }
+
+        List<dynamic> viewedBy = [];
+        if (map["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(map["VIEWED_BY"]);
+        } else if (map["VIEWED_BY"] != null) {
+          viewedBy = [map["VIEWED_BY"].toString()];
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (map['ADDED_DATE'] != null && map['ADDED_DATE'] is Timestamp) {
+          Timestamp timestamp = map['ADDED_DATE'];
+          addedDate = timestamp.toDate();
+        }
+
+        notificationsList.add(NotificationModelForSe(
+          element.id,
+          map["NOTIFICATION_TITLE"] ?? "",
+          map["NOTIFICATION_DESCRIPTION"] ?? "",
+          regions,
+          regionIds,
+          routes,
+          viewedBy,
+          map["NOTIFICATION_ADDED_BY"] ?? "",
+          addedDate,
+        ));
       }
+      notifyListeners();
+      print("dkkkkkkkkkkkkkkcd : "+notificationsList.length.toString());
     }
+  }
+  Stream<int> getUnreadNotificationsCountForSalesExecutive(String regionId, String route) {
+    return db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .snapshots()
+        .map((snapshot) {
+      int count = 0;
 
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        // Check if route exists in NOTIFICATION_ROUTES
+        List<String> routes = [];
+        if (data["NOTIFICATION_ROUTES"] is List) {
+          routes = List<String>.from(data["NOTIFICATION_ROUTES"]);
+        } else if (data["NOTIFICATION_ROUTES"] != null) {
+          routes = [data["NOTIFICATION_ROUTES"].toString()];
+        }
+
+        // Skip if route not matched
+        if (!routes.contains(route)) continue;
+
+        // Check VIEWED_BY
+        List<String> viewedBy = [];
+        if (data["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(data["VIEWED_BY"]);
+        } else if (data["VIEWED_BY"] != null) {
+          viewedBy = [data["VIEWED_BY"].toString()];
+        }
+
+        if (viewedBy.isEmpty) {
+          count++;
+        }
+      }
+
+      return count;
+    });
+  }
+  Future<void> markNotificationsAsViewed(String userId) async {
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    for (var order in notificationsList) {
+      DocumentReference orderRef =
+      db.collection("NOTIFICATIONS").doc(order.notificationID);
+      batch.update(orderRef, {
+        "VIEWED_BY": FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+      });
+    }
+    await batch.commit();
   }
 
 }
