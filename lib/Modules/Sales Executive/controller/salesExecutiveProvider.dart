@@ -3427,6 +3427,22 @@ List<NotificationModelForSe>notificationsList=[];
     notificationsList.clear();
     final QuerySnapshot snapshot = await db.collection("NOTIFICATIONS").where("NOTIFICATION_REGION_ID",isEqualTo:regionId).
     where("NOTIFICATION_ROUTES",isEqualTo:route).get();
+    if(snapshot.docs.isNotEmpty){
+      for(var element in snapshot.docs){
+        Map<dynamic,dynamic>map=element.data() as Map;
+        // notificationsList.add(NotificationModelForSe(
+        //     element.id,
+        //     map["NOTIFICATION_TITLE"]??"",
+        //     map["NOTIFICATION_DESCRIPTION"]??"",
+        //     region,
+        //     regionId,
+        //     routes,
+        //     viewedBy,
+        //     addedBy,
+        //     addedDate));
+
+      }
+    }
 
   }
 
