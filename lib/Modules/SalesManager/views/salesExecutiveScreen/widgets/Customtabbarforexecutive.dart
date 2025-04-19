@@ -36,9 +36,9 @@ class CustomtabBarExecutive extends StatelessWidget {
         child: Row(
           children: [
             // Tab for "Customers"
-            _buildCategoryTab(context, categoryProvider, "All Customers", '5',
-                selectedCategory, "assets/CustomersNew.png", 3),
-            sizedBoxWT10,
+            // _buildCategoryTab(context, categoryProvider, "All Customers", '5',
+            //     selectedCategory, "assets/CustomersNew.png", 3),
+            // sizedBoxWT10,
 
             // Tab for "Customer Refused"
             _buildCategoryTab(context, categoryProvider, "My Referrals", '2',

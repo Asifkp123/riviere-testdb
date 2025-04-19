@@ -687,9 +687,36 @@ class SalesManagerMainProvider with ChangeNotifier {
 // get saleseExecutiveActive Enquiry.......
 
   List<EnquiryModel> salesExecutiveEnquiryList = [];
+  List<EnquiryModel> filtersalesExecutiveEnquiryList = [];
   bool isDateFilterActive = false;
+  String searchQuerySalesExecutive = '';
+  void searchExecutiveEnquiry(String query,) {
+    searchesQuery = query.toLowerCase().trim();
+    print('Search Query: "$searchesQuery"'); // Debug
 
-  Future<void> getSalesExecutiveEnquiry(String staffId, String status,
+
+
+    print('Full List Length: ${filtersalesExecutiveEnquiryList.length}'); // Debug
+
+    if (searchesQuery.isEmpty) {
+      filtersalesExecutiveEnquiryList = List.from(salesExecutiveEnquiryList);
+    } else {
+      filtersalesExecutiveEnquiryList = salesExecutiveEnquiryList.where((customer) {
+        final nameMatch = (customer.customerName ?? '').toLowerCase().contains(searchQuery);
+        final mobileMatch = (customer.customerPhone ?? '').toLowerCase().contains(searchQuery);
+        final buildingMatch = (customer.buildingName ?? '').toLowerCase().contains(searchQuery);
+        final routeMatch = (customer.route ?? '').toLowerCase().contains(searchQuery);
+
+        print('Customer: ${customer.customerName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
+
+        return nameMatch || mobileMatch || buildingMatch || routeMatch;
+      }).toList();
+    }
+
+    print('Filtered List Length: ${filtersalesExecutiveEnquiryList.length}'); // Debug
+    notifyListeners();
+  }
+  Future<void> getSalesExecutiveEnquiry(String staffId, String status,String region,
       {bool filterByDate = false}) async {
     if (!isDateFilterActive && !filterByDate) {
       await getExecutiveCounts(staffId);
@@ -701,7 +728,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     Query query = FirebaseFirestore.instance
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ENQUIRY_STATUS", isEqualTo: status);
+        .where("ENQUIRY_STATUS", isEqualTo: status)
+        .where("REGION", isEqualTo: region);
 
     QuerySnapshot querySnapshot = await query.get();
 
@@ -781,8 +809,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["BUILDING_ID"] ?? "",
-            map["NAME"] ?? "",
-            map["PHONE"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
             map["CUSTOMER_ID"] ?? "",
             map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
@@ -794,9 +822,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
-            map["BOTTLE_PRICE"] ?? 0,
+            map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,
+
           ));
         }
       }
@@ -811,6 +840,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         followUpCount = isDateFilterActive ? filteredCount : followUpCount;
         print("Follow Count ${followUpCount}");
       }
+      filtersalesExecutiveEnquiryList=salesExecutiveEnquiryList;
     } else {
       // If no records found, set the count to 0
       if (status == "SAVED") {
@@ -850,15 +880,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     // After updating date, refresh the current tab data with the new date filter
     String currentStatus = "SAVED"; // Default to Enquiries tab
-    if (salesExecutiveEnquiryList.isNotEmpty) {
+    if (filtersalesExecutiveEnquiryList.isNotEmpty) {
       // Try to determine which tab is currently active based on the loaded data
-      if (salesExecutiveEnquiryList.first.enquiryStatus == "SALE") {
+      if (filtersalesExecutiveEnquiryList.first.enquiryStatus == "SALE") {
         currentStatus = "SALE";
-      } else if (salesExecutiveEnquiryList.first.enquiryStatus == "FOLLOW_UP") {
+      } else if (filtersalesExecutiveEnquiryList.first.enquiryStatus == "FOLLOW_UP") {
         currentStatus = "FOLLOW_UP";
       }
     }
-    getSalesExecutiveEnquiry("", currentStatus, filterByDate: true);
+    getSalesExecutiveEnquiry("", currentStatus,'', filterByDate: true);
     notifyListeners();
   }
 

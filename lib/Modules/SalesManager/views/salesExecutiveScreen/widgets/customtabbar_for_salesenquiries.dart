@@ -153,13 +153,15 @@ class CustomTabbarForSalesExecutiveEnquiries extends StatefulWidget {
   final int SalesCount;
   final String staffId;
   final int followUpCount;
+  final String staffRegion;
   const CustomTabbarForSalesExecutiveEnquiries(
       {super.key,
         required this.onCategorySelected,
         required this.EnquiriesCount,
         required this.SalesCount,
         required this.staffId,
-        required this.followUpCount});
+        required this.followUpCount,
+        required this.staffRegion});
 
   @override
   State<CustomTabbarForSalesExecutiveEnquiries> createState() => _CustomTabbarForSalesExecutiveEnquiriesState();
@@ -215,7 +217,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                         selectCategory("Enquiries");
                         value.getSalesExecutiveEnquiry(
                             widget.staffId,
-                            "SAVED",
+                            "SAVED",widget.staffRegion,
                           filterByDate: !value.isDateFilterActive,
                         );
                         value.clearSelectedDate();
@@ -234,7 +236,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                           selectCategory("Sales");
                           value.getSalesExecutiveEnquiry(
                               widget.staffId,
-                              "SALE", filterByDate: !value.isDateFilterActive,
+                              "SALE",widget.staffRegion, filterByDate: !value.isDateFilterActive,
                           );
                           value.clearSelectedDate();
 
@@ -252,8 +254,8 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                           selectCategory("Follow-Up");
 
                           value.getSalesExecutiveEnquiry(
-                            widget.staffId, "FOLLOW_UP",
-                            filterByDate: !value.isDateFilterActive,
+                            widget.staffId, "FOLLOW_UP",widget.staffRegion,
+                            filterByDate: !value.isDateFilterActive
                           );
 
 

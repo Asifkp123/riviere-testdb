@@ -323,6 +323,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesManagerMainProvider>(builder: (context48, value, child) {
+      print("Customer Name: ${items.customerName}");
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(
@@ -330,6 +331,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
           children: [
             Column(
               children: [
+
                 Stack(
                   children: [
                     Container(
@@ -404,7 +406,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
                           ),
                           sizedBoxWT5,
                           Text_Widget(
-                            text: "5",
+                            text: items.requiredBottles.toString(),
                             fontSize: font16,
                             color: whiteFFFF,
                             fontweight: wt600,
@@ -439,8 +441,8 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
             Expanded(
               child: Column(
                 children: [
-                  Container(
-                    // width: width / 1.44,
+            Container(
+                     // width: width / 1.44,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: const Color.fromARGB(125, 244, 244, 245),
@@ -451,7 +453,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                            text: items.customerName.toString(),
+                            text: items.customerName,
                             color: black0000,
                             fontweight: wt500,
                             fontSize: font13),
