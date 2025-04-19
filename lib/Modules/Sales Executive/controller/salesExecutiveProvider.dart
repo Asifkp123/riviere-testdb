@@ -2156,9 +2156,10 @@ setLocation(String location){
   notifyListeners();
 }
 /// set building name
-  setBuildingName(String buildingName,String buildingId){
+  setBuildingName(String buildingName,String buildingId,String buildingNo){
     enquiryCustomerBuildingNameCt.text=buildingName;
     enquiryCustomerBuildingIdCt.text=buildingId;
+    enquiryCustomerBuildingNumberCt.text=buildingNo;
     notifyListeners();
   }
   /// set supplier name
