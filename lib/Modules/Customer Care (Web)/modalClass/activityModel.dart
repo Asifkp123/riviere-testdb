@@ -72,6 +72,9 @@ class ActivityModel{
   String calledDate;
   String calledTime;
 
+  String subIssue;
+  String subDetailIssue;
+  String mainIssue;
 
 
 
@@ -144,6 +147,9 @@ class ActivityModel{
       this.calledBy,
       this.calledDate,
       this.calledTime,
+      this.subIssue,
+      this.subDetailIssue,
+      this.mainIssue,
 
 
       );
