@@ -76,14 +76,28 @@ class NotificationforSalesExecutive extends StatelessWidget {
                       color: grey5454,
                     ),
                     sizedBoxHT10,
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text_Widget(
-                        text:outputDateTimeFormat.format(item.addedDate),
-                        fontSize: 10,
-                        fontweight: wt500,
-                        color: grey8585,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Text_Widget(
+                            text:outputDateTimeFormat.format(item.addedDate),
+                            fontSize: 10,
+                            fontweight: wt500,
+                            color: grey8585,
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.bottomRight,
+                          child: Text_Widget(
+                            text:item.addedBy,
+                            fontSize: 10,
+                            fontweight: wt500,
+                            color: blue4E9E,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

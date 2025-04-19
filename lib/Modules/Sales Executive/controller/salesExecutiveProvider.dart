@@ -4545,6 +4545,7 @@ List<NotificationModelForSe>notificationsList=[];
         .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
         .get();
     if (snapshot.docs.isNotEmpty) {
+      notificationsList.clear();
       for (var element in snapshot.docs) {
         Map<dynamic, dynamic> map = element.data() as Map;
 
