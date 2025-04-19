@@ -13,11 +13,13 @@ class BuildingsData {
 
   factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries,List<String> buildingIdsWithYesStatus) {
     // Convert raw data to Enquiry objects
+
     List<EnquiryModel> enquiries =
     rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
     // Organize into buildings and floors
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
     for (var enquiry in enquiries) {
+      print("eleeeeeeeeeee ${enquiry.enquiryId}");
       String building = enquiry.buildingName;
       String floor = enquiry.floor;
 

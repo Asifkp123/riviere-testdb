@@ -152,6 +152,7 @@ class EnquiryModel {
 
   // Factory Constructor to create an object from a Map
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
+    print("jdnchdcnusdybufv "+map["CUSTOMER_ID"] ?? "",);
     return EnquiryModel(
       map["ENQUIRY_ID"] ?? "",
       map["CUSTOMER_CATEGORY"] ?? "",
