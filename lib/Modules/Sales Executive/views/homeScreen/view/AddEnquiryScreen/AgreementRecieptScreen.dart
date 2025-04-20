@@ -409,25 +409,6 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                               DataColumn(
                                                                 label: Text(
-                                                                  "SALE TYPE",
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                  style:
-                                                                      GoogleFonts
-                                                                          .inter(
-                                                                    fontSize: 8,
-                                                                    color: Colors
-                                                                        .black,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w600,
-                                                                  ),
-                                                                  maxLines: 1,
-                                                                ),
-                                                              ),
-                                                              DataColumn(
-                                                                label: Text(
                                                                   "PRICE",
                                                                   textAlign:
                                                                       TextAlign
@@ -494,18 +475,6 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                                 textAlign: TextAlign.start,
                                                                                 style: GoogleFonts.inter(
                                                                                   fontSize: 7.45,
-                                                                                  color: Colors.black,
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                ),
-                                                                                maxLines: 1,
-                                                                              ),
-                                                                            ),
-                                                                            DataCell(
-                                                                              Text(
-                                                                                item['type'],
-                                                                                textAlign: TextAlign.center,
-                                                                                style: GoogleFonts.inter(
-                                                                                  fontSize: 7,
                                                                                   color: Colors.black,
                                                                                   fontWeight: FontWeight.w500,
                                                                                 ),
@@ -583,7 +552,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   ),
                                                                   TextSpan(
                                                                     text:
-                                                                        ":     ",
+                                                                        ": ",
                                                                     style: GoogleFonts
                                                                         .inter(
                                                                       fontSize:
@@ -597,7 +566,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   ),
                                                                   TextSpan(
                                                                     text:
-                                                                        "AED ${totalAmount.toStringAsFixed(2)}",
+                                                                        "${totalAmount.toStringAsFixed(2)} AED",
                                                                     style: GoogleFonts
                                                                         .inter(
                                                                       fontSize:
@@ -1074,7 +1043,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                         ),
                                                         TextSpan(
                                                           text:
-                                                              "AED ${totalAmount.toStringAsFixed(2)}",
+                                                              "${totalAmount.toStringAsFixed(2)} AED",
                                                           style:
                                                               GoogleFonts.inter(
                                                             fontSize: 9,
@@ -1191,7 +1160,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     salesExecutive: customerData.serviceDay,
                                     paymentType: customerData.paymentType.join(", ").toUpperCase(),
                                     items: agreementItems,
-                                    totalAmount: totalAmount,
+                                    totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
                                     route: customerData.route,
                                     billid: docId,
                                     region: customerData.region, context: context,
@@ -1237,13 +1206,17 @@ class AgreementReceiptScreenSE extends StatelessWidget {
               ),
               sizedBoxWT10,
               Expanded(
-                child: Consumer<SalesManProvider>(
-                  builder: (context34,salesmanPro,child) {
+                child: Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                  builder: (context34,salesmanPro,salesExPro,child) {
                     return PrimaryButton_Widget(
                       text: "Home",
                       onPressed: () async {
                         final userData = await salesmanPro.getUserData();
                         if (userData["job_role"] == "Sales Executive") {
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          salesExPro.fetchEnquiries(userId,"SAVED",regionId,salesExPro.selectedRoute,firstDate,endDate);
                           pushAndRemoveUntil(
                               BottomNavigation(
                                 userId: userId,
@@ -1498,8 +1471,14 @@ class ServiceAgreementContainer extends StatelessWidget {
               ],
             ),
             sizedBoxHT10,
-            SizedBox(
+            Container(
               width: double.infinity,
+              padding: const EdgeInsets.all(1),
+              decoration: BoxDecoration(
+                  borderRadius:
+                  BorderRadius.circular(5),
+                  border:
+                  Border.all(color: grey.shade300)),
               child:Consumer<SalesManProvider>(
                   builder: (context, salesManPro, child) {
                     // List<SalesTableItem> tableItems = [];
@@ -1643,176 +1622,245 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (items.isEmpty) {
                       return const SizedBox.shrink();
                     }
-                    return DataTable(
-                      columnSpacing: 10,
-                      horizontalMargin: 3,
-                      dataRowMinHeight: 7,
-                      dataRowMaxHeight: 18,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: Colors.grey.shade200)
-                      ),
-                      headingRowColor: MaterialStateColor.resolveWith(
-                            (states) => whiteFFFF,
-                      ),
-                      dividerThickness: 0.7,
-                      showBottomBorder: true,
-                      headingRowHeight: 20,
-                      columns: <DataColumn>[
-                        DataColumn(
-                          label: Text(
-                            "ITEM",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 8,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
+                    return Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: DataTable(
+                            columnSpacing: 20,
+                            horizontalMargin: 3,
+                            dataRowMinHeight: 7,
+                            dataRowMaxHeight: 18,
+                            headingRowColor:
+                            MaterialStateColor
+                                .resolveWith(
+                                  (states) => whiteFFFF,
                             ),
+                            dividerThickness: 1.01,
+                            showBottomBorder: true,
+                            headingRowHeight: 20,
+                            columns: <DataColumn>[
+                              DataColumn(
+                                label: Text(
+                                  "ITEM",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 8,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              // DataColumn(
+                              //   label: Text(
+                              //     "SERIAL NUMBER",
+                              //     textAlign: TextAlign.center,
+                              //     style: GoogleFonts.inter(
+                              //       fontSize: 8,
+                              //       color: Colors.black,
+                              //       fontWeight: FontWeight.w600,
+                              //     ),
+                              //     maxLines: 1,
+                              //   ),
+                              // ),
+                              DataColumn(
+                                label: Text(
+                                  "SALE TYPE",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 8,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                              DataColumn(
+                                label: Text(
+                                  "PRICE",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 8,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                              DataColumn(
+                                label: Text(
+                                  "QTY",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 8,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                              DataColumn(
+                                label: Text(
+                                  "TOTAL",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 8,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ],
+                            rows: items.map((item) => DataRow(
+                              cells: [
+                                DataCell(
+                                  Text(
+                                    item['name'],
+                                    textAlign: TextAlign.start,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 7.45,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ),
+                                // DataCell(
+                                //   Text(
+                                //     '--',
+                                //     textAlign: TextAlign.center,
+                                //     style: GoogleFonts.inter(
+                                //       fontSize: 7,
+                                //       color: Colors.black,
+                                //       fontWeight: FontWeight.w500,
+                                //     ),
+                                //     maxLines: 1,
+                                //   ),
+                                // ),
+                                DataCell(
+                                  Text(
+                                    item['type'],
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 7,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ),
+                                DataCell(
+                                  Text(
+                                    item['rate'].toString(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 7,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ),
+                                DataCell(
+                                  Text(
+                                    item['quantity'].toString(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 7,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ),
+                                DataCell(
+                                  Text(
+                                    ((item['rate'] is num ? item['rate'].toDouble() : double.tryParse(item['rate'].toString()) ?? 0) *
+                                        (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0))
+                                        .toStringAsFixed(2),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 7,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ),
+                              ],
+                            )).toList(),
                           ),
                         ),
-                        // DataColumn(
-                        //   label: Text(
-                        //     "SERIAL NUMBER",
-                        //     textAlign: TextAlign.center,
-                        //     style: GoogleFonts.inter(
-                        //       fontSize: 8,
-                        //       color: Colors.black,
-                        //       fontWeight: FontWeight.w600,
-                        //     ),
-                        //     maxLines: 1,
-                        //   ),
-                        // ),
-                        DataColumn(
-                          label: Text(
-                            "SALE TYPE",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 8,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
+                        sizedBoxHT5,
+                        Padding(
+                          padding:
+                          const EdgeInsets
+                              .only(right: 8),
+                          child: Row(
+                            mainAxisAlignment:
+                            MainAxisAlignment
+                                .end,
+                            children: [
+                              RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text:
+                                      "Total Amount",
+                                      style: GoogleFonts
+                                          .inter(
+                                        fontSize:
+                                        9,
+                                        color: Colors
+                                            .black,
+                                        fontWeight:
+                                        FontWeight
+                                            .w600,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text:
+                                      ": ",
+                                      style: GoogleFonts
+                                          .inter(
+                                        fontSize:
+                                        9,
+                                        color: Colors
+                                            .black,
+                                        fontWeight:
+                                        FontWeight
+                                            .w600,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text:
+                                      "${items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0).toStringAsFixed(2)} AED",
+                                      style: GoogleFonts
+                                          .inter(
+                                        fontSize:
+                                        9,
+                                        color: Colors
+                                            .black,
+                                        fontWeight:
+                                        FontWeight
+                                            .w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
                           ),
                         ),
-                        DataColumn(
-                          label: Text(
-                            "PRICE",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 8,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            "QTY",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 8,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            "TOTAL",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 8,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
+                        sizedBoxHT5,
                       ],
-                      rows: items.map((item) => DataRow(
-                        cells: [
-                          DataCell(
-                            Text(
-                              item['name'],
-                              textAlign: TextAlign.start,
-                              style: GoogleFonts.inter(
-                                fontSize: 7.45,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          // DataCell(
-                          //   Text(
-                          //     '--',
-                          //     textAlign: TextAlign.center,
-                          //     style: GoogleFonts.inter(
-                          //       fontSize: 7,
-                          //       color: Colors.black,
-                          //       fontWeight: FontWeight.w500,
-                          //     ),
-                          //     maxLines: 1,
-                          //   ),
-                          // ),
-                          DataCell(
-                            Text(
-                              item['type'],
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              item['rate'].toString(),
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              item['quantity'].toString(),
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              ((item['rate'] is num ? item['rate'].toDouble() : double.tryParse(item['rate'].toString()) ?? 0) *
-                                  (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0))
-                                  .toStringAsFixed(2),
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                        ],
-                      )).toList(),
                     );
+
                   }
               ),
             ),
+
             // SizedBox(
             //   width: double.infinity,
             //   child:Consumer<
