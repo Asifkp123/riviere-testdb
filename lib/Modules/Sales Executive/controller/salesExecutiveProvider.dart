@@ -1427,6 +1427,9 @@ if(fromWhere == "NEW"){
     enquiryBuildingLocationLatitude = customerDetails.latitude;
     enquiryBuildingLocationLongitude = customerDetails.longitude;
     selectedRoute = customerDetails.route;
+    customerPhoneControllers = customerDetails.customerPhoneNumbers
+        .map<TextEditingController>((phone) => TextEditingController(text: phone.toString()))
+        .toList();
     if (customerDetails.followUpDate != null) {
       enquiryFollowUpDate = customerDetails.followUpDate!;
       enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(customerDetails.followUpDate!);
