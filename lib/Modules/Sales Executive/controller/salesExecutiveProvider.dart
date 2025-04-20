@@ -1023,7 +1023,7 @@ if(addedType=="Continue"){
         enquiryCustomerBuildingNameCt.text,
         enquiryCustomerBuildingIdCt.text,
         enquiryCustomerNameCt.text,
-        enquiryCustomerPhoneCt.text,
+        phoneNumbers.first,
         customerId,
         route,
         enquiryCustomerBuildingNumberCt.text,
@@ -1875,6 +1875,14 @@ if(fromWhere == "NEW"){
   void followupPickDate(BuildContext context,var initialDate) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
       initialDate: initialDate,
       firstDate:initialDate,
       lastDate: DateTime(2101),
