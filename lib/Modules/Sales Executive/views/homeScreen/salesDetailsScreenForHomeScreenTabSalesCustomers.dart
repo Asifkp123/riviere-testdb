@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -572,83 +573,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     ),
                                   ):
                                   InkWell(
-                                    onTap: () async {
-                                      if (provider.isDownloading) {
-                                        showCustomSnackBar(context);
-                                        return; // Exit if already processing
-                                      }
-                                      provider.downloadLoaderOn();
-                                      List<Map<String, dynamic>> items = [];
-                                      final bottle = customerData.fiveGallonBottle;
-                                      if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice);
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Deposit',
-                                          'quantity':customerData.fiveGallonBottle.deposit,
-                                          'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
-                                          'amount': depositAmount.toString(),
-                                        });
-                                      }
-
-                                      if (bottle.facility != 0) {
-                                        const facilityAmount = 0.0;
-                                        items.add({
-                                          'name': 'Five Gallon Bottle',
-                                          'type': 'Facility',
-                                          'quantity':customerData.fiveGallonBottle.facility,
-                                          'rate': '0.0',
-                                          'amount': facilityAmount.toString(),
-                                        });
-                                      }
-                                      if(customerData.products.isNotEmpty){
-                                        customerData.products.forEach((key, value) {
-                                          final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                          final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
-                                          final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-
-                                          if(value.productCategory=="Accessories"){
-                                            if(value.plans != 'Sale'){
-                                              items.add({
-                                                'name': value.productName,
-                                                'type': planType,
-                                                'quantity': value.quantity,
-                                                'rate': rate,
-                                                'amount': amount.toString(),
-                                              });
-                                            }
-                                          }
-                                        });
-                                      }
-
-                                      double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
-                                      final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
-                                          customerName: customerData.customerName,
-                                          address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                          buildingName: ' ${customerData.buildingName}',
-                                          buildingNumber: ' ${customerData.buildingNumber}',
-                                          floorNumber: ' ${customerData.floor}',
-                                          roomNumber: ' ${customerData.roomNumber}',
-                                          phone: customerData.customerPhone,
-                                          email: customerData.email,
-                                          refNo:customerData.customerId,
-                                          date: provider.outputDateFormat.format(customerData.createdAt!),
-                                          serviceDay:customerData.serviceDay,
-                                          salesExecutive:customerData.serviceDay ,
-                                          paymentType:customerData.paymentType.join(','),
-                                          items: items,
-                                          totalAmount:totalAmount,
-                                          route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region,context: context
-                                      );
-
-                                      // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
-                                      var random = Random();
-                                      int randomNumber = random.nextInt(99);
-                                      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
-                                      // provider.downloadLoaderOff();
-
-
-                                    },
+                                    onTap: () => _handleShareAgreement(context, provider, customerData),
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                                       decoration: BoxDecoration(
@@ -1008,6 +933,101 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
         ),
       ),
     );
+  }
+  Future<void> _handleShareAgreement(
+      BuildContext context,
+      SalesExecutiveProvider provider,
+      CustomerDetailsModel customerData,
+      ) async {
+    if (provider.isDownloading) {
+      showCustomSnackBar(context);
+      return;
+    }
+
+    provider.downloadLoaderOn();
+
+    try {
+      // Build items list
+      List<Map<String, dynamic>> items = [];
+      final bottle = customerData.fiveGallonBottle;
+
+      // Five Gallon Bottle Deposit
+      if (bottle.deposit != 0) {
+        final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
+        items.add({
+          'name': 'Five Gallon Bottle',
+          'type': 'Deposit',
+          'quantity': bottle.deposit,
+          'rate': (provider.fiveGallonBottlePrice + provider.waterPrice).toString(),
+          'amount': depositAmount.toString(),
+        });
+      }
+
+      // Five Gallon Bottle Facility
+      if (bottle.facility != 0) {
+        items.add({
+          'name': 'Five Gallon Bottle',
+          'type': 'Facility',
+          'quantity': bottle.facility,
+          'rate': '0.0',
+          'amount': '0.0',
+        });
+      }
+
+      // Accessories
+      customerData.products.forEach((key, value) {
+        if (value.productCategory == "Accessories" && value.plans != 'Sale') {
+          final planType = value.plans ?? 'Sale';
+          final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
+          final rate = planType == 'Facility' ? '0.0' : value.price.toString();
+
+          items.add({
+            'name': value.productName,
+            'type': planType,
+            'quantity': value.quantity,
+            'rate': rate,
+            'amount': amount.toString(),
+          });
+        }
+      });
+
+      // Calculate total amount
+      double totalAmount = items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
+
+      // Generate PDF
+      final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
+        customerName: customerData.customerName,
+        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName}, ${customerData.buildingNumber},',
+        buildingName: customerData.buildingName,
+        buildingNumber: customerData.buildingNumber,
+        floorNumber: customerData.floor,
+        roomNumber: customerData.roomNumber,
+        phone: customerData.customerPhone,
+        email: customerData.email,
+        refNo: customerData.customerId,
+        date: provider.outputDateFormat.format(customerData.createdAt!),
+        serviceDay: customerData.serviceDay,
+        salesExecutive: customerData.serviceDay,
+        paymentType: customerData.paymentType.join(','),
+        items: items,
+        totalAmount: totalAmount,
+        route: customerData.route,
+        billid: customerData.customerId.substring(2),
+        region: customerData.region,
+        context: context,
+      );
+
+      // Share the PDF
+      final randomNumber = Random().nextInt(99);
+      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
+      );
+    } finally {
+      provider.downloadLoaderOff();
+    }
   }
 }
 
