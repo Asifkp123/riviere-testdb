@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../modalClass/customerSearch.dart';
+
 class HomeScreenProviderForCC with ChangeNotifier {
   String selectedStatus = 'Active'; // Initial selected value
 
@@ -302,9 +304,6 @@ class HomeScreenProviderForCC with ChangeNotifier {
       print("Error fetching profile details: $e");
     }
   }
-  Future<void> clearFirebaseCache() async {
-    await FirebaseFirestore.instance.terminate();
-    await FirebaseFirestore.instance.clearPersistence();
-  }
+
 
 }

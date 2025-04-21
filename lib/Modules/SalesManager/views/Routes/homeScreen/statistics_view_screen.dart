@@ -1,37 +1,56 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/route_details_screen.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 
-Widget statisticsViewScreen(BuildContext context ,String addedById,String addedByName,String addedByPhone,String addedRegion){
-  List<String> allColumns = ['Route', 'Monday', 'Tuesday', 'Wednesday','Thursday','Friday','Saturday','Sunday'];
-  List<List<String>> allRows = [
-    ['01', '125','89', '90','80','90','80','89'],
-    ['02', '60', '50', '20','50','80','90','89'],
-    ['03', '40', '60', '85','50','40','80','89'],
-    ['04', '89', '89', '89','89','89','89','89'],
-    ['05', '89', '89', '89','89','89','89','89'],
-    ['06', '89', '89', '89','89','89','89','89'],
-    ['07', '89', '89', '89','89','89','89','89'],
-    ['08', '89', '89', '89','89','89','89','89'],
-    ['09', '89', '89', '89','89','89','89','89'],
-    ['10', '89', '89', '89','89','89','89','89'],
-    ['11', '89', '89', '89','89','89','89','89'],
-    ['12', '89', '89', '89','89','89','89','89'],
+Widget statisticsViewScreen(BuildContext context, String addedById,
+    String addedByName, String addedByPhone, String addedRegion) {
+  final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+  List<String> allColumns = [
+    'Route', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Sat'
   ];
+
+  List<List<String>> allRows = managerProvider.filteredRoutesForListing.map((route) {
+    String routeNumber = route['ROUTE_NO'] ??
+        route['ROUTE_NUMBER'] ??
+        route['ROUTE_NO_NUMBER'] ??
+        "";
+
+    Map<String, int> counts = managerProvider.routeCustomerCounts[routeNumber] ?? {
+      'Sun': 0,
+      'Mon': 0,
+      'Tue': 0,
+      'Wed': 0,
+      'Thu': 0,
+      'Sat': 0
+    };
+
+    return [
+      routeNumber,
+      '${counts['Sun'] ?? 0}',
+      '${counts['Mon'] ?? 0}',
+      '${counts['Tue'] ?? 0}',
+      '${counts['Wed'] ?? 0}',
+      '${counts['Thu'] ?? 0}',
+      '${counts['Sat'] ?? 0}',
+    ];
+  }).toList();
 
   return SingleChildScrollView(
     child: Column(
       children: [
-        _buildDataTable(allColumns, allRows,context),
+        _buildDataTable(allColumns, allRows, context,addedById,addedByName,addedByPhone,addedRegion),
       ],
     ),
   );
 }
+
 
 List<DataRow> buildDataRows(List<List<String>> rowData) {
   return rowData.map((row) {
@@ -62,23 +81,41 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
     );
   }).toList();
 }
-Widget _buildDataTable(List<String> columns, List<List<String>> rows,BuildContext context) {
+Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, BuildContext context,String addedById,
+    String addedByName, String addedByPhone, String addedRegion) {
+  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
       dividerThickness: 0,
       border: TableBorder.all(color: whiteF7F7),
       columns: buildDataColumns(columns),
-      rows: List.generate(rows.length, (index) {
+      rows: List.generate(routenumber.length, (index) {
         Color rowColor = index.isEven ? whiteFFFF : whiteF4F4;
+        String routeNumber = routenumber[index][0]; // First column is route number
         return DataRow(
           color: WidgetStateProperty.resolveWith((states) => rowColor),
-          cells: rows[index].map((cellData) {
+          cells: routenumber[index].map((cellData) {
             return DataCell(
               GestureDetector(
-                onTap: (){
+                onTap: () {
+                  print("test gggggggggggggg0");
+                  managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
+                  managerProvider.getExecutivesForRoute(routeNumber);
+                  managerProvider.salesMenForRouteSelect(routeNumber);
+                  managerProvider.driverForRouteSelect(routeNumber);
+                  managerProvider.fetchBuildingsForRoute(routeNumber);
 
-                  callNext( RouteDetailsScreen(addedById: '', addedByName: '', addedByPhone: '',addedRegion: '',routeNumber: '',), context);
+                  callNext(
+                    RouteDetailsScreen(
+                      addedById: addedById,
+                      addedByName: addedByName,
+                      addedByPhone: addedByPhone,
+                      addedRegion: addedRegion,
+                      routeNumber: routeNumber,
+                    ),
+                    context,
+                  );
                 },
                 child: Text_Widget(
                   text: cellData,
@@ -93,3 +130,5 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows,BuildContex
     ),
   );
 }
+
+

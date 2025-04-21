@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:convert';
+import 'dart:math';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -20,6 +22,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 
 
@@ -43,6 +46,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // getAllProducts();
     // fetchTicketImage();
+    initRecentSearches();
+
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -2171,6 +2176,43 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   //   return null; // Return null on error
   //   // }
   // }
+  void initRecentSearches() {
+    loadRecentSearches();
+  }
+  // Save recent searches to shared preferences
+  Future<void> saveRecentSearches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<Map<String, dynamic>> jsonList =
+    recentSearches.map((search) => search.toJson()).toList();
+    await prefs.setString('recent_searches', jsonEncode(jsonList));
+  }
+
+// Load recent searches from shared preferences
+  Future<void> loadRecentSearches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? searchesJson = prefs.getString('recent_searches');
+
+    if (searchesJson != null) {
+      final List<dynamic> jsonList = jsonDecode(searchesJson);
+      recentSearches = jsonList
+          .map((json) => CustomerSearch.fromJson(json))
+          .toList();
+      notifyListeners();
+    }
+  }
+
+  void removeRecentSearch(int index) {
+    recentSearches.removeAt(index);
+    saveRecentSearches();  // Save after removing
+    notifyListeners();
+  }
+
+  List<CustomerSearch> recentSearches = [];
+  List<Map<String, dynamic>> _customerData = [];
+  String errorMessage = '';
+  Map<String, dynamic>? customerDetails;
+
+  List<Map<String, dynamic>> get customerData => _customerData;
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
   //   try {
   //     print("Fetchinghjikbolp");
@@ -2233,6 +2275,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //       // If you need to add it to a list (assuming customerDataList is accessible here)
   //       customerDataList.add(customer);
+  //       // 🔽 Add to recentSearches
+  //       CustomerSearch search = CustomerSearch(
+  //         customer.customerId,
+  //         customer.customerName,
+  //         customer.customerPhone,
+  //         customer.customerRegion,
+  //         customer.customerMainRoad,
+  //         customer.customerBuildingName,
+  //         customer.customerBuildingNumber.toString(),
+  //         customer.customerRoute,
+  //         customer.customerFloor.toString(),
+  //         customer.customerRoomNo.toString(),
+  //         customer.customerDeliveryDay
+  //
+  //       );
+  //
+  //       // Add to start of the list (most recent first)
+  //       recentSearches.insert(0, search);
+  //
+  //       // Remove duplicates by CUSTOMER_ID (optional)
+  //       final seen = <String>{};
+  //       recentSearches = recentSearches.where((entry) => seen.add(entry.custId)).toList();
+  //
+  //       // Keep only latest 3
+  //       if (recentSearches.length > 3) {
+  //         recentSearches = recentSearches.sublist(0, 3);
+  //       }
+  //       // Save to shared prefs
+  //       await saveRecentSearches();
+  //
   //
   //       notifyListeners();
   //       return {
@@ -2254,14 +2326,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     return null; // Return null on error
   //   }
   // }
-
-  List<Map<String, dynamic>> _customerData = [];
-  String errorMessage = '';
-  Map<String, dynamic>? customerDetails;
-
-  List<Map<String, dynamic>> get customerData => _customerData;
-
-  TextEditingController searchControllerForSearch = TextEditingController();
+  //
 
   Future<List<Map<String, dynamic>>?> fetchCustomerDetails(
       String phoneNumber) async {
@@ -2339,7 +2404,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null;
     }
   }
-
 
   int _selectedIndexForNewStructure = 0;
 
