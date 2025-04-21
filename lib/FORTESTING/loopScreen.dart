@@ -19,30 +19,55 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(1); // Initialize here
+    enquiriesData = generateBulkData(99); // Initialize here
+
   }
 
+  List<String> customerNames = [
+    "Ayaan Khan", "Zain Malik", "Ali Rehman", "Fatima Ahmad", "Noor Khan",
+    "Imran Malik", "Ayesha Shah", "Hasan Ali", "Mariam Begum", "Omar Siddiqui",
+    "Sara Khan", "Khalid Farooq", "Sumayya Ali", "Ahmed Tariq", "Laila Zafar",
+    "Usman Shaikh", "Hina Khan", "Bilal Sheikh", "Zainab Shah", "Abdul Rahman",
+    "Raheel Iqbal", "Hafsa Ahmed", "Abdul Ghaffar", "Sana Tariq", "Ibrahim Shahid",
+    "Nadia Iqbal", "Tariq Jameel", "Yasmin Khan", "Sami Malik", "Bilal Ahmed",
+    "Rida Hassan", "Farhan Qureshi", "Salma Bashir",
+    "Aarav Patel", "Aadhya Sharma", "Arjun Gupta", "Priya Mehta", "Rohit Yadav",
+    "Sneha Joshi", "Krishna Reddy", "Diya Verma", "Ananya Desai", "Rishi Kumar",
+    "Lakshmi Iyer", "Om Prakash", "Shruti Singh", "Vivek Joshi", "Neha Rathi",
+    "Nikhil Sharma", "Pooja Agarwal", "Sanjay Chauhan", "Radhika Rao", "Vishal Patel",
+    "Sakshi Gupta", "Abhishek Pandey", "Aarti Sharma", "Manish Kumar", "Simran Kapoor",
+    "Akash Jain", "Shreya Gupta", "Vikram Reddy", "Kajal Deshmukh", "Tarun Bhat",
+    "Meera Gupta", "Karan Soni", "Charulata Singh",
+    "John Smith", "Mary Johnson", "Michael Brown", "Sarah Davis", "David Wilson",
+    "Emma Taylor", "James Anderson", "Olivia Thomas", "Daniel Martinez", "Sophia Robinson",
+    "Robert Clark", "Emily Harris", "William Lewis", "Ava Walker", "Christopher Hall",
+    "Lily Allen", "Matthew Young", "Grace Scott", "Joshua Green", "Hannah Adams",
+    "Benjamin Baker", "Abigail Nelson", "Jack King", "Chloe Wright", "Samuel Harris",
+    "Zoe Carter", "Nathan Mitchell", "Audrey Campbell", "Owen Reed", "Rachel Morgan",
+    "Thomas Bennett", "Isabella Brooks", "Ryan Foster", "Elizabeth Simmons"
+  ];
   List<Map<String, dynamic>> generateBulkData(int count) {
     List<Map<String, dynamic>> data = [];
+
     for (int i = 1; i <= count; i++) {
       int timestamp = DateTime.now().millisecondsSinceEpoch + i; // Ensure unique ID
       data.add({
         "ENQUIRY_ID": "EN$timestamp",
         "CUSTOMER_ID": "CT$timestamp",
-        "CUSTOMER_NAME": "User $i",
+        "CUSTOMER_NAME": customerNames[i],
         "CUSTOMER_PHONE": "12345678${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
         "BACHELOR": i % 2 == 0 ? "YES" : "NO",
-        "EXISTING_CUSTOMER": i % 3 == 0 ? "YES" : "NO",
+        "EXISTING_CUSTOMER": "NO",
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
-        "BUILDING_NAME": "Building ${["A", "B", "C", "D", "E","F","G","H","I"][i % 5]}",
-        "BUILDING_ID": ["B1743056515783992_98","B1743056515784265_99","B1743056515783729_97","B1743056515783432_96","B1743056515782279_95","B1743056515781347_94","B1743056515781085_93"][i % 5],
-        "BUILDING_NUMBER": "$i" + "01",
+        "BUILDING_NAME": ["The Index Tower", "World Trade Centre", "Gevora Hotel", "Almas Tower", "Burj Al Arab","JW Marriott Marquis Dubai","One Za'abeel","Marina Pinnacle","The Torch"][i % 5],
+        "BUILDING_ID": ["B1743056515783992_98","B1743056515784265_99","B1743056515783729_97","B1743056515783432_96","B1743056515782279_95","B1743056515781347_94","B1743056515781085_92","B1743056515780237_90","B1743056515779968_89"][i % 5],
+        "BUILDING_NUMBER": "$i" "01",
         "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer
         "DSR_BOTTLES": i % 5 + 1,  // Store as integer
         "FLOOR": (i % 2 + 1).toString(),
-        "ROOM_NUMBER": "$i" + "01",
+        "ROOM_NUMBER": "$i" "01",
         "ENQUIRY_STATUS": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
           "RECENTLY_ADDED": 'YES',
@@ -74,11 +99,11 @@ class _LoopScreenState extends State<LoopScreen> {
         context,
         enquiriesData,
         '106', // Pass your current route
-        'Abu Dhabi', // Pass your current region
-        '1739871723728000', // Pass your current region ID
+        'Dubai', // Pass your current region
+        'R1739871714485000', // Pass your current region ID
         'Fasil', // Pass the logged-in user's name
         '1740480391667', // Pass the logged-in user's ID
-        '8590022047', // Pass the logged-in user's phone
+        '9846123123', // Pass the logged-in user's phone
         'SALESMAN', // Replace with logged-in user's type
       );
 
@@ -95,6 +120,20 @@ class _LoopScreenState extends State<LoopScreen> {
         ),
       );
     }
+  }
+  void deleteCustomers1() async {
+    FirebaseFirestore firestore = FirebaseFirestore.instance;
+    await firestore.collection('CUSTOMERS').where("CUSTOMER_ID", isGreaterThanOrEqualTo: "CT1744779292374").
+    where("CUSTOMER_ID", isLessThanOrEqualTo: "CT1745056049949").get().then((value) async {
+      if(value.docs.isNotEmpty){
+        for(var element in value.docs){
+          print('element docs count');
+           await firestore.collection('CUSTOMERS').doc(element.id).delete();
+          
+        }
+      }
+      
+    });
   }
 
   void addStaffToFirestore() async {
@@ -437,6 +476,7 @@ class _LoopScreenState extends State<LoopScreen> {
               ),
               // onPressed: deleteCustomers,
               onPressed: importPredefinedData,
+              // onPressed: deleteCustomers1,
               // onPressed: (){
               //   List<String> dubaiBuildings = [
               //     "Burj Khalifa",
@@ -526,9 +566,10 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       // Add some Pet Bottles  (simulating the selected ones)
       if (Random().nextBool()) {
-        productsMap["500ml Water Bottle"] = {
-          'NAME': "500ml Water Bottle",
-          'PRICE': 1.5,
+        productsMap["330 ML x 24 Pcs"] = {
+          'NAME': "330 ML x 24 Pcs",
+          'PRODUCT_ID': "1744691094342",
+          'PRICE': 10,
           'QUANTITY': Random().nextInt(10) + 1,
           'PLAN': "Sale",
           'CATEGORY': "Pet Bottles",
@@ -536,9 +577,10 @@ Future<void> bulkAddEnquiriesToFirestore(
       }
 
       if (Random().nextBool()) {
-        productsMap["1L Water Bottle"] = {
-          'NAME': "1L Water Bottle",
-          'PRICE': 2.5,
+        productsMap["220 ml x 1 CARTON"] = {
+          'NAME': "220 ml x 1 CARTON",
+          'PRODUCT_ID': "1744691424788",
+          'PRICE': 10,
           'QUANTITY': Random().nextInt(8) + 1,
           'PLAN': "Sale",
           'CATEGORY': "Pet Bottles",
@@ -549,9 +591,9 @@ Future<void> bulkAddEnquiriesToFirestore(
       if (Random().nextBool()) {
         productsMap["Mini Water Dispenser"] = {
           'NAME': "Mini Water Dispenser",
-          'PRODUCT_ID': "1741511666858",
-          'PRICE': 75.0,
-          'QUANTITY': 1,
+          'PRODUCT_ID': "1744692376653",
+          'PRICE': 30,
+          'QUANTITY': Random().nextInt(5) + 1,
           'PLAN': "Sale",
           'CATEGORY': "Accessories",
         };
@@ -560,74 +602,74 @@ Future<void> bulkAddEnquiriesToFirestore(
       if (Random().nextBool()) {
         productsMap["Manual Pump"] = {
           'NAME': "Manual Pump",
-          'PRODUCT_ID': "1741511612486",
+          'PRODUCT_ID': "1744692910461",
           'PRICE': 15.0,
-          'QUANTITY': Random().nextInt(2) + 1,
+          'QUANTITY': Random().nextInt(3) + 1,
           'PLAN': "Facility",
           'CATEGORY': "Accessories",
         };
       }
       if (Random().nextBool()) {
-        productsMap["Hot & Cool Dispenser"] = {
-          'NAME': "Hot & Cool Dispenser",
-          'PRODUCT_ID': "1739006945144",
-          'PRICE': 15.0,
+        productsMap["Hot & cool dispenser"] = {
+          'NAME': "Hot & cool dispenser",
+          'PRODUCT_ID': "1744692690298",
+          'PRICE': 350,
           'QUANTITY': Random().nextInt(2) + 1,
           'PLAN': "Facility",
           'CATEGORY': "Accessories",
         };
       }
       // Create coupons map with sample data
-      Map<String, dynamic> couponMap = {};
-      List<Map<String, dynamic>> simulatedCoupons = [];
-
-      // Add some coupons (simulating the selected ones)
-      if (Random().nextBool()) {
-        simulatedCoupons.add({
-          'COUPON_ID': "CP${1000 + Random().nextInt(1000)}",
-          'NAME': "5L Free Water",
-          'PRICE': 25.0,
-          'OFFER_PRICE': 20.0,
-          'REGION': currentRegion,
-          'SYMBOL': "%",
-          'OFFER': "20% OFF",
-          'OFFER_PERCENTAGE': 20.0,
-          'isSelected': true,
-        });
-      }
-
-      if (Random().nextBool()) {
-        simulatedCoupons.add({
-          'COUPON_ID': "CP${2000 + Random().nextInt(1000)}",
-          'NAME': "Buy 3 Get 1 Free",
-          'PRICE': 30.0,
-          'OFFER_PRICE': 30.0,
-          'REGION': currentRegion,
-          'SYMBOL': "FREE",
-          'OFFER': "1 FREE",
-          'OFFER_PERCENTAGE': 0.0,
-          'isSelected': true,
-        });
-      }
-
-      // Process selected coupons
-      for (var coupon in simulatedCoupons) {
-        couponMap[coupon['NAME']] = {
-          'COUPON_ID': coupon['COUPON_ID'],
-          'NAME': coupon['NAME'],
-          'PRICE': coupon['PRICE'],
-          'OFFER_PRICE': coupon['OFFER_PRICE'],
-          'REGION': coupon['REGION'],
-          'SYMBOL': coupon['SYMBOL'],
-          'OFFER': coupon['OFFER'],
-          'OFFER_PERCENTAGE': coupon['OFFER_PERCENTAGE'].toString(),
-        };
-      }
-
-      // Calculate coupon totals
-      double couponsTotal = simulatedCoupons
-          .map((item) => item['PRICE'] as double)
-          .fold(0.0, (total, price) => total + price);
+      // Map<String, dynamic> couponMap = {};
+      // List<Map<String, dynamic>> simulatedCoupons = [];
+      //
+      // // Add some coupons (simulating the selected ones)
+      // if (Random().nextBool()) {
+      //   simulatedCoupons.add({
+      //     'COUPON_ID': "CP${1000 + Random().nextInt(1000)}",
+      //     'NAME': "5L Free Water",
+      //     'PRICE': 25.0,
+      //     'OFFER_PRICE': 20.0,
+      //     'REGION': currentRegion,
+      //     'SYMBOL': "%",
+      //     'OFFER': "20% OFF",
+      //     'OFFER_PERCENTAGE': 20.0,
+      //     'isSelected': true,
+      //   });
+      // }
+      //
+      // if (Random().nextBool()) {
+      //   simulatedCoupons.add({
+      //     'COUPON_ID': "CP${2000 + Random().nextInt(1000)}",
+      //     'NAME': "Buy 3 Get 1 Free",
+      //     'PRICE': 30.0,
+      //     'OFFER_PRICE': 30.0,
+      //     'REGION': currentRegion,
+      //     'SYMBOL': "FREE",
+      //     'OFFER': "1 FREE",
+      //     'OFFER_PERCENTAGE': 0.0,
+      //     'isSelected': true,
+      //   });
+      // }
+      //
+      // // Process selected coupons
+      // for (var coupon in simulatedCoupons) {
+      //   couponMap[coupon['NAME']] = {
+      //     'COUPON_ID': coupon['COUPON_ID'],
+      //     'NAME': coupon['NAME'],
+      //     'PRICE': coupon['PRICE'],
+      //     'OFFER_PRICE': coupon['OFFER_PRICE'],
+      //     'REGION': coupon['REGION'],
+      //     'SYMBOL': coupon['SYMBOL'],
+      //     'OFFER': coupon['OFFER'],
+      //     'OFFER_PERCENTAGE': coupon['OFFER_PERCENTAGE'].toString(),
+      //   };
+      // }
+      //
+      // // Calculate coupon totals
+      // double couponsTotal = simulatedCoupons
+      //     .map((item) => item['PRICE'] as double)
+      //     .fold(0.0, (total, price) => total + price);
 
       // Add all the calculated data to the enquiry map
       Map<String, dynamic> updatedEnquiry = {
@@ -640,10 +682,10 @@ Future<void> bulkAddEnquiriesToFirestore(
           "DEPOSIT_PRICE": fiveGallonBottlePrice,
           "FACILITY_PRICE": waterPrice,
         },
-        "COUPON_PURCHASED": simulatedCoupons.isNotEmpty ? "YES" : "NO",
-        "COUPON_AMOUNT": couponsTotal,
-        "COUPON_COUNT": simulatedCoupons.length,
-        "COUPONS": couponMap,
+        // "COUPON_PURCHASED": simulatedCoupons.isNotEmpty ? "YES" : "NO",
+        // "COUPON_AMOUNT": couponsTotal,
+        // "COUPON_COUNT": simulatedCoupons.length,
+        // "COUPONS": couponMap,
         "PRODUCTS": productsMap,
       };
 

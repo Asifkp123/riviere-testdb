@@ -216,19 +216,19 @@ class StockTransferPending_Screen extends StatelessWidget {
                           }).toList(),
                         ),
                         sizedBoxHT5,
-                        PrimaryButton_Widget(
-                          text: 'Approve',
-                          backgroundColor: blue8ED0,
-                          width: width / 1.25,
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
-                              },
-                            );
-                          },
-                        ),
+                        // PrimaryButton_Widget(
+                        //   text: 'Approve',
+                        //   backgroundColor: blue8ED0,
+                        //   width: width / 1.25,
+                        //   onPressed: () {
+                        //     showDialog(
+                        //       context: context,
+                        //       builder: (context) {
+                        //         return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
+                        //       },
+                        //     );
+                        //   },
+                        // ),
                       ],
                     ),
                   ):

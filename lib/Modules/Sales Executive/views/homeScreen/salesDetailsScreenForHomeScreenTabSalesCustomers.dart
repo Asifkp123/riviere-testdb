@@ -606,14 +606,17 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                           final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                           final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
+
                                           if(value.productCategory=="Accessories"){
-                                            items.add({
-                                              'name': value.productName,
-                                              'type': planType,
-                                              'quantity': value.quantity,
-                                              'rate': rate,
-                                              'amount': amount.toString(),
-                                            });
+                                            if(value.plans != 'Sale'){
+                                              items.add({
+                                                'name': value.productName,
+                                                'type': planType,
+                                                'quantity': value.quantity,
+                                                'rate': rate,
+                                                'amount': amount.toString(),
+                                              });
+                                            }
                                           }
                                         });
                                       }
@@ -722,7 +725,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                                       final bottle = customerData.fiveGallonBottle;
                                       final totalCount = bottle.deposit + bottle.facility;
-                                      final totalWaterPrice =  provider.waterPrice*(bottle.deposit+totalCount);
+                                      final totalWaterPrice =  provider.waterPrice*totalCount;
                                       items.add({
                                         'name': 'Water Price',
                                         'type': 'Sale',
@@ -738,7 +741,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                           final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
 
-                                          if (value.productCategory == "Accessories"&&value.productName!="Riviere Tissue") {
+                                          if (value.productCategory == "Accessories") {
                                             if(value.plans == 'Sale'){
                                               items.add({
                                                 'name': value.productName,
@@ -748,6 +751,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 'amount': amount.toString(),
                                               });
                                             }
+                                          }else{
+                                            items.add({
+                                              'name': value.productName,
+                                              'type': planType,
+                                              'quantity': value.quantity,
+                                              'rate': rate,
+                                              'amount': amount.toString(),
+                                            });
                                           }
                                         });
                                       }
@@ -777,7 +788,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                                       var random = Random();
                                       int randomNumber = random.nextInt(99);
-                                      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+                                      await Printing.sharePdf(bytes: pdfBytes, filename: 'Invoice$randomNumber.pdf');
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
@@ -919,7 +930,6 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                             itemBuilder: (BuildContext context55,int index) {
                               var productsList = customerData.products.values.toList();
                               var item = productsList[index];
-                              print("Products List: $productsList");
                               return Padding(
                                 padding: const EdgeInsets.only(top: 5),
                                 child: Row(

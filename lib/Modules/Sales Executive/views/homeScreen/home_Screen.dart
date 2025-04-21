@@ -26,8 +26,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    int phoneOrderCount = 10;
-    bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
