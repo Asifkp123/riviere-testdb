@@ -5295,7 +5295,7 @@ class DriverProvider with ChangeNotifier {
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
       // await getDamageData();
       print("Before fetch: $_totalDamagedCount");
-      await fetchDamageData();
+      await getDamageData();
       print("After fetch: $_totalDamagedCount");
 
       loadingFiveGallonBottleController.clear();
