@@ -130,7 +130,6 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                       showCursor: true,
                       onChanged: (String pin) async {
                         if(pin.length==6){
-                          print("jdsybcubsybyu :$docId  $customerId");
                           showCustomBottomSheetAndNavigate(context);
                           // salesmanPro.verifyNewAgreement(context);
                           if(fromWhere=="EnquiryDetails") {

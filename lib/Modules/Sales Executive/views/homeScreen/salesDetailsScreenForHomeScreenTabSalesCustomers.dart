@@ -725,7 +725,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                                       final bottle = customerData.fiveGallonBottle;
                                       final totalCount = bottle.deposit + bottle.facility;
-                                      final totalWaterPrice =  provider.waterPrice*(bottle.deposit+totalCount);
+                                      final totalWaterPrice =  provider.waterPrice*totalCount;
                                       items.add({
                                         'name': 'Water Price',
                                         'type': 'Sale',
@@ -788,7 +788,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                                       var random = Random();
                                       int randomNumber = random.nextInt(99);
-                                      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+                                      await Printing.sharePdf(bytes: pdfBytes, filename: 'Invoice$randomNumber.pdf');
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),

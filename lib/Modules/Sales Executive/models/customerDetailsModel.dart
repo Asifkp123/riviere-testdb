@@ -12,6 +12,7 @@ class CustomerDetailsModel {
   final String customerId;
   final String customerName;
   final String customerPhone;
+  final List<dynamic> customerPhoneNumbers;
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
@@ -69,6 +70,7 @@ class CustomerDetailsModel {
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
+    required this.customerPhoneNumbers,
     this.addedById,
     this.addedByType,
     this.addedByPhone,
@@ -132,6 +134,7 @@ class CustomerDetailsModel {
       customerId: order.customerId,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
+      customerPhoneNumbers: [],
       regionId: order.region,  // Using region as regionId
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
@@ -163,6 +166,7 @@ class CustomerDetailsModel {
       customerId: 'CUST-0012345',
       customerName: 'Ahmed Al Mansouri',
       customerPhone: '+97150123456',
+      customerPhoneNumbers: [],
       classification: 'Residence Customer',
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
@@ -259,6 +263,7 @@ class CustomerDetailsModel {
     String? customerId,
     String? name,
     String? phone,
+    List<dynamic>? customerPhoneNumbers,
     String? classification,
     String? isBachelor,
     String? isExistingCustomer,
@@ -319,6 +324,7 @@ class CustomerDetailsModel {
       customerId: customerId ?? this.customerId,
       customerName: name ?? this.customerName,
       customerPhone: phone ?? this.customerPhone,
+      customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
       classification: classification ?? this.classification,
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
@@ -433,6 +439,7 @@ class CustomerDetailsModel {
       customerId: customerId,
       customerName: customerName,
       customerPhone: customerPhone,
+      customerPhoneNumbers: customerPhoneNumbers,
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
@@ -566,6 +573,7 @@ class CustomerDetailsModel {
       customerId: map['CUSTOMER_ID']?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ??"",
+      customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ??[],
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
@@ -641,6 +649,7 @@ class CustomerDetailsModel {
       'CUSTOMER_ID': customerId,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
