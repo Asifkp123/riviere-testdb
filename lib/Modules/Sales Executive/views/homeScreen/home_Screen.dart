@@ -200,6 +200,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               onPressed: () {
 
                                 saleExProvider.clearCalenderController();
+                                saleExProvider.setFollowupNotRequired(false);
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
