@@ -100,6 +100,7 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                   ),
                   child: InkWell(
                     onTap: (){
+                      finish(context);
                       addNewLocationBottomSheet(context,route,region,formKey);
                     },
                     child: Row(
@@ -452,6 +453,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                             setState(() {
                               searchController.clear();
                               provider.enquiryCustomerBuildingNameCt.clear();
+                              provider.enquiryCustomerBuildingNumberCt.clear();
                               provider.filteredBuildingsList = List.from(provider.buildingsList);
                             });
                           },
@@ -471,7 +473,9 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                   ),
                   child: InkWell(
                     onTap: (){
+                      finish(context);
                       addNewBuildingBottomSheet(context,route,region,formKey);
+
                     },
                     child: Row(
                       children: [
@@ -499,7 +503,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setBuildingName(item.buildingName,item.buildingId);
+                                provider.setBuildingName(item.buildingName,item.buildingId,item.buildingNumber);
                               });
                               finish(context);
                             },
@@ -694,10 +698,9 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                             return Expanded(
                               child: InkWell(
                                 onTap: () {
-
                                   if (formKey.currentState!.validate()) {
                                     if (searchController.text.isNotEmpty) {
-                                      provider.setBuildingName(searchController.text,'');
+                                      provider.setBuildingName(searchController.text,'','');
                                       finish(context);
                                       finish(context);
                                     }
@@ -829,6 +832,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                   ),
                   child: InkWell(
                     onTap: (){
+                      finish(context);
                       addNewSupplierBottomSheet(context,route,region,formKey);
                     },
                     child: Row(

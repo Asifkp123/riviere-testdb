@@ -808,49 +808,75 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(const ServiceAgreementScreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 13),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/agreement.png",
-                              scale: 3.6,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  Consumer<MainProvider>(
+                      builder: (context, mainpro, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () async {
+                              // Set the date range for the full day
+                              DateTime now = DateTime.now();
+                              DateTime firstDate = DateTime(now.year, now.month, now.day);
+                              DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+                              // Optionally, fetch data before navigation
+                              await mainpro.fetchServiceAgreementsForSalesManager(
+                                addedRegion,
+                                mainpro.selectedCategory.toUpperCase(),
+                                firstDate,
+                                endDate,
+                              );
+
+                              // Navigate to ServiceAgreementScreen
+                              callNext(
+                                ServiceAgreementScreen(
+                                  userId: addedById,
+                                  userPhone: addedByPhone,
+                                  userName: addedByName,
+                                  userRegion: addedRegion,
+                                ),
+                                context,
+                              );
+                            },
+                          child: Container(
+                            width: width / 2.25,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 13),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("102",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Service Agreements",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/agreement.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text("102",
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("Service Agreements",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }
                   ),
                   const SizedBox(
                     width: 13,

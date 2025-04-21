@@ -1,13 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../modalClass/modalClass.dart';
 
 class SalesmanProvider_SalesManager with ChangeNotifier {
   //salesmen homescreen
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   /// customer home screen tabs
   String _selectedSalesMenCategory = "Pending";
   String get selectedSalesMenCategory => _selectedSalesMenCategory;
@@ -53,7 +55,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
     notifyListeners(); // Notify the UI of the change
   }
 
-  String _selectedForsalesExeCustCategory = "All Customers"; // Default value
+  String _selectedForsalesExeCustCategory = "My Referrals"; // Default value
 
   String get selectedForsalesExeCustCategory =>
       _selectedForsalesExeCustCategory;
@@ -382,6 +384,72 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
   void salesManagerToDate(DateTime? date) {
     selectedToDateSalesManager = date;
     notifyListeners();
+  }
+  double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  List<CustomerDetailsSalesManager> customersRefferalListSalesManager = [];
+  Future<void> getCustomersDetailsReferralsSalesManager(String addedRegion, String addedName, String addedType) async {
+    try {
+      var snapshot = await db
+          .collection("CUSTOMERS")
+          .orderBy("CUSTOMER_ID", descending: true)
+          .where('REGION', isEqualTo: addedRegion)
+          .where('ADDED_BY_NAME', isEqualTo: addedName)
+          .where('ADDED_ADMIN_TYPE', isEqualTo: addedType)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        print("Found ${snapshot.docs.length} customers.");
+      ;
+        customersRefferalListSalesManager.clear();
+
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+          print("Customer: ${data["CUSTOMER_NAME"]}, Phone: ${data["CUSTOMER_PHONE"]}");
+          customersRefferalListSalesManager.add(CustomerDetailsSalesManager(
+            customerId: data["CUSTOMER_ID"],
+            customerCategoryName: data["CUSTOMER_CATEGORY"],
+            customerCategoryId: data["CUSTOMER_CATEGORY_ID"],
+            customerRoute: data["ROUTE"],
+            customerName: data["CUSTOMER_NAME"],
+            customerBachelor: data["BACHELOR"],
+            existingCustomer: data["EXISTING_CUSTOMER"],
+            customerMobileNumber: data["CUSTOMER_PHONE"],
+            customerWhatsappNumber: data["WHATSAPP_NUMBER"],
+            customerEmail: data["EMAIL"],
+            customerLocation: data["LOCATION"],
+            customerBuildingName: data["BUILDING_NAME"],
+            customerBuildingNumber: data["BUILDING_NUMBER"],
+            customerDeliveryDate: data["DELIVERY_DATE"],
+            customerFloorNumber: data["FLOOR"],
+            customerRoomNumber: data["ROOM"],
+            customerBuildingLocation: data["BUILDING_LOCATION"],
+            customerLatitude: _parseDouble(data["LATITUDE"]) ?? 0.0,
+            customerLongitude: _parseDouble(data["LONGITUDE"]) ?? 0.0,
+            customerStreetName: data["STREET_NAME"],
+            customerMainRoad: data["MAIN_RODE"],
+            customerLandmark: data["LANDMARK"],
+            companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
+            authorityName: data["AUTHORITY_NAME"],
+            designation: data["DESIGNATION"],
+            shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
+          ));
+
+        }
+
+        notifyListeners();
+      } else {
+        print("No customers found for the given criteria.");
+      }
+    } catch (e) {
+      print("Error fetching customers: ${e.toString()}");
+    }
   }
 
   ///for route

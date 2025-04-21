@@ -183,16 +183,17 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
-                                                  // carePro.transferData();
-                                                var result =   await carePro.fetchCustomerDetails(carePro.searchController.text);
-                                                if (result != null && carePro.customerDetails != null) {
-                                                  String? region = result['REGION']; // Extract region from result
-                                                  String? cusID = result['CUSTOMER_ID']; // Extract region from result
+                                                  var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text);
+                                                  if (customers != null) {
+                                                    String? region = customers.first['REGION']; // Use first customer's region
+                                                    String? cusID = customers.first['CUSTOMER_ID'];
                                                   carePro.getAllProducts(region);
                                                   callNext(
                                                     ExistingCustomer_Details(
                                                       customer: cusID!,
-                                                      region: region!, // Pass the extracted region
+                                                      region: region!,
+                                                      customers:customers ,
+
                                                     ),
                                                     context,
                                                   );

@@ -826,6 +826,20 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
 
+      String subIssue = "";
+      if (map["SUB_ISSUE"] != null) {
+        subIssue = map["SUB_ISSUE"] ?? "-";
+      }
+      String subDetaiIssue = "";
+      if (map["SUB_DETAILS_ISSUE"] != null) {
+        subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
+      }
+
+      String mainIssue = "";
+      if (map["MAIN_ISSUE"] != null) {
+        mainIssue = map["MAIN_ISSUE"] ?? "-";
+      }
+
       pendingTaskList.add(ActivityModel(
 
           startSerialNumber + i, // Correct serial number calculation
@@ -890,7 +904,10 @@ class PendingTasksProvider with ChangeNotifier {
           calledStatus,
           calledBy,
           calledDate,
-          calledTime
+          calledTime,
+          subIssue,
+          subDetaiIssue,
+          mainIssue
 
 
       ));
@@ -1344,7 +1361,7 @@ class PendingTasksProvider with ChangeNotifier {
     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
     print("Doc ID: $docId");
-    final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+      final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
 
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14

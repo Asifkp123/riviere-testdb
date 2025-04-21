@@ -41,6 +41,7 @@ class SalesManProvider extends ChangeNotifier{
      String? route =  prefs.getString('route');
      String? region =   prefs.getString('region');
      String? regionId = prefs.getString('regionId');
+     String? jobRole = prefs.getString('job_role');
 
      return {
        'userId': userId,
@@ -49,6 +50,7 @@ class SalesManProvider extends ChangeNotifier{
        'route': route,
        'region': region,
        'regionId': regionId,
+       'job_role': jobRole,
      };
    }
 
@@ -823,10 +825,10 @@ bool customerDetailsLoading=false;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
   phoneMap["DND_STATUS"]=customerData.dndStatus;
   phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
-  await db.collection("PHONE_ORDERS").doc(key).set({
-    ...phoneMap,
-    "VIEWED_BY": null,
-  });
+  phoneMap["CALLED_STATUS"]="Pending";
+
+  await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
+  await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
 notifyListeners();
 }
    Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
@@ -1336,6 +1338,14 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
+       await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+         "PHONE_ORDER_STATUS":"COMPLETED",
+         "COMPLETED_BY_DATE":DateTime.now(),
+         "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+         "COMPLETED_BY_ID":userData["userId"] ?? "",
+         "COMPLETED_BY_NAME":userData["userName"] ?? "",
+         "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+
 
        salesMap["CASH"] = 0.0;
        salesMap["CREDIT"] = 0.0;

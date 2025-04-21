@@ -14,7 +14,8 @@ import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/inactive_CustomerDetails.dart';
 
 class CustomerNotReachable extends StatelessWidget {
-  const CustomerNotReachable({super.key});
+  final VoidCallback onTap;
+   CustomerNotReachable({super.key,required this.onTap});
 
   @override
   Widget build(BuildContext context) {

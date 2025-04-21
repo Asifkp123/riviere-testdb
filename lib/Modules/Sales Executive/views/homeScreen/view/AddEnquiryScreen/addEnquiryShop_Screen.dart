@@ -103,64 +103,145 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ],
           ),
 
-          Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
-              return TextFormField_Widget(
-                controller: provider.enquiryCustomerPhoneCt,
-                showMandatoryIcon: true,
-                title: "Shop Mobile Number",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
-                ],
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your phone number';
-                  } else if (value.length != 10) {
-                    return 'Phone number must be 10 digits long';
-                  }
-                  return null;
-                },
-              );
-            }
-          ),
+          // Consumer<SalesExecutiveProvider>(
+          //     builder: (context12,provider,child) {
+          //     return TextFormField_Widget(
+          //       controller: provider.enquiryCustomerPhoneCt,
+          //       showMandatoryIcon: true,
+          //       title: "Shop Mobile Number",
+          //       keyboardType: TextInputType.phone,
+          //       inputFormatters: [
+          //         FilteringTextInputFormatter.digitsOnly,
+          //         LengthLimitingTextInputFormatter(10),
+          //       ],
+          //       validator: (value) {
+          //         if (value == null || value.isEmpty) {
+          //           return 'Please enter your phone number';
+          //         } else if (value.length != 10) {
+          //           return 'Phone number must be 10 digits long';
+          //         }
+          //         return null;
+          //       },
+          //     );
+          //   }
+          // ),
+
+          // Consumer<SalesExecutiveProvider>(
+          //   builder: (context12, value, child) {
+          //     return Row(
+          //       children: [
+          //         Transform.scale(
+          //           scale: 0.9,
+          //           child: Checkbox(
+          //             value: value.isSameAsMobile,
+          //             onChanged: (bool? value1) {
+          //               value.toggleSameAsMobile(value1!);
+          //             },
+          //             shape: RoundedRectangleBorder(
+          //               borderRadius: BorderRadius.circular(
+          //                   4.0), // Optional, for rounded edges
+          //             ),
+          //             activeColor: blue3F9D, // Color when selected
+          //             checkColor: Colors.white, // Color of the checkmark
+          //             side: const BorderSide(
+          //                 color: grey9F9F), // Border color when unselected
+          //           ),
+          //         ),
+          //         Text('WhatsApp number same as above',
+          //             style: GoogleFonts.poppins(
+          //                 textStyle: TextStyle(
+          //                   color: black0000,
+          //                   fontWeight: wt500,
+          //                   fontSize: font12,
+          //                 ))),
+          //       ],
+          //     );
+          //   },
+          // ),
+
 
           Consumer<SalesExecutiveProvider>(
-            builder: (context12, value, child) {
-              return Row(
-                children: [
-                  Transform.scale(
-                    scale: 0.9,
-                    child: Checkbox(
-                      value: value.isSameAsMobile,
-                      onChanged: (bool? value1) {
-                        value.toggleSameAsMobile(value1!);
-                      },
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                            4.0), // Optional, for rounded edges
+              builder: (context12,provider,child) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: TextFormField_Widget(
+                        controller:provider.customerPhoneControllers[0],
+                        showMandatoryIcon: true,
+                        title: "Shop Mobile Number 1",
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your phone number';
+                          } else if (value.length != 10) {
+                            return 'Phone number must be 10 digits long';
+                          }
+                          return null;
+                        },
                       ),
-                      activeColor: blue3F9D, // Color when selected
-                      checkColor: Colors.white, // Color of the checkmark
-                      side: const BorderSide(
-                          color: grey9F9F), // Border color when unselected
                     ),
-                  ),
-                  Text('WhatsApp number same as above',
-                      style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
-                ],
-              );
-            },
+                    const SizedBox(width: 15,),
+                    CircleAvatar(
+                      backgroundColor: Colors.white,
+                      child: IconButton(
+                        icon: const Icon(Icons.add),
+                        onPressed: provider.addNewPhoneField,
+                      ),
+                    ),
+                  ],
+                );
+              }
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.customerPhoneControllers.length - 1,
+                  itemBuilder: (context, index) {
+                    final realIndex = index + 1;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextFormField_Widget(
+                            controller: provider.customerPhoneControllers[realIndex],
+                            showMandatoryIcon: true,
+                            title: "Shop Mobile Number ${realIndex + 1}",
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your phone number';
+                              } else if (value.length != 10) {
+                                return 'Phone number must be 10 digits long';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => provider.removePhoneField(realIndex),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              }
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context58, value, child) {
-                return !value.isSameAsMobile?
+                return
                 TextFormField_Widget(
                   controller:value.enquiryCustomerWhatsappCt,
                   title: "WhatsApp Number",
@@ -178,7 +259,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     }
                     return null;
                   },
-                ):const SizedBox();
+                );
               }),
           Consumer<SalesExecutiveProvider>(
               builder: (context12,provider,child) {
@@ -498,242 +579,402 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 );
               }
           ),
-
           const SizedBox(
-            height: 10,
-          ),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Consumer<SalesExecutiveProvider>(
-                    builder: (context34,value4,child) {
-                      return TextFormField2_Widget(
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        keyboardType: TextInputType.number,
-                        controller:value4. enquiryCustomerRequiredBottleCt,
-                        showMandatoryIcon: true,
-                        title: "Required Bottles",
-                        onChanged: (String value){
-                          value4.fetchBottlePriceCalculation(value);
-                        },
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Bottle Count';
-                          }
-                          int? bottleCount = int.tryParse(value);
-                          if (bottleCount == null || bottleCount <= 0) {
-                            return 'Please enter a valid number greater than zero';
-                          }
-                          return null;
-                        },
-                      );
-                    }
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context55,saleExPro,child) {
-                            return Text(
-                              "Bottle Price (${saleExPro.waterPrice} AED)",
-                              style: GoogleFonts.poppins(
-                                  textStyle: TextStyle(
-                                      color: grey5454,
-                                      fontSize: font13,
-                                      fontWeight: wt400)),
-                            );
-                          }
-                      ),
-                      sizedBoxHT10,
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context55,saleExPro,child) {
-                            return Text(
-                              '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
-                              style: GoogleFonts.poppins(
-                                  textStyle: TextStyle(
-                                      color: black0000,
-                                      fontSize: font13,
-                                      fontWeight: wt400)),
-                            );
-                          }
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          // Consumer<SalesExecutiveProvider>(
-          //     builder: (context12,provider,child) {
-          //       return TextFormField_Widget(
-          //         controller:provider.enquiryCustomerNoOfDispenserCt ,
-          //         showMandatoryIcon: false,
-          //         title: "Number of Dispenser ",
-          //         keyboardType: TextInputType.phone,
-          //         inputFormatters: [
-          //           FilteringTextInputFormatter.digitsOnly,
-          //           LengthLimitingTextInputFormatter(6),
-          //         ],
-          //         validator: (value) {
-          //           // if (value == null || value.isEmpty) {
-          //           //   return 'Please enter your Route';
-          //           // }
-          //           return null;
-          //         },
-          //       );
-          //     }
-          // ),
-
-          const SizedBox(
-            height: 10,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 16.0),
-            child: Row(
-              children: [
-                Text(
-                  "Follow Up Date",
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: grey5454,
-                          fontSize: font13,
-                          fontWeight: wt400)),
-                ),
-                sizedBoxWT3,
-                Text(
-                  ' *',
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: red04700,
-                          fontSize: font13,
-                          fontWeight: wt400)),
-                )
-              ],
-            ),
-          ),
-          const SizedBox(
-            height: 2,
+            height: 15,
           ),
           Consumer<SalesExecutiveProvider>(
-              builder: (context23,provider,child) {
-                return  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,);
-              }
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.only(
-              left: 16.0,
-            ),
-            height: height / 18.7,
-            width: width / 1,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: whiteFFFF,
-            ),
-            child: Consumer<SalesExecutiveProvider>(
-                builder: (context12,provider,child) {
-                  return Row(
-                    //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.do_not_disturb_on,
-                            color: Colors.red,
-                            size: width / 24,
+              builder: (context7, value, child) {
+                return !value.isExistingCustomer?Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Consumer<SalesExecutiveProvider>(
+                              builder: (context34,value4,child) {
+                                return TextFormField2_Widget(
+                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                  keyboardType: TextInputType.number,
+                                  controller:value4. enquiryCustomerRequiredBottleCt,
+                                  showMandatoryIcon: true,
+                                  title: "Required Bottles",
+                                  onChanged: (String value){
+                                    value4.fetchBottlePriceCalculation(value);
+                                  },
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter Bottle Count';
+                                    }
+                                    int? bottleCount = int.tryParse(value);
+                                    if (bottleCount == null || bottleCount <= 0) {
+                                      return 'Please enter a valid number greater than zero';
+                                    }
+                                    return null;
+                                  },
+                                );
+                              }
                           ),
-                          const SizedBox(width: 5),
-                          Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 20.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context55,saleExPro,child) {
+                                      return Text(
+                                        "Bottle Price (${saleExPro.waterPrice} AED)",
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                color: grey5454,
+                                                fontSize: font13,
+                                                fontWeight: wt400)),
+                                      );
+                                    }
+                                ),
+                                sizedBoxHT10,
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context55,saleExPro,child) {
+                                      return Text(
+                                        '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                color: black0000,
+                                                fontSize: font13,
+                                                fontWeight: wt400)),
+                                      );
+                                    }
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16.0),
+                      child: Row(
+                        children: [
+                          Text(
+                            "Follow Up Date",
+                            style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: grey5454,
+                                    fontSize: font13,
+                                    fontWeight: wt400)),
+                          ),
+                          sizedBoxWT3,
+                          Text(
+                            ' *',
+                            style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: red04700,
+                                    fontSize: font13,
+                                    fontWeight: wt400)),
+                          )
                         ],
                       ),
-                      const Spacer(),
-                      EnableSwitch_Widget(onSwitchChanged: (value){
-                        provider.setDndStatus(value);
-                      },),
-                    ],
-                  );
-                }
-            ),
-          ),
-          Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
-                return TextFormField_Widget(
-                  controller: provider.enquiryCustomerRemarkCt,
-                  title: "Remarks",
-                  keyboardType: TextInputType.multiline,
-                  validator: (value) {
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context23,provider,child) {
+                          return  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,);
+                        }
+                    ),
+                    const SizedBox(height: 13),
+                    Container(
+                      padding: const EdgeInsets.only(
+                        left: 16.0,
+                      ),
+                      height: height / 18.7,
+                      width: width / 1,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child:   Consumer<SalesExecutiveProvider>(
+                          builder: (context12,provider,child) {
+                            return Row(
+                              //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.do_not_disturb_on,
+                                      color: Colors.red,
+                                      size: width / 24,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                                  ],
+                                ),
+                                const Spacer(),
+                                EnableSwitch_Widget(onSwitchChanged: (value){
+                                  provider.setDndStatus(value);
 
-                    return null;
-                  },
+                                },),
+                              ],
+                            );
+                          }
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return TextFormField_Widget(
+                            controller: provider.enquiryCustomerRemarkCt,
+                            keyboardType: TextInputType.multiline,
+                            title: "Remarks",
+                            validator: (value) {
+                              return null;
+                            },
+                          );
+                        }
+                    ),
+                    const SizedBox(
+                      height: 12,
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      color: const Color.fromARGB(255, 230, 247, 255),
+                      child: Column(
+                        children: [
+                          Consumer<SalesExecutiveProvider>(
+                              builder: (context12,provider,child) {
+                                return TextFormField_Widget(
+                                  onPressed: (){
+                                    provider.setSelectedCurrentSupplier();
+                                    showCurrentSupplierBottomSheet(context,route,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
+                                  },
+                                  readOnly: true,
+                                  controller:provider.enquiryCustomerCurrentSupplierCt,
+                                  showMandatoryIcon: false,
+                                  title: "Current Supplier",
+                                  validator: (value) {
+                                    return null;
+                                  },
+                                );
+                              }
+                          ),
+                          Consumer<SalesExecutiveProvider>(
+                              builder: (context152,provider,child) {
+                                return TextFormField_Widget(
+                                  controller:provider.enquiryCustomerCurrentPrizeCt,
+                                  title: "Current Price",
+                                  keyboardType: TextInputType.phone,
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(6),
+                                  ],
+                                  validator: (value) {
+                                    return null;
+                                  },
+                                );
+                              }
+                          ),
+                          Consumer<SalesExecutiveProvider>(
+                              builder: (context125,provider,child) {
+                                return TextFormField_Widget(
+                                  controller: provider.enquiryCustomerCurrentWeeklyConsumptionCt,
+                                  title: "Current Weekly Consumption",
+                                  keyboardType: TextInputType.phone,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(10),
+                                  ],
+                                  validator: (value) {
+                                    return null;
+                                  },
+                                );
+                              }
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  ],
+                ):
+                Column(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 15),
+                      padding: const EdgeInsets.only(
+                        left: 16.0,
+                      ),
+                      height: height / 18.7,
+                      width: width / 1,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child:   Consumer<SalesExecutiveProvider>(
+                          builder: (context12,provider,child) {
+                            return Row(
+                              //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.do_not_disturb_on,
+                                      color: Colors.red,
+                                      size: width / 24,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                                  ],
+                                ),
+                                const Spacer(),
+                                EnableSwitch_Widget(onSwitchChanged: (value){
+                                  provider.setDndStatus(value);
+
+                                },),
+                              ],
+                            );
+                          }
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: 'Five Gallon Bottle  ',
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D,
+                        )
+                      ],
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context14,value3,child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: TextFormField2_Widget(
+                                  controller:value3.existingDepositCt,
+                                  showMandatoryIcon: false,
+                                  title: "Deposit",
+                                  keyboardType: TextInputType.phone,
+                                  inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                                  validator: (value) {
+
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 15.0,),
+                                  child: TextFormField2_Widget(
+                                    controller: value3.existingFacilityCt,
+                                    showMandatoryIcon: false,
+                                    title: "Facility",
+                                    keyboardType: TextInputType.phone,
+                                    inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                                    validator: (value) {
+                                      // if (value == null || value.isEmpty) {
+                                      //   return 'Please enter your Room Number';
+                                      // }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: 'Accessories',
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D,
+                        ),
+
+
+
+                      ],
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context14,value3,child) {
+                          return ListView.builder(
+                              shrinkWrap: true,
+                              itemCount:value3.existingAccessoriesList.length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (BuildContext context5,int index) {
+                                var item=value3.existingAccessoriesList[index];
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(
+                                      height:5,
+                                    ),
+                                    Text_Widget(
+                                      text: item.productName,
+                                      fontSize: font14,
+                                      fontweight: wt400,
+                                      color: Colors.black,
+                                    ),
+                                    const SizedBox(
+                                      height:5,
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: TextFormField2_Widget(
+                                            controller:item.productSaleQuantity,
+                                            showMandatoryIcon: false,
+                                            title: "Sale",
+                                            keyboardType: TextInputType.phone,
+                                            inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                                            validator: (value) {
+
+                                              return null;
+                                            },
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(left: 15.0,),
+                                            child: TextFormField2_Widget(
+                                              keyboardType: TextInputType.phone,
+                                              inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                                              controller: item.productFacilityQuantity,
+                                              showMandatoryIcon: false,
+                                              title: "Facility",
+                                              validator: (value) {
+                                                // if (value == null || value.isEmpty) {
+                                                //   return 'Please enter your Room Number';
+                                                // }
+                                                return null;
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              }
+                          );
+                        }
+                    ),
+                    const SizedBox(
+                      height: 15,
+                    ),
+                  ],
                 );
               }
-          ),
-
-          const SizedBox(
-            height: 12,
-          ),
-          Container(
-            padding: const EdgeInsets.all(14),
-            color: const Color.fromARGB(255, 230, 247, 255),
-            child: Column(
-              children: [
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context12,provider,child) {
-                      return TextFormField_Widget(
-                        onPressed: (){
-                          provider.setSelectedCurrentSupplier();
-                          showCurrentSupplierBottomSheet(context,"106","1",provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
-                        },
-                        readOnly: true,
-                        controller:provider.enquiryCustomerCurrentSupplierCt,
-                        showMandatoryIcon: false,
-                        title: "Current Supplier",
-                        validator: (value) {
-                          return null;
-                        },
-                      );
-                    }
-                ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context152,provider,child) {
-                      return TextFormField_Widget(
-                        controller:provider.enquiryCustomerCurrentPrizeCt,
-                        title: "Current Price",
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        validator: (value) {
-
-                          return null;
-                        },
-                      );
-                    }
-                ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context125,provider,child) {
-                      return TextFormField_Widget(
-                        controller: provider.enquiryCustomerCurrentWeeklyConsumptionCt,
-                        title: "Current Weekly Consumption",
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(10),
-                        ],
-                        validator: (value) {
-                          return null;
-                        },
-                      );
-                    }
-                ),
-              ],
-            ),
           ),
           sizedBoxHT10,
           Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
@@ -793,6 +1034,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           }
                           )),
                   sizedBoxWT10,
+                  from=='EDIT'?const SizedBox.shrink():
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: 'Continue',
@@ -849,6 +1091,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               );
             }
           ),
+          sizedBoxHT10,
         ],
       ),
     );

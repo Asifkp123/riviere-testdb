@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
+import '../../SalesManager/modalClass/modalClass.dart';
 import '../../Salesman/models/SalesManPhoneOrderModel.dart';
 
 class EnquiryModel {
@@ -24,6 +25,7 @@ class EnquiryModel {
   double customerPrice;
   DateTime enquiryDate;
   DateTime followUpDate;
+
 
 
   EnquiryModel(
@@ -122,9 +124,35 @@ class EnquiryModel {
     DateTime.now().add(const Duration(days: 7)), // followUpDate
     );
   }
+  factory EnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
+    return EnquiryModel(
+      '',                         // enquiryId (if not available, leave as empty string)
+      order.customerCategoryName ?? '',  // customerCategory
+      order.customerBuildingName ?? '',  // buildingName
+      order.customerId ?? '',          // buildingId (assuming customerId maps to buildingId)
+      order.customerName ?? '',        // customerName
+      order.customerMobileNumber ?? '', // customerPhone
+      order.customerId ?? '',          // customerId
+      order.customerRoute ?? '',       // routeNumber
+      order.customerBuildingNumber ?? '', // buildingNumber
+      '',                            // dndStatus
+      "NO",                          // recentlyAdded (default)
+      '',                            // vacationStatus (default)
+      "",                            // enquiryStatus (default)
+      "",                            // followUpStatus (default)
+      order.customerRoomNumber ?? '',   // roomNumber
+      order.customerFloorNumber ?? '',  // floor
+      0,                             // requiredBottles (default, adjust if needed)
+      0.0,                           // customerPrice (default, adjust if needed)
+      DateTime.now(),                 // enquiryDate (default to current date)
+      DateTime.now().add(const Duration(days: 7)), // followUpDate (default to 7 days later)
+    );
+  }
+
 
   // Factory Constructor to create an object from a Map
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
+    print("jdnchdcnusdybufv "+map["CUSTOMER_ID"] ?? "",);
     return EnquiryModel(
       map["ENQUIRY_ID"] ?? "",
       map["CUSTOMER_CATEGORY"] ?? "",

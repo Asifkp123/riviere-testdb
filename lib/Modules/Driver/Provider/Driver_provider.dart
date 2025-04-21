@@ -3848,6 +3848,7 @@ class DriverProvider with ChangeNotifier {
 
 // get the storeOperator added transfer data in driver................
   String dailyClosingStatus = "No Status";
+
   Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransfer() async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];

@@ -73,6 +73,16 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
         lastDate: enquiryStatus=="FOLLOWUP"?DateTime(2100):DateTime.now(),
         firstDate: DateTime(2015),
         initialDate: DateTime.now(),
+        builder: (context, child) {
+          return Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: iconColor != null
+                  ? const ColorScheme.light(primary: blue3F9D)
+                  : Theme.of(context).colorScheme,
+            ),
+            child: child!,
+          );
+        },
       );
 
       if (pickedDate != null) {
@@ -103,7 +113,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
                   return Text(
                     provider.datePickerController.text,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       fontFamily: 'Poppins',
                       package: 'google_fonts',
                     ),
@@ -113,7 +123,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
             ),
             InkWell(
                 //onTap: () => onTapFunction(context),
-                child: Icon(Icons.calendar_month_outlined, color: iconColor,size: 18,)),
+                child: Icon(Icons.calendar_month_outlined, color: iconColor,size: 20,)),
             sizedBoxWT3
           ],
         ),

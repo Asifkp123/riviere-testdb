@@ -1116,7 +1116,8 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    // Validate required fields
+    // Validate required fields..
+
     if (_selectedBuildingRegion.isEmpty ||
         _selectedBuildingRoute.isEmpty ||
         _selectedBuildingLocation.isEmpty) {
@@ -1402,11 +1403,26 @@ class AdminProvider with ChangeNotifier {
       };
 
       db.collection("STOCKS").doc(stockId).set(stockData);
+      await db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
 
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .set(staffDetails, SetOptions(merge: true));
+      final QuerySnapshot<Map<String, dynamic>> snapshot =
+      await db.collection("PRODUCTS").get();
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          final productMap = element.data();
+          await db
+              .collection("STOCKS")
+              .doc(stockId)
+              .collection("PRODUCTS")
+              .doc(element.id)
+              .set({
+            "PRODUCT_ID": productMap["PRODUCT_ID"],
+            "LAST_UPDATE": DateTime.now(),
+            "NAME": productMap["PRODUCT_NAME"],
+            "STOCK": 0,
+          }, SetOptions(merge: true));
+        }
+      }
 
       print("Staff details added successfully");
 
@@ -3460,7 +3476,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     Map<String, dynamic> addNotifications = {
-      "NOTIFICATION_ADDED_BY": "",
+      "NOTIFICATION_ADDED_BY": "ADMIN",
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
@@ -3471,6 +3487,7 @@ class AdminProvider with ChangeNotifier {
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
       "NOTIFICATION_TITLE": notificationTitleController.text.trim(),
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
+      "VIEWED_BY": null,
     };
 
     db

@@ -465,7 +465,8 @@ userAuthorizedForSE(phoneNumber, context);
   String staffPhone= "";
   String staffRegion= "";
   String staffRegionId= "";
-
+  List<dynamic> salesExecutiveRouteList=[];
+  List<String> salesExecutiveAllRouteList=[];
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
@@ -473,6 +474,7 @@ userAuthorizedForSE(phoneNumber, context);
      staffPhone= "";
      staffRegion= "";
      staffRegionId= "";
+     salesExecutiveRouteList.clear();
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
@@ -482,7 +484,6 @@ userAuthorizedForSE(phoneNumber, context);
         .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
-      print("jhbdhdbh d nhdn");
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -491,17 +492,22 @@ userAuthorizedForSE(phoneNumber, context);
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
            String staffRegionId= map["STAFF_REGION_ID"]??"";
+           String staffJobRole= map["STAFF_JOB_ROLE"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+      prefs.setString('userName', staffName);
+      prefs.setString('userId', staffId);
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
+      prefs.setString('job_role', staffJobRole);
 
-      List<dynamic> salesExecutiveRouteList=[];
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+      salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
       String staffRoute=salesExecutiveRouteList.first;
+      notifyListeners();
       Position? position;
       try {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -533,7 +539,10 @@ userAuthorizedForSE(phoneNumber, context);
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.setHomeFromDate(day);
+                     salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
+                     salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:

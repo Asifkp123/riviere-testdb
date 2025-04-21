@@ -1064,10 +1064,10 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                           print("dddddd-----------+${activity.customerId}");
 
                                                           tval.isEditing = true;
-                                           var result = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
-                                           if (result != null && tval.customerDetails != null) {
-                                             String? region1 = result['REGION'];
-                                             String? cusID = result['CUSTOMER_ID'];
+                                                          var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                          if (customers != null && tval.customerDetails != null) {
+                                                            String? region = customers.first['REGION']; // Use first customer's region
+                                                            String? cusID = customers.first['CUSTOMER_ID'];
                                              showDialog(
                                                context: context,
                                                builder: (BuildContext context) {
@@ -1075,7 +1075,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                    cusID: activity.customerId,
                                                    docId: activity.id,
                                                    isEditing: true,
-                                                   region: region1!,
+                                                   region: region!,
 
 
                                                  );

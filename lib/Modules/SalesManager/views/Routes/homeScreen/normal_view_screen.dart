@@ -1,29 +1,51 @@
+
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'route_details_screen.dart';
-Widget normalViewScreen(BuildContext context,String addedById,
-    String addedByName,
-    String addedByPhone,String addedRegion) {
 
-  List<String> route = ["102", "104", "106", "108"];
-  return ListView.builder(
-    itemCount: route.length,
-    itemBuilder: (BuildContext context, int index) {
-      return _buildRouteCard(route[index], context,addedById,addedByName,addedByPhone,addedRegion); // Pass route[index] as a String
-    },
+Widget normalViewScreen(BuildContext context, String addedById,
+    String addedByName, String addedByPhone, String addedRegion) {
+  final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 3),
+    child:managerProvider.filteredRoutesForListing.isEmpty?
+        Text('No routes available'):
+    ListView.builder(
+      itemCount: managerProvider.filteredRoutesForListing.length,
+      itemBuilder: (BuildContext context, int index) {
+        String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??
+            managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
+            managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
+
+        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion);
+      },
+    ),
   );
 }
 
-Widget _buildRouteCard(String routeNumber, BuildContext context,String addedById,
-    String addedByName,
-    String addedByPhone,String addedRegion) {
+Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
+    String addedByName, String addedByPhone, String addedRegion) {
+  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
   return InkWell(
     onTap: () {
-      callNext( RouteDetailsScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
+
+      managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
+      managerProvider.getExecutivesForRoute(routeNumber);
+      managerProvider.salesMenForRouteSelect(routeNumber);
+      managerProvider.driverForRouteSelect(routeNumber);
+      managerProvider.fetchBuildingsForRoute(routeNumber);
+      callNext(RouteDetailsScreen(addedById:
+      addedById, addedByName: addedByName, addedByPhone:
+      addedByPhone, addedRegion: addedRegion,routeNumber: routeNumber,
+      ), context);
     },
     child: Container(
       padding: const EdgeInsets.only(top: 14, bottom: 14, left: 16, right: 16),
@@ -35,12 +57,12 @@ Widget _buildRouteCard(String routeNumber, BuildContext context,String addedById
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildRouteHeader(routeNumber), // Pass the route number here
+          _buildRouteHeader(routeNumber),
           sizedBoxHT10,
           Column(
             children: [
               _buildDaysHeader(),
-              _buildDataRow(),
+              _buildDataRow(context, routeNumber),
             ],
           ),
         ],
@@ -70,19 +92,17 @@ Widget _buildRouteHeader(String routeNumber) {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(text:
-            'Route $routeNumber', // Display the route number dynamically
-              fontSize: 18,
-              fontweight: FontWeight.w500,
-              color:black1111,
-            ),
-
+          Text_Widget(
+            text: 'Route $routeNumber',
+            fontSize: 16,
+            fontweight: FontWeight.w500,
+            color: black1111,
+          ),
         ],
       ),
     ],
   );
 }
-
 
 Widget _buildDaysHeader() {
   return Padding(
@@ -93,32 +113,41 @@ Widget _buildDaysHeader() {
         Padding(
           padding: const EdgeInsets.only(right: 9),
           child: Center(
-            child:
-            Image.asset(
+            child: Image.asset(
               'assets/icons/calender.png',
               fit: BoxFit.cover,
               scale: 3.5,
             ),
           ),
         ),
-
         ...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Sat']
             .map((day) => Padding(
-              padding: const EdgeInsets.only(right: 1),
-              child: Text_Widget(text:
-                        day,
-              fontSize: 16,
-              fontweight: FontWeight.w500,
-              color:grey5454,
-                        ),
-                      ),
-            )
+          padding: const EdgeInsets.only(right: 1),
+          child: Text_Widget(
+            text: day,
+            fontSize: 16,
+            fontweight: FontWeight.w500,
+            color: grey5454,
+          ),
+        ))
+            .toList(),
       ],
     ),
   );
 }
 
-Widget _buildDataRow() {
+Widget _buildDataRow(BuildContext context, String routeNumber) {
+  final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+
+  Map<String, int> dayCounts = managerProvider.routeCustomerCounts[routeNumber] ?? {
+    'Sun': 0,
+    'Mon': 0,
+    'Tue': 0,
+    'Wed': 0,
+    'Thu': 0,
+    'Sat': 0
+  };
+
   return Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -130,12 +159,12 @@ Widget _buildDataRow() {
           scale: 3.6,
         ),
       ),
-      _buildDataColumn('120'),
-      _buildDataColumn('80'),
-      _buildDataColumn('60'),
-      _buildDataColumn('80'),
-      _buildDataColumn('50'),
-      _buildDataColumn('30'),
+      _buildDataColumn('${dayCounts['Sun'] ?? 0}'),
+      _buildDataColumn('${dayCounts['Mon'] ?? 0}'),
+      _buildDataColumn('${dayCounts['Tue'] ?? 0}'),
+      _buildDataColumn('${dayCounts['Wed'] ?? 0}'),
+      _buildDataColumn('${dayCounts['Thu'] ?? 0}'),
+      _buildDataColumn('${dayCounts['Sat'] ?? 0}'),
     ],
   );
 }
@@ -146,14 +175,13 @@ Widget _buildDataColumn(String text) {
     children: [
       Padding(
         padding: const EdgeInsets.only(right: 3),
-        child: Text_Widget(text:
-          text,
-            fontSize: 16,
-            fontweight: FontWeight.w500,
-            color: blue8ED0,
-          ),
+        child: Text_Widget(
+          text: text,
+          fontSize: 16,
+          fontweight: FontWeight.w500,
+          color: blue8ED0,
         ),
-
+      ),
     ],
   );
 }

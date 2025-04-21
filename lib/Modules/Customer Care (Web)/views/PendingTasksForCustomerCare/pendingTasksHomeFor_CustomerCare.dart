@@ -42,7 +42,11 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
       final double standardPadding = isDesktop ? 16.0 : (isTablet ? 12.0 : 8.0);
       const double standardBorderRadius = 30.0;
 
-      return Scaffold(
+      return  WillPopScope(
+          onWillPop: () async{
+        return false;
+      },
+      child: Scaffold(
         backgroundColor: myColors.whiteF4F4,
         body: Padding(
           padding: EdgeInsets.all(standardPadding),
@@ -111,7 +115,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ) );
     });
   }
 

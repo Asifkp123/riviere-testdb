@@ -140,7 +140,7 @@ class InvoicePDFGenerator {
 
                 // Items Table
                 pw.Table(
-                  border: pw.TableBorder(
+                  border: const pw.TableBorder(
                     top: pw.BorderSide(color: PdfColors.grey, width: 1),
                     bottom: pw.BorderSide(color: PdfColors.grey, width: 1),
                     left: pw.BorderSide(color: PdfColors.grey, width: 1),
@@ -155,10 +155,6 @@ class InvoicePDFGenerator {
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
                           child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text('SALE TYPE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
@@ -182,10 +178,6 @@ class InvoicePDFGenerator {
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(item['type'], style: pw.TextStyle(font: font, fontSize: 7)),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
                           child: pw.Text('${item['rate']} AED',
                               style: pw.TextStyle(font: font, fontSize: 7)),
                         ),
@@ -205,7 +197,6 @@ class InvoicePDFGenerator {
                       children: [
                         pw.SizedBox(),
                         pw.SizedBox(),
-                        pw.SizedBox(),
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
                           child: pw.Text('Total Amount:',
@@ -213,7 +204,7 @@ class InvoicePDFGenerator {
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text('AED ${totalAmount.toStringAsFixed(2)}',
+                          child: pw.Text('${totalAmount.toStringAsFixed(2)} AED',
                               style: pw.TextStyle(font: fontBold, fontSize: 8)),
                         ),
                       ],
@@ -392,25 +383,85 @@ class AgreementPDFGenerator {
                 pw.SizedBox(height: 10),
 
                 // Table Section
-                pw.Table.fromTextArray(
-                  border: pw.TableBorder.all(color: PdfColors.grey200),
-                  headerStyle: pw.TextStyle(font: fontBold, fontSize: 8),
-                  cellStyle: pw.TextStyle(font: font, fontSize: 7),
-                  headerDecoration: const pw.BoxDecoration(color: PdfColors.white),
-                  cellAlignment: pw.Alignment.center,
-                  columnWidths: {
-                    0: const pw.FlexColumnWidth(2),
-                    1: const pw.FlexColumnWidth(2),
-                    2: const pw.FlexColumnWidth(2),
-                    3: const pw.FlexColumnWidth(1),
-                  },
-                  headers: ['ITEM', 'SERIAL NUMBER', 'SALE TYPE', 'QTY'],
-                  data: items.map((item) => [
-                    item['name'],
-                    '--',
-                    item['type'],
-                    item['quantity'].toString(),
-                  ]).toList(),
+                pw.Table(
+                  border: const pw.TableBorder(
+                    top: pw.BorderSide(color: PdfColors.grey, width: 1),
+                    bottom: pw.BorderSide(color: PdfColors.grey, width: 1),
+                    left: pw.BorderSide(color: PdfColors.grey, width: 1),
+                    right: pw.BorderSide(color: PdfColors.grey, width: 1),
+                    horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 1),
+                    verticalInside: pw.BorderSide.none,
+                  ),
+                  children: [
+                    pw.TableRow(
+                      decoration: const pw.BoxDecoration(color: PdfColors.white),
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('SALE TYPE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('PRICE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ), pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('QTY', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('TOTAL', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),
+                      ],
+                    ),
+                    ...items.map((item) => pw.TableRow(
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(item['name'], style: pw.TextStyle(font: font, fontSize: 7)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('${item['type']}',
+                              style: pw.TextStyle(font: font, fontSize: 7)),
+                        ),  pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('${item['rate']} AED',
+                              style: pw.TextStyle(font: font, fontSize: 7)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('${item['quantity']}',
+                              style: pw.TextStyle(font: font, fontSize: 7)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('${item['amount']} AED',
+                              style: pw.TextStyle(font: fontBold, fontSize: 7)),
+                        ),
+                      ],
+                    )),
+                    pw.TableRow(
+                      children: [
+                        pw.SizedBox(),
+                        pw.SizedBox(),
+                        pw.SizedBox(),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('Total Amount:',
+                              style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('${totalAmount.toStringAsFixed(2)} AED',
+                              style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
                 pw.SizedBox(height: 10),
 
