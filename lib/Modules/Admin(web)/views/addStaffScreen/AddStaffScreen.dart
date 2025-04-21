@@ -16,22 +16,7 @@ import '../../controllers/admin_controllers.dart';
 
 class AddStaffPage extends StatelessWidget {
   final _formKey = GlobalKey<FormState>();
-  List<String> employeeTypes = [
-    'Select Job Role',
-    'Sales Executive',
-    'Salesman',
-    'Driver',
-    'Store Operator',
-    'CC Agent',
-    'Cashier',
-    'Head Cashier',
-    'Finance Manager',
-    'Service Technician',
-    'Sales Manager',
-    'CC Manager',
-    'Store Manager',
-    'Branch Manager',
-  ];
+
   AddStaffPage({super.key});
 
   @override
@@ -479,7 +464,79 @@ class AddStaffPage extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(width: 16),
-                              Expanded(child: SizedBox()),
+                              Expanded(
+                                child: Consumer<AdminProvider>(
+                                  builder: (context, staffValue, child) {
+                                    if (staffValue.showSectionDropdown) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          SizedBox(height: 14),
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 8.0),
+                                            child: RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: 'Route Section',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.grey[600],
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: '*',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.red,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(height: 1),
+                                          Container(
+                                            height: 59,
+                                            width: double.infinity,
+                                            margin: EdgeInsets.symmetric(horizontal: 4),
+                                            padding: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(14),
+                                            ),
+                                            child: DropdownButtonHideUnderline(
+                                              child: DropdownButton<String>(
+                                                value: staffValue.selectedSection.isNotEmpty
+                                                    ? staffValue.selectedSection
+                                                    : null,
+                                                hint: Text("Select Section",
+                                                    style: TextStyle(color: Colors.black)),
+                                                items: staffValue.sectionOptions.map((section) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: section,
+                                                    child: Text(section,
+                                                        style: TextStyle(
+                                                            fontSize: 16, color: Colors.black)),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (value) {
+                                                  staffValue.updateSection(value!);
+                                                },
+                                                icon: Icon(Icons.keyboard_arrow_down_outlined,
+                                                    color: Colors.black),
+                                                isExpanded: true, // Added this to make dropdown expand
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    } else {
+                                      return SizedBox();
+                                    }
+                                  },
+                                ),
+                              ),
                             ],
                           ),
                           SizedBox(height: 14),

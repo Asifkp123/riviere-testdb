@@ -533,20 +533,78 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 ],
                               )),
                               sizedBoxWT10,
+                              // Stack(
+                              //   clipBehavior: Clip.none,
+                              //   children: [
+                              //     InkWell(
+                              //       onTap: () {
+                              //         Navigator.push(
+                              //             context,
+                              //             MaterialPageRoute(
+                              //               builder: (context) => PhoneOrdersScreen(route:staffRoutes ,userId: staffId,userName:staffName ,userDesignation: '',userPhone:staffPhoneNumber,),
+                              //             ));
+                              //       },
+                              //       child: Container(
+                              //         padding: EdgeInsets.symmetric(
+                              //             horizontal: 7, vertical: 8),
+                              //         decoration: BoxDecoration(
+                              //           color: blue8ED0,
+                              //           borderRadius: BorderRadius.circular(22),
+                              //         ),
+                              //         child: Row(
+                              //           mainAxisAlignment: MainAxisAlignment.center,
+                              //           crossAxisAlignment: CrossAxisAlignment.center,
+                              //           children: [
+                              //             Image.asset("assets/icons/order.png",
+                              //                 scale: 2),
+                              //             sizedBoxWT5,
+                              //             Text_Widget(
+                              //               text: "Phone Orders",
+                              //               fontSize: 13,
+                              //               color: Colors.white,
+                              //             ),
+                              //           ],
+                              //         ),
+                              //       ),
+                              //     ),
+                              //     Positioned(
+                              //       top: -6,
+                              //       right: 0,
+                              //       child: CircleAvatar(
+                              //         radius: 9,
+                              //         backgroundColor: Colors.red,
+                              //         child: Text(
+                              //           "3",
+                              //           style: TextStyle(
+                              //             color: Colors.white,
+                              //             fontSize: 12,
+                              //             fontWeight: FontWeight.w400,
+                              //           ),
+                              //         ),
+                              //       ),
+                              //     ),
+                              //   ],
+                              // ),
                               Stack(
                                 clipBehavior: Clip.none,
                                 children: [
                                   InkWell(
                                     onTap: () {
                                       Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => PhoneOrdersScreen(route:staffRoutes ,userId: staffId,userName:staffName ,userDesignation: '',userPhone:staffPhoneNumber,),
-                                          ));
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => PhoneOrdersScreen(
+                                            route: staffRoutes,
+                                            userId: staffId,
+                                            userName: staffName,
+                                            userDesignation: '',
+                                            userPhone: staffPhoneNumber,
+                                          ),
+                                        ),
+                                      );
                                     },
                                     child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 7, vertical: 8),
+                                      padding: EdgeInsets.symmetric(horizontal: 7, vertical: 8),
                                       decoration: BoxDecoration(
                                         color: blue8ED0,
                                         borderRadius: BorderRadius.circular(22),
@@ -555,8 +613,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
-                                          Image.asset("assets/icons/order.png",
-                                              scale: 2),
+                                          Image.asset("assets/icons/order.png", scale: 2),
                                           sizedBoxWT5,
                                           Text_Widget(
                                             text: "Phone Orders",
@@ -567,24 +624,39 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       ),
                                     ),
                                   ),
+
+                                  /// 🔴 Dynamic Order Count Badge
                                   Positioned(
                                     top: -6,
                                     right: 0,
-                                    child: CircleAvatar(
-                                      radius: 9,
-                                      backgroundColor: Colors.red,
-                                      child: Text(
-                                        "3",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
+                                    child: FutureBuilder<int>(
+                                      future: admin.getPhoneOrdersCount(staffId),
+                                      builder: (context, snapshot) {
+                                        if (snapshot.connectionState == ConnectionState.waiting) {
+                                          return SizedBox(); // or CircularProgressIndicator()
+                                        }
+                                        if (!snapshot.hasData || snapshot.data == 0) {
+                                          return SizedBox(); // No orders = no badge
+                                        }
+
+                                        return CircleAvatar(
+                                          radius: 9,
+                                          backgroundColor: Colors.red,
+                                          child: Text(
+                                            snapshot.data.toString(),
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ),
                                 ],
                               ),
+
                             ],
                           ),
                         ),

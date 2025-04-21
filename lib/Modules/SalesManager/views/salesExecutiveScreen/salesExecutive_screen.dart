@@ -66,6 +66,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                     label: "Search Name EMP ID",
                     textColor: grey9B9B,
                     onCustomerSelected: (salseExicutive) {
+                      admin.getPhoneOrdersCount(addedById);
                       // Navigate to customer details page when selected
                       Navigator.push(
                         context,

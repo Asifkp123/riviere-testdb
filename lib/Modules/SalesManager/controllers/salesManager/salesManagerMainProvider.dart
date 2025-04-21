@@ -562,6 +562,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -649,6 +650,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -2259,6 +2261,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       // print('Fetched manager data .............: $staffData');
       currentStaff = StaffDetailsClass(
           '', // transferToRouteNumber
+          '', // section
           '', // transferToRouteId
           staffData['STAFF_JOB_ROLE'] ?? '',
           staffData['STAFF_ID'] ?? '',
@@ -2447,6 +2450,9 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   List<StaffDetailsClass> executivesForRoute = [];
 
   Future<void> getExecutivesForRoute(String routeNumber) async {
+    print("----- getExecutivesForRoute CALLED -----");
+    print("Route Number: $routeNumber");
+
     try {
       executivesForRoute.clear();
       QuerySnapshot executivesSnapshot = await FirebaseFirestore.instance
@@ -2454,10 +2460,14 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .where('STAFF_ROUTE', arrayContains: routeNumber)
           .get();
+
+      print("Executives found: ${executivesSnapshot.docs.length}");
+
       executivesForRoute = executivesSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        // Extract route arrays........
+        print("Executive Data: $data");
+
         List<String> routes = [];
         if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
           routes = List<String>.from(data['STAFF_ROUTE']);
@@ -2470,19 +2480,20 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
           data['STAFF_REGION'] ?? '',
           data['STAFF_REGION_ID'] ?? '',
           data['STAFF_EMPLOYEE_ID'] ?? '',
-          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_EMIRATES_ID']?.toString() ?? '',
           data['STAFF_NAME'] ?? '',
           data['STAFF_IMAGE'] ?? '',
-          data['STAFF_PHONE_NUMBER'] ?? '',
-          data['STAFF_WHATSAPP_NUMBER'] ?? '',
-          data['STAFF_LATITUDE'] ?? '',
-          data['STAFF_LONGITUDE'] ?? '',
+          data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+          data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+          data['STAFF_LATITUDE']?.toString() ?? '',
+          data['STAFF_LONGITUDE']?.toString() ?? '',
           routes,
           routeIds,
           data['ACTIVE_CUSTOMER'] ?? '',
@@ -2490,12 +2501,16 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         );
       }).toList();
 
+      print("Mapped Executives: ${executivesForRoute.length}");
       notifyListeners();
     } catch (e) {
       error = 'Failed to fetch executives for route $routeNumber: $e';
+      print(error);
       notifyListeners();
     }
   }
+
+
 
   // SalesMen....
 
@@ -2504,6 +2519,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   Future<void> salesMenForRouteSelect(String routeNumber) async {
     try {
       salesMenForRoute.clear();
+
       QuerySnapshot executivesSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
@@ -2513,7 +2529,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       salesMenForRoute = executivesSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        // Extract route arrays........
+        // Extract route arrays safely
         List<String> routes = [];
         if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
           routes = List<String>.from(data['STAFF_ROUTE']);
@@ -2525,29 +2541,34 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
 
         return StaffDetailsClass(
-          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-          data['TRANSFER_TO_ROUTE_ID'] ?? '',
-          data['STAFF_JOB_ROLE'] ?? '',
-          data['STAFF_ID'] ?? '',
-          data['STAFF_REGION'] ?? '',
-          data['STAFF_REGION_ID'] ?? '',
-          data['STAFF_EMPLOYEE_ID'] ?? '',
-          data['STAFF_EMIRATES_ID'] ?? '',
-          data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
-          data['STAFF_PHONE_NUMBER'] ?? '',
-          data['STAFF_WHATSAPP_NUMBER'] ?? '',
-          data['STAFF_LATITUDE'] ?? '',
-          data['STAFF_LONGITUDE'] ?? '',
+          (data['TRANSFER_TO_ROUTE_NUMBER'] ?? '').toString(),
+          data['SECTION'] ??'',
+          (data['TRANSFER_TO_ROUTE_ID'] ?? '').toString(),
+          (data['STAFF_JOB_ROLE'] ?? '').toString(),
+          (data['STAFF_ID'] ?? '').toString(),
+          (data['STAFF_REGION'] ?? '').toString(),
+          (data['STAFF_REGION_ID'] ?? '').toString(),
+          (data['STAFF_EMPLOYEE_ID'] ?? '').toString(),
+          (data['STAFF_EMIRATES_ID'] ?? '').toString(),
+          (data['STAFF_NAME'] ?? '').toString(),
+          (data['STAFF_IMAGE'] ?? '').toString(),
+          (data['STAFF_PHONE_NUMBER'] ?? '').toString(),
+          (data['STAFF_WHATSAPP_NUMBER'] ?? '').toString(),
+          (data['STAFF_LATITUDE'] ?? '').toString(),
+          (data['STAFF_LONGITUDE'] ?? '').toString(),
           routes,
           routeIds,
-          data['ACTIVE_CUSTOMER'] ?? '',
+          (data['ACTIVE_CUSTOMER'] ?? '').toString(),
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
 
+      debugPrint(
+          "Found ${salesMenForRoute.length} salesman for route $routeNumber");
+
       notifyListeners();
     } catch (e) {
+      debugPrint("Error fetching salesmen: $e");
       error = 'Failed to fetch executives for route $routeNumber: $e';
       notifyListeners();
     }
@@ -2581,6 +2602,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -2829,6 +2851,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       notifyListeners();
     }
   }
+
   List<FloorModel> getFloorsList(String buildingId) {
 
     List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
@@ -2877,6 +2900,83 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     return totalBottles;
   }
+  Future<int> getPhoneOrdersCount(String addedId) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('PHONE_ORDERS')
+        .where('ORDER_BY_ID', isEqualTo: addedId)
+        .get();
 
+    return querySnapshot.docs.length;
+  }
+  List<String> allRoutesSalesExecutiveChange = ["Select Route"];
+  List<String> routeNumberChange = [];
+
+
+
+
+  final Map<int, String> _buildingSections = {};
+
+  // Get section for a building, default is empty (center/black)
+  String getSection(int buildingNumber) {
+    return _buildingSections[buildingNumber] ?? "";
+  }
+
+  // Set section for a building
+  void setSection(int buildingNumber, String section) {
+    _buildingSections[buildingNumber] = section;
+    notifyListeners();
+  }
+  String _changeroutes = "Select Route";
+  String get changeroutes => _changeroutes;
+
+  void setChangeRoutes(String newRoute) {
+    _changeroutes = newRoute;
+    notifyListeners();
+  }
+  Map<String, String> routeIdMap = {};
+  Future<void> getRouteNumbersForChange(String addedRegion) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where('REGION_NAME', isEqualTo: addedRegion)
+          .get();
+
+      final fetchedRoutes = <String>[];
+      routeIdMap.clear(); // Clear previous map
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = data['ROUTE_NO']?.toString() ?? '';
+        if (routeNo.isNotEmpty) {
+          fetchedRoutes.add(routeNo);
+          routeIdMap[routeNo] = doc.id;
+        }
+      }
+
+      allRoutesSalesExecutiveChange = ["Select Route", ...fetchedRoutes];
+      routeNumberChange = List.from(allRoutesSalesExecutiveChange);
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route numbers: $e");
+    }
+  }
+
+  Future<void> updateStaffRoute({
+    required String staffId,
+  }) async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+    // Get the selected route and route ID (make sure you have a route ID map)
+    final selectedRoute = changeroutes;
+    final selectedRouteId = routeIdMap[selectedRoute] ?? '';
+
+    await firestore.collection('STAFF_DETAILS').doc(staffId).update({
+      'STAFF_ROUTE': [selectedRoute],
+      'STAFF_ROUTE_ID': [selectedRouteId],
+    });
+  }
 }
+
+
 
