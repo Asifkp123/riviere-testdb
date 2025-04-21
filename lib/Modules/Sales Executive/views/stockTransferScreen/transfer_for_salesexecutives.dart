@@ -396,21 +396,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                   final provider = Provider.of<SalesExecutiveProvider>(
                       context,
                       listen: false);
-
-
-
-                  if (value.selectedRoute.isEmpty
-                     ) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Please select assigned values"),
-                        duration: Duration(seconds: 3),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  if (value.selectedRoute.isEmpty) {
+                  if (provider.routeController == null || provider.routeController!.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text("Please select a route"),
@@ -420,6 +406,10 @@ class TransferForSalesExecutives extends StatelessWidget {
                     );
                     return;
                   }
+
+                  value.selectedRoute = provider.routeController!.text;
+
+
                   bool hasAtLeastOneCount = false;
 
                   if ((int.tryParse(

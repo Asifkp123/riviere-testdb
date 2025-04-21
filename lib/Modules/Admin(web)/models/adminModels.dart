@@ -55,6 +55,7 @@ class BuildingsDetails {
 
 class StaffDetailsClass {
   String transferToRouteNumber;
+  String section;
   String transferToRouteId;
   String staffJobRole;
   String staffId;
@@ -78,6 +79,7 @@ class StaffDetailsClass {
 
   StaffDetailsClass(
       this.transferToRouteNumber,
+      this.section,
       this.transferToRouteId,
       this.staffJobRole,
       this.staffId,

@@ -2327,79 +2327,113 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<List<Map<String, dynamic>>?> fetchCustomerDetails(
       String phoneNumber) async {
     try {
-      errorMessage = '';
-      notifyListeners();
+           errorMessage = '';
+          notifyListeners();
 
-      var querySnapshot = await db.collection("CUSTOMERS").where(
-          "CUSTOMER_PHONE", isEqualTo: phoneNumber).get();
+          // First, try to find the customer by CUSTOMER_ID
+          // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        _customerData =
-            querySnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>)
-                .toList();
-        for (var data in _customerData) {
-          //   // Create CustomerModel from the fetched data
-          CustomerModel customer = CustomerModel(
-            customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
-            customerName: data['CUSTOMER_NAME'] ?? '-',
-            bachelorStatus: data['BACHELOR'] ?? '-',
-            customerPhone: data['CUSTOMER_PHONE'] ?? '-',
-            customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
-            customerEmail: data['EMAIL'] ?? '-',
-            customerLatitude: _parseToNum(data['LATITUDE']),
-            customerLongitude: _parseToNum(data['LONGITUDE']),
-            customerStreet: data['STREET_NAME'] ?? '-',
-            customerMainRoad: data['MAIN_ROAD'] ?? '-',
-            customerLandmark: data['LANDMARK'] ?? '-',
-            customerBuildingName: data['BUILDING_NAME'] ?? '-',
-            // customerBuildingNumber: data['BUILDING_NUMBER'] ?? 0,
-            customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
-            customerRegion: data['REGION'] ?? '-',
-            customerRoute: data['ROUTE_NUMBER'] ?? '-',
-            customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
-            customerFloor: _parseToNum(data['FLOOR']),
-            // customerRoomNo: data['ROOM_NUMBER'] ?? 0,
-            customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
-            customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-            customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ??
-                '-',
-            // customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
-            customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
-            customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
-            customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
-            customerDndStatus: data['DND_STATUS'] ?? '-',
-            customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)
-                ?.toDate() ?? DateTime.now(),
-            customerId: data['CUSTOMER_ID'],
-            customerStatus: data['CUSTOMER_STATUS'] ?? '-',
-            addedById: data['ADDED_BY_ID'] ?? '-',
-            addedByName: data['ADDED_BY_NAME'] ?? '-',
-            addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
-            addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ??
-                DateTime.now(),
-            addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
-            addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
-          );
-          //
-          customerDataList.add(customer);
+          // If no customer found by ID, try finding by phone number
+          // if (querySnapshot.docs.isEmpty) {
+          var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: phoneNumber).get();
+          // }
+
+          if (querySnapshot.docs.isNotEmpty) {
+            Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
+            customerDetails = data;
+
+            print("Customer found with ID: ${customerDetails!["CUSTOMER_ID"]}");
+            // Create CustomerModel from the fetched data
+            CustomerModel customer = CustomerModel(
+              customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+              customerName: data['CUSTOMER_NAME'] ?? '-',
+              bachelorStatus: data['BACHELOR'] ?? '-',
+              customerPhone: data['CUSTOMER_PHONE'] ?? '-',
+              customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
+              customerEmail: data['EMAIL'] ?? '-',
+              customerLatitude: _parseToNum(data['LATITUDE']),
+              customerLongitude: _parseToNum(data['LONGITUDE']),
+              customerStreet: data['STREET_NAME'] ?? '-',
+              customerMainRoad: data['MAIN_ROAD'] ?? '-',
+              customerLandmark: data['LANDMARK'] ?? '-',
+              customerBuildingName: data['BUILDING_NAME'] ?? '-',
+              customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
+              customerRegion: data['REGION'] ?? '-',
+              customerRoute: data['ROUTE_NUMBER'] ?? '-',
+              customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+              customerFloor: _parseToNum(data['FLOOR']),
+              customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
+              customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+              customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+              customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
+              customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
+              customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+              customerDndStatus: data['DND_STATUS'] ?? '-',
+              customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              customerId: data['CUSTOMER_ID'],
+              customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+              addedById: data['ADDED_BY_ID'] ?? '-',
+              addedByName: data['ADDED_BY_NAME'] ?? '-',
+              addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+              addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+              addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+            );
+
+            // If you need to add it to a list (assuming customerDataList is accessible here)
+            customerDataList.add(customer);
+            // 🔽 Add to recentSearches
+            CustomerSearch search = CustomerSearch(
+              customer.customerId,
+              customer.customerName,
+              customer.customerPhone,
+              customer.customerRegion,
+              customer.customerMainRoad,
+              customer.customerBuildingName,
+              customer.customerBuildingNumber.toString(),
+              customer.customerRoute,
+              customer.customerFloor.toString(),
+              customer.customerRoomNo.toString(),
+              customer.customerDeliveryDay
+
+            );
+
+            // Add to start of the list (most recent first)
+            recentSearches.insert(0, search);
+
+            // Remove duplicates by CUSTOMER_ID (optional)
+            final seen = <String>{};
+            recentSearches = recentSearches.where((entry) => seen.add(entry.custId)).toList();
+
+            // Keep only latest 3
+            if (recentSearches.length > 3) {
+              recentSearches = recentSearches.sublist(0, 3);
+            }
+            // Save to shared prefs
+            await saveRecentSearches();
+
+
+            notifyListeners();
+            // return {
+            //   "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+            //   "REGION": customerDetails!["REGION"] as String?,
+            // }; // Return both CUSTOMER_ID and REGION
+          } else {
+            customerDetails = null;
+            errorMessage = "Customer not found.";
+            print("No customer found with identifier: $phoneNumber");
+            notifyListeners();
+            return null; // Return null if no customer found
+          }
         }
-        notifyListeners();
-        return _customerData;
-      } else {
-        _customerData = [];
-        customerDetails = null;
-        errorMessage = "No customer found.";
-        print("No customer found with phone: $phoneNumber");
-        notifyListeners();
-        return null;
+        catch (e) {
+          errorMessage = "Unable to fetch customer details: ${e.toString()}";
+          print("Unable to fetch the customerDetails: ${e.toString()}");
+          notifyListeners();
+          return null; // Return null on error
+        }
       }
-    } catch (e) {
-      errorMessage = "Unable to fetch customer details: ${e.toString()}";
-      print("Unable to fetch the customerDetails: ${e.toString()}");
-      notifyListeners();
-      return null;
-    }
-  }
 
   int _selectedIndexForNewStructure = 0;
 

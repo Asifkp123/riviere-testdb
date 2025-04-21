@@ -572,6 +572,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -670,6 +671,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -2291,6 +2293,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       // print('Fetched manager data .............: $staffData');
       currentStaff = StaffDetailsClass(
           '', // transferToRouteNumber
+          '', // section
           '', // transferToRouteId
           staffData['STAFF_JOB_ROLE'] ?? '',
           staffData['STAFF_ID'] ?? '',
@@ -2484,7 +2487,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     try {
       executivesForRoute.clear();
-
       QuerySnapshot executivesSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
@@ -2520,6 +2522,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -2564,7 +2567,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
           .where('STAFF_ROUTE', arrayContains: routeNumber)
           .get();
-
+      // print("Searching for route number: $routeNumber");
       salesMenForRoute = executivesSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
@@ -2592,6 +2595,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           (data['TRANSFER_TO_ROUTE_NUMBER'] ?? '').toString(),
+          data['SECTION'] ??'',
           (data['TRANSFER_TO_ROUTE_ID'] ?? '').toString(),
           (data['STAFF_JOB_ROLE'] ?? '').toString(),
           (data['STAFF_ID'] ?? '').toString(),
@@ -2622,6 +2626,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       notifyListeners();
     }
   }
+
   // Driver......
   List<StaffDetailsClass> driverForRoute = [];
 
@@ -2661,6 +2666,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -2969,6 +2975,21 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   List<String> allRoutesSalesExecutiveChange = ["Select Route"];
   List<String> routeNumberChange = [];
 
+
+
+
+  final Map<int, String> _buildingSections = {};
+
+  // Get section for a building, default is empty (center/black)
+  String getSection(int buildingNumber) {
+    return _buildingSections[buildingNumber] ?? "";
+  }
+
+  // Set section for a building
+  void setSection(int buildingNumber, String section) {
+    _buildingSections[buildingNumber] = section;
+    notifyListeners();
+  }
   String _changeroutes = "Select Route";
   String get changeroutes => _changeroutes;
 
@@ -3031,4 +3052,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
 
 }
+
+
 

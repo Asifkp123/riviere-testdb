@@ -603,6 +603,10 @@ userAuthorizedForSE(phoneNumber, context);
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
+
+                      final authProvider = Provider.of<AuthProviderForSE>(context, listen: false);
+                      authProvider._isLoading = false;
+                      authProvider.otpController.clear();
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
                       prefs.clear();

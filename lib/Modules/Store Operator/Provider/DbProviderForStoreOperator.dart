@@ -4326,6 +4326,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass operator = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ??'',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -4384,6 +4385,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             data['STAFF_ID'] ?? '',
@@ -4403,7 +4405,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           ));
         }
 
-        // Store the sales executives for this region
         regionSalesExecutives[region] = salesExecs;
 
       }
@@ -4433,6 +4434,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (savedPhone != null && savedPhone.isNotEmpty) {
         if (savedRegionId != null && savedRegionId.isNotEmpty) {
           currentStaffDetails = StaffDetailsClass(
+            "",
             "",
             "",
             'Store Operator',

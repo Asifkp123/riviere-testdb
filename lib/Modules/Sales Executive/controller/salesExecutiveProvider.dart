@@ -3405,7 +3405,7 @@ loadSalesReport(bool value){
     Set<String> allowedTypes;
 
     switch (fromWhere) {
-      case "WareHouse":
+      case "Warehouse":
         allowedTypes = {"Store Operator", "Store Manager"};
         break;
       case "Route":
@@ -5184,7 +5184,7 @@ List<NotificationModelForSe>notificationsList=[];
       DocumentReference orderRef =
       db.collection("NOTIFICATIONS").doc(order.notificationID);
       batch.update(orderRef, {
-        "VIEWED_BY": FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+        "VIEWED_BY": FieldValue.arrayUnion([userId])
       });
     }
     await batch.commit();
@@ -5192,7 +5192,7 @@ List<NotificationModelForSe>notificationsList=[];
   List<TextEditingController> customerPhoneControllers = [TextEditingController()];
 
   void addNewPhoneField() {
-    if(customerPhoneControllers.length<5){
+    if(customerPhoneControllers.length<4){
       customerPhoneControllers.add(TextEditingController());
     }
 notifyListeners();

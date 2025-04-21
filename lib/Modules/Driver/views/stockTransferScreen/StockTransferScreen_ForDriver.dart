@@ -35,7 +35,8 @@ class stockTransferScreenForDriver extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   stockTransferScreenForDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userRoute;
+   stockTransferScreenForDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +80,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+                                          builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRoute: userRoute,)),
                                     );
                                   },
                                   child: PrimaryButtonWithIcon_Widget(

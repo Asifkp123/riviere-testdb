@@ -45,6 +45,7 @@ class DBProviderForStoreManager with ChangeNotifier {
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
@@ -104,6 +105,7 @@ class DBProviderForStoreManager with ChangeNotifier {
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
