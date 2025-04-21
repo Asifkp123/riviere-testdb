@@ -103,8 +103,11 @@ class markExess extends StatelessWidget {
                   Expanded(
                     child: InkWell(
                       onTap: () {
+
                         Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Excess");
-                      },
+                        Provider.of<DriverProvider>(context, listen: false).clearShortageAndExcessValue();
+
+                        },
                       child: Container(
                         padding: EdgeInsets.symmetric(vertical: 11),
                         decoration: BoxDecoration(
@@ -464,6 +467,14 @@ class CustomAlertDialog extends StatelessWidget {
                             break;  // Exit the loop once we find any value
                           }
                         }
+                        // Check accessories if they are not in loadingList
+                        for (var item in accessoriesLoadingList) {
+                          if (item.controller.text.isNotEmpty &&
+                              item.controller.text != '0') {
+                            hasValue = true;
+                            break;
+                          }
+                        }
 
                         if (hasValue) {
                           // If any value exists, continue with submission
@@ -581,6 +592,13 @@ class CustomAlertDialogForExcess extends StatelessWidget {
           List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories")
               .toList();
+          for (var item in petBottlesLoadingList) {
+            item.controller.clear();
+          }
+          for (var item in accessoriesLoadingList) {
+            item.controller.clear();
+          }
+
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1031,6 +1049,7 @@ sizedBoxHT15,
 
                           onSubmit();
                           value.addDamage();
+
                         } else {
 
                           ScaffoldMessenger.of(context).showSnackBar(

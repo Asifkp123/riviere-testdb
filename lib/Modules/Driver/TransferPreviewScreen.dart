@@ -31,7 +31,7 @@ class TransferPreviewScreen extends StatelessWidget {
         title: 'Transfer Preview',
         onBackPressed: () {
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
+              context, MaterialPageRoute(builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRoute: '',)));
         },
         height: height / 12.7,
       ),
