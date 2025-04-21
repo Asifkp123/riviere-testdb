@@ -325,20 +325,22 @@ class TransferpreviewScreen extends StatelessWidget {
                           Padding(
                             padding:
                             const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                            child: Text_Widget(
+                            child:
+          petBottlesToShow.isNotEmpty?
+                            Text_Widget(
                               text: 'Pet Bottles',
                               fontSize: font16,
                               fontweight: wt600,
                               color: black1111,
-                            ),
+                            ):SizedBox()
                           ),
                         ],
                       ),
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14.0),
                           child: Container(
-                              child:  petBottlesToShow.isNotEmpty
-                                  ? ListView.builder(
+                              child:
+                                   ListView.builder(
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemCount:  petBottlesToShow.length,
                                 shrinkWrap: true,
@@ -393,26 +395,27 @@ class TransferpreviewScreen extends StatelessWidget {
                                   );
                                 },
                               )
-                                  : Container())),
+                          )),
                       Row(
                         children: [
                           Padding(
                             padding:
                             const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                            child: Text_Widget(
+                            child: accessoriesToShow.isNotEmpty?
+                            Text_Widget(
                               text: 'Accessories',
                               fontSize: font16,
                               fontweight: wt600,
                               color: black1111,
-                            ),
+                            ):SizedBox()
                           ),
                         ],
                       ),
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14.0),
                           child: Container(
-                              child: accessoriesToShow.isNotEmpty
-                                  ? ListView.builder(
+                              child:
+                                  ListView.builder(
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemCount: accessoriesToShow.length,
                                 shrinkWrap: true,
@@ -468,7 +471,7 @@ class TransferpreviewScreen extends StatelessWidget {
                                   );
                                 },
                               )
-                                  :SizedBox())),
+                                  )),
                       // sizedBoxHT15,
 
                       // if (showUnloaded || showBoth)

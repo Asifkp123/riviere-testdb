@@ -562,6 +562,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -649,6 +650,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -2259,6 +2261,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       // print('Fetched manager data .............: $staffData');
       currentStaff = StaffDetailsClass(
           '', // transferToRouteNumber
+          '', // section
           '', // transferToRouteId
           staffData['STAFF_JOB_ROLE'] ?? '',
           staffData['STAFF_ID'] ?? '',
@@ -2470,6 +2473,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -2526,6 +2530,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -2581,6 +2586,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -2878,5 +2884,22 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     return totalBottles;
   }
 
+
+
+
+  final Map<int, String> _buildingSections = {};
+
+  // Get section for a building, default is empty (center/black)
+  String getSection(int buildingNumber) {
+    return _buildingSections[buildingNumber] ?? "";
+  }
+
+  // Set section for a building
+  void setSection(int buildingNumber, String section) {
+    _buildingSections[buildingNumber] = section;
+    notifyListeners();
+  }
 }
+
+
 

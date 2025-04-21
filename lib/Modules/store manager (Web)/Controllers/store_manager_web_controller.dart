@@ -63,6 +63,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Update the currentStaffDetails object
       currentStaffDetails = StaffDetailsClass(
           staffData['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          staffData['SECTION'] ??'',
           staffData['TRANSFER_TO_ROUTE_ID'] ??'',
           staffData['STAFF_JOB_ROLE'] ?? 'Store Manager',
           staffSnapshot.docs.first.id,
@@ -4776,6 +4777,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       StaffDetailsClass staffDetails = StaffDetailsClass(
           staffData['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          staffData['SECTION'] ??'',
           staffData['TRANSFER_TO_ROUTE_ID'] ??'',
           staffData['STAFF_JOB_ROLE'] ?? '',
           staffSnapshot.docs.first.id,
@@ -4832,6 +4834,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (savedRegionId != null && savedRegionId.isNotEmpty) {
           currentStaffDetails = StaffDetailsClass(
+              "",
               "",
               "",
               'Store Manager',

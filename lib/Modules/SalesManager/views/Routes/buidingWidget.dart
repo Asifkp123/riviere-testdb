@@ -45,9 +45,6 @@ class BuildingWithFloorsCardList extends StatelessWidget {
   }
 }
 
-
-
-
 class BuildingTile extends StatelessWidget {
   final CustomerModel building;
   final SalesManagerMainProvider provider;

@@ -379,7 +379,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 sizedBoxHT10,
                 _buildBuildingTitleHeader(
                     title: 'Buildings',
-                    onTap: () { callNext(const BuildingSettings(), context); }
+                    onTap: () { callNext( BuildingSettings(), context); }
                 ),
                 sizedBoxHT20,
                 BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',),

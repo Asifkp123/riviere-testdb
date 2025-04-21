@@ -32,7 +32,7 @@ class DriverProvider with ChangeNotifier {
     // fetchStockTransferData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    fetchDamageData();
+    getDamageData();
     getSpecialOrders();
     // getExcessShortageData();
 
@@ -470,6 +470,7 @@ class DriverProvider with ChangeNotifier {
 
         StaffDetailsClass driver = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ??'',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -513,6 +514,7 @@ class DriverProvider with ChangeNotifier {
 
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             data['STAFF_ID'] ?? '',
@@ -810,6 +812,7 @@ class DriverProvider with ChangeNotifier {
 
         StaffDetailsClass staff = StaffDetailsClass(
           staffData['transferToRouteId'] ?? "",
+          '',
           staffData['transferToRouteNumber'] ?? "",
           staffData['STAFF_JOB_ROLE'] ?? "",
           staffData['STAFF_ID'] ?? "",
@@ -3631,6 +3634,7 @@ class DriverProvider with ChangeNotifier {
     if (staffName != null && staffPhoneNumber != null) {
       currentStaffDetails = StaffDetailsClass(
         transferToRouteId ?? "",
+        "", // section
         transferToRouteNumber ?? "",
         staffJobRole ?? 'Driver',
         staffId??'',
@@ -5102,77 +5106,7 @@ class DriverProvider with ChangeNotifier {
   }
 
   // add Special Order .......
-  // Future<void> addSpecialRequest() async {
-  //   String id = DateTime.now().millisecondsSinceEpoch.toString();
-  //   String transferId = DateTime.now().millisecondsSinceEpoch.toString();
-  //
-  //   List<LoadedClass> petBottlesWithQuantity = loadingList
-  //       .where((product) =>
-  //   product.productCategory == "Pet Bottles" &&
-  //       product.controller.text.isNotEmpty &&
-  //       int.parse(product.controller.text) > 0)
-  //       .toList();
-  //
-  //   List<LoadedClass> accessoriesWithQuantity = productList
-  //       .where((product) =>
-  //   product.productCategory == "Accessories" &&
-  //       product.controller.text.isNotEmpty &&
-  //       int.parse(product.controller.text) > 0)
-  //       .toList();
-  //
-  //   List<Map<String, dynamic>> loadedProducts = [];
-  //
-  //
-  //   for (var product in petBottlesWithQuantity) {
-  //     int quantityToTransfer = int.parse(product.controller.text);
-  //     loadedProducts.add({
-  //       'productName': product.productName,
-  //       'productCategory': product.productCategory,
-  //       'productId': product.productId,
-  //       'quantity': quantityToTransfer,
-  //       'transferId': transferId,
-  //     });
-  //   }
-  //
-  //   // Add accessories
-  //   for (var product in accessoriesWithQuantity) {
-  //     int quantityToTransfer = int.parse(product.controller.text);
-  //     loadedProducts.add({
-  //       'productName': product.productName,
-  //       'productCategory': product.productCategory,
-  //       'productId': product.productId,
-  //       'quantity': quantityToTransfer,
-  //       'transferId': transferId,
-  //     });
-  //   }
-  //
-  //
-  //   if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
-  //
-  //     DateTime now = DateTime.now();
-  //     DateTime forOperator = DateTime(now.year, now.month, now.day + 1);
-  //
-  //
-  //     Map<String, dynamic> orderDate = {
-  //       "ID": id,
-  //       "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
-  //       "ROUTE_ID": currentStaffDetails?.staffRouteId,
-  //       "REGION_NAME": currentStaffDetails?.staffRegion,
-  //       "REGION_ID": currentStaffDetails?.staffRegionId,
-  //       "OTHER_PRODUCTS": loadedProducts,
-  //       "ADDED_BY": currentStaffDetails?.staffId,
-  //       "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-  //       "ADDED_DATE": now,
-  //       "VIEW_DATE": forOperator,
-  //       "FILLED_FIVE_GALLON_BOTTLE":
-  //       int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-  //     };
-  //
-  //     db.collection("SPECIAL_ORDER_REQUEST").doc(id).set(orderDate);
-  //     await getSpecialOrders();
-  //     notifyListeners();
-  //   }
-  // }
+
   Future<void> addSpecialRequest() async {
     String id = DateTime.now().millisecondsSinceEpoch.toString();
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -5270,7 +5204,6 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-
   List<Map<String, dynamic>> specialOrderItems = [];
   List<SpecialOrderModelClass> specialOrderList = [];
   bool isLoadingSpecialOrders = false;
@@ -5331,6 +5264,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 // addDamage ........
+
   int _totalDamagedCount = 0;
 
   int get totalDamagedCount => _totalDamagedCount;
@@ -5358,7 +5292,7 @@ class DriverProvider with ChangeNotifier {
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
-      await fetchDamageData();
+      await getDamageData();
 
       loadingFiveGallonBottleController.clear();
       loadedEmptyFiveGallonBottleController.clear();
@@ -5368,7 +5302,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 
-  Future<void> fetchDamageData() async {
+  Future<void> getDamageData() async {
     try {
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
@@ -5408,8 +5342,6 @@ class DriverProvider with ChangeNotifier {
   }
 
 
-
-
   // add Shortege ....................
 
   String _selectedExcessShortageTab = "Shortage";
@@ -5425,99 +5357,7 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Future<void> addExcessOrShortage() async {
-  //   String id = DateTime.now().millisecondsSinceEpoch.toString();
-  //   String transferId = DateTime.now().millisecondsSinceEpoch.toString();
-  //
-  //   List<LoadedClass> petBottlesWithQuantity = loadingList
-  //       .where((product) =>
-  //   product.productCategory == "Pet Bottles" &&
-  //       product.controller.text.isNotEmpty &&
-  //       int.parse(product.controller.text) > 0)
-  //       .toList();
-  //
-  //   List<LoadedClass> accessoriesWithQuantity = productList
-  //       .where((product) =>
-  //   product.productCategory == "Accessories" &&
-  //       product.controller.text.isNotEmpty &&
-  //       int.parse(product.controller.text) > 0)
-  //       .toList();
-  //
-  //   List<Map<String, dynamic>> loadedProducts = [];
-  //
-  //   for (var product in petBottlesWithQuantity) {
-  //     int quantityToTransfer = int.parse(product.controller.text);
-  //     loadedProducts.add({
-  //       'productName': product.productName,
-  //       'productCategory': product.productCategory,
-  //       'productId': product.productId,
-  //       'quantity': quantityToTransfer,
-  //       'transferId': transferId,
-  //     });
-  //   }
-  //
-  //   // Add accessories
-  //   for (var product in accessoriesWithQuantity) {
-  //     int quantityToTransfer = int.parse(product.controller.text);
-  //     loadedProducts.add({
-  //       'productName': product.productName,
-  //       'productCategory': product.productCategory,
-  //       'productId': product.productId,
-  //       'quantity': quantityToTransfer,
-  //       'transferId': transferId,
-  //     });
-  //   }
-  //
-  //   if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
-  //     DateTime now = DateTime.now();
-  //     int filledFiveGallonCount = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
-  //     int emptyFiveGallonCount = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
-  //     Map<String, dynamic> orderData = {
-  //       "ID": id,
-  //       "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
-  //       "ROUTE_ID": currentStaffDetails?.staffRouteId,
-  //       "REGION_NAME": currentStaffDetails?.staffRegion,
-  //       "REGION_ID": currentStaffDetails?.staffRegionId,
-  //       "OTHER_PRODUCTS": loadedProducts,
-  //       "ADDED_BY": currentStaffDetails?.staffId,
-  //       "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-  //       "ADDED_DATE": now,
-  //       "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
-  //       "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-  //       "TYPE": _selectedExcessShortageTab,
-  //     };
-  //
-  //     await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderData);
-  //     if (filledFiveGallonCount > 0) {
-  //       Map<String, dynamic> item = {
-  //         'name': '5 Gallon Bottle',
-  //         'count': filledFiveGallonCount
-  //       };
-  //
-  //       if (_selectedExcessShortageTab == "Shortage") {
-  //         shortageItems.add(item);
-  //       } else {
-  //         excessItems.add(item);
-  //       }
-  //     }
-  //
-  //
-  //     for (var product in loadedProducts) {
-  //       Map<String, dynamic> item = {
-  //         'name': product['productName'],
-  //         'count': product['quantity']
-  //       };
-  //
-  //       if (_selectedExcessShortageTab == "Shortage") {
-  //         shortageItems.add(item);
-  //       } else {
-  //         excessItems.add(item);
-  //       }
-  //     }
-  //     _clearControllers();
-  //     notifyListeners();
-  //   }
-  // }
+
 
   Future<void> addExcessOrShortage() async {
     await getAllProducts();
@@ -5649,7 +5489,6 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
 
   Future<void> getExcessShortageData() async {
