@@ -467,7 +467,17 @@ class DriverProvider with ChangeNotifier {
 
       for (var doc in operatorsSnapshot.docs) {
         Map<String, dynamic> data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
 
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass driver = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ??'',
@@ -485,7 +495,7 @@ class DriverProvider with ChangeNotifier {
           data["STAFF_LONGITUDE"]?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
-          data['ACTIVE_CUSTOMER'] ?? 'NO',
+          data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
         );
         loginStoreDriverList.add(driver);
 
@@ -510,7 +520,17 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in salesExecSnapshot.docs) {
           Map<String, dynamic> data = doc.data();
+          String addedDate = '';
+          if (data['ADDED_TIME'] != null) {
+            if (data['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+            } else if (data['ADDED_TIME'] is String) {
+              addedDate = data['ADDED_TIME'];
+            }
+          }
 
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
@@ -528,7 +548,7 @@ class DriverProvider with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             getStringList(data['STAFF_ROUTE']),
             getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
+            data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
           ));
         }
 
@@ -807,7 +827,17 @@ class DriverProvider with ChangeNotifier {
           }
         }
 
+        String addedDate = '';
+        if (staffData['ADDED_TIME'] != null) {
+          if (staffData['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+          } else if (staffData['ADDED_TIME'] is String) {
+            addedDate = staffData['ADDED_TIME'];
+          }
+        }
 
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass staff = StaffDetailsClass(
           staffData['transferToRouteId'] ?? "",
           staffData['transferToRouteNumber'] ?? "",
@@ -825,7 +855,7 @@ class DriverProvider with ChangeNotifier {
           staffData['STAFF_LONGITUDE'] ?? '',
           staffRoutes,
           staffRouteIds,
-          staffData['ACTIVE_CUSTOMER'] ?? "",
+          staffData['ACTIVE_CUSTOMER'] ?? "",addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false,
         );
 
@@ -3646,7 +3676,7 @@ class DriverProvider with ChangeNotifier {
         '',
         staffRoutes,
         staffRouteIds,
-        '', // activeCustomer
+        '','' ,// activeCustomer
         isDeactivated: false,
       );
       await loadSalesExecutives(staffRegion ?? '');

@@ -71,7 +71,9 @@ class StaffDetailsClass {
   List<String> staffRoute;
   List<String> staffRouteId;
   String activeCustomer;
+  String addedDate;
   bool isDeactivated = false;
+
 
 
   StaffDetailsClass(
@@ -92,9 +94,9 @@ class StaffDetailsClass {
       this.staffRoute,
       this.staffRouteId,
       this.activeCustomer,
+      this.addedDate,
       {this.isDeactivated = false});
 }
-
 class RouteDetails {
   String routeId;
   String routeNo;

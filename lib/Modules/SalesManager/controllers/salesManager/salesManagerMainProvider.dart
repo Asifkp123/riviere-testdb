@@ -559,7 +559,17 @@ class SalesManagerMainProvider with ChangeNotifier {
           } else if (map["STAFF_ROUTE_ID"] != null) {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
           }
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
 
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
@@ -577,8 +587,9 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['STAFF_LONGITUDE'] ?.toString() ?? '',
             routes,
             routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+
           );
           salesExecutiveListAcitve.add(staff);
           salesMenList.add(staff);
@@ -645,7 +656,17 @@ class SalesManagerMainProvider with ChangeNotifier {
             routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
           } else if (map["STAFF_ROUTE_ID"] != null) {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
           }
+
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -664,7 +685,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['STAFF_LONGITUDE']?.toString() ?? '',
             routes,
             routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
 
@@ -2256,6 +2277,17 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       DocumentSnapshot staffDoc = staffSnapshot.docs.first;
       Map<String, dynamic> staffData = staffDoc.data() as Map<String, dynamic>;
+      String addedDate = '';
+      if (staffData['ADDED_TIME'] != null) {
+        if (staffData['ADDED_TIME'] is Timestamp) {
+          addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+        } else if (staffData['ADDED_TIME'] is String) {
+          addedDate = staffData['ADDED_TIME'];
+        }
+      }
+
+// In SalesManagerMainProvider
+      final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
       // print('Fetched manager data .............: $staffData');
       currentStaff = StaffDetailsClass(
           '', // transferToRouteNumber
@@ -2274,7 +2306,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           '', // stafflongitude
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-          staffData['ACTIVE_CUSTOMER'] ?? '',
+          staffData['ACTIVE_CUSTOMER'] ?? '',addedDate,
           isDeactivated: false
       );
 
@@ -2474,7 +2506,17 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         List<String> routeIds = [];
         if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
           routeIds = List<String>.from(data['STAFF_ROUTE_ID']);
+        }String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
         }
+
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -2493,7 +2535,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           data['STAFF_LONGITUDE']?.toString() ?? '',
           routes,
           routeIds,
-          data['ACTIVE_CUSTOMER'] ?? '',
+          data['ACTIVE_CUSTOMER'] ?? '',addedDate,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -2536,6 +2578,17 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
           routeIds = List<String>.from(data['STAFF_ROUTE_ID']);
         }
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
           (data['TRANSFER_TO_ROUTE_NUMBER'] ?? '').toString(),
@@ -2554,7 +2607,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           (data['STAFF_LONGITUDE'] ?? '').toString(),
           routes,
           routeIds,
-          (data['ACTIVE_CUSTOMER'] ?? '').toString(),
+          (data['ACTIVE_CUSTOMER'] ?? '').toString(),addedDate,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -2594,6 +2647,17 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
           routeIds = List<String>.from(data['STAFF_ROUTE_ID']);
         }
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -2612,7 +2676,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           data['STAFF_LONGITUDE'] ?? '',
           routes,
           routeIds,
-          data['ACTIVE_CUSTOMER'] ?? '',
+          data['ACTIVE_CUSTOMER'] ?? '',addedDate,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -2955,5 +3019,16 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       'STAFF_ROUTE_ID': [selectedRouteId],
     });
   }
+  List<StaffDetailsClass> filteredExecutivesForRoute = [];
+  DateTime? selectedDates;
+  // Other existing properties (buildingsCount, progressBars, etc.)
+
+  // void setSelectedDate(DateTime date) {
+  //   selectedDates = DateTime(date.year, date.month, date.day); // Normalize to date only
+  //   filterExecutivesByDate();
+  //   notifyListeners();
+  // }
+
+
 }
 
