@@ -2877,6 +2877,14 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     return totalBottles;
   }
+  Future<int> getPhoneOrdersCount(String addedId) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('PHONE_ORDERS')
+        .where('ORDER_BY_ID', isEqualTo: addedId)
+        .get();
+
+    return querySnapshot.docs.length;
+  }
 
 }
 

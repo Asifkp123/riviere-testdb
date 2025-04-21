@@ -35,6 +35,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                       'SAVED',item.staffRegion,
                       filterByDate: true
                   );
+                  admin.getPhoneOrdersCount(addedid);
                   callNext(SaleExecutiveScreenInfo(
                     staffName: item.staffName,
                     staffImage: item.staffImage,
