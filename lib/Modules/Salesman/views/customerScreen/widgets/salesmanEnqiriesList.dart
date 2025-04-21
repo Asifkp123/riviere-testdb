@@ -116,7 +116,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
                   label: 'Search',
                   controller: salesExPro.homeSearchController,
                   onChanged: (text) {
-                    salesExPro.searchEnquiriesList(text);
+                    salesExPro.searchEnquiriesList(text,'Enquiries');
                   },
                   suffixIcon: salesExPro.isSearching
                       ? IconButton(

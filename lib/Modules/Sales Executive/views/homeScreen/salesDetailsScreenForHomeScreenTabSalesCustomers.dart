@@ -727,7 +727,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       final totalCount = bottle.deposit + bottle.facility;
                                       final totalWaterPrice =  provider.waterPrice*totalCount;
                                       items.add({
-                                        'name': 'Water Price',
+                                        'name': 'Water',
                                         'type': 'Sale',
                                         'quantity': totalCount,
                                         'rate': '6.5',

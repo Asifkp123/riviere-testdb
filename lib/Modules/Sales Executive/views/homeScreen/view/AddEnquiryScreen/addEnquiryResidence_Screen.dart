@@ -959,7 +959,7 @@ const SizedBox(height: 10,),
 
                                 value3.isEnquiryLoaderOn();
                                 if (value3.isEnquiryLoading) {
-                                  value3.addEnquiry(
+                                  value3.addEnquiryForExistingCustomer(
                                     context,
                                     route,
                                     region,
@@ -984,7 +984,7 @@ const SizedBox(height: 10,),
                                   mainPro.updateTabHome('Enquiries');
                                   value3.isEnquiryLoaderOn();
                                   if (value3.isEnquiryLoading) {
-                                    value3.addEnquiry(
+                                    value3.addEnquiryForExistingCustomer(
                                       context,
                                       route,
                                       region,
