@@ -20,7 +20,7 @@ class ServiceAgremenScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paginationProvider = Provider.of<PaginationScreenProvider>(context);
-    final categoryModel = Provider.of<HomeScreenProvider>(context);
+    final homePro = Provider.of<HomeScreenProvider>(context);
     final carePro = Provider.of<CustomerCareWebMainProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -52,29 +52,32 @@ class ServiceAgremenScreen extends StatelessWidget {
             sizedBoxHT16,
             Consumer<CustomerCareWebProvider>(
               builder: (context,extraProvider,child) {
+
+
                 return ServiceAgreementScreenTabBar(
                   tabNames: const ["New", "Extra", "Return", "Lost", "Cancel"],
                   onCategorySelected: (selectedCategory) {
-                    categoryModel.selectCategory(selectedCategory);
+                    homePro.selectCategory(selectedCategory);
+                    extraProvider.fetchActivityRegions();
                     if (selectedCategory == "New") {
-                      extraProvider.fetchActivityRegions();
+                      print("Tap on the new btn");
                       extraProvider.fetchNewAgreements();
                     }
                     if (selectedCategory == "Extra") {
-                      extraProvider.fetchActivityRegions();
                       extraProvider.fetchExtraAgreements();
                     }
                   if (selectedCategory == "Return") {
-                    extraProvider.fetchActivityRegions();
                   extraProvider.fetchReturnAgreements();
-                  //   extraProvider.fetchInitialService("RETURN");
                   }
                     if (selectedCategory == "Lost") {
-                      extraProvider.fetchActivityRegions();
                       extraProvider.fetchLostAgreements();
                     }
 
-                  },
+                if (selectedCategory == "Cancel") {
+                extraProvider.fetchCancelAgreements();
+                }
+
+    },
 
                 );
               }
@@ -85,7 +88,7 @@ class ServiceAgremenScreen extends StatelessWidget {
             Expanded(
               child: Builder(
                 builder: (context) {
-                  switch (categoryModel.selectedCategory) {
+                  switch (homePro.selectedCategory) {
                     case "New":
                       return const NewServiceAgreementScreen();
                     case "Extra":
@@ -106,45 +109,6 @@ class ServiceAgremenScreen extends StatelessWidget {
         ),
       ),
 
-      //  body: Center(
-      //   child: Text(
-      //     "Page ${paginationProvider.currentPage} of ${paginationProvider.totalPages}",
-      //     style: TextStyle(fontSize: 24),
-      //   ),
-      // ),
-      // bottomNavigationBar: Container(
-      //   padding: EdgeInsets.symmetric(vertical: 8.0),
-      //   color: Colors.blueGrey[50],
-      //   child: Row(
-      //     mainAxisAlignment: MainAxisAlignment.center,
-      //     children: [
-          
-      //       IconButton(
-      //         onPressed: paginationProvider.currentPage > 1
-      //             ? () => paginationProvider.previousPage()
-      //             : null,
-      //         icon: Icon(Icons.keyboard_arrow_left),
-      //       ),
-
-      //       // Current Page Indicator
-      //       Text(
-      //         "Page ${paginationProvider.currentPage} / ${paginationProvider.totalPages}",
-      //         style: TextStyle(fontSize: 16),
-      //       ),
-
-      //       // Next Page Button
-      //       IconButton(
-      //         onPressed:
-      //             paginationProvider.currentPage < paginationProvider.totalPages
-      //                 ? () => paginationProvider.nextPage()
-      //                 : null,
-      //         icon: Icon(Icons.keyboard_arrow_right),
-      //       ),
-
-          
-      //     ],
-      //   ),
-      // ),
     );
   }
 }
