@@ -2845,6 +2845,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       notifyListeners();
     }
   }
+
   List<FloorModel> getFloorsList(String buildingId) {
 
     List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
@@ -2901,6 +2902,58 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     return querySnapshot.docs.length;
   }
+  List<String> allRoutesSalesExecutiveChange = ["Select Route"];
+  List<String> routeNumberChange = [];
 
+  String _changeroutes = "Select Route";
+  String get changeroutes => _changeroutes;
+
+  void setChangeRoutes(String newRoute) {
+    _changeroutes = newRoute;
+    notifyListeners();
+  }
+  Map<String, String> routeIdMap = {};
+  Future<void> getRouteNumbersForChange(String addedRegion) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where('REGION_NAME', isEqualTo: addedRegion)
+          .get();
+
+      final fetchedRoutes = <String>[];
+      routeIdMap.clear(); // Clear previous map
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = data['ROUTE_NO']?.toString() ?? '';
+        if (routeNo.isNotEmpty) {
+          fetchedRoutes.add(routeNo);
+          routeIdMap[routeNo] = doc.id;
+        }
+      }
+
+      allRoutesSalesExecutiveChange = ["Select Route", ...fetchedRoutes];
+      routeNumberChange = List.from(allRoutesSalesExecutiveChange);
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route numbers: $e");
+    }
+  }
+
+  Future<void> updateStaffRoute({
+    required String staffId,
+  }) async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+    // Get the selected route and route ID (make sure you have a route ID map)
+    final selectedRoute = changeroutes;
+    final selectedRouteId = routeIdMap[selectedRoute] ?? '';
+
+    await firestore.collection('STAFF_DETAILS').doc(staffId).update({
+      'STAFF_ROUTE': [selectedRoute],
+      'STAFF_ROUTE_ID': [selectedRouteId],
+    });
+  }
 }
 
