@@ -173,7 +173,7 @@ void addNewLocationBottomSheet(BuildContext context,String route,String region,G
     builder: (context) {
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: StatefulBuilder(builder: (context, setState) {
+        child: StatefulBuilder(builder: (context55, setState) {
           return Container(
             width: MediaQuery.of(context).size.width,
             decoration: const BoxDecoration(
@@ -331,7 +331,7 @@ void addNewLocationBottomSheet(BuildContext context,String route,String region,G
                                     if (formKey.currentState!.validate()) {
                                         provider.setLocation(searchController.text);
                                         finish(context);
-                                        finish(context);
+                                        // finish(context);
                                     }
                                   },
                                   child: Container(
@@ -379,7 +379,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
     builder: (context) {
-      return StatefulBuilder(builder: (context, setState) {
+      return StatefulBuilder(builder: (context45, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.8,
@@ -549,7 +549,7 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
     builder: (context) {
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: StatefulBuilder(builder: (context, setState) {
+        child: StatefulBuilder(builder: (context58, setState) {
           return Container(
             width: MediaQuery.of(context).size.width,
             decoration: const BoxDecoration(
@@ -698,11 +698,11 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                             return Expanded(
                               child: InkWell(
                                 onTap: () {
-                                  if (formKey.currentState!.validate()) {
+                                  if (formKey.currentState != null && formKey.currentState!.validate()) {
                                     if (searchController.text.isNotEmpty) {
                                       provider.setBuildingName(searchController.text,'','');
                                       finish(context);
-                                      finish(context);
+                                      // finish(context);
                                     }
 
                                   }
@@ -906,7 +906,7 @@ void addNewSupplierBottomSheet(BuildContext context,String route,String region,G
     builder: (context) {
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: StatefulBuilder(builder: (context, setState) {
+        child: StatefulBuilder(builder: (context56, setState) {
           return Container(
             width: MediaQuery.of(context).size.width,
             decoration: const BoxDecoration(
@@ -1057,7 +1057,7 @@ void addNewSupplierBottomSheet(BuildContext context,String route,String region,G
                                     if (formKey.currentState!.validate()) {
                                       provider.setCurrentSupplier(searchController.text);
                                       finish(context);
-                                      finish(context);
+                                      // finish(context);
                                     }
                                   },
                                   child: Container(
