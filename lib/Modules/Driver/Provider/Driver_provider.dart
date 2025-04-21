@@ -2907,7 +2907,7 @@ class DriverProvider with ChangeNotifier {
 
     for (var item in approvedLoadedList) {
       DateTime? itemDate = getDateFromItem(item);
-      print("LOADED Item ${item.id}: approvedDate: ${item.approvedDate}, parsed date: $itemDate");
+      // print("LOADED Item ${item.id}: approvedDate: ${item.approvedDate}, parsed date: $itemDate");
     }
 
     filteredApprovedLoadedList = approvedLoadedList.where((item) {
@@ -2917,7 +2917,7 @@ class DriverProvider with ChangeNotifier {
       if (itemDate != null) {
         bool isInRange = itemDate.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
             itemDate.isBefore(endOfDay.add(const Duration(seconds: 1)));
-        print("Item ${item.id}: date $itemDate, in range: $isInRange");
+        // print("Item ${item.id}: date $itemDate, in range: $isInRange");
         return isInRange;
       }
       return false;
@@ -2943,24 +2943,49 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// Helper function to extract date from item
-  DateTime? getDateFromItem(StockTransferClass item) {
-    if (item.approvedDate == null) return null;
 
-    // Handle Timestamp
-    if (item.approvedDate is Timestamp) {
-      return (item.approvedDate as Timestamp).toDate();
+  DateTime? getDateFromItem(StockTransferClass item) {
+
+    if (item.addedDate != null) {
+
+      if (item.addedDate is Timestamp) {
+        return (item.addedDate as Timestamp).toDate();
+      }
+
+      else if (item.addedDate is DateTime) {
+        return item.addedDate as DateTime;
+      }
+
+      else if (item.addedDate is String && (item.addedDate as String).isNotEmpty) {
+        return parseDate(item.addedDate as String);
+      }
     }
-    // Handle DateTime
-    else if (item.approvedDate is DateTime) {
-      return item.approvedDate as DateTime;
-    }
-    // Handle String
-    else if (item.approvedDate is String && (item.approvedDate as String).isNotEmpty) {
-      return parseApprovedDate(item.approvedDate as String);
+
+    if (item.approvedDate != null) {
+
+      if (item.approvedDate is Timestamp) {
+        return (item.approvedDate as Timestamp).toDate();
+      }
+
+      else if (item.approvedDate is DateTime) {
+        return item.approvedDate as DateTime;
+      }
+
+      else if (item.approvedDate is String && (item.approvedDate as String).isNotEmpty) {
+        return parseApprovedDate(item.approvedDate as String);
+      }
     }
 
     return null;
+  }
+  DateTime? parseDate(String dateString) {
+    try {
+
+      return parseApprovedDate(dateString);
+    } catch (e) {
+      print("Error parsing date: $e");
+      return null;
+    }
   }
 
   DateTime? parseApprovedDate(String? dateString) {
