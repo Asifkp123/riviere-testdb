@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Providers/MainProvider.dart';
@@ -463,6 +464,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
                 child: InkWell(
                   onTap: () {
+                    managerProvider.getRouteNumbersForChange(addedRegion);
                     callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,), context);
                   },
                   child: Container(
@@ -502,6 +504,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () {
+                  managerProvider.getRouteNumbersForChange(addedRegion);
                   callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,), context);
                 },
                 child: Container(
@@ -542,6 +545,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () {
+                  managerProvider.getRouteNumbersForChange(addedRegion);
                   callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,), context);
                 },
                 child: Container(
@@ -805,10 +809,10 @@ class RouteDetailsScreen extends StatelessWidget {
                                     InkWell(
                                       onTap: () {
                                         print('map Button clicked');
-                                        // final double latitude = double.tryParse(staffLatitude.toString()) ?? 0.0;
-                                        // final double longitude = double.tryParse(staffLongitude.toString()) ?? 0.0;
+                                        final double latitude = double.tryParse(staffData.stafflatitude.toString()) ?? 0.0;
+                                        final double longitude = double.tryParse(staffData.stafflongitude.toString()) ?? 0.0;
 
-                                        // launchMaps(latitude, longitude);
+                                        launchMaps(latitude, longitude);
                                       },
                                       child: Image.asset(
                                         'assets/mapButton.png',
@@ -818,7 +822,7 @@ class RouteDetailsScreen extends StatelessWidget {
                                     SizedBox(width: 10,),
                                     InkWell(
                                       onTap: () {
-                                        // whatsappLaunch(number:staffPhoneNumber, message: '');
+                                        whatsappLaunch(number:staffData.staffPhoneNumber, message: '');
                                       },
                                       child: Image.asset(
                                         'assets/whatsAppButton.png',
@@ -828,7 +832,7 @@ class RouteDetailsScreen extends StatelessWidget {
                                     SizedBox(width: 10,),
                                     InkWell(
                                       onTap: () {
-                                        // launchUrl(Uri.parse("tel://${staffPhoneNumber}"));
+                                        launchUrl(Uri.parse("tel://${staffData.staffPhoneNumber}"));
                                       },
                                       child: Image.asset(
                                         'assets/callButton.png',

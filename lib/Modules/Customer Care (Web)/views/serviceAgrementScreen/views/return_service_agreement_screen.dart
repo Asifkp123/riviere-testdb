@@ -368,7 +368,7 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                 final agreement = agreements[index];
 
 
-                final DateTime dateTime = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+                final DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
 
 
                 final String formattedDate = "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";

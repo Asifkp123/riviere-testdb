@@ -483,9 +483,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                     ...List.generate(filteredAgreements.length, (index) {
                       final agreement = filteredAgreements[index];
 
-                      final DateTime dateTime =
-                          DateTime.fromMicrosecondsSinceEpoch(
-                              agreement.addedByDateMillis);
+                      final DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
 
                       final String formattedDate =
                           "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";

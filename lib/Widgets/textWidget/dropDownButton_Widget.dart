@@ -290,7 +290,7 @@ class CustomDropDownButton extends StatefulWidget {
     this.borderColor,
     this.borderRadius,
     this.height,
-    this.selectedItem, // Add selectedItem property
+    this.selectedItem
   });
 
   @override
