@@ -8,6 +8,9 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogs
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../activites_ticketraised_tab_screen_for_care.dart';
+import '../activities_locationshifted_tab_screen_for_care.dart';
+import '../activities_phoneorders_tab_screen_for_care.dart';
+import 'activityLogsPhoneOrder.dart';
 import 'activyLogsTicketRised.dart';
 
 class Activitylogsscreen extends StatefulWidget {
@@ -91,7 +94,7 @@ class _ActivitiesCustomTabCareWebState
                       index: 0,
                       ontap: () {
                         print("Tapppppppp");
-                        // carePro.fetchActivityRegions();/
+                        carePro.fetchActivityRegions();
                         carePro.applyInitalActivityLogs("TICKET");
                       },
                     ),
@@ -100,7 +103,7 @@ class _ActivitiesCustomTabCareWebState
                       image: "assets/images/phoneordericon.png",
                       label: "Phone Orders",
                       index: 1, ontap: () {
-                      // carePro.fetchActivityRegions();
+                      carePro.fetchActivityRegions();
                       carePro.applyInitalActivityLogs("PHONEORDER");
                     },
                     ),
@@ -110,7 +113,7 @@ class _ActivitiesCustomTabCareWebState
                         label: "Location Shifted",
                         index: 2,
                         ontap: () {
-                          // carePro.fetchActivityRegions();
+                          carePro.fetchActivityRegions();
                           carePro.applyInitalActivityLogs("SHIFT_LOCATION");
                         }
                     ),
@@ -282,6 +285,7 @@ class TabContent extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    print(tabName+"ppppppp");
     return
       // tabName == "All"
       //   ? ActivitiesAllTabScreenForCare()
@@ -296,27 +300,28 @@ class TabContent extends StatelessWidget {
 
       ///asif
       tabName == "Tickets Raised"
-          ? ActivylogsticketrisedScreen()
-      //     : tabName == "Phone Orders"
-      //     ? ActivitiesPhoneordersTabScreenForCare()
-      //     : tabName == "Location Shifted"
-      //     ? ActivitiesLocationshiftedTabScreenForCare()
-      //     : tabName == "On vacation"
-      //     ? ActivitiesOnvacationTabScreenForCare()
-      //     : tabName == "Split Account"
-      //     ? ActivitiesSplitaccountTabScreenForCare()
-      //     : tabName == "Other"
-      //     ? ActivitiesOtherTabScreenForCare()
-      //     : tabName == "New Customer"
-      //     ? ActivitiesNewcustomerTabScreenForCare()
-      //     : tabName == "Existing Customer"
-      //     ? ActivitiesExistingTabScreenForCare()
-      //     : tabName == "Service Request"
-      //     ? ActivityServicerequestTabScreenForCare()
-      //     : tabName == "New Connection"
-      //     ? ActivityNewConnectionTabScreenForCare()
-      //     :
-        :ActivitesTicketraisedTabScreenForCare();
+          ? ActivityLogsTicketRisedScreen()
+          : tabName == "Phone Orders"
+          ? Activitylogsphoneorder()
+          : tabName == "Location Shifted"
+          ? Activitylogsphoneorder()
+          :SizedBox();
+          // : tabName == "On vacation"
+          // ? ActivitiesOnvacationTabScreenForCare()
+          // : tabName == "Split Account"
+          // ? ActivitiesSplitaccountTabScreenForCare()
+          // : tabName == "Other"
+          // ? ActivitiesOtherTabScreenForCare()
+          // : tabName == "New Customer"
+          // ? ActivitiesNewcustomerTabScreenForCare()
+          // : tabName == "Existing Customer"
+          // ? ActivitiesExistingTabScreenForCare()
+          // : tabName == "Service Request"
+          // ? ActivityServicerequestTabScreenForCare()
+          // : tabName == "New Connection"
+          // ? ActivityNewConnectionTabScreenForCare();
+        //   :
+        // :ActivitesTicketraisedTabScreenForCare();
     ///asif
 
     // : ActivitiesAllTabScreenForCare();

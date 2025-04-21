@@ -6148,15 +6148,15 @@ String mainIssue = "";
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
-        'NAME': customerData['NAME'] ?? '',
-        'PHONE': customerData['PHONE'] ?? '',
+        'NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
-          customerData['NAME']?.toLowerCase(),
-          customerData['PHONE'],
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
           customerId
         ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -7513,8 +7513,8 @@ String mainIssue = "";
         'CALL_TYPE': "SHIFT_LOCATION",
         'CREATED_AT': FieldValue.serverTimestamp(),
         'SEARCHABLE_FIELD': [
-          customerData['NAME']?.toLowerCase(),
-          customerData['PHONE'],
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
           customerId
         ],
         'CUSTOMER_STATUS': 'PENDING'
@@ -8231,15 +8231,15 @@ String mainIssue = "";
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
-        'NAME': customerData['NAME'] ?? '',
-        'PHONE': customerData['PHONE'] ?? '',
+        'NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
-          customerData['NAME']?.toLowerCase(),
-          customerData['PHONE'],
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
           customerId
         ],
 
