@@ -1665,7 +1665,17 @@ class AdminProvider with ChangeNotifier {
           } else if (map["STAFF_ROUTE_ID"] != null) {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
           }
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
 
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ??'',
             map['SECTION'] ??'',
@@ -1684,7 +1694,7 @@ class AdminProvider with ChangeNotifier {
             map["STAFF_LONGITUDE"]?.toString() ?? '',
             routes,
             routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
 

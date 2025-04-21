@@ -545,7 +545,6 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () {
-                  managerProvider.getRouteNumbersForChange(addedRegion);
                   callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,), context);
                 },
                 child: Container(

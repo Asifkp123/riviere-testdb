@@ -468,7 +468,17 @@ class DriverProvider with ChangeNotifier {
 
       for (var doc in operatorsSnapshot.docs) {
         Map<String, dynamic> data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
 
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass driver = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
           data['SECTION'] ??'',
@@ -487,7 +497,7 @@ class DriverProvider with ChangeNotifier {
           data["STAFF_LONGITUDE"]?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
-          data['ACTIVE_CUSTOMER'] ?? 'NO',
+          data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
         );
         loginStoreDriverList.add(driver);
 
@@ -512,7 +522,17 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in salesExecSnapshot.docs) {
           Map<String, dynamic> data = doc.data();
+          String addedDate = '';
+          if (data['ADDED_TIME'] != null) {
+            if (data['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+            } else if (data['ADDED_TIME'] is String) {
+              addedDate = data['ADDED_TIME'];
+            }
+          }
 
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
             data['SECTION'] ??'',
@@ -531,7 +551,7 @@ class DriverProvider with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             getStringList(data['STAFF_ROUTE']),
             getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
+            data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
           ));
         }
 
@@ -810,7 +830,17 @@ class DriverProvider with ChangeNotifier {
           }
         }
 
+        String addedDate = '';
+        if (staffData['ADDED_TIME'] != null) {
+          if (staffData['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+          } else if (staffData['ADDED_TIME'] is String) {
+            addedDate = staffData['ADDED_TIME'];
+          }
+        }
 
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass staff = StaffDetailsClass(
           staffData['transferToRouteId'] ?? "",
           '',
@@ -829,7 +859,7 @@ class DriverProvider with ChangeNotifier {
           staffData['STAFF_LONGITUDE'] ?? '',
           staffRoutes,
           staffRouteIds,
-          staffData['ACTIVE_CUSTOMER'] ?? "",
+          staffData['ACTIVE_CUSTOMER'] ?? "",addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false,
         );
 
@@ -2907,7 +2937,7 @@ class DriverProvider with ChangeNotifier {
 
     for (var item in approvedLoadedList) {
       DateTime? itemDate = getDateFromItem(item);
-      print("LOADED Item ${item.id}: approvedDate: ${item.approvedDate}, parsed date: $itemDate");
+      // print("LOADED Item ${item.id}: approvedDate: ${item.approvedDate}, parsed date: $itemDate");
     }
 
     filteredApprovedLoadedList = approvedLoadedList.where((item) {
@@ -2917,7 +2947,7 @@ class DriverProvider with ChangeNotifier {
       if (itemDate != null) {
         bool isInRange = itemDate.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
             itemDate.isBefore(endOfDay.add(const Duration(seconds: 1)));
-        print("Item ${item.id}: date $itemDate, in range: $isInRange");
+        // print("Item ${item.id}: date $itemDate, in range: $isInRange");
         return isInRange;
       }
       return false;
@@ -2943,24 +2973,49 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// Helper function to extract date from item
-  DateTime? getDateFromItem(StockTransferClass item) {
-    if (item.approvedDate == null) return null;
 
-    // Handle Timestamp
-    if (item.approvedDate is Timestamp) {
-      return (item.approvedDate as Timestamp).toDate();
+  DateTime? getDateFromItem(StockTransferClass item) {
+
+    if (item.addedDate != null) {
+
+      if (item.addedDate is Timestamp) {
+        return (item.addedDate as Timestamp).toDate();
+      }
+
+      else if (item.addedDate is DateTime) {
+        return item.addedDate as DateTime;
+      }
+
+      else if (item.addedDate is String && (item.addedDate as String).isNotEmpty) {
+        return parseDate(item.addedDate as String);
+      }
     }
-    // Handle DateTime
-    else if (item.approvedDate is DateTime) {
-      return item.approvedDate as DateTime;
-    }
-    // Handle String
-    else if (item.approvedDate is String && (item.approvedDate as String).isNotEmpty) {
-      return parseApprovedDate(item.approvedDate as String);
+
+    if (item.approvedDate != null) {
+
+      if (item.approvedDate is Timestamp) {
+        return (item.approvedDate as Timestamp).toDate();
+      }
+
+      else if (item.approvedDate is DateTime) {
+        return item.approvedDate as DateTime;
+      }
+
+      else if (item.approvedDate is String && (item.approvedDate as String).isNotEmpty) {
+        return parseApprovedDate(item.approvedDate as String);
+      }
     }
 
     return null;
+  }
+  DateTime? parseDate(String dateString) {
+    try {
+
+      return parseApprovedDate(dateString);
+    } catch (e) {
+      print("Error parsing date: $e");
+      return null;
+    }
   }
 
   DateTime? parseApprovedDate(String? dateString) {
@@ -3651,7 +3706,7 @@ class DriverProvider with ChangeNotifier {
         '',
         staffRoutes,
         staffRouteIds,
-        '', // activeCustomer
+        '','' ,// activeCustomer
         isDeactivated: false,
       );
       await loadSalesExecutives(staffRegion ?? '');

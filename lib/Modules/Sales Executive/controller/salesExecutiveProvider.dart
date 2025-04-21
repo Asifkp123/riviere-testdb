@@ -5371,7 +5371,7 @@ List<NotificationModelForSe>notificationsList=[];
       DocumentReference orderRef =
       db.collection("NOTIFICATIONS").doc(order.notificationID);
       batch.update(orderRef, {
-        "VIEWED_BY": FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+        "VIEWED_BY": FieldValue.arrayUnion([userId])
       });
     }
     await batch.commit();
