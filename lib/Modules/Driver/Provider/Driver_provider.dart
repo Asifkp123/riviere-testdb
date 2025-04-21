@@ -76,6 +76,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 
+
   ///navigation
 
   TextEditingController datePickerController = TextEditingController();
@@ -400,7 +401,8 @@ class DriverProvider with ChangeNotifier {
   }
 
   // select staff...
-  String _staffType = '';
+  // String _staffType = '';
+  String _staffType = 'Sales Executive';
 
   String get staffType => _staffType;
 
@@ -5358,7 +5360,10 @@ class DriverProvider with ChangeNotifier {
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+      // await fetchDamageData();
+      print("Before fetch: $_totalDamagedCount");
       await fetchDamageData();
+      print("After fetch: $_totalDamagedCount");
 
       loadingFiveGallonBottleController.clear();
       loadedEmptyFiveGallonBottleController.clear();
@@ -5381,7 +5386,8 @@ class DriverProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-          .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
+          // .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
+          .where("ROUTE_NUMBER", isEqualTo: currentStaffDetails?.staffRoute)
           .get();
 
       for (var doc in querySnapshot.docs) {
@@ -5786,5 +5792,9 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
+  void clearShortageAndExcessValue(){
+    loadingFiveGallonBottleController.clear();
+    loadedEmptyFiveGallonBottleController.clear();
 
+  }
   }
