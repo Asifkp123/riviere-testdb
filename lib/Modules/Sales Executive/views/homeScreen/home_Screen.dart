@@ -70,7 +70,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
                                 saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
-
                               },
                             ),
                           )
