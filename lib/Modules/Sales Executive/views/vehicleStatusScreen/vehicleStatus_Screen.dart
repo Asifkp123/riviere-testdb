@@ -109,10 +109,11 @@ class VehicleStatusScreen extends StatelessWidget {
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(8)),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
+
                                 children: [
                                   Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       const Text_Widget(
                                         text: "Daily Closing Status : ",
@@ -132,24 +133,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                   SizedBox(
                                     height: 13,
                                   ),
-                                  Row(
-                                    children: [
-                                      Image.asset("assets/icons/shortege_Icon.png",
-                                          scale: 2),
-                                      SizedBox(
-                                        width: 4,
-                                      ),
-                                      Text_Widget(
-                                        text: "Shortage",
-                                        fontSize: 14,
-                                        color: black0000,
-                                        fontweight: FontWeight.w500,
-                                      )
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    height: 16,
-                                  ),
+
 
                                 ],
                               ),
