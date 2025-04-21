@@ -58,181 +58,93 @@ class ExistingCustomer_Details extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           sizedBoxHT20,
-                          // Row(
-                          //   children: [
-                          //     Container(
-                          //       width: width / 7,
-                          //       height: height / 17,
-                          //       decoration: BoxDecoration(
-                          //           color: blue8ED0,
-                          //           borderRadius: BorderRadius.circular(5)),
-                          //       child: Padding(
-                          //         padding: const EdgeInsets.only(left: 10),
-                          //         child: Row(
-                          //           children: [
-                          //             const CircleAvatar(
-                          //               radius: 15,
-                          //               backgroundColor: blue3F9D,
-                          //               child: Center(
-                          //                   child: Icon(
-                          //                 Icons.person_outline_outlined,
-                          //                 color: whiteFFFF,
-                          //                 size: 20,
-                          //               )),
-                          //             ),
-                          //             sizedBoxWT10,
-                          //             Column(
-                          //               crossAxisAlignment:
-                          //                   CrossAxisAlignment.start,
-                          //               mainAxisAlignment: MainAxisAlignment.center,
-                          //               children: [
-                          //                 Text_Widget(
-                          //                   text: "055 7483347",
-                          //                   fontSize: font10,
-                          //                   fontweight: wt500,
-                          //                   color: whiteFFFF,
-                          //                 ),
-                          //                 Text_Widget(
-                          //                   text: "Muhammed Faris KK",
-                          //                   fontSize: font8,
-                          //                   fontweight: wt400,
-                          //                   color: whiteFFFF,
-                          //                 ),
-                          //               ],
-                          //             ),
-                          //           ],
-                          //         ),
-                          //       ),
-                          //     ),
-                          //     sizedBoxWT15,
-                          //     Container(
-                          //       width: width / 7,
-                          //       height: height / 17,
-                          //       decoration: BoxDecoration(
-                          //           color: whiteFFFF,
-                          //           borderRadius: BorderRadius.circular(5)),
-                          //       child: Padding(
-                          //         padding: const EdgeInsets.only(left: 10),
-                          //         child: Row(
-                          //           children: [
-                          //             const CircleAvatar(
-                          //               radius: 15,
-                          //               backgroundColor: blueF3FF,
-                          //               child: Center(
-                          //                   child: Icon(
-                          //                 Icons.person_outline_outlined,
-                          //                 color: blue3F9D,
-                          //                 size: 20,
-                          //               )),
-                          //             ),
-                          //             sizedBoxWT10,
-                          //             Column(
-                          //               crossAxisAlignment:
-                          //                   CrossAxisAlignment.start,
-                          //               mainAxisAlignment: MainAxisAlignment.center,
-                          //               children: [
-                          //                 Text_Widget(
-                          //                   text: "055 7483347",
-                          //                   fontSize: font10,
-                          //                   fontweight: wt500,
-                          //                   color: black1111,
-                          //                 ),
-                          //                 Text_Widget(
-                          //                   text: "Al Waza",
-                          //                   fontSize: font8,
-                          //                   fontweight: wt400,
-                          //                   color: black1111,
-                          //                 ),
-                          //               ],
-                          //             ),
-                          //           ],
-                          //         ),
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                           Consumer<CustomerCareWebMainProvider>(
                             builder: (context, carePro, child) {
-                              return Row(
-                                children: carePro.customerDataForNewStructireHome.isEmpty
-                                    ? [
-                                  Container(
-                                    width: MediaQuery.of(context).size.width / 7,
-                                    height: MediaQuery.of(context).size.height / 17,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF8ED0),
-                                      borderRadius: BorderRadius.circular(5),
+                              return SizedBox(
+                                width: width/2.2,
+                                child: Wrap(
+                                  spacing: 1,
+                                  runSpacing: 10,
+                                  children: carePro.customerDataForNewStructireHome.isEmpty
+                                      ? [
+                                    Container(
+                                      width: MediaQuery.of(context).size.width / 7,
+                                      height: MediaQuery.of(context).size.height / 17,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF8ED0),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: const Center(child: Text("No data")),
                                     ),
-                                    child: const Center(child: Text("No data")),
-                                  ),
-                                ]
-                                    : carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
-                                  int index = entry.key;
-                                  Map<String, dynamic> customer = entry.value;
-                                  return GestureDetector(
-                                    onTap: () {
-                                      carePro.setSelectedIndexNewStructure(index);
-                                      // callNext(
-                                      //   PhoneOrderPage_CustomerCareWeb(
-                                      //     region: customer['REGION'] ?? '',
-                                      //     cusID: customer['CUSTOMER_ID'] ?? '',
-                                      //     docID: "",
-                                      //     isEdit: false,
-                                      //   ),
-                                      //   context,
-                                      // );
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      child: Container(
-                                        width: MediaQuery.of(context).size.width / 7,
-                                        height: MediaQuery.of(context).size.height / 17,
-                                        decoration: BoxDecoration(
-                                          color: carePro.selectedIndex == index ?  blue8ED0 : Colors.white,
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(left: 10),
-                                          child: Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: const Color(0xFF3F9D),
-                                                child: Center(
-                                                  child: Icon(
-                                                    Icons.person_outline_outlined,
-                                                    color:  carePro.selectedIndex == index ?Colors.white:Colors.black,
-                                                    size: 20,
+                                  ]
+                                      : carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
+                                    int index = entry.key;
+                                    Map<String, dynamic> customer = entry.value;
+                                    return GestureDetector(
+                                      onTap: () {
+                                        carePro.setSelectedIndexNewStructure(index);
+                                        // callNext(
+                                        //   PhoneOrderPage_CustomerCareWeb(
+                                        //     region: customer['REGION'] ?? '',
+                                        //     cusID: customer['CUSTOMER_ID'] ?? '',
+                                        //     docID: "",
+                                        //     isEdit: false,
+                                        //   ),
+                                        //   context,
+                                        // );
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        child: Container(
+                                          width: MediaQuery.of(context).size.width / 8,
+                                          height: MediaQuery.of(context).size.height / 17,
+                                          decoration: BoxDecoration(
+                                            color: carePro.selectedIndex == index ?  blue8ED0 : Colors.white,
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(left: 10),
+                                            child: Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 15,
+                                                  backgroundColor: const Color(0xFF3F9D),
+                                                  child: Center(
+                                                    child: Icon(
+                                                      Icons.person_outline_outlined,
+                                                      color:  carePro.selectedIndex == index ?Colors.white:Colors.black,
+                                                      size: 20,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: customer['CUSTOMER_NAME'] ?? '',
-                                                    fontSize: 10,
-                                                    fontweight: FontWeight.w400,
-                                                    color: carePro.selectedIndex == index ? Colors.white : Colors.black,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: customer['CUSTOMER_PHONE'] ?? '',
-                                                    fontSize: 8,
-                                                    fontweight: FontWeight.w500,
-                                                    color: carePro.selectedIndex == index ? Colors.white : Colors.black,
-                                                  ),
+                                                const SizedBox(width: 10),
+                                                Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: customer['CUSTOMER_NAME'] ?? '',
+                                                      fontSize: 10,
+                                                      fontweight: FontWeight.w400,
+                                                      color: carePro.selectedIndex == index ? Colors.white : Colors.black,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: customer['CUSTOMER_PHONE'] ?? '',
+                                                      fontSize: 8,
+                                                      fontweight: FontWeight.w500,
+                                                      color: carePro.selectedIndex == index ? Colors.white : Colors.black,
+                                                    ),
 
-                                                ],
-                                              ),
-                                            ],
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                }).toList(),
+                                    );
+                                  }).toList(),
+                                ),
                               );
                             },
                           ),
@@ -863,7 +775,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                         sizedBoxHT25,
                         //Activity Logs
-                        const ActivityLogs_Widget(),
+                         ActivityLogs_Widget(),
                         sizedBoxHT25,
                         //Consumption History
                         const ConsumptionHistory_Widget(),

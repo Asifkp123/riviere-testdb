@@ -70,7 +70,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
               return value12.selectedOtherCallImage != null
                   ? GestureDetector(
                 onTap: () {
-                  value12.pickTicketImage(context,"othercall");
+                  value12.pickTicketImage(context,"othercall","");
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -88,7 +88,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
               )
                   : InkWell(
                 onTap: () {
-                  value12.pickTicketImage(context,"othercall");
+                  value12.pickTicketImage(context,"othercall","");
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),

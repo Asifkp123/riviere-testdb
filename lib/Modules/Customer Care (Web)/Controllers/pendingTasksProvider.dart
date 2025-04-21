@@ -70,6 +70,7 @@ class PendingTasksProvider with ChangeNotifier {
                     element.id, reg["REGION_NAME"].toString() ?? "", false));
           }}});
   }
+
   int pendingTaskPageSize=10;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
@@ -840,6 +841,13 @@ class PendingTasksProvider with ChangeNotifier {
         mainIssue = map["MAIN_ISSUE"] ?? "-";
       }
 
+      // Handle CREATED_AT as DateTime
+      DateTime createdAtDateTime = DateTime.now(); // Default to current time if null
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+      }
+
+
       pendingTaskList.add(ActivityModel(
 
           startSerialNumber + i, // Correct serial number calculation
@@ -907,7 +915,8 @@ class PendingTasksProvider with ChangeNotifier {
           calledTime,
           subIssue,
           subDetaiIssue,
-          mainIssue
+          mainIssue,
+          createdAtDateTime
 
 
       ));

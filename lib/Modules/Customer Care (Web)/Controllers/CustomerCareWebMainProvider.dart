@@ -337,11 +337,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
       'FLOOR': customerData['FLOOR'] ?? '',
-      'NAME': customerData['NAME'] ?? '',
-      'PHONE': customerData['PHONE'] ?? '',
+      'NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'PHONE': customerData['CUSTOMER_PHONE'] ?? '',
       'REGION': customerData['REGION'] ?? "-",
       // Using region passed to widget if not found in customerData
-      'ROUTE': customerData['ROUTE'] ?? '',
+      'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'LOCATION': customerData['LOCATION'] ?? '',
       'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
@@ -349,8 +349,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
       'SEARCHABLE_FIELD': [
-        customerData['NAME']?.toLowerCase() ?? '',
-        customerData['PHONE'] ?? '',
+        customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+        customerData['CUSTOMER_PHONE'] ?? '',
         customerId
       ],
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -525,6 +525,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
+
+
+
 
   String _selectedCustomerType = '';
 
@@ -4340,6 +4344,14 @@ String mainIssue = "";
         }
 
 
+        // Handle CREATED_AT as DateTime
+        DateTime createdAtDateTime = DateTime.now(); // Default to current time if null
+        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+          createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+        }
+
+
+
         // IMPROVED: Comprehensive Five Gallon Bottle Count handling
         String fiveGallonCount = "0"; // Default to "0"
 
@@ -4563,6 +4575,9 @@ String mainIssue = "";
           print("Error updating totals: $e");
         }
 
+
+
+
         // Add to activity list
         activityList.add(ActivityModel(
             startSerialNumber + i,
@@ -4632,6 +4647,7 @@ String mainIssue = "";
             subIssue,
           subDetaiIssue,
           mainIssue,
+            createdAtDateTime
 
 
 
@@ -5934,6 +5950,9 @@ String mainIssue = "";
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
   Uint8List? selectedPhoneOrderImage;
+  Uint8List? selectedActivityLogsPhoneOrderImage;
+  String? selectedActivityLogsPhoneOrderImageUrl;
+
   String? ticketImageUrl;
   String? phoneOrderImageUrl;
   Uint8List? compressedImage;
@@ -5977,7 +5996,9 @@ String mainIssue = "";
     notifyListeners();
   }
 
-  Future<void> pickTicketImage(BuildContext context, String from) async {
+  Future<void> pickTicketImage(BuildContext context, String from,String docID) async {
+    print(from);
+    print("ssssssssssaaaaa");
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -5996,10 +6017,18 @@ String mainIssue = "";
             selectedOtherCallImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedOtherCallImage!);
-          } else if (from == "phone_order") {
+          }
+          else if (from == "phone_order") {
             selectedPhoneOrderImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedPhoneOrderImage!);
+          }
+          else if (from == "activityPhoneOrder") {
+
+            selectedActivityLogsPhoneOrderImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedActivityLogsPhoneOrderImage!);
+            updateTransactionStatus(docID, compressedImage);
           }
 
           notifyListeners();
@@ -6010,6 +6039,23 @@ String mainIssue = "";
     } catch (e) {
       print("Error picking staff image: $e");
     }
+  }
+
+  // Update transaction status in Firestore
+  Future<void> updateTransactionStatus(String logId,  Uint8List? compressedImage) async {
+    print(logId);
+    print("logId");
+    try {
+       db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId).set({
+        'TRANSACTION_STATUS': "PAID",
+        'updatedAt': FieldValue.serverTimestamp(),
+        'TRANSACTION_IMAGE': Blob(compressedImage!)
+
+      }, SetOptions(merge: true));
+    } catch (e) {
+      print("Error updating transaction status: $e");
+    }
+    notifyListeners();
   }
 
   TextEditingController customerMessageForTicketsController =
@@ -8543,11 +8589,9 @@ String mainIssue = "";
 
     // Set the main complaint
     _chosenComplaint = selectedType.name;
-print(_chosenComplaint);
-print("_chosenComplaint");
+
     // Set the sub-issue (subOption)
     _selectedSubOption = subIssue;
-    print(_selectedSubOption);
 
     // Set the sub-details issue
     if (subDetailsIssue.isNotEmpty && mainIssue.isNotEmpty) {
@@ -8583,6 +8627,11 @@ print("_chosenComplaint");
     notifyListeners();
   }
 
+  
+
+  void fetchActivityLogs(){
+
+  }
 
 
 
