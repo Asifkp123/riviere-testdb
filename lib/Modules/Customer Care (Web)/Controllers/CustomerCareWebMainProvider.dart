@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
@@ -31,6 +32,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -50,6 +52,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _generateDateRangesForCurrentMonth();
     // getAllProducts();
     // fetchTicketImage();
+    initRecentSearches();
+
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 // customer message controller...........
@@ -2104,6 +2108,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   //   return null; // Return null on error
   //   // }
   // }
+  void initRecentSearches() {
+    loadRecentSearches();
+  }
+  // Save recent searches to shared preferences
+  Future<void> saveRecentSearches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<Map<String, dynamic>> jsonList =
+    recentSearches.map((search) => search.toJson()).toList();
+    await prefs.setString('recent_searches', jsonEncode(jsonList));
+  }
+
+// Load recent searches from shared preferences
+  Future<void> loadRecentSearches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? searchesJson = prefs.getString('recent_searches');
+
+    if (searchesJson != null) {
+      final List<dynamic> jsonList = jsonDecode(searchesJson);
+      recentSearches = jsonList
+          .map((json) => CustomerSearch.fromJson(json))
+          .toList();
+      notifyListeners();
+    }
+  }
+
+  void removeRecentSearch(int index) {
+    recentSearches.removeAt(index);
+    saveRecentSearches();  // Save after removing
+    notifyListeners();
+  }
+
+  List<CustomerSearch> recentSearches = [];
   Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
     try {
       print("Fetchinghjikbolp");
@@ -2166,6 +2202,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // If you need to add it to a list (assuming customerDataList is accessible here)
         customerDataList.add(customer);
+        // 🔽 Add to recentSearches
+        CustomerSearch search = CustomerSearch(
+          customer.customerId,
+          customer.customerName,
+          customer.customerPhone,
+          customer.customerRegion,
+          customer.customerMainRoad,
+          customer.customerBuildingName,
+          customer.customerBuildingNumber.toString(),
+          customer.customerRoute,
+          customer.customerFloor.toString(),
+          customer.customerRoomNo.toString(),
+          customer.customerDeliveryDay
+
+        );
+
+        // Add to start of the list (most recent first)
+        recentSearches.insert(0, search);
+
+        // Remove duplicates by CUSTOMER_ID (optional)
+        final seen = <String>{};
+        recentSearches = recentSearches.where((entry) => seen.add(entry.custId)).toList();
+
+        // Keep only latest 3
+        if (recentSearches.length > 3) {
+          recentSearches = recentSearches.sublist(0, 3);
+        }
+        // Save to shared prefs
+        await saveRecentSearches();
+
 
         notifyListeners();
         return {
@@ -2187,6 +2253,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null; // Return null on error
     }
   }
+
+
   num _parseToNum(dynamic value) {
     if (value is num) return value;
     if (value is String) return num.tryParse(value) ?? 0;

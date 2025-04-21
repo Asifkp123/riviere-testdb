@@ -26,6 +26,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/home_screen_provider.dart';
+import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
@@ -818,34 +819,38 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Container(
-                          padding: EdgeInsets.only(top: 50),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Stack(
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: carePro.recentSearches.asMap().entries.map((entry) {
+                            int index = entry.key;
+                            CustomerSearch customer = entry.value;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 20, top: 20),
+                              child: Stack(
                                 children: [
                                   Container(
-                                    padding: EdgeInsets.only(right: 20, top: 20),
-                                    child: Container(
-                                      width: width / 4.6,
-                                      height: height / 11,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: -4,
-                                              blurRadius: 13,
-                                              offset: Offset(0, 5),
-                                            ),
-                                          ]),
-                                      // color: whiteFFFF,
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          CircleAvatar(
+                                    width: width / 4.6,
+                                    height: height / 11,
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(8),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: -4,
+                                          blurRadius: 13,
+                                          offset: Offset(0, 5),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: CircleAvatar(
                                             backgroundColor: blue3F9D,
                                             child: Icon(
                                               Icons.person_2_outlined,
@@ -854,175 +859,49 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             ),
                                             radius: 15,
                                           ),
-                                          sizedBoxWT5,
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text_Widget(
-                                                text: "10250",
-                                                fontSize: font12,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
-                                              ),
-                                              Text_Widget(
-                                                text: "Muhammed Faris KK",
-                                                fontSize: font10,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
-                                              ),
-                                            ],
-                                          )
-                                        ],
-                                      ),
+                                        ),
+                                        sizedBoxWT5,
+                                        Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(
+                                              text: customer.custId,
+                                              fontSize: font12,
+                                              fontweight: wt500,
+                                              color: blue3F9D,
+                                            ),
+                                            Text_Widget(
+                                              text: customer.customerName,
+                                              fontSize: font10,
+                                              fontweight: wt500,
+                                              color: blue3F9D,
+                                            ),
+                                          ],
+                                        )
+                                      ],
                                     ),
                                   ),
                                   Positioned(
-                                      right: 8,
-                                      top: 8,
+                                    right: 8,
+                                    top: 8,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        carePro.removeRecentSearch(index);
+                                      },
                                       child: Icon(
                                         Icons.cancel,
                                         color: blue8ED0,
-                                      )),
-                                ],
-                              ),
-                              // sizedBoxWT20,
-                              Stack(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.only(right: 20, top: 20),
-                                    child: Container(
-                                      width: width / 4.6,
-                                      height: height / 11,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: -4,
-                                              blurRadius: 13,
-                                              offset: Offset(0, 5),
-                                            ),
-                                          ]),
-                                      // color: whiteFFFF,
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          const CircleAvatar(
-                                            backgroundColor: blue3F9D,
-                                            child: Icon(
-                                              Icons.person_2_outlined,
-                                              color: whiteFFFF,
-                                              size: 20,
-                                            ),
-                                            radius: 15,
-                                          ),
-                                          sizedBoxWT5,
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text_Widget(
-                                                text: "10341",
-                                                fontSize: font12,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
-                                              ),
-                                              Text_Widget(
-                                                text: "Ozil Mahmood PP",
-                                                fontSize: font10,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
-                                              ),
-                                            ],
-                                          )
-                                        ],
                                       ),
                                     ),
                                   ),
-                                  Positioned(
-                                      right: 8,
-                                      top: 8,
-                                      child: Icon(
-                                        Icons.cancel,
-                                        color: blue8ED0,
-                                      )),
                                 ],
                               ),
-                              // sizedBoxWT20,
-                              Stack(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.only(right: 20, top: 20),
-                                    child: Container(
-                                      width: width / 4.6,
-                                      height: height / 11,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: -4,
-                                              blurRadius: 13,
-                                              offset: Offset(0, 5),
-                                            ),
-                                          ]),
-                                      // color: whiteFFFF,
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          CircleAvatar(
-                                            backgroundColor: blue3F9D,
-                                            child: Icon(
-                                              Icons.person_2_outlined,
-                                              color: whiteFFFF,
-                                              size: 20,
-                                            ),
-                                            radius: 15,
-                                          ),
-                                          sizedBoxWT5,
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text_Widget(
-                                                text: "11809",
-                                                fontSize: font12,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
-                                              ),
-                                              Text_Widget(
-                                                text: "Zayan Faris KK",
-                                                fontSize: font10,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
-                                              ),
-                                            ],
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                      right: 8,
-                                      top: 8,
-                                      child: Icon(
-                                        Icons.cancel,
-                                        color: blue8ED0,
-                                      )),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                            );
+                          }).toList(),
+                        )
+
+
                       ],
                     ),
                   ],
@@ -1034,63 +913,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
       ),
     );
   }
-  // void showProfileDialog(BuildContext context, String name, String phone) {
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) => Dialog(
-  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-  //       backgroundColor: Colors.white,
-  //       child: Padding(
-  //         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 30),
-  //         child: Stack(
-  //           clipBehavior: Clip.none,
-  //           children: [
-  //             Center(
-  //               child: Column(
-  //                 mainAxisSize: MainAxisSize.min,
-  //
-  //                 children: [
-  //                   const SizedBox(height: 20),
-  //                   Text_Widget(text:
-  //                     name,
-  //                       fontSize: 20,
-  //                       fontweight: wt600,
-  //                       color: black3333,
-  //                     textAlign: TextAlign.center,
-  //
-  //                   ),
-  //                   SizedBox(height: 10),
-  //                   Text_Widget(text:
-  //                     phone,
-  //                       fontSize: 16,
-  //                       color: grey6666,
-  //                     fontweight: FontWeight.w500,
-  //
-  //                   ),
-  //                   SizedBox(height: 30),
-  //                   SecondaryButton_Widget(text: "Logout", onPressed: () {
-  //
-  //                   },
-  //                     borderColor: whiteFFFF,
-  //                     textColor: red3B30,
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //             Positioned(
-  //               top: -25,
-  //               right: -15,
-  //               child: IconButton(
-  //                 icon: Icon(Icons.close, color: Colors.black87),
-  //                 onPressed: () => Navigator.pop(context),
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+
   void showProfileDialog(BuildContext context, String name, String phone) {
     showDialog(
       context: context,
