@@ -3405,7 +3405,7 @@ loadSalesReport(bool value){
     Set<String> allowedTypes;
 
     switch (fromWhere) {
-      case "WareHouse":
+      case "Warehouse":
         allowedTypes = {"Store Operator", "Store Manager"};
         break;
       case "Route":
@@ -5192,7 +5192,7 @@ List<NotificationModelForSe>notificationsList=[];
   List<TextEditingController> customerPhoneControllers = [TextEditingController()];
 
   void addNewPhoneField() {
-    if(customerPhoneControllers.length<5){
+    if(customerPhoneControllers.length<4){
       customerPhoneControllers.add(TextEditingController());
     }
 notifyListeners();

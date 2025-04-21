@@ -48,7 +48,7 @@ authProviderForSE.userAuthorizedForSE(user, context);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white, // Background color
+        backgroundColor: Colors.white,
         body: Container(
           width: double.infinity,
           height: double.infinity,
