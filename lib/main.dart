@@ -427,27 +427,28 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            // home: SplashScreenForSalesManager(),
+            home: SplashScreenForSalesManager(),
             // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoopScreen(),
-            home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver(),
             // home: SplashScreenForStoreManager(),
             // home: SplashScreenForSE(),
           );
         });
   }
 }
+
 class NoBouncingScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    return const ClampingScrollPhysics(); // Clamps scrolling to content bounds
+    return const ClampingScrollPhysics();
   }
   @override
   Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
-    return child; // This ensures no default decorations that might interfere
+    return child;
   }
 }
 
@@ -478,8 +479,9 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   bool platformNavigation(PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
-    // Prevent horizontal scroll events from triggering browser navigation
+
     return false;
   }
 }
+
 // riviere-store-manger
