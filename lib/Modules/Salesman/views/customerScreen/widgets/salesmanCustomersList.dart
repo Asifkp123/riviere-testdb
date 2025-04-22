@@ -175,7 +175,7 @@ class SalesmanCustomersList extends StatelessWidget {
                             salesExPro.clearPickUpControllers();
                             mainPro.toggleDismiss();
                             salesExPro.setFollowupNotRequired(false);
-                            salesExPro.getCustomerDetails(salesExPro.searchAllCustomersList[index].enquiryId).then((customerDetailsModel) {
+                            salesExPro.getCustomerDetailsFromEnquiries(salesExPro.searchAllCustomersList[index].enquiryId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
                                 callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
 

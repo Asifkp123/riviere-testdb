@@ -155,7 +155,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       await provider.fetchLocation(provider.selectedRoute,region);
                                       await provider.fetchBuildings();
                                       await provider.fetchSuppliers();
-                                      provider.getCustomerDetails(customerData.enquiryId).then((customerDetailsModel) {
+                                      provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel) {
                                         if (customerDetailsModel != null) {
                                           provider.initializeControllers(customerDetailsModel);
                                           callNext(

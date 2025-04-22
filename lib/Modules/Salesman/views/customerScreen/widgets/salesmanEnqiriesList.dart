@@ -202,22 +202,32 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       salesExPro.clearPickUpControllers();
                       mainPro.toggleDismiss();
                       salesExPro.setFollowupNotRequired(false);
-                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
-                        if (customerDetailsModel != null) {
-                          if(item.enquiryStatus!="SALE"){
+                      if(item.enquiryStatus!="SALE"){
+                        salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+                          if (customerDetailsModel != null) {
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+
                           }else{
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Customer details not found'))
+                            );
+                          }
+                        });
+
+                      }else{
+                        salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
+                          if (customerDetailsModel != null) {
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();
+                          }else{
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Customer details not found'))
+                            );
                           }
+                        });
 
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Customer details not found'))
-                          );
-                        }
-                      });
-                    },
+
+                      }                    },
                     child: SalesmanOrderCard(enquiry: item,),
                   );
                 },
