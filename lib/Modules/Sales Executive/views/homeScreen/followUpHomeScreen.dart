@@ -58,6 +58,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                         mainPro.toggleDismiss();
                         provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                           } else {
@@ -101,6 +102,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                         mainPro.toggleDismiss();
                         provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                           } else {

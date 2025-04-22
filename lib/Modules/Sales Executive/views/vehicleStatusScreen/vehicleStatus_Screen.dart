@@ -55,9 +55,10 @@ class VehicleStatusScreen extends StatelessWidget {
     "assets/manual pump.png",
     "assets/Tissue.png"
   ];
+  CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
+
   @override
   Widget build(BuildContext context) {
-    CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
     alertDialog.show(
       context: context,
       message: "This section will commence only after the successful completion of all tasks and functionalities related to the Operator module, ensuring that all required processes are fully implemented and operational",
@@ -307,125 +308,125 @@ class VehicleStatusScreen extends StatelessWidget {
                             // SizedBox(
                             //   height: 10,
                             // ),
-                            Text_Widget(
-                              text: 'Pet Bottles',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: petBottlesList.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                final petBottle = petBottlesList[index];
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 3, vertical: 8),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        height: 50,
-                                        width: 50,
-                                        margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(3),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
-                                        ),
-                                        child: Image.asset(PetBottlesImages[index],
-                                            scale: scales[index]),
-                                      ),
-                                      Text_Widget(
-                                        text: petBottle.key,
-                                        fontSize: font14,
-                                      ),
-                                      const Spacer(),
-                                      Text_Widget(
-                                        text: '${petBottle.value.abs()}',
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                            Text_Widget(
-                              text: 'Accessories',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            SizedBox(
-                              height: 13,
-                            ),
-                            ListView.builder(
-                              physics: NeverScrollableScrollPhysics(),
-                              itemCount: accessoriesList.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                final accessory = accessoriesList[index];
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: EdgeInsets.symmetric(
-                                      horizontal: 3, vertical: 8),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        height: height / 19,
-                                        width: 50,
-                                        margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
-                                        ),
-                                        child: Image(
-                                          image:
-                                          AssetImage(PetBottlesImages[index]),
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: accessory.key,
-                                        fontSize: font14,
-                                      ),
-                                      const Spacer(),
-                                      Text_Widget(
-                                        text: '${accessory.value.abs()}',
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
+                            // Text_Widget(
+                            //   text: 'Pet Bottles',
+                            //   fontSize: font14,
+                            //   fontweight: wt600,
+                            // ),
+                            // ListView.builder(
+                            //   physics: const NeverScrollableScrollPhysics(),
+                            //   itemCount: petBottlesList.length,
+                            //   shrinkWrap: true,
+                            //   itemBuilder: (BuildContext context, int index) {
+                            //     final petBottle = petBottlesList[index];
+                            //     return Container(
+                            //       padding: const EdgeInsets.symmetric(
+                            //           vertical: 10, horizontal: 10),
+                            //       margin: const EdgeInsets.symmetric(
+                            //           horizontal: 3, vertical: 8),
+                            //       width: width / 1.1,
+                            //       decoration: BoxDecoration(
+                            //         borderRadius: BorderRadius.circular(15),
+                            //         color: whiteFFFF,
+                            //       ),
+                            //       child: Row(
+                            //         children: [
+                            //           Container(
+                            //             height: 50,
+                            //             width: 50,
+                            //             margin: EdgeInsets.only(right: 10),
+                            //             padding: EdgeInsets.all(3),
+                            //             decoration: BoxDecoration(
+                            //               borderRadius: BorderRadius.circular(10),
+                            //               boxShadow: const [
+                            //                 BoxShadow(
+                            //                   color: grey0D0D,
+                            //                   blurRadius: 1,
+                            //                   spreadRadius: 1,
+                            //                 ),
+                            //               ],
+                            //               color: whiteFFFF,
+                            //             ),
+                            //             child: Image.asset(PetBottlesImages[index],
+                            //                 scale: scales[index]),
+                            //           ),
+                            //           Text_Widget(
+                            //             text: petBottle.key,
+                            //             fontSize: font14,
+                            //           ),
+                            //           const Spacer(),
+                            //           Text_Widget(
+                            //             text: '${petBottle.value.abs()}',
+                            //             fontSize: font16,
+                            //             fontweight: wt600,
+                            //           ),
+                            //         ],
+                            //       ),
+                            //     );
+                            //   },
+                            // ),
+                            // Text_Widget(
+                            //   text: 'Accessories',
+                            //   fontSize: font14,
+                            //   fontweight: wt600,
+                            // ),
+                            // SizedBox(
+                            //   height: 13,
+                            // ),
+                            // ListView.builder(
+                            //   physics: NeverScrollableScrollPhysics(),
+                            //   itemCount: accessoriesList.length,
+                            //   shrinkWrap: true,
+                            //   itemBuilder: (BuildContext context, int index) {
+                            //     final accessory = accessoriesList[index];
+                            //     return Container(
+                            //       padding: const EdgeInsets.symmetric(
+                            //           vertical: 10, horizontal: 10),
+                            //       margin: EdgeInsets.symmetric(
+                            //           horizontal: 3, vertical: 8),
+                            //       width: width / 1.1,
+                            //       decoration: BoxDecoration(
+                            //         borderRadius: BorderRadius.circular(15),
+                            //         color: whiteFFFF,
+                            //       ),
+                            //       child: Row(
+                            //         children: [
+                            //           Container(
+                            //             height: height / 19,
+                            //             width: 50,
+                            //             margin: EdgeInsets.only(right: 10),
+                            //             padding: EdgeInsets.all(6),
+                            //             decoration: BoxDecoration(
+                            //               borderRadius: BorderRadius.circular(10),
+                            //               boxShadow: const [
+                            //                 BoxShadow(
+                            //                   color: grey0D0D,
+                            //                   blurRadius: 1,
+                            //                   spreadRadius: 1,
+                            //                 ),
+                            //               ],
+                            //               color: whiteFFFF,
+                            //             ),
+                            //             child: Image(
+                            //               image:
+                            //               AssetImage(PetBottlesImages[index]),
+                            //             ),
+                            //           ),
+                            //           Text_Widget(
+                            //             text: accessory.key,
+                            //             fontSize: font14,
+                            //           ),
+                            //           const Spacer(),
+                            //           Text_Widget(
+                            //             text: '${accessory.value.abs()}',
+                            //             fontSize: font16,
+                            //             fontweight: wt600,
+                            //           ),
+                            //         ],
+                            //       ),
+                            //     );
+                            //   },
+                            // ),
 
                             SizedBox(
                               height: 13,
