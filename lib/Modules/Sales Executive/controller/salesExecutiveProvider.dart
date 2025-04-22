@@ -1035,6 +1035,7 @@ if(addedType=="Continue"){
         enquiryCustomerRoomNumberCt.text,
         enquiryCustomerFloorCt.text,
         enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
+        enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
         enquiryFollowUpDate
@@ -1492,6 +1493,7 @@ if(fromWhere == "NEW"){
         "NOT_VIEWED",
         enquiryCustomerRoomNumberCt.text,
         enquiryCustomerFloorCt.text,
+        int.parse(enquiryCustomerRequiredBottleCt.text),
         int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
@@ -2580,6 +2582,7 @@ homeListLoaderOn(){
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
             bottleCount,
+          map["DSR_BOTTLES"] ?? 0,
           map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate
@@ -2827,6 +2830,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["DSR_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
         ));
       }
@@ -2972,6 +2976,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["FOLLOWUP_STATUS"] ?? '',
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
+          map["DSR_BOTTLES"] ?? 0,
           map["DSR_BOTTLES"] ?? 0,
           map["CUSTOMER_PRICE"] ?? 0,
           enquiryDate,

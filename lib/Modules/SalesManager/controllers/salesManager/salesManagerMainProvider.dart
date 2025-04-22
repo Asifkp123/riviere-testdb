@@ -846,6 +846,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,

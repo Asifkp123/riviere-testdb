@@ -23,6 +23,7 @@ import '../../../../../Sales Executive/views/salesReportScreen/salesByCashScreen
 import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
 import '../../../../Provider/saleReportScreenController_Driver.dart';
 
 class ReportDashboardScreenForDriver extends StatelessWidget {
@@ -35,7 +36,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
-        Consumer<SaleReportScreenProviderForDriver>(
+        Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -89,7 +90,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                           DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                           reportPro.setDashboardDate(selectedDate);
-                          reportPro.fetchDashboardReportForDriver(userId,firstDate,endDate);
+                          reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
                         },
                       );
                     },
@@ -168,7 +169,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
           Column(
             mainAxisAlignment:MainAxisAlignment.center,
             children: [
-              Consumer<SaleReportScreenProviderForDriver>(
+              Consumer<SaleReportScreenProvider>(
                   builder: (context22,reportPro,child) {
                     return Text_Widget(text:
                     "${amountFormat(reportPro.totalSalesAmount)}AED",
@@ -218,7 +219,8 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   reportPro.setSalesByCardDefault(day);
                   reportPro.paymentByCardListCollapse();
                   reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
-                  callNext(salesByCardScreen(userId: userId,), context);
+
+                  callNext(SalesByCardScreenForSalesman(userId: userId,), context);
                 },
                 child: Container_Widget(
                     backgroundColor:greenF0CC,
@@ -273,12 +275,12 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.setSalesCorporateDateDefault(day);
                   reportPro.paymentCorporateCollapse();
                   reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
                   callNext(CorporateCustomersScreenSM(userId: userId,), context);
                 },
-                child: Consumer<SaleReportScreenProviderForDriver>(
+                child: Consumer<SaleReportScreenProvider>(
                     builder: (context22,reportPro,child) {
                       return Container_Widget(
                           backgroundColor:violetCCF0,
@@ -374,11 +376,11 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                   reportPro.paymentPenaltyCollapse();
-                  reportPro.setSalesCorporateDateDefault(day);
-                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
                   callNext(PenaltyScreen(userId:userId,), context);
                 },
-                child: Consumer<SaleReportScreenProviderForDriver>(
+                child: Consumer<SaleReportScreenProvider>(
                     builder: (context22,reportPro,child) {
                       return Container_Widget(
                           backgroundColor:redFCFCF,
@@ -411,7 +413,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
           color: blueF3FF,
           margin: const EdgeInsets.all(17),
           alignment: Alignment.center,
-          child: Consumer<SaleReportScreenProviderForDriver>(
+          child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
                 return Text_Widget(text: 'Total Cash Payable ${amountFormat(reportPro.totalSalesByCashAmount)} AED ',
                   fontSize:font14,

@@ -15,6 +15,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
@@ -76,13 +77,18 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                       sizedBoxWT5,
                       Expanded(
                         flex: 5,
-                        child: Consumer3<DriverProvider,SaleReportScreenProviderForDriver,MainProvider>(
+                        child: Consumer3<DriverProvider,SaleReportScreenProvider,MainProvider>(
                             builder: (context34,driverPro,salesReportPro,mainPro,child) {
                               return InkWell(
                               onTap: () {
                                 driverPro.clearSharedDataCt();
                                 salesReportPro.setSalesDashboardDateDefault();
                                 mainPro.updateString('Dashboard');
+                                DateTime day=DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                salesReportPro.setDashboardDate(day);
+                                salesReportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
                                callNext(ReportScreenForDriver(userId: userId,), context);
                               },
                               child: Container(
