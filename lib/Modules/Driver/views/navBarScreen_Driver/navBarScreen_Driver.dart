@@ -43,6 +43,7 @@ class NavBarScreen_Driver extends StatelessWidget {
         addedByPhone: userPhone,
         addedById: userId,
         addedByName: userName,
+        userRoute: userRouteNumber,
       ),
       SalesmanAssignedHomeScreen(
         userId: userId,

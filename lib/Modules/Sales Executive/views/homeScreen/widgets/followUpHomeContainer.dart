@@ -331,7 +331,6 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId,var initialDat
                             text: 'Update',
                             onPressed: () {
                               if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
-                                print("enquiry id... "+enquiryId);
                                 provider.updateNextFollowUpDate(enquiryId,context);
                                 back(context);
                               }else{

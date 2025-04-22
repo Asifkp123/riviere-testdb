@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -21,6 +22,7 @@ import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
 import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
@@ -65,7 +67,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (BuildContext dialogContext) {
-                      return _buildOptimizedRouteChangeDialog(dialogContext);
+                      return _buildOptimizedRouteChangeDialog(dialogContext,executive!.staffId);
                     },
                   );
                 }
@@ -219,8 +221,10 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     sizedBoxWT5,
                                                     InkWell(
                                                       onTap: () {
-                                                        lValue
-                                                            .launchGoogleMaps();
+                                                        final double latitude = double.tryParse( executive!.stafflatitude.toString()) ?? 0.0;
+                                                        final double longitude = double.tryParse( executive!.stafflongitude.toString()) ?? 0.0;
+
+                                                        launchMaps(latitude, longitude);
                                                       },
                                                       child: Image.asset(
                                                         'assets/mapButton.png',
@@ -229,7 +233,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     ),
                                                     InkWell(
                                                       onTap: () {
-                                                        lValue.launchWhatsApp();
+                                                        whatsappLaunch(number:executive!.staffPhoneNumber, message: '');
                                                       },
                                                       child: Image.asset(
                                                         'assets/whatsAppButton.png',
@@ -238,8 +242,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     ),
                                                     InkWell(
                                                       onTap: () {
-                                                        lValue
-                                                            .launchPhoneDialer();
+                                                        launchUrl(Uri.parse("tel://${executive!.staffPhoneNumber}"));
                                                       },
                                                       child: Image.asset(
                                                         'assets/callButton.png',
@@ -802,7 +805,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
   }
 }
 
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -812,54 +815,61 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
     content: Container(
       width: 400,
       padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text_Widget(
-            text: 'Change Route',
-            fontSize: font14,
-            fontweight: wt600,
-            color: black1111,
-          ),
-          // Existing dialog content remains the same
-          const CustomDropDownButton(
-            items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
-            label: 'Dubai',
-            title: 'Region',
-            textColor: black1111,
+      child: Consumer<SalesManagerMainProvider>(
+          builder: (context, value, child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomDropDownButton(
+                  items: value.routeNumberChange,
+                  initialValue: value.changeroutes,
+                  onChanged: (selected) {
+                    if (selected != null) {
+                      value.setChangeRoutes(selected);
+                    }
+                  },
+                  label: 'Select Route',
+                  title: 'Change to',
+                  textColor: black1111,
+                ),
+                const CustomDropDownButton(
+                  items: ['Section A', 'Section B'],
+                  label: 'Section A',
+                  title: 'Building Section',
+                  textColor: black1111,
+                ),
+                sizedBoxHT10,
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Confirm',
+                        onPressed: () async {
+                          showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
+                          await value.updateStaffRoute(staffId: id);
+                          Navigator.pop(context); // remove loader
+                          back(context);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
+                        },
 
-          ),
-          const CustomDropDownButton(
-            items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
-            label: 'Dubai',
-            title: 'Change to',
-            textColor: black1111,
-          ),
-          const CustomDropDownButton(
-            items: ['Section A','Section B'],
-            label: 'Section A',
-            title: 'Building Section',
-            textColor: black1111,
-          ),
-
-          sizedBoxHT10,
-          Row(
-            children: [
-              Expanded(
-                child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
-                  back(context);
-                }),
-              ),
-              sizedBoxWT5,
-              Expanded(
-                child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
-                  back(context);
-                }),
-              )
-            ],
-          )
-        ],
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            );
+          }
       ),
     ),
   );
 }
+

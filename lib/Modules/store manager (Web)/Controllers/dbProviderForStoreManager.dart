@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../Admin(web)/models/adminModels.dart';
 
 class DBProviderForStoreManager with ChangeNotifier {
@@ -31,8 +32,20 @@ class DBProviderForStoreManager with ChangeNotifier {
 
       _storeOperators = querySnapshot.docs.map((doc) {
         final data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
@@ -48,7 +61,7 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             List<String>.from(data['STAFF_ROUTE'] ?? []),
             List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
-            data['ACTIVE_CUSTOMER']?.toString() ?? '0',
+            data['ACTIVE_CUSTOMER']?.toString() ?? '0',addedDate,
             isDeactivated: data['IS_DEACTIVATED'] ?? false);
       }).toList();
 
@@ -79,8 +92,20 @@ class DBProviderForStoreManager with ChangeNotifier {
 
       _storeOperators = querySnapshot.docs.map((doc) {
         final data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
@@ -96,7 +121,7 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             List<String>.from(data['STAFF_ROUTE'] ?? []),
             List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
-            data['ACTIVE_CUSTOMER']?.toString() ?? '',
+            data['ACTIVE_CUSTOMER']?.toString() ?? '',addedDate,
             isDeactivated: data['IS_DEACTIVATED'] ?? false);
       }).toList();
     } catch (e) {

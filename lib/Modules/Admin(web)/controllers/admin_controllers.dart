@@ -1334,6 +1334,16 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffEmiratesIdController = TextEditingController();
 
   bool isStaffLoading = false;
+  List<String> sectionOptions = ["Section A", "Section B",];
+  String selectedSection = "";
+  bool showSectionDropdown = false;
+
+
+
+  void updateSection(String value) {
+    selectedSection = value;
+    notifyListeners();
+  }
 
   Future<void> addStaffDetails(BuildContext context) async {
     try {
@@ -1391,6 +1401,9 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
       };
+      if (_selectedJobRole == "Sales Manager") {
+        staffDetails["SECTION"] = selectedSection;
+      }
 
       Map<String, dynamic> stockData = {
         "TYPE": _selectedJobRole,
@@ -1607,6 +1620,7 @@ class AdminProvider with ChangeNotifier {
       _selectedJobRole = newJobRole;
       _showAllStaffJobrole = false;
       print("Updated Job Role: $_selectedJobRole");
+      showSectionDropdown = (newJobRole == "Sales Manager");
       notifyListeners();
     }
   }
@@ -1651,9 +1665,20 @@ class AdminProvider with ChangeNotifier {
           } else if (map["STAFF_ROUTE_ID"] != null) {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
           }
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
 
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            map['SECTION'] ??'',
             map['TRANSFER_TO_ROUTE_ID'] ??'',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -1669,7 +1694,7 @@ class AdminProvider with ChangeNotifier {
             map["STAFF_LONGITUDE"]?.toString() ?? '',
             routes,
             routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
 

@@ -59,10 +59,21 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Get the staff data
       Map<String, dynamic> staffData =
       staffSnapshot.docs.first.data() as Map<String, dynamic>;
+      String addedDate = '';
+      if (staffData['ADDED_TIME'] != null) {
+        if (staffData['ADDED_TIME'] is Timestamp) {
+          addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+        } else if (staffData['ADDED_TIME'] is String) {
+          addedDate = staffData['ADDED_TIME'];
+        }
+      }
 
+// In SalesManagerMainProvider
+      final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
       // Update the currentStaffDetails object
       currentStaffDetails = StaffDetailsClass(
           staffData['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          staffData['SECTION'] ??'',
           staffData['TRANSFER_TO_ROUTE_ID'] ??'',
           staffData['STAFF_JOB_ROLE'] ?? 'Store Manager',
           staffSnapshot.docs.first.id,
@@ -78,7 +89,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-          staffData['ACTIVE_CUSTOMER'] ?? '',
+          staffData['ACTIVE_CUSTOMER'] ?? '',addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false
       );
 
@@ -4773,9 +4784,20 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("ERROR: Store manager account is deactivated");
         return false;
       }
+      String addedDate = '';
+      if (staffData['ADDED_TIME'] != null) {
+        if (staffData['ADDED_TIME'] is Timestamp) {
+          addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+        } else if (staffData['ADDED_TIME'] is String) {
+          addedDate = staffData['ADDED_TIME'];
+        }
+      }
 
+// In SalesManagerMainProvider
+      final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
       StaffDetailsClass staffDetails = StaffDetailsClass(
           staffData['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          staffData['SECTION'] ??'',
           staffData['TRANSFER_TO_ROUTE_ID'] ??'',
           staffData['STAFF_JOB_ROLE'] ?? '',
           staffSnapshot.docs.first.id,
@@ -4791,7 +4813,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-          staffData['ACTIVE_CUSTOMER'] ?? '',
+          staffData['ACTIVE_CUSTOMER'] ?? '',addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false
       );
 
@@ -4834,6 +4856,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           currentStaffDetails = StaffDetailsClass(
               "",
               "",
+              "",
               'Store Manager',
               '', // id
               staffRegion?? '',
@@ -4847,7 +4870,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               '','',// staffWhatsappNumber
               [], // staffRoute
               [], // staffRouteId
-              '', // activeCustomer
+              '','', // activeCustomer
               isDeactivated: false
           );
           notifyListeners();

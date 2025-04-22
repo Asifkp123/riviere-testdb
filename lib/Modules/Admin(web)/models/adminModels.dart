@@ -55,6 +55,7 @@ class BuildingsDetails {
 
 class StaffDetailsClass {
   String transferToRouteNumber;
+  String section;
   String transferToRouteId;
   String staffJobRole;
   String staffId;
@@ -71,11 +72,14 @@ class StaffDetailsClass {
   List<String> staffRoute;
   List<String> staffRouteId;
   String activeCustomer;
+  String addedDate;
   bool isDeactivated = false;
+
 
 
   StaffDetailsClass(
       this.transferToRouteNumber,
+      this.section,
       this.transferToRouteId,
       this.staffJobRole,
       this.staffId,
@@ -92,9 +96,9 @@ class StaffDetailsClass {
       this.staffRoute,
       this.staffRouteId,
       this.activeCustomer,
+      this.addedDate,
       {this.isDeactivated = false});
 }
-
 class RouteDetails {
   String routeId;
   String routeNo;

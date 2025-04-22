@@ -29,11 +29,14 @@ class Transfer extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userRoute;
   Transfer(
       {super.key,
       required this.addedById,
       required this.addedByName,
-      required this.addedByPhone});
+      required this.addedByPhone,
+        required this.userRoute
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +153,7 @@ class Transfer extends StatelessWidget {
                   sizedBoxHT8,
                   value.staffType == 'Sales Executive'
                       ? SalesExecutiveDropdown()
-                      : RouteSelectionWidget(width: width),
+                      : RouteSelectionWidget(width: width, routeNumber:userRoute,),
 
                   // staff selection...........
 
@@ -1000,18 +1003,19 @@ class SalesExecutiveDropdown extends StatelessWidget {
   }
 }
 
-
-
 class RouteSelectionWidget extends StatefulWidget {
   final double width;
+  final String routeNumber;  // Add parameter to receive driver's route
 
-  const RouteSelectionWidget({Key? key, required this.width}) : super(key: key);
+  const RouteSelectionWidget({
+    Key? key,
+    required this.width,
+    required this.routeNumber,
+  }) : super(key: key);
 
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
 }
-
-
 
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
@@ -1042,12 +1046,17 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       ),
       child: Consumer<DriverProvider>(
         builder: (context, provider, child) {
+          // Filter out the driver's own route from the assigned routes
+          List<String> filteredRoutes = provider.assignedRoutes
+              .where((route) => route != widget.routeNumber)
+              .toList();
+
           return Autocomplete<String>(
             optionsBuilder: (TextEditingValue textEditingValue) {
-              if (provider.assignedRoutes.isEmpty) {
-                return ['No assigned routes'];
+              if (filteredRoutes.isEmpty) {
+                return ['No other routes available'];
               }
-              return provider.assignedRoutes
+              return filteredRoutes
                   .where((String route) => route
                   .toLowerCase()
                   .contains(textEditingValue.text.toLowerCase()))
@@ -1095,7 +1104,6 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   )
                       : GestureDetector(
                     onTap: () {
-                      print('dddddddddddddddddd');
                       provider.selectType('');
                       fieldTextEditingController.clear();
                     },
@@ -1160,6 +1168,164 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     );
   }
 }
+
+///
+// class RouteSelectionWidget extends StatefulWidget {
+//   final double width;
+//
+//   const RouteSelectionWidget({Key? key, required this.width}) : super(key: key);
+//
+//   @override
+//   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
+// }
+//
+// class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
+//   bool _routesLoaded = false;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//
+//     // Load routes only once when the widget initializes
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       if (!_routesLoaded) {
+//         final provider = Provider.of<DriverProvider>(context, listen: false);
+//         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+//         if (userRegion.isNotEmpty) {
+//           provider.loadRoutesForRegion(userRegion);
+//           _routesLoaded = true;
+//         }
+//       }
+//     });
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       decoration: BoxDecoration(
+//         color: whiteFFFF,
+//         borderRadius: BorderRadius.circular(14),
+//       ),
+//       child: Consumer<DriverProvider>(
+//         builder: (context, provider, child) {
+//           return Autocomplete<String>(
+//             optionsBuilder: (TextEditingValue textEditingValue) {
+//               if (provider.assignedRoutes.isEmpty) {
+//                 return ['No assigned routes'];
+//               }
+//               return provider.assignedRoutes
+//                   .where((String route) => route
+//                   .toLowerCase()
+//                   .contains(textEditingValue.text.toLowerCase()))
+//                   .toList();
+//             },
+//             displayStringForOption: (String option) => option,
+//             fieldViewBuilder: (BuildContext context,
+//                 TextEditingController fieldTextEditingController,
+//                 FocusNode fieldFocusNode,
+//                 VoidCallback onFieldSubmitted) {
+//               // Get the parent Consumer's value
+//               final parentValue = Provider.of<DriverProvider>(context, listen: false);
+//               parentValue.routeController = fieldTextEditingController;
+//
+//               return TextField(
+//                 textAlign: TextAlign.left,
+//                 focusNode: fieldFocusNode,
+//                 controller: fieldTextEditingController,
+//                 onTap: () {
+//                   if (fieldTextEditingController.text.isEmpty) {
+//                     fieldFocusNode.requestFocus();
+//                   }
+//                 },
+//                 decoration: InputDecoration(
+//                   contentPadding: const EdgeInsets.symmetric(
+//                       horizontal: 20, vertical: 0),
+//                   border: const OutlineInputBorder(
+//                     borderRadius: BorderRadius.all(Radius.circular(8)),
+//                     borderSide: BorderSide.none,
+//                   ),
+//                   hintText: "Select Routes",
+//                   hintStyle: TextStyle(
+//                     color: grey5454,
+//                     fontSize: 14,
+//                     fontFamily: 'Poppins',
+//                     fontWeight: wt500,
+//                     height: 0,
+//                   ),
+//                   suffixIcon: provider.selectedForStock.isEmpty
+//                       ? GestureDetector(
+//                     onTap: () => fieldFocusNode.requestFocus(),
+//                     child: const Icon(
+//                         Icons.keyboard_arrow_down,
+//                         color: grey5454),
+//                   )
+//                       : GestureDetector(
+//                     onTap: () {
+//                       print('dddddddddddddddddd');
+//                       provider.selectType('');
+//                       fieldTextEditingController.clear();
+//                     },
+//                     child: const Icon(Icons.clear,
+//                         size: 19, color: grey5454),
+//                   ),
+//                 ),
+//                 style: TextStyle(fontWeight: wt400, fontSize: 14),
+//               );
+//             },
+//             onSelected: (String selection) {
+//               provider.selectType(selection);
+//               FocusScope.of(context).unfocus();
+//             },
+//             optionsViewBuilder: (BuildContext context,
+//                 AutocompleteOnSelected<String> onSelected,
+//                 Iterable<String> options) {
+//               return Align(
+//                 alignment: Alignment.topLeft,
+//                 child: Material(
+//                   child: Container(
+//                     decoration: BoxDecoration(
+//                       borderRadius: BorderRadius.circular(14),
+//                       color: Colors.white,
+//                     ),
+//                     width: widget.width - 20,
+//                     height: 200,
+//                     child: ListView.builder(
+//                       padding: const EdgeInsets.all(10.0),
+//                       itemCount: options.length,
+//                       itemBuilder: (BuildContext context, int index) {
+//                         final String option = options.elementAt(index);
+//                         return GestureDetector(
+//                           onTap: () {
+//                             onSelected(option);
+//                           },
+//                           child: Container(
+//                             color: Colors.white,
+//                             height: 50,
+//                             width: widget.width - 30,
+//                             child: Column(
+//                               crossAxisAlignment: CrossAxisAlignment.start,
+//                               children: [
+//                                 Text(option,
+//                                     style: TextStyle(
+//                                         fontWeight: wt500,
+//                                         color: grey5454)),
+//                                 const SizedBox(height: 10),
+//                               ],
+//                             ),
+//                           ),
+//                         );
+//                       },
+//                     ),
+//                   ),
+//                 ),
+//               );
+//             },
+//           );
+//         },
+//       ),
+//     );
+//   }
+// }
 
 
 

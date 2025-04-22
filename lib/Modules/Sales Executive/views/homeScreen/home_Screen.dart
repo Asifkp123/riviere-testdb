@@ -70,7 +70,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
                                 saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
-
                               },
                             ),
                           )
@@ -201,6 +200,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               onPressed: () {
 
                                 saleExProvider.clearCalenderController();
+                                saleExProvider.setFollowupNotRequired(false);
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
@@ -324,8 +324,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               ),
             ),
             sizedBoxHT10,
-            Consumer<SalesExecutiveProvider>(
-              builder: (context58,salesExProvider,child) {
+            Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context58,salesExProvider,mainPro,child) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 13, left: 13),
                   child: AnimatedContainer(
@@ -337,10 +337,10 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       label: "Search by Building, Customer Name, or Phone",
                       length: width / 1.3,
                       onSubmitted: (text){
-                        salesExProvider.searchEnquiriesList(text);
+                        salesExProvider.searchEnquiriesList(text,mainPro.currentTabHome);
                       },
                       onChanged: (text) {
-                        salesExProvider.searchEnquiriesList(text);
+                        salesExProvider.searchEnquiriesList(text,mainPro.currentTabHome);
                       },
                       suffixIcon: salesExProvider.homeSearchController.text.isNotEmpty
                           ? IconButton(

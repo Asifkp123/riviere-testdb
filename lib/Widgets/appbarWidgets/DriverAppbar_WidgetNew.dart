@@ -46,13 +46,16 @@ class DriverAppbar_WidgetNew extends StatelessWidget
           onTap: () {
             callNext(ProfileScreenForDriver(userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
           },
-          child: CircleAvatar(
-            radius: 15,
-            backgroundColor: Colors.white,
-            backgroundImage: value.currentStaffDetails != null &&
-                    value.currentStaffDetails!.staffImage.isNotEmpty
-                ? NetworkImage(value.currentStaffDetails!.staffImage)
-                : AssetImage('assets/person.png') as ImageProvider,
+          child: Transform.scale(
+            scale: 0.6,
+            child: CircleAvatar(
+              radius: 15,
+              backgroundColor: Colors.white,
+              backgroundImage: value.currentStaffDetails != null &&
+                      value.currentStaffDetails!.staffImage.isNotEmpty
+                  ? NetworkImage(value.currentStaffDetails!.staffImage)
+                  : AssetImage('assets/person.png') as ImageProvider,
+            ),
           ),
         ),
         title: FittedBox(

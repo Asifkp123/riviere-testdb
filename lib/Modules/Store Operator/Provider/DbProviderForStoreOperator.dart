@@ -4313,9 +4313,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       for (var doc in operatorsSnapshot.docs) {
         Map<String, dynamic> data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
 
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass operator = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+          data['SECTION'] ??'',
           data['TRANSFER_TO_ROUTE_ID'] ??'',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
@@ -4331,7 +4342,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           data['STAFF_LONGITUDE']?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
-          data['ACTIVE_CUSTOMER'] ?? 'NO',
+          data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
         );
 
         loginStoreOperatorList.add(operator);
@@ -4361,8 +4372,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         for (var doc in salesExecSnapshot.docs) {
           Map<String, dynamic> data = doc.data();
+          String addedDate = '';
+          if (data['ADDED_TIME'] != null) {
+            if (data['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+            } else if (data['ADDED_TIME'] is String) {
+              addedDate = data['ADDED_TIME'];
+            }
+          }
+
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
             data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             data['STAFF_ID'] ?? '',
@@ -4378,11 +4401,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             getStringList(data['STAFF_ROUTE']),
             getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
+            data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
           ));
         }
 
-        // Store the sales executives for this region
         regionSalesExecutives[region] = salesExecs;
 
       }
@@ -4414,6 +4436,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           currentStaffDetails = StaffDetailsClass(
             "",
             "",
+            "",
             'Store Operator',
             staffId ?? '',
             staffRegion ?? '',
@@ -4427,7 +4450,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             '',
             '',// staffWhatsappNumber
             [], // staffRoute
-            [], // staffRouteId
+            [], '',// staffRouteId
             'YES', // activeCustomer
           );
 

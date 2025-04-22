@@ -46,7 +46,7 @@ class StockTransferScreen extends StatelessWidget {
                           builder: (context588,value,salesExPro,child) {
                           return SearchBar_Widget(
                             length: width / 1.58,
-                            label: "Search route",
+                            label: "Search ",
                             onChanged: (item){
                               salesExPro.searchStockList(item,value.currentStockTransferTab);
                             },
