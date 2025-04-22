@@ -829,6 +829,7 @@ bool customerDetailsLoading=false;
 
   await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
   await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
+  // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
 notifyListeners();
 }
    Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {

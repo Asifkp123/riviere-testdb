@@ -2719,6 +2719,7 @@ class DriverProvider with ChangeNotifier {
   }
 
   // get penidng .......
+
   Future<void> getStockTransferPending() async {
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
@@ -2908,7 +2909,6 @@ class DriverProvider with ChangeNotifier {
   }
 
 
-
   //search  filtter pending and Approve data ....
 
   List<StockTransferClass> filteredLoadedOnlyList = [];
@@ -2920,11 +2920,9 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> filteredApprovedLoadedAndUnloadedList = [];
 
 
-
-
 // date filter using only APPROVED_DATE ..........
 
-  void filterApprovedListsByDate(DateTime selectedDate) async {
+  Future<void> filterApprovedListsByDate(DateTime selectedDate) async {
 
     filteredApprovedLoadedList = [];
     filteredApprovedUnloadedList = [];

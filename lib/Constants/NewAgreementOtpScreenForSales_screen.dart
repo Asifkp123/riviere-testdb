@@ -173,7 +173,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 final totalWaterPrice = provider.waterPrice * totalCount;
 
                                 items.add({
-                                  'name': 'Water Price',
+                                  'name': 'Water',
                                   'type': 'Sale',
                                   'quantity': totalCount,
                                   'rate': '6.5',

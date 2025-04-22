@@ -344,7 +344,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                         value.selectedPhoneOrderImage !=null?
                         InkWell(
                           onTap: () {
-                            value.pickTicketImage(context,"phone_order");
+                            value.pickTicketImage(context,"phone_order","");
 
 
                           },
@@ -376,7 +376,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
 
                               InkWell(
                                 onTap: () {
-                                  value.pickTicketImage(context,"phone_order");
+                                  value.pickTicketImage(context,"phone_order","");
 
                                 },
                                 child: Container(

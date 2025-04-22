@@ -70,6 +70,7 @@ class PendingTasksProvider with ChangeNotifier {
                     element.id, reg["REGION_NAME"].toString() ?? "", false));
           }}});
   }
+
   int pendingTaskPageSize=10;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
@@ -102,36 +103,30 @@ class PendingTasksProvider with ChangeNotifier {
     fromDate = date;
     notifyListeners();
   }
-
   void setToDate(DateTime? date) {
     toDate = date;
     notifyListeners();
   }
-
   void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
     selectedWeek = week;
     weekStart = start;
     weekEnd = end;
     notifyListeners();
   }
-
   void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
     selectedMonth = month;
     monthStart = start;
     monthEnd = end;
     notifyListeners();
   }
-
   void setSelectedRegion(String? region) {
     selectedRegion = region;
     notifyListeners();
   }
-
   void setSelectedRoute(String? route) {
     selectedRoute = route;
     notifyListeners();
   }
-
   // Date picker methods
   Future<void> selectCusFromDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -144,7 +139,6 @@ class PendingTasksProvider with ChangeNotifier {
       setFromDate(picked);
     }
   }
-
   Future<void> selectCusToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -156,7 +150,6 @@ class PendingTasksProvider with ChangeNotifier {
       setToDate(picked);
     }
   }
-
   void selectCusWeekDate(String option) {
     print(option);
     selectedWeek = option;
@@ -840,6 +833,13 @@ class PendingTasksProvider with ChangeNotifier {
         mainIssue = map["MAIN_ISSUE"] ?? "-";
       }
 
+      // Handle CREATED_AT as DateTime
+      DateTime createdAtDateTime = DateTime.now(); // Default to current time if null
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+      }
+
+
       pendingTaskList.add(ActivityModel(
 
           startSerialNumber + i, // Correct serial number calculation
@@ -907,7 +907,8 @@ class PendingTasksProvider with ChangeNotifier {
           calledTime,
           subIssue,
           subDetaiIssue,
-          mainIssue
+          mainIssue,
+          createdAtDateTime
 
 
       ));

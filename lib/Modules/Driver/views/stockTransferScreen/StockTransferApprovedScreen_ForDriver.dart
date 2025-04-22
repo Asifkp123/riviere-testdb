@@ -58,7 +58,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                 ],
               ),
               child: HorizontalCalendar(
-                onDateSelected: (selectedDate) {
+                onDateSelected: (selectedDate)async {
                   if (selectedDate == null) {
 
                     Future.microtask(() {
@@ -857,7 +857,17 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
   List<DateTime> generateDateList(DateTime month) {
     int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-    return List<DateTime>.generate(daysInMonth, (index) {
+    DateTime today = DateTime.now();
+
+    // If it's a past month, show all days
+    if (month.year < today.year || (month.year == today.year && month.month < today.month)) {
+      return List<DateTime>.generate(daysInMonth, (index) {
+        return DateTime(month.year, month.month, index + 1);
+      });
+    }
+
+    // If it's the current month, only show days up to today
+    return List<DateTime>.generate(today.day, (index) {
       return DateTime(month.year, month.month, index + 1);
     });
   }

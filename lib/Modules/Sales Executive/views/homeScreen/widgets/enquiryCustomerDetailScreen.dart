@@ -788,8 +788,96 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
 
 
                   }else{
-                    provider.updateNotRequiredFollowup(customerData);
-                    finish(context);
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (BuildContext context58) {
+                        return AlertDialog(
+                          backgroundColor: whiteFFFF,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Cancel',
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+                                  Text_Widget(
+                                    text:
+                                    'Are you sure you want to cancel this?',
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT25,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  // Cancel Button
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: Container(
+                                      height: height / 23,
+                                      width: width / 5,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        color: greyF4F4,
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: "Cancel",
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  Consumer<SalesExecutiveProvider>(
+                                      builder: (context23,saleExPro,child) {
+                                        return InkWell(
+                                          onTap: () {
+                                            provider.updateNotRequiredFollowup(customerData);
+                                            finish(context);
+                                            finish(context);
+                                          },
+                                          child: Container(
+                                            height: height / 23,
+                                            width: width / 5,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(8),
+                                              color: blue3F9D,
+                                            ),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: "Confirm",
+                                                fontSize: font14,
+                                                fontweight: wt600,
+                                                color: whiteFFFF,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+                        );
+                      },
+                    );
+
                   }
 
                 }),
@@ -812,7 +900,6 @@ class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
   Widget build(BuildContext context) {
     return Consumer<SalesExecutiveProvider>(
       builder: (context23,provider,child) {
-        print("isNotFollowUp ${provider.isNotFollowUp}");
         return Transform.scale(
           scale: 0.68,
           child: Switch(

@@ -38,7 +38,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
       if (user == null) {
         callNextReplacement(const LoginScreenForSEApp(), context);
       }else{
-authProviderForSE.userAuthorizedForSE(user, context);
+      authProviderForSE.userAuthorizedForSE(user, context);
       }
       }
     );
