@@ -996,6 +996,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             salesManagerPro.fetchFOCData(addedRegion);
+                            salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
                           },
                           child: Container(
