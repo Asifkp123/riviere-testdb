@@ -9,6 +9,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 
 class ReportScreenForDriver extends StatelessWidget {
   String userId;
@@ -33,7 +34,8 @@ class ReportScreenForDriver extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Consumer<MainProvider>(builder: (context, value, child) {
+              child: Consumer2<MainProvider,SaleReportScreenProvider>(
+                  builder: (context58,value,provider,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -68,14 +70,19 @@ class ReportScreenForDriver extends StatelessWidget {
                             : grey5454,
                         onPressed: () {
                           value.updateString('Sales Reports');
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          provider.fetchSalesReportForSalesman(userId,firstDate,endDate);
+                          provider.resetToToday();
                         }),
                   ],
                 );
               }),
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context58, value, child) {
               return value.currentItem == 'Sales Reports'
-                  ? ReportsSalesReportScreenForDriver()
+                  ? ReportsSalesReportScreenForDriver(userId:userId,)
                   : ReportDashboardScreenForDriver(userId: userId,);
             }),
           ],

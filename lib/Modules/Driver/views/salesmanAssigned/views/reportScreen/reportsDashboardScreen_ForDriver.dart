@@ -18,6 +18,11 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Sales Executive/views/salesReportScreen/salesByCardScreen.dart';
+import '../../../../../Sales Executive/views/salesReportScreen/salesByCashScreen copy.dart';
+import '../../../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../Provider/saleReportScreenController_Driver.dart';
 
 class ReportDashboardScreenForDriver extends StatelessWidget {
@@ -85,8 +90,6 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                           DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                           reportPro.setDashboardDate(selectedDate);
                           reportPro.fetchDashboardReportForDriver(userId,firstDate,endDate);
-
-
                         },
                       );
                     },
@@ -184,17 +187,17 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<SaleReportScreenProviderForDriver>(
+        Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
               return InkWell(
                 onTap: (){
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  // reportPro.setSalesByCashDefault(day);
-                  // reportPro.paymentByCashListCollapse();
-                  // reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
-                  // callNext(SalesByCashScreen(userId: userId,), context);
+                  reportPro.setSalesByCashDefault(day);
+                  reportPro.paymentByCashListCollapse();
+                  reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
+                  callNext(SalesByCashScreen(userId: userId,), context);
                 },
                 child: Container_Widget(
                     backgroundColor:orangeE6D2,
@@ -205,17 +208,17 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
               );
             }
         ),
-        Consumer<SaleReportScreenProviderForDriver>(
+        Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
               return InkWell(
                 onTap: (){
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  // reportPro.setSalesByCardDefault(day);
-                  // reportPro.paymentByCardListCollapse();
-                  // reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
-                  // callNext(salesByCardScreen(userId: userId,), context);
+                  reportPro.setSalesByCardDefault(day);
+                  reportPro.paymentByCardListCollapse();
+                  reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
+                  callNext(salesByCardScreen(userId: userId,), context);
                 },
                 child: Container_Widget(
                     backgroundColor:greenF0CC,
@@ -263,17 +266,17 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
         //       countData: '40',
         //       textColor: yellowB500),
         // ),
-        Consumer<SaleReportScreenProviderForDriver>(
+        Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
               return InkWell(
                 onTap:(){
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  // reportPro.setSalesPenaltyDateDefault(day);
-                  // reportPro.paymentCorporateCollapse();
-                  // reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
-                  // callNext(CorporateCustomersScreenSM(userId: userId,), context);
+                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.paymentCorporateCollapse();
+                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+                  callNext(CorporateCustomersScreenSM(userId: userId,), context);
                 },
                 child: Consumer<SaleReportScreenProviderForDriver>(
                     builder: (context22,reportPro,child) {
@@ -363,17 +366,17 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
         //       countData: '160',
         //       textColor: orange770A),
         // ),
-        Consumer<SaleReportScreenProviderForDriver>(
+        Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
               return InkWell(
                 onTap:(){
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  // reportPro.paymentPenaltyCollapse();
-                  // reportPro.setSalesCorporateDateDefault(day);
-                  // reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
-                  // callNext(PenaltyScreen(userId:userId,), context);
+                  reportPro.paymentPenaltyCollapse();
+                  reportPro.setSalesCorporateDateDefault(day);
+                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+                  callNext(PenaltyScreen(userId:userId,), context);
                 },
                 child: Consumer<SaleReportScreenProviderForDriver>(
                     builder: (context22,reportPro,child) {

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Widgets/HomeTabBars.dart';
 import 'package:riviere/Modules/Driver/expandedModeCancelledList.dart';
 import 'package:riviere/Modules/Driver/expandedModeCompletedListForDriver.dart';
@@ -20,6 +21,7 @@ import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/salesmanSalesBuildings.dart';
 import '../../../../Provider/Driver_provider.dart';
+import '../../../../Provider/saleReportScreenController_Driver.dart';
 import '../reportScreen/reportsScreen_ForDriver.dart';
 
 class SalesmanAssignedHomeScreen extends StatelessWidget {
@@ -38,7 +40,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Consumer2<MainProvider,DriverProvider>(
-            builder: (context, val,driverPro, child) {
+            builder: (context58, val,driverPro, child) {
           return SingleChildScrollView(
             child: Column(
               children: [
@@ -74,16 +76,14 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                       sizedBoxWT5,
                       Expanded(
                         flex: 5,
-                        child: Consumer<DriverProvider>(
-                            builder: (context34,driverPro,child) {
-                            return InkWell(
+                        child: Consumer3<DriverProvider,SaleReportScreenProviderForDriver,MainProvider>(
+                            builder: (context34,driverPro,salesReportPro,mainPro,child) {
+                              return InkWell(
                               onTap: () {
                                 driverPro.clearSharedDataCt();
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => ReportScreenForDriver(userId: userId,),
-                                    ));
+                                salesReportPro.setSalesDashboardDateDefault();
+                                mainPro.updateString('Dashboard');
+                               callNext(ReportScreenForDriver(userId: userId,), context);
                               },
                               child: Container(
                                 height: 45,
