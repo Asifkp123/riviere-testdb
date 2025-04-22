@@ -2749,7 +2749,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             }
           }
 
-          buildingsCount = buildingDataList.length;
+          // buildingsCount = buildingDataList.length;
         } catch (e) {
           // Error in buildings loop
         }
@@ -2910,6 +2910,8 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       buildingNames = uniqueBuildingsMap.values.toList();
 
+      // for prograss bar count
+      buildingsCount = buildingNames.length;
 
       notifyListeners();
     } catch (e) {
