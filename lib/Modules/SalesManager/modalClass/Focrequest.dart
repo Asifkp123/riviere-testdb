@@ -1,0 +1,81 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class FOCCombinedModel {
+  final String? addedByName;
+  final String? addedByPhone;
+  final int? numberOfBottles;
+  final String? region;
+  final String? regionId;
+  final String? remarks;
+  final String? requestDate;
+  final String? routeNumber;
+  final String? customerId;
+
+  final String? buildingName;
+  final String? roomNumber;
+  final String? customerName;
+  final String? customerPhone;
+  final String? price;
+  final String? floornumber;
+  final String? customerCategory;
+  final String? buildingNumber;
+  final String? customerlat;
+  final String? customerlong;
+
+  FOCCombinedModel({
+    this.addedByName,
+    this.addedByPhone,
+    this.numberOfBottles,
+    this.region,
+    this.regionId,
+    this.remarks,
+    this.requestDate,
+    this.routeNumber,
+    this.customerId,
+    this.buildingName,
+    this.roomNumber,
+    this.customerName,
+    this.customerPhone,
+    this.price,
+    this.floornumber,
+    this.customerCategory,
+    this.buildingNumber,
+    this.customerlat,
+    this.customerlong,
+  });
+
+  factory FOCCombinedModel.fromData({
+    required Map<String, dynamic> focData,
+    required Map<String, dynamic>? enquiryData,
+  }) {
+    return FOCCombinedModel(
+      addedByName: focData['ADDED_BY_NAME'] as String?,
+      addedByPhone: focData['ADDED_BY_PHONE'] as String?,
+      numberOfBottles: focData['NUMBER_OF_BOTTLES'] as int?,
+      region: focData['REGION'] as String?,
+      regionId: focData['REGION_ID'] as String?,
+      remarks: focData['REMARKS'] as String?,
+      requestDate: (focData['REQUEST_DATE'] as Timestamp?) != null
+          ? _formatDate((focData['REQUEST_DATE'] as Timestamp).toDate())
+          : null,
+      routeNumber: focData['ROUTE_NUMBER'] as String?,
+      customerId: focData['CUSTOMER_ID'] as String?,
+      buildingName: enquiryData?['BUILDING_NAME'] as String?,
+      roomNumber: enquiryData?['ROOM_NUMBER'] as String?,
+      customerName: enquiryData?['CUSTOMER_NAME'] as String?,
+      customerPhone: enquiryData?['CUSTOMER_PHONE'] as String?,
+      price: enquiryData?['TOTAL_AMOUNT']?.toString(),
+      floornumber: enquiryData?['FLOOR']?.toString(),
+      customerCategory: enquiryData?['CUSTOMER_CATEGORY']?.toString(),
+      buildingNumber: enquiryData?['BUILDING_NUMBER']?.toString(),
+      customerlat: enquiryData?['LATITUDE']?.toString(),
+      customerlong: enquiryData?['LONGITUDE']?.toString(),
+    );
+  }
+
+  static String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+}

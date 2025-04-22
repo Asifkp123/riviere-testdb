@@ -991,48 +991,53 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     width: 13,
                   ),
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
-                      },
-                      child: Container(
-                        width: width / 2.3,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 11),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/emptyBottle.png",
-                              scale: 3.0,
-                              color: blue3F9D,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer<SalesManagerMainProvider>(
+                        builder: (context32,salesManagerPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            salesManagerPro.fetchFOCData(addedRegion);
+                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                          },
+                          child: Container(
+                            width: width / 2.3,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("10",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("FOC Requests",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/emptyBottle.png",
+                                  scale: 3.0,
+                                  color: blue3F9D,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text("10",
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("FOC Requests",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                 ],

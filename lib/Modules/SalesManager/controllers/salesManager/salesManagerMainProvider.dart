@@ -15,6 +15,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
+import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../modalClass/cancelledDSRModelForSalemanager.dart';
@@ -3092,8 +3093,55 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
     notifyListeners();
   }
+  List<FOCCombinedModel> combinedList = [];
+
+  Future<void> fetchFOCData(String addedRegion) async {
+    try {
+      combinedList.clear();
+
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('ENQUIRIES')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData,
+          );
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+  }
 
 }
+
 
 
 
