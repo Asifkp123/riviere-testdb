@@ -1,6 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
+// Updated SelectedProduct class
 class SelectedProduct {
   String productID;
   String productName;
@@ -66,12 +67,23 @@ class SelectedProduct {
   }
 
   factory SelectedProduct.fromMap(String productID, Map<String, dynamic> map) {
+    // Helper function to parse quantity safely
+    double parseQuantity(dynamic value) {
+      print("Parsing QUANTITY in SelectedProduct: $value (Type: ${value.runtimeType})");
+      if (value == null) return 1.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 1.0;
+      return 1.0; // Fallback for unexpected types
+    }
+
+    print("Processing SelectedProduct for productId: $productID, data: $map");
     return SelectedProduct(
       productID: productID,
       productName: map['NAME'] ?? '',
       productCategory: map['CATEGORY'] ?? '',
       price: (map['PRICE'] ?? '0').toString(),
-      quantity: (map['QUANTITY'] ?? 1).toDouble(),
+      quantity: parseQuantity(map['QUANTITY']),
       productPlan: map['PLAN'],
       couponId: map['COUPON_ID'],
       offer: map['OFFER'],

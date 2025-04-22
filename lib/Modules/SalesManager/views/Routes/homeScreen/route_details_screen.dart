@@ -447,18 +447,18 @@ class RouteDetailsScreen extends StatelessWidget {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
 
-    if (managerProvider.executivesForRoute.isEmpty) {
+    if (managerProvider.filteredExecutivesForRoute.isEmpty) {
       return Center(child: Text('No Sales Executives found for this route'));
     }
 
     return _buildOptimizedSection(
       child:
           ListView.builder(
-            itemCount: managerProvider.executivesForRoute.length,
+            itemCount: managerProvider.filteredExecutivesForRoute.length,
             shrinkWrap: true,
             physics: ScrollPhysics(),
             itemBuilder: (context, index) {
-              final executive = managerProvider.executivesForRoute[index];
+              final executive = managerProvider.filteredExecutivesForRoute[index];
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
 
@@ -1481,6 +1481,7 @@ Widget _buildContainersCard(BuildContext context, {
   );
 }
 
+// Assume this is part of HorizontalCalendar widget
 class HorizontalCalendar extends StatefulWidget {
   const HorizontalCalendar({super.key});
 
@@ -1492,6 +1493,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   late DateTime selectedDate;
   DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
   final ScrollController _scrollController = ScrollController();
+  bool _isInitialScroll = true; // Track if this is the initial scroll
 
   List<DateTime> generateDateList(DateTime month) {
     int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
@@ -1503,24 +1505,32 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   @override
   void initState() {
     super.initState();
-
     final now = DateTime.now();
     selectedDate = DateTime(now.year, now.month, now.day);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToCurrentDate();
+      Provider.of<SalesManagerMainProvider>(context, listen: false)
+          .setSelectedDate(selectedDate);
+    });
   }
 
   void _scrollToCurrentDate() {
+    if (!_isInitialScroll) return; // Only scroll on initial load
     List<DateTime> dateList = generateDateList(currentMonth);
-    int currentIndex = dateList.indexWhere((date) => date.day == selectedDate.day);
-
+    int currentIndex = dateList.indexWhere((date) =>
+    date.day == selectedDate.day &&
+        date.month == selectedDate.month &&
+        date.year == selectedDate.year);
     if (currentIndex != -1) {
       double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
       _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
     }
+    _isInitialScroll = false; // Disable further auto-scrolls
   }
 
   @override
   Widget build(BuildContext context) {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     List<DateTime> dateList = generateDateList(currentMonth);
 
     return Column(
@@ -1534,12 +1544,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 icon: const Icon(Icons.arrow_back_ios, size: 12),
                 onPressed: () {
                   setState(() {
-                    currentMonth = DateTime(
-                      currentMonth.year,
-                      currentMonth.month - 1,
-                    );
+                    currentMonth = DateTime(currentMonth.year, currentMonth.month - 1);
                   });
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
               ),
               Text_Widget(
@@ -1551,12 +1557,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 icon: const Icon(Icons.arrow_forward_ios, size: 12),
                 onPressed: () {
                   setState(() {
-                    currentMonth = DateTime(
-                      currentMonth.year,
-                      currentMonth.month + 1,
-                    );
+                    currentMonth = DateTime(currentMonth.year, currentMonth.month + 1);
                   });
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
               ),
             ],
@@ -1570,18 +1572,14 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
             itemCount: dateList.length,
             itemBuilder: (context, index) {
               DateTime date = dateList[index];
-              bool isSelected = date.day == selectedDate.day &&
+              bool isSelected = date.year == selectedDate.year &&
                   date.month == selectedDate.month &&
-                  date.year == selectedDate.year;
+                  date.day == selectedDate.day;
               bool isToday = date.day == DateTime.now().day &&
                   date.month == DateTime.now().month &&
                   date.year == DateTime.now().year;
               bool isPastOrToday = !date.isAfter(DateTime(
-                  DateTime.now().year,
-                  DateTime.now().month,
-                  DateTime.now().day,
-                  23, 59, 59
-              ));
+                  DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59));
               bool isFuture = date.isAfter(DateTime.now());
 
               return GestureDetector(
@@ -1590,6 +1588,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   setState(() {
                     selectedDate = date;
                   });
+                  managerProvider.setSelectedDate(date); // Notify provider
                 }
                     : null,
                 child: Container(
@@ -1597,8 +1596,10 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   margin: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: isSelected || isToday
+                      colors: isSelected
                           ? [blueE9FF, blueFAFC, whiteFFFF]
+                          : isToday
+                          ? [blueE9FF.withOpacity(0.5), blueFAFC.withOpacity(0.5), whiteFFFF]
                           : [transparent, transparent],
                       begin: FractionalOffset.bottomCenter,
                       end: FractionalOffset.topCenter,
@@ -1612,19 +1613,30 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                         DateFormat.d().format(date),
                         style: TextStyle(
                           fontSize: font16,
-                          color: isSelected || isToday ? blue3F9D : isFuture ? Colors.grey.withOpacity(0.5) : Colors.black,
-                          fontWeight:
-                          isSelected || isToday ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? blue3F9D
+                              : isToday
+                              ? blue3F9D.withOpacity(0.7)
+                              : isFuture
+                              ? Colors.grey.withOpacity(0.5)
+                              : Colors.black,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                       Text(
                         DateFormat.E().format(date),
                         style: TextStyle(
                           fontSize: font16,
-                          color: isSelected || isToday ? blue3F9D : isFuture ? Colors.grey.withOpacity(0.5) : Colors.black,
+                          color: isSelected
+                              ? blue3F9D
+                              : isToday
+                              ? blue3F9D.withOpacity(0.7)
+                              : isFuture
+                              ? Colors.grey.withOpacity(0.5)
+                              : Colors.black,
                         ),
                       ),
-                      if (isSelected || isToday)
+                      if (isSelected)
                         Container(
                           margin: const EdgeInsets.only(top: 4),
                           width: 6,

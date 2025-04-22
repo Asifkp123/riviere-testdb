@@ -103,7 +103,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   return value12.selectedTicetImage != null
                       ? GestureDetector(
                     onTap: () {
-                      value12.pickTicketImage(context, "ticket");
+                      value12.pickTicketImage(context, "ticket","");
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -121,7 +121,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   )
                       : InkWell(
                     onTap: () {
-                      value12.pickTicketImage(context, "ticket");
+                      value12.pickTicketImage(context, "ticket","");
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
