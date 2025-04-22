@@ -38,6 +38,9 @@ class ActivityLogs_Widget extends StatelessWidget {
         final complaintLogs = value.activityLogsList
             .where((log) => log.callType == "TICKET")
             .toList();
+   final shiftLocLogs = value.activityLogsList
+            .where((log) => log.callType == "SHIFT_LOCATION")
+            .toList();
 
         return Row(
           children: [
@@ -476,6 +479,135 @@ class ActivityLogs_Widget extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                       text: "Complaint - Service",
+                                      fontSize: font12,
+                                      fontweight: wt600,
+                                      color: black1111,
+                                    ),
+                                    Container(
+                                      height: height / 35,
+                                      width: width / 15,
+                                      decoration: BoxDecoration(
+                                        color: greenC759.withAlpha(15),
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: log.customerStatus == "Resolved"
+                                              ? "Resolved"
+                                              : log.customerStatus,
+                                          fontSize: font10,
+                                          color: greenC759,
+                                          fontweight: wt600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: log.complaintBrief,
+                                      fontSize: font12,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    Text_Widget(
+                                      text: "By ${log.agentName}",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: log.createdAt,
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT15,
+                                // Row(
+                                //   mainAxisAlignment:
+                                //   MainAxisAlignment.spaceEvenly,
+                                //   children: [
+                                //     // OutlinedButton.icon(
+                                //     //   onPressed: () {
+                                //     //     showDialog(
+                                //     //       context: context,
+                                //     //       builder: (context) {
+                                //     //         return const followUpCall_showDialogue();
+                                //     //       },
+                                //     //     );
+                                //     //   },
+                                //     //   icon: const Icon(Icons.call, color: blue3F9D),
+                                //     //   label: Text_Widget(
+                                //     //     text: "Follow Up Call",
+                                //     //     fontSize: font12,
+                                //     //     fontweight: wt500,
+                                //     //     color: blue3F9D,
+                                //     //   ),
+                                //     //   style: OutlinedButton.styleFrom(
+                                //     //     side: const BorderSide(color: blue3F9D),
+                                //     //     shape: RoundedRectangleBorder(
+                                //     //       borderRadius:
+                                //     //       BorderRadius.circular(30),
+                                //     //     ),
+                                //     //   ),
+                                //     // ),
+                                //   ],
+                                // ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                  ///shiftlocation
+                  if (shiftLocLogs.isNotEmpty)
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: shiftLocLogs.length,
+                      itemBuilder: (context, index) {
+                        final log = shiftLocLogs[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 33),
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 15, vertical: 10),
+                            height: height / 6.6,
+                            width: width / 2.6,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: greyE9E9),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: black0000.withOpacity(0.1),
+                                  spreadRadius: -5,
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Shift - Location",
                                       fontSize: font12,
                                       fontweight: wt600,
                                       color: black1111,

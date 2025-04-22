@@ -2,9 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -141,7 +139,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
 
                             Consumer<ActivityLogsProvider>(
                                 builder: (context, cu, _) {
-                                  return Consumer<PendingTasksProvider>(
+                                  return Consumer<ActivityLogsProvider>(
                                       builder: (context, val, child) {
                                         return Container(
                                           width: width / 9.3,
@@ -158,7 +156,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                           child:  Padding(
                                             padding: const EdgeInsets.symmetric(horizontal: 10),
                                             child: Center(
-                                              child: Consumer<PendingTasksProvider>(
+                                              child: Consumer<ActivityLogsProvider>(
                                                 builder:
                                                     (context, dropdownState, child) {
                                                   if (dropdownState
@@ -266,7 +264,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                             SizedBox(width: 5),
                             Consumer<ActivityLogsProvider>(
                                 builder: (context, cu, _) {
-                                  return Consumer<PendingTasksProvider>(
+                                  return Consumer<ActivityLogsProvider>(
                                       builder: (context, val, child) {
                                         return  Container(
                                             width: width / 9.3,
@@ -283,7 +281,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                             child:  Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 10),
                                               child: Center(
-                                                child:Consumer<PendingTasksProvider>(
+                                                child:Consumer<ActivityLogsProvider>(
                                                   builder:
                                                       (context, dropdownState, child) {
                                                     List<String> months = [
@@ -400,41 +398,51 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
 
                             sizedBoxWT5,
                             sizedBoxWT5,
-                            Consumer<ActivityLogsProvider>(
-                              builder: (context, value100, child) {
-                                return buildDropdownField(
-                                  'Select region',
-                                  value100.regionModelList.map((e) => e.regionName).toList(),
-                                  value100.selectedPendingTaskRegion,
-                                      (value) {
-                                    value100.selectedPendingTaskRegion.value = value;
-                                    value100.fetchRoutesByRegion(value!);
-                                    print("Selected status: $value");
+                            Row(
+                              children: [
+
+                                Consumer<ActivityLogsProvider>(
+                                  builder: (context, value100, child) {
+                                    return buildDropdownField(
+                                      'Select region',
+                                      value100.regionModelList.map((e) => e.regionName).toList(),
+                                      value100.selectedPendingTaskRegion,
+                                          (value) {
+                                        value100.selectedPendingTaskRegion.value = value;
+                                        value100.fetchRoutesByRegion(value!);
+                                        print("Selected status: $value");
+                                      },
+                                      width / 9.3,
+                                      height / 17,
+                                      baseIconSize,
+                                      baseFontSize,
+                                    );
                                   },
-                                  width / 9.3,
-                                  height / 17,
-                                  baseIconSize,
-                                  baseFontSize,
-                                );
-                              },
+                                ),
+                                sizedBoxWT5,
+                                Consumer<ActivityLogsProvider>(
+                                  builder: (context, value123, child) {
+                                    return buildDropdownField(
+                                      'Select Route',
+                                      value123.routeList,
+                                      value123.selectedPendingTaskRoute, (value) {
+                                      value123.selectedPendingTaskRoute.value = value;
+                                      print("Selected status: $value");
+                                    },
+                                      width / 9.3,
+                                      height / 17,
+                                      baseIconSize,
+                                      baseFontSize,
+                                    );
+                                  },
+                                ),
+                                sizedBoxWT5,
+
+                                sizedBoxWT5,
+
+                              ],
                             ),
-                            sizedBoxWT5,
-                            Consumer<ActivityLogsProvider>(
-                              builder: (context, value123, child) {
-                                return buildDropdownField(
-                                  'Select Route',
-                                  value123.routeList,
-                                  value123.selectedPendingTaskRoute, (value) {
-                                  value123.selectedPendingTaskRoute.value = value;
-                                  print("Selected status: $value");
-                                },
-                                  width / 9.3,
-                                  height / 17,
-                                  baseIconSize,
-                                  baseFontSize,
-                                );
-                              },
-                            ),
+
                             sizedBoxWT5,
 
 

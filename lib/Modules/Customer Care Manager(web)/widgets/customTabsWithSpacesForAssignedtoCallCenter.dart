@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
@@ -10,11 +11,6 @@ import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
-import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/onVacation_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/others_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';

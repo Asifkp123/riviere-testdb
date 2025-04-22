@@ -75,7 +75,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT5,
-                    Consumer<CustomerCareWebMainProvider>(
+                    Consumer<ActivityLogsProvider>(
                       builder: (context, value, child) {
                         return ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -109,7 +109,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                       },
                     ),
                     SizedBox(width: 5),
-                    Consumer<CustomerCareWebMainProvider>(
+                    Consumer<ActivityLogsProvider>(
                       builder: (context, value, child) {
                         return ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -144,9 +144,9 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                     ),
                     SizedBox(width: 5),
 
-                    Consumer<CustomerCareWebMainProvider>(
+                    Consumer<ActivityLogsProvider>(
                         builder: (context, cu, _) {
-                          return Consumer<CustomerCareWebMainProvider>(
+                          return Consumer<ActivityLogsProvider>(
                               builder: (context, val, child) {
                                 return Container(
                                   width: width / 9.3,
@@ -163,7 +163,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                   child:  Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 10),
                                     child: Center(
-                                      child: Consumer<CustomerCareWebMainProvider>(
+                                      child: Consumer<ActivityLogsProvider>(
                                         builder:
                                             (context, dropdownState, child) {
                                           if (dropdownState
@@ -270,157 +270,181 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
 
                     SizedBox(width: 5),
 
-                    Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, cu, _) {
-                          return Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, val, child) {
-                                return  Container(
-                                    width: width / 9.3,
-                                    height: height / 17,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                      ],
-                                    ),
-                                    child:  Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      child: Center(
-                                        child:Consumer<CustomerCareWebMainProvider>(
-                                          builder:
-                                              (context, dropdownState, child) {
-                                            List<String> months = [
-                                              "Select Month",
-                                              "January",
-                                              "February",
-                                              "March",
-                                              "April",
-                                              "May",
-                                              "June",
-                                              "July",
-                                              "August",
-                                              "September",
-                                              "October",
-                                              "November",
-                                              "December"
-                                            ];
-                                            if (months.isNotEmpty &&
-                                                !months.contains(dropdownState
-                                                    .selectedActivityMonth)) {
-                                              dropdownState
-                                                  .selectMonth(months.first);
-                                            }
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton2<dynamic>(
-                                                iconStyleData: IconStyleData(
-                                                  icon: Icon(
-                                                    Icons
-                                                        .keyboard_arrow_down_outlined,
-                                                    color: cl000000,
-                                                    size: width / 120,
-                                                  ),
-                                                ),
-                                                isExpanded: true,
-                                                items: months.map((item) {
-                                                  return DropdownMenuItem(
-                                                    value: item,
-                                                    child: Column(
-                                                      mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                      crossAxisAlignment:
-                                                      CrossAxisAlignment
-                                                          .start,
-                                                      children: [
-                                                        Text(
-                                                          item,
-                                                          style: TextStyle(
-                                                            fontSize: width / 125,
-                                                            color: cl000000,
-                                                          ),
-                                                        ),
-                                                        const Divider(
-                                                          color: clF2F2F2,
-                                                          thickness: 1,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  );
-                                                }).toList(),
-                                                value:
-                                                dropdownState.selectedActivityMonth,
-                                                onChanged: (value) {
-                                                  dropdownState
-                                                      .selectMonth(value);
-                                                  dropdownState.monthClear();
-                                                },
-                                                buttonStyleData: ButtonStyleData(
-                                                  height: height / 5,
-                                                  width: width / 8,
-                                                ),
-                                                dropdownStyleData:
-                                                DropdownStyleData(
-                                                  maxHeight: height / 3,
-                                                ),
-                                                menuItemStyleData:
-                                                const MenuItemStyleData(
-                                                  // height: height / 18,
-                                                ),
-                                                selectedItemBuilder:
-                                                    (BuildContext context) {
-                                                  return months.map((item) {
-                                                    return Container(
-                                                      height: height /
-                                                          18, // Ensuring the selected item text height matches
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: Text(
-                                                        item,
-                                                        style:
-                                                        GoogleFonts.poppins(
-                                                          color: dropdownState
-                                                              .selectedActivityMonth == "Select Month"
-                                                              ? clB4B4B4
-                                                              : cl000000,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 125,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }).toList();
-                                                },
-                                                onMenuStateChange: (isOpen) {
-                                                  if (!isOpen) {}
-                                                },
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ));
-                              });
-                        }),
-                    sizedBoxWT5,
-                    buildDropdownField( 'Select region',
-                        provider.activityRegionList.map((e) => e.regionName,).toList(),
-                        provider.selectedActivityRegion,
-                            (value) {
-                          provider.selectedActivityRegionn=value;
-                          provider.fetchRoutesByRegion(value!);
-                          print("Selected status: $value");
-                        }, width/9.3,height/17,baseIconSize,baseFontSize),
-                    sizedBoxWT5,
-                    buildDropdownField( 'Select Route',
-                        provider.routeList,
-                        provider.selectedActivityRoute,
+            Consumer<ActivityLogsProvider>(
+            builder: (context, cu, _) {
+            return Consumer<ActivityLogsProvider>(
+            builder: (context, val, child) {
+            return  Container(
+            width: width / 9.3,
+            height: height / 17,
+            decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.grey),
+            boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+            BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+            ],
+            ),
+            child:  Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+            child:Consumer<ActivityLogsProvider>(
+            builder:
+            (context, dropdownState, child) {
+            List<String> months = [
+            "Select Month",
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+            ];
+            if (months.isNotEmpty &&
+            !months.contains(dropdownState
+                .selectedMonth)) {
+            dropdownState
+                .selectMonth(months.first);
+            }
+            return DropdownButtonHideUnderline(
+            child: DropdownButton2<dynamic>(
+            iconStyleData: IconStyleData(
+            icon: Icon(
+            Icons
+                .keyboard_arrow_down_outlined,
+            color: cl000000,
+            size: width / 120,
+            ),
+            ),
+            isExpanded: true,
+            items: months.map((item) {
+            return DropdownMenuItem(
+            value: item,
+            child: Column(
+            mainAxisAlignment:
+            MainAxisAlignment
+                .spaceBetween,
+            crossAxisAlignment:
+            CrossAxisAlignment
+                .start,
+            children: [
+            Text(
+            item,
+            style: TextStyle(
+            fontSize: width / 125,
+            color: cl000000,
+            ),
+            ),
+            const Divider(
+            color: clF2F2F2,
+            thickness: 1,
+            ),
+            ],
+            ),
+            );
+            }).toList(),
+            value:
+            dropdownState.selectedMonth,
+            onChanged: (value) {
+            dropdownState
+                .selectMonth(value);
+            dropdownState.monthClear();
+            },
+            buttonStyleData: ButtonStyleData(
+            height: height / 5,
+            width: width / 8,
+            ),
+            dropdownStyleData:
+            DropdownStyleData(
+            maxHeight: height / 3,
+            ),
+            menuItemStyleData:
+            const MenuItemStyleData(
+            // height: height / 18,
+            ),
+            selectedItemBuilder:
+            (BuildContext context) {
+            return months.map((item) {
+            return Container(
+            height: height /
+            18, // Ensuring the selected item text height matches
+            alignment:
+            Alignment.centerLeft,
+            child: Text(
+            item,
+            style:
+            GoogleFonts.poppins(
+            color: dropdownState
+                .selectedMonth == "Select Month"
+            ? clB4B4B4
+                : cl000000,
+            fontWeight: FontWeight.w500,
+            fontSize: width / 125,
+            ),
+            ),
+            );
+            }).toList();
+            },
+            onMenuStateChange: (isOpen) {
+            if (!isOpen) {}
+            },
+            ),
+            );
+            },
+            ),
+            ),
+            ));
+            });
+            }),
 
-                            (value) {
-                          provider.selectedActivityRoutee= value;
-                          print("Selected status: $value");
-                        },width/9.3,height/17,baseIconSize,baseFontSize),
+            sizedBoxWT5,
+            sizedBoxWT5,
+            Row(
+            children: [
+
+              sizedBoxWT5,
+              Consumer<ActivityLogsProvider>(
+                builder: (context, value100, child) {
+                  return buildDropdownField(
+                    'Select region',
+                    value100.regionModelList.map((e) => e.regionName).toList(),
+                    value100.selectedPendingTaskRegion,
+                        (value) {
+                      value100.selectedPendingTaskRegion.value = value;
+                      value100.fetchRoutesByRegion(value!);
+                      print("Selected status: $value");
+                    },
+                    width / 9.3,
+                    height / 17,
+                    baseIconSize,
+                    baseFontSize,
+                  );
+                },
+              ),
+              sizedBoxWT5,
+              Consumer<ActivityLogsProvider>(
+                builder: (context, value123, child) {
+                  return buildDropdownField(
+                    'Select Route',
+                    value123.routeList,
+                    value123.selectedPendingTaskRoute, (value) {
+                    value123.selectedPendingTaskRoute.value = value;
+                    print("Selected status: $value");
+                  },
+                    width / 9.3,
+                    height / 17,
+                    baseIconSize,
+                    baseFontSize,
+                  );
+                },
+              ),]),
                     sizedBoxWT5,
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -508,10 +532,10 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT16,
-                Consumer<CustomerCareWebMainProvider>(
+                Consumer<ActivityLogsProvider>(
                     builder: (context,val,child) {
-                      int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "verified").length;
-                      int pendingCount = val.activityList.length - verifiedCustomerCount;
+                      int verifiedCustomerCount = val.activityLogsList.where((activity) => activity.customerStatus.trim().toLowerCase() == "verified").length;
+                      int pendingCount = val.activityLogsList.length - verifiedCustomerCount;
                       return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
@@ -528,7 +552,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                 children: [
                                   Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
                                   sizedBoxHT5,
-                                  Text_Widget(text: val.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                  Text_Widget(text: val.activityLogsDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                 ],
                               ),
                             ),
@@ -969,9 +993,9 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                   fit: FlexFit.tight,
                                   child: SingleChildScrollView(
                                       scrollDirection: Axis.vertical,
-                                      child: Consumer<CustomerCareWebMainProvider>(
+                                      child: Consumer<ActivityLogsProvider>(
                                           builder: (context, tval, _) {
-                                            if (tval.activityList.isEmpty) {
+                                            if (tval.activityLogsList.isEmpty) {
                                               return Container(
                                                 height: height / 2,
                                                 width: width,
@@ -1020,8 +1044,8 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                 23:FixedColumnWidth(width/9),
                                                 24:FixedColumnWidth(width/9),
                                               },
-                                              children:List.generate(tval.activityList.length, (index) {
-                                                var activity=tval.activityList[index];
+                                              children:List.generate(tval.activityLogsList.length, (index) {
+                                                var activity=tval.activityLogsList[index];
                                                 // print("shiffff:  ${activity.shiftedDate}");
                                                 Color colorRow = index.isEven? Colors.white : whiteF4F4;
                                                 return TableRow(
@@ -1058,31 +1082,31 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     tableCellText(activity.assignedTo, width, height),
                                                     TableCell(
                                                       child: InkWell(
-                                                        onTap: () async {
-                                                          print("Tapped  shiftlocation ");
-                                                          print("dddddd+${activity.id}");
-                                                          print("dddddd-----------+${activity.customerId}");
-
-                                                          tval.isEditing = true;
-                                                          var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
-                                                          if (customers != null && tval.customerDetails != null) {
-                                                            String? region = customers.first['REGION']; // Use first customer's region
-                                                            String? cusID = customers.first['CUSTOMER_ID'];
-                                                            showDialog(
-                                                              context: context,
-                                                              builder: (BuildContext context) {
-                                                                return ShiftCustomer_showDialogue(
-                                                                  cusID: activity.customerId,
-                                                                  docId: activity.id,
-                                                                  isEditing: true,
-                                                                  region: region!,
-
-
-                                                                );
-                                                              },
-                                                            );
-                                                            tval.updateShiftLocation(activity);
-                                                          } },
+                                                        // onTap: () async {
+                                                        //   print("Tapped  shiftlocation ");
+                                                        //   print("dddddd+${activity.id}");
+                                                        //   print("dddddd-----------+${activity.customerId}");
+                                                        //
+                                                        //   tval.isEditing = true;
+                                                        //   var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                        //   if (customers != null && tval.customerDetails != null) {
+                                                        //     String? region = customers.first['REGION']; // Use first customer's region
+                                                        //     String? cusID = customers.first['CUSTOMER_ID'];
+                                                        //     showDialog(
+                                                        //       context: context,
+                                                        //       builder: (BuildContext context) {
+                                                        //         return ShiftCustomer_showDialogue(
+                                                        //           cusID: activity.customerId,
+                                                        //           docId: activity.id,
+                                                        //           isEditing: true,
+                                                        //           region: region!,
+                                                        //
+                                                        //
+                                                        //         );
+                                                        //       },
+                                                        //     );
+                                                        //     tval.updateShiftLocation(activity);
+                                                        //   } },
                                                         child: Container(
                                                           alignment: Alignment.centerLeft,
                                                           height: height / 15,

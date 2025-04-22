@@ -10,6 +10,8 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../activites_ticketraised_tab_screen_for_care.dart';
 import '../activities_locationshifted_tab_screen_for_care.dart';
 import '../activities_phoneorders_tab_screen_for_care.dart';
+import 'activityLogLocationShiftScreen.dart';
+import 'activityLogOnVacation.dart';
 import 'activityLogsPhoneOrder.dart';
 import 'activyLogsTicketRised.dart';
 
@@ -119,7 +121,7 @@ class _ActivitiesCustomTabCareWebState
                     ),
                     _buildTab(
                       ontap: () {
-                        // carePro.fetchActivityRegions();
+                        carePro.fetchActivityRegions();
                         carePro.applyInitalActivityLogs("MARK VACATION");
                       },
                       iconsize: 4,
@@ -127,16 +129,16 @@ class _ActivitiesCustomTabCareWebState
                       label: "On vacation",
                       index: 3,
                     ),
-                    _buildTab(
-                      ontap: () {
-                        // carePro.fetchActivityRegions();
-                        carePro.applyInitalActivityLogs("SPLITACCOUNT");
-                      },
-                      iconsize: 4,
-                      image: "assets/images/spliticon.png",
-                      label: "Split Account",
-                      index: 4,
-                    ),
+                    // _buildTab(
+                    //   ontap: () {
+                    //     // carePro.fetchActivityRegions();
+                    //     carePro.applyInitalActivityLogs("SPLITACCOUNT");
+                    //   },
+                    //   iconsize: 4,
+                    //   image: "assets/images/spliticon.png",
+                    //   label: "Split Account",
+                    //   index: 4,
+                    // ),
                     _buildTab(
                         iconsize: 4,
                         image: "assets/images/otherr.png",
@@ -146,25 +148,25 @@ class _ActivitiesCustomTabCareWebState
                           carePro.applyInitalActivityLogs("OTHERCALL");
                         }
                     ),
-                    _buildTab(
-                        iconsize: 4,
-                        image: "assets/images/group_add.png",
-                        label: "New Customer",
-                        index: 6,
-                        ontap: () {
-                          print("Clciked new customer");
-                          carePro.applyInitalActivityLogs("NEW CUSTOMER");
-                        }
-                    ),
-                    _buildTab(
-                        iconsize: 4,
-                        image: "assets/images/person.png",
-                        label: "Existing Customer",
-                        index: 7,
-                        ontap: () {
-                          carePro.applyInitalActivityLogs("EXISTING CUSTOMER");
-                        }
-                    ),
+                    // _buildTab(
+                    //     iconsize: 4,
+                    //     image: "assets/images/group_add.png",
+                    //     label: "New Customer",
+                    //     index: 6,
+                    //     ontap: () {
+                    //       print("Clciked new customer");
+                    //       carePro.applyInitalActivityLogs("NEW CUSTOMER");
+                    //     }
+                    // ),
+                    // _buildTab(
+                    //     iconsize: 4,
+                    //     image: "assets/images/person.png",
+                    //     label: "Existing Customer",
+                    //     index: 7,
+                    //     ontap: () {
+                    //       carePro.applyInitalActivityLogs("EXISTING CUSTOMER");
+                    //     }
+                    // ),
 
                     _buildTab(
                         iconsize: 4,
@@ -175,15 +177,15 @@ class _ActivitiesCustomTabCareWebState
                           carePro.applyInitalActivityLogs("SERVICE_REQUEST");
                         }
                     ),
-                    _buildTab(
-                        iconsize: 4,
-                        image: "assets/images/group_add.png",
-                        label: "New Connection",
-                        index: 9,
-                        ontap: () {
-                          carePro.applyInitalActivityLogs("NEW_CONNECTION");
-                        }
-                    ),
+                    // _buildTab(
+                    //     iconsize: 4,
+                    //     image: "assets/images/group_add.png",
+                    //     label: "New Connection",
+                    //     index: 9,
+                    //     ontap: () {
+                    //       carePro.applyInitalActivityLogs("NEW_CONNECTION");
+                    //     }
+                    // ),
                   ],
                 ),
                 sizedBoxHT26,
@@ -197,12 +199,12 @@ class _ActivitiesCustomTabCareWebState
                       TabContent(tabName: "Phone Orders"),
                       TabContent(tabName: "Location Shifted"),
                       TabContent(tabName: "On vacation"),
-                      TabContent(tabName: "Split Account"),
+                      // TabContent(tabName: "Split Account"),
                       TabContent(tabName: "Other"),
-                      TabContent(tabName: "New Customer"),
-                      TabContent(tabName: "Existing Customer"),
+                      // TabContent(tabName: "New Customer"),
+                      // TabContent(tabName: "Existing Customer"),
                       TabContent(tabName: "Service Request"),
-                      TabContent(tabName: "New Connection"),
+                      // TabContent(tabName: "New Connection"),
                     ],
                   ),
                 ),
@@ -304,10 +306,10 @@ class TabContent extends StatelessWidget {
           : tabName == "Phone Orders"
           ? Activitylogsphoneorder()
           : tabName == "Location Shifted"
-          ? Activitylogsphoneorder()
-          :SizedBox();
-          // : tabName == "On vacation"
-          // ? ActivitiesOnvacationTabScreenForCare()
+          ? ActivityLogLocationShiftScreen()
+          : tabName == "On vacation"
+          ? ActivityLogOnVacation():
+      SizedBox();
           // : tabName == "Split Account"
           // ? ActivitiesSplitaccountTabScreenForCare()
           // : tabName == "Other"

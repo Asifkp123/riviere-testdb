@@ -7352,10 +7352,10 @@ String mainIssue = "";
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
-        'NAME': customerData['NAME'] ?? '',
-        'PHONE': customerData['PHONE'] ?? '',
+        'NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
@@ -7374,8 +7374,8 @@ String mainIssue = "";
 
 
         'SEARCHABLE_FIELD': [
-          customerData['NAME']?.toLowerCase(),
-          customerData['PHONE'],
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
           customerId
         ],
         'CUSTOMER_STATUS': "PENDING"

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
@@ -15,7 +16,7 @@ class ActivityLogsProvider with ChangeNotifier {
   applyInitalActivityLogs("");
   _generateDateRangesForCurrentMonth();
   getRegionsForAdmin();
-
+  fetchActivityRegions();
   }
 
   TextEditingController activityLogsSearchController = TextEditingController();
@@ -406,20 +407,16 @@ class ActivityLogsProvider with ChangeNotifier {
       }
 
       // Apply region filter if set
-      if (selectedActivityLogsRegion.value != null &&
-          selectedActivityLogsRegion.value!.isNotEmpty &&
-          selectedActivityLogsRegion.value != "Select Region") {
-        collectionRef = collectionRef.where("REGION",
-            isEqualTo: selectedActivityLogsRegion.value);
+      // Apply region filter if set
+      if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+        collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
       }
 
       // Apply route filter if set
-      if (selectedActivityLogsRoute.value != null &&
-          selectedActivityLogsRoute.value!.isNotEmpty &&
-          selectedActivityLogsRoute.value != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE",
-            isEqualTo: selectedActivityLogsRoute.value);
+      if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
+        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
       }
+
 
       // Final query with ordering and pagination
       var query = collectionRef
@@ -449,7 +446,8 @@ class ActivityLogsProvider with ChangeNotifier {
         filteractivityLogsList.clear();
         print("No documents found with the applied filters");
       }
-    } catch (e) {
+    }
+    catch (e) {
       print("Unable to fetch the activities with filters: $e");
     } finally {
       isLoadingFetchactivityLogs = false;
@@ -1255,4 +1253,11 @@ class ActivityLogsProvider with ChangeNotifier {
     resetActivityLogsFilters();
     applyInitalActivityLogs(callType);
   }
+
+  List<NewProduct> couponsListNew = [];
+  List<NewProduct> accessoriesListNew = [];
+  List<NewProduct> petBottlesListNew = [];
+  List<NewProduct> fiveGallonListNew = [];
+  bool isLoadingProducts = false;
+
 }
