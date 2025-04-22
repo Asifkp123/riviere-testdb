@@ -18,68 +18,95 @@ import '../../../modalClass/Focrequest.dart';
 import '../focRequestsScreen.dart';
 import '../salesManager_Alert_Screen.dart';
 
-class PendingFocRequestsScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  PendingFocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
-  final List<String> customerType = [
-    'Corparate Customer',
-    'Residence Customer',
-    'Watchman',
-    'Shop',
-  ];
+class PendingFocRequestsScreen extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+
+  PendingFocRequestsScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  });
+
+  @override
+  _PendingFocRequestsScreenState createState() =>
+      _PendingFocRequestsScreenState();
+}
+
+class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
+
+
   @override
   Widget build(BuildContext context) {
     return Container(
       child: ListView(
         children: [
           sizedBoxHT8,
-          CustomAutocomplete(
-            showTitle: false,
-            height: 50,
-            title: "",
-            hintText: "Select Routes",
-            options: [
-              'Rout 101',
-              'Rout 102',
-              'Rout 103',
-              'Rout 104',
-              'Rout 105',
-              'Rout 106',
-            ],
-            onSelected: (String selection) {
-              FocusScope.of(context).unfocus();
-            },
-            borderRadius: 14,
-          ),
-          DatePickerButtons(),
           Consumer<SalesManagerMainProvider>(
-              builder: (context, val, child) {
-                List<FOCCombinedModel> customerType = val.combinedList;  // Assuming 'combinedList' is a List<FOCCombinedModel>
+            builder: (context, provider, child) {
+              return CustomAutocomplete(
+                showTitle: false,
+                height: 50,
+                title: "",
+                hintText: "Select Routes",
+                options: provider.routeNumberChange,
+                onSelected: (String selection) {
+                  FocusScope.of(context).unfocus();
+                  provider.setSelectedRoutes(selection);
+                },
+                borderRadius: 14,
+              );
+            },
+          ),
 
+          Consumer<SalesManagerMainProvider>(
+            builder: (context, val, child) {
+              print("gggggggggggg");
+                  return DatePickerButtons(
+                      onFilterApplied: (_) {
+                        val.filterData(); // This updates provider.filteredData
+                      }
+
+                  );
+                },
+              ),
+
+
+
+          Consumer<SalesManagerMainProvider>(
+            builder: (context, val, child) {
+              List<FOCCombinedModel> customerType = val.originalList;  // Use originalList instead of filteredData/ Use filtered data if available, else original list
+
+              if (customerType.isNotEmpty) {
                 return ListView.separated(
                   physics: NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
-                  itemCount: customerType.length,  // This should match the length of your data list
+                  itemCount: customerType.length,
                   itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
                     showRedGreenIcon: false,
-                    customerType: customerType[index],  // Accessing customerType model at index
+                    customerType: customerType[index],
                     index: index,
-                    addedId: addedById,
-                    addedByName: addedByName,
-                    addedByPhone: addedByPhone,
+                    addedId: widget.addedById,
+                    addedByName: widget.addedByName,
+                    addedByPhone: widget.addedByPhone,
                   ),
                   separatorBuilder: (context, index) => sizedBoxHT10,
                 );
+              } else {
+                return Center(child: Text("No records found"));
               }
-          )
+            },
+          ),
 
         ],
       ),
     );
   }
 }
+
+
 
 class FOCRequestedPendingDetailCard extends StatelessWidget {
 
@@ -312,6 +339,10 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
 }
 
 class DatePickerButtons extends StatefulWidget {
+  final Function(List<FOCCombinedModel>) onFilterApplied;
+
+  DatePickerButtons({required this.onFilterApplied});
+
   @override
   _DatePickerButtonsState createState() => _DatePickerButtonsState();
 }
@@ -325,6 +356,8 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
     DateTime firstDate = DateTime(2000);
     DateTime lastDate = DateTime(2100);
 
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -336,10 +369,16 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
       setState(() {
         if (isFromDate) {
           fromDate = pickedDate;
+          provider.fromDate = pickedDate;
         } else {
           toDate = pickedDate;
+          provider.toDate = pickedDate;
         }
       });
+
+      // Call the filterData function in provider
+      provider.filterData(); // ✅ Call filter function here
+      widget.onFilterApplied(provider.filteredData); // ✅ Then send the updated data
     }
   }
 
@@ -355,11 +394,9 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
             child: GestureDetector(
               onTap: () => selectDate(context, true),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  //border: Border.all(color: Colors.grey),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Row(
@@ -367,7 +404,7 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
                   children: [
                     Text(
                       fromDate != null
-                          ? DateFormat('yyyy-MM-dd').format(fromDate!)
+                          ? DateFormat('dd-MM-yyyy').format(fromDate!)
                           : 'From Date',
                       style: TextStyle(color: Colors.black),
                     ),
@@ -378,17 +415,15 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
               ),
             ),
           ),
-          sizedBoxWT8,
+          const SizedBox(width: 8),
           // To Date Picker
           Expanded(
             child: GestureDetector(
               onTap: () => selectDate(context, false),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  // border: Border.all(color: Colors.grey),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Row(
@@ -396,7 +431,7 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
                   children: [
                     Text(
                       toDate != null
-                          ? DateFormat('yyyy-MM-dd').format(toDate!)
+                          ? DateFormat('dd-MM-yyyy').format(toDate!)
                           : 'To Date',
                       style: TextStyle(color: Colors.black),
                     ),
@@ -412,3 +447,5 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
     );
   }
 }
+
+

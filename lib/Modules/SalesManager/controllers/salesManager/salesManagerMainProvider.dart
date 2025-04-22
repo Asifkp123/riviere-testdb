@@ -3137,11 +3137,123 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         print("No FOC requests found for region: $addedRegion");
       }
 
+      originalList = List.from(combinedList); // 🔥 Important
       notifyListeners();
     } catch (e) {
       print("Error fetching data: $e");
     }
   }
+
+  String? _selectedRoute;
+
+  List<FOCCombinedModel> _filteredList = [];
+
+  List<FOCCombinedModel> get originalList =>
+      _selectedRoute == null ? combinedList : _filteredList;
+
+  set originalList(List<FOCCombinedModel> value) {
+    combinedList = value;
+    _filteredList = value;
+
+    notifyListeners();
+  }
+
+  void setSelectedRoutes(String? routeName) {
+    _selectedRoute = routeName;
+    if (routeName == null) {
+      _filteredList = combinedList;
+    } else {
+      _filteredList = combinedList
+          .where((item) => item.routeNumber == routeName)
+          .toList();
+    }
+    notifyListeners();
+  }
+  List<FOCCombinedModel> filteredData = [];
+  DateTime? fromDate;
+  DateTime? toDate;
+
+  void filterData() {
+    print("🚨 filterData() called");
+
+    // Ensure proper handling of null fromDate/toDate
+    List<FOCCombinedModel> tempFilteredData = combinedList.where((item) {
+      if (item.requestDate == null) {
+        print("❌ Request date is null for item: $item");
+        return false;
+      }
+
+      // Log the requestDate before parsing
+      print("Item requestDate: ${item.requestDate}");
+
+      DateTime? itemRequestDate;
+      try {
+        // Try parsing the request date to DateTime
+        itemRequestDate = DateFormat('dd/MM/yyyy').parse(item.requestDate!);
+        print("Successfully parsed item requestDate: $itemRequestDate");
+      } catch (e) {
+        print("❌ Failed to parse date: ${item.requestDate}");
+        return false;
+      }
+
+      // Create a DateTime object that only considers year, month, and day (ignores time part)
+      DateTime itemDate = DateTime(itemRequestDate.year, itemRequestDate.month, itemRequestDate.day);
+
+      // Print out item date
+      print('Item Date: $itemDate');
+
+      // Print out fromDate and toDate before comparison
+      print('From Date: $fromDate');
+      print('To Date: $toDate');
+
+      // Compare with fromDate if it's not null
+      if (fromDate != null) {
+        DateTime from = DateTime(fromDate!.year, fromDate!.month, fromDate!.day); // Ignore time
+        if (itemDate.isBefore(from)) {
+          print("❌ Item date $itemDate is before fromDate $from");
+          return false; // Only allow items that are on or after the fromDate
+        }
+      }
+
+      // Compare with toDate if it's not null
+      if (toDate != null) {
+        DateTime to = DateTime(toDate!.year, toDate!.month, toDate!.day); // Ignore time
+        if (itemDate.isAfter(to)) {
+          print("❌ Item date $itemDate is after toDate $to");
+          return false; // Only allow items that are on or before the toDate
+        }
+        // If item date is exactly the toDate, include it
+        if (itemDate.isAtSameMomentAs(to)) {
+          print("✅ Item date $itemDate is equal to toDate $to");
+          return true; // Item date matches the toDate
+        }
+      }
+
+      return true;
+    }).toList();
+
+    filteredData = tempFilteredData;
+
+    // // Update originalList to reflect filtered data
+    _filteredList = filteredData; // Update originalList to trigger UI update
+
+    // Notify listeners that data has been filtered
+    notifyListeners();
+
+    // Print out the filtered list length
+    print("✅ Filtered items count: ${filteredData.length}");
+  }
+
+
+
+
+
+
+
+
+
+
+
 
 }
 
