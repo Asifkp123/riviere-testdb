@@ -11,7 +11,8 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 class ReportScreenForDriver extends StatelessWidget {
-  const ReportScreenForDriver({super.key});
+  String userId;
+   ReportScreenForDriver({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +76,7 @@ class ReportScreenForDriver extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, value, child) {
               return value.currentItem == 'Sales Reports'
                   ? ReportsSalesReportScreenForDriver()
-                  : ReportDashboardScreenForDriver();
+                  : ReportDashboardScreenForDriver(userId: userId,);
             }),
           ],
         ),

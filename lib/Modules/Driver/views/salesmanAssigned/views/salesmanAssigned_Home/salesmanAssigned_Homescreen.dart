@@ -82,7 +82,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                                 Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => ReportScreenForDriver(),
+                                      builder: (context) => ReportScreenForDriver(userId: userId,),
                                     ));
                               },
                               child: Container(

@@ -1021,7 +1021,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                         'Continue',
                                         fromWhere,
                                       );
-                                      value3.addEnquiryExistingCustomer(key,customerId,context);
+                                      value3.addExistingCustomerProducts(key,customerId,context);
 
                                     }
                                   } else {
@@ -1046,7 +1046,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                           'Continue',
                                           fromWhere,
                                         );
-                                        value3.addEnquiryExistingCustomer(key,customerId,context);
+                                        value3.addExistingCustomerProducts(key,customerId,context);
 
                                       }
                                     } else {

@@ -60,11 +60,11 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer2<SalesManProvider,SaleReportScreenProvider>(
-                builder: (context23,salesManPro,reportPro,child) {
+            Consumer<SaleReportScreenProvider>(
+                builder: (context23,reportPro,child) {
                 return InkWell(
                   onTap: (){
-                    salesManPro.selectDateDialogue(
+                    selectDateDialogue(
                       context: context,
                       lastDate: DateTime.now(),
                       firstDate: DateTime(2015),
@@ -102,6 +102,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 );
               }
             ),
+
           ],
         ),
 

@@ -1230,7 +1230,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                         'Continue',
                                         fromWhere,
                                       );
-                                      value3.addEnquiryExistingCustomer(key,customerId,context);
+                                      value3.addExistingCustomerProducts(key,customerId,context);
 
                                     }
                                   } else {
@@ -1255,7 +1255,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                           'Continue',
                                           fromWhere,
                                         );
-                                        value3.addEnquiryExistingCustomer(key,customerId,context);
+                                        value3.addExistingCustomerProducts(key,customerId,context);
 
                                       }
                                     } else {
