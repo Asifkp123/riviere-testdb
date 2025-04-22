@@ -13,6 +13,8 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../modalClass/Focrequest.dart';
 import '../focRequestsScreen.dart';
 import '../salesManager_Alert_Screen.dart';
 
@@ -52,19 +54,27 @@ class PendingFocRequestsScreen extends StatelessWidget {
             borderRadius: 14,
           ),
           DatePickerButtons(),
-          ListView.separated(
-              physics: NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
+          Consumer<SalesManagerMainProvider>(
+              builder: (context, val, child) {
+                List<FOCCombinedModel> customerType = val.combinedList;  // Assuming 'combinedList' is a List<FOCCombinedModel>
+
+                return ListView.separated(
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: customerType.length,  // This should match the length of your data list
+                  itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
                     showRedGreenIcon: false,
-                    customerType: customerType[index],
+                    customerType: customerType[index],  // Accessing customerType model at index
                     index: index,
-                addedId: addedById,
-                addedByName: addedByName,
-                addedByPhone: addedByPhone,
+                    addedId: addedById,
+                    addedByName: addedByName,
+                    addedByPhone: addedByPhone,
                   ),
-              separatorBuilder: (context, index) => sizedBoxHT10,
-              itemCount: customerType.length)
+                  separatorBuilder: (context, index) => sizedBoxHT10,
+                );
+              }
+          )
+
         ],
       ),
     );
@@ -82,7 +92,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
         required this.addedByName,
         required this.addedByPhone,
       });
-  final String customerType;
+   final FOCCombinedModel customerType;
   final bool showRedGreenIcon;
   final int index;
   String addedId;
@@ -112,7 +122,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             fontweight: wt400,
           ),
           Text_Widget(
-            text: 'Remarks',
+            text: customerType.remarks.toString(),
             fontSize: 13,
             fontweight: wt400,
             color: redF0303,
@@ -166,7 +176,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: customerType,
+                        text: customerType.customerCategory.toString(),
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -175,7 +185,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: '12/12/2024',
+                text: customerType.requestDate.toString(),
                 fontSize: 13,
                 fontweight: wt400,
               )
@@ -195,7 +205,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: 'Demo Building Name',
+                      text: customerType.buildingName.toString(),
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -206,8 +216,10 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             ],
           ),
           CustomerCardWidgetForSalesManager(
-            showContactButtons: true,
-          ),
+            showContactButtons: true, roomNumber: customerType.roomNumber.toString(),customereName: customerType.customerName.toString(),
+            customerPhone:customerType.customerPhone.toString(),customerId:customerType.customerId.toString(),bottlecount: customerType.numberOfBottles.toString(),
+              building: customerType.buildingNumber.toString(),floor: customerType.floornumber.toString(),price: customerType.price.toString(),
+         customerlat: customerType.customerlat.toString(),customerlong: customerType.customerlong.toString(), ),
           sizedBoxHT8,
           Row(
             children: [
