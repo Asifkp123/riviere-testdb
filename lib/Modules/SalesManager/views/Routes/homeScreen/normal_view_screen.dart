@@ -42,6 +42,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
       managerProvider.salesMenForRouteSelect(routeNumber);
       managerProvider.driverForRouteSelect(routeNumber);
       managerProvider.fetchBuildingsForRoute(routeNumber);
+      managerProvider.getBuildingSettings(routeNumber);
       callNext(RouteDetailsScreen(addedById:
       addedById, addedByName: addedByName, addedByPhone:
       addedByPhone, addedRegion: addedRegion,routeNumber: routeNumber,

@@ -105,10 +105,19 @@ class BuildingTile extends StatelessWidget {
                               style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
                             ),
                             sizedBoxWT10,
-                            Text(
-                              building.buildingName,
-                              style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
+                            Expanded(
+                              child: Text(
+                                building.buildingName,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: wt600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
                             ),
+
                           ],
                         ),
                         const SizedBox(height: 10),

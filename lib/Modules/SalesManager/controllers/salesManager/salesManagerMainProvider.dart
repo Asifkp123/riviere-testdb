@@ -2725,7 +2725,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       dsrBottlesCount = 0;
       phoneOrdersCount = 0;
       petBottlesCount = 0;
-
+      notifyListeners();
       String region = currentStaff!.staffRegion;
       String regionId = currentStaff!.staffRegionId;
 
@@ -2828,13 +2828,39 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
+  List<CustomerModel> buildingSettingsList = [];
+
+// Method to fetch building settings
+  Future<void> getBuildingSettings(String routeNumber) async {
+    try {
+      String region = currentStaff!.staffRegion;
+      String regionId = currentStaff!.staffRegionId;
+
+      QuerySnapshot buildingsSnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+      // Clear existing data and add new data
+      buildingSettingsList = buildingsSnapshot.docs
+          .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+   notifyListeners();
+    } catch (e) {
+      print('Error fetching buildings: $e');
+    }
+  }
+
+
+
 
   /// fetch buildings and floors .......
 
-
   Map<String, bool> _expandedBuildings = {};
   Map<String, Map<String, bool>> _expandedFloors = {};
-
 
   bool isBuildingExpanded(String buildingName) {
     return _expandedBuildings[buildingName] ?? false;

@@ -36,6 +36,7 @@ class BuildingModel {
   final String addedByType;
   final Timestamp addedDate;
   final int addedDateMilli;
+  final String section;
 
   BuildingModel({
     required this.buildingId,
@@ -58,6 +59,7 @@ class BuildingModel {
     required this.addedByType,
     required this.addedDate,
     required this.addedDateMilli,
+    required this.section,
   });
 
   factory BuildingModel.fromJson(Map<String, dynamic> json) {
@@ -95,6 +97,7 @@ class BuildingModel {
       addedByType: json['ADDED_BY_TYPE'] ?? '',
       addedDate: json['ADDED_DATE'] ?? Timestamp.now(),
       addedDateMilli: json['ADDED_DATE_MILLI'] ?? 0,
+      section: json['SECTION'] ?? '',
     );
   }
 }

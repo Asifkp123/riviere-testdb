@@ -3451,7 +3451,8 @@ loadSalesReport(bool value){
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {
-
+      stockTransferList.clear();
+      filterStockTransferList.clear();
       for (var element in querySnapshot.docs) {
         Map<dynamic, dynamic> map = element.data();
         DateTime addedDate = DateTime.now();
