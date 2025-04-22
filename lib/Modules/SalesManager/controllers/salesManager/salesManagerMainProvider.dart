@@ -2544,6 +2544,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }).toList();
 
       print("Mapped Executives: ${executivesForRoute.length}");
+      filteredExecutivesForRoute=executivesForRoute;
       notifyListeners();
     } catch (e) {
       error = 'Failed to fetch executives for route $routeNumber: $e';
@@ -2554,7 +2555,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
 
 
-  // SalesMen....
+
 
   List<StaffDetailsClass> salesMenForRoute = [];
 
@@ -3039,17 +3040,58 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       'STAFF_ROUTE': [selectedRoute],
       'STAFF_ROUTE_ID': [selectedRouteId],
     });
-  }
-  List<StaffDetailsClass> filteredExecutivesForRoute = [];
+}
+List<StaffDetailsClass> filteredExecutivesForRoute = [];
   DateTime? selectedDates;
   // Other existing properties (buildingsCount, progressBars, etc.)
 
-  // void setSelectedDate(DateTime date) {
-  //   selectedDates = DateTime(date.year, date.month, date.day); // Normalize to date only
-  //   filterExecutivesByDate();
-  //   notifyListeners();
-  // }
+  void setSelectedDate(DateTime date) {
+    selectedDates = DateTime(date.year, date.month, date.day); // Normalize to date only
+    // filterExecutivesByDate();
+    notifyListeners();
+  }
+  final DateFormat dateFormatter = DateFormat('yyyy-MM-dd'); //
+  void filterExecutivesByDate() {
+    print('Total executives in executivesForRoute: ${executivesForRoute.length}');
+    executivesForRoute.forEach((exec) {
+      print('Executive: ${exec.staffName}, addedDate: ${exec.addedDate}');
+    });
 
+    if (selectedDates == null) {
+      filteredExecutivesForRoute = executivesForRoute;
+    } else {
+      filteredExecutivesForRoute = executivesForRoute.where((executive) {
+        try {
+          if (executive.addedDate == null || executive.addedDate.isEmpty) {
+            print('Empty or null addedDate for executive ${executive.staffName}');
+            return false;
+          }
+          final executiveDate = dateFormatter.parse(executive.addedDate);
+          final normalizedExecutiveDate = DateTime(
+            executiveDate.year,
+            executiveDate.month,
+            executiveDate.day,
+          );
+          // Create normalizedSelectedDate with null-checked selectedDates
+          final normalizedSelectedDate = DateTime(
+            selectedDates!.year, // Use ! since we know selectedDates is non-null here
+            selectedDates!.month,
+            selectedDates!.day,
+          );
+          bool isMatch = normalizedExecutiveDate == normalizedSelectedDate;
+          if (isMatch) {
+            print('Match found for ${executive.staffName} on ${dateFormatter.format(normalizedExecutiveDate)}');
+          }
+          return isMatch;
+        } catch (e) {
+          print('Error parsing date for executive ${executive.staffName}: $e, addedDate: ${executive.addedDate}');
+          return false;
+        }
+      }).toList();
+      print('Filtered executives count: ${filteredExecutivesForRoute.length} for date ${dateFormatter.format(selectedDates!)}');
+    }
+    notifyListeners();
+  }
 
 }
 
