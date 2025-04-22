@@ -1105,7 +1105,7 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
-      customerMap["ADDED_BY_ID"]=userId;
+      customerMap["ADDED_BY_ID"]="";//its not show in referrals
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
       customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
