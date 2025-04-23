@@ -2665,6 +2665,7 @@ homeListLoaderOn(){
     homeToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+
   String enquiryStatusName(String statusName) {
     String text;
     switch (statusName) {
