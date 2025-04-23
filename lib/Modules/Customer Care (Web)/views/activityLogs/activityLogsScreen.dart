@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../activites_ticketraised_tab_screen_for_care.dart';
-import '../activities_locationshifted_tab_screen_for_care.dart';
-import '../activities_phoneorders_tab_screen_for_care.dart';
+import '../activity_serviceRequest_tab_screen_for-care.dart';
 import 'activityLogLocationShiftScreen.dart';
 import 'activityLogOnVacation.dart';
+import 'activityLogsOtherCallScreen.dart';
 import 'activityLogsPhoneOrder.dart';
+import 'activityLogsServiceRequestsScreen.dart';
 import 'activyLogsTicketRised.dart';
 
 class Activitylogsscreen extends StatefulWidget {
@@ -74,28 +73,12 @@ class _ActivitiesCustomTabCareWebState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // _buildTab(
-                    //   iconsize: 3,
-                    //   image: "assets/images/clear_all.png",
-                    //   label: "All",
-                    //   index: 0,
-                    // ),
-                    // _buildTab(
-                    //   iconsize: 4,
-                    //   image: "assets/images/pending_actions.png",
-                    //   label: "Pending",
-                    //   index: 0, ontap: () {
-                    //     print("Pending tapped");
-                    //   carePro.fetchActivityRegions();
-                    //   carePro.fetchInitalActivities("Pending");                },
-                    // ),
                     _buildTab(
                       iconsize: 4,
                       image: "assets/images/ticketraisedicon.png",
                       label: "Tickets Raised",
-                      index: 0,
+                      index: 0, // Correct
                       ontap: () {
-                        print("Tapppppppp");
                         carePro.fetchActivityRegions();
                         carePro.applyInitalActivityLogs("TICKET");
                       },
@@ -104,108 +87,67 @@ class _ActivitiesCustomTabCareWebState
                       iconsize: 4,
                       image: "assets/images/phoneordericon.png",
                       label: "Phone Orders",
-                      index: 1, ontap: () {
-                      carePro.fetchActivityRegions();
-                      carePro.applyInitalActivityLogs("PHONEORDER");
-                    },
+                      index: 1, // Correct
+                      ontap: () {
+                        carePro.fetchActivityRegions();
+                        carePro.applyInitalActivityLogs("PHONEORDER");
+                      },
                     ),
                     _buildTab(
-                        iconsize: 4,
-                        image: "assets/images/location icon.png",
-                        label: "Location Shifted",
-                        index: 2,
-                        ontap: () {
-                          carePro.fetchActivityRegions();
-                          carePro.applyInitalActivityLogs("SHIFT_LOCATION");
-                        }
+                      iconsize: 4,
+                      image: "assets/images/location icon.png",
+                      label: "Location Shifted",
+                      index: 2, // Correct
+                      ontap: () {
+                        carePro.fetchActivityRegions();
+                        carePro.applyInitalActivityLogs("SHIFT_LOCATION");
+                      },
                     ),
                     _buildTab(
+                      iconsize: 4,
+                      image: "assets/images/on vacationicon.png",
+                      label: "On vacation",
+                      index: 3, // Correct
                       ontap: () {
                         carePro.fetchActivityRegions();
                         carePro.applyInitalActivityLogs("MARK VACATION");
                       },
+                    ),
+                    _buildTab(
                       iconsize: 4,
-                      image: "assets/images/on vacationicon.png",
-                      label: "On vacation",
-                      index: 3,
+                      image: "assets/images/otherr.png",
+                      label: "Other",
+                      index: 4, // Fixed from 5 to 4
+                      ontap: () {
+                        carePro.fetchActivityRegions();
+                        carePro.applyInitalActivityLogs("OTHERCALL");
+                      },
                     ),
-                    // _buildTab(
-                    //   ontap: () {
-                    //     // carePro.fetchActivityRegions();
-                    //     carePro.applyInitalActivityLogs("SPLITACCOUNT");
-                    //   },
-                    //   iconsize: 4,
-                    //   image: "assets/images/spliticon.png",
-                    //   label: "Split Account",
-                    //   index: 4,
-                    // ),
                     _buildTab(
-                        iconsize: 4,
-                        image: "assets/images/otherr.png",
-                        label: "Other",
-                        index: 5,
-                        ontap: () {
-                          carePro.applyInitalActivityLogs("OTHERCALL");
-                        }
+                      iconsize: 4,
+                      image: "assets/images/power-service (1).png",
+                      label: "Service Request",
+                      index: 5, // Fixed from 8 to 5
+                      ontap: () {
+                        carePro.fetchActivityRegions();
+                        carePro.applyInitalActivityLogs("SERVICE_REQUEST");
+                      },
                     ),
-                    // _buildTab(
-                    //     iconsize: 4,
-                    //     image: "assets/images/group_add.png",
-                    //     label: "New Customer",
-                    //     index: 6,
-                    //     ontap: () {
-                    //       print("Clciked new customer");
-                    //       carePro.applyInitalActivityLogs("NEW CUSTOMER");
-                    //     }
-                    // ),
-                    // _buildTab(
-                    //     iconsize: 4,
-                    //     image: "assets/images/person.png",
-                    //     label: "Existing Customer",
-                    //     index: 7,
-                    //     ontap: () {
-                    //       carePro.applyInitalActivityLogs("EXISTING CUSTOMER");
-                    //     }
-                    // ),
-
-                    _buildTab(
-                        iconsize: 4,
-                        image: "assets/images/power-service (1).png",
-                        label: "Service Request",
-                        index: 8,
-                        ontap: () {
-                          carePro.applyInitalActivityLogs("SERVICE_REQUEST");
-                        }
-                    ),
-                    // _buildTab(
-                    //     iconsize: 4,
-                    //     image: "assets/images/group_add.png",
-                    //     label: "New Connection",
-                    //     index: 9,
-                    //     ontap: () {
-                    //       carePro.applyInitalActivityLogs("NEW_CONNECTION");
-                    //     }
-                    // ),
                   ],
                 ),
                 sizedBoxHT26,
                 Expanded(
                   child: IndexedStack(
                     index: selectedTabIndex,
-                    children: [
-                      // TabContent(tabName: "All"),
-                      // TabContent(tabName: "Pending"),
-                      TabContent(tabName: "Tickets Raised"),
-                      TabContent(tabName: "Phone Orders"),
-                      TabContent(tabName: "Location Shifted"),
-                      TabContent(tabName: "On vacation"),
-                      // TabContent(tabName: "Split Account"),
-                      TabContent(tabName: "Other"),
-                      // TabContent(tabName: "New Customer"),
-                      // TabContent(tabName: "Existing Customer"),
-                      TabContent(tabName: "Service Request"),
-                      // TabContent(tabName: "New Connection"),
-                    ],
+                    children:
+                    [
+                      TabContent(tabName: "Tickets Raised"), // Index 0
+                      TabContent(tabName: "Phone Orders"),   // Index 1
+                      TabContent(tabName: "Location Shifted"), // Index 2
+                      TabContent(tabName: "On vacation"),    // Index 3
+                      TabContent(tabName: "Other"),          // Index 4
+                      TabContent(tabName: "Service Request"), // Index 5
+                    ]
                   ),
                 ),
               ],
@@ -281,51 +223,29 @@ class TabContent extends StatelessWidget {
 
   TabContent({required this.tabName});
   ScrollController verticalScrollCT = ScrollController();
-
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    print(tabName+"ppppppp");
-    return
-      // tabName == "All"
-      //   ? ActivitiesAllTabScreenForCare()
-      //   :
-      // tabName == "Pending"
-      //       ? ActivitiesPendingTabScreenForCare()
-      //
-      //
-      //
-      //       :
 
+    switch (tabName) {
+      case "Tickets Raised":
+        return ActivityLogsTicketRisedScreen();
+      case "Phone Orders":
+        return Activitylogsphoneorder();
+      case "Location Shifted":
+        return ActivityLogLocationShiftScreen();
+      case "On vacation":
+        return ActivityLogOnVacation();
+      case "Other":
+        return
+          Activitylogsothercallscreen();
+      case "Service Request":
+        return ActivitylogsServiceRequestsScreen();
+      default:
+        print("No matching tab for: $tabName");
+        return SizedBox();
+    }
 
-      ///asif
-      tabName == "Tickets Raised"
-          ? ActivityLogsTicketRisedScreen()
-          : tabName == "Phone Orders"
-          ? Activitylogsphoneorder()
-          : tabName == "Location Shifted"
-          ? ActivityLogLocationShiftScreen()
-          : tabName == "On vacation"
-          ? ActivityLogOnVacation():
-      SizedBox();
-          // : tabName == "Split Account"
-          // ? ActivitiesSplitaccountTabScreenForCare()
-          // : tabName == "Other"
-          // ? ActivitiesOtherTabScreenForCare()
-          // : tabName == "New Customer"
-          // ? ActivitiesNewcustomerTabScreenForCare()
-          // : tabName == "Existing Customer"
-          // ? ActivitiesExistingTabScreenForCare()
-          // : tabName == "Service Request"
-          // ? ActivityServicerequestTabScreenForCare()
-          // : tabName == "New Connection"
-          // ? ActivityNewConnectionTabScreenForCare();
-        //   :
-        // :ActivitesTicketraisedTabScreenForCare();
-    ///asif
-
-    // : ActivitiesAllTabScreenForCare();
   }
 }

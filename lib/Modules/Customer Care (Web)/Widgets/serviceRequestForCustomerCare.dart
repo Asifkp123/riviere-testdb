@@ -13,6 +13,7 @@ import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../utils/ComplaintForm.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class ServiceRequestForCustomerCare extends StatelessWidget {
@@ -105,28 +106,32 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               const SizedBox(
                 height: 2,
               ),
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value199, child) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: DropDownButton_Widget(
-                      label: 'Select Complaint',
-
-                      items: value199.complaintCategoryList
-                          .map((ComplaintModel item) => item.complaintName)
-                          .toList(), // Ensure items is a List<String>
-                      onChanged: (String? selectedItem) {
-                        if (selectedItem != null) {
-                          // value199.complaintSelection(selectedItem!);
-                          // Handle dropdown selection
-                        }
-                      },
-                    ),
-                  );
-                },
+              // Consumer<CustomerCareWebMainProvider>(
+              //   builder: (context, value199, child) {
+              //     return Container(
+              //       decoration: BoxDecoration(
+              //         borderRadius: BorderRadius.circular(14),
+              //         color: whiteFFFF,
+              //       ),
+              //       child: DropDownButton_Widget(
+              //         label: 'Select Complaint',
+              //
+              //         items: value199.complaintCategoryList
+              //             .map((ComplaintModel item) => item.complaintName)
+              //             .toList(), // Ensure items is a List<String>
+              //         onChanged: (String? selectedItem) {
+              //           if (selectedItem != null) {
+              //             // value199.complaintSelection(selectedItem!);
+              //             // Handle dropdown selection
+              //           }
+              //         },
+              //       ),
+              //     );
+              //   },
+              // ),
+              SizedBox(
+                width: width,
+                child: ComplaintForm(),
               ),
               sizedBoxHT10,
               Row(
@@ -221,8 +226,17 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                       return Expanded(
                         child: PrimaryButton_Widget(
                           onPressed: () {
-                            value34.submitServiceRequest(context,cusID);
-
+    if (value34.validateForm()) {
+      value34.submitServiceRequest(context, cusID);
+    }else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please Select a complaint"),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
                           },
                           text: 'Submit',
                         ),

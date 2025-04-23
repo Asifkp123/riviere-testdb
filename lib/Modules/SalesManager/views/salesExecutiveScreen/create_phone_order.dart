@@ -461,7 +461,7 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
 
                           if (salesmanPro.phoneOrderDsrSaleCountSM  > 0) {
                             salesmanPro.createPhoneOrderBySalesManager(
-                                customerData, addedById, addedByName, addedByPhone,fromWhere);
+                                customerData, addedById, addedByName, addedByPhone,fromWhere,addedRegion);
                             showConfirmationDialog(context, addedById,addedByName,addedByPhone,fromWhere,userDesignation,addedRegion);
                           } else {
                             showSnackbar(context, "Please select sales count");

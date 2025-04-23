@@ -22,7 +22,6 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
   ScrollController verticalScrollCT= ScrollController();
   @override
   Widget build(BuildContext context) {
-    print("asdasdasdadsffff");
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;

@@ -218,7 +218,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     ),
                   ),
                   Consumer<CustomerCareWebMainProvider>(
-                    builder: (context, value10, child) {
+                    builder: (context1, value10, child) {
                       return GestureDetector(
                         onTap: () async {
                           if (value10.validateForm()) {
@@ -226,6 +226,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                               customerId: cusId,
                               complaintBrief: value10.briefForTicketsController.text,
                               customerMessage: value10.messageController.text,
+                              context: context
                             );
 
                             Navigator.pop(context);

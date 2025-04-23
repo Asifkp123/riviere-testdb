@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/CreditHistory_Widget.dart';
@@ -43,8 +44,8 @@ class ExistingCustomer_Details extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
-        child: Consumer<CustomerCareWebMainProvider>(
-          builder: (context,value,child) {
+        child: Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+          builder: (context2,value,value123,child) {
             return Column(
               children: [
                 const appbarWithblue(),
@@ -59,7 +60,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                         children: [
                           sizedBoxHT20,
                           Consumer<CustomerCareWebMainProvider>(
-                            builder: (context, carePro, child) {
+                            builder: (context1, carePro, child) {
                               return SizedBox(
                                 width: width/2.2,
                                 child: Wrap(
@@ -82,6 +83,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     Map<String, dynamic> customer = entry.value;
                                     return GestureDetector(
                                       onTap: () {
+                                        carePro.setCustomerID(customer['CUSTOMER_ID'],context,customer['REGION']);
                                         carePro.setSelectedIndexNewStructure(index);
                                         // callNext(
                                         //   PhoneOrderPage_CustomerCareWeb(
@@ -288,7 +290,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
 
                                         callNext(
-                                            PhoneOrderPage_CustomerCareWeb(region:value.selectedCustomerRegionForNewStructure,cusID: value.selectedCustomerIDForNewStructure,docID: "",isEdit: false,),
+                                            PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,docID: "",isEdit: false,),
                                             context);
                                       },
                                       child: Container(
@@ -348,8 +350,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           context: context,
                                           builder: (context) {
                                             return ShiftCustomer_showDialogue(
-                                                region:value.selectedCustomerRegionForNewStructure,cusID: value.selectedCustomerIDForNewStructure
-                                            );
+                                              region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,                                            );
                                           },
                                         );
 
@@ -410,63 +411,62 @@ class ExistingCustomer_Details extends StatelessWidget {
                               //2nd row
                               Row(
                                 children: [
-                                  InkWell(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return const SplitAccount_showDialogue();
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      height: height / 14,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(30)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                CircleAvatar(
-                                                  radius: 18,
-                                                  backgroundColor:
-                                                      blue0DED.withAlpha(8),
-                                                  child: Center(
-                                                      child: Image.asset(
-                                                    "assets/icons/splitAc.png",
-                                                    scale: 5.5,
-                                                  )),
-
-                                                  // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
-                                                ),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: "Split Account",
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
-                                                  color: black0000,
-                                                ),
-                                              ],
-                                            ),
-                                            const Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: grey4F4F,
-                                              size: 15,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT25,
+                                  // InkWell(
+                                  //   onTap: () {
+                                  //     showDialog(
+                                  //       context: context,
+                                  //       builder: (context) {
+                                  //         return const SplitAccount_showDialogue();
+                                  //       },
+                                  //     );
+                                  //   },
+                                  //   child: Container(
+                                  //     height: height / 14,
+                                  //     width: width / 5,
+                                  //     decoration: BoxDecoration(
+                                  //         color: whiteFFFF,
+                                  //         borderRadius:
+                                  //             BorderRadius.circular(30)),
+                                  //     child: Padding(
+                                  //       padding: const EdgeInsets.symmetric(
+                                  //           horizontal: 10),
+                                  //       child: Row(
+                                  //         mainAxisAlignment:
+                                  //             MainAxisAlignment.spaceBetween,
+                                  //         children: [
+                                  //           Row(
+                                  //             children: [
+                                  //               CircleAvatar(
+                                  //                 radius: 18,
+                                  //                 backgroundColor:
+                                  //                     blue0DED.withAlpha(8),
+                                  //                 child: Center(
+                                  //                     child: Image.asset(
+                                  //                   "assets/icons/splitAc.png",
+                                  //                   scale: 5.5,
+                                  //                 )),
+                                  //
+                                  //                 // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                  //               ),
+                                  //               sizedBoxWT10,
+                                  //               Text_Widget(
+                                  //                 text: "Split Account",
+                                  //                 fontSize: font12,
+                                  //                 fontweight: wt400,
+                                  //                 color: black0000,
+                                  //               ),
+                                  //             ],
+                                  //           ),
+                                  //           const Icon(
+                                  //             Icons.arrow_forward_ios,
+                                  //             color: grey4F4F,
+                                  //             size: 15,
+                                  //           )
+                                  //         ],
+                                  //       ),
+                                  //     ),
+                                  //   ),
+                                  // ),
                                   /****** remove sizedbox********/
                                   InkWell(
                                     onTap: () {
@@ -476,7 +476,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         context: context,
                                         builder: (context) {
                                           return MarkVacation_showDialog(
-                                            customer: customer,
+                                            customer:  value123.selectedCustomerID,
                                           );
                                         },
                                       );
@@ -530,13 +530,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                              //3rd Row
+                                  sizedBoxWT25,
 
-                              sizedBoxHT20,
-                              Row(
-                                children: [
+
                                   InkWell(
                                     onTap: () {
                                       value.clearRaisaTicketFormData();
@@ -544,7 +540,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         context: context,
                                         builder: (context) {
                                           return RaiseATicketForCustomer(
-                                            cusId: customer,
+                                            cusId: value123.selectedCustomerID,
                                           );
                                         },
                                       );
@@ -555,20 +551,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius:
-                                              BorderRadius.circular(30)),
+                                          BorderRadius.circular(30)),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10),
                                         child: Row(
                                           mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                           children: [
                                             Row(
                                               children: [
                                                 CircleAvatar(
                                                   radius: 18,
                                                   backgroundColor:
-                                                      orange8000.withAlpha(10),
+                                                  orange8000.withAlpha(10),
                                                   child: Center(
                                                     child: Image.asset(
                                                       "assets/icons/raise_a_ticket.png",
@@ -595,7 +591,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT25,
+
+                                ],
+                              ),
+                              //3rd Row
+
+                              sizedBoxHT20,
+                              Row(
+                                children: [
                                   /****** remove sizedbox********/
                                   InkWell(
                                     onTap: () {
@@ -603,7 +606,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         context: context,
                                         builder: (context) {
                                           return OtherCallForCustomerCare(
-                                            cusId: customer,
+                                            cusId: value123.selectedCustomerID,
                                           );
                                         },
                                       );
@@ -654,62 +657,65 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
+                                  sizedBoxWT25,
+
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(
+                                          const AddNewCustomerScreen(), context);
+                                    },
+                                    child: Container(
+                                      height: height / 14,
+                                      width: width / 5,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                          BorderRadius.circular(30)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 18,
+                                                  backgroundColor:
+                                                  pink1fF9F.withAlpha(10),
+                                                  child: Center(
+                                                    child: Image.asset(
+                                                      "assets/icons/NewConnection.png",
+                                                      scale: 5,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text: "New Connection",
+                                                  fontSize: font12,
+                                                  fontweight: wt400,
+                                                  color: black0000,
+                                                ),
+                                              ],
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_forward_ios,
+                                              color: grey4F4F,
+                                              size: 15,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
                                 ],
                               ),
                               sizedBoxHT20,
                               //4th Row
                               Row(children: [
-                                InkWell(
-                                  onTap: () {
-                                    callNext(
-                                        const AddNewCustomerScreen(), context);
-                                  },
-                                  child: Container(
-                                    height: height / 14,
-                                    width: width / 5,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(30)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor:
-                                                    pink1fF9F.withAlpha(10),
-                                                child: Center(
-                                                  child: Image.asset(
-                                                    "assets/icons/NewConnection.png",
-                                                    scale: 5,
-                                                  ),
-                                                ),
-                                              ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "New Connection",
-                                                fontSize: font12,
-                                                fontweight: wt400,
-                                                color: black0000,
-                                              ),
-                                            ],
-                                          ),
-                                          const Icon(
-                                            Icons.arrow_forward_ios,
-                                            color: grey4F4F,
-                                            size: 15,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
                                 sizedBoxWT25,
                                 InkWell(
                                   onTap: () {
@@ -717,7 +723,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       context: context,
                                       builder: (BuildContext context) {
                                         return ServiceRequestForCustomerCare(
-                                          cusID: customer,
+                                          cusID: value123.selectedCustomerID,
                                         );
                                       },
                                     );

@@ -12,8 +12,12 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Sales Executive/models/EnquiryModel.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
+
 class Newenquerydetailscreen extends StatelessWidget {
-  Newenquerydetailscreen({super.key});
+  String addedRegion;
+  Newenquerydetailscreen({super.key,required this.addedRegion});
   final List<String> customerType = [
     'Corparate Customer',
     'Residence Customer',
@@ -33,19 +37,31 @@ class Newenquerydetailscreen extends StatelessWidget {
         padding: const EdgeInsets.all(14.0),
         child: ListView(
           children: [
-            ListView.separated(
-                physics: NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemBuilder: (context, index) => InkWell(
-                      onTap: () {
-                        callNext(NewEnqueryCustomerDetailScreen(), context);
-                      },
-                      child: EnqueryDetailCard(
-                          showRedGreenIcon: false,
-                          customerType: customerType[index]),
-                    ),
-                separatorBuilder: (context, index) => sizedBoxHT10,
-                itemCount: customerType.length)
+            Consumer<SalesManagerMainProvider>(
+                builder: (context, val, child) {
+                  if (val.isEnquiryLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  List<EnquiryModel> enquiryList = val.filteredEnquirySM;
+                  if (enquiryList.isEmpty) {
+                    return const Center(child: Text("No enquiries found"));
+                  }
+                  return ListView.separated(
+                    physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) => InkWell(
+                          onTap: () {
+                            callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiryList[index],addedRegion: addedRegion,), context);
+                          },
+                          child: EnqueryDetailCard(
+                              showRedGreenIcon: false,
+                              customerType: enquiryList[index]),
+                        ),
+                    separatorBuilder: (context, index) => sizedBoxHT10,
+                    itemCount: enquiryList.length);
+              }
+            )
           ],
         ),
       ),
@@ -56,7 +72,7 @@ class Newenquerydetailscreen extends StatelessWidget {
 class EnqueryDetailCard extends StatelessWidget {
   const EnqueryDetailCard(
       {super.key, required this.customerType, required this.showRedGreenIcon});
-  final String customerType;
+  final EnquiryModel customerType;
   final bool showRedGreenIcon;
 
   @override
@@ -123,7 +139,7 @@ class EnqueryDetailCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: customerType,
+                        text: customerType.customerCategory.toString(),
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -147,7 +163,7 @@ class EnqueryDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: 'Demo Building Name',
+                      text: customerType.buildingName,
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -158,7 +174,7 @@ class EnqueryDetailCard extends StatelessWidget {
             ],
           ),
           CustomerCardWidget(
-            showCustomerId: false,
+            showCustomerId: false,items: customerType,
             // roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
             showContactButtons: false,
           ),

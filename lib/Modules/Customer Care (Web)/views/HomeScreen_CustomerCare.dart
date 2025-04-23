@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Information_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers_TransparentContainer.dart';
@@ -50,8 +51,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                   image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover),
               color: red30000.withAlpha(5),
             ),
-            child: Consumer2<CustomerCareWebMainProvider,PendingTasksProvider>(
-              builder: (context,carePro,pendingTaskPro,value) {
+            child: Consumer3<CustomerCareWebMainProvider,PendingTasksProvider,ActivityLogsProvider>(
+              builder: (context1,carePro,pendingTaskPro,activityLogPro,value) {
                 return Column(
                   children: [
                     // 1st container
@@ -183,15 +184,16 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
-                                                  var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text);
+                                                  var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
                                                   if (customers != null) {
                                                     String? region = customers.first['REGION']; // Use first customer's region
                                                     String? cusID = customers.first['CUSTOMER_ID'];
                                                   carePro.getAllProducts(region);
+                                                    activityLogPro.applyInitalActivityLogs("");
                                                   callNext(
                                                     ExistingCustomer_Details(
-                                                      customer: cusID!,
-                                                      region: region!,
+                                                      customer: activityLogPro.selectedCustomerID,
+                                                      region: activityLogPro.selectedCustomerRegion,
                                                       customers:customers ,
 
                                                     ),

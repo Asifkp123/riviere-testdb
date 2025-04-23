@@ -13,6 +13,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/views/homeScreen.dart/views/customerDetailsScreenForDriver.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Customers/widgets/CustomCustomersTabBar.dart';
 import '../../salesExecutiveScreen/phone_orders2_screen.dart';
 // import '../../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
@@ -65,8 +66,11 @@ class DriverPhoneOrder extends StatelessWidget {
   }
 
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
+
     switch (category) {
       case "Pending":
+        print("dddddd");
+
         return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
       case "Completed":
         return completedForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
