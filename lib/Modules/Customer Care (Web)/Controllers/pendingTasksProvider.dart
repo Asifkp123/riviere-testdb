@@ -71,7 +71,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=10;
+  int pendingTaskPageSize=1;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=-1;
@@ -376,86 +376,255 @@ class PendingTasksProvider with ChangeNotifier {
     // Apply the filter and fetch data
     applyInitialPendingFilter(type);
   }
+  // Future<void> applyInitialPendingFilter(String callType) async {
+  //   print("callType: $callType");
+  //   print("fromDate: $fromDate");
+  //   print("toDate: $toDate");
+  //   print("selectedRegion: $selectedRegion");
+  //   print("selectedRoute: $selectedRoute");
+  //   final prefs = await SharedPreferences.getInstance();
+  //
+  //   String userID = prefs.getString('id') ?? 'Unknown';
+  //
+  //   print("Applying initial pending filter for call type: $callType");
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Base query for the collection
+  //     var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE", isEqualTo: callType);
+  //     // Extra filter if it's a callback
+  //     if (callType == "CALL_BACK") {
+  //       collectionRef = collectionRef.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+  //     }
+  //
+  //     // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+  //     if (pendingSearchController.text.isNotEmpty) {
+  //       collectionRef = collectionRef.where("SEARCHABLE_FIELD", arrayContainsAny: [
+  //         pendingSearchController.text
+  //       ]);
+  //     }
+  //
+  //     // Apply date range filters if they exist
+  //     if (fromDate != null) {
+  //       collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+  //     }
+  //     if (toDate != null) {
+  //       // Ensure toDate includes the full day by setting it to 23:59:59
+  //       DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+  //       collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+  //     }
+  //
+  //     // Apply region filter if set
+  //     if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+  //       collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+  //     }
+  //
+  //     // Apply route filter if set
+  //     if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
+  //       collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+  //     }
+  //
+  //     // Final query with ordering and pagination
+  //     var query = collectionRef
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     // Get the total count of documents matching the filter
+  //     final countQuery = collectionRef.count();
+  //     final snapshot = await countQuery.get();
+  //     pendingTaskDocCount = snapshot.count!;
+  //     print("Total documents found with filters: $pendingTaskDocCount");
+  //     notifyListeners();
+  //
+  //     // Execute the query
+  //     final value1 = await query.get();
+  //     if (value1.docs.isNotEmpty) {
+  //       print("Fetched ${value1.docs.length} documents with applied filters");
+  //       pendingTaskPages.clear();
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       pendingTaskPages = [value1.docs];
+  //       pendingTaskCurrentPageIndex = 1;
+  //       pendingTaskLastDocument = value1.docs.last;
+  //       processFetchedActivities(value1.docs);
+  //     } else {
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       print("No documents found with the applied filters for CALL_TYPE: $callType");
+  //     }
+  //   } catch (e) {
+  //     print("Unable to fetch the activities with filters: $e");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> applyInitialPendingFilter(String callType) async {
     print("callType: $callType");
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    print("User ID: $userID");
     print("fromDate: $fromDate");
     print("toDate: $toDate");
-    print("selectedRegion: $selectedRegion");
-    print("selectedRoute: $selectedRoute");
-    final prefs = await SharedPreferences.getInstance();
-
-    String userID = prefs.getString('id') ?? 'Unknown';
+    print("selectedRegion: ${selectedPendingTaskRegion.value}");
+    print("selectedRoute: ${selectedPendingTaskRoute.value}");
+    print("searchText: ${pendingSearchController.text}");
 
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
     try {
-      // Base query for the collection
-      var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+      // Base query
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
-      // Extra filter if it's a callback
+
+      // Initial query with SPECIFIED_ASSIGNED_ID for CALL_BACK
+      var query = baseQuery;
       if (callType == "CALL_BACK") {
-        collectionRef = collectionRef.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+        query = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+        print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
       }
 
-      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+      // Apply search filter
       if (pendingSearchController.text.isNotEmpty) {
-        collectionRef = collectionRef.where("SEARCHABLE_FIELD", arrayContainsAny: [
-          pendingSearchController.text
-        ]);
+        query = query.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        print("Applied search filter: ${pendingSearchController.text}");
       }
 
-      // Apply date range filters if they exist
+      // Apply date range filters
       if (fromDate != null) {
-        collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
-        // Ensure toDate includes the full day by setting it to 23:59:59
         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        print("Applied toDate filter: $endOfDay");
       }
 
-      // Apply region filter if set
-      if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
-        collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      // Apply region filter
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        print("Applied region filter: ${selectedPendingTaskRegion.value}");
       }
 
-      // Apply route filter if set
-      if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      // Apply route filter
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        print("Applied route filter: ${selectedPendingTaskRoute.value}");
       }
 
       // Final query with ordering and pagination
-      var query = collectionRef
-          .orderBy("CREATED_AT", descending: true)
-          .limit(pendingTaskPageSize);
+      query = query.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
 
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-      pendingTaskDocCount = snapshot.count!;
-      print("Total documents found with filters: $pendingTaskDocCount");
-      notifyListeners();
-
-      // Execute the query
+      // Execute initial query
       final value1 = await query.get();
-      if (value1.docs.isNotEmpty) {
-        print("Fetched ${value1.docs.length} documents with applied filters");
-        pendingTaskPages.clear();
-        pendingTaskList.clear();
-        filterpendingTaskList.clear();
-        pendingTaskPages = [value1.docs];
-        pendingTaskCurrentPageIndex = 1;
-        pendingTaskLastDocument = value1.docs.last;
-        processFetchedActivities(value1.docs);
+      List<QueryDocumentSnapshot> matchedDocs = value1.docs;
+      print("Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
+
+      // Fallback: Fetch all documents without SPECIFIED_ASSIGNED_ID for CALL_BACK
+      if (callType == "CALL_BACK") {
+        print("Retrying query without SPECIFIED_ASSIGNED_ID filter");
+        var fallbackQuery = baseQuery.limit(pendingTaskPageSize); // Limit to page size
+
+        // Apply search filter
+        if (pendingSearchController.text.isNotEmpty) {
+          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+          print("Applied search filter on retry: ${pendingSearchController.text}");
+        }
+
+        // Apply date range filters
+        if (fromDate != null) {
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+          print("Applied fromDate filter on retry: $fromDate");
+        }
+        if (toDate != null) {
+          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          print("Applied toDate filter on retry: $endOfDay");
+        }
+
+        // Apply region filter
+        if (selectedPendingTaskRegion.value != null &&
+            selectedPendingTaskRegion.value!.isNotEmpty &&
+            selectedPendingTaskRegion.value != "Select Region") {
+          fallbackQuery = fallbackQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+          print("Applied region filter on retry: ${selectedPendingTaskRegion.value}");
+        }
+
+        // Apply route filter
+        if (selectedPendingTaskRoute.value != null &&
+            selectedPendingTaskRoute.value!.isNotEmpty &&
+            selectedPendingTaskRoute.value != "Select Route") {
+          fallbackQuery = fallbackQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+          print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
+        }
+
+        fallbackQuery = fallbackQuery.orderBy("CREATED_AT", descending: true);
+
+        final valueFallback = await fallbackQuery.get();
+        List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
+
+        // Combine matched and fallback documents, removing duplicates
+        Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
+        List<QueryDocumentSnapshot> allDocs = [...matchedDocs];
+        for (var doc in fallbackDocs) {
+          if (!docIds.contains(doc.id)) {
+            allDocs.add(doc);
+            docIds.add(doc.id);
+          }
+        }
+
+        // Get total count for fallback query
+        final fallbackCountQuery = baseQuery.count();
+        final fallbackSnapshot = await fallbackCountQuery.get();
+        int totalDocs = fallbackSnapshot.count ?? 0;
+        print("Total documents found without SPECIFIED_ASSIGNED_ID filter: $totalDocs");
+
+        if (allDocs.isNotEmpty) {
+          print("Fetched ${allDocs.length} total documents for initial page");
+          pendingTaskPages.clear();
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          pendingTaskPages = [allDocs.sublist(0, pendingTaskPageSize.clamp(0, allDocs.length))]; // First 2 documents
+          pendingTaskCurrentPageIndex = 1;
+          pendingTaskLastDocument = allDocs[pendingTaskPageSize.clamp(0, allDocs.length) - 1]; // Last of the first 2
+          pendingTaskDocCount = totalDocs; // Set to the full count
+          processFetchedActivities(pendingTaskPages.last);
+        } else {
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          print("No documents found after combining filters for CALL_TYPE: $callType");
+        }
       } else {
-        pendingTaskList.clear();
-        filterpendingTaskList.clear();
-        print("No documents found with the applied filters for CALL_TYPE: $callType");
+        if (matchedDocs.isNotEmpty) {
+          print("Fetched ${matchedDocs.length} documents with applied filters");
+          pendingTaskPages.clear();
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          pendingTaskPages = [matchedDocs];
+          pendingTaskCurrentPageIndex = 1;
+          pendingTaskLastDocument = matchedDocs.last;
+          pendingTaskDocCount = matchedDocs.length;
+          processFetchedActivities(matchedDocs);
+        } else {
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          print("No documents found with the applied filters for CALL_TYPE: $callType");
+        }
       }
     } catch (e) {
       print("Unable to fetch the activities with filters: $e");
+      pendingTaskList.clear();
+      filterpendingTaskList.clear();
     } finally {
       isLoadingFetchpendingTask = false;
       notifyListeners();
@@ -491,11 +660,66 @@ class PendingTasksProvider with ChangeNotifier {
   }
 
 
+  // Future<void> fetchNextActivity(String callType) async {
+  //   print("Next activity fetch started");
+  //   print(pendingTaskDocCount);
+  //   print(pendingTaskPageSize);
+  //
+  //   // Check if we've reached the total number of pages
+  //   int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+  //   if (pendingTaskCurrentPageIndex >= totalPages) {
+  //     print("Reached end of pages");
+  //     return;
+  //   }
+  //
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Use startAfterDocument to ensure we get the next set of documents
+  //     dynamic query = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE", isEqualTo: callType)
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .startAfterDocument(pendingTaskLastDocument!)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     final value1 = await query.get();
+  //
+  //     if (value1.docs.isNotEmpty) {
+  //       // Clear the existing activity list instead of appending
+  //       // activityList.clear();
+  //       // filterActivityList.clear();
+  //
+  //       // Add the new page of documents to activityPages
+  //       pendingTaskPages.add(value1.docs);
+  //
+  //       // Update the last document for subsequent pagination
+  //       pendingTaskLastDocument = value1.docs.last;
+  //
+  //       // Increment current page index
+  //       pendingTaskCurrentPageIndex++;
+  //
+  //       // Process the new documents, replacing the existing data
+  //       processFetchedActivities(value1.docs);
+  //
+  //       print("Fetched ${value1.docs.length} documents for page $pendingTaskCurrentPageIndex");
+  //     } else {
+  //       print("No more documents to load");
+  //     }
+  //   } catch (error) {
+  //     print("Failed to fetch next activity: $error");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchNextActivity(String callType) async {
     print("Next activity fetch started");
+    print("pendingTaskDocCount: $pendingTaskDocCount");
+    print("pendingTaskPageSize: $pendingTaskPageSize");
 
-    // Check if we've reached the total number of pages
     int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    print("Total pages: $totalPages, Current page: $pendingTaskCurrentPageIndex");
     if (pendingTaskCurrentPageIndex >= totalPages) {
       print("Reached end of pages");
       return;
@@ -505,33 +729,119 @@ class PendingTasksProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // Use startAfterDocument to ensure we get the next set of documents
-      dynamic query = db.collection("CUSTOMER_CARE_PENDING_TASKS")
-          .where("CALL_TYPE", isEqualTo: callType)
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("User ID: $userID");
+
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      var query = baseQuery;
+      if (callType == "CALL_BACK") {
+        query = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+        print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
+      }
+
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
+
+      if (fromDate != null) {
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        print("Applied fromDate filter: $fromDate");
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        print("Applied toDate filter: $endOfDay");
+      }
+
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      }
+
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      }
+
+      query = query
           .orderBy("CREATED_AT", descending: true)
           .startAfterDocument(pendingTaskLastDocument!)
           .limit(pendingTaskPageSize);
 
       final value1 = await query.get();
+      List<QueryDocumentSnapshot> matchedDocs = value1.docs;
+      print("Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
 
-      if (value1.docs.isNotEmpty) {
-        // Clear the existing activity list instead of appending
-        // activityList.clear();
-        // filterActivityList.clear();
+      List<QueryDocumentSnapshot> allDocs = [...matchedDocs];
 
-        // Add the new page of documents to activityPages
-        pendingTaskPages.add(value1.docs);
+      if (callType == "CALL_BACK" && matchedDocs.isEmpty) {
+        print("Retrying query without SPECIFIED_ASSIGNED_ID filter");
+        var fallbackQuery = baseQuery
+            .orderBy("CREATED_AT", descending: true)
+            .startAfterDocument(pendingTaskLastDocument!)
+            .limit(pendingTaskPageSize);
 
-        // Update the last document for subsequent pagination
-        pendingTaskLastDocument = value1.docs.last;
+        if (pendingSearchController.text.isNotEmpty) {
+          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+          print("Applied search filter on retry: ${pendingSearchController.text}");
+        }
 
-        // Increment current page index
+        if (fromDate != null) {
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+          print("Applied fromDate filter on retry: $fromDate");
+        }
+        if (toDate != null) {
+          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          print("Applied toDate filter on retry: $endOfDay");
+        }
+
+        if (selectedPendingTaskRegion.value != null &&
+            selectedPendingTaskRegion.value!.isNotEmpty &&
+            selectedPendingTaskRegion.value != "Select Region") {
+          fallbackQuery = fallbackQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+          print("Applied region filter on retry: ${selectedPendingTaskRegion.value}");
+        }
+
+        if (selectedPendingTaskRoute.value != null &&
+            selectedPendingTaskRoute.value!.isNotEmpty &&
+            selectedPendingTaskRoute.value != "Select Route") {
+          fallbackQuery = fallbackQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+          print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
+        }
+
+        final valueFallback = await fallbackQuery.get();
+        List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
+        print("Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
+
+        Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
+        for (var doc in fallbackDocs) {
+          if (!docIds.contains(doc.id)) {
+            allDocs.add(doc);
+            docIds.add(doc.id);
+          }
+        }
+      }
+
+      if (allDocs.isNotEmpty) {
+        // Limit to page size and append as new page
+        int startIdx = (currentPage - 1) * pendingTaskPageSize;
+        int endIdx = startIdx + pendingTaskPageSize.clamp(0, allDocs.length - startIdx);
+        List<QueryDocumentSnapshot> pageDocs = allDocs.sublist(startIdx, endIdx);
+        pendingTaskPages.add(pageDocs);
+        pendingTaskLastDocument = pageDocs.last;
         pendingTaskCurrentPageIndex++;
-
-        // Process the new documents, replacing the existing data
-        processFetchedActivities(value1.docs);
-
-        print("Fetched ${value1.docs.length} documents for page $pendingTaskCurrentPageIndex");
+        processFetchedActivities(pageDocs);
+        print("Fetched ${pageDocs.length} documents for page $pendingTaskCurrentPageIndex");
       } else {
         print("No more documents to load");
       }
@@ -541,8 +851,7 @@ class PendingTasksProvider with ChangeNotifier {
       isLoadingFetchpendingTask = false;
       notifyListeners();
     }
-  }
-  void fetchPreviousActivity() {
+  }  void fetchPreviousActivity() {
     print("Previous activity");
 
     // Ensure we don't go below the first page

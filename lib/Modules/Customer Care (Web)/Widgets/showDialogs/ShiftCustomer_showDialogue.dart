@@ -60,7 +60,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
     );
 
     return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, provider, child) {
+      builder: (context2, provider, child) {
         return AlertDialog(
           backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
@@ -814,14 +814,14 @@ provider.isOrderclicked==true?
                             ),
                           ),
                           Consumer<CustomerCareWebMainProvider>(
-                            builder: (context, value10, child) {
+                            builder: (context1, value10, child) {
                               return InkWell(
                                 onTap: () async {
                                   TicketResult result;
                                   if (isEditing) {
                                     result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
                                   } else {
-                                    result = await value10.addShiftLocation(cusID);
+                                    result = await value10.addShiftLocation(cusID,context);
                                   }
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
