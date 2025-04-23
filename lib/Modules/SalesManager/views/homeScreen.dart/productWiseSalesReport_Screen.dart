@@ -102,8 +102,6 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                         smMainPro.setSalesReportToDate(selectedDate);
                                         smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: smMainPro.salesReportFromDateTime!, endDate: endDate);
-                                        smMainPro.productWiseSalesTotalAmount('1743744545116000',smMainPro.salesReportFromDateTime!, endDate);
-
                                       }else{
                                         showSnackbar(context,"Please select a To Date that is after the From Date");
                                       }
