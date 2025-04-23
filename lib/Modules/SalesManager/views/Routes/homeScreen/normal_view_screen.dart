@@ -35,15 +35,18 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
   return InkWell(
-    onTap: () {
+    onTap: ()async {
+      await managerProvider.getProgressBarCount(routeNumber,DateTime.now());
+      await managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
+      await managerProvider.getExecutivesForRoute(routeNumber);
+      await managerProvider.salesMenForRouteSelect(routeNumber);
+      await managerProvider.driverForRouteSelect(routeNumber);
+      await managerProvider.getBuildingSettings(routeNumber);
+      await managerProvider.getSalesmen();
+      await managerProvider.getTodaysOverViewCountsOnly(routeNumber,DateTime.now());
 
-      managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
-      managerProvider.getExecutivesForRoute(routeNumber);
-      managerProvider.salesMenForRouteSelect(routeNumber);
-      managerProvider.driverForRouteSelect(routeNumber);
-      managerProvider.fetchBuildingsForRoute(routeNumber);
-      managerProvider.getBuildingSettings(routeNumber);
-      managerProvider.getSalesmen();
+
+
       callNext(RouteDetailsScreen(addedById:
       addedById, addedByName: addedByName, addedByPhone:
       addedByPhone, addedRegion: addedRegion,routeNumber: routeNumber,

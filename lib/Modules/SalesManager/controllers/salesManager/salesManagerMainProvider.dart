@@ -2519,7 +2519,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           }
         }
 
-// In SalesManagerMainProvider
+
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
@@ -2556,9 +2556,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
-
-
-
   List<StaffDetailsClass> salesMenForRoute = [];
 
   Future<void> salesMenForRouteSelect(String routeNumber) async {
@@ -2593,7 +2590,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           }
         }
 
-// In SalesManagerMainProvider
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
@@ -2631,6 +2627,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
   // Driver......
+
   List<StaffDetailsClass> driverForRoute = [];
 
   Future<void> driverForRouteSelect(String routeNumber) async {
@@ -2664,7 +2661,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           }
         }
 
-// In SalesManagerMainProvider
+
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
@@ -2697,7 +2694,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
-// Progress bar functions..........
+/// Progress bar functions..........
 
   List<ProgressBarItem> progressBars = [
     ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
@@ -2713,11 +2710,13 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   int phoneOrdersCount = 0;
   int petBottlesCount = 0;
 
+ // the lists for passing the count .......
+
   List<BuildingModel> buildingDataList = [];
   List<CustomerModel> customerDataList = [];
   List<PhoneOrderModel> phoneOrderList = [];
 
-  Future<void> fetchBuildingsForRoute(String routeNumber) async {
+  Future<void> getTodaysOverViewCountsOnly(String routeNumber,DateTime selectedDate) async {
     try {
       buildingDataList.clear();
       customerDataList.clear();
@@ -2732,41 +2731,80 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       String regionId = currentStaff!.staffRegionId;
 
       try {
-        QuerySnapshot buildingsSnapshot = await FirebaseFirestore.instance
-            .collection('BUILDINGS')
-            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('REGION', isEqualTo: region)
-            .get();
 
-        try {
-          for (var doc in buildingsSnapshot.docs) {
-            try {
-              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-              BuildingModel building = BuildingModel.fromJson(data);
-              buildingDataList.add(building);
-            } catch (e) {
-              print('Error in building data processing........: $e');
-              print('Document that failed......: ${doc.id}');
-            }
-          }
-
-
-        } catch (e) {
-
-        }
-      } catch (e) {
-
-      }
-
-      try {
+        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+        Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
         QuerySnapshot customersSnapshot = await FirebaseFirestore.instance
             .collection('CUSTOMERS')
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+            .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+
+            .get();
+
+
+        Set<String> uniqueBuildingIds = {};
+        Map<String, Map<String, dynamic>> buildingDataMap = {};
+
+        for (var doc in customersSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            if (data.containsKey('BUILDING_ID') && data['BUILDING_ID'] != null) {
+              String buildingId = data['BUILDING_ID'].toString();
+              uniqueBuildingIds.add(buildingId);
+
+
+              if (data.containsKey('BUILDING_NAME') && data['BUILDING_NAME'] != null) {
+
+                if (!buildingDataMap.containsKey(buildingId)) {
+                  buildingDataMap[buildingId] = {
+                    'BUILDING_ID': buildingId,
+                  };
+                }
+              }
+            }
+          } catch (e) {
+            print('Error extracting building data: $e');
+          }
+        }
+
+
+        buildingDataMap.forEach((key, value) {
+          try {
+            BuildingModel building = BuildingModel.fromJson(value);
+            buildingDataList.add(building);
+          } catch (e) {
+            print('Error creating BuildingModel: $e');
+          }
+        });
+
+        buildingsCount = uniqueBuildingIds.length;
+        print('Buildings count: $buildingsCount');
+        print('buildingDataList length: ${buildingDataList.length}');
+      } catch (e) {
+        print('Error in buildings data: $e');
+      }
+      try {
+        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+        Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+        QuerySnapshot customersSnapshot = await FirebaseFirestore.instance
+            .collection('CUSTOMERS')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
             .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
             .get();
 
         try {
+          // loop each data ......
+
           for (var doc in customersSnapshot.docs) {
             try {
               Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -2798,9 +2836,15 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
 
       try {
+        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+        Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
         QuerySnapshot phoneOrdersSnapshot = await FirebaseFirestore.instance
             .collection('PHONE_ORDERS')
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
             .where('REGION_ID', isEqualTo: regionId)
             .get();
 
@@ -2830,9 +2874,219 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
-  List<CustomerModel> buildingSettingsList = [];
+ /// Progress bard count funciton ...............
 
- // Building Settings......
+  int deliveredBuildings = 0;
+  int cancelledBuildings = 0;
+  int pendingBuildings = 0;
+
+  int deliveredCustomers = 0;
+  int cancelledCustomers = 0;
+  int pendingCustomers = 0;
+
+  int dsrDelivered = 0;
+  int dsrCancelled = 0;
+  int dsrPending = 0;
+
+  int deliveredPhoneOrders = 0;
+  int cancelledPhoneOrders = 0;
+  int pendingPhoneOrders = 0;
+
+
+  Future<void> getProgressBarCount(String routeNumber,DateTime selectedDate) async {
+    try {
+      // For Buildings
+      int totalBuildings = buildingDataList.length;
+
+      List<String> allBuildingIds = buildingDataList.map((building) => building.buildingId).toList();
+      DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+      QuerySnapshot buildingBillsSnapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('BUILDING_ID', whereIn: allBuildingIds)
+          .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      Set<String> deliveredBuildingIds = {};
+      Set<String> cancelledBuildingIds = {};
+
+      for (var doc in buildingBillsSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String buildingId = data['BUILDING_ID'].toString();
+
+        if (data['STATUS'] == 'DELIVERED') {
+          deliveredBuildingIds.add(buildingId);
+        } else if (data['STATUS'] == 'CANCELLED') {
+          cancelledBuildingIds.add(buildingId);
+        }
+      }
+
+
+      deliveredBuildings = deliveredBuildingIds.length;
+      cancelledBuildings = cancelledBuildingIds.length;
+      pendingBuildings = totalBuildings - deliveredBuildings - cancelledBuildings;
+
+      // print('Total buildings: $totalBuildings');
+      // print('Delivered buildings: $deliveredBuildings');
+      // print('Cancelled buildings: $cancelledBuildings');
+      // print('Pending buildings: $pendingBuildings');
+
+      if (totalBuildings > 0) {
+        double deliveredPercentage = (deliveredBuildings / totalBuildings) * 100;
+        double cancelledPercentage = (cancelledBuildings / totalBuildings) * 100;
+        double pendingPercentage = (pendingBuildings / totalBuildings) * 100;
+
+        progressBars[0] = ProgressBarItem(
+            percentage1: deliveredPercentage,
+            percentage2: cancelledPercentage,
+            percentage3: pendingPercentage
+        );
+      }
+
+
+      int totalCustomers = customerDataList.length;
+
+      List<String> allCustomerIds = customerDataList.map((customer) => customer.customerId).toList();
+
+      QuerySnapshot customerBillsSnapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('CUSTOMER_ID', whereIn: allCustomerIds)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+          .get();
+
+      Set<String> deliveredCustomerIds = {};
+      Set<String> cancelledCustomerIds = {};
+
+      for (var doc in customerBillsSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String customerId = data['CUSTOMER_ID'].toString();
+
+        if (data['STATUS'] == 'DELIVERED') {
+          deliveredCustomerIds.add(customerId);
+        } else if (data['STATUS'] == 'CANCELLED') {
+          cancelledCustomerIds.add(customerId);
+        }
+      }
+
+
+      deliveredCustomers = deliveredCustomerIds.length;
+      cancelledCustomers = cancelledCustomerIds.length;
+      pendingCustomers = totalCustomers - deliveredCustomers - cancelledCustomers;
+
+      dsrDelivered = deliveredCustomerIds.length;
+      dsrCancelled = cancelledCustomerIds.length;
+      dsrPending = totalCustomers - deliveredCustomers - cancelledCustomers;
+
+      //
+      // print('Total customers: $totalCustomers');
+      // print('Delivered customers: $deliveredCustomers');
+      // print('Cancelled customers: $cancelledCustomers');
+      // print('Pending customers: $pendingCustomers');
+
+      if (totalCustomers > 0) {
+        double deliveredCustomerPercentage = (deliveredCustomers / totalCustomers) * 100;
+        double cancelledCustomerPercentage = (cancelledCustomers / totalCustomers) * 100;
+        double pendingCustomerPercentage = (pendingCustomers / totalCustomers) * 100;
+
+        progressBars[1] = ProgressBarItem(
+            percentage1: deliveredCustomerPercentage,
+            percentage2: cancelledCustomerPercentage,
+            percentage3: pendingCustomerPercentage
+        );
+      }
+
+      int totalDsrBottles = dsrBottlesCount;
+
+      if (totalDsrBottles > 0) {
+        double deliveredDsrPercentage = (dsrDelivered / totalDsrBottles) * 100;
+        double cancelledDsrPercentage = (dsrCancelled / totalDsrBottles) * 100;
+        double pendingDsrPercentage = (dsrPending / totalDsrBottles) * 100;
+
+        progressBars[2] = ProgressBarItem(
+            percentage1: deliveredDsrPercentage,
+            percentage2: cancelledDsrPercentage,
+            percentage3: pendingDsrPercentage
+        );
+      }
+
+
+
+      if (totalCustomers > 0) {
+        double deliveredCustomerPercentage = (deliveredCustomers / totalCustomers) * 100;
+        double cancelledCustomerPercentage = (cancelledCustomers / totalCustomers) * 100;
+        double pendingCustomerPercentage = (pendingCustomers / totalCustomers) * 100;
+
+        progressBars[1] = ProgressBarItem(
+            percentage1: deliveredCustomerPercentage,
+            percentage2: cancelledCustomerPercentage,
+            percentage3: pendingCustomerPercentage
+        );
+      }
+
+      QuerySnapshot phoneOrdersSnapshot = await FirebaseFirestore.instance
+          .collection('PHONE_ORDERS')
+          .where('CUSTOMER_ID', whereIn: allCustomerIds)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+          .get();
+
+      Set<String> deliveredPhoneOrderIds = {};
+      Set<String> cancelledPhoneOrderIds = {};
+
+      for (var doc in phoneOrdersSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String phoneOrderId = doc.id;
+
+        if (data['STATUS'] == 'DELIVERED') {
+          deliveredPhoneOrderIds.add(phoneOrderId);
+        } else if (data['STATUS'] == 'CANCELLED') {
+          cancelledPhoneOrderIds.add(phoneOrderId);
+        }
+      }
+
+      int totalPhoneOrders = phoneOrderList.length;
+
+      deliveredPhoneOrders = deliveredPhoneOrderIds.length;
+      cancelledPhoneOrders = cancelledPhoneOrderIds.length;
+      pendingPhoneOrders = totalPhoneOrders - deliveredPhoneOrders - cancelledPhoneOrders;
+
+      // print('Total phone orders: $totalPhoneOrders');
+      // print('Delivered phone orders: $deliveredPhoneOrders');
+      // print('Cancelled phone orders: $cancelledPhoneOrders');
+      // print('Pending phone orders: $pendingPhoneOrders');
+
+      if (totalPhoneOrders > 0) {
+        double deliveredPhonePercentage = (deliveredPhoneOrders / totalPhoneOrders) * 100;
+        double cancelledPhonePercentage = (cancelledPhoneOrders / totalPhoneOrders) * 100;
+        double pendingPhonePercentage = (pendingPhoneOrders / totalPhoneOrders) * 100;
+        progressBars[3] = ProgressBarItem(
+            percentage1: deliveredPhonePercentage,
+            percentage2: cancelledPhonePercentage,
+            percentage3: pendingPhonePercentage
+        );
+      }
+
+
+      notifyListeners();
+    } catch (e) {
+      print('Error in getProgressBarCount: $e');
+    }
+  }
+
+ /// Building Settings......
+
+  List<CustomerModel> buildingSettingsList = [];
 
   Future<void> getBuildingSettings(String routeNumber) async {
     try {
@@ -2857,6 +3111,50 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
+  // update building section...
+
+  Future<void> updateBuildingSection(String buildingId, String buildingRoute, String newSection) async {
+    try {
+
+      final buildingData = db
+          .collection('BUILDINGS')
+          .where('BUILDING_ID', isEqualTo: buildingId)
+          .where('ROUTE', isEqualTo: buildingRoute);
+      final querySnapshot = await buildingData.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        await  db
+            .collection('BUILDINGS')
+            .doc(querySnapshot.docs[0].id)
+            .set({
+          'SECTION': 'Section $newSection',
+          'UPDATED_BY_TYPE': currentStaff?.staffJobRole,
+          'UPDATED_BY': currentStaff?.staffId,
+          'UPDATED_TIME': DateTime.now(),
+        }, SetOptions(merge: true));
+
+
+        final index = buildingSettingsList.indexWhere(
+                (building) => building.buildingId == buildingId
+        );
+
+        // if (index != -1) {
+        //   buildingSettingsList[index].section = 'Section $newSection';
+        //   notifyListeners();
+        // }
+
+        print('Building section updated successfully to Section $newSection');
+      } else {
+        print('No matching building found with ID: $buildingId and Route: $buildingRoute');
+      }
+    } catch (e) {
+      print('Error updating building section: $e');
+      throw e;
+    }
+  }
+
+
+
   // fetch salesMen...
   String sectionASalesmanName = '';
   String sectionBSalesmanName = '';
@@ -2867,32 +3165,32 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       List<String> routeIds = currentStaff!.staffRouteId;
       String routeId = routeIds.isNotEmpty ? routeIds[0] : '';
 
-      print("Querying with regionId: $regionId, routeId: $routeId");
+      // print("Querying with regionId: $regionId, routeId: $routeId");
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
-          .where('STAFF_ROUTE_ID', arrayContains: routeId) // Fixed: using single routeId, not List
+          // .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .where('ACTIVE_CUSTOMER', isEqualTo: 'YES')
-          .where('SECTION', whereIn: ['Section A', 'Section B']) // Fixed: correct section values
+          .where('SECTION', whereIn: ['Section A', 'Section B'])
           .get();
 
-      print("Query returned ${querySnapshot.docs.length} documents");
+      // print("Query returned ${querySnapshot.docs.length} documents");
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
+        // print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
 
         String section = data['SECTION'] ?? '';
         String name = data['STAFF_NAME'] ?? '';
 
         if (section == 'Section A' && sectionASalesmanName.isEmpty) {
           sectionASalesmanName = name;
-          print("Set Section A: $name");
+          // print("Set Section A: $name");
         } else if (section == 'Section B' && sectionBSalesmanName.isEmpty) {
           sectionBSalesmanName = name;
-          print("Set Section B: $name");
+          // print("Set Section B: $name");
         }
 
         if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
@@ -2991,7 +3289,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       buildingNames = uniqueBuildingsMap.values.toList();
 
       // for prograss bar count
-      buildingsCount = buildingNames.length;
+      // buildingsCount = buildingNames.length;
 
       notifyListeners();
     } catch (e) {
