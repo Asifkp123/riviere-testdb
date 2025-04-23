@@ -39,7 +39,14 @@ class Newenquerydetailscreen extends StatelessWidget {
           children: [
             Consumer<SalesManagerMainProvider>(
                 builder: (context, val, child) {
+                  if (val.isEnquiryLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
                   List<EnquiryModel> enquiryList = val.filteredEnquirySM;
+                  if (enquiryList.isEmpty) {
+                    return const Center(child: Text("No enquiries found"));
+                  }
                   return ListView.separated(
                     physics: NeverScrollableScrollPhysics(),
                     shrinkWrap: true,

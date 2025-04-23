@@ -3483,10 +3483,13 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   int getEnquiryCount() {
     return filteredEnquirySM.length; // This directly returns the count of enquiries
   }
-
+  bool isEnquiryLoading=false;
   Future<void> fetchEnquiries(String regionId) async {
+    isEnquiryLoading = true;
+    notifyListeners();
     filteredEnquirySM.clear();
     enquirySM.clear();
+
 
     QuerySnapshot querySnapshot = await db
         .collection("ENQUIRIES")
@@ -3532,6 +3535,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
 
     filteredEnquirySM = List.from(enquirySM);
+    isEnquiryLoading=false;
     notifyListeners();
 
     // Update countString directly after fetching enquiries
