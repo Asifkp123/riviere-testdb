@@ -307,7 +307,7 @@ void main() async {
       create: (context) => DriverProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SaleReportScreenProvider_Driver(),
+      create: (context) => SaleReportScreenProviderForDriver(),
     ),
     ChangeNotifierProvider(
       create: (context) => StoreOperator_provider(),
@@ -430,8 +430,8 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            // home: SplashScreenForSalesManager(),
-            home: SplashScreen(),
+            home: SplashScreenForSalesManager(),
+            // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),

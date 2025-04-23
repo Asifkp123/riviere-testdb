@@ -7,8 +7,10 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/appro
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingFOCRequestsScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Widgets/CustomTabBar_ForRoute.dart';
 
@@ -73,10 +75,26 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
       this.roomType,
       this.roomNumber,
       this.customereName,
+      this.customerPhone,
+      this.customerId,
+      this.floor,
+      this.building,
+      this.price,
+      this.bottlecount,
+      this.customerlat,
+      this.customerlong,
       this.showContactButtons});
   final String? roomType;
   final String? roomNumber;
   final String? customereName;
+  final String? customerPhone;
+  final String? customerId;
+  final String? floor;
+  final String? building;
+  final String? price;
+  final String? bottlecount;
+  final String? customerlat;
+  final String? customerlong;
   final bool? showContactButtons;
 
   @override
@@ -112,7 +130,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                           fontweight: wt500,
                         ),
                         Text_Widget(
-                          text: roomNumber ?? '306',
+                          text: roomNumber?? '',
                           fontSize: 20,
                           fontweight: wt700,
                           color: whiteFFFF,
@@ -163,7 +181,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Text_Widget(
-                          text: ' 5',
+                          text: bottlecount??"",
                           fontSize: font16,
                           color: whiteFFFF,
                           fontweight: wt600,
@@ -221,12 +239,12 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: '055 7483347 ',
+                                text: customerPhone??"",
                                 fontSize: font13,
                                 color: grey5A5A,
                               ),
                               Text_Widget(
-                                text: 'J14602',
+                                text:customerId??"",
                                 fontSize: font13,
                                 color: grey5A5A,
                               ),
@@ -238,19 +256,38 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceEvenly,
                                     children: [
-                                      Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 2.7,
+                                      InkWell(
+                                        onTap: () {
+                                          print('map Button clicked');
+                                          final double latitude = double.tryParse(customerlat.toString()) ?? 0.0;
+                                          final double longitude = double.tryParse(customerlong.toString()) ?? 0.0;
+
+                                          launchMaps(latitude, longitude);
+                                        },
+                                        child: Image.asset(
+                                          'assets/mapButton.png',
+                                          scale: 2.7,
+                                        ),
                                       ),
                                       //sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 2.8,
+                                      InkWell(
+                                        onTap: () {
+                                          whatsappLaunch(number:customerPhone, message: '');
+                                        },
+                                        child: Image.asset(
+                                          'assets/whatsAppButton.png',
+                                          scale: 2.8,
+                                        ),
                                       ),
                                       //sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.6,
+                                      InkWell(
+                                        onTap: () {
+                                          launchUrl(Uri.parse("tel://$customerPhone"));
+                                        },
+                                        child: Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 2.6,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -287,7 +324,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: '1025',
+                                text: building??"",
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
@@ -315,7 +352,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: '106',
+                                text: floor??'',
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
@@ -325,11 +362,12 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                       ],
                     ),
                     Text_Widget(
-                      text: '6.5 AED',
+                      text: price != null ? '$price AED' : '',
                       fontSize: font16,
                       fontweight: wt600,
                       color: blue3F9D,
                     ),
+
                   ],
                 )
               ],

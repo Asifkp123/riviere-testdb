@@ -56,7 +56,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                       onTap: () {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
@@ -100,7 +100,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                       onTap: () {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);

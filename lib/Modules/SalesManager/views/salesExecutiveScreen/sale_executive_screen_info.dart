@@ -750,7 +750,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                 onTap: () async {
                   String enquiryId = enquiry.enquiryId ?? '';
                   CustomerDetailsModel? customerDetails =
-                  await exe.getCustomerDetails(enquiryId);
+                  await exe.getCustomerDetailsFromEnquiries(enquiryId);
                   callNext(
                     CustomerDetailScreenForSalesExecutive3TabInfo(
                       customer: customerDetails!,
@@ -891,7 +891,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                 onTap: () async {
                   String enquiryId = enquiry.enquiryId ?? '';
                   CustomerDetailsModel? customerDetails =
-                  await exe.getCustomerDetails(enquiryId);
+                  await exe.getCustomerDetailsFromEnquiries(enquiryId);
                   callNext(
                       CustomerDetailScreenForSalesExecutive3TabInfo(
                         customer: customerDetails!,
@@ -968,7 +968,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                 onTap: () async {
                   String enquiryId = enquiry.enquiryId ?? '';
                   CustomerDetailsModel? customerDetails = await exe
-                      .getCustomerDetails(enquiryId);
+                      .getCustomerDetailsFromEnquiries(enquiryId);
                   callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
                     customer: customerDetails!,
                   ), context);

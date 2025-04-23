@@ -15,6 +15,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
+import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../modalClass/cancelledDSRModelForSalemanager.dart';
@@ -845,6 +846,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,
@@ -2544,6 +2546,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }).toList();
 
       print("Mapped Executives: ${executivesForRoute.length}");
+      filteredExecutivesForRoute=executivesForRoute;
       notifyListeners();
     } catch (e) {
       error = 'Failed to fetch executives for route $routeNumber: $e';
@@ -2554,7 +2557,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
 
 
-  // SalesMen....
+
 
   List<StaffDetailsClass> salesMenForRoute = [];
 
@@ -2724,7 +2727,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       dsrBottlesCount = 0;
       phoneOrdersCount = 0;
       petBottlesCount = 0;
-
+      notifyListeners();
       String region = currentStaff!.staffRegion;
       String regionId = currentStaff!.staffRegionId;
 
@@ -2747,12 +2750,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             }
           }
 
-          buildingsCount = buildingDataList.length;
+
         } catch (e) {
-          // Error in buildings loop
+
         }
       } catch (e) {
-        // Error in buildings query
+
       }
 
       try {
@@ -2827,13 +2830,92 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
+  List<CustomerModel> buildingSettingsList = [];
+
+ // Building Settings......
+
+  Future<void> getBuildingSettings(String routeNumber) async {
+    try {
+      String region = currentStaff!.staffRegion;
+      String regionId = currentStaff!.staffRegionId;
+
+      QuerySnapshot buildingsSnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+
+      buildingSettingsList = buildingsSnapshot.docs
+          .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+   notifyListeners();
+    } catch (e) {
+      print('Error fetching buildings: $e');
+    }
+  }
+
+  // fetch salesMen...
+  String sectionASalesmanName = '';
+  String sectionBSalesmanName = '';
+
+  Future<void> getSalesmen() async {
+    try {
+      String regionId = currentStaff!.staffRegionId;
+      List<String> routeIds = currentStaff!.staffRouteId;
+      String routeId = routeIds.isNotEmpty ? routeIds[0] : '';
+
+      print("Querying with regionId: $regionId, routeId: $routeId");
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ROUTE_ID', arrayContains: routeId) // Fixed: using single routeId, not List
+          .where('ACTIVE_CUSTOMER', isEqualTo: 'YES')
+          .where('SECTION', whereIn: ['Section A', 'Section B']) // Fixed: correct section values
+          .get();
+
+      print("Query returned ${querySnapshot.docs.length} documents");
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
+
+        String section = data['SECTION'] ?? '';
+        String name = data['STAFF_NAME'] ?? '';
+
+        if (section == 'Section A' && sectionASalesmanName.isEmpty) {
+          sectionASalesmanName = name;
+          print("Set Section A: $name");
+        } else if (section == 'Section B' && sectionBSalesmanName.isEmpty) {
+          sectionBSalesmanName = name;
+          print("Set Section B: $name");
+        }
+
+        if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
+          break;
+        }
+      }
+
+      print("FINAL Section A: '$sectionASalesmanName'");
+      print("FINAL Section B: '$sectionBSalesmanName'");
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching salesman names: $e');
+      print('Stack trace: ${StackTrace.current}');
+    }
+  }
+
+
+
 
   /// fetch buildings and floors .......
 
-
   Map<String, bool> _expandedBuildings = {};
   Map<String, Map<String, bool>> _expandedFloors = {};
-
 
   bool isBuildingExpanded(String buildingName) {
     return _expandedBuildings[buildingName] ?? false;
@@ -2908,6 +2990,8 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       buildingNames = uniqueBuildingsMap.values.toList();
 
+      // for prograss bar count
+      buildingsCount = buildingNames.length;
 
       notifyListeners();
     } catch (e) {
@@ -3039,19 +3123,219 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       'STAFF_ROUTE': [selectedRoute],
       'STAFF_ROUTE_ID': [selectedRouteId],
     });
-  }
-  List<StaffDetailsClass> filteredExecutivesForRoute = [];
+}
+List<StaffDetailsClass> filteredExecutivesForRoute = [];
   DateTime? selectedDates;
   // Other existing properties (buildingsCount, progressBars, etc.)
 
-  // void setSelectedDate(DateTime date) {
-  //   selectedDates = DateTime(date.year, date.month, date.day); // Normalize to date only
-  //   filterExecutivesByDate();
-  //   notifyListeners();
-  // }
+  void setSelectedDate(DateTime date) {
+    selectedDates = DateTime(date.year, date.month, date.day); // Normalize to date only
+    // filterExecutivesByDate();
+    notifyListeners();
+  }
+  final DateFormat dateFormatter = DateFormat('yyyy-MM-dd'); //
+  void filterExecutivesByDate() {
+    print('Total executives in executivesForRoute: ${executivesForRoute.length}');
+    executivesForRoute.forEach((exec) {
+      print('Executive: ${exec.staffName}, addedDate: ${exec.addedDate}');
+    });
+
+    if (selectedDates == null) {
+      filteredExecutivesForRoute = executivesForRoute;
+    } else {
+      filteredExecutivesForRoute = executivesForRoute.where((executive) {
+        try {
+          if (executive.addedDate == null || executive.addedDate.isEmpty) {
+            print('Empty or null addedDate for executive ${executive.staffName}');
+            return false;
+          }
+          final executiveDate = dateFormatter.parse(executive.addedDate);
+          final normalizedExecutiveDate = DateTime(
+            executiveDate.year,
+            executiveDate.month,
+            executiveDate.day,
+          );
+          // Create normalizedSelectedDate with null-checked selectedDates
+          final normalizedSelectedDate = DateTime(
+            selectedDates!.year, // Use ! since we know selectedDates is non-null here
+            selectedDates!.month,
+            selectedDates!.day,
+          );
+          bool isMatch = normalizedExecutiveDate == normalizedSelectedDate;
+          if (isMatch) {
+            print('Match found for ${executive.staffName} on ${dateFormatter.format(normalizedExecutiveDate)}');
+          }
+          return isMatch;
+        } catch (e) {
+          print('Error parsing date for executive ${executive.staffName}: $e, addedDate: ${executive.addedDate}');
+          return false;
+        }
+      }).toList();
+      print('Filtered executives count: ${filteredExecutivesForRoute.length} for date ${dateFormatter.format(selectedDates!)}');
+    }
+    notifyListeners();
+  }
+  List<FOCCombinedModel> combinedList = [];
+
+  Future<void> fetchFOCData(String addedRegion) async {
+    try {
+      combinedList.clear();
+
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('ENQUIRIES')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData,
+          );
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      originalList = List.from(combinedList); // 🔥 Important
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+  }
+
+  String? _selectedRoute;
+
+  List<FOCCombinedModel> _filteredList = [];
+
+  List<FOCCombinedModel> get originalList =>
+      _selectedRoute == null ? combinedList : _filteredList;
+
+  set originalList(List<FOCCombinedModel> value) {
+    combinedList = value;
+    _filteredList = value;
+
+    notifyListeners();
+  }
+
+  void setSelectedRoutes(String? routeName) {
+    _selectedRoute = routeName;
+    if (routeName == null) {
+      _filteredList = combinedList;
+    } else {
+      _filteredList = combinedList
+          .where((item) => item.routeNumber == routeName)
+          .toList();
+    }
+    notifyListeners();
+  }
+  List<FOCCombinedModel> filteredData = [];
+  DateTime? fromDate;
+  DateTime? toDate;
+
+  void filterData() {
+    print("🚨 filterData() called");
+
+    // Ensure proper handling of null fromDate/toDate
+    List<FOCCombinedModel> tempFilteredData = combinedList.where((item) {
+      if (item.requestDate == null) {
+        print("❌ Request date is null for item: $item");
+        return false;
+      }
+
+      // Log the requestDate before parsing
+      print("Item requestDate: ${item.requestDate}");
+
+      DateTime? itemRequestDate;
+      try {
+        // Try parsing the request date to DateTime
+        itemRequestDate = DateFormat('dd/MM/yyyy').parse(item.requestDate!);
+        print("Successfully parsed item requestDate: $itemRequestDate");
+      } catch (e) {
+        print("❌ Failed to parse date: ${item.requestDate}");
+        return false;
+      }
+
+      // Create a DateTime object that only considers year, month, and day (ignores time part)
+      DateTime itemDate = DateTime(itemRequestDate.year, itemRequestDate.month, itemRequestDate.day);
+
+      // Print out item date
+      print('Item Date: $itemDate');
+
+      // Print out fromDate and toDate before comparison
+      print('From Date: $fromDate');
+      print('To Date: $toDate');
+
+      // Compare with fromDate if it's not null
+      if (fromDate != null) {
+        DateTime from = DateTime(fromDate!.year, fromDate!.month, fromDate!.day); // Ignore time
+        if (itemDate.isBefore(from)) {
+          print("❌ Item date $itemDate is before fromDate $from");
+          return false; // Only allow items that are on or after the fromDate
+        }
+      }
+
+      // Compare with toDate if it's not null
+      if (toDate != null) {
+        DateTime to = DateTime(toDate!.year, toDate!.month, toDate!.day); // Ignore time
+        if (itemDate.isAfter(to)) {
+          print("❌ Item date $itemDate is after toDate $to");
+          return false; // Only allow items that are on or before the toDate
+        }
+        // If item date is exactly the toDate, include it
+        if (itemDate.isAtSameMomentAs(to)) {
+          print("✅ Item date $itemDate is equal to toDate $to");
+          return true; // Item date matches the toDate
+        }
+      }
+
+      return true;
+    }).toList();
+
+    filteredData = tempFilteredData;
+
+    // // Update originalList to reflect filtered data
+    _filteredList = filteredData; // Update originalList to trigger UI update
+
+    // Notify listeners that data has been filtered
+    notifyListeners();
+
+    // Print out the filtered list length
+    print("✅ Filtered items count: ${filteredData.length}");
+  }
+
+
+
+
+
+
+
+
+
+
 
 
 }
+
 
 
 

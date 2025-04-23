@@ -1139,6 +1139,7 @@ class AdminProvider with ChangeNotifier {
       "BUILDING_STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "Admin",
       "ADDED_DATE": DateTime.now(),
+      "SECTION" : selectedSection
     };
 
     // Add to local list first for immediate UI update
@@ -1155,6 +1156,7 @@ class AdminProvider with ChangeNotifier {
         buildingStreetNameController.text,
         _selectedBuildingRoute,
         _selectedBuildingLocation,
+          ""
       ),
     );
 
@@ -1210,6 +1212,7 @@ class AdminProvider with ChangeNotifier {
           map["BUILDING_STREET_NAME"] ?? '',
           map["ROUTE"] ?? '',
           map["LOCATION"] ?? '',
+          map["SECTION"] ?? '',
         ));
       }
       notifyListeners();
@@ -1274,6 +1277,7 @@ class AdminProvider with ChangeNotifier {
           buildingStreetNameController.text,
           _selectedBuildingRoute,
           _selectedBuildingLocation,
+          ""
         );
       }
 
@@ -1401,7 +1405,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
       };
-      if (_selectedJobRole == "Sales Manager") {
+      if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
 
@@ -1620,7 +1624,7 @@ class AdminProvider with ChangeNotifier {
       _selectedJobRole = newJobRole;
       _showAllStaffJobrole = false;
       print("Updated Job Role: $_selectedJobRole");
-      showSectionDropdown = (newJobRole == "Sales Manager");
+      showSectionDropdown = (newJobRole == "Salesman");
       notifyListeners();
     }
   }
@@ -4655,6 +4659,7 @@ class AdminProvider with ChangeNotifier {
             data['STREET_NAME'] ?? '',
             data["ROUTE"] ?? '',
             data["LOCATION"] ?? '',
+            data["SECTION"] ?? '',
           ));
         }
         _filterBuildings();

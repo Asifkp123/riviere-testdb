@@ -298,7 +298,6 @@ class AllCustomersScreen extends StatelessWidget {
           ),
           Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context15,salesExPro,mainPro,child) {
-              print("sxjjjjjjjjjj: "+salesExPro.searchAllCustomersList.length.toString());
               return salesExPro.isLoadingCustomers?
                 Image.asset('assets/loading.gif', scale: 4.5,):
                 salesExPro.searchAllCustomersList.isEmpty?SizedBox(
@@ -327,7 +326,7 @@ class AllCustomersScreen extends StatelessWidget {
                     onTap: () {
                       mainPro.toggleDismiss();
                       salesExPro.clearPickUpControllers();
-                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                      salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
                           callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
                         } else {

@@ -487,7 +487,6 @@ for(var element in filterSalesByCardList){
     try {
       // Start loading state
       notifyCashPaymentsLoader(true);
-
       // Clear lists at beginning of function
       filterSalesByCashList.clear();
       salesByCashList.clear();
@@ -597,7 +596,6 @@ int totalCardPaymentsCount=0;
       salesByCardList.clear();
       totalCardPayments = 0;
       totalCardPaymentsCount = 0;
-
       // Get total card payment amount
       final salesAmount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)

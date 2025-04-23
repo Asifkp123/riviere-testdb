@@ -223,7 +223,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text_Widget(
-                                text: 'Pending',
+                                text: item.transferStatus,
                                 fontSize: font14,
                                 fontweight: wt500,
                                 color: red30000,

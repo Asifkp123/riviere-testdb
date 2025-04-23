@@ -33,6 +33,7 @@ class NavBarScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("userid "+userId);
     final List<Widget> _pages = [
       HomeScreen_Driver(
         userName: userName,

@@ -200,7 +200,7 @@ class SalesmanFollowupList extends StatelessWidget {
                     onTap: () {
                       salesExPro.clearPickUpControllers();
                       mainPro.toggleDismiss();
-                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                      salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                         } else {
@@ -242,7 +242,7 @@ class SalesmanFollowupList extends StatelessWidget {
                       onTap: () {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                           } else {

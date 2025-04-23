@@ -180,7 +180,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
             ],
           ),
           CustomerCardWidgetForSalesManager(
-            showContactButtons: true,
+            showContactButtons: true,roomNumber: customerType,
           ),
           sizedBoxHT8,
           Row(

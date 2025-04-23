@@ -1,7 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-class SaleReportScreenProvider_Driver with ChangeNotifier {
+class SaleReportScreenProviderForDriver with ChangeNotifier {
   String _selectedCategory = "Dashboard"; // Default value
+  final FirebaseFirestore db = FirebaseFirestore.instance;
 
   String get selectedCategory => _selectedCategory;
 
@@ -24,4 +27,20 @@ class SaleReportScreenProvider_Driver with ChangeNotifier {
     _isExpandedList[index] = !_isExpandedList[index];
     notifyListeners();
   }
+
+  TextEditingController dashboardDateCt = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+
+  setSalesDashboardDateDefault(){
+    dashboardDateCt = TextEditingController(
+      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+    notifyListeners();
+  }
+  setDashboardDate(DateTime date){
+    dashboardDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+
+
 }
