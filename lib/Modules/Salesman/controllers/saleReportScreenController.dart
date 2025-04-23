@@ -448,7 +448,6 @@ for(var element in filterSalesByCardList){
       notifyListeners();
     } catch (e) {
       productReportIsLoading = false;
-      errorMessage = "Error fetching product counts: ${e.toString()}";
       notifyListeners();
     }
   }

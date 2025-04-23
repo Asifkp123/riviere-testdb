@@ -2140,6 +2140,133 @@ String excessToDate="";
     excessFromDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+///  product wise sales report
+  num fiveGallonBottleCountForSm = 0;
+  List<ProductDetail> productReportPetBottlesForSm = [];
+  List<ProductDetail> productReportAccessoriesForSm = [];
+  bool productReportIsLoadingForSm = false;
+
+  Future<void> fetchProductSalesReportForSm({
+    required String regionId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      productReportIsLoadingForSm = true;
+      productReportPetBottlesForSm.clear();
+      productReportAccessoriesForSm.clear();
+      fiveGallonBottleCountForSm = 0;
+      notifyListeners();
+
+      // Fetch all products first
+      QuerySnapshot productCategories = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .get();
+
+      Map<String, List<Map<String, dynamic>>> productsByCategory = {
+        'Pet Bottles': [],
+        'Accessories': []
+      };
+
+      // Initialize maps with all products set to count 0
+      Map<String, ProductDetail> petBottlesMap = {};
+      Map<String, ProductDetail> accessoriesMap = {};
+
+      // Populate products with initial count of 0
+      for (var doc in productCategories.docs) {
+        String categoryName = doc['PRODUCT_CATEGORY_NAME'];
+        var productDetail = ProductDetail(
+          productName: doc['PRODUCT_NAME'],
+          productId: doc['PRODUCT_ID'],
+          imageUrl: doc['PRODUCT_IMAGE'] ?? '',
+          count: 0,
+        );
+
+        if (categoryName == 'Pet Bottles') {
+          petBottlesMap[doc['PRODUCT_ID']] = productDetail;
+        } else if (categoryName == 'Accessories') {
+          accessoriesMap[doc['PRODUCT_ID']] = productDetail;
+        }
+
+        productsByCategory[categoryName]?.add({
+          'productName': doc['PRODUCT_NAME'],
+          'productId': doc['PRODUCT_ID'],
+          'imageUrl': doc['PRODUCT_IMAGE'] ?? '',
+        });
+      }
+
+      // Fetch bills
+      QuerySnapshot billSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      // Process bills if they exist
+      if (billSnapshot.docs.isNotEmpty) {
+        for (var billDoc in billSnapshot.docs) {
+          Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
+
+          if (billData.containsKey("FIVE_GALLON_BOTTLE")) {
+            fiveGallonBottleCountForSm += (billData["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0).toInt();
+          }
+
+          if (billData.containsKey("PRODUCTS")) {
+            Map<String, dynamic> productsData = billData["PRODUCTS"];
+
+            // Update Pet Bottles counts
+            for (var product in productsByCategory['Pet Bottles']!) {
+              final productName = product['productName'];
+              final productCount = productsData.containsKey(productName)
+                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
+                  : 0;
+
+              if (productCount > 0) {
+                final existing = petBottlesMap[product['productId']]!;
+                petBottlesMap[product['productId']] = ProductDetail(
+                  productName: productName,
+                  productId: product['productId'],
+                  imageUrl: product['imageUrl'],
+                  count: (existing.count + productCount).toInt(),
+                );
+              }
+            }
+
+            // Update Accessories counts
+            for (var product in productsByCategory['Accessories']!) {
+              final productName = product['productName'];
+              final productCount = productsData.containsKey(productName)
+                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
+                  : 0;
+
+              if (productCount > 0) {
+                final existing = accessoriesMap[product['productId']]!;
+                accessoriesMap[product['productId']] = ProductDetail(
+                  productName: productName,
+                  productId: product['productId'],
+                  imageUrl: product['imageUrl'],
+                  count: (existing.count + productCount).toInt(),
+                );
+              }
+            }
+          }
+        }
+      }
+
+      // Add all products to the result lists, even those with zero counts
+      productReportPetBottlesForSm.addAll(petBottlesMap.values);
+      productReportAccessoriesForSm.addAll(accessoriesMap.values);
+
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    } catch (e) {
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    }
+  }
 
   Future<Map<String, String?>> getUserData() async {
     final prefs = await SharedPreferences.getInstance();

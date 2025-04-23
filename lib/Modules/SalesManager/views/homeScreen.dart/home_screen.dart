@@ -946,7 +946,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   Expanded(
                     child: InkWell(
                       onTap: () {
-                        callNext(ProductWiseSalesReportScreen(), context);
+                        callNext(ProductWiseSalesReportScreenForSalesManager(), context);
                       },
                       child: Container(
                         width: width / 2.3,

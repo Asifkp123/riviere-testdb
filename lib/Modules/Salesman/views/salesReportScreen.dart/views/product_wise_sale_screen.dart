@@ -84,7 +84,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
                       children: [
                         sizedBoxHT10,
                         Padding(
-                            padding: EdgeInsets.only(left: 10),
+                            padding: const EdgeInsets.only(left: 10),
                             child: Text_Widget(
                               text: 'Five Gallon Bottle',
                               fontSize: font13,
