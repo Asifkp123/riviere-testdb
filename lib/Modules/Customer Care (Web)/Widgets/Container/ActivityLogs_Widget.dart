@@ -31,6 +31,7 @@ class ActivityLogs_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<ActivityLogsProvider>(
       builder: (context, value, child) {
+        print(value.activityLogsList.length.toString()+"asdasdasdasd");
         // Filter activity logs for "Phone Order" and "Complaint - Service"
         final phoneOrderLogs = value.activityLogsList
             .where((log) => log.callType == "PHONEORDER")

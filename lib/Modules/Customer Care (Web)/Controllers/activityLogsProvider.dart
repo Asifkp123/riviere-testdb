@@ -13,7 +13,6 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 class ActivityLogsProvider with ChangeNotifier {
 
   ActivityLogsProvider(){
-  applyInitalActivityLogs("");
   _generateDateRangesForCurrentMonth();
   getRegionsForAdmin();
   fetchActivityRegions();
@@ -359,16 +358,14 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
 
-
+String selectedCustomerID="";
+String selectedCustomerRegion="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
     print("fromDate: $fromDate");
     print("toDate: $toDate");
     print("selectedRegion: $selectedRegion");
     print("selectedRoute: $selectedRoute");
-    final prefs = await SharedPreferences.getInstance();
-
-    String userID = prefs.getString('id') ?? 'Unknown';
 
     isLoadingFetchactivityLogs = true;
     notifyListeners();
@@ -378,8 +375,13 @@ class ActivityLogsProvider with ChangeNotifier {
       Query<Map<String, dynamic>> collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS");
 
   if (callType != "") {
-   print(callType+"asdasdasdaaaaaaaaaaaaaaaaaa");
    collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
+  }
+
+  if (selectedCustomerID != "") {
+    print("customer id indd");
+    print(selectedCustomerID);
+   collectionRef = collectionRef.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
   }
 
 
@@ -391,7 +393,6 @@ class ActivityLogsProvider with ChangeNotifier {
           arrayContainsAny: [searchText],
         );
       }
-      print(activityLogsSearchController.text+"awswsqwqqwq");
 
       // Apply date range filters if they exist
       if (fromDate != null) {

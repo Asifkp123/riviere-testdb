@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 import '../../../Constants/fontSize.dart';
@@ -126,13 +127,12 @@ class _CallBackScreenState extends State<CallBackScreen> {
                       child: ElevatedButton(
                         onPressed:() {
 
-                          if (provider.selectedAgent != null) {
                             provider.addCustomerMessageToFirestore(
                               customerId: widget.customer,
                               context: context,
                               from: "ToAll"
                             );
-                          }
+                            finish(context);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
@@ -160,6 +160,7 @@ class _CallBackScreenState extends State<CallBackScreen> {
                             selectedAgentID: provider.selectedAgent!.agentID
 
                           );
+                          finish(context);
 
                       },
                       style: ElevatedButton.styleFrom(
