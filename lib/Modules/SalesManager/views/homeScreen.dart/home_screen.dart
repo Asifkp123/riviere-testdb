@@ -1020,7 +1020,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text("10",
+                                    Text(salesManagerPro.countFOC,
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -1049,48 +1049,54 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(Newenquerydetailscreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.3,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 11),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/person.png",
-                              scale: 2.8,
-                              color: blue3F9D,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer<SalesManagerMainProvider>(
+                        builder: (context,salesManagerPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            print("ggghghhggh");
+                              salesManagerPro.fetchEnquiries(addedRegion);
+                            callNext(Newenquerydetailscreen(addedRegion: addedRegion,), context);
+                          },
+                          child: Container(
+                            width: width / 2.3,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("280",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("New Enquiries",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/person.png",
+                                  scale: 2.8,
+                                  color: blue3F9D,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(salesManagerPro.countString,
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("New Enquiries",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                   SizedBox(

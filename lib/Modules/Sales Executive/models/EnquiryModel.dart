@@ -25,6 +25,16 @@ class EnquiryModel {
   double customerPrice;
   DateTime enquiryDate;
   DateTime followUpDate;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String salesman;
+  String salesexecutive;
+  String customerlat;
+  String customerlong;
 
 
 
@@ -49,6 +59,16 @@ class EnquiryModel {
       this.customerPrice,
       this.enquiryDate,
       this.followUpDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.salesman,
+      this.salesexecutive,
+      this.customerlat,
+      this.customerlong,
       );
 
   // Dummy Data Constructor
@@ -74,6 +94,17 @@ class EnquiryModel {
       10.0,
       DateTime.now(),
       DateTime.now().add(const Duration(days: 7)),
+      "+4444444443"
+     "MONDAY",
+      "abc@gmail.com",
+      "Dubai",
+      "tfdfdf",
+      "hgggggg",
+      "hgggggg",
+      "testtt",
+      "tesdd1",
+      '2.43333333',
+      '3.555555'
     );
   }
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
@@ -97,7 +128,17 @@ class EnquiryModel {
       order.fiveGallonBottle,       // requiredBottles
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.orderByDate,            // enquiryDate
-      order.orderByDate.add(const Duration(days: 7)), // followUpDate
+      order.orderByDate.add(const Duration(days: 7)),
+        order.whatsappNumber,
+      order.serviceDay,
+      order.email,
+      order.location,
+      order.street,
+      order.road,
+      order.salesman,
+      order.salesexecutive,// followUpDate
+      order.customerlat,// followUpDate
+      order.customerlong// followUpDate
     );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
@@ -121,7 +162,16 @@ class EnquiryModel {
      order.dsrBottle.toInt(),       // requiredBottles
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.addedDate,            // enquiryDate
-    DateTime.now().add(const Duration(days: 7)), // followUpDate
+    DateTime.now().add(const Duration(days: 7)), order.whatsappNumber,
+        order.serviceDay,
+        order.email,
+        order.location,
+        order.street,
+        order.road,
+        order.salesman,
+        order.salesexecutive,
+      order.customerlat,// followUpDate
+      order.customerlong// followUpDate
     );
   }
   factory EnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
@@ -145,7 +195,17 @@ class EnquiryModel {
       0,                             // requiredBottles (default, adjust if needed)
       0.0,                           // customerPrice (default, adjust if needed)
       DateTime.now(),                 // enquiryDate (default to current date)
-      DateTime.now().add(const Duration(days: 7)), // followUpDate (default to 7 days later)
+      DateTime.now().add(const Duration(days: 7)),
+        order.customerWhatsappNumber??"",
+        order.customerDeliveryDate??"",
+        order.customerEmail??"",
+        order.customerLocation??"",
+        order.customerStreetName??"",
+        order.customerMainRoad??"",
+        order.addedBy??"",
+        order.addedBy??"",// followUpDate (default to 7 days later)
+        order.customerLatitude?.toString() ?? "", // followUpDate
+        order.customerLongitude?.toString() ?? "",
     );
   }
 
@@ -174,6 +234,16 @@ class EnquiryModel {
       (map["CUSTOMER_PRICE"] ?? 0.0).toDouble(),
       (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+      map["WHATSAPP_NUMBER"]??"",
+      map["DELIVERY_DAY"]??"",
+      map["EMAIL_ID"]??"",
+      map["LOCATION"]??"",
+      map["STREET_NAME"]??"",
+      map["MAIN_ROAD"]??"",
+      map["ADDED_BY_NAME"]??"",
+      "",
+      map["LATITUDE"]??"",
+      map["LONGITUDE"]??"",
     );
   }
   // Convert the model to a Map (for Firestore)

@@ -99,7 +99,8 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                 onTap: (index) {
 
                   if (index == 0) {
-                    //
+                    sale.fetchEnquiries(salesmanRegion);
+                    sale.fetchFOCData(salesmanRegion);
                   } else if (index == 1) {
                    //
                   } else if (index == 2) {
