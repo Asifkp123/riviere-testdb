@@ -22,6 +22,7 @@ class EnquiryModel {
   String roomNumber;
   String floor;
   int requiredBottles;
+  int dsrBottles;
   double customerPrice;
   DateTime enquiryDate;
   DateTime followUpDate;
@@ -46,6 +47,7 @@ class EnquiryModel {
       this.roomNumber,
       this.floor,
       this.requiredBottles,
+      this.dsrBottles,
       this.customerPrice,
       this.enquiryDate,
       this.followUpDate,
@@ -71,6 +73,7 @@ class EnquiryModel {
       "201",
       "2",
       5,
+      5,
       10.0,
       DateTime.now(),
       DateTime.now().add(const Duration(days: 7)),
@@ -94,6 +97,7 @@ class EnquiryModel {
       "",                 // followUpStatus (default)
       order.roomNumber,             // roomNumber
       order.floor,                  // floor
+      order.fiveGallonBottle,       // requiredBottles
       order.fiveGallonBottle,       // requiredBottles
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.orderByDate,            // enquiryDate
@@ -119,6 +123,7 @@ class EnquiryModel {
       order.roomNumber,             // roomNumber
       order.floor,                  // floor
      order.dsrBottle.toInt(),       // requiredBottles
+     order.dsrBottle.toInt(),       // requiredBottles
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.addedDate,            // enquiryDate
     DateTime.now().add(const Duration(days: 7)), // followUpDate
@@ -142,6 +147,7 @@ class EnquiryModel {
       "",                            // followUpStatus (default)
       order.customerRoomNumber ?? '',   // roomNumber
       order.customerFloorNumber ?? '',  // floor
+      0,                             // requiredBottles (default, adjust if needed)
       0,                             // requiredBottles (default, adjust if needed)
       0.0,                           // customerPrice (default, adjust if needed)
       DateTime.now(),                 // enquiryDate (default to current date)
@@ -171,6 +177,7 @@ class EnquiryModel {
       map["ROOM_NUMBER"] ?? "",
       map["FLOOR"] ?? "",
       (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
+      (map["DSR_BOTTLES"] ?? 0).toInt(),
       (map["CUSTOMER_PRICE"] ?? 0.0).toDouble(),
       (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -196,6 +203,7 @@ class EnquiryModel {
       "ROOM_NUMBER": roomNumber,
       "FLOOR": floor,
       "REQUIRED_BOTTLES": requiredBottles,
+      "DSR_BOTTLES": dsrBottles,
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOWUP_DATE": followUpDate,

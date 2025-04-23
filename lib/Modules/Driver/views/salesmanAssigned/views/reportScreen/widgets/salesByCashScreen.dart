@@ -14,8 +14,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Salesman/widgets/salseByCashDatePicker.dart';
 
-class SalesByCashScreen extends StatelessWidget {
-  const SalesByCashScreen({super.key});
+class SalesByCashScreenForDriver extends StatelessWidget {
+  String userId;
+   SalesByCashScreenForDriver({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {

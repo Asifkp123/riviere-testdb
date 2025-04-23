@@ -298,7 +298,6 @@ class AllCustomersScreen extends StatelessWidget {
           ),
           Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context15,salesExPro,mainPro,child) {
-              print("sxjjjjjjjjjj: "+salesExPro.searchAllCustomersList.length.toString());
               return salesExPro.isLoadingCustomers?
                 Image.asset('assets/loading.gif', scale: 4.5,):
                 salesExPro.searchAllCustomersList.isEmpty?SizedBox(

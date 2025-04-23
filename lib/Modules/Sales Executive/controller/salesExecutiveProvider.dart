@@ -1035,6 +1035,7 @@ if(addedType=="Continue"){
         enquiryCustomerRoomNumberCt.text,
         enquiryCustomerFloorCt.text,
         enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
+        enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
         enquiryFollowUpDate
@@ -1105,7 +1106,7 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
-      customerMap["ADDED_BY_ID"]=userId;
+      customerMap["ADDED_BY_ID"]="";//its not show in referrals
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
       customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
@@ -1154,7 +1155,7 @@ if(fromWhere == "NEW"){
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
-      customerMap["RECENTLY_ADDED"]="YES";
+      customerMap["RECENTLY_ADDED"]="NO";
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  '+customerId);
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
@@ -1492,6 +1493,7 @@ if(fromWhere == "NEW"){
         "NOT_VIEWED",
         enquiryCustomerRoomNumberCt.text,
         enquiryCustomerFloorCt.text,
+        int.parse(enquiryCustomerRequiredBottleCt.text),
         int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
@@ -1831,8 +1833,7 @@ if(fromWhere == "NEW"){
 
     notifyListeners();
   }
-  addEnquiryExistingCustomer(String key,String customerId,BuildContext context) async {
-    print("enteeehddhdhhdhdh");
+  addExistingCustomerProducts(String key,String customerId,BuildContext context) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
     String newCode = key.replaceFirst("EN", "");
@@ -2581,6 +2582,7 @@ homeListLoaderOn(){
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
             bottleCount,
+          map["DSR_BOTTLES"] ?? 0,
           map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate
@@ -2827,7 +2829,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["FOLLOWUP_STATUS"] ?? '',
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
-            map["REQUIRED_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
         ));
       }
@@ -2973,7 +2976,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["FOLLOWUP_STATUS"] ?? '',
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
-          map["REQUIRED_BOTTLES"] ?? 0,
+          map["DSR_BOTTLES"] ?? 0,
+          map["DSR_BOTTLES"] ?? 0,
           map["CUSTOMER_PRICE"] ?? 0,
           enquiryDate,
           followUpDate
