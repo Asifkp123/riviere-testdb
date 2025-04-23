@@ -2178,20 +2178,17 @@ String excessToDate="";
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
   bool productReportIsLoadingForSm = false;
-double totalProductSaleAmount=0;
   Future<void> fetchProductSalesReportForSm({
     required String regionId,
     required DateTime startDate,
     required DateTime endDate,
   }) async {
     try {
-      totalProductSaleAmount = 0;
       productReportIsLoadingForSm = true;
       productReportPetBottlesForSm.clear();
       productReportAccessoriesForSm.clear();
       fiveGallonBottleCountForSm = 0;
       notifyListeners();
-
       // Fetch product categories
       final productCategories = await db
           .collection("PRODUCTS")
@@ -2241,7 +2238,7 @@ double totalProductSaleAmount=0;
 
       if (billSnapshot.docs.isNotEmpty) {
         for (var bill in billSnapshot.docs) {
-          final billData = bill.data() as Map<String, dynamic>;
+          final billData = bill.data();
 
           // 5 Gallon Bottles
           final bottleData = billData["FIVE_GALLON_BOTTLE"];
@@ -2291,13 +2288,6 @@ double totalProductSaleAmount=0;
       }
       productReportPetBottlesForSm.addAll(petBottlesMap.values);
       productReportAccessoriesForSm.addAll(accessoriesMap.values);
-
-      final petBottleTotal = productReportPetBottlesForSm.fold<double>(
-          0.0, (total, item) => total + item.productTotal);
-      final accessoriesTotal = productReportAccessoriesForSm.fold<double>(
-          0.0, (total, item) => total + item.productTotal);
-      totalProductSaleAmount = petBottleTotal + accessoriesTotal + (fiveGallonBottleCountForSm * 6.5);
-
       productReportIsLoadingForSm = false;
       notifyListeners();
     } catch (e) {
@@ -2306,8 +2296,46 @@ double totalProductSaleAmount=0;
       debugPrint("Error in fetchProductSalesReportForSm: $e");
     }
   }
+  double totalProductSaleAmount=0;
 
+   productWiseSalesTotalAmount(String regionId, DateTime startDate, DateTime endDate) async {
+     totalProductSaleAmount = 0.0;
 
+    final billSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    if (billSnapshot.docs.isEmpty) return totalProductSaleAmount;
+    totalProductSaleAmount = billSnapshot.docs.fold(0.0, (total, bill) {
+      final billData = bill.data();
+      double billTotal = 0.0;
+      final bottleData = billData["FIVE_GALLON_BOTTLE"];
+      if (bottleData is Map<String, dynamic>) {
+        int bottleCount = (bottleData["TOTAL_COUNT"] ?? 0) is int
+            ? bottleData["TOTAL_COUNT"]
+            : (bottleData["TOTAL_COUNT"] ?? 0).toInt();
+        billTotal += bottleCount * 6.5;
+      }
+      final productData = billData["PRODUCTS"];
+      if (productData is Map<String, dynamic>) {
+        productData.forEach((productName, info) {
+          final int quantity = (info['QUANTITY'] ?? 0).toInt();
+          final String plan = info['PLAN'] ?? '';
+          final double price = (info['PRICE'] ?? 0).toDouble();
+          bool isPetBottle = productName.contains('Pet Bottles') || productName.contains('Pet Bottles');
+          if (quantity > 0 && (plan == 'Sale' || (isPetBottle && plan == 'Facility'))) {
+            billTotal += quantity * price;
+          }
+        });
+      }
+      return total + billTotal;
+    });
+    print("dkmsjnjcni $totalProductSaleAmount");
+    notifyListeners();
+  }
   Future<Map<String, String?>> getUserData() async {
     final prefs = await SharedPreferences.getInstance();
 

@@ -954,6 +954,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             smMainPro.setSalesReportFromDate(day);
                             smMainPro.setSalesReportToDate(day);
                             smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: firstDate, endDate: endDate);
+                            smMainPro.productWiseSalesTotalAmount('1743744545116000',firstDate, endDate);
                             callNext(ProductWiseSalesReportScreenForSalesManager(), context);
                           },
                           child: Container(
@@ -982,7 +983,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                             style: GoogleFonts.inter(
                                               color: black1111,
                                               fontWeight: FontWeight.w600,
-                                              fontSize: 16,
+                                              fontSize: 15,
                                             ));
                                       }
                                     ),
