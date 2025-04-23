@@ -2748,12 +2748,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             }
           }
 
-          // buildingsCount = buildingDataList.length;
+
         } catch (e) {
-          // Error in buildings loop
+
         }
       } catch (e) {
-        // Error in buildings query
+
       }
 
       try {
@@ -2830,7 +2830,8 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
   List<CustomerModel> buildingSettingsList = [];
 
-// Method to fetch building settings
+ // Building Settings......
+
   Future<void> getBuildingSettings(String routeNumber) async {
     try {
       String region = currentStaff!.staffRegion;
@@ -2843,7 +2844,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
-      // Clear existing data and add new data
+
       buildingSettingsList = buildingsSnapshot.docs
           .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
@@ -2851,6 +2852,58 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
    notifyListeners();
     } catch (e) {
       print('Error fetching buildings: $e');
+    }
+  }
+
+  // fetch salesMen...
+  String sectionASalesmanName = '';
+  String sectionBSalesmanName = '';
+
+  Future<void> getSalesmen() async {
+    try {
+      String regionId = currentStaff!.staffRegionId;
+      List<String> routeIds = currentStaff!.staffRouteId;
+      String routeId = routeIds.isNotEmpty ? routeIds[0] : '';
+
+      print("Querying with regionId: $regionId, routeId: $routeId");
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ROUTE_ID', arrayContains: routeId) // Fixed: using single routeId, not List
+          .where('ACTIVE_CUSTOMER', isEqualTo: 'YES')
+          .where('SECTION', whereIn: ['Section A', 'Section B']) // Fixed: correct section values
+          .get();
+
+      print("Query returned ${querySnapshot.docs.length} documents");
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
+
+        String section = data['SECTION'] ?? '';
+        String name = data['STAFF_NAME'] ?? '';
+
+        if (section == 'Section A' && sectionASalesmanName.isEmpty) {
+          sectionASalesmanName = name;
+          print("Set Section A: $name");
+        } else if (section == 'Section B' && sectionBSalesmanName.isEmpty) {
+          sectionBSalesmanName = name;
+          print("Set Section B: $name");
+        }
+
+        if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
+          break;
+        }
+      }
+
+      print("FINAL Section A: '$sectionASalesmanName'");
+      print("FINAL Section B: '$sectionBSalesmanName'");
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching salesman names: $e');
+      print('Stack trace: ${StackTrace.current}');
     }
   }
 

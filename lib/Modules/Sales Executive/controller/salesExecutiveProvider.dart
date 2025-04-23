@@ -4138,7 +4138,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     print("Executing batch write operations...");
     await batch.commit();
     print("Batch operations completed successfully!");
-
+    await fetchStockTransfer(userRegionId!);
     _clearControllers();
     isLoadingStock = false;
     notifyListeners();
