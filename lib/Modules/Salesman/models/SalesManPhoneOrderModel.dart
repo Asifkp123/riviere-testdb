@@ -24,6 +24,16 @@ double customerPrice;
 String cancelReason;
 String cancelType;
 DateTime dateTime;
+String whatsappNumber;
+String serviceDay;
+String email;
+String location;
+String street;
+String road;
+String salesman;
+String salesexecutive;
+String customerlat;
+String customerlong;
 SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
     this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
     this.regionId,this.buildingName,
@@ -40,5 +50,15 @@ SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
     this.cancelReason,
     this.cancelType,
     this.dateTime,
+    this.whatsappNumber,
+    this.serviceDay,
+    this.email,
+    this.location,
+    this.street,
+    this.road,
+    this.salesman,
+    this.salesexecutive,
+    this.customerlat,
+    this.customerlong,
     );
 }

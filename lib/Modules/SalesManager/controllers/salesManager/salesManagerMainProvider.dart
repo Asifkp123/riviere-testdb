@@ -849,7 +849,15 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["DSR_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
-            followUpDate,
+            followUpDate,  map["WHATSAPP_NUMBER"]??"",
+            map["DELIVERY_DAY"]??"",
+            map["EMAIL_ID"]??"",
+            map["LOCATION"]??"",
+            map["STREET_NAME"]??"",
+            map["MAIN_ROAD"]??"",
+            map["ADDED_BY_NAME"]??"",
+            "", map["LATITUDE"]??"",
+            map["LONGITUDE"]??"",
 
           ));
         }
@@ -1930,7 +1938,16 @@ fetchCancelledDsr(DateTime startDate,DateTime endDate,String regionId) async {
           map["CUSTOMER_ID"]??'',
           map["CUSTOMER_NAME"]??'',
           map["CUSTOMER_PHONE"]??'',
-          addedDate));
+          addedDate,
+        map["WHATSAPP_NUMBER"]??"",
+        map["DELIVERY_DAY"]??"",
+        map["EMAIL_ID"]??"",
+        map["LOCATION"]??"",
+        map["STREET_NAME"]??"",
+        map["MAIN_ROAD"]??"",
+        map["ADDED_BY_NAME"]??"",
+        "", map["LATITUDE"]??"",
+        map["LONGITUDE"]??"",));
 
     }
     notifyListeners();
@@ -3326,6 +3343,11 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     notifyListeners();
   }
   List<FOCCombinedModel> combinedList = [];
+  String countFOC = "";
+
+  int getFOCCount() {
+    return originalList.length; // This directly returns the count of enquiries
+  }
 
   Future<void> fetchFOCData(String addedRegion) async {
     try {
@@ -3368,6 +3390,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
       originalList = List.from(combinedList); // 🔥 Important
       notifyListeners();
+      countFOC = getFOCCount().toString();
+
+      // Print the count
+      print("Total FOC: $countFOC");
     } catch (e) {
       print("Error fetching data: $e");
     }
@@ -3472,6 +3498,76 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     // Print out the filtered list length
     print("✅ Filtered items count: ${filteredData.length}");
   }
+
+  List<EnquiryModel> filteredEnquirySM = [];
+  List<EnquiryModel> enquirySM = [];
+  String countString = "";
+
+  int getEnquiryCount() {
+    return filteredEnquirySM.length; // This directly returns the count of enquiries
+  }
+  bool isEnquiryLoading=false;
+  Future<void> fetchEnquiries(String regionId) async {
+    isEnquiryLoading = true;
+    notifyListeners();
+    filteredEnquirySM.clear();
+    enquirySM.clear();
+
+
+    QuerySnapshot querySnapshot = await db
+        .collection("ENQUIRIES")
+        .where("REGION", isEqualTo: regionId)
+        .get();
+
+    for (var doc in querySnapshot.docs) {
+      var map = doc.data() as Map<String, dynamic>;
+
+      enquirySM.add(EnquiryModel(
+        doc.id,
+        map["CUSTOMER_CATEGORY"] ?? "",
+        map["BUILDING_NAME"] ?? "",
+        map["BUILDING_ID"] ?? "",
+        map["CUSTOMER_NAME"] ?? "",
+        map["CUSTOMER_PHONE"] ?? "",
+        map["CUSTOMER_ID"] ?? "",
+        map["ROUTE_NUMBER"] ?? "",
+        map["BUILDING_NUMBER"] ?? "",
+        map["DND_STATUS"] ?? "",
+        map["RECENTLY_ADDED"] ?? "",
+        map["VACATION_STATUS"] ?? "",
+        map["ENQUIRY_STATUS"] ?? "",
+        map["FOLLOWUP_STATUS"] ?? "",
+        map["ROOM_NUMBER"] ?? "",
+        map["FLOOR"] ?? "",
+        map["DSR_BOTTLES"] ?? 0,
+        map["REQUIRED_BOTTLES"] ?? 0,
+        map["CUSTOMER_PRICE"] ?? 0,
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        map["WHATSAPP_NUMBER"] ?? "",
+        map["DELIVERY_DAY"] ?? "",
+        map["EMAIL_ID"] ?? "",
+        map["LOCATION"] ?? "",
+        map["STREET_NAME"] ?? "",
+        map["MAIN_ROAD"] ?? "",
+        map["ADDED_BY_NAME"] ?? "",
+        "", // Reserved field
+        map["LATITUDE"]?.toString() ?? "",
+        map["LONGITUDE"]?.toString() ?? "",
+      ));
+    }
+
+    filteredEnquirySM = List.from(enquirySM);
+    isEnquiryLoading=false;
+    notifyListeners();
+
+    // Update countString directly after fetching enquiries
+    countString = getEnquiryCount().toString();
+
+    // Print the count
+    print("Total enquiries: $countString");
+  }
+
 
 
 

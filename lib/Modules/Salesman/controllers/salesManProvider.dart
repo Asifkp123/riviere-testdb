@@ -576,7 +576,17 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["FLOOR"] ?? '',
               map["REQUIRED_BOTTLES"] ?? 0,
               map["DSR_BOTTLES"] ?? 0,
-              map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
+              map["CUSTOMER_PRICE"] ?? 0,
+            enquiryDate,followUpDate,
+            map["WHATSAPP_NUMBER"]??"",
+            map["DELIVERY_DAY"]??"",
+            map["EMAIL_ID"]??"",
+            map["LOCATION"]??"",
+            map["STREET_NAME"]??"",
+            map["MAIN_ROAD"]??"",
+            map["ADDED_BY_NAME"]??"",
+            "", map["LATITUDE"]??"",
+            map["LONGITUDE"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -1050,7 +1060,16 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map['FIVE_GALLON_BOTTLE']??0,
         map["CUSTOMER_PRICE"]??0,
         map["REASON"]??'',
-        map["CANCELLATION_TYPE"]??'',dateTime
+        map["CANCELLATION_TYPE"]??'',dateTime,
+        map["WHATSAPP_NUMBER"]??"",
+        map["DELIVERY_DAY"]??"",
+        map["EMAIL_ID"]??"",
+        map["LOCATION"]??"",
+        map["STREET_NAME"]??"",
+        map["MAIN_ROAD"]??"",
+        map["ADDED_BY_NAME"]??"",
+        "", map["LATITUDE"]??"",
+        map["LONGITUDE"]??"",
       ));
     }
     filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
