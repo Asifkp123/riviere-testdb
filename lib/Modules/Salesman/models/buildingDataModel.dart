@@ -158,7 +158,7 @@ class Floor {
 
   /// Calculate total bottles on this floor.
   int get totalBottles =>
-      enquiries.fold(0, (sum, enquiry) => sum + enquiry.requiredBottles);
+      enquiries.fold(0, (sum, enquiry) => sum + enquiry.dsrBottles);
 
   // Copy the Floor with optionally modified properties.
   Floor copyWith({

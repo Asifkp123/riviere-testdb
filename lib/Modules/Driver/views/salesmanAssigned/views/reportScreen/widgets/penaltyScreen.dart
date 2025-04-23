@@ -71,7 +71,7 @@ class ShortageCompansationScreen extends StatelessWidget {
                 countData: '10',
                 textColor: redF0000),
             sizedBoxHT10,
-            Consumer<SaleReportScreenProvider_Driver>(
+            Consumer<SaleReportScreenProviderForDriver>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 6,

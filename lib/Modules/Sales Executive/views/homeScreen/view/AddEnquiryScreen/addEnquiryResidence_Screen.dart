@@ -971,7 +971,7 @@ const SizedBox(height: 10,),
                                     'Continue',
                                     fromWhere,
                                   );
-                                  value3.addEnquiryExistingCustomer(key,customerId,context);
+                                  value3.addExistingCustomerProducts(key,customerId,context);
 
                                 }
                               } else {
@@ -996,7 +996,7 @@ const SizedBox(height: 10,),
                                       'Continue',
                                       fromWhere,
                                     );
-                                    value3.addEnquiryExistingCustomer(key,customerId,context);
+                                    value3.addExistingCustomerProducts(key,customerId,context);
 
                                   }
                                 } else {

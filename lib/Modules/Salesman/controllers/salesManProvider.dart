@@ -575,7 +575,9 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["ROOM_NUMBER"] ?? '',
               map["FLOOR"] ?? '',
               map["REQUIRED_BOTTLES"] ?? 0,
-              map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate,
+              map["DSR_BOTTLES"] ?? 0,
+              map["CUSTOMER_PRICE"] ?? 0,
+               enquiryDate,followUpDate,
             map["WHATSAPP_NUMBER"]??"",
             map["DELIVERY_DAY"]??"",
             map["EMAIL_ID"]??"",
@@ -1356,14 +1358,15 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+           "PHONE_ORDER_STATUS":"COMPLETED",
+           "COMPLETED_BY_DATE":DateTime.now(),
+           "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+           "COMPLETED_BY_ID":userData["userId"] ?? "",
+           "COMPLETED_BY_NAME":userData["userName"] ?? "",
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
-       await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
-         "PHONE_ORDER_STATUS":"COMPLETED",
-         "COMPLETED_BY_DATE":DateTime.now(),
-         "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
-         "COMPLETED_BY_ID":userData["userId"] ?? "",
-         "COMPLETED_BY_NAME":userData["userName"] ?? "",
-         "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+
 
 
        salesMap["CASH"] = 0.0;

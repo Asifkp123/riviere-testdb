@@ -60,11 +60,11 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer2<SalesManProvider,SaleReportScreenProvider>(
-                builder: (context23,salesManPro,reportPro,child) {
+            Consumer<SaleReportScreenProvider>(
+                builder: (context23,reportPro,child) {
                 return InkWell(
                   onTap: (){
-                    salesManPro.selectDateDialogue(
+                    selectDateDialogue(
                       context: context,
                       lastDate: DateTime.now(),
                       firstDate: DateTime(2015),
@@ -102,6 +102,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 );
               }
             ),
+
           ],
         ),
 
@@ -164,7 +165,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
               Consumer<SaleReportScreenProvider>(
                 builder: (context22,reportPro,child) {
                   return Text_Widget(text:
-                      "${reportPro.amountFormat(reportPro.totalSalesAmount)}AED",
+                      "${amountFormat(reportPro.totalSalesAmount)}AED",
                     fontSize:font32,
                     fontweight: wt800,
                     color: blue3F9D,
@@ -211,7 +212,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 reportPro.setSalesByCardDefault(day);
                 reportPro.paymentByCardListCollapse();
                reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
-                callNext(salesByCardScreen(userId: userId,), context);
+                callNext(SalesByCardScreenForSalesman(userId: userId,), context);
               },
               child: Container_Widget(
                 backgroundColor:greenF0CC,
@@ -266,7 +267,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.setSalesCorporateDateDefault(day);
                   reportPro.paymentCorporateCollapse();
                   reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
              callNext(CorporateCustomersScreenSM(userId: userId,), context);
@@ -367,7 +368,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 reportPro.paymentPenaltyCollapse();
-                reportPro.setSalesCorporateDateDefault(day);
+                reportPro.setSalesPenaltyDateDefault(day);
                 reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
               callNext(PenaltyScreen(userId:userId,), context);
                 },

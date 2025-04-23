@@ -38,6 +38,7 @@ class BuildingsDetails {
   String buildingStreetName;
   String route;
   String location;
+  String section;
 
   BuildingsDetails(
     this.buildingId,
@@ -50,6 +51,8 @@ class BuildingsDetails {
     this.buildingStreetName,
     this.route ,
     this.location,
+    this.section,
+
   );
 }
 

@@ -846,6 +846,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,  map["WHATSAPP_NUMBER"]??"",
@@ -2156,6 +2157,133 @@ String excessToDate="";
     excessFromDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+///  product wise sales report
+  num fiveGallonBottleCountForSm = 0;
+  List<ProductDetail> productReportPetBottlesForSm = [];
+  List<ProductDetail> productReportAccessoriesForSm = [];
+  bool productReportIsLoadingForSm = false;
+
+  Future<void> fetchProductSalesReportForSm({
+    required String regionId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      productReportIsLoadingForSm = true;
+      productReportPetBottlesForSm.clear();
+      productReportAccessoriesForSm.clear();
+      fiveGallonBottleCountForSm = 0;
+      notifyListeners();
+
+      // Fetch all products first
+      QuerySnapshot productCategories = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .get();
+
+      Map<String, List<Map<String, dynamic>>> productsByCategory = {
+        'Pet Bottles': [],
+        'Accessories': []
+      };
+
+      // Initialize maps with all products set to count 0
+      Map<String, ProductDetail> petBottlesMap = {};
+      Map<String, ProductDetail> accessoriesMap = {};
+
+      // Populate products with initial count of 0
+      for (var doc in productCategories.docs) {
+        String categoryName = doc['PRODUCT_CATEGORY_NAME'];
+        var productDetail = ProductDetail(
+          productName: doc['PRODUCT_NAME'],
+          productId: doc['PRODUCT_ID'],
+          imageUrl: doc['PRODUCT_IMAGE'] ?? '',
+          count: 0,
+        );
+
+        if (categoryName == 'Pet Bottles') {
+          petBottlesMap[doc['PRODUCT_ID']] = productDetail;
+        } else if (categoryName == 'Accessories') {
+          accessoriesMap[doc['PRODUCT_ID']] = productDetail;
+        }
+
+        productsByCategory[categoryName]?.add({
+          'productName': doc['PRODUCT_NAME'],
+          'productId': doc['PRODUCT_ID'],
+          'imageUrl': doc['PRODUCT_IMAGE'] ?? '',
+        });
+      }
+
+      // Fetch bills
+      QuerySnapshot billSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      // Process bills if they exist
+      if (billSnapshot.docs.isNotEmpty) {
+        for (var billDoc in billSnapshot.docs) {
+          Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
+
+          if (billData.containsKey("FIVE_GALLON_BOTTLE")) {
+            fiveGallonBottleCountForSm += (billData["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0).toInt();
+          }
+
+          if (billData.containsKey("PRODUCTS")) {
+            Map<String, dynamic> productsData = billData["PRODUCTS"];
+
+            // Update Pet Bottles counts
+            for (var product in productsByCategory['Pet Bottles']!) {
+              final productName = product['productName'];
+              final productCount = productsData.containsKey(productName)
+                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
+                  : 0;
+
+              if (productCount > 0) {
+                final existing = petBottlesMap[product['productId']]!;
+                petBottlesMap[product['productId']] = ProductDetail(
+                  productName: productName,
+                  productId: product['productId'],
+                  imageUrl: product['imageUrl'],
+                  count: (existing.count + productCount).toInt(),
+                );
+              }
+            }
+
+            // Update Accessories counts
+            for (var product in productsByCategory['Accessories']!) {
+              final productName = product['productName'];
+              final productCount = productsData.containsKey(productName)
+                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
+                  : 0;
+
+              if (productCount > 0) {
+                final existing = accessoriesMap[product['productId']]!;
+                accessoriesMap[product['productId']] = ProductDetail(
+                  productName: productName,
+                  productId: product['productId'],
+                  imageUrl: product['imageUrl'],
+                  count: (existing.count + productCount).toInt(),
+                );
+              }
+            }
+          }
+        }
+      }
+
+      // Add all products to the result lists, even those with zero counts
+      productReportPetBottlesForSm.addAll(petBottlesMap.values);
+      productReportAccessoriesForSm.addAll(accessoriesMap.values);
+
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    } catch (e) {
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    }
+  }
 
   Future<Map<String, String?>> getUserData() async {
     final prefs = await SharedPreferences.getInstance();
@@ -2743,7 +2871,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       dsrBottlesCount = 0;
       phoneOrdersCount = 0;
       petBottlesCount = 0;
-
+      notifyListeners();
       String region = currentStaff!.staffRegion;
       String regionId = currentStaff!.staffRegionId;
 
@@ -2766,12 +2894,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             }
           }
 
-          // buildingsCount = buildingDataList.length;
+
         } catch (e) {
-          // Error in buildings loop
+
         }
       } catch (e) {
-        // Error in buildings query
+
       }
 
       try {
@@ -2846,13 +2974,92 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
+  List<CustomerModel> buildingSettingsList = [];
+
+ // Building Settings......
+
+  Future<void> getBuildingSettings(String routeNumber) async {
+    try {
+      String region = currentStaff!.staffRegion;
+      String regionId = currentStaff!.staffRegionId;
+
+      QuerySnapshot buildingsSnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+
+      buildingSettingsList = buildingsSnapshot.docs
+          .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+   notifyListeners();
+    } catch (e) {
+      print('Error fetching buildings: $e');
+    }
+  }
+
+  // fetch salesMen...
+  String sectionASalesmanName = '';
+  String sectionBSalesmanName = '';
+
+  Future<void> getSalesmen() async {
+    try {
+      String regionId = currentStaff!.staffRegionId;
+      List<String> routeIds = currentStaff!.staffRouteId;
+      String routeId = routeIds.isNotEmpty ? routeIds[0] : '';
+
+      print("Querying with regionId: $regionId, routeId: $routeId");
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ROUTE_ID', arrayContains: routeId) // Fixed: using single routeId, not List
+          .where('ACTIVE_CUSTOMER', isEqualTo: 'YES')
+          .where('SECTION', whereIn: ['Section A', 'Section B']) // Fixed: correct section values
+          .get();
+
+      print("Query returned ${querySnapshot.docs.length} documents");
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
+
+        String section = data['SECTION'] ?? '';
+        String name = data['STAFF_NAME'] ?? '';
+
+        if (section == 'Section A' && sectionASalesmanName.isEmpty) {
+          sectionASalesmanName = name;
+          print("Set Section A: $name");
+        } else if (section == 'Section B' && sectionBSalesmanName.isEmpty) {
+          sectionBSalesmanName = name;
+          print("Set Section B: $name");
+        }
+
+        if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
+          break;
+        }
+      }
+
+      print("FINAL Section A: '$sectionASalesmanName'");
+      print("FINAL Section B: '$sectionBSalesmanName'");
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching salesman names: $e');
+      print('Stack trace: ${StackTrace.current}');
+    }
+  }
+
+
+
 
   /// fetch buildings and floors .......
 
-
   Map<String, bool> _expandedBuildings = {};
   Map<String, Map<String, bool>> _expandedFloors = {};
-
 
   bool isBuildingExpanded(String buildingName) {
     return _expandedBuildings[buildingName] ?? false;

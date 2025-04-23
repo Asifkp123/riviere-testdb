@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/searchBar_Widget.dart';
 import '../../Dialogs/calenderDialogue.dart';
 import '../../controller/salesExecutiveProvider.dart';
 
@@ -50,12 +51,13 @@ class SalesByCashScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: Consumer<SalesExecutiveProvider>(
-                          builder: (context23,salesExPro,child) {
-                            return SearchBar_Widget_SalseReport(
-                              label: "Search ",
-                              onChanged: (String query){
-                                salesExPro.searchSaleReport(query);
+                      child: Consumer<SaleReportScreenProvider>(
+                          builder: (context22,reportPro,child) {
+                            return SearchBar_Widget(
+                              length: width,
+                              label: "Search",
+                              onChanged: (text){
+                                reportPro.searchByCashReport(text);
                               },
                             );
                           }
@@ -86,22 +88,22 @@ class SalesByCashScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT5,
-            Consumer<SalesExecutiveProvider>(
-                builder: (context36,salesExPro,child) {
+            Consumer<SaleReportScreenProvider>(
+                builder: (context36,reportPro,child) {
                  return Container_Widget(
                     backgroundColor: orangeE6D2,
                     title: 'Sales By Cash',
-                    paymentData: '${salesExPro.amountFormat(salesExPro.salesByTypeAmount)} AED',
-                    countData: salesExPro.salesByCardTypeCount.toString(),
+                    paymentData: '${amountFormat(reportPro.totalCashPayments)} AED',
+                    countData: reportPro.totalCashPaymentsCount.toString(),
                     textColor: orange770A);
                }
              ),
             sizedBoxHT10,
-            Consumer<SalesExecutiveProvider>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context45, provider, child) {
-                  return   provider.isLoadSalesReport?
+                  return   provider.isLoadingCashPayments?
                   Image.asset('assets/loading.gif', scale: 4.5,):
-                  provider.filterSalesReportListForSe.isEmpty?SizedBox(
+                  provider.filterSalesByCashList.isEmpty?SizedBox(
                     height: height/2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -118,16 +120,16 @@ class SalesByCashScreen extends StatelessWidget {
                     ),
                   ):
                   ListView.builder(
-                      itemCount: provider.filterSalesReportListForSe.length,
+                      itemCount: provider.filterSalesByCashList.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context88, index) {
-                        var item=provider.filterSalesReportListForSe[index];
+                        var item=provider.filterSalesByCashList[index];
 
                         return InkWell(
                           onTap: () {
-                            provider.salesReportListExpand(index);
-                          },
+                            provider.paymentByCashListExpand(index);
+                            },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),

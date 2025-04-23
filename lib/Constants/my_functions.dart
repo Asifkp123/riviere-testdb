@@ -184,5 +184,8 @@ class CapitalizeFirstLetterFormatter extends TextInputFormatter {
       selection: newValue.selection,
     );
   }
+  String amountFormat(double totalCollection) {
+    return NumberFormat('#,##,###.##').format(totalCollection);
+  }
 }
 

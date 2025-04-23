@@ -1,6 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
-import 'dart:math';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -24,6 +24,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
+import 'activityLogsProvider.dart';
 
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -260,6 +261,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void addCustomerPhoneOrder(bool isEdit, String docID, String customerId,
       BuildContext context) async {
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
     print("add to phone ordereeeee");
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -305,19 +308,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       return productsMap;
     }
-    //
-    // // Create assigned list
-    // List<String> assignedTo = [];
-    // if (isSalesmanSelected) assignedTo.add('Salesman');
-    // if (isSalesManagerSelected) assignedTo.add('Sales Manager');
-    // if (isSalesExecutiveSelected) assignedTo.add('Sales Executive');
-    // if (isBranchManagerSelected) assignedTo.add('Branch Manager');
-    // if (isCallCenterSelected) assignedTo.add('Call Center');
 
-    // Get customer data
     DocumentSnapshot customerData = await FirebaseFirestore.instance
         .collection("CUSTOMERS")
-        .doc(customerId)
+        .doc(pro.selectedCustomerID)
         .get();
 
 
@@ -337,7 +331,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "PHONE_ORDER_DELIVERY_DATE": selectedDate,
 
       // Added customer fields
-      'CUSTOMER_ID': customerId,
+      'CUSTOMER_ID': pro.selectedCustomerID,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -2479,7 +2473,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Existing fetch method
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
-      String phoneNumber) async {
+      String phoneNumber,BuildContext context) async {
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
     try {
       errorMessage = '';
       notifyListeners();
@@ -2495,6 +2491,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print(customerDataForNewStructireHome.length);
         print("_customerDataForNewStructire.length");
         setSelectedIndexNewStructure(0); // Set the first index as selected
+
+        // Set selectedCustomerID to the CUSTOMER_ID of the first customer
+        if (customerDataForNewStructireHome.isNotEmpty) {
+          pro.selectedCustomerID = customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
+          pro.selectedCustomerRegion = customerDataForNewStructireHome[0]['REGION'] ?? '';
+          print("Selected Customer ID: ${pro.selectedCustomerID}");
+        } else {
+          pro.selectedCustomerID = '';
+          print("No customers found in the list.");
+        }
+
         notifyListeners();
         return customerDataForNewStructireHome;
       } else {
@@ -2513,6 +2520,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null;
     }
   }
+
+
+  void setCustomerID(String cutomerID,BuildContext context,String region){
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    pro.selectedCustomerID=cutomerID;
+    pro.selectedCustomerRegion=region;
+    pro.applyInitalActivityLogs("");
+    print( "selected customerid +${pro.selectedCustomerID}");
+    notifyListeners();
+  }
+
 
   num _parseToNum(dynamic value) {
     if (value is num) return value;
@@ -6194,15 +6212,11 @@ String mainIssue = "";
     required String customerId,
     String? complaintBrief,
     String? customerMessage,
+    required  BuildContext context
   }) async {
     print("1111111");
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
-    // if (selectedComplaint == "") {
-    //   print("No option selected");
-    //   return TicketResult(
-    //       success: false,
-    //       message: 'Failed to raise ticket: No option selected');
-    // }
 
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -6222,7 +6236,7 @@ String mainIssue = "";
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -6241,7 +6255,7 @@ String mainIssue = "";
 
 
       final ticketData = {
-        'CUSTOMER_ID': customerId,
+        'CUSTOMER_ID': pro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -6255,7 +6269,7 @@ String mainIssue = "";
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
-          customerId
+          pro.selectedCustomerID
         ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -6514,14 +6528,7 @@ String mainIssue = "";
 
   Future<TicketResult> submitServiceRequest(BuildContext context,
       String customerId) async {
-    if (selectedComplaint.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Please select at least one complaint.")),
-      );
-      return TicketResult(
-          success: false,
-          message: 'Failed to raise ticket: No complaint selected');
-    }
+
 
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -6540,14 +6547,6 @@ String mainIssue = "";
     //   return TicketResult(success: false, message: 'Failed to raise ticket: Complaint brief required');
     // }
 
-    if (customerMessageForServiceRequestCT.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Customer message is required.")),
-      );
-      return TicketResult(
-          success: false,
-          message: 'Failed to raise ticket: Customer message required');
-    }
 
     String key = DateTime
         .now()
@@ -6591,6 +6590,9 @@ String mainIssue = "";
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'ISSUE': selectedComplaint,
+        'MAIN_ISSUE': _mainComplaint,
+        'SUB_ISSUE': _subComplaint,
+        'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
@@ -7332,7 +7334,9 @@ String mainIssue = "";
   final TextEditingController bottlesNeededShiftCustomerController =
   TextEditingController();
 
-  Future<TicketResult> addShiftLocation(String customerId) async {
+  Future<TicketResult> addShiftLocation(String customerId,BuildContext context) async {
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
       orElse: () =>
@@ -7358,7 +7362,7 @@ String mainIssue = "";
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -7382,7 +7386,7 @@ String mainIssue = "";
       Map<String, dynamic> productsMap = {};
 
       final ticketData = {
-        'CUSTOMER_ID': customerId,
+        'CUSTOMER_ID': pro.selectedCustomerID,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -7410,7 +7414,7 @@ String mainIssue = "";
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
-          customerId
+          pro.selectedCustomerID
         ],
         'CUSTOMER_STATUS': "PENDING"
       };
@@ -7474,7 +7478,7 @@ String mainIssue = "";
 
       db
           .collection("CUSTOMERS")
-          .doc(customerId)
+          .doc(pro.selectedCustomerID)
           .set(ticketData, SetOptions(merge: true));
 
       db
