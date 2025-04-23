@@ -577,7 +577,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["REQUIRED_BOTTLES"] ?? 0,
               map["DSR_BOTTLES"] ?? 0,
               map["CUSTOMER_PRICE"] ?? 0,
-               enquiryDate,followUpDate,
+            enquiryDate,followUpDate,
             map["WHATSAPP_NUMBER"]??"",
             map["DELIVERY_DAY"]??"",
             map["EMAIL_ID"]??"",

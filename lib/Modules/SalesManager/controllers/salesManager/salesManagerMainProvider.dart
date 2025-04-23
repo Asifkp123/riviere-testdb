@@ -3514,6 +3514,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         map["ROOM_NUMBER"] ?? "",
         map["FLOOR"] ?? "",
         map["DSR_BOTTLES"] ?? 0,
+        map["REQUIRED_BOTTLES"] ?? 0,
         map["CUSTOMER_PRICE"] ?? 0,
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
