@@ -976,12 +976,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text("800 AED",
-                                        style: GoogleFonts.inter(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 16,
-                                        )),
+                                    Consumer<SalesManagerMainProvider>(
+                                      builder: (context32,smMainPro,child) {
+                                        return Text("${amountFormat(smMainPro.totalProductSaleAmount)} AED",
+                                            style: GoogleFonts.inter(
+                                              color: black1111,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 16,
+                                            ));
+                                      }
+                                    ),
                                     Text("Product Wise Sales Report",
                                         style: GoogleFonts.inter(
                                           color: grey5454,
