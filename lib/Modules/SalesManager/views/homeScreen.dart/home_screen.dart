@@ -944,47 +944,62 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(ProductWiseSalesReportScreenForSalesManager(), context);
-                      },
-                      child: Container(
-                        width: width / 2.3,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 11),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/sales_Report.png",
-                              scale: 3.8,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer<SalesManagerMainProvider>(
+                      builder: (context33,smMainPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            smMainPro.setSalesReportFromDate(day);
+                            smMainPro.setSalesReportToDate(day);
+                            smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: firstDate, endDate: endDate);
+                            smMainPro.productWiseSalesTotalAmount('1743744545116000',firstDate, endDate);
+                            callNext(ProductWiseSalesReportScreenForSalesManager(), context);
+                          },
+                          child: Container(
+                            width: width / 2.3,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("800 AED",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Product Wise Sales Report",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: width/45.66,
-                                    )),
+                                Image.asset(
+                                  "assets/images/sales_Report.png",
+                                  scale: 3.8,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Consumer<SalesManagerMainProvider>(
+                                      builder: (context32,smMainPro,child) {
+                                        return Text("${amountFormat(smMainPro.totalProductSaleAmount)} AED",
+                                            style: GoogleFonts.inter(
+                                              color: black1111,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 15,
+                                            ));
+                                      }
+                                    ),
+                                    Text("Product Wise Sales Report",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width/45.66,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                   SizedBox(

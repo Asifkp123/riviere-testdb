@@ -8,6 +8,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/views/salesReportScreen.dart/views/product_wise_sale_screen.dart';
@@ -35,79 +36,110 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Consumer<MainProvider>(builder: (context58, mainPro, _) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal:15),
+                child: Row(
                   children: [
-                    InkWell(
-                      onTap: () => mainPro.selectFromDate(context),
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 13, horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.calendar_month_outlined,
-                              color: black1111,
+                    Consumer<SalesManagerMainProvider>(
+                        builder: (context44, smMainPro,child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: (){
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    smMainPro.setSalesReportFromDate(selectedDate);
+                                    smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: firstDate, endDate: endDate);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height:height/17.5,
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color:whiteFFFF,
+                                ),
+
+                                child:Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(text:smMainPro.salesReportFromDate.isNotEmpty?smMainPro.salesReportFromDate:"From Date", fontSize: font13),
+                                    const SizedBox(width: 7,),
+                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                  ],
+                                ),
+
+                              ),
                             ),
-                            SizedBox(
-                              width: 5,
-                            ),
-                            mainPro.selectedFromDateSalesManager != null
-                                ? Text(DateFormat('dd/MM/yyyy').format(
-                                    mainPro.selectedFromDateSalesManager!))
-                                : Text("From Date",
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    )),
-                          ],
-                        ),
-                      ),
+                          );
+                        }
                     ),
-                    InkWell(
-                      onTap: () => mainPro.selectToDate(context),
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 13, horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.calendar_month_outlined,
-                              color: black1111,
+                    sizedBoxWT15,
+                    Consumer<SalesManagerMainProvider>(
+                        builder: (context44,smMainPro, child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: (){
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    if(smMainPro.salesReportFromDateTime!=null){
+                                      if (!selectedDate.isBefore(smMainPro.salesReportFromDateTime!)) {
+                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                        smMainPro.setSalesReportToDate(selectedDate);
+                                        smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: smMainPro.salesReportFromDateTime!, endDate: endDate);
+                                      }else{
+                                        showSnackbar(context,"Please select a To Date that is after the From Date");
+                                      }
+                                    }else{
+                                      showSnackbar(context,"Please select from Date");
+                                    }
+
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height:height/17.5,
+                                // width: width/2.2,/
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color:whiteFFFF,
+                                ),
+
+                                child:Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(text:smMainPro.salesReportToDate.isNotEmpty?smMainPro.salesReportToDate:"To Date", fontSize: font13),
+                                    const SizedBox(width: 7,),
+                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                  ],
+                                ),
+
+                              ),
                             ),
-                            SizedBox(
-                              width: 5,
-                            ),
-                            mainPro.selectedToDateSalesManager != null
-                                ? Text(DateFormat('dd/MM/yyyy').format(
-                                    mainPro.selectedToDateSalesManager!))
-                                : Text("To Date",
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    )),
-                          ],
-                        ),
-                      ),
+                          );
+                        }
                     ),
                   ],
-                );
-              }),
+                ),
+              ),
               const SizedBox(height: 24,),
 
               Consumer<SalesManagerMainProvider>(
@@ -128,10 +160,10 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                         sizedBoxHT10,
                         Consumer<SalesManagerMainProvider >(
                             builder: (context23,salesReportPro,child) {
-                              return OrderStatusCard1(
+                              return ProductStatusCard(
                                   text: "5 Gallon Bottle",
                                   productImage: 'assets/bottle_Img.png',
-                                  count: salesReportPro.fiveGallonBottleCountForSm.toInt()
+                                  count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.fiveGallonBottleCountForSm*6.5,
                               );
                             }
                         ),
@@ -154,10 +186,10 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                   var items=salesReportPro.productReportPetBottlesForSm[index];
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 5.0),
-                                    child: OrderStatusCard1(
+                                    child: ProductStatusCard(
                                         text:items.productName,
                                         productImage:items.imageUrl,
-                                        count: items.count),
+                                        count: items.count,total: items.productTotal,),
                                   );
                                 },
                               );
@@ -182,10 +214,10 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                   var items=salesReportPro.productReportAccessoriesForSm[index];
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 5.0),
-                                    child: OrderStatusCard1(
+                                    child: ProductStatusCard(
                                         text:items.productName,
                                         productImage:items.imageUrl,
-                                        count: items.count),
+                                        count: items.count,total: items.productTotal),
                                   );
                                 },
                               );
@@ -199,6 +231,85 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+class ProductStatusCard extends StatelessWidget {
+  const ProductStatusCard(
+      {super.key,
+        required this.text,
+        required this.productImage,
+        required this.count,
+        required this.total,
+      });
+  final String text;
+  final String productImage;
+  final int count;
+  final double total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+          color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Row(
+              children: [
+                Container(
+                  height: 37,
+                  width: 37,
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Center(
+                    child: text == "5 Gallon Bottle"
+                        ? Image.asset(productImage)
+                        : Image.network(productImage),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text_Widget(
+                    text: text,
+                    color: black0000,
+                    fontSize: 13,
+                    fontweight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Center(
+              child: Text_Widget(
+                text: count.toString(),
+                color: black0000,
+                fontSize: 13,
+                fontweight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text_Widget(
+                text: '${amountFormat(total)}AED',
+                color: black0000,
+                fontSize: 13,
+                fontweight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 4,)
+        ],
       ),
     );
   }

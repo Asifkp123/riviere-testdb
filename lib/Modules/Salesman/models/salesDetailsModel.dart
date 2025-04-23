@@ -130,11 +130,29 @@ class ProductDetail {
   final String productId;
   final String imageUrl;
   final int count;
+  final double productTotal;
 
   ProductDetail({
     required this.productName,
     required this.productId,
     required this.imageUrl,
     required this.count,
+    required this.productTotal,
   });
+
+  ProductDetail copyWith({
+    String? productName,
+    String? productId,
+    String? imageUrl,
+    int? count,
+    double? productTotal,
+  }) {
+    return ProductDetail(
+      productName: productName ?? this.productName,
+      productId: productId ?? this.productId,
+      imageUrl: imageUrl ?? this.imageUrl,
+      count: count ?? this.count,
+      productTotal: productTotal ?? this.productTotal,
+    );
+  }
 }

@@ -363,7 +363,7 @@ for(var element in filterSalesByCardList){
           productName: doc['PRODUCT_NAME'],
           productId: doc['PRODUCT_ID'],
           imageUrl: doc['PRODUCT_IMAGE'] ?? '',
-          count: 0,
+          count: 0, productTotal: 0,
         );
 
         if (categoryName == 'Pet Bottles') {
@@ -400,39 +400,60 @@ for(var element in filterSalesByCardList){
           if (billData.containsKey("PRODUCTS")) {
             Map<String, dynamic> productsData = billData["PRODUCTS"];
 
-            // Update Pet Bottles counts
             for (var product in productsByCategory['Pet Bottles']!) {
               final productName = product['productName'];
-              final productCount = productsData.containsKey(productName)
-                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
-                  : 0;
+              final productId = product['productId'];
+              final imageUrl = product['imageUrl'];
 
-              if (productCount > 0) {
-                final existing = petBottlesMap[product['productId']]!;
-                petBottlesMap[product['productId']] = ProductDetail(
-                  productName: productName,
-                  productId: product['productId'],
-                  imageUrl: product['imageUrl'],
-                  count: (existing.count + productCount).toInt(),
-                );
+              if (productsData.containsKey(productName)) {
+                final productInfo = productsData[productName];
+                final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                final String productSaleType = productInfo['PLAN'] ?? '';
+                final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                if (productCount > 0) {
+                  final existing = petBottlesMap[productId]!;
+
+                  // Calculate total for 'Sale' and 'Facility' items
+                  final double additionalTotal = (productSaleType == "Sale" || productSaleType == "Facility")
+                      ? productCount * unitPrice
+                      : 0.0;
+                  petBottlesMap[productId] = existing.copyWith(
+                    productId:productId ,
+                    productName:productName,
+                    imageUrl: imageUrl,
+                    count: existing.count + productCount,
+                    productTotal: existing.productTotal + additionalTotal,
+                  );
+                }
               }
             }
-
             // Update Accessories counts
             for (var product in productsByCategory['Accessories']!) {
               final productName = product['productName'];
-              final productCount = productsData.containsKey(productName)
-                  ? (productsData[productName]['QUANTITY'] ?? 0).toInt()
-                  : 0;
+              final productId = product['productId'];
+              final imageUrl = product['imageUrl'];
 
-              if (productCount > 0) {
-                final existing = accessoriesMap[product['productId']]!;
-                accessoriesMap[product['productId']] = ProductDetail(
-                  productName: productName,
-                  productId: product['productId'],
-                  imageUrl: product['imageUrl'],
-                  count: (existing.count + productCount).toInt(),
-                );
+              if (productsData.containsKey(productName)) {
+                final productInfo = productsData[productName];
+                final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                final String productSaleType = productInfo['PLAN'] ?? '';
+                final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                if (productCount > 0) {
+                  final existing = accessoriesMap[productId]!;
+                  final double additionalTotal = productSaleType == "Sale"
+                      ? productCount * unitPrice
+                      : 0.0;
+
+                  accessoriesMap[productId] = existing.copyWith(
+                    productId:productId ,
+                    productName:productName,
+                    imageUrl: imageUrl,
+                    count: existing.count + productCount,
+                    productTotal: existing.productTotal + additionalTotal,
+                  );
+                }
               }
             }
           }
