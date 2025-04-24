@@ -34,7 +34,7 @@ class RouteSelector extends StatelessWidget {
               options: availableRoutes,
               title: 'Route',
               hintText: 'Select Routes',
-              hintStyle:TextStyle(
+              hintStyle:const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w300,
                 color: grey5454,

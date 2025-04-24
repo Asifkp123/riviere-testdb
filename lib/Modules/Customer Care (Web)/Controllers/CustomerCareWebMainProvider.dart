@@ -199,7 +199,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  void setQuantityToOne(int index) {
+    if (index >= 0 && index < selectedProductsForCC.length) {
+      selectedProductsForCC[index].quantity = 1.0;
+      selectedProductsForCC[index].proQuantity.text = "1.0";
+      notifyListeners();
+    }
+  }
+  void setAllQuantitiesToOne() {
+    for (var product in selectedProductsForCC) {
+      product.quantity = 1.0;
+      product.proQuantity.text = "1.0";
+    }
+    notifyListeners();
+  }
   // customer selected Product..........
   // List<SelectedProduct> selectedProducts = [];
   void clearselectedProducts() {
@@ -6212,19 +6225,21 @@ print("iddddddddddddddd");
 
   void clearCallOtherFormData() {
     // Reset ticket options
-
+    otherCallLoaded();
     remarkForCallOtherCT.clear();
     customerMessageForCallOtherCT.clear();
 
-    selectedTicetImage = null;
 
     // Clear compressed image
     compressedImage = null;
 
-    // Optionally clear roles if needed
-    for (var role in roles) {
-      role['selected'] = false;
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
     }
+
+    selectedComplaint = "";
+    selectedOtherCallImage = null;
+
 
     print("Form data cleared");
     notifyListeners();
@@ -6552,7 +6567,7 @@ print("iddddddddddddddd");
 
       // }
       return TicketResult(
-          success: true, message: 'Other call raised successfully');
+          success: true, message: 'Other call added successfully');
     } catch (e) {
       return TicketResult(success: false, message: 'Failed Other call: $e');
     }
@@ -6752,10 +6767,10 @@ print("pro.selectedCustomerID");
       }
 
       // Clear fields after submission
-      selectedComplaint = "";
-      briefTheComplaintCT.clear();
-      customerMessageForServiceRequestCT.clear();
+      clearServiceRequest();
+
       notifyListeners();
+
 
       finish(context);
 
@@ -6765,6 +6780,29 @@ print("pro.selectedCustomerID");
       return TicketResult(
           success: false, message: 'Failed to add service request ticket: $e');
     }
+  }
+
+  void clearServiceRequest(){
+
+    selectedComplaint = "";
+    briefTheComplaintCT.clear();
+    customerMessageForServiceRequestCT.clear();
+
+
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    _chosenComplaint = null;
+    _selectedSubOption = null;
+    _selectedSubOptionDetails.clear();
+    selectedSubOptionDetails.clear();
+    _bottleQuantity = 0;
+    _otherComplaintText = '';
+    _error = null;
+    otherComplaintController.clear();
+    briefForTicketsController.clear();
+    selectedTicetImage = null;
+    notifyListeners();
   }
 
   bool isLoadingJobRoles = false;
@@ -7611,7 +7649,7 @@ print("pro.selectedCustomerID");
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      return TicketResult(success: true, message: 'Ticket raised successfully');
+      return TicketResult(success: true, message: 'Added successfully');
     } catch (e) {
       return TicketResult(
           success: false, message: 'Failed to raise ticket: $e');
@@ -7979,6 +8017,10 @@ print("pro.selectedCustomerID");
   }
 
   void clearShiftCustomer() {
+    _radioSelected = 1;
+    _radioVal = 'Cash';
+    setAllQuantitiesToOne();
+    routeController.clear();
     streetNameForShiftCustomerController.clear();
     landmarkShiftCustomerController.clear();
     buildingNameShiftCustomerController.clear();
@@ -8000,6 +8042,17 @@ print("pro.selectedCustomerID");
     _shiftingDate = null;
     _radioVal = ''; // Same here
     notifyListeners();
+  }
+
+  bool jobRollValidation() {
+    bool hasSelection = false;
+    for (var role in jobRollsList) {
+      if (role.isJobRollSelected) {
+        hasSelection = true;
+        break; // Exit loop early since we found a selection
+      }
+    }
+    return hasSelection;
   }
 
   DateTime? _shiftingDate;
@@ -8501,7 +8554,7 @@ print("pro.selectedCustomerID");
           ticketData, SetOptions(merge: true));
 
       // }
-      return TicketResult(success: true, message: 'Ticket raised successfully');
+      return TicketResult(success: true, message: 'Added successfully');
     } catch (e) {
       return TicketResult(
           success: false, message: 'Failed to raise ticket: $e');
@@ -8729,6 +8782,8 @@ print("pro.selectedCustomerID");
 
 // Validation logic
   bool validateForm() {
+
+
     // Check if a complaint is selected
     if (_chosenComplaint == null) {
       _validationError = 'Please select a complaint type.';

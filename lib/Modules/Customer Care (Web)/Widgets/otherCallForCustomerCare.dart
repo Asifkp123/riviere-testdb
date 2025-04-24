@@ -4,7 +4,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Controllers/CustomerCareWebMainProvider.dart';
@@ -185,52 +184,15 @@ class OtherCallForCustomerCare extends StatelessWidget {
                   ),
                 ),
               ),
-              // GestureDetector(
-              //   onTap: () async {
-              //     final provider = context.read<CustomerCareWebMainProvider>();
-              //     final result = await provider.addOtherCallToFirestore(
-              //       customerId: cusId,
-              //       remark: provider.remarkForCallOtherCT.text,
-              //       customerMessage: provider.customerMessageForCallOtherCT.text,
-              //     );
-              //
-              //     Navigator.pop(context);
-              //     ScaffoldMessenger.of(context).showSnackBar(
-              //       SnackBar(
-              //         content: Text(result.message),
-              //         backgroundColor: result.success ? Colors.green : Colors.red,
-              //         duration: const Duration(seconds: 2),
-              //       ),
-              //     );
-              //
-              //     if (result.success) {
-              //       provider.clearCallOtherFormData();
-              //     }
-              //   },
-              //   child: Container(
-              //     height: height / 23,
-              //     width: width / 5.7,
-              //     decoration: BoxDecoration(
-              //       color: blue3F9D,
-              //       borderRadius: BorderRadius.circular(25),
-              //     ),
-              //     child: Center(
-              //       child: Text_Widget(
-              //         text: "Submit",
-              //         fontSize: font11,
-              //         fontweight: wt600,
-              //         color: whiteFFFF,
-              //       ),
-              //     ),
-              //   ),
-              // ),
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context,value19,child) {
                   return value19.isOtherCallLoad
                       ? const CircularProgressIndicator()
                       : GestureDetector(
                     onTap: () async {
-                      final result = await value19.addOtherCallToFirestore(
+    if(value19.jobRollValidation()){
+
+    final result = await value19.addOtherCallToFirestore(
                               customerId: cusId,
                               remark: value19.remarkForCallOtherCT.text,
                               customerMessage: value19.customerMessageForCallOtherCT.text,
@@ -247,7 +209,17 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       if (result.success) {
                         value19.clearCallOtherFormData();
                       }
-                    },
+                    }
+    else{
+
+    ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+    content: Text("Please select a job role."),
+    backgroundColor:  Colors.red,
+    duration: Duration(seconds: 2),
+    ),
+    );
+    }},
                     child: Container(
                       height: height / 23,
                       width: formElementWidth / 3 , // Half of form width minus spacing

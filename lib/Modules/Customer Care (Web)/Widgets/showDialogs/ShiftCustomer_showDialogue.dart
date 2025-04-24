@@ -41,7 +41,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("Asdasdasdasd");
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -765,7 +764,7 @@ provider.isOrderclicked==true?
                             sizedBoxHT15,
                           ],
                         ),
-                      ):SizedBox(),
+                      ):const SizedBox(),
                       // Row(
                       //   children: [
                       //     const Icon(
@@ -817,6 +816,7 @@ provider.isOrderclicked==true?
                             builder: (context1, value10, child) {
                               return InkWell(
                                 onTap: () async {
+                                  if(value10.jobRollValidation()){
                                   TicketResult result;
                                   if (isEditing) {
                                     result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
@@ -827,14 +827,26 @@ provider.isOrderclicked==true?
                                     SnackBar(
                                       content: Text(result.message),
                                       backgroundColor: result.success ? Colors.green : Colors.red,
-                                      duration: Duration(seconds: 2),
+                                      duration: const Duration(seconds: 2),
                                     ),
                                   );
                                   if (result.success) {
                                     value10.clearShiftCustomer();
                                     Navigator.of(context).pop();
                                   }
-                                },
+                                }
+                                else{
+
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Please select a job role."),
+                                        backgroundColor:  Colors.red,
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+
+                                  }
+    },
                                 child: Container(
                                   height: height / 23,
                                   width: width / 3.9,
