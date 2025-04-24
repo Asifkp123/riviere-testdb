@@ -31,13 +31,13 @@ class SalesManagerHomeScreen extends StatelessWidget {
     'Customers',
     'Bottles',
     'PhoneOrders',
-    'PetBottles'
+    // 'PetBottles'
   ];
   List<String> listItems = [
     "assets/images/user-group.png",
     "assets/images/waterbottle.png",
     "assets/images/orderbox.png",
-    "assets/images/petBottle.png"
+    // "assets/images/petBottle.png"
   ];
   @override
   Widget build(BuildContext context) {
