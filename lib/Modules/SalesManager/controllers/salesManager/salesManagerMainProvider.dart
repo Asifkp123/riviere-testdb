@@ -3095,50 +3095,60 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   int cancelledPhoneOrders = 0;
   int pendingPhoneOrders = 0;
 
-
-  Future<void> getProgressBarCount(String routeNumber,DateTime selectedDate) async {
+  Future<void> getProgressBarCount(String routeNumber, DateTime selectedDate) async {
     try {
-      // For Buildings
-      int totalBuildings = buildingDataList.length;
-
-      List<String> allBuildingIds = buildingDataList.map((building) => building.buildingId).toList();
-      DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
-      DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
-
-      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
-      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
-      QuerySnapshot buildingBillsSnapshot = await FirebaseFirestore.instance
-          .collection('BILLS')
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('BUILDING_ID', whereIn: allBuildingIds)
-          .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .get();
-
-      Set<String> deliveredBuildingIds = {};
-      Set<String> cancelledBuildingIds = {};
-
-      for (var doc in buildingBillsSnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        String buildingId = data['BUILDING_ID'].toString();
-
-        if (data['STATUS'] == 'DELIVERED') {
-          deliveredBuildingIds.add(buildingId);
-        } else if (data['STATUS'] == 'CANCELLED') {
-          cancelledBuildingIds.add(buildingId);
-        }
+      if (buildingDataList.isEmpty) {
+        await getBuildingsAndFloorsByRoute(routeNumber);
       }
 
+      // For Buildings
 
-      deliveredBuildings = deliveredBuildingIds.length;
-      cancelledBuildings = cancelledBuildingIds.length;
-      pendingBuildings = totalBuildings - deliveredBuildings - cancelledBuildings;
+      int totalBuildings = buildingDataList.length;
 
-      // print('Total buildings: $totalBuildings');
-      // print('Delivered buildings: $deliveredBuildings');
-      // print('Cancelled buildings: $cancelledBuildings');
-      // print('Pending buildings: $pendingBuildings');
+      // Initialize these variables with default values
+      deliveredBuildings = 0;
+      cancelledBuildings = 0;
+      pendingBuildings = totalBuildings;
+
+      if (buildingDataList.isNotEmpty) {
+        List<String> allBuildingIds = buildingDataList.map((building) => building.buildingId).toList();
+        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+        Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+        // Only make the query if allBuildingIds is not empty
+        if (allBuildingIds.isNotEmpty) {
+          QuerySnapshot buildingBillsSnapshot = await FirebaseFirestore.instance
+              .collection('BILLS')
+              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('BUILDING_ID', whereIn: allBuildingIds)
+              .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .get();
+
+          Set<String> deliveredBuildingIds = {};
+          Set<String> cancelledBuildingIds = {};
+
+          for (var doc in buildingBillsSnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            String buildingId = data['BUILDING_ID'].toString();
+
+            if (data['STATUS'] == 'DELIVERED') {
+              deliveredBuildingIds.add(buildingId);
+            } else if (data['STATUS'] == 'CANCELLED') {
+              cancelledBuildingIds.add(buildingId);
+            }
+          }
+
+          deliveredBuildings = deliveredBuildingIds.length;
+          cancelledBuildings = cancelledBuildingIds.length;
+          pendingBuildings = totalBuildings - deliveredBuildings - cancelledBuildings;
+
+        }
+      }
 
       if (totalBuildings > 0) {
         double deliveredPercentage = (deliveredBuildings / totalBuildings) * 100;
@@ -3152,48 +3162,59 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         );
       }
 
-
+      // For Customers - apply the same pattern
       int totalCustomers = customerDataList.length;
 
-      List<String> allCustomerIds = customerDataList.map((customer) => customer.customerId).toList();
+      // Initialize with default values
+      deliveredCustomers = 0;
+      cancelledCustomers = 0;
+      pendingCustomers = totalCustomers;
+      dsrDelivered = 0;
+      dsrCancelled = 0;
+      dsrPending = totalCustomers;
 
-      QuerySnapshot customerBillsSnapshot = await FirebaseFirestore.instance
-          .collection('BILLS')
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('CUSTOMER_ID', whereIn: allCustomerIds)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
-          .get();
+      if (customerDataList.isNotEmpty) {
+        List<String> allCustomerIds = customerDataList.map((customer) => customer.customerId).toList();
+        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
 
-      Set<String> deliveredCustomerIds = {};
-      Set<String> cancelledCustomerIds = {};
+        Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
-      for (var doc in customerBillsSnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        String customerId = data['CUSTOMER_ID'].toString();
+        // Only make the query if allCustomerIds is not empty
+        if (allCustomerIds.isNotEmpty) {
+          QuerySnapshot customerBillsSnapshot = await FirebaseFirestore.instance
+              .collection('BILLS')
+              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('CUSTOMER_ID', whereIn: allCustomerIds)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+              .get();
 
-        if (data['STATUS'] == 'DELIVERED') {
-          deliveredCustomerIds.add(customerId);
-        } else if (data['STATUS'] == 'CANCELLED') {
-          cancelledCustomerIds.add(customerId);
+          Set<String> deliveredCustomerIds = {};
+          Set<String> cancelledCustomerIds = {};
+
+          for (var doc in customerBillsSnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            String customerId = data['CUSTOMER_ID'].toString();
+
+            if (data['STATUS'] == 'DELIVERED') {
+              deliveredCustomerIds.add(customerId);
+            } else if (data['STATUS'] == 'CANCELLED') {
+              cancelledCustomerIds.add(customerId);
+            }
+          }
+
+          deliveredCustomers = deliveredCustomerIds.length;
+          cancelledCustomers = cancelledCustomerIds.length;
+          pendingCustomers = totalCustomers - deliveredCustomers - cancelledCustomers;
+
+          dsrDelivered = deliveredCustomerIds.length;
+          dsrCancelled = cancelledCustomerIds.length;
+          dsrPending = totalCustomers - deliveredCustomers - cancelledCustomers;
         }
       }
-
-
-      deliveredCustomers = deliveredCustomerIds.length;
-      cancelledCustomers = cancelledCustomerIds.length;
-      pendingCustomers = totalCustomers - deliveredCustomers - cancelledCustomers;
-
-      dsrDelivered = deliveredCustomerIds.length;
-      dsrCancelled = cancelledCustomerIds.length;
-      dsrPending = totalCustomers - deliveredCustomers - cancelledCustomers;
-
-      //
-      // print('Total customers: $totalCustomers');
-      // print('Delivered customers: $deliveredCustomers');
-      // print('Cancelled customers: $cancelledCustomers');
-      // print('Pending customers: $pendingCustomers');
 
       if (totalCustomers > 0) {
         double deliveredCustomerPercentage = (deliveredCustomers / totalCustomers) * 100;
@@ -3207,6 +3228,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         );
       }
 
+      // For DSR bottles
       int totalDsrBottles = dsrBottlesCount;
 
       if (totalDsrBottles > 0) {
@@ -3221,58 +3243,58 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         );
       }
 
-
-
-      if (totalCustomers > 0) {
-        double deliveredCustomerPercentage = (deliveredCustomers / totalCustomers) * 100;
-        double cancelledCustomerPercentage = (cancelledCustomers / totalCustomers) * 100;
-        double pendingCustomerPercentage = (pendingCustomers / totalCustomers) * 100;
-
-        progressBars[1] = ProgressBarItem(
-            percentage1: deliveredCustomerPercentage,
-            percentage2: cancelledCustomerPercentage,
-            percentage3: pendingCustomerPercentage
-        );
-      }
-
-      QuerySnapshot phoneOrdersSnapshot = await FirebaseFirestore.instance
-          .collection('PHONE_ORDERS')
-          .where('CUSTOMER_ID', whereIn: allCustomerIds)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
-          .get();
-
-      Set<String> deliveredPhoneOrderIds = {};
-      Set<String> cancelledPhoneOrderIds = {};
-
-      for (var doc in phoneOrdersSnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        String phoneOrderId = doc.id;
-
-        if (data['STATUS'] == 'DELIVERED') {
-          deliveredPhoneOrderIds.add(phoneOrderId);
-        } else if (data['STATUS'] == 'CANCELLED') {
-          cancelledPhoneOrderIds.add(phoneOrderId);
-        }
-      }
-
+      // For Phone Orders
       int totalPhoneOrders = phoneOrderList.length;
 
-      deliveredPhoneOrders = deliveredPhoneOrderIds.length;
-      cancelledPhoneOrders = cancelledPhoneOrderIds.length;
-      pendingPhoneOrders = totalPhoneOrders - deliveredPhoneOrders - cancelledPhoneOrders;
+      // Initialize with default values
+      deliveredPhoneOrders = 0;
+      cancelledPhoneOrders = 0;
+      pendingPhoneOrders = totalPhoneOrders;
 
-      // print('Total phone orders: $totalPhoneOrders');
-      // print('Delivered phone orders: $deliveredPhoneOrders');
-      // print('Cancelled phone orders: $cancelledPhoneOrders');
-      // print('Pending phone orders: $pendingPhoneOrders');
+      if (phoneOrderList.isNotEmpty) {
+        List<String> allCustomerIds = customerDataList.map((customer) => customer.customerId).toList();
+        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+        Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+        // Only make the query if allCustomerIds is not empty
+        if (allCustomerIds.isNotEmpty) {
+          QuerySnapshot phoneOrdersSnapshot = await FirebaseFirestore.instance
+              .collection('PHONE_ORDERS')
+              .where('CUSTOMER_ID', whereIn: allCustomerIds)
+              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+              .get();
+
+          Set<String> deliveredPhoneOrderIds = {};
+          Set<String> cancelledPhoneOrderIds = {};
+
+          for (var doc in phoneOrdersSnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            String phoneOrderId = doc.id;
+
+            if (data['STATUS'] == 'DELIVERED') {
+              deliveredPhoneOrderIds.add(phoneOrderId);
+            } else if (data['STATUS'] == 'CANCELLED') {
+              cancelledPhoneOrderIds.add(phoneOrderId);
+            }
+          }
+
+          deliveredPhoneOrders = deliveredPhoneOrderIds.length;
+          cancelledPhoneOrders = cancelledPhoneOrderIds.length;
+          pendingPhoneOrders = totalPhoneOrders - deliveredPhoneOrders - cancelledPhoneOrders;
+        }
+      }
 
       if (totalPhoneOrders > 0) {
         double deliveredPhonePercentage = (deliveredPhoneOrders / totalPhoneOrders) * 100;
         double cancelledPhonePercentage = (cancelledPhoneOrders / totalPhoneOrders) * 100;
         double pendingPhonePercentage = (pendingPhoneOrders / totalPhoneOrders) * 100;
+
         progressBars[3] = ProgressBarItem(
             percentage1: deliveredPhonePercentage,
             percentage2: cancelledPhonePercentage,
@@ -3280,12 +3302,202 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         );
       }
 
-
       notifyListeners();
     } catch (e) {
       print('Error in getProgressBarCount: $e');
     }
   }
+
+  // Future<void> getProgressBarCount(String routeNumber,DateTime selectedDate) async {
+  //   try {
+  //     // For Buildings
+  //     int totalBuildings = buildingDataList.length;
+  //
+  //     List<String> allBuildingIds = buildingDataList.map((building) => building.buildingId).toList();
+  //     DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+  //     DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+  //
+  //     Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+  //     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+  //     QuerySnapshot buildingBillsSnapshot = await FirebaseFirestore.instance
+  //         .collection('BILLS')
+  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //         .where('BUILDING_ID', whereIn: allBuildingIds)
+  //         .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+  //         .get();
+  //
+  //     Set<String> deliveredBuildingIds = {};
+  //     Set<String> cancelledBuildingIds = {};
+  //
+  //     for (var doc in buildingBillsSnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       String buildingId = data['BUILDING_ID'].toString();
+  //
+  //       if (data['STATUS'] == 'DELIVERED') {
+  //         deliveredBuildingIds.add(buildingId);
+  //       } else if (data['STATUS'] == 'CANCELLED') {
+  //         cancelledBuildingIds.add(buildingId);
+  //       }
+  //     }
+  //
+  //
+  //     deliveredBuildings = deliveredBuildingIds.length;
+  //     cancelledBuildings = cancelledBuildingIds.length;
+  //     pendingBuildings = totalBuildings - deliveredBuildings - cancelledBuildings;
+  //
+  //     // print('Total buildings: $totalBuildings');
+  //     // print('Delivered buildings: $deliveredBuildings');
+  //     // print('Cancelled buildings: $cancelledBuildings');
+  //     // print('Pending buildings: $pendingBuildings');
+  //
+  //     if (totalBuildings > 0) {
+  //       double deliveredPercentage = (deliveredBuildings / totalBuildings) * 100;
+  //       double cancelledPercentage = (cancelledBuildings / totalBuildings) * 100;
+  //       double pendingPercentage = (pendingBuildings / totalBuildings) * 100;
+  //
+  //       progressBars[0] = ProgressBarItem(
+  //           percentage1: deliveredPercentage,
+  //           percentage2: cancelledPercentage,
+  //           percentage3: pendingPercentage
+  //       );
+  //     }
+  //
+  //
+  //     int totalCustomers = customerDataList.length;
+  //
+  //     List<String> allCustomerIds = customerDataList.map((customer) => customer.customerId).toList();
+  //
+  //     QuerySnapshot customerBillsSnapshot = await FirebaseFirestore.instance
+  //         .collection('BILLS')
+  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //         .where('CUSTOMER_ID', whereIn: allCustomerIds)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+  //         .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+  //         .get();
+  //
+  //     Set<String> deliveredCustomerIds = {};
+  //     Set<String> cancelledCustomerIds = {};
+  //
+  //     for (var doc in customerBillsSnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       String customerId = data['CUSTOMER_ID'].toString();
+  //
+  //       if (data['STATUS'] == 'DELIVERED') {
+  //         deliveredCustomerIds.add(customerId);
+  //       } else if (data['STATUS'] == 'CANCELLED') {
+  //         cancelledCustomerIds.add(customerId);
+  //       }
+  //     }
+  //
+  //
+  //     deliveredCustomers = deliveredCustomerIds.length;
+  //     cancelledCustomers = cancelledCustomerIds.length;
+  //     pendingCustomers = totalCustomers - deliveredCustomers - cancelledCustomers;
+  //
+  //     dsrDelivered = deliveredCustomerIds.length;
+  //     dsrCancelled = cancelledCustomerIds.length;
+  //     dsrPending = totalCustomers - deliveredCustomers - cancelledCustomers;
+  //
+  //     //
+  //     // print('Total customers: $totalCustomers');
+  //     // print('Delivered customers: $deliveredCustomers');
+  //     // print('Cancelled customers: $cancelledCustomers');
+  //     // print('Pending customers: $pendingCustomers');
+  //
+  //     if (totalCustomers > 0) {
+  //       double deliveredCustomerPercentage = (deliveredCustomers / totalCustomers) * 100;
+  //       double cancelledCustomerPercentage = (cancelledCustomers / totalCustomers) * 100;
+  //       double pendingCustomerPercentage = (pendingCustomers / totalCustomers) * 100;
+  //
+  //       progressBars[1] = ProgressBarItem(
+  //           percentage1: deliveredCustomerPercentage,
+  //           percentage2: cancelledCustomerPercentage,
+  //           percentage3: pendingCustomerPercentage
+  //       );
+  //     }
+  //
+  //     int totalDsrBottles = dsrBottlesCount;
+  //
+  //     if (totalDsrBottles > 0) {
+  //       double deliveredDsrPercentage = (dsrDelivered / totalDsrBottles) * 100;
+  //       double cancelledDsrPercentage = (dsrCancelled / totalDsrBottles) * 100;
+  //       double pendingDsrPercentage = (dsrPending / totalDsrBottles) * 100;
+  //
+  //       progressBars[2] = ProgressBarItem(
+  //           percentage1: deliveredDsrPercentage,
+  //           percentage2: cancelledDsrPercentage,
+  //           percentage3: pendingDsrPercentage
+  //       );
+  //     }
+  //
+  //
+  //
+  //     if (totalCustomers > 0) {
+  //       double deliveredCustomerPercentage = (deliveredCustomers / totalCustomers) * 100;
+  //       double cancelledCustomerPercentage = (cancelledCustomers / totalCustomers) * 100;
+  //       double pendingCustomerPercentage = (pendingCustomers / totalCustomers) * 100;
+  //
+  //       progressBars[1] = ProgressBarItem(
+  //           percentage1: deliveredCustomerPercentage,
+  //           percentage2: cancelledCustomerPercentage,
+  //           percentage3: pendingCustomerPercentage
+  //       );
+  //     }
+  //
+  //     QuerySnapshot phoneOrdersSnapshot = await FirebaseFirestore.instance
+  //         .collection('PHONE_ORDERS')
+  //         .where('CUSTOMER_ID', whereIn: allCustomerIds)
+  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+  //         .where('STATUS', whereIn: ['DELIVERED', 'CANCELLED'])
+  //         .get();
+  //
+  //     Set<String> deliveredPhoneOrderIds = {};
+  //     Set<String> cancelledPhoneOrderIds = {};
+  //
+  //     for (var doc in phoneOrdersSnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       String phoneOrderId = doc.id;
+  //
+  //       if (data['STATUS'] == 'DELIVERED') {
+  //         deliveredPhoneOrderIds.add(phoneOrderId);
+  //       } else if (data['STATUS'] == 'CANCELLED') {
+  //         cancelledPhoneOrderIds.add(phoneOrderId);
+  //       }
+  //     }
+  //
+  //     int totalPhoneOrders = phoneOrderList.length;
+  //
+  //     deliveredPhoneOrders = deliveredPhoneOrderIds.length;
+  //     cancelledPhoneOrders = cancelledPhoneOrderIds.length;
+  //     pendingPhoneOrders = totalPhoneOrders - deliveredPhoneOrders - cancelledPhoneOrders;
+  //
+  //     // print('Total phone orders: $totalPhoneOrders');
+  //     // print('Delivered phone orders: $deliveredPhoneOrders');
+  //     // print('Cancelled phone orders: $cancelledPhoneOrders');
+  //     // print('Pending phone orders: $pendingPhoneOrders');
+  //
+  //     if (totalPhoneOrders > 0) {
+  //       double deliveredPhonePercentage = (deliveredPhoneOrders / totalPhoneOrders) * 100;
+  //       double cancelledPhonePercentage = (cancelledPhoneOrders / totalPhoneOrders) * 100;
+  //       double pendingPhonePercentage = (pendingPhoneOrders / totalPhoneOrders) * 100;
+  //       progressBars[3] = ProgressBarItem(
+  //           percentage1: deliveredPhonePercentage,
+  //           percentage2: cancelledPhonePercentage,
+  //           percentage3: pendingPhonePercentage
+  //       );
+  //     }
+  //
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error in getProgressBarCount: $e');
+  //   }
+  // }
 
  /// Building Settings......
 
