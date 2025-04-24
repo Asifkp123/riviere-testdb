@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -1156,7 +1157,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        PaginationWidget(callType: "SHIFT_LOCATION")
+                        const ActivityLogPaginationWidget(callType: "SHIFT_LOCATION")
                       ],
                     ),
                   ),

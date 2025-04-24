@@ -70,7 +70,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                         InkWell(
                           onTap: () {
-                            callNext(Activitylogsscreen(), context);
+                            value.applyInitalActivityLogs("TICKET");
+
+                            callNext(const Activitylogsscreen(), context);
                             // Implement View More navigation
                           },
                           child: Row(
