@@ -387,7 +387,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ),
                                                   sizedBoxWT10,
                                                   Text_Widget(
-                                                    text: "Shift Customer",
+                                                    text: "Shift Location",
                                                     fontSize: font12,
                                                     fontweight: wt400,
                                                     color: black0000,

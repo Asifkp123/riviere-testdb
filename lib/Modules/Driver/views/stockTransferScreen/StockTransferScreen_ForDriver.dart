@@ -122,13 +122,13 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                 fontWeight: FontWeight.w500,
                               ),
                               unselectedLabelStyle: TextStyle(
-                                fontSize: font14, // Replace with your font size
+                                fontSize: font14,
                                 fontWeight: FontWeight.w400,
                               ),
                               indicator: const BoxDecoration(
                                 border: Border(
                                   bottom: BorderSide(
-                                    color: blue8ED0, // Replace with your color
+                                    color: blue8ED0,
                                     width: 3,
                                   ),
                                 ),

@@ -13,6 +13,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import 'loadMoreForPendingTask.dart';
 
 
 
@@ -35,483 +36,418 @@ class PendingTaskOtherCalls extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Column(
         children: [
-          Consumer<CustomerCareWebMainProvider>(
-              builder: (context1,provider,child) {
-                return
-                  Row(
-                    children: [
-                      Container(
-                        width: width/5.5,
-                        height: height/17,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: grey9B9B),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
-                          controller: provider.activitySearchController,
-                          decoration: InputDecoration(
-                            prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
-                            hintText: "Search Customer Name, ID",
-                            hintStyle:  TextStyle(color: grey9B9B,fontSize: width/125),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
+          Consumer<PendingTasksProvider>(
+            builder: (context, provider, child) {
+              return Row(
+                children: [
+                  Container(
+                    width: width / 6.5,
+                    height: height / 17,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Colors.grey),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2)),
+                        BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4)),
+                      ],
+                    ),
+                    child: TextFormField(
+                      controller: provider.pendingSearchController,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
+                        hintText: "Search Customer Name, ID",
+                        hintStyle: TextStyle(color: Colors.grey, fontSize: width / 125),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide.none),
                       ),
-                      sizedBoxWT5,
-                      Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, value, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ),
-                            onPressed: () => value.selectCusFromDate(context),
-                            child: Container(
-                              width: width / 9.3,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey),
-                                boxShadow: [
-                                  BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                  BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                  SizedBox(width: 8),
-                                  Text(  formatDate(value.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      SizedBox(width: 5),
-                      Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, value, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ),
-                            onPressed: () => value.selectCusToDate(context),
-                            child: Container(
-                              width: width / 9.3,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey),
-                                boxShadow: [
-                                  BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                  BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                  SizedBox(width: 8),
-                                  Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      SizedBox(width: 5),
-
-                      Consumer<CustomerCareWebMainProvider>(
-                          builder: (context, cu, _) {
-                            return Consumer<CustomerCareWebMainProvider>(
-                                builder: (context, val, child) {
-                                  return Container(
-                                    width: width / 9.3,
-                                    height: height / 17,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                      ],
-                                    ),
-                                    child:  Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      child: Center(
-                                        child: Consumer<CustomerCareWebMainProvider>(
-                                          builder:
-                                              (context, dropdownState, child) {
-                                            if (dropdownState
-                                                .dateRanges.isNotEmpty &&
-                                                !dropdownState.dateRanges
-                                                    .contains(dropdownState
-                                                    .selectedWeek)) {
-                                              dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
-                                            }
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton2<dynamic>(
-                                                iconStyleData: IconStyleData(
-                                                  icon: Icon(
-                                                    Icons
-                                                        .keyboard_arrow_down_outlined,
-                                                    color: cl000000,
-                                                    size: width / 123.42857,
-                                                  ),
-                                                ),
-                                                isExpanded: true,
-                                                items: dropdownState.dateRanges
-                                                    .map((item) {
-                                                  return DropdownMenuItem(
-                                                    value: item,
-                                                    child: Column(
-                                                      mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                      crossAxisAlignment:
-                                                      CrossAxisAlignment
-                                                          .start,
-                                                      children: [
-                                                        Text(
-                                                          item,
-                                                          style: TextStyle(
-                                                            fontSize: width / 125,
-                                                            color: cl000000,
-                                                          ),
-                                                        ),
-                                                        const Divider(
-                                                          color: clF2F2F2,
-                                                          thickness: 1,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  );
-                                                }).toList(),
-                                                value: dropdownState.selectedWeek,
-                                                onChanged: (value) {
-                                                  dropdownState.selectCusWeekDate(value);
-                                                  dropdownState.weekClear();
-                                                },
-                                                buttonStyleData: ButtonStyleData(
-                                                  // height: height / 18,
-                                                  width: width / 8,
-                                                ),
-                                                dropdownStyleData:
-                                                DropdownStyleData(
-                                                  maxHeight: height / 3,
-                                                ),
-                                                menuItemStyleData:
-                                                MenuItemStyleData(
-                                                  height: height / 12,
-                                                ),
-                                                selectedItemBuilder:
-                                                    (BuildContext context) {
-                                                  return dropdownState.dateRanges
-                                                      .map((item) {
-                                                    return Container(
-                                                      // height: height /
-                                                      //     18,
-                                                      // Ensuring the selected item text height matches
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: Text(
-                                                        item,
-                                                        style:
-                                                        GoogleFonts.poppins(
-                                                          color: dropdownState
-                                                              .selectedWeek ==
-                                                              "Select Week"
-                                                              ? clB4B4B4
-                                                              : cl000000,
-                                                          fontWeight:
-                                                          FontWeight.w500,
-                                                          fontSize: width / 125,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }).toList();
-                                                },
-                                                onMenuStateChange: (isOpen) {
-                                                  if (!isOpen) {}
-                                                },
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                });
-                          }),
-
-                      SizedBox(width: 5),
-
-                      Consumer<CustomerCareWebMainProvider>(
-                          builder: (context, cu, _) {
-                            return Consumer<CustomerCareWebMainProvider>(
-                                builder: (context, val, child) {
-                                  return  Container(
-                                      width: width / 9.3,
-                                      height: height / 17,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(color: Colors.grey),
-                                        boxShadow: [
-                                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                        ],
-                                      ),
-                                      child:  Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Center(
-                                          child:Consumer<CustomerCareWebMainProvider>(
-                                            builder:
-                                                (context, dropdownState, child) {
-                                              List<String> months = [
-                                                "Select Month",
-                                                "January",
-                                                "February",
-                                                "March",
-                                                "April",
-                                                "May",
-                                                "June",
-                                                "July",
-                                                "August",
-                                                "September",
-                                                "October",
-                                                "November",
-                                                "December"
-                                              ];
-                                              if (months.isNotEmpty &&
-                                                  !months.contains(dropdownState
-                                                      .selectedActivityMonth)) {
-                                                dropdownState
-                                                    .selectMonth(months.first);
-                                              }
-                                              return DropdownButtonHideUnderline(
-                                                child: DropdownButton2<dynamic>(
-                                                  iconStyleData: IconStyleData(
-                                                    icon: Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_outlined,
-                                                      color: cl000000,
-                                                      size: width / 120,
-                                                    ),
-                                                  ),
-                                                  isExpanded: true,
-                                                  items: months.map((item) {
-                                                    return DropdownMenuItem(
-                                                      value: item,
-                                                      child: Column(
-                                                        mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                        crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                        children: [
-                                                          Text(
-                                                            item,
-                                                            style: TextStyle(
-                                                              fontSize: width / 125,
-                                                              color: cl000000,
-                                                            ),
-                                                          ),
-                                                          const Divider(
-                                                            color: clF2F2F2,
-                                                            thickness: 1,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  }).toList(),
-                                                  value:
-                                                  dropdownState.selectedActivityMonth,
-                                                  onChanged: (value) {
-                                                    dropdownState
-                                                        .selectMonth(value);
-                                                    dropdownState.monthClear();
-                                                  },
-                                                  buttonStyleData: ButtonStyleData(
-                                                    height: height / 5,
-                                                    width: width / 8,
-                                                  ),
-                                                  dropdownStyleData:
-                                                  DropdownStyleData(
-                                                    maxHeight: height / 3,
-                                                  ),
-                                                  menuItemStyleData:
-                                                  const MenuItemStyleData(
-                                                    // height: height / 18,
-                                                  ),
-                                                  selectedItemBuilder:
-                                                      (BuildContext context) {
-                                                    return months.map((item) {
-                                                      return Container(
-                                                        height: height /
-                                                            18, // Ensuring the selected item text height matches
-                                                        alignment:
-                                                        Alignment.centerLeft,
-                                                        child: Text(
-                                                          item,
-                                                          style:
-                                                          GoogleFonts.poppins(
-                                                            color: dropdownState
-                                                                .selectedActivityMonth == "Select Month"
-                                                                ? clB4B4B4
-                                                                : cl000000,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize: width / 125,
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }).toList();
-                                                  },
-                                                  onMenuStateChange: (isOpen) {
-                                                    if (!isOpen) {}
-                                                  },
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      ));
-                                });
-                          }),
-                      sizedBoxWT5,
-                      buildDropdownField( 'Select region',
-                          provider.activityRegionList.map((e) => e.regionName,).toList(),
-                          provider.selectedActivityRegion,
-                              (value) {
-                            provider.selectedActivityRegionn=value;
-                            provider.fetchRoutesByRegion(value!);
-                            print("Selected status: $value");
-                          }, width/9.3,height/17,baseIconSize,baseFontSize),
-                      sizedBoxWT5,
-                      buildDropdownField( 'Select Route',
-                          provider.routeList,
-                          provider.selectedActivityRoute,
-
-                              (value) {
-                            provider.selectedActivityRoutee= value;
-                            print("Selected status: $value");
-                          },width/9.3,height/17,baseIconSize,baseFontSize),
-                      sizedBoxWT5,
-                      ElevatedButton(
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, value, child) {
+                      return ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
                           padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
-                        onPressed: () {
-                          provider.fetchInitalActivitySearch("OTHERCALL");
-                        },
-
+                        onPressed: () => value.selectCusFromDate(context),
                         child: Container(
-                          width: width/10.5,
-                          height: height/17,
+                          width: width / 9.3,
+                          height: height / 17,
                           decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(28),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: Colors.grey),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2)),
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4)),
                             ],
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.search, color: whiteFFFF,size: width/50,),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Search",
-                                fontSize: width/118,
-                                fontweight: wt500,
-                                color: Colors.white,
-                              )
+                              Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+                              const SizedBox(width: 8),
+                              Text(formatDate(value.fromDate),
+                                  style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                             ],
                           ),
                         ),
-                      ),
-                      sizedBoxWT5,
-                      // Replay button
-                      ElevatedButton(
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, value, child) {
+                      return ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
                           padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
-                        onPressed: () {
-                          provider.resetAndFetchActivities("OTHERCALL");
-                        },
+                        onPressed: () => value.selectCusToDate(context),
                         child: Container(
-                          width: width/38,
-                          height: height/17,
+                          width: width / 9.3,
+                          height: height / 17,
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: blue3F9D,
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: Colors.grey),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2)),
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4)),
                             ],
                           ),
-                          child: Icon(Icons.replay, color: whiteFFFF,size: width/50,),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+                              const SizedBox(width: 8),
+                              Text(formatDate(value.toDate),
+                                  style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                            ],
+                          ),
                         ),
-                      )
-                    ],
-                  );
-              }
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, cu, _) {
+                      return Consumer<PendingTasksProvider>(
+                        builder: (context, val, child) {
+                          return Container(
+                            width: width / 9.3,
+                            height: height / 17,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Colors.grey),
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2)),
+                                BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 6,
+                                    spreadRadius: -0.25,
+                                    offset: const Offset(0, 4)),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Center(
+                                child: Consumer<PendingTasksProvider>(
+                                  builder: (context, dropdownState, child) {
+                                    if (dropdownState.dateRanges.isNotEmpty &&
+                                        !dropdownState.dateRanges.contains(dropdownState.selectedWeek)) {
+                                      dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
+                                    }
+                                    return DropdownButtonHideUnderline(
+                                      child: DropdownButton2<dynamic>(
+                                        iconStyleData: IconStyleData(
+                                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
+                                        ),
+                                        isExpanded: true,
+                                        items: dropdownState.dateRanges.map((item) {
+                                          return DropdownMenuItem(
+                                            value: item,
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                                const Divider(color: clF2F2F2, thickness: 1),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                        value: dropdownState.selectedWeek,
+                                        onChanged: (value) {
+                                          dropdownState.selectCusWeekDate(value);
+                                          dropdownState.weekClear();
+                                        },
+                                        buttonStyleData: ButtonStyleData(width: width / 8),
+                                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                        menuItemStyleData: MenuItemStyleData(height: height / 12),
+                                        selectedItemBuilder: (BuildContext context) {
+                                          return dropdownState.dateRanges.map((item) {
+                                            return Container(
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                item,
+                                                style: GoogleFonts.poppins(
+                                                  color: dropdownState.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 125,
+                                                ),
+                                              ),
+                                            );
+                                          }).toList();
+                                        },
+                                        onMenuStateChange: (isOpen) {
+                                          if (!isOpen) {}
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, cu, _) {
+                      return Consumer<PendingTasksProvider>(
+                        builder: (context, val, child) {
+                          return Container(
+                            width: width / 9.3,
+                            height: height / 17,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Colors.grey),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Center(
+                                child: Consumer<PendingTasksProvider>(
+                                  builder: (context, dropdownState, child) {
+                                    List<String> months = [
+                                      "Select Month",
+                                      "January",
+                                      "February",
+                                      "March",
+                                      "April",
+                                      "May",
+                                      "June",
+                                      "July",
+                                      "August",
+                                      "September",
+                                      "October",
+                                      "November",
+                                      "December"
+                                    ];
+                                    if (months.isNotEmpty && !months.contains(dropdownState.selectedMonth)) {
+                                      dropdownState.selectMonth(months.first);
+                                    }
+                                    return DropdownButtonHideUnderline(
+                                      child: DropdownButton2<dynamic>(
+                                        iconStyleData: IconStyleData(
+                                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
+                                        ),
+                                        isExpanded: true,
+                                        items: months.map((item) {
+                                          return DropdownMenuItem(
+                                            value: item,
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                                const Divider(color: clF2F2F2, thickness: 1),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                        value: dropdownState.selectedMonth,
+                                        onChanged: (value) {
+                                          dropdownState.selectMonth(value);
+                                          dropdownState.monthClear();
+                                        },
+                                        buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                        menuItemStyleData: const MenuItemStyleData(),
+                                        selectedItemBuilder: (BuildContext context) {
+                                          return months.map((item) {
+                                            return Container(
+                                              height: height / 18,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                item,
+                                                style: GoogleFonts.poppins(
+                                                  color: dropdownState.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 125,
+                                                ),
+                                              ),
+                                            );
+                                          }).toList();
+                                        },
+                                        onMenuStateChange: (isOpen) {
+                                          if (!isOpen) {}
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  sizedBoxWT5,
+                  sizedBoxWT5,
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, value100, child) {
+                      return buildDropdownField(
+                        'Select region',
+                        value100.regionModelList.map((e) => e.regionName).toList(),
+                        value100.selectedPendingTaskRegion,
+                            (value) {
+                          value100.selectedPendingTaskRegion.value = value;
+                          value100.fetchRoutesByRegion(value!);
+                        },
+                        width / 9.3,
+                        height / 17,
+                        baseIconSize,
+                        baseFontSize,
+                      );
+                    },
+                  ),
+                  sizedBoxWT5,
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, value123, child) {
+                      return buildDropdownField(
+                        'Select Route',
+                        value123.routeList,
+                        value123.selectedPendingTaskRoute,
+                            (value) {
+                          value123.selectedPendingTaskRoute.value = value;
+                        },
+                        width / 9.3,
+                        height / 17,
+                        baseIconSize,
+                        baseFontSize,
+                      );
+                    },
+                  ),
+                  sizedBoxWT5,
+                  const SizedBox(width: 5),
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, value100, child) {
+                      return ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        ),
+                        onPressed: () {
+                          value100.fetchInitalPendingTasks("OTHERCALL");
+                        },
+                        child: Container(
+                          width: width / 12.7,
+                          height: height / 17,
+                          decoration: BoxDecoration(
+                            color: Colors.blue,
+                            borderRadius: BorderRadius.circular(28),
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search, color: Colors.white, size: width / 50),
+                              const SizedBox(width: 5),
+                              Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  Consumer<PendingTasksProvider>(
+                    builder: (context, value10, child) {
+                      return ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        ),
+                        onPressed: () {
+                          value10.resetAndFetchPendingTaskProvider("OTHERCALL");
+                        },
+                        child: Container(
+                          width: width / 40,
+                          height: height / 17,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.blue,
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            ],
+                          ),
+                          child: Icon(Icons.replay, color: Colors.white, size: width / 50),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              );
+            },
           ),
           sizedBoxHT16,
-          Consumer<CustomerCareWebMainProvider>(
+          Consumer<PendingTasksProvider>(
               builder: (context,val,child) {
                 return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -529,7 +465,7 @@ class PendingTaskOtherCalls extends StatelessWidget {
                           children: [
                             Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
                             sizedBoxHT5,
-                            Text_Widget(text: val.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                           ],
                         ),
                       ),
@@ -838,153 +774,7 @@ class PendingTaskOtherCalls extends StatelessWidget {
                         }
                     ),
                   ),
-                  Consumer<CustomerCareWebMainProvider>(
-                      builder: (context,val,child) {
-                        int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
-
-                        return Container(
-                          height: height / 12,
-                          padding: EdgeInsets.only(left: height / 97),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  print("Pevioussss");
-                                  val.fetchPreviousActivity();
-                                },
-                                child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-                              ),
-                              SizedBox(width: 20),
-                              Row(
-                                children: [
-                                  if (val.activityCurrentPageIndex > 1)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        '1',
-                                        style: TextStyle(
-                                          fontWeight: 1 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: 1 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                  if (val.activityCurrentPageIndex > 2)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        '2',
-                                        style: TextStyle(
-                                          fontWeight: 2 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: 2 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-
-                                  if (val.activityCurrentPageIndex > 3 && totalPages > 5)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text("..."),
-                                    ),
-
-                                  // This condition ensures we only show the previous pages relevant to the current page
-                                  if (val.activityCurrentPageIndex > 3)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        (val.activityCurrentPageIndex - 2).toString(),
-                                        style: TextStyle(
-                                          fontWeight: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                  if (val.activityCurrentPageIndex > 2)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        (val.activityCurrentPageIndex - 1).toString(),
-                                        style: TextStyle(
-                                          fontWeight: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                    child: Text(
-                                      val.activityCurrentPageIndex.toString(),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: Color(0xffEE2724),
-                                      ),
-                                    ),
-                                  ),
-
-                                  // Make sure to check totalPages to prevent index out of bounds
-                                  if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        (val.activityCurrentPageIndex + 1).toString(),
-                                        style: TextStyle(
-                                          fontWeight: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-
-                                  if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        (val.activityCurrentPageIndex + 2).toString(),
-                                        style: TextStyle(
-                                          fontWeight: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-
-                                  if (val.activityCurrentPageIndex < totalPages - 3)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text("..."),
-                                    ),
-                                  if (val.activityCurrentPageIndex > 5)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        val.activityCurrentPageIndex.toString(),
-                                        style: TextStyle(
-                                          fontWeight: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                          color: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-
-                              SizedBox(width: 20),
-
-                              InkWell(
-                                onTap: () {
-                                  print("NEXTtTTTT");
-                                  val.fetchNextActivity("TICKET");
-
-
-                                },
-                                child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                  )
+                  PaginationForPendingTaskWidget(callType: "OTHERCALL")
                   // Consumer<MainProvider>(
                   //     builder: (context,val,child) {
                   //       return Container(

@@ -20,6 +20,7 @@ import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
@@ -45,7 +46,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchComplaintTypes();
 
 
-    // getAllProducts();
+    getAllProducts("");
     // fetchTicketImage();
     initRecentSearches();
 
@@ -308,7 +309,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       return productsMap;
     }
-
+print(pro.selectedCustomerID);
+print("pro.selectedCustomerID");
     DocumentSnapshot customerData = await FirebaseFirestore.instance
         .collection("CUSTOMERS")
         .doc(pro.selectedCustomerID)
@@ -380,8 +382,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (isEdit) {
       PendingTasksProvider pro =
       Provider.of<PendingTasksProvider>(context, listen: false);
-
-      pro.fetchInitalPendingTasks("PHONEORDER");
+print("asdlaslmdads");
+pro.fetchInitalPendingTasks("PHONEORDER");
     }
     print("Calleddd");
     fetchInitalActivities("PHONEORDER");
@@ -5499,6 +5501,10 @@ String mainIssue = "";
     required String assignedTo,
     Uint8List? imageBytes,
     required String callType,
+    required String mainIssue,
+    required String subIssue,
+    required String subDrtailIssue,
+
   }) async {
     PendingTasksProvider pendingTasksProvider=Provider.of<PendingTasksProvider>(context,listen: false);
 
@@ -5506,11 +5512,15 @@ String mainIssue = "";
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
     final db = FirebaseFirestore.instance;
-
+print(_mainComplaint);
+print(_subComplaint);
+print(_subDetailComplaint);
+print(_subDetailComplaint);
     try {
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
       Map<String, dynamic> updatedData = {
-        'CUSTOMER_MESSAGE': customerMessage,
+        'CUSTOMER_MESSAGE': messageController.text,
+        'COMPLAINT_BRIEF': briefForTicketsController.text,
         'MAIN_ISSUE': _mainComplaint,
         'SUB_ISSUE': _subComplaint,
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
@@ -5519,11 +5529,14 @@ String mainIssue = "";
         'EDITED_BY_NAME': forwardedByName,
         'EDITED_BY_ID': forwardedById,
         'EDITED_TIME': formattedTime,
+      // 'image': Blob(compressedImage!)
       };
 
-      if (imageBytes != null) {
-        updatedData['image'] = Blob(imageBytes); // Use imageBytes
+      if (compressedImage != null) {
+        updatedData['image'] = Blob(compressedImage!); // Use imageBytes
       }
+print(id);
+print("iddddddddddddddd");
 
       // Update Firestore documents
        db.collection('TICKETS').doc(id).update(updatedData);
@@ -5944,12 +5957,89 @@ String mainIssue = "";
     notifyListeners();
   }
 
+
+  void initialiseMarkVacation({
+    required BuildContext context,
+    required String customerId,
+    bool isEdit = false,
+    String? docId,
+    String? vacationFromDate,
+    String? vacationToDate,
+    String? customerNextDeliveryDate,
+    String? customerMessage,
+  }) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return MarkVacation_showDialog(
+          customer: customerId,
+          isEdit: isEdit,
+          docId: isEdit ? docId : null,
+          vacationFromDate: vacationFromDate,
+          vacationToDate: vacationToDate,
+          customerNextDeliveryDate: customerNextDeliveryDate,
+          customerMessage: customerMessage,
+        );
+      },
+    );
+  }
+
+  void setVacationDates({
+    String? fromDate,
+    String? toDate,
+    String? nextDeliveryDate,
+    String? customerMessage,
+  }) {
+    print('Input fromDate: $fromDate');
+    print('Input toDate: $toDate');
+    print('Input nextDeliveryDate: $nextDeliveryDate');
+
+    final dateFormat = DateFormat('dd-MM-yyyy'); // Match your date format
+
+    // Proper try-catch blocks
+    try {
+      vacationFromDate = fromDate != null ? dateFormat.parse(fromDate) : null;
+    } catch (e) {
+      print('Error parsing fromDate: $e');
+      vacationFromDate = null;
+    }
+
+    try {
+      vacationToDate = toDate != null ? dateFormat.parse(toDate) : null;
+    } catch (e) {
+      print('Error parsing toDate: $e');
+      vacationToDate = null;
+    }
+
+    try {
+      vacationNextDeliveryDate = nextDeliveryDate != null ? dateFormat.parse(nextDeliveryDate) : null;
+    } catch (e) {
+      print('Error parsing nextDeliveryDate: $e');
+      vacationNextDeliveryDate = null;
+    }
+
+    // Set the remark controller text
+    if (customerMessage != null) {
+      vacationRemarkController.text = customerMessage;
+    } else {
+      vacationRemarkController.clear();
+    }
+
+    print('Parsed vacationFromDate: $vacationFromDate');
+    print('Parsed vacationToDate: $vacationToDate');
+    print('Parsed vacationNextDeliveryDate: $vacationNextDeliveryDate');
+
+    notifyListeners();
+  }
+
   Future<bool> markCustomerVacation(String customerId, {
     String? remark,
     String? customerMessage,
     String? selectedRole,
     Uint8List? compressedImage,
     String? selectedJobRollID,
+  String? docId,
+    required BuildContext context
   }) async {
     if (vacationFromDate == null ||
         vacationToDate == null ||
@@ -5974,6 +6064,7 @@ String mainIssue = "";
         'VACATION_NEXT_DELIVERY_DATE':
         Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'CUSTOMER_MESSAGE': vacationRemarkController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
       });
@@ -6022,6 +6113,8 @@ String mainIssue = "";
         'VACATION_NEXT_DELIVERY_DATE':
         Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'CUSTOMER_MESSAGE': vacationRemarkController.text,
+
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         '-doneVACATION_UPDATED_BY':
         forwardedById, // Consistent with customer update
@@ -6029,14 +6122,18 @@ String mainIssue = "";
 
       };
 
-      // Generate a key for the ticket
       String key = DateTime
           .now()
           .millisecondsSinceEpoch
           .toString();
+      if(docId ==""){
+        docId=key;
+      }
+      // Generate a key for the ticket
+      
 
       // Write ticket data
-      await db
+       db
           .collection("MARK VACATION")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
@@ -6052,7 +6149,12 @@ String mainIssue = "";
           .set(ticketData, SetOptions(merge: true));
       // }
       //
-      clearVacationData();
+
+      if(docId !="") {
+        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
+            context, listen: false);
+        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION");      }
+        clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
     } catch (e) {
@@ -6061,6 +6163,17 @@ String mainIssue = "";
     }
   }
 
+
+  // void setVacationDates({
+  //   String? fromDate,
+  //   String? toDate,
+  //   String? nextDeliveryDate,
+  // }) {
+  //   vacationFromDate = fromDate;
+  //   vacationToDate = toDate;
+  //   customerNextDeliveryDate = nextDeliveryDate; // Assuming this field exists
+  //   notifyListeners();
+  // }
   // Get the selected option's value (if any)
 
   Uint8List? selectedTicetImage;
@@ -6528,6 +6641,7 @@ String mainIssue = "";
 
   Future<TicketResult> submitServiceRequest(BuildContext context,
       String customerId) async {
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
 
     final selectedJobRoll = jobRollsList.firstWhere(
@@ -6552,11 +6666,12 @@ String mainIssue = "";
         .now()
         .microsecondsSinceEpoch
         .toString();
-
+print(pro.selectedCustomerID);
+print("pro.selectedCustomerID");
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -7396,6 +7511,7 @@ String mainIssue = "";
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -7460,8 +7576,7 @@ String mainIssue = "";
         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        ticketData['REQUIRED_BOTTLES'] =
-            bottlesNeededShiftCustomerController.text;
+        ticketData['REQUIRED_BOTTLES'] = int.parse(bottlesNeededShiftCustomerController.text);
       }
       if (selectedShiftedRegion != null) {
         ticketData['SHIFTED_REGION'] = selectedShiftedRegion;
@@ -7476,10 +7591,10 @@ String mainIssue = "";
       }
 
 
-      db
-          .collection("CUSTOMERS")
-          .doc(pro.selectedCustomerID)
-          .set(ticketData, SetOptions(merge: true));
+      // db
+      //     .collection("CUSTOMERS")
+      //     .doc(pro.selectedCustomerID)
+      //     .set(ticketData, SetOptions(merge: true));
 
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -7807,7 +7922,7 @@ String mainIssue = "";
     floorNumberShiftCustomerController.text = item.shiftedFloor;
     roomNumberShiftCustomerController.text = item.shiftedRoomNo;
     bottlesCarriedShiftCustomerController.text = item.dsrShift;
-    bottlesNeededShiftCustomerController.text = item.requiredBottles;
+    bottlesNeededShiftCustomerController.text = item.requiredBottles.toString();
     _shiftingDate = item.shiftedDate is Timestamp
         ? (item.shiftedDate as Timestamp).toDate()
         : (item.shiftedDate is String
@@ -8042,6 +8157,7 @@ String mainIssue = "";
             break;
           case 'five gallon bottle':
             fiveGallonListNew.add(product);
+            print(product.productName+"nameeeeeee");
             // Assuming we need to pick a price from productPrices
             // For example, using a default region key or first available price
             String price = '0';
@@ -8062,6 +8178,7 @@ String mainIssue = "";
             break;
         }
       }
+
     } catch (e) {
       print('Error fetching products: $e');
     } finally {

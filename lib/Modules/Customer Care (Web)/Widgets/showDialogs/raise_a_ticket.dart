@@ -234,6 +234,9 @@ class raise_a_ticket extends StatelessWidget {
                               assignedTo: provider.getSelectedAssignedRoles(),
                               imageBytes: provider.selectedTicetImage,
                               callType: 'TICKET',
+                              mainIssue: mainIssue,
+                              subIssue: subIssue,
+                              subDrtailIssue: subDetailsIssue
                             );
 
                             if (result['success']) {

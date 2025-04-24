@@ -766,22 +766,22 @@ provider.isOrderclicked==true?
                           ],
                         ),
                       ):SizedBox(),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.verified,
-                            color: greenC759,
-                            size: 17,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Very Urgent Order",
-                            fontSize: font10,
-                            fontweight: wt500,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     const Icon(
+                      //       Icons.verified,
+                      //       color: greenC759,
+                      //       size: 17,
+                      //     ),
+                      //     sizedBoxWT5,
+                      //     Text_Widget(
+                      //       text: "Very Urgent Order",
+                      //       fontSize: font10,
+                      //       fontweight: wt500,
+                      //       color: grey5454,
+                      //     )
+                      //   ],
+                      // ),
                       sizedBoxHT10,
                       const PaymentType_Widget(),
                       const Assigncheckboxforcustomer(),
