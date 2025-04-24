@@ -461,7 +461,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     if (!selectedJobRoll.isJobRollSelected) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
-                                          content: Text("Please select a user type"),
+                                          content: Text("Please select a job role"),
                                           backgroundColor: Colors.red,
                                         ),
                                       );
