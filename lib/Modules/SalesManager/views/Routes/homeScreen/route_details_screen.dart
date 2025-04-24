@@ -218,16 +218,14 @@ class RouteDetailsScreen extends StatelessWidget {
                                                             left: 3),
                                                         child: Text(
                                                             "${index == 0 ? provider.deliveredBuildings : index == 1 ?
-                                                            provider.deliveredCustomers : index == 2 ? provider.dsrDelivered : 0}",
-                                                            style: GoogleFonts
-                                                                .inter(
-                                                              color:
-                                                              whiteFFFF,
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w600,
+                                                            provider.deliveredCustomers : index == 2 ? provider.dsrDelivered :
+                                                            index == 4 ? provider.petDelivered : 0}",
+                                                            style: GoogleFonts.inter(
+                                                              color: whiteFFFF,
+                                                              fontWeight: FontWeight.w600,
                                                               fontSize: 14,
-                                                            )),
+                                                            )
+                                                        ),
                                                       )
                                                           : const SizedBox(),
                                                     ),
@@ -253,16 +251,14 @@ class RouteDetailsScreen extends StatelessWidget {
                                                             left: 3),
                                                         child: Text(
                                                             "${index == 0 ? provider.cancelledBuildings : index == 1 ?
-                                                            provider.cancelledCustomers : index == 2 ? provider.dsrCancelled : 0}",
-                                                            style: GoogleFonts
-                                                                .inter(
-                                                              color:
-                                                              whiteFFFF,
-                                                              fontWeight:
-                                                              FontWeight
-                                                                  .w600,
+                                                            provider.cancelledCustomers : index == 2 ? provider.dsrCancelled :
+                                                            index == 4 ? provider.petCancelled : 0}",
+                                                            style: GoogleFonts.inter(
+                                                              color: whiteFFFF,
+                                                              fontWeight: FontWeight.w600,
                                                               fontSize: 14,
-                                                            )),
+                                                            )
+                                                        ),
                                                       )
                                                           : const SizedBox(),
                                                     ),
@@ -304,17 +300,14 @@ class RouteDetailsScreen extends StatelessWidget {
                                                             .only(
                                                             left: 3),
                                                         child: Text(
-                                                          "${index == 0 ? provider.pendingBuildings : index == 1 ?
-                                                          provider.pendingCustomers : index == 2 ? provider.dsrPending : 0}",
-                                                          style: GoogleFonts
-                                                              .inter(
-                                                            color:
-                                                            whiteFFFF,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w600,
-                                                            fontSize: 14,
-                                                          ),
+                                                            "${index == 0 ? provider.pendingBuildings : index == 1 ?
+                                                            provider.pendingCustomers : index == 2 ? provider.dsrPending :
+                                                            index == 4 ? provider.petPending : 0}",
+                                                            style: GoogleFonts.inter(
+                                                              color: whiteFFFF,
+                                                              fontWeight: FontWeight.w600,
+                                                              fontSize: 14,
+                                                            )
                                                         ),
                                                       )
                                                           : const SizedBox(),
@@ -1530,12 +1523,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   void _loadDataIfRouteAvailable() {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
-    // Get effective route number from widget prop or provider
+
     String? effectiveRouteNumber = widget.routeNumber ??
         (managerProvider.routeNumber.isNotEmpty ? managerProvider.routeNumber[0] : null);
 
     if (effectiveRouteNumber != null && effectiveRouteNumber != "Select Route") {
-      // Load initial data for today's date
+
       managerProvider.getTodaysOverViewCountsOnly(effectiveRouteNumber, selectedDate);
       managerProvider.getProgressBarCount(effectiveRouteNumber, selectedDate);
     }
