@@ -274,8 +274,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
         debugPrint("Error getting location: $e");
       }
 
-      switch(packageName){
-        case "com.spine.salesman":
+      // switch(packageName){
+      //   case "com.spine.salesman":
           // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
 
           DateTime day = DateTime.now();
@@ -291,10 +291,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
           callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute, userDesignation: staffDesignation,), context);
-          break;
-        default:
-          break;
-      }
+        //   break;
+        // default:
+        //   break;
+      // }
 
 
 

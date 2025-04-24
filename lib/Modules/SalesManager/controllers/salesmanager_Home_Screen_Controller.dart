@@ -414,11 +414,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   double totalBottlesCount=0;
   double totalCompletedBottlesCount=0;
   double totalCancelledBottlesCount=0;
+  int totalPhoneOrders=0;
+  int completedPhoneOrders=0;
+  int cancelledPhoneOrders=0;
   Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
-    totalCustomersCount = 0;
-    totalBottlesCount = 0;
-    completedCustomersCount = 0;
-    totalCompletedBottlesCount = 0;
+     totalCustomersCount=0;
+     completedCustomersCount=0;
+     cancelledCustomersCount=0;
+     totalBottlesCount=0;
+     totalCompletedBottlesCount=0;
+     totalCancelledBottlesCount=0;
+      totalPhoneOrders=0;
+      completedPhoneOrders=0;
+      cancelledPhoneOrders=0;
 
     String today = DateFormat('EEEE').format(DateTime.now());
     final results = await Future.wait([
@@ -473,7 +481,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("STATUS", isEqualTo: "CANCELLED")
           .where("REGION_ID", isEqualTo: regionId)
           .aggregate(sum('DSR_BOTTLES'))
-          .get()
+          .get(),
+      db.collection("PHONE_ORDERS")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .count()
+          .get(),
+      db.collection("PHONE_ORDERS")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
+          .count()
+          .get(),
+      db.collection("PHONE_ORDERS")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
+          .count()
+          .get(),
 
     ]);
 
@@ -485,6 +513,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
     final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
     final cancelBillCancelledBottleQuery = results[6] as AggregateQuerySnapshot;
+    final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
+    final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
+    final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
+     totalPhoneOrders=totalPhoneOrderCount.count??0;
+     completedPhoneOrders=completedPhoneOrderCount.count??0;
+     cancelledPhoneOrders=cancelledPhoneOrderCount.count??0;
     // Process results
     totalCustomersCount = customersCount.count ?? 0;
     totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
@@ -535,85 +569,116 @@ List<int>cancelledProgressItems=[];
   void updatePercentage() {
     smCurrentPercent = 0;
     if (completedCustomersCount > 0) {
-      smCurrentPercent = (completedCustomersCount / totalCustomersCount)*100;
+      smCurrentPercent = ((completedCustomersCount+cancelledCustomersCount) / totalCustomersCount)*100;
     } else {
       smCurrentPercent = 0;
     }
     notifyListeners();
   }
   int totalCancelledBottles=0;
-  int totalBuildings=0;
-  int totalDeliveredBuilding=0;
-  int totalCancelledBuildings=0;
-
+  int totalBuildings = 0;
+  int totalCancelledBuildings = 0;
+  int totalDeliveredBuilding = 0;
+  int totalPendingBuilding = 0;
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+     totalCancelledBottles=0;
+     totalBuildings = 0;
+      totalCancelledBuildings = 0;
+     totalPendingBuilding = 0;
+      totalDeliveredBuilding = 0;
     String today = DateFormat('EEEE').format(DateTime.now());
-    final results = await Future.wait([
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .get(),
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .get(),
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .get(),
-    ]);
-    final customersQuery = results[0];
-    final completedBillsQuery = results[1];
-    final cancelledBillsQuery = results[2];
+     final results = await Future.wait([
+       db.collection('CUSTOMERS')
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("DELIVERY_DAY", isEqualTo: today)
+           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+           .get(),
+       db.collection("BILLS")
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("STATUS", isEqualTo: "COMPLETED")
+           .get(),
+       db.collection("BILLS")
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("STATUS", isEqualTo: "CANCELLED")
+           .get(),
 
-// Count all building IDs (not unique)
-    int totalBuildings = 0;
+     ]);
+
+     final customersQuery = results[0];
+     final completedBillsQuery = results[1];
+     final cancelledBillsQuery = results[2];
+
+    final Set<String> uniqueBuildings = {};
+
+
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) totalBuildings++;
+      if (bid != null && bid.isNotEmpty) {
+        // Only count each building ID once
+        if (!uniqueBuildings.contains(bid)) {
+          uniqueBuildings.add(bid);
+          totalBuildings++;
+          print("Counting unique building: $bid");
+        }
+      }
     }
 
-// Count all completed building IDs (not unique)
-    int totalDeliveredBuilding = 0;
+// Track unique completed building IDs
+    final Set<String> uniqueCompletedBuildings = {};
+
+
     for (final doc in completedBillsQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) totalDeliveredBuilding++;
+      if (bid != null && bid.isNotEmpty) {
+        if (!uniqueCompletedBuildings.contains(bid)) {
+          uniqueCompletedBuildings.add(bid);
+          totalDeliveredBuilding++;
+        }
+      }
     }
+    final Set<String> uniqueCancelledBuildings = {};
 
-    int totalCancelledBuildings = 0;
+
     for (final doc in cancelledBillsQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) totalCancelledBuildings++;
+      if (bid != null && bid.isNotEmpty) {
+        if (!uniqueCancelledBuildings.contains(bid)) {
+          uniqueCancelledBuildings.add(bid);
+          totalCancelledBuildings++;
+        }
+      }
     }
-    print("totalCancelledBuildings : $totalCancelledBuildings");
-
+    totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
+    totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
     totalProgressItems=[
-      totalBuildings,
       totalCustomersCount,
-      totalBottlesCount.toInt(),0,0
+      totalBottlesCount.toInt(),
+      totalPhoneOrders,
+      0
     ];
     cancelledProgressItems=[
-      totalCancelledBuildings,
       cancelledCustomersCount,
-      totalCancelledBottlesCount.toInt(),0,0
+      totalCancelledBottlesCount.toInt(),
+      cancelledPhoneOrders,
+      0
     ];
     deliveredProgressItems=[
-      totalDeliveredBuilding,
       completedCustomersCount,
-      totalCompletedBottlesCount.toInt(),0,0
+      totalCompletedBottlesCount.toInt(),
+      completedPhoneOrders,0
     ];
     pendingProgressItems=[
-      (totalBuildings-(totalDeliveredBuilding+0)).toInt(),
       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
-      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),0,0
+      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
+      totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
 notifyListeners();
   }
+
 
 }

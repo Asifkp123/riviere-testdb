@@ -28,14 +28,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
   String addedRegion;
   SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
   List<String> productType = [
-    'Building',
     'Customers',
     'Bottles',
     'PhoneOrders',
     'PetBottles'
   ];
   List<String> listItems = [
-    "assets/images/buildings.png",
     "assets/images/user-group.png",
     "assets/images/waterbottle.png",
     "assets/images/orderbox.png",
@@ -384,95 +382,155 @@ class SalesManagerHomeScreen extends StatelessWidget {
                const SizedBox(
                 height: 12,
               ),
+              Consumer<SalesManagerHomeScreenProvider>(
+                  builder: (context58, provider, child) {
+                  return Container(
+                    width: width,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 10),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        color: whiteFFFF),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 53,
+                          child: Column(
+                            children: [
+                              Image.asset(
+                                color:blue2C3F,
+                                "assets/images/buildings.png", scale:3.9,),
+                              const SizedBox(height: 3,),
+                              Text('Building',
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 7.34,
+                                ),
+                                maxLines: 1,
+                              ),
+                            ],
+                          )
+                          ,
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        MultiSegmentLinearIndicatorCustom(
+                          width: MediaQuery.of(context).size.width * .56,
+                          lineHeight: 22.0,
+                          barRadius: const Radius.circular(4.0),
+                          animation: true,
+                          animationDuration: 1000,
+                          curve: Curves.easeInOut,
+                          animateFromLastPercent: false,
+                          segments: [
+                            SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
+                            SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
+                          ],
+                        ),
 
+                        const SizedBox(
+                          width: 5,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              color: blueDBF3),
+                          child: Text(provider.totalBuildings.toString(),
+                              style: GoogleFonts.inter(
+                                color: black1111,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 12,
+                              )),
+                        )
+                      ],
+                    ),
+                  );
+                }
+              ),
               Consumer<SalesManagerHomeScreenProvider>(
                 builder: (context58, provider, child) {
-                  return SizedBox(
-                    child: ListView.separated(
-                      separatorBuilder: (BuildContext context58, int index) {
-                        return const SizedBox(
-                          height: 10,
-                        );
-                      },
-                      itemCount: productType.length,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context58, index) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  return ListView.separated(
+                    separatorBuilder: (BuildContext context58, int index) {
+                      return const SizedBox(
+                        height: 10,
+                      );
+                    },
+                    itemCount: productType.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context58, index) {
+                      return Container(
+                        width: width,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 10),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: whiteFFFF),
+                        child: Row(
                           children: [
-                            // Progress Bar for each item
-                            Container(
-                              width: width,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  color: whiteFFFF),
-                              child: Row(
+                            SizedBox(
+                              width: 53,
+                              child: Column(
                                 children: [
-                                  SizedBox(
-                                    width: 53,
-                                    child: Column(
-                                      children: [
-                                       Image.asset(
-                                         color:blue2C3F,
-                                          listItems[index], scale:3.9,),
-                                        const SizedBox(height: 3,),
-                                        Text(productType[index],
-                                            style: GoogleFonts.inter(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 7.34,
-                                            ),
-                                          maxLines: 1,
-                                        ),
-                                      ],
-                                    )
-                                    ,
+                                  Image.asset(
+                                    color:blue2C3F,
+                                    listItems[index], scale:3.9,),
+                                  const SizedBox(height: 3,),
+                                  Text(productType[index],
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 7.34,
+                                    ),
+                                    maxLines: 1,
                                   ),
-                                  const SizedBox(
-                                    width: 10,
-                                  ),
-                                  MultiSegmentLinearIndicatorCustom(
-                                    width: MediaQuery.of(context).size.width * .56,
-                                    lineHeight: 22.0,
-                                    barRadius: const Radius.circular(4.0),
-                                    animation: true,
-                                    animationDuration: 1000,
-                                    curve: Curves.easeInOut,
-                                    animateFromLastPercent: false,
-                                    segments: [
-                                      SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
-                                      SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
-                                      SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
-                                    ],
-                                  ),
-
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  Container(
-                                    // height: 10,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: blueDBF3),
-                                    child: Text(provider.totalProgressItems[index].toString(),
-                                        style: GoogleFonts.inter(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        )),
-                                  )
                                 ],
-                              ),
+                              )
+                              ,
                             ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            MultiSegmentLinearIndicatorCustom(
+                              width: MediaQuery.of(context).size.width * .56,
+                              lineHeight: 22.0,
+                              barRadius: const Radius.circular(4.0),
+                              animation: true,
+                              animationDuration: 1000,
+                              curve: Curves.easeInOut,
+                              animateFromLastPercent: false,
+                              segments: [
+                                SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
+                              ],
+                            ),
+
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Container(
+                              // height: 10,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 5),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  color: blueDBF3),
+                              child: Text(provider.totalProgressItems[index].toString(),
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  )),
+                            )
                           ],
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

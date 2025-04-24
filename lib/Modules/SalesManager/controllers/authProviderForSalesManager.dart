@@ -341,7 +341,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
 
       if (response.statusCode == 200) {
         _startTimer();
-
+print("generate otp $generatedOTP");
         await db.collection("LOGINS").doc(staff.id).set({
           'MOBILE': _mobileNumber,
           'OTP': generatedOTP,

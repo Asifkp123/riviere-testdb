@@ -12,15 +12,15 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 
 class SalesReportScreen extends StatelessWidget {
-  String userId,route;
-   SalesReportScreen({super.key, this.showAppBar,required this.userId,required this.route});
+  String userId,route,fromWhere;
+   SalesReportScreen({super.key, this.showAppBar,required this.userId,required this.route,required this.fromWhere});
   final bool? showAppBar;
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      appBar: showAppBar == true
+      appBar: fromWhere == "SALES_MANAGER"
           ? const Appbar_Widget(
               title: "Sales Report",
               fontSize: 16,

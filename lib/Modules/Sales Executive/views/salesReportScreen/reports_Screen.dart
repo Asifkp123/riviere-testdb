@@ -14,8 +14,8 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ReportScreen extends StatelessWidget {
-  String userId;
-   ReportScreen({super.key,required this.userId});
+  String userId,fromWhere;
+   ReportScreen({super.key,required this.userId,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,11 @@ class ReportScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-
+      appBar: fromWhere=="SALES_MANAGER"?Appbar_Widget(
+        title: "Reports",
+        fontSize: 16,
+        fontWeight: wt600,
+      ):null,
       body: SingleChildScrollView(
         child: Column(
           children: [
