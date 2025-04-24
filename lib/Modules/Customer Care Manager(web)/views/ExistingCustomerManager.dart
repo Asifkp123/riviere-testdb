@@ -36,7 +36,7 @@ class ExistingCustomerManager extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 35, vertical: 26),
+              padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 26),
               child: Center(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -63,10 +63,10 @@ class ExistingCustomerManager extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 8,
                         ),
-                        CircleAvatar(
+                        const CircleAvatar(
                           radius: 18,
                           backgroundImage: AssetImage('assets/person.png'),
                         ),
@@ -80,7 +80,7 @@ class ExistingCustomerManager extends StatelessWidget {
               width: width / 1,
               height: height / 10,
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.only(
+                  borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(20),
                       bottomRight: Radius.circular(20)),
                   // color: blue3F9D,
@@ -98,7 +98,7 @@ class ExistingCustomerManager extends StatelessWidget {
                         back(context);
 
                       },
-                      child: Icon(
+                      child: const Icon(
                         Icons.keyboard_arrow_left_outlined,
                         color: whiteFFFF,
                         size: 40,
@@ -142,7 +142,7 @@ class ExistingCustomerManager extends StatelessWidget {
                               padding: const EdgeInsets.only(left: 10),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blue3F9D,
                                     child: Center(
@@ -187,7 +187,7 @@ class ExistingCustomerManager extends StatelessWidget {
                               padding: const EdgeInsets.only(left: 10),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blueF3FF,
                                     child: Center(
@@ -280,7 +280,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                 ),
                               ),
                               Container(
-                                margin: EdgeInsets.only(left: 390, top: 1),
+                                margin: const EdgeInsets.only(left: 390, top: 1),
                                 width: width / 17,
                                 height: height / 27,
                                 decoration: BoxDecoration(
@@ -359,7 +359,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -415,14 +415,14 @@ class ExistingCustomerManager extends StatelessWidget {
                                               ),
                                               sizedBoxWT10,
                                               Text_Widget(
-                                                text: "Shift Customer",
+                                                text: "Shift Location",
                                                 fontSize: font12,
                                                 fontweight: wt400,
                                                 color: black0000,
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -443,7 +443,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return SplitAccount_showDialogue();
+                                        return const SplitAccount_showDialogue();
                                       },
                                     );
                                   },
@@ -484,7 +484,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -548,7 +548,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -612,7 +612,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -629,7 +629,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return OtherCall_showDialog();
+                                        return const OtherCall_showDialog();
                                       },
                                     );
                                   },
@@ -653,7 +653,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                                 radius: 18,
                                                 backgroundColor:
                                                     grey7070.withAlpha(8),
-                                                child: Center(
+                                                child: const Center(
                                                     child: Icon(
                                                   Icons.more_horiz,
                                                   color: black0000,
@@ -669,7 +669,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -690,7 +690,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                   showDialog(
                                     context: context,
                                     builder: (context) {
-                                      return NewConnections_showDialog();
+                                      return const NewConnections_showDialog();
                                     },
                                   );
                                 },
@@ -729,7 +729,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                             ),
                                           ],
                                         ),
-                                        Icon(
+                                        const Icon(
                                           Icons.arrow_forward_ios,
                                           color: grey4F4F,
                                           size: 15,
@@ -749,13 +749,13 @@ class ExistingCustomerManager extends StatelessWidget {
                       ActivityLogs_Widget(),
                       sizedBoxHT25,
                       //Consumption History
-                      ConsumptionHistory_Widget(),
+                      const ConsumptionHistory_Widget(),
                       sizedBoxHT25,
                       //Service Agreements
                       // ServiceAgreement_Widget(),
                       sizedBoxHT25,
                       //Credit History
-                      CreditHistory_Widget(),
+                      const CreditHistory_Widget(),
                       sizedBoxHT120,
                     ],
                   ),
@@ -771,7 +771,7 @@ class ExistingCustomerManager extends StatelessWidget {
                     sizedBoxHT25,
                     // information
 
-                    ThreeDropDown_Containers()
+                    const ThreeDropDown_Containers()
                   ],
                 ),
               ],

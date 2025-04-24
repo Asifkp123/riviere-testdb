@@ -1043,8 +1043,6 @@ provider.initializeTicketData(
                                                                   subIssue: activity.subIssue,
                                                                   subDetailsIssue: activity.subDetailIssue,
                                                                   photo: activity.photo,
-
-
                                                                   briefComplaint: activity.complaintBrief,
                                                                   assignedTo: activity.assignedTo,
 
