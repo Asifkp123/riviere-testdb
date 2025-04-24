@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
@@ -31,36 +32,52 @@ class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
 
 class _MultiSegmentLinearIndicatorCustomState
     extends State<MultiSegmentLinearIndicatorCustom> {
-  late List<double> animatedPercents;
+  late List<double> animatedPercents; // 0‑1 numbers
 
   @override
   void initState() {
     super.initState();
     animatedPercents = List.filled(widget.segments.length, 0.0);
 
-    // Delay to let the widget build before triggering animation
-    Future.delayed(Duration(milliseconds: 100), () {
+    // start animation on next frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       setState(() {
         for (int i = 0; i < widget.segments.length; i++) {
-          animatedPercents[i] = widget.segments[i].percent;
+          animatedPercents[i] = _normSegments[i].percent;
         }
       });
     });
   }
 
+  List<SegmentLinearIndicatorCustom> get _normSegments {
+    final total = widget.segments.fold<double>(
+        0.0, (sum, s) => sum + s.percent);
+
+    if (total == 0) {
+      // avoid /0
+      return widget.segments
+          .map((s) => s.copyWith(percent: 0))
+          .toList();
+    }
+
+    return widget.segments
+        .map((s) =>
+        s.copyWith(percent: s.percent / total))
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final segs = _normSegments;
+
     return Stack(
       children: [
-
         SizedBox(
           width: widget.width,
           height: widget.lineHeight,
           child: ClipRRect(
             borderRadius: BorderRadius.all(widget.barRadius),
-            child: Row(
-              children: _buildSegments(),
-            ),
+            child: Row(children: _buildSegments(segs)),
           ),
         ),
         if (widget.showPercentages)
@@ -69,88 +86,86 @@ class _MultiSegmentLinearIndicatorCustomState
             child: SizedBox(
               width: widget.width,
               height: 20,
-              child: _buildPercentageLabels(),
+              child: _buildPercentageLabels(segs),
             ),
           ),
-
       ],
     );
   }
 
-  List<Widget> _buildSegments() {
-    List<Widget> segmentWidgets = [];
+  List<Widget> _buildSegments(List<SegmentLinearIndicatorCustom> segs) {
+    return List.generate(segs.length, (i) {
+      final pct =
+      animatedPercents[i].clamp(0.0, segs[i].percent); // safety
 
-    for (int i = 0; i < widget.segments.length; i++) {
-      final segment = widget.segments[i];
-      final animatedPercent = animatedPercents[i];
-
-      segmentWidgets.add(
-        AnimatedContainer(
-
-          duration:
-          Duration(milliseconds: widget.animation ? widget.animationDuration : 0),
-          curve: widget.curve,
-          width: widget.width * animatedPercent,
-          height: widget.lineHeight,
-          color: segment.color,
-        ),
+      return AnimatedContainer(
+        duration: Duration(
+            milliseconds: widget.animation ? widget.animationDuration : 0),
+        curve: widget.curve,
+        width: widget.width * pct,
+        height: widget.lineHeight,
+        color: widget.segments[i].color,
       );
-    }
-
-    return segmentWidgets;
+    });
   }
 
-  Widget _buildPercentageLabels() {
-    return Stack(
-      alignment: Alignment.center,
-        children: _buildPercentagePositions());
+  /// --------  Build labels  ------------------------------------------------
+
+  Widget _buildPercentageLabels(List<SegmentLinearIndicatorCustom> segs) {
+    return Stack(alignment: Alignment.center,
+        children: _buildPercentagePositions(segs));
   }
 
-  List<Widget> _buildPercentagePositions() {
-    List<Widget> percentLabels = [];
-    double currentPosition = 0;
+  List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+    List<Widget> labels = [];
+    double left = 0;
 
-    for (int i = 0; i < widget.segments.length; i++) {
-      final segment = widget.segments[i];
-      final segmentWidth = widget.width * segment.percent;
+    for (final s in segs) {
 
-      percentLabels.add(
-        Positioned(
-          top: 0,
-          left: currentPosition,
-          width: segmentWidth,
-          height: 20,
-          child: Center(
-            child: Text(
-              '${(segment.percent * 100).toInt()}',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-                color: Colors.white, // Consider changing based on background color
-              ),
-              overflow: TextOverflow.visible,
-              textAlign: TextAlign.center,
+      final segW = widget.width * s.percent;
+      labels.add(Positioned(
+        top: 0,
+        left: left,
+        width: segW,
+        height: 20,
+        child: Center(
+          child: Text(
+              s.originalCount!=0?'${(s.originalCount).round()}':'',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: Colors.white,
             ),
+            overflow: TextOverflow.visible,
           ),
         ),
-      );
+      ));
 
-      currentPosition += segmentWidth;
+      left += segW;
     }
-
-    return percentLabels;
+    return labels;
   }
-
 }
-
 
 class SegmentLinearIndicatorCustom {
   final double percent;
+  final double originalCount;
   final Color color;
 
-  SegmentLinearIndicatorCustom({
+  const SegmentLinearIndicatorCustom({
     required this.percent,
+    required this.originalCount,
     required this.color,
   });
-}
 
+  SegmentLinearIndicatorCustom copyWith({
+    double? percent,
+    double? originalCount,
+    Color? color,
+  }) =>
+      SegmentLinearIndicatorCustom(
+        percent: percent ?? this.percent,
+        originalCount: originalCount ?? this.originalCount,
+        color: color ?? this.color,
+      );
+}

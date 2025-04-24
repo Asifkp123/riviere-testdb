@@ -193,138 +193,61 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          SizedBox(
-                            width: width / 4.4,
+                          Flexible(
+                            flex: 1,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+                                // icons
                                 Column(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    const SizedBox(
-                                      height: 19,
-                                    ),
-                                    Image.asset(
-                                      "assets/images/user-group.png",
-                                      scale: 3.8,
-                                    ),
-                                    Image.asset(
-                                      "assets/images/water-gallon.png",
-                                      scale: 3.7,
-                                    ),
+                                    const SizedBox(height: 19),
+                                    Image.asset("assets/images/user-group.png", scale: 4.2),
+                                    const SizedBox(height: 5),
+                                    Image.asset("assets/images/water-gallon.png", scale: 4.2),
                                   ],
                                 ),
-                                Column(
-                                  children: [
-                                    Text("Total",
-                                        style: GoogleFonts.inter(
-                                          color: greyDEDEDE,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 11,
-                                        )),
-                                    Consumer<SalesManagerHomeScreenProvider>(
-                                      builder: (context58,smMainPro,child) {
-                                        return Text(smMainPro.totalCustomersCount.toString(),
-                                            style: GoogleFonts.inter(
-                                              color: whiteFFFF,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 20,
-                                            ));
-                                      }
-                                    ),
-                                    Consumer<SalesManagerHomeScreenProvider>(
-                                        builder: (context58,smMainPro,child) {
-                                          return Text(smMainPro.totalBottlesCount.toInt().toString(),
-                                            style: GoogleFonts.inter(
-                                              color: whiteFFFF,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 15,
-                                            ));
-                                      }
-                                    ),
-                                  ],
+                                StatsColumn(
+                                  label: 'Total',
+                                  first: (p) => p.totalCustomersCount,
+                                  second: (p) => p.totalBottlesCount.toInt(),
                                 ),
                               ],
                             ),
                           ),
-                          SizedBox(
-                            width: width / 4,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Completed",
-                                    style: GoogleFonts.inter(
-                                      color: greyDEDEDE,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 11,
-                                    )),
-                                Consumer<SalesManagerHomeScreenProvider>(
-                                    builder: (context58,smMainPro,child) {
-                                      return Text(smMainPro.completedCustomersCount.toString(),
-                                        style: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 20,
-                                        ));
-                                  }
-                                ),
-                                Consumer<SalesManagerHomeScreenProvider>(
-                                    builder: (context58,smMainPro,child) {
-                                      return Text(smMainPro.totalCompletedBottlesCount.toInt().toString(),
-                                        style: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 15,
-                                        ));
-                                  }
-                                ),
-                              ],
+                          Flexible(
+                            flex: 1,
+                            child: StatsColumn(
+                              label: 'Completed',
+                              first: (p) => p.completedCustomersCount,
+                              second: (p) => p.totalCompletedBottlesCount.toInt(),
                             ),
                           ),
-                          SizedBox(
-                            width: width / 4.5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Pending",
-                                    style: GoogleFonts.inter(
-                                      color: greyDEDEDE,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 11,
-                                    )),
-                                Consumer<SalesManagerHomeScreenProvider>(
-                                    builder: (context58,smMainPro,child) {
-                                      return Text((smMainPro.totalCustomersCount-smMainPro.completedCustomersCount).toString(),
-                                        style: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 20,
-                                        ));
-                                  }
-                                ),
-                                Consumer<SalesManagerHomeScreenProvider>(
-                                    builder: (context58,smMainPro,child) {
-                                      return Text((smMainPro.totalBottlesCount-smMainPro.totalCompletedBottlesCount).toInt().toString(),
-                                        style: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 15,
-                                        ));
-                                  }
-                                ),
-                              ],
+                          Flexible(
+                            flex: 1,
+                            child: StatsColumn(
+                              label: 'Pending',
+                              first: (p) =>
+                              p.totalCustomersCount - (p.completedCustomersCount+p.cancelledCustomersCount),
+                              second: (p) =>
+                                  (p.totalBottlesCount - (p.totalCompletedBottlesCount+p.totalCancelledBottlesCount)).toInt(),
                             ),
                           ),
-                          const SizedBox(
-                            width: 10,
-                          )
+                          Flexible(
+                            flex: 1,
+                            child: StatsColumn(
+                              label: 'Cancelled',
+                              first: (p) =>
+                              p.cancelledCustomersCount,
+                              second: (p) =>p.totalCancelledBottlesCount.toInt(),
+                            ),
+                          ),
                         ],
                       ),
-                      // Statistics
                     ],
                   ),
                 );
@@ -462,24 +385,19 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 height: 12,
               ),
 
-              Consumer<MainProvider>(
-                builder: (context, provider, _) {
+              Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context58, provider, child) {
                   return SizedBox(
                     child: ListView.separated(
-                      separatorBuilder: (BuildContext context, int index) {
+                      separatorBuilder: (BuildContext context58, int index) {
                         return const SizedBox(
                           height: 10,
                         );
                       },
-                      itemCount: provider.progressBars.length,
+                      itemCount: productType.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final progressBarItem = provider.progressBars[index];
-                        final deliveredBarItem = provider.progressBars[index];
-                        final pendingBarItem = provider.progressBars[index];
-                        final cancelledBarItem = provider.progressBars[index];
-
+                      itemBuilder: (context58, index) {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -525,9 +443,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     curve: Curves.easeInOut,
                                     animateFromLastPercent: false,
                                     segments: [
-                                      SegmentLinearIndicatorCustom(percent: .1, color: green34C7),
-                                      SegmentLinearIndicatorCustom(percent: .4, color: Colors.red.shade400),
-                                      SegmentLinearIndicatorCustom(percent: .5, color: blue32AD),
+                                      SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
+                                      SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
+                                      SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
                                     ],
                                   ),
 
@@ -541,7 +459,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(5),
                                         color: blueDBF3),
-                                    child: Text("180",
+                                    child: Text(provider.totalProgressItems[index].toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w500,
@@ -1035,6 +953,58 @@ class SalesManagerHomeScreen extends StatelessWidget {
               )
             : SizedBox(),
       ),
+    );
+  }
+}
+class StatsColumn extends StatelessWidget {
+  const StatsColumn({super.key,
+    required this.label,
+    required this.first,
+    required this.second,
+  });
+
+  final String label;
+  final int Function(SalesManagerHomeScreenProvider) first;
+  final int Function(SalesManagerHomeScreenProvider) second;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.inter(
+            color: greyDEDEDE,
+            fontWeight: FontWeight.w500,
+            fontSize: 11,
+          ),
+        ),
+        Consumer<SalesManagerHomeScreenProvider>(
+          builder: (_, p, __) => Text(
+            first(p).toString(),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: whiteFFFF,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
+        ),
+        Consumer<SalesManagerHomeScreenProvider>(
+          builder: (_, p, __) => Text(
+            second(p).toString(),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: whiteFFFF,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

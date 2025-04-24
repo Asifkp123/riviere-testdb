@@ -101,6 +101,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     value1.fetchTodayDeliveriesCount("R1739871714485000",firstDate,endDate);
+                    // value1.fetchTodayOverView("R1739871714485000",firstDate,endDate);
                     sale.fetchEnquiries(salesmanRegion);
                     sale.fetchFOCData(salesmanRegion);
 

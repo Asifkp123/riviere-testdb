@@ -410,8 +410,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   /// home screen over view
   int totalCustomersCount=0;
   int completedCustomersCount=0;
+  int cancelledCustomersCount=0;
   double totalBottlesCount=0;
   double totalCompletedBottlesCount=0;
+  double totalCancelledBottlesCount=0;
   Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
     totalCustomersCount = 0;
     totalBottlesCount = 0;
@@ -444,6 +446,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       db.collection("BILLS")
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("REGION_ID", isEqualTo: regionId)
           .get(),
 
       // Query 5: Get completed bottles count
@@ -451,8 +455,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("REGION_ID", isEqualTo: regionId)
+          .aggregate(sum('DSR_BOTTLES'))
+          .get(),
+
+      db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("STATUS", isEqualTo: "CANCELLED")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get(),
+
+      // Query 7: Get cancelled bottles count
+      db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("STATUS", isEqualTo: "CANCELLED")
+          .where("REGION_ID", isEqualTo: regionId)
           .aggregate(sum('DSR_BOTTLES'))
           .get()
+
     ]);
 
     // Extract results with proper casting
@@ -461,35 +483,45 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final querySnapshot = results[2] as QuerySnapshot;
     final billQuerySnapshot = results[3] as QuerySnapshot;
     final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
-
+    final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
+    final cancelBillCancelledBottleQuery = results[6] as AggregateQuerySnapshot;
     // Process results
     totalCustomersCount = customersCount.count ?? 0;
     totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
 
-    // Fix the data() method casting issue
     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-      // Cast the result of data() to Map<String, dynamic>
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       data['id'] = doc.id;
       return data;
     }).toList();
 
-    List<String> billCustomerIds = billQuerySnapshot.docs
-        .map((doc) {
-      // Cast the result of data() to Map<String, dynamic>
+    List<String> billCustomerIds = billQuerySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       return (data["CUSTOMER_ID"] ?? "").toString();
-    })
-        .where((id) => id.isNotEmpty)
-        .toList();
+    }).where((id) => id.isNotEmpty).toList();
 
     List<Map<String, dynamic>> filteredCustomers = rawData
         .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
-
+/// cancelled
+    List<Map<String, dynamic>> cancelRawData = querySnapshot.docs.map((doc) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+    List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs.map((doc) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      return (data["CUSTOMER_ID"] ?? "").toString();
+    }).where((id) => id.isNotEmpty).toList();
+    List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
+        .where((customerData) => cancelBillCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+        .toList();
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+    cancelledCustomersCount = cancelFilteredCustomers.length;
+    totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
+    fetchTodayOverView(regionId,startDate,endDate);
     notifyListeners();
   }
 
@@ -509,7 +541,6 @@ List<int>cancelledProgressItems=[];
     }
     notifyListeners();
   }
-  int totalCancelledCustomers=0;
   int totalCancelledBottles=0;
   int totalBuildings=0;
   int totalDeliveredBuilding=0;
@@ -518,40 +549,71 @@ List<int>cancelledProgressItems=[];
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
     String today = DateFormat('EEEE').format(DateTime.now());
     final results = await Future.wait([
+      db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+          .get(),
       db.collection("BILLS")
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .count()
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
           .get(),
-
+      db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "CANCELLED")
+          .get(),
     ]);
+    final customersQuery = results[0];
+    final completedBillsQuery = results[1];
+    final cancelledBillsQuery = results[2];
 
-    final customersCount = results[0];
-    totalCancelledCustomers = customersCount.count ?? 0;
+// Count all building IDs (not unique)
+    int totalBuildings = 0;
+    for (final doc in customersQuery.docs) {
+      final bid = doc.data()['BUILDING_ID'] as String?;
+      if (bid != null && bid.isNotEmpty) totalBuildings++;
+    }
+
+// Count all completed building IDs (not unique)
+    int totalDeliveredBuilding = 0;
+    for (final doc in completedBillsQuery.docs) {
+      final bid = doc.data()['BUILDING_ID'] as String?;
+      if (bid != null && bid.isNotEmpty) totalDeliveredBuilding++;
+    }
+
+    int totalCancelledBuildings = 0;
+    for (final doc in cancelledBillsQuery.docs) {
+      final bid = doc.data()['BUILDING_ID'] as String?;
+      if (bid != null && bid.isNotEmpty) totalCancelledBuildings++;
+    }
+    print("totalCancelledBuildings : $totalCancelledBuildings");
+
     totalProgressItems=[
       totalBuildings,
       totalCustomersCount,
-      totalBottlesCount.toInt(),
+      totalBottlesCount.toInt(),0,0
     ];
     cancelledProgressItems=[
       totalCancelledBuildings,
-    totalCancelledCustomers,
-      totalCancelledBottles
+      cancelledCustomersCount,
+      totalCancelledBottlesCount.toInt(),0,0
     ];
     deliveredProgressItems=[
       totalDeliveredBuilding,
       completedCustomersCount,
-      totalCompletedBottlesCount.toInt(),
+      totalCompletedBottlesCount.toInt(),0,0
     ];
     pendingProgressItems=[
-      (totalBuildings-(totalDeliveredBuilding+totalCancelledBuildings)).toInt(),
-      totalCustomersCount-(completedCustomersCount+totalCancelledCustomers),
-      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottles)).toInt(),
-
+      (totalBuildings-(totalDeliveredBuilding+0)).toInt(),
+      totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
+      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),0,0
 
     ];
-
+notifyListeners();
   }
 
 }
