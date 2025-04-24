@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:percent_indicator/multi_segment_linear_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -11,6 +12,7 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreem
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
@@ -31,6 +33,13 @@ class SalesManagerHomeScreen extends StatelessWidget {
     'Bottles',
     'PhoneOrders',
     'PetBottles'
+  ];
+  List<String> listItems = [
+    "assets/images/buildings.png",
+    "assets/images/user-group.png",
+    "assets/images/waterbottle.png",
+    "assets/images/orderbox.png",
+    "assets/images/petBottle.png"
   ];
   @override
   Widget build(BuildContext context) {
@@ -449,7 +458,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 ],
               ),
 
-               SizedBox(
+               const SizedBox(
                 height: 12,
               ),
 
@@ -467,6 +476,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         final progressBarItem = provider.progressBars[index];
+                        final deliveredBarItem = provider.progressBars[index];
+                        final pendingBarItem = provider.progressBars[index];
+                        final cancelledBarItem = provider.progressBars[index];
+
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -484,32 +497,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     width: 53,
                                     child: Column(
                                       children: [
-                                        index == 0
-                                            ? Image.asset(
-                                                "assets/images/buildings.png",
-                                                scale: 4,
-                                              )
-                                            : index == 1
-                                                ? Image.asset(
-                                                    "assets/images/user-group.png",
-                                                    color: blue2C3F,
-                                                    scale: 3.8,
-                                                  )
-                                                : index == 2
-                                                    ? Image.asset(
-                                                        "assets/images/waterbottle.png",
-                                                        scale: 4,
-                                                      )
-                                                    : index == 3
-                                                        ? Image.asset(
-                                                            "assets/images/orderbox.png",
-                                                            scale: 4,
-                                                          )
-                                                        : Image.asset(
-                                                            "assets/images/petBottle.png",
-                                                            scale: 4,
-                                                          ),
-                                        SizedBox(height: 3,),
+                                       Image.asset(
+                                         color:blue2C3F,
+                                          listItems[index], scale:3.9,),
+                                        const SizedBox(height: 3,),
                                         Text(productType[index],
                                             style: GoogleFonts.inter(
                                               color: grey5454,
@@ -523,164 +514,23 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     ,
                                   ),
                                   const SizedBox(
-                                    width: 20,
+                                    width: 10,
                                   ),
-                                  Expanded(
-                                    flex: 78,
-                                    child: Stack(
-                                      children: [
-                                        Container(
-                                          width: width / 1.5,
-                                          height: 22,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(4),
-                                            color: Colors.grey[300],
-                                          ),
-                                        ),
-                                        Row(
-                                          children: [
-                                            // First Section
-                                            Expanded(
-                                              flex: progressBarItem.percentage1
-                                                  .toInt(),
-                                              child: Container(
-                                                height: 22,
-                                                decoration: BoxDecoration(
-                                                  color: green34C7,
-                                                  borderRadius:
-                                                      BorderRadius.horizontal(
-                                                    left: const Radius.circular(
-                                                        4),
-                                                    right: Radius.circular(
-                                                      progressBarItem.percentage2 ==
-                                                                  0 &&
-                                                              progressBarItem
-                                                                      .percentage3 ==
-                                                                  0
-                                                          ? 4
-                                                          : 0,
-                                                    ),
-                                                  ),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: progressBarItem
-                                                              .percentage1 !=
-                                                          0
-                                                      ? Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  left: 3),
-                                                          child: Text(
-                                                              "${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                              style: GoogleFonts
-                                                                  .inter(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 14,
-                                                              )),
-                                                        )
-                                                      : const SizedBox(),
-                                                ),
-                                              ),
-                                            ),
-                                            // Second Section
-                                            Expanded(
-                                              flex: progressBarItem.percentage2
-                                                  .toInt(),
-                                              child: Container(
-                                                height: 22,
-                                                color: Colors.red.shade400,
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: progressBarItem
-                                                              .percentage2 !=
-                                                          0
-                                                      ? Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  left: 3),
-                                                          child: Text(
-                                                              "${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                              style: GoogleFonts
-                                                                  .inter(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 14,
-                                                              )),
-                                                        )
-                                                      : const SizedBox(),
-                                                ),
-                                              ),
-                                            ),
-                                            // Third Section
-                                            Expanded(
-                                              flex: progressBarItem.percentage3
-                                                  .toInt(),
-                                              child: Container(
-                                                height: 22,
-                                                decoration: BoxDecoration(
-                                                  color: blue32AD,
-                                                  borderRadius:
-                                                      BorderRadius.horizontal(
-                                                    right:
-                                                        const Radius.circular(
-                                                            4),
-                                                    left: Radius.circular(
-                                                      progressBarItem.percentage1 ==
-                                                                  0 &&
-                                                              progressBarItem
-                                                                      .percentage2 ==
-                                                                  0
-                                                          ? 4
-                                                          : 0,
-                                                    ),
-                                                  ),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: progressBarItem
-                                                              .percentage3 !=
-                                                          0
-                                                      ? Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  left: 3),
-                                                          child: Text(
-                                                              "${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                              style: GoogleFonts
-                                                                  .inter(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 14,
-                                                              ),
-                                                          ),
-                                                        )
-                                                      : const SizedBox(),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
+                                  MultiSegmentLinearIndicatorCustom(
+                                    width: MediaQuery.of(context).size.width * .56,
+                                    lineHeight: 22.0,
+                                    barRadius: const Radius.circular(4.0),
+                                    animation: true,
+                                    animationDuration: 1000,
+                                    curve: Curves.easeInOut,
+                                    animateFromLastPercent: false,
+                                    segments: [
+                                      SegmentLinearIndicatorCustom(percent: .1, color: green34C7),
+                                      SegmentLinearIndicatorCustom(percent: .4, color: Colors.red.shade400),
+                                      SegmentLinearIndicatorCustom(percent: .5, color: blue32AD),
+                                    ],
                                   ),
+
                                   const SizedBox(
                                     width: 5,
                                   ),

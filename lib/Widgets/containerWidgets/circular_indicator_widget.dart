@@ -9,8 +9,8 @@ class GaugePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double startAngle = pi; // 180 degrees (semi-circle start)
-    final double sweepAngle = pi; // 180 degrees for the entire arc
+    const double startAngle = pi; // 180 degrees (semi-circle start)
+    const double sweepAngle = pi; // 180 degrees for the entire arc
 
     final Offset center =
         Offset(size.width / 2, size.height); // Center of the arc

@@ -423,17 +423,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("DELIVERY_DAY", isEqualTo: today)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .count()
           .get(),
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("DELIVERY_DAY", isEqualTo: today)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .aggregate(sum('DSR_BOTTLES'))
           .get(),
 
       // Query 3: Get customers for today
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .where("DELIVERY_DAY", isEqualTo: today)
           .get(),
 
@@ -490,8 +493,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  double smCurrentPercent = 0;
+List<int>totalProgressItems=[];
+List<int>deliveredProgressItems=[];
+List<int>pendingProgressItems=[];
+List<int>cancelledProgressItems=[];
 
+
+  double smCurrentPercent = 0;
   void updatePercentage() {
     smCurrentPercent = 0;
     if (completedCustomersCount > 0) {
@@ -500,6 +508,50 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       smCurrentPercent = 0;
     }
     notifyListeners();
+  }
+  int totalCancelledCustomers=0;
+  int totalCancelledBottles=0;
+  int totalBuildings=0;
+  int totalDeliveredBuilding=0;
+  int totalCancelledBuildings=0;
+
+  fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+    String today = DateFormat('EEEE').format(DateTime.now());
+    final results = await Future.wait([
+      db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("STATUS", isEqualTo: "CANCELLED")
+          .count()
+          .get(),
+
+    ]);
+
+    final customersCount = results[0];
+    totalCancelledCustomers = customersCount.count ?? 0;
+    totalProgressItems=[
+      totalBuildings,
+      totalCustomersCount,
+      totalBottlesCount.toInt(),
+    ];
+    cancelledProgressItems=[
+      totalCancelledBuildings,
+    totalCancelledCustomers,
+      totalCancelledBottles
+    ];
+    deliveredProgressItems=[
+      totalDeliveredBuilding,
+      completedCustomersCount,
+      totalCompletedBottlesCount.toInt(),
+    ];
+    pendingProgressItems=[
+      (totalBuildings-(totalDeliveredBuilding+totalCancelledBuildings)).toInt(),
+      totalCustomersCount-(completedCustomersCount+totalCancelledCustomers),
+      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottles)).toInt(),
+
+
+    ];
+
   }
 
 }
