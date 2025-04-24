@@ -447,129 +447,6 @@ class PendingServiceRequest extends StatelessWidget {
                 sizedBoxHT16,
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Row(
-                    //   children: [
-                    //     buildDropdownField( 'Category',
-                    //         provider.complaintCategoryList.map((e) => e.complaintName,).toList(),
-                    //         provider.selectedActivityComplaint,
-                    //             (value) {
-                    //           print("Selected Complaint: $value");
-                    //         }, width/9.3,height/17,baseIconSize,baseFontSize),
-                    //     sizedBoxWT5,
-                    //     // buildDropdownField( 'Assigned To',
-                    //     //     ['Status 1', 'Status 2', 'Status 3'],
-                    //     //     selectedRouteNotifier,
-                    //     //         (value) {
-                    //     //       print("Selected status: $value");
-                    //     //     }, width/9.3,height/17,baseIconSize,baseFontSize),
-                    //     // sizedBoxWT5,
-                    //     buildDropdownField( 'Select region',
-                    //         provider.activityRegionList.map((e) => e.regionName,).toList(),
-                    //         provider.selectedActivityRegion,
-                    //             (value) {
-                    //           provider.selectedActivityRegionn=value;
-                    //           provider.fetchRoutesByRegion(value!);
-                    //           print("Selected status: $value");
-                    //         }, width/9.3,height/17,baseIconSize,baseFontSize),
-                    //     sizedBoxWT5,
-                    //     buildDropdownField( 'Select Route',
-                    //         provider.routeList,
-                    //         provider.selectedActivityRoute,
-                    //
-                    //             (value) {
-                    //           provider.selectedActivityRoutee= value;
-                    //           print("Selected status: $value");
-                    //         },width/9.3,height/17,baseIconSize,baseFontSize),
-                    //
-                    //   ],
-                    // ),
-                    // Row(
-                    //   children: [
-                    //     sizedBoxWT5,
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         elevation: 0,
-                    //         padding: EdgeInsets.zero,
-                    //         shape: RoundedRectangleBorder(
-                    //           borderRadius: BorderRadius.circular(30),
-                    //         ),
-                    //       ),
-                    //       onPressed: () {
-                    //         provider.fetchInitalActivitySearch("SERVICE_REQUEST");
-                    //       },
-                    //       child: Container(
-                    //         width: width/10.5,
-                    //         height: height/17,
-                    //         decoration: BoxDecoration(
-                    //           color: blue3F9D,
-                    //           borderRadius: BorderRadius.circular(28),
-                    //           boxShadow: [
-                    //             BoxShadow(
-                    //               color: Colors.black.withOpacity(0.1),
-                    //               blurRadius: 4,
-                    //               offset: const Offset(0, 2),
-                    //             ),
-                    //             BoxShadow(
-                    //               color: Colors.black.withOpacity(0.2),
-                    //               blurRadius: 6,
-                    //               spreadRadius: -0.25,
-                    //               offset: const Offset(0, 4),
-                    //             ),
-                    //           ],
-                    //         ),
-                    //         child: Row(
-                    //           mainAxisAlignment: MainAxisAlignment.center,
-                    //           children: [
-                    //             Icon(Icons.search, color: whiteFFFF,size: width/50,),
-                    //             sizedBoxWT5,
-                    //             Text_Widget(
-                    //               text: "Search",
-                    //               fontSize: width/118,
-                    //               fontweight: wt500,
-                    //               color: Colors.white,
-                    //             )
-                    //           ],
-                    //         ),
-                    //       ),
-                    //     ),
-                    //     sizedBoxWT5,
-                    //     // Replay button
-                    //     ElevatedButton(
-                    //       style: ElevatedButton.styleFrom(
-                    //         elevation: 0,
-                    //         padding: EdgeInsets.zero,
-                    //         shape: RoundedRectangleBorder(
-                    //           borderRadius: BorderRadius.circular(30),
-                    //         ),
-                    //       ),
-                    //       onPressed: () {
-                    //         provider.resetAndFetchActivities("SERVICE_REQUEST");
-                    //       },
-                    //       child: Container(
-                    //         width: width/38,
-                    //         height: height/17,
-                    //         decoration: BoxDecoration(
-                    //           shape: BoxShape.circle,
-                    //           color: blue3F9D,
-                    //           boxShadow: [
-                    //             BoxShadow(
-                    //               color: Colors.black.withOpacity(0.1),
-                    //               blurRadius: 4,
-                    //               offset: const Offset(0, 2),
-                    //             ),
-                    //             BoxShadow(
-                    //               color: Colors.black.withOpacity(0.2),
-                    //               blurRadius: 6,
-                    //               spreadRadius: -0.25,
-                    //               offset: const Offset(0, 4),
-                    //             ),
-                    //           ],
-                    //         ),
-                    //         child: Icon(Icons.replay, color: whiteFFFF,size: width/50,),
-                    //       ),
-                    //     )
-                    //   ],
-                    // )
                   ],
                 ),
                 sizedBoxHT16,
@@ -1014,7 +891,7 @@ class PendingServiceRequest extends StatelessWidget {
                                                           tableCellText(activity.customerRoomNo, width, height),
                                                           tableCellText(activity.date, width, height),
                                                           tableCellText(activity.time, width, height),
-                                                          tableCellText(activity.issue, width, height),
+                                                          tableCellText(activity.mainIssue, width, height),
                                                           tableCellText(activity.complaintBrief, width, height),
                                                           // tableCellText("-----------", width, height),
                                                           tableCellText(activity.assignedTo, width, height),

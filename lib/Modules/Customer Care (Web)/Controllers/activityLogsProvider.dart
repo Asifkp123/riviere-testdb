@@ -109,6 +109,7 @@ class ActivityLogsProvider with ChangeNotifier {
   int activityLogsDocCount=0;
   List<ActivityModel>activityLogsList=[];
   List<ActivityModel> filteractivityLogsList=[];
+  List<ActivityModel> ThreeitemfilteractivityLogsList=[];
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
 
@@ -438,6 +439,7 @@ String selectedCustomerRegion="";
         activityLogsPages.clear();
         activityLogsList.clear();
         filteractivityLogsList.clear();
+        ThreeitemfilteractivityLogsList.clear();
         activityLogsPages = [value1.docs];
         activityLogsCurrentPageIndex = 1;
         activityLogsLastDocument = value1.docs.last;
@@ -445,6 +447,8 @@ String selectedCustomerRegion="";
       } else {
         activityLogsList.clear();
         filteractivityLogsList.clear();
+        ThreeitemfilteractivityLogsList.clear();
+
         print("No documents found with the applied filters");
       }
     }
@@ -833,6 +837,12 @@ String selectedCustomerRegion="";
     }
 
     filteractivityLogsList = List.from(activityLogsList);
+
+    // ThreeitemfilteractivityLogsList = filteractivityLogsList.length >= 3
+    //     ? filteractivityLogsList.sublist(filteractivityLogsList.length - 3)
+    //     : List.from(filteractivityLogsList);
+    //
+    // print(ThreeitemfilteractivityLogsList.length.toString()+"1111111111111111111111");
     notifyListeners();
   }
 

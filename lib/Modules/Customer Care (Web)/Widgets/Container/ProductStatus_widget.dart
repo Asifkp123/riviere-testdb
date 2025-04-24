@@ -43,9 +43,9 @@ class ProductStatus_widget extends StatelessWidget {
                       // value.fetchCustomerDetails(value.searchController.text);
                       value.fetchCustomerDetails(custId);
                       var customerData=value.customerDataList;
-
                     },
-                      child: Customerdetails_Viewmore(CustID: custId, )),
+                      child: Customerdetails_Viewmore(CustID: custId, )
+                  ),
 
                   Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20, bottom: 10),
