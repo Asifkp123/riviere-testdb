@@ -264,7 +264,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
-    print("add to phone ordereeeee");
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
       orElse: () =>
@@ -466,6 +465,12 @@ pro.fetchInitalPendingTasks("PHONEORDER");
   // clear phone order field..........
 
   void clearPhoneOrder() {
+
+
+    for (int i = 0; i < jobRollsList.length; i++) {
+      jobRollsList[i].isJobRollSelected = false;
+    }
+
     messageController.clear();
     _selectedDate = null;
     selectedProducts.clear();

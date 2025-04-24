@@ -459,7 +459,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                       },
 
                       child: Container(
-                        width: width/10.5,
+                        width: width/11.5,
                         height: height/17,
                         decoration: BoxDecoration(
                           color: blue3F9D,
@@ -507,7 +507,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                         provider.resetActivityLogsFilters();
                       },
                       child: Container(
-                        width: width/38,
+                        width: width/40,
                         height: height/17,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
@@ -531,6 +531,8 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                     )
                   ],
                 ),
+
+
                 sizedBoxHT16,
                 Consumer<ActivityLogsProvider>(
                     builder: (context,val,child) {
@@ -948,17 +950,17 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Edit",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
-                                          ),
-                                        ),
-                                      ),
+                                      // SizedBox(
+                                      //   width: width / 9,
+                                      //   child: Text(
+                                      //     "Edit",
+                                      //     style: GoogleFonts.poppins(
+                                      //       color: Colors.black,
+                                      //       fontWeight: FontWeight.w500,
+                                      //       fontSize:  width/ 120,
+                                      //     ),
+                                      //   ),
+                                      // ),
                                       SizedBox(
                                         width: width / 9,
                                         child: Text(
@@ -1080,50 +1082,50 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     tableCellText(activity.shiftedRoomNo, width, height),
 
                                                     tableCellText(activity.assignedTo, width, height),
-                                                    TableCell(
-                                                      child: InkWell(
-                                                        // onTap: () async {
-                                                        //   print("Tapped  shiftlocation ");
-                                                        //   print("dddddd+${activity.id}");
-                                                        //   print("dddddd-----------+${activity.customerId}");
-                                                        //
-                                                        //   tval.isEditing = true;
-                                                        //   var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
-                                                        //   if (customers != null && tval.customerDetails != null) {
-                                                        //     String? region = customers.first['REGION']; // Use first customer's region
-                                                        //     String? cusID = customers.first['CUSTOMER_ID'];
-                                                        //     showDialog(
-                                                        //       context: context,
-                                                        //       builder: (BuildContext context) {
-                                                        //         return ShiftCustomer_showDialogue(
-                                                        //           cusID: activity.customerId,
-                                                        //           docId: activity.id,
-                                                        //           isEditing: true,
-                                                        //           region: region!,
-                                                        //
-                                                        //
-                                                        //         );
-                                                        //       },
-                                                        //     );
-                                                        //     tval.updateShiftLocation(activity);
-                                                        //   } },
-                                                        child: Container(
-                                                          alignment: Alignment.centerLeft,
-                                                          height: height / 15,
-                                                          child: Container(
-                                                            width: width/18,
-                                                            height: height/26,
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.blueAccent,
-                                                              borderRadius: BorderRadius.circular(8),
-                                                            ),
-                                                            child: Center(
-                                                                child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // TableCell(
+                                                    //   child: InkWell(
+                                                    //     // onTap: () async {
+                                                    //     //   print("Tapped  shiftlocation ");
+                                                    //     //   print("dddddd+${activity.id}");
+                                                    //     //   print("dddddd-----------+${activity.customerId}");
+                                                    //     //
+                                                    //     //   tval.isEditing = true;
+                                                    //     //   var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                    //     //   if (customers != null && tval.customerDetails != null) {
+                                                    //     //     String? region = customers.first['REGION']; // Use first customer's region
+                                                    //     //     String? cusID = customers.first['CUSTOMER_ID'];
+                                                    //     //     showDialog(
+                                                    //     //       context: context,
+                                                    //     //       builder: (BuildContext context) {
+                                                    //     //         return ShiftCustomer_showDialogue(
+                                                    //     //           cusID: activity.customerId,
+                                                    //     //           docId: activity.id,
+                                                    //     //           isEditing: true,
+                                                    //     //           region: region!,
+                                                    //     //
+                                                    //     //
+                                                    //     //         );
+                                                    //     //       },
+                                                    //     //     );
+                                                    //     //     tval.updateShiftLocation(activity);
+                                                    //     //   } },
+                                                    //     child: Container(
+                                                    //       alignment: Alignment.centerLeft,
+                                                    //       height: height / 15,
+                                                    //       child: Container(
+                                                    //         width: width/18,
+                                                    //         height: height/26,
+                                                    //         decoration: BoxDecoration(
+                                                    //           color: Colors.blueAccent,
+                                                    //           borderRadius: BorderRadius.circular(8),
+                                                    //         ),
+                                                    //         child: Center(
+                                                    //             child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                    //         ),
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,

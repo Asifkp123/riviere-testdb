@@ -53,7 +53,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
     double basePadding = (screenWidth / 1920) * 10;
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
-    return  Scaffold(
+  return  Scaffold(
       backgroundColor: whiteF4F4,
       body: Consumer<PendingTasksProvider>(
           builder: (context,provider,child) {
@@ -86,7 +86,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               ),
                             ),
                           ),
-                          SizedBox(width: 5), // Replace with `sizedBoxWT5`
+                          const SizedBox(width: 5), // Replace with `sizedBoxWT5`
                           Consumer<PendingTasksProvider>(
                             builder: (context, value, child) {
                               return ElevatedButton(
@@ -112,7 +112,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                      SizedBox(width: 8),
+                                      const SizedBox(width: 8),
                                       Text(  formatDate(value.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                     ],
                                   ),
@@ -120,7 +120,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               );
                             },
                           ),
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
                           Consumer<PendingTasksProvider>(
                             builder: (context, value, child) {
                               return ElevatedButton(
@@ -146,7 +146,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                      SizedBox(width: 8),
+                                      const SizedBox(width: 8),
                                       Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                     ],
                                   ),
@@ -154,7 +154,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               );
                             },
                           ),
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
 
                           Consumer<PendingTasksProvider>(
                               builder: (context, cu, _) {
@@ -280,7 +280,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                     });
                               }),
 
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
                           Consumer<PendingTasksProvider>(
                               builder: (context, cu, _) {
                                 return Consumer<PendingTasksProvider>(
@@ -455,7 +455,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                           sizedBoxWT5,
 
 
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
                           Consumer<PendingTasksProvider>(
                               builder: (context,value100,child) {
                                 return ElevatedButton(
@@ -484,7 +484,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         Icon(Icons.search, color: Colors.white, size: width / 50),
-                                        SizedBox(width: 5),
+                                        const SizedBox(width: 5),
                                         Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
                                       ],
                                     ),
@@ -492,7 +492,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                 );
                               }
                           ),
-                          SizedBox(width: 5),
+                          const SizedBox(width: 5),
                           Consumer<PendingTasksProvider>(
                               builder: (context,value10,child) {
                                 return ElevatedButton(
@@ -526,7 +526,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                       );
                     }
                 ),
-                SizedBox(height: 20,),
+                const SizedBox(height: 20,),
                 sizedBoxHT16,
                 sizedBoxHT16,
                 Consumer<PendingTasksProvider>(
@@ -912,7 +912,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                       fontSize: width / 120,
                                                     ),
                                                   ),
-                                                  SizedBox(width: 8),
+                                                  const SizedBox(width: 8),
                                                   Image.asset("assets/images/sort icon.png", scale: height / 125),
                                                 ],
                                               ),
