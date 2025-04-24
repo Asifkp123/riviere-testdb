@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/controller/authProviderForSE.dart';
+import '../../../SalesManager/controllers/authProviderForSalesManager.dart';
 import '../../controllers/authProviderForSalesMan.dart';
 import '../loginScreen/loginScreenForSalesMan.dart';
 
@@ -23,7 +24,6 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    prefs.clear();
   }
   @override
   void initState() {

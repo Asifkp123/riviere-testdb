@@ -453,7 +453,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
               ),
               Consumer<SalesManagerHomeScreenProvider>(
                 builder: (context58, provider, child) {
-                  return ListView.separated(
+                  return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
+                    ListView.separated(
                     separatorBuilder: (BuildContext context58, int index) {
                       return const SizedBox(
                         height: 10,
@@ -531,7 +532,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         ),
                       );
                     },
-                  );
+                  ): Image.asset('assets/loading.gif', scale: 4.5,);
                 },
               ),
 

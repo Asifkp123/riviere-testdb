@@ -57,7 +57,8 @@ class _OtpVerificationScreenSalesManagerState
           Provider.of<AuthProviderForSalesManager>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
+
+      // authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
     }
   }
 
@@ -152,24 +153,35 @@ class _OtpVerificationScreenSalesManagerState
                       ],
                     ),
                   ),
-                  Pinput(
-                    length: 6,
-                    defaultPinTheme: defaultPinTheme,
-                    focusedPinTheme: focusedPinTheme,
-                    submittedPinTheme: submittedPinTheme,
-                    controller: authProvider.otpController,
-                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                    showCursor: true,
-                    onCompleted: (pin) {
-                      authProvider.updateOTP(pin);
-                      //authProvider.login(context);
-                    },
-                    onChanged: (pin) {
-                      if (pin.length == 6) {
-                        authProvider.updateOTP(pin);
-                        authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
-                      }
-                    },
+                  Consumer<AuthProviderForSalesManager>(
+                    builder: (context25,authProvider,child) {
+                      return Pinput(
+                        length: 6,
+                        defaultPinTheme: defaultPinTheme,
+                        focusedPinTheme: focusedPinTheme,
+                        submittedPinTheme: submittedPinTheme,
+                        controller: authProvider.otpController,
+                        pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                        showCursor: true,
+                        onCompleted: (pin) {
+                          authProvider.updateOTP(pin);
+                          //authProvider.login(context);
+                        },
+                        onChanged: (pin) {
+                          if (pin.length == 6) {
+                            print("mcjskknvcjsdnvj "+widget.addedByPhone);
+                            if (authProvider.fixedOtpList.contains(widget.addedByPhone)) {
+                              authProvider.checkValueForKey(widget.addedByPhone, pin, context);
+                              print("if work   "+widget.addedByPhone);
+                            } else {
+                              print("else work "+widget.addedByPhone);
+                              authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
+                            }
+                            authProvider.updateOTP(pin);
+                          }
+                        },
+                      );
+                    }
                   ),
                   sizedBoxHT25,
                   TextButton(
@@ -210,7 +222,7 @@ class _OtpVerificationScreenSalesManagerState
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
+                  // authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

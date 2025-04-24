@@ -408,6 +408,34 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   /// home screen over view
+
+  int totalPetBottles = 0;
+ fetchPetBottlesOverview(String regionId) async {
+   totalPetBottles = 0;
+    final String today = DateFormat('EEEE').format(DateTime.now());
+    final querySnap = await db
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+        .get();
+    if (querySnap.docs.isEmpty) return 0;
+    for (final doc in querySnap.docs) {
+      final productsRaw = doc.data()['PRODUCTS'];
+      if (productsRaw is! Map) continue;               // skip if malformed
+      final products = Map<String, dynamic>.from(productsRaw);
+      totalPetBottles += products.values
+          .where((p) =>
+      (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
+          (p['PLAN'] as String).trim() == 'Weekly')
+          .map((p) => p['QUANTITY'] as num? ?? 0)
+          .fold<int>(0, (total, q) => total + q.toInt());
+    }
+
+    notifyListeners();
+  }
+
+
   int totalCustomersCount=0;
   int completedCustomersCount=0;
   int cancelledCustomersCount=0;
@@ -556,6 +584,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
     fetchTodayOverView(regionId,startDate,endDate);
+     fetchPetBottlesOverview(regionId);
     notifyListeners();
   }
 
@@ -622,7 +651,6 @@ List<int>cancelledProgressItems=[];
         if (!uniqueBuildings.contains(bid)) {
           uniqueBuildings.add(bid);
           totalBuildings++;
-          print("Counting unique building: $bid");
         }
       }
     }
@@ -658,7 +686,7 @@ List<int>cancelledProgressItems=[];
       totalCustomersCount,
       totalBottlesCount.toInt(),
       totalPhoneOrders,
-      0
+      totalPetBottles
     ];
     cancelledProgressItems=[
       cancelledCustomersCount,
