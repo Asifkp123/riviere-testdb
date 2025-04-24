@@ -57,7 +57,7 @@ import 'modals.dart';
     String customerNextDeliveryDate;
     Uint8List? photo;
     String paymentType;
-    String requiredBottles;
+    int requiredBottles;
   
     String newRegion;
     String newRoute;

@@ -23,10 +23,24 @@ const double font12 = 12.0;
 const Color black1111 = Color(0xFF111111);
 
 // Placeholder for undefined providers and models
-class PendingTaskCallBackForCC extends StatelessWidget {
+class PendingTaskCallBackForCC extends StatefulWidget {
   const PendingTaskCallBackForCC({super.key});
 
-  // @override
+  @override
+  _PendingTaskCallBackForCCState createState() => _PendingTaskCallBackForCCState();
+}
+
+class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("CALL_BACK");
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var width=MediaQuery.of(context).size.width;
@@ -811,7 +825,6 @@ print("taskaaaa");
       ),
     );
   }
-
   Widget buildSearchButton() {
     return ElevatedButton(
       onPressed: () {},
@@ -834,7 +847,6 @@ print("taskaaaa");
     );
   }
 }
-
 class NoBouncingScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {

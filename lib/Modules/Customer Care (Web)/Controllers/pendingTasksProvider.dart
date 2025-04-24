@@ -71,7 +71,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=1;
+  int pendingTaskPageSize=1 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=-1;
@@ -482,7 +482,7 @@ class PendingTasksProvider with ChangeNotifier {
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
 
-      // Initial query with SPECIFIED_ASSIGNED_ID for CALL_BACK
+      // Build query with filters
       var query = baseQuery;
       if (callType == "CALL_BACK") {
         query = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
@@ -522,18 +522,24 @@ class PendingTasksProvider with ChangeNotifier {
         print("Applied route filter: ${selectedPendingTaskRoute.value}");
       }
 
+      // Get total count of matching documents
+      final countQuery = baseQuery.count();
+      final countSnapshot = await countQuery.get();
+      int totalDocs = countSnapshot.count ?? 0;
+      print("Total documents found: $totalDocs");
+
       // Final query with ordering and pagination
       query = query.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
 
       // Execute initial query
       final value1 = await query.get();
       List<QueryDocumentSnapshot> matchedDocs = value1.docs;
-      print("Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
+      print("Fetched ${matchedDocs.length} documents with initial filters");
 
-      // Fallback: Fetch all documents without SPECIFIED_ASSIGNED_ID for CALL_BACK
-      if (callType == "CALL_BACK") {
+      // For CALL_BACK, try fallback query if no documents are found
+      if (callType == "CALL_BACK" && matchedDocs.isEmpty) {
         print("Retrying query without SPECIFIED_ASSIGNED_ID filter");
-        var fallbackQuery = baseQuery.limit(pendingTaskPageSize); // Limit to page size
+        var fallbackQuery = baseQuery;
 
         // Apply search filter
         if (pendingSearchController.text.isNotEmpty) {
@@ -568,10 +574,11 @@ class PendingTasksProvider with ChangeNotifier {
           print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
         }
 
-        fallbackQuery = fallbackQuery.orderBy("CREATED_AT", descending: true);
+        fallbackQuery = fallbackQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
 
         final valueFallback = await fallbackQuery.get();
         List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
+        print("Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
 
         // Combine matched and fallback documents, removing duplicates
         Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
@@ -583,21 +590,15 @@ class PendingTasksProvider with ChangeNotifier {
           }
         }
 
-        // Get total count for fallback query
-        final fallbackCountQuery = baseQuery.count();
-        final fallbackSnapshot = await fallbackCountQuery.get();
-        int totalDocs = fallbackSnapshot.count ?? 0;
-        print("Total documents found without SPECIFIED_ASSIGNED_ID filter: $totalDocs");
-
         if (allDocs.isNotEmpty) {
           print("Fetched ${allDocs.length} total documents for initial page");
           pendingTaskPages.clear();
           pendingTaskList.clear();
           filterpendingTaskList.clear();
-          pendingTaskPages = [allDocs.sublist(0, pendingTaskPageSize.clamp(0, allDocs.length))]; // First 2 documents
+          pendingTaskPages = [allDocs.sublist(0, pendingTaskPageSize.clamp(0, allDocs.length))];
           pendingTaskCurrentPageIndex = 1;
-          pendingTaskLastDocument = allDocs[pendingTaskPageSize.clamp(0, allDocs.length) - 1]; // Last of the first 2
-          pendingTaskDocCount = totalDocs; // Set to the full count
+          pendingTaskLastDocument = allDocs[pendingTaskPageSize.clamp(0, allDocs.length) - 1];
+          pendingTaskDocCount = totalDocs; // Use the total count
           processFetchedActivities(pendingTaskPages.last);
         } else {
           pendingTaskList.clear();
@@ -613,7 +614,7 @@ class PendingTasksProvider with ChangeNotifier {
           pendingTaskPages = [matchedDocs];
           pendingTaskCurrentPageIndex = 1;
           pendingTaskLastDocument = matchedDocs.last;
-          pendingTaskDocCount = matchedDocs.length;
+          pendingTaskDocCount = totalDocs; // Use the total count
           processFetchedActivities(matchedDocs);
         } else {
           pendingTaskList.clear();
@@ -851,7 +852,9 @@ class PendingTasksProvider with ChangeNotifier {
       isLoadingFetchpendingTask = false;
       notifyListeners();
     }
-  }  void fetchPreviousActivity() {
+  }
+
+  void fetchPreviousActivity() {
     print("Previous activity");
 
     // Ensure we don't go below the first page
@@ -929,6 +932,25 @@ class PendingTasksProvider with ChangeNotifier {
           }
         }
       }
+
+ String formattedNextDeliveryDate = "-";
+      if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
+        if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
+          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+        } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+            formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+
+
+
 
       String formattedVacationToDate = "-";
       if (map["VACATION_TO"] != null) {
@@ -1060,7 +1082,7 @@ class PendingTasksProvider with ChangeNotifier {
       }
       String deliveryDate = "-";
       if (map["DELIVERY_DATE"] != null) {
-        deliveryDate = map["DELIVARY_DATE"] ?? "-";
+        deliveryDate = map["DELIVERY_DATE"] ?? "-";
       }
 
 
@@ -1198,10 +1220,10 @@ class PendingTasksProvider with ChangeNotifier {
         hotcoolDispenser.toString(),
           deliveryDate,
           map["CUSTOMER_STATUS"]??"-",
-          map["VACATION_NEXT_DELIVERY_DATE"]??"-",
+          formattedNextDeliveryDate,
         imageBytes,
         map["PAYMENT_TYPE"]??"-",
-        map["REQUIRED_BOTTLES"]??"-",
+        map["REQUIRED_BOTTLES"]??0,
         map["NEW_REGION"]??"-",
         map["NEW_ROUTE"]??"-",
         map["NEW_CUSTOMERCATEGORY"]??"-",

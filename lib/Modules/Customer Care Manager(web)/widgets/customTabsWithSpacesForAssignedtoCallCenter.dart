@@ -319,12 +319,13 @@ void _handleTabClick(BuildContext context, int index) {
       pendingTasksProvider.fetchInitalPendingTasks("SPLIT ACCOUNT");
       break;
     case 6:
-      pendingTasksProvider.fetchInitalPendingTasks("OTHER");
+      pendingTasksProvider.fetchInitalPendingTasks("OTHERCALL");
       break;
     case 7:
-      pendingTasksProvider.fetchInitalPendingTasks("NEW CUSTOMER");
+      pendingTasksProvider.fetchInitalPendingTasks("SERVICE_REQUEST");
       break;
     default:
       print("Invalid index");
   }
 }
+

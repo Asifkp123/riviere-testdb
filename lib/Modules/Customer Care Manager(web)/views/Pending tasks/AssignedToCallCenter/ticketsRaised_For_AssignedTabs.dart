@@ -16,6 +16,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/Widgets/showDialogs/raise_a_ticket.dart';
+import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
 import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import '../../../widgets/widget_for_customer_care_manager.dart';
 
@@ -29,9 +30,19 @@ class TicketsraisedForAssignedtabs extends StatefulWidget {
 }
 
 class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedtabs> {
+
   final selectedRouteNotifier = ValueNotifier<String?>(null);
 
   ScrollController verticalScrollCT= ScrollController();
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("TICKET");
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -650,11 +661,10 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                     children: [
                                       Container(
                                         decoration: BoxDecoration(
-                                            color: tableblue,
-                                            borderRadius: BorderRadius.circular(8)
+                                          color: tableblue,
+                                          borderRadius: BorderRadius.circular(8),
                                         ),
                                         height: 54,
-                                        // width: width,
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
@@ -663,33 +673,20 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                               child: Text(
                                                 "SL.No",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Center(
-                                            //     child: Text(
-                                            //       "Customer ID",
-                                            //       style: GoogleFonts.poppins(
-                                            //         color: primary,
-                                            //         fontWeight: FontWeight.w500,
-                                            //         fontSize: width / 100,
-                                            //       ),
-                                            //     ),
-                                            //   ),
-                                            // ),
                                             SizedBox(
                                               width: width / 8,
                                               child: Text(
                                                 "Region",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -700,55 +697,54 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
-                                              ),),
+                                              ),
+                                            ),
                                             SizedBox(
                                               width: width / 9,
-                                              child:  Text(
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width/ 120,
-                                                  ),
-                                                  "Agent Name"),
+                                              child: Text(
+                                                "Agent Name",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
                                             ),
                                             SizedBox(
                                               width: width / 7,
                                               child: Text(
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width/ 120,
-                                                  ),
-                                                  "Customer type"),
+                                                "Customer type",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
                                             ),
-
-
                                             SizedBox(
                                               width: width / 10,
                                               child: Text(
                                                 "Customer Name",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
                                             SizedBox(
-                                              width: width/ 9,
+                                              width: width / 9,
                                               child: Text(
                                                 "Customer ID",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
-
-
                                             SizedBox(
                                               width: width / 9,
                                               child: Text(
@@ -756,7 +752,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -767,7 +763,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -778,7 +774,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -789,7 +785,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -798,9 +794,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                               child: Text(
                                                 "Room Number",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -811,7 +807,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -822,7 +818,18 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Customer Message",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -831,42 +838,53 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                               child: Text(
                                                 "Complaint Category",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Complaint Type",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Category of Issue",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
                                             SizedBox(
                                               width: width / 8.5,
                                               child: Text(
-                                                "Complaint",
+                                                "Complaint Brief",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Text(
-                                            //     "Remark",
-                                            //     style: GoogleFonts.poppins(
-                                            //       color:Colors.black,
-                                            //       fontWeight: FontWeight.w500,
-                                            //       fontSize: width/ 120,
-                                            //     ),
-                                            //   ),
-                                            // ),
                                             SizedBox(
                                               width: width / 10,
                                               child: Text(
                                                 "Assigned to",
                                                 style: GoogleFonts.poppins(
-                                                  color:Colors.black,
+                                                  color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
@@ -877,49 +895,31 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
-                                                  fontSize: width/ 120,
+                                                  fontSize: width / 120,
                                                 ),
                                               ),
                                             ),
                                             SizedBox(
                                               width: width / 9,
-                                              child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.start,
                                                 children: [
                                                   Text(
                                                     "Status",
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w500,
-                                                      fontSize:  width/ 120,
+                                                      fontSize: width / 120,
                                                     ),
                                                   ),
-                                                  SizedBox(
-                                                    width:8,
-                                                  ),
-                                                  Image.asset("assets/images/sort icon.png",scale: height/125,)
+                                                  SizedBox(width: 8),
+                                                  Image.asset("assets/images/sort icon.png", scale: height / 125),
                                                 ],
-                                              ),
-                                            ),
-                                            Scrollbar(
-                                              controller: verticalScrollCT,
-                                              scrollbarOrientation:
-                                              ScrollbarOrientation.right,
-                                              thumbVisibility: true,
-                                              thickness: 8,
-                                              child: SingleChildScrollView(
-                                                controller: verticalScrollCT,
-                                                physics:
-                                                const BouncingScrollPhysics(),
-                                                padding:
-                                                const EdgeInsets.only(left: 8),
-                                                scrollDirection: Axis.vertical,
-                                                child: child,
                                               ),
                                             ),
                                           ],
                                         ),
-                                      ),
-                                      Flexible(
+                                      ),                                      Flexible(
                                         fit: FlexFit.tight,
                                         child: SingleChildScrollView(
                                             scrollDirection: Axis.vertical,
@@ -940,13 +940,16 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                       10:FixedColumnWidth(width/9),
                                                       11:FixedColumnWidth(width/8),
                                                       12:FixedColumnWidth(width/9),
+                                                      12:FixedColumnWidth(width/9),
                                                       13:FixedColumnWidth(width/7),
                                                       14:FixedColumnWidth(width/9),
                                                       15:FixedColumnWidth(width/8.5),
+                                                      16:FixedColumnWidth(width/8.5),
+                                                      17:FixedColumnWidth(width/8.5),
                                                       // 16:FixedColumnWidth(width/9),
-                                                      16:FixedColumnWidth(width/10),
-                                                      17:FixedColumnWidth(width/10),
-                                                      18:FixedColumnWidth(width/9),
+                                                      18:FixedColumnWidth(width/10),
+                                                      19:FixedColumnWidth(width/10),
+                                                      20:FixedColumnWidth(width/9),
                                                     },
                                                     children:List.generate(tValue.pendingTaskList.length, (index) {
                                                       var activity=tValue.pendingTaskList[index];
@@ -970,7 +973,10 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                           tableCellText(activity.customerRoomNo, width, height),
                                                           tableCellText(activity.date, width, height),
                                                           tableCellText(activity.time, width, height),
-                                                          tableCellText(activity.issue, width, height),
+                                                          tableCellText(activity.customerMessage, width, height),
+                                                          tableCellText(activity.mainIssue, width, height),
+                                                          tableCellText(activity.subIssue, width, height),
+                                                          tableCellText(activity.subDetailIssue.isNotEmpty?activity.subDetailIssue:"-----------", width, height),
                                                           tableCellText(activity.complaintBrief, width, height),
                                                           // tableCellText("-----------", width, height),
                                                           tableCellText(activity.assignedTo, width, height),
@@ -1073,153 +1079,8 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
 
                         ///pagination
 
-                        Consumer<PendingTasksProvider>(
-                            builder: (context,val,child) {
-                              int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
 
-                              return Container(
-                                height: height / 12,
-                                padding: EdgeInsets.only(left: height / 97),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        print("Pevioussss");
-                                        val.fetchPreviousActivity();
-                                      },
-                                      child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-                                    ),
-                                    SizedBox(width: 20),
-                                    Row(
-                                      children: [
-                                        if (val.pendingTaskCurrentPageIndex > 1)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              '1',
-                                              style: TextStyle(
-                                                fontWeight: 1 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: 1 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        if (val.pendingTaskCurrentPageIndex > 2)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              '2',
-                                              style: TextStyle(
-                                                fontWeight: 2 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: 2 == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        if (val.pendingTaskCurrentPageIndex > 3 && totalPages > 5)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text("..."),
-                                          ),
-
-                                        // This condition ensures we only show the previous pages relevant to the current page
-                                        if (val.pendingTaskCurrentPageIndex > 3)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.pendingTaskCurrentPageIndex - 2).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        if (val.pendingTaskCurrentPageIndex > 2)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.pendingTaskCurrentPageIndex - 1).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                          child: Text(
-                                            val.pendingTaskCurrentPageIndex.toString(),
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xffEE2724),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Make sure to check totalPages to prevent index out of bounds
-                                        if (val.pendingTaskCurrentPageIndex < val.pendingTaskCurrentPageIndex)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.pendingTaskCurrentPageIndex + 1).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        if (val.pendingTaskCurrentPageIndex < val.pendingTaskCurrentPageIndex - 1)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              (val.pendingTaskCurrentPageIndex + 2).toString(),
-                                              style: TextStyle(
-                                                fontWeight: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-
-                                        if (val.pendingTaskCurrentPageIndex < totalPages - 3)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text("..."),
-                                          ),
-                                        if (val.pendingTaskCurrentPageIndex > 5)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              val.pendingTaskCurrentPageIndex.toString(),
-                                              style: TextStyle(
-                                                fontWeight: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                color: val.pendingTaskCurrentPageIndex == val.pendingTaskCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-
-                                    SizedBox(width: 20),
-
-                                    InkWell(
-                                      onTap: () {
-                                        print("NEXTtTTTT");
-                                        val.fetchNextActivity("TICKET");
-
-
-                                      },
-                                      child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                        )
+                        PaginationForPendingTaskWidget(callType: "TICKET")
 
                       ],
                     ),
