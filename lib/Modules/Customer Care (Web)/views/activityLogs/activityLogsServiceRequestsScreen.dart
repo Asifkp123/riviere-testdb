@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -964,7 +965,7 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                           tableCellText(activity.customerRoomNo, width, height),
                                                           tableCellText(activity.date, width, height),
                                                           tableCellText(activity.time, width, height),
-                                                          tableCellText(activity.issue, width, height),
+                                                          tableCellText(activity.mainIssue, width, height),
                                                           tableCellText(activity.complaintBrief, width, height),
                                                           // tableCellText("-----------", width, height),
                                                           tableCellText(activity.assignedTo, width, height),
@@ -1003,8 +1004,8 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                         ),
 
                         ///pagination
+                        const ActivityLogPaginationWidget(callType: "SERVICE_REQUEST")
 
-                        PaginationWidget(callType: "SERVICE_REQUEST")
                       ],
                     ),
                   ),

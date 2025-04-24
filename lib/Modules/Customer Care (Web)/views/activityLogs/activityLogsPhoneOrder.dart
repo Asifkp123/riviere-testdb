@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -583,8 +584,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                 children: [
                                   Container(
                                     decoration: BoxDecoration(
-                                        color: tableblue,
-                                        borderRadius: BorderRadius.circular(8)
+                                      color: tableblue,
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                     height: 54,
                                     child: Row(
@@ -690,17 +691,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: width / 9.5,
-                                          child: Text(
-                                            "DSR Bottles",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
                                           width: width / 9,
                                           child: Text(
                                             "Building Name",
@@ -733,6 +723,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ),
                                           ),
                                         ),
+// Accessories headers
                                         ...val.accessoriesListNew.map((product) {
                                           return SizedBox(
                                             width: screenWidth / 9,
@@ -747,6 +738,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ),
                                           );
                                         }).toList(),
+// Pet Bottles headers
                                         ...val.petBottlesListNew.map((product) {
                                           return SizedBox(
                                             width: screenWidth / 9,
@@ -761,6 +753,22 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ),
                                           );
                                         }).toList(),
+// Five Gallon headers
+                                        ...val.fiveGallonListNew.map((product) {
+                                          return SizedBox(
+                                            width: screenWidth / 9,
+                                            child: Text(
+                                              product.productName,
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: screenWidth / 120,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          );
+                                        }).toList(),
+// Static headers
                                         SizedBox(
                                           width: width / 10,
                                           child: Text(
@@ -787,17 +795,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                           width: width / 10,
                                           child: Text(
                                             "Date Of Order",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Time Of Order",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -838,17 +835,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Edit",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
+
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(
@@ -870,17 +857,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Call",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
                                       ],
                                     ),
                                   ),
@@ -893,37 +869,40 @@ class Activitylogsphoneorder extends StatelessWidget {
                                           return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
-                                              1: FixedColumnWidth(width / 8),  // Region
-                                              2: FixedColumnWidth(width / 9),  // Route
-                                              3: FixedColumnWidth(width / 9),  // Agent Name
-                                              4: FixedColumnWidth(width / 7),  // Customer type
+                                              1: FixedColumnWidth(width / 8), // Region
+                                              2: FixedColumnWidth(width / 9), // Route
+                                              3: FixedColumnWidth(width / 9), // Agent Name
+                                              4: FixedColumnWidth(width / 7), // Customer type
                                               5: FixedColumnWidth(width / 10), // Customer Name
-                                              6: FixedColumnWidth(width / 9),  // Customer ID
-                                              7: FixedColumnWidth(width / 9),  // Mobile Number
+                                              6: FixedColumnWidth(width / 9), // Customer ID
+                                              7: FixedColumnWidth(width / 9), // Mobile Number
                                               8: FixedColumnWidth(width / 9.5), // Service Day
-                                              9: FixedColumnWidth(width / 9.5), // DSR Bottles
                                               10: FixedColumnWidth(width / 9), // Building Name
                                               11: FixedColumnWidth(width / 8), // Floor Number
                                               12: FixedColumnWidth(width / 9), // Room Number
-                                              // Dynamic widths for Accessories products (starting at index 13)
+// Dynamic widths for Accessories products (starting at index 13)
                                               for (int i = 0; i < val.accessoriesListNew.length; i++)
                                                 13 + i: FixedColumnWidth(screenWidth / 9),
-                                              // Dynamic widths for Pet Bottles products
+// Dynamic widths for Pet Bottles products
                                               for (int i = 0; i < val.petBottlesListNew.length; i++)
                                                 13 + val.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                              // Static widths for remaining columns
-                                              13 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Payment Type
-                                              14 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Urgent Order
-                                              15 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Date Of Order
-                                              16 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Time Of Order
-                                              17 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Customer Message
-                                              18 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Assigned To
-                                              19 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
-                                              20 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Edit
-                                              21 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 9),  // Delivery Status
-                                              22 + val.accessoriesListNew.length + val.petBottlesListNew.length: FixedColumnWidth(width / 10), // Call
+// Dynamic widths for Five Gallon products
+                                              for (int i = 0; i < val.fiveGallonListNew.length; i++)
+                                                13 + val.accessoriesListNew.length + val.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
+// Static widths for remaining columns
+                                              13 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
+                                              14 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
+                                              15 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
+                                              16 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Time Of Order
+                                              17 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
+                                              18 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
+                                              19 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
+                                              20 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Edit
+                                              21 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
+                                              22 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Call
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
+                                              print(val.accessoriesListNew.length.toString()+"asdasdasdasdqsawsasazxcv bv");
                                               var activity = tValue.activityLogsList[index];
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                               return TableRow(
@@ -943,7 +922,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        "2",
+                                                        "",
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -955,32 +934,36 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   tableCellText(activity.customerBuildingName, width, height),
                                                   tableCellText(activity.customerFloorNo, width, height),
                                                   tableCellText(activity.customerRoomNo, width, height),
-                                                  // Accessories quantities
+// Accessories quantities
                                                   for (var product in val.accessoriesListNew)
                                                     tableCellText(
                                                           () {
-                                                        // Debug print
                                                         var matchedProduct = activity.productModel.firstWhere(
                                                               (p) => p.productID == product.productId,
                                                           orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
                                                         );
-                                                        // Debug print
-                                                        // Debug print
-
                                                         return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
                                                       }(),
                                                       screenWidth,
                                                       screenHeight,
                                                     ),
-                                                  // Pet Bottles quantities
+// Pet Bottles quantities
                                                   for (var product in val.petBottlesListNew)
                                                     tableCellText(
                                                           () {
-
-                                                        // Print all productIds from activity.productModel
-                                                        for (var modelProduct in activity.productModel) {
-                                                        }
-                                                        // Debug print
+                                                        var matchedProduct = activity.productModel.firstWhere(
+                                                              (p) => p.productID == product.productId,
+                                                          orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                        );
+                                                        return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
+                                                      }(),
+                                                      screenWidth,
+                                                      screenHeight,
+                                                    ),
+// Five Gallon quantities
+                                                  for (var product in val.fiveGallonListNew)
+                                                    tableCellText(
+                                                          () {
                                                         var matchedProduct = activity.productModel.firstWhere(
                                                               (p) => p.productID == product.productId,
                                                           orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
@@ -1009,7 +992,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        "Urgent Order",
+                                                        activity.urgentOrder == true ? "Urgent Order" : "---",
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -1023,7 +1006,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        "08/12/24",
+                                                        activity.date,
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -1037,7 +1020,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        "10:30 AM",
+                                                        activity.customerMessage.isEmpty?"------":activity.customerMessage,
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -1051,7 +1034,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        "---------",
+                                                        activity.assignedTo,
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -1065,7 +1048,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        "Sales Manager",
+                                                        activity.deliveryDate,
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -1074,64 +1057,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        "08/12/2024",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  Consumer<ActivityLogsProvider>(
-                                                    builder: (context, value2, child) {
-                                                      return TableCell(
-                                                        child: InkWell(
-                                                          onTap: () async {
-                                                            // var customers = await value2.fetchCustomerDetails(activity.customerPhoneNumber);
-                                                            // if (customers != null && value2.customerDetails != null) {
-                                                            //   String? region = customers.first['REGION']; // Use first customer's region
-                                                            //   String? cusID = customers.first['CUSTOMER_ID'];
-                                                            //   callNext(
-                                                            //     PhoneOrderPage_CustomerCareWeb(
-                                                            //       region: region!,
-                                                            //       cusID: cusID!,
-                                                            //       docID: activity.id,
-                                                            //       isEdit: true,
-                                                            //     ),
-                                                            //     context,
-                                                            //   );
-                                                            // }
-                                                            // value2.updatePhoneOrder(activity);
-                                                          },
-                                                          child: Container(
-                                                            alignment: Alignment.centerLeft,
-                                                            height: height / 15,
-                                                            child: Container(
-                                                              width: width / 18,
-                                                              height: height / 26,
-                                                              decoration: BoxDecoration(
-                                                                color: Colors.blueAccent,
-                                                                borderRadius: BorderRadius.circular(8),
-                                                              ),
-                                                              child: Center(
-                                                                child: Text_Widget(
-                                                                  text: "Edit",
-                                                                  fontSize: width / 135,
-                                                                  color: Colors.white,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                  ),
+
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
@@ -1154,27 +1080,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.blueAccent,
-                                                          borderRadius: BorderRadius.circular(8),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: "Call",
-                                                            fontSize: width / 135,
-                                                            color: Colors.white,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
                                                 ],
                                               );
                                             }),
@@ -1188,132 +1093,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                           },
                         ),
                       ),
-                      // Consumer<ActivityLogsProvider>(
-                      //   builder: (context, val, child) {
-                      //     int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
-                      //     return Container(
-                      //         height: height / 12,
-                      //         padding: EdgeInsets.only(left: height / 97),
-                      //         decoration: const BoxDecoration(color: Colors.white),
-                      //         child: Row(
-                      //           mainAxisAlignment: MainAxisAlignment.center,
-                      //           children: [
-                      //             InkWell(
-                      //               onTap: () {
-                      //                 val.fetchPreviousActivity();
-                      //               },
-                      //               child: const Icon(Icons.arrow_back_ios_rounded, size: 15),
-                      //             ),
-                      //             const SizedBox(width: 20),
-                      //             Row(
-                      //               children: [
-                      //                 if (val.pendingTaskCurrentPageIndex > 1)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       '1',
-                      //                       style: TextStyle(
-                      //                         fontWeight: 1 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: 1 == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex > 2)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       '2',
-                      //                       style: TextStyle(
-                      //                         fontWeight: 2 == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: 2 == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex > 3 && totalPages > 5)
-                      //                   const Padding(
-                      //                     padding: EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text("..."),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex > 3)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       (val.pendingTaskCurrentPageIndex - 2).toString(),
-                      //                       style: TextStyle(
-                      //                         fontWeight: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: (val.pendingTaskCurrentPageIndex - 2) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex > 2)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       (val.pendingTaskCurrentPageIndex - 1).toString(),
-                      //                       style: TextStyle(
-                      //                         fontWeight: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: (val.pendingTaskCurrentPageIndex - 1) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                 Padding(
-                      //                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                   child: Text(
-                      //                     val.pendingTaskCurrentPageIndex.toString(),
-                      //                     style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xffEE2724)),
-                      //                   ),
-                      //                 ),
-                      //                 if (val.pendingTaskCurrentPageIndex < totalPages)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       (val.pendingTaskCurrentPageIndex + 1).toString(),
-                      //                       style: TextStyle(
-                      //                         fontWeight: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: (val.pendingTaskCurrentPageIndex + 1) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex < totalPages - 1)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       (val.pendingTaskCurrentPageIndex + 2).toString(),
-                      //                       style: TextStyle(
-                      //                         fontWeight: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: (val.pendingTaskCurrentPageIndex + 2) == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex < totalPages - 3)
-                      //                   const Padding(
-                      //                     padding: EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text("..."),
-                      //                   ),
-                      //                 if (val.pendingTaskCurrentPageIndex < totalPages - 2)
-                      //                   Padding(
-                      //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      //                     child: Text(
-                      //                       totalPages.toString(),
-                      //                       style: TextStyle(
-                      //                         fontWeight: totalPages == val.pendingTaskCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                      //                         color: totalPages == val.pendingTaskCurrentPageIndex ? const Color(0xffEE2724) : Colors.black,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //               ],
-                      //             ),
-                      //             const SizedBox(width: 20),
-                      //             InkWell(
-                      //               onTap: () {
-                      //                 val.fetchNextActivity("TICKET");
-                      //               },
-                      //               child: const Icon(Icons.arrow_forward_ios_outlined, size: 15),
-                      //             ),
-                      //           ],
-                      //         ));
-                      //   },
-                      // ),
+                      const ActivityLogPaginationWidget(callType: "PHONEORDER")
+
                     ],
                   ),
                 ),
