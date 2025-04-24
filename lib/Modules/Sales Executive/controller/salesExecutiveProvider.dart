@@ -1038,7 +1038,15 @@ if(addedType=="Continue"){
         enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
-        enquiryFollowUpDate
+        enquiryFollowUpDate,
+      enquiryCustomerWhatsappCt.text,
+      enquiryCustomerDeliveryDayCt.text,
+      enquiryCustomerEmailCt.text,
+      enquiryCustomerBuildingLocationCt.text,
+      enquiryCustomerStreetCt.text,
+      enquiryCustomerMainRoadCt.text,
+      '',
+      '','',''
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1497,7 +1505,16 @@ if(fromWhere == "NEW"){
         int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
-        enquiryFollowUpDate
+        enquiryFollowUpDate,
+      enquiryCustomerWhatsappCt.text,
+      enquiryCustomerDeliveryDayCt.text,
+      enquiryCustomerEmailCt.text,
+      enquiryCustomerBuildingLocationCt.text,
+      enquiryCustomerStreetCt.text,
+      enquiryCustomerMainRoadCt.text,
+      '',
+          '','','',
+
     );
     if(fromWhere == "NEW"){
       if (filterEnquiriesList.isEmpty ||
@@ -2585,7 +2602,16 @@ homeListLoaderOn(){
           map["DSR_BOTTLES"] ?? 0,
           map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
-            followUpDate
+            followUpDate,
+          map["WHATSAPP_NUMBER"]??"",
+          map["DELIVERY_DAY"]??"",
+          map["EMAIL_ID"]??"",
+          map["LOCATION"]??"",
+          map["STREET_NAME"]??"",
+          map["MAIN_ROAD"]??"",
+          map["ADDED_BY_NAME"]??"",
+          "", map["LATITUDE"]??"",
+          map["LONGITUDE"]??"",
         ));
       }
 
@@ -2665,6 +2691,7 @@ homeListLoaderOn(){
     homeToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+
   String enquiryStatusName(String statusName) {
     String text;
     switch (statusName) {
@@ -2831,7 +2858,16 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["FLOOR"] ?? '',
             map["DSR_BOTTLES"] ?? 0,
             map["DSR_BOTTLES"] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
+            map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate,
+          map["WHATSAPP_NUMBER"]??"",
+          map["DELIVERY_DAY"]??"",
+          map["EMAIL_ID"]??"",
+          map["LOCATION"]??"",
+          map["STREET_NAME"]??"",
+          map["MAIN_ROAD"]??"",
+          map["ADDED_BY_NAME"]??"",
+          "", map["LATITUDE"]??"",
+          map["LONGITUDE"]??"",
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -2980,7 +3016,16 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["DSR_BOTTLES"] ?? 0,
           map["CUSTOMER_PRICE"] ?? 0,
           enquiryDate,
-          followUpDate
+          followUpDate,
+        map["WHATSAPP_NUMBER"]??"",
+        map["DELIVERY_DAY"]??"",
+        map["EMAIL_ID"]??"",
+        map["LOCATION"]??"",
+        map["STREET_NAME"]??"",
+        map["MAIN_ROAD"]??"",
+        map["ADDED_BY_NAME"]??"",
+        "", map["LATITUDE"]??"",
+        map["LONGITUDE"]??"",
       ));
     }
 

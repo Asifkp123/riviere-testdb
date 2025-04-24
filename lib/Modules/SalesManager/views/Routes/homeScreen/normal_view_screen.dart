@@ -35,19 +35,48 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
   return InkWell(
-    onTap: () {
+    onTap: () async {
 
-      managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
-      managerProvider.getExecutivesForRoute(routeNumber);
-      managerProvider.salesMenForRouteSelect(routeNumber);
-      managerProvider.driverForRouteSelect(routeNumber);
-      managerProvider.fetchBuildingsForRoute(routeNumber);
-      managerProvider.getBuildingSettings(routeNumber);
-      managerProvider.getSalesmen();
-      callNext(RouteDetailsScreen(addedById:
-      addedById, addedByName: addedByName, addedByPhone:
-      addedByPhone, addedRegion: addedRegion,routeNumber: routeNumber,
-      ), context);
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Center(
+              child: Image.asset('assets/loading.gif', scale: 5),
+            ),
+          );
+        },
+      );
+
+
+      try {
+        await Future.wait([
+          managerProvider.getProgressBarCount(routeNumber, DateTime.now()),
+          managerProvider.getExecutivesForRoute(routeNumber),
+          managerProvider.salesMenForRouteSelect(routeNumber),
+          managerProvider.driverForRouteSelect(routeNumber),
+          managerProvider.getBuildingSettings(routeNumber),
+          managerProvider.getSalesmen(),
+          managerProvider.getTodaysOverViewCountsOnly(routeNumber, DateTime.now()),
+        ]);
+      } catch (e) {
+
+      } finally {
+
+        Navigator.of(context).pop();
+
+
+        callNext(RouteDetailsScreen(
+          addedById: addedById,
+          addedByName: addedByName,
+          addedByPhone: addedByPhone,
+          addedRegion: addedRegion,
+          routeNumber: routeNumber,
+        ), context);
+      }
     },
     child: Container(
       padding: const EdgeInsets.only(top: 14, bottom: 14, left: 16, right: 16),

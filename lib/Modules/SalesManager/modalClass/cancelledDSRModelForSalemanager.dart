@@ -18,6 +18,16 @@ class CancelledDsrModelForSalesManager {
    String customerName;
    String customerPhone;
    DateTime addedDate;
+   String whatsappNumber;
+   String serviceDay;
+   String email;
+   String location;
+   String street;
+   String road;
+   String salesman;
+   String salesexecutive;
+   String customerlat;
+   String customerlong;
 
   CancelledDsrModelForSalesManager(
        this.billId,
@@ -37,5 +47,16 @@ class CancelledDsrModelForSalesManager {
        this.customerId,
        this.customerName,
        this.customerPhone,
-       this.addedDate,);
+       this.addedDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.salesman,
+      this.salesexecutive,
+      this.customerlat,
+      this.customerlong,
+      );
 }

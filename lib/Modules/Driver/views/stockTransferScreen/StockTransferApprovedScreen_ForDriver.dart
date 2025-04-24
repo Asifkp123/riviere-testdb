@@ -14,6 +14,7 @@ import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 
 class StockTransferApprovedScreenForDriver extends StatelessWidget {
@@ -849,10 +850,8 @@ class HorizontalCalendar extends StatefulWidget {
 }
 
 class _HorizontalCalendarState extends State<HorizontalCalendar> {
-
   DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
   final ScrollController _scrollController = ScrollController();
-
   DateTime? selectedDate = DateTime.now();
 
   List<DateTime> generateDateList(DateTime month) {
@@ -878,10 +877,39 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentDate();
 
-      if (widget.onDateSelected != null) {
-        widget.onDateSelected!(selectedDate);
+      // Fetch initial data for today's date
+      if (selectedDate != null) {
+        _fetchDataForSelectedDate(selectedDate!);
+
+        // Also call the parent's callback if provided
+        if (widget.onDateSelected != null) {
+          widget.onDateSelected!(selectedDate);
+        }
       }
     });
+  }
+
+  // Helper method to fetch all required data for a selected date
+  Future<void> _fetchDataForSelectedDate(DateTime date) async {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    String routeNumber = managerProvider.routeNumber.isNotEmpty
+        ? managerProvider.routeNumber[0]
+        : '';
+
+    if (routeNumber.isEmpty) return;
+
+    try {
+      // Perform all data fetching operations
+      await managerProvider.getTodaysOverViewCountsOnly(routeNumber, date);
+      await managerProvider.getProgressBarCount(routeNumber, date);
+
+
+      // Set the selected date in the provider
+      managerProvider.setSelectedDate(date);
+    } catch (e) {
+      print('Error fetching data for date ${date.toString()}: $e');
+      // You could show an error message to the user here if needed
+    }
   }
 
   void _scrollToCurrentDate() {
@@ -926,13 +954,18 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
               IconButton(
                 icon: const Icon(Icons.arrow_forward_ios, size: 12),
                 onPressed: () {
-                  setState(() {
-                    currentMonth = DateTime(
-                      currentMonth.year,
-                      currentMonth.month + 1,
-                    );
-                  });
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+                  // Only allow going forward to current month
+                  DateTime now = DateTime.now();
+                  if (currentMonth.year < now.year ||
+                      (currentMonth.year == now.year && currentMonth.month < now.month)) {
+                    setState(() {
+                      currentMonth = DateTime(
+                        currentMonth.year,
+                        currentMonth.month + 1,
+                      );
+                    });
+                    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+                  }
                 },
               ),
             ],
@@ -954,12 +987,21 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
               bool isPastOrToday = !date.isAfter(DateTime.now());
               bool isFuture = date.isAfter(DateTime.now());
 
-              return GestureDetector(
+              return InkWell(  // Changed from GestureDetector to InkWell for better touch feedback
                 onTap: isPastOrToday
-                    ? () {
+                    ? () async {
                   setState(() {
                     selectedDate = date;
                   });
+
+                  // Show loading indicator if needed
+                  // You can uncomment this if you want to show a loading indicator
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //   SnackBar(content: Text("Loading data for ${DateFormat('dd-MM-yyyy').format(date)}..."))
+                  // );
+
+                  // Fetch data for the selected date
+                  await _fetchDataForSelectedDate(date);
 
                   // Notify parent when date is selected
                   if (widget.onDateSelected != null) {
@@ -1048,5 +1090,11 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   // Helper function to check if two dates are the same day
   bool isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }

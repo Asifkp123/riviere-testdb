@@ -406,4 +406,100 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   bool isExpanded(int index) {
     return expandedItems.contains(index);
   }
+
+  /// home screen over view
+  int totalCustomersCount=0;
+  int completedCustomersCount=0;
+  double totalBottlesCount=0;
+  double totalCompletedBottlesCount=0;
+  Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
+    totalCustomersCount = 0;
+    totalBottlesCount = 0;
+    completedCustomersCount = 0;
+    totalCompletedBottlesCount = 0;
+
+    String today = DateFormat('EEEE').format(DateTime.now());
+    final results = await Future.wait([
+      db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .count()
+          .get(),
+      db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .aggregate(sum('DSR_BOTTLES'))
+          .get(),
+
+      // Query 3: Get customers for today
+      db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .get(),
+
+      // Query 4: Get bills for date range
+      db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get(),
+
+      // Query 5: Get completed bottles count
+      db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .aggregate(sum('DSR_BOTTLES'))
+          .get()
+    ]);
+
+    // Extract results with proper casting
+    final customersCount = results[0] as AggregateQuerySnapshot;
+    final totalBottleQuery = results[1] as AggregateQuerySnapshot;
+    final querySnapshot = results[2] as QuerySnapshot;
+    final billQuerySnapshot = results[3] as QuerySnapshot;
+    final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
+
+    // Process results
+    totalCustomersCount = customersCount.count ?? 0;
+    totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+
+    // Fix the data() method casting issue
+    List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+      // Cast the result of data() to Map<String, dynamic>
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+
+    List<String> billCustomerIds = billQuerySnapshot.docs
+        .map((doc) {
+      // Cast the result of data() to Map<String, dynamic>
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      return (data["CUSTOMER_ID"] ?? "").toString();
+    })
+        .where((id) => id.isNotEmpty)
+        .toList();
+
+    List<Map<String, dynamic>> filteredCustomers = rawData
+        .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+        .toList();
+
+    completedCustomersCount = filteredCustomers.length;
+    totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+    updatePercentage();
+    notifyListeners();
+  }
+
+  double smCurrentPercent = 0;
+
+  void updatePercentage() {
+    smCurrentPercent = 0;
+    if (completedCustomersCount > 0) {
+      smCurrentPercent = (completedCustomersCount / totalCustomersCount)*100;
+    } else {
+      smCurrentPercent = 0;
+    }
+    notifyListeners();
+  }
+
 }

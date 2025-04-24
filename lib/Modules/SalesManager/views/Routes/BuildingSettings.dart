@@ -95,24 +95,22 @@ class BuildingSettings extends StatelessWidget {
               sizedBoxHT20,
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(13),
                   itemCount: provider.buildingSettingsList.length,
                   itemBuilder: (context, index) {
                     final building = provider.buildingSettingsList[index];
                     final number = int.parse(building.buildingNumber);
                     final currentSection = provider.getSection(number);
-                
-                    // All cards black color
+
                     Color cardColor = Colors.black;
-                
-                    // Determine alignment based on section
+
+
                     AlignmentGeometry alignment = Alignment.center;
                     if (currentSection == "A") {
                       alignment = Alignment.centerLeft;
                     } else if (currentSection == "B") {
                       alignment = Alignment.centerRight;
                     }
-                
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
                       child: Align(
@@ -120,16 +118,51 @@ class BuildingSettings extends StatelessWidget {
                         child: Dismissible(
                           key: Key("building_$number"),
                           direction: DismissDirection.horizontal,
+
+                          // Swipe section ................................
+
                           confirmDismiss: (direction) async {
-                            String targetSection = direction == DismissDirection.startToEnd ? "A" : "B";
-                
+                            String targetSection = direction == DismissDirection.endToStart ? "A" : "B";
+
+                            // Swipe section ................................
+
                             if (targetSection != currentSection) {
-                              // Direct update without alert
-                              provider.setSection(number, targetSection);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Building moved to section $targetSection')),
+                              bool? confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: Text('Confirm Section Change'),
+                                    content: Text('Are you sure you want to move Building $number to Section $targetSection?'),
+                                    actions: <Widget>[
+                                      TextButton(
+                                        onPressed: () => Navigator.of(context).pop(false),
+                                        child: Text('Cancel'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () => Navigator.of(context).pop(true),
+                                        child: Text('Confirm'),
+                                      ),
+                                    ],
+                                  );
+                                },
                               );
+
+                              if (confirm == true) {
+                                await provider.updateBuildingSection(
+                                    building.buildingId,
+                                    building.routeNumber,
+                                    targetSection
+                                );
+
+
+                                provider.setSection(number, targetSection);
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Building $number moved to Section $targetSection')),
+                                );
+                              }
                             }
+
                             return false;
                           },
                           background: Container(
@@ -137,7 +170,7 @@ class BuildingSettings extends StatelessWidget {
                             color: Colors.grey.withOpacity(0.3),
                             child: Padding(
                               padding: const EdgeInsets.only(left: 20),
-                              child: Icon(Icons.arrow_forward, color: blue56CF),
+                              child: Icon(Icons.arrow_forward, color: orange770A),
                             ),
                           ),
                           secondaryBackground: Container(
@@ -145,7 +178,7 @@ class BuildingSettings extends StatelessWidget {
                             color: Colors.grey.withOpacity(0.3),
                             child: Padding(
                               padding: const EdgeInsets.only(right: 20),
-                              child: Icon(Icons.arrow_back, color: orange770A),
+                              child: Icon(Icons.arrow_back, color: blue56CF),
                             ),
                           ),
                           child: Container(
@@ -171,16 +204,17 @@ class BuildingSettings extends StatelessWidget {
                                         text: "$number",
                                         fontSize: font17,
                                         fontweight: wt700,
-                                        color: cardColor,
+                                        color: currentSection == "A" ? blue56CF :
+                                        currentSection == "B" ? orange770A : Colors.black,
                                       ),
                                       Text_Widget(
                                         text: building.buildingName,
                                         fontSize: font17,
                                         fontweight: wt700,
-                                        color: cardColor,
+                                        color: currentSection == "A" ? blue56CF :
+                                        currentSection == "B" ? orange770A : Colors.black,
                                         textOverflow: TextOverflow.ellipsis,
                                       )
-                
                                     ],
                                   ),
                                 ),
@@ -189,14 +223,16 @@ class BuildingSettings extends StatelessWidget {
                                     Image.asset(
                                       "assets/icons/water_bottle.png",
                                       scale: 2.5,
-                                      color: cardColor,
+                                      color: currentSection == "A" ? blue56CF :
+                                      currentSection == "B" ? orange770A : Colors.black,
                                     ),
                                     sizedBoxWT8,
                                     Text_Widget(
                                       text: building.dsrBottles.toString(),
                                       fontSize: font16,
                                       fontweight: wt600,
-                                      color: cardColor,
+                                      color: currentSection == "A" ? blue56CF :
+                                      currentSection == "B" ? orange770A : Colors.black,
                                     ),
                                   ],
                                 ),

@@ -313,7 +313,6 @@ notifyListeners();
      isBuildingLoad = true;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
-     print("vdgvgscvgsvcgsd : "+today);
      final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
        Map<String, dynamic> data = doc.data();
@@ -576,7 +575,17 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["FLOOR"] ?? '',
               map["REQUIRED_BOTTLES"] ?? 0,
               map["DSR_BOTTLES"] ?? 0,
-              map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
+              map["CUSTOMER_PRICE"] ?? 0,
+            enquiryDate,followUpDate,
+            map["WHATSAPP_NUMBER"]??"",
+            map["DELIVERY_DAY"]??"",
+            map["EMAIL_ID"]??"",
+            map["LOCATION"]??"",
+            map["STREET_NAME"]??"",
+            map["MAIN_ROAD"]??"",
+            map["ADDED_BY_NAME"]??"",
+            "", map["LATITUDE"]??"",
+            map["LONGITUDE"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -1050,7 +1059,16 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map['FIVE_GALLON_BOTTLE']??0,
         map["CUSTOMER_PRICE"]??0,
         map["REASON"]??'',
-        map["CANCELLATION_TYPE"]??'',dateTime
+        map["CANCELLATION_TYPE"]??'',dateTime,
+        map["WHATSAPP_NUMBER"]??"",
+        map["DELIVERY_DAY"]??"",
+        map["EMAIL_ID"]??"",
+        map["LOCATION"]??"",
+        map["STREET_NAME"]??"",
+        map["MAIN_ROAD"]??"",
+        map["ADDED_BY_NAME"]??"",
+        "", map["LATITUDE"]??"",
+        map["LONGITUDE"]??"",
       ));
     }
     filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
@@ -1315,7 +1333,6 @@ notifyAgreementPdf(bool value){
      notifyListeners();
    }
 
-/// important part of salesman
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
        final userData = await getUserData();
@@ -1386,7 +1403,6 @@ notifyAgreementPdf(bool value){
        cancelAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        // Base sales data
        populateBaseSalesData(salesMap, userData, customerData,key);
-       // Process different agreement types
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
@@ -1399,8 +1415,8 @@ notifyAgreementPdf(bool value){
          } else {
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
-       } else {
-
+       }
+       else {
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        }
 
@@ -1436,7 +1452,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
        "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
-       "STATUS": "ACTIVE",
+       "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
