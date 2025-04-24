@@ -575,7 +575,7 @@ class RouteDetailsScreen extends StatelessWidget {
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const HorizontalCalendar(),
+      child:  HorizontalCalendar( routeNumber: routeNumber,),
     );
   }
 
@@ -1488,7 +1488,12 @@ Widget _buildContainersCard(BuildContext context, {
 // Assume this is part of HorizontalCalendar widget ....
 
 class HorizontalCalendar extends StatefulWidget {
-  const HorizontalCalendar({super.key});
+  final String? routeNumber; // Added route number parameter
+
+  const HorizontalCalendar({
+    super.key,
+    this.routeNumber, // Optional route number parameter
+  });
 
   @override
   _HorizontalCalendarState createState() => _HorizontalCalendarState();
@@ -1516,7 +1521,24 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
       _scrollToCurrentDate();
       Provider.of<SalesManagerMainProvider>(context, listen: false)
           .setSelectedDate(selectedDate);
+
+      // If a route is available during initialization, load data
+      _loadDataIfRouteAvailable();
     });
+  }
+
+  void _loadDataIfRouteAvailable() {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+    // Get effective route number from widget prop or provider
+    String? effectiveRouteNumber = widget.routeNumber ??
+        (managerProvider.routeNumber.isNotEmpty ? managerProvider.routeNumber[0] : null);
+
+    if (effectiveRouteNumber != null && effectiveRouteNumber != "Select Route") {
+      // Load initial data for today's date
+      managerProvider.getTodaysOverViewCountsOnly(effectiveRouteNumber, selectedDate);
+      managerProvider.getProgressBarCount(effectiveRouteNumber, selectedDate);
+    }
   }
 
   void _scrollToCurrentDate() {
@@ -1531,6 +1553,17 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
       _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
     }
     _isInitialScroll = false;
+  }
+
+  String? _getEffectiveRouteNumber() {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+
+    String? routeNumber = widget.routeNumber ??
+        (managerProvider.routeNumber.isNotEmpty ? managerProvider.routeNumber[0] : null);
+
+
+    return (routeNumber != null && routeNumber != "Select Route") ? routeNumber : null;
   }
 
   @override
@@ -1583,22 +1616,41 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
               bool isToday = date.day == DateTime.now().day &&
                   date.month == DateTime.now().month &&
                   date.year == DateTime.now().year;
-              bool isPastOrToday = !date.isAfter(DateTime(
-                  DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59));
-              bool isFuture = date.isAfter(DateTime.now());
+
+              final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+              bool isPastOrToday = date.compareTo(today) <= 0;
+              bool isFuture = date.compareTo(today) > 0;
 
               return GestureDetector(
-                onTap: isToday
-                    ? () {
+
+                onTap: isPastOrToday
+                    ? () async {
                   setState(() {
                     selectedDate = date;
                   });
                   managerProvider.setSelectedDate(date);
-                  String routeNumber = managerProvider.routeNumber[0];
 
 
-                  Provider.of<SalesManagerMainProvider>(context, listen: false)
-                      .getProgressBarCount(routeNumber, selectedDate);
+                  String? routeNumber = _getEffectiveRouteNumber();
+
+                  if (routeNumber != null) {
+
+                    Provider.of<SalesManagerMainProvider>(context, listen: false)
+                        .getTodaysOverViewCountsOnly(routeNumber, selectedDate);
+
+
+                    Provider.of<SalesManagerMainProvider>(context, listen: false)
+                        .getProgressBarCount(routeNumber, selectedDate);
+
+
+                    print('Loading data for route: $routeNumber, date: $selectedDate');
+                  } else {
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('route not fetch ..')),
+                    );
+                    print('No route selected or invalid route');
+                  }
                 }
                     : null,
                 child: Container(
@@ -1628,7 +1680,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                               : isToday
                               ? blue3F9D.withOpacity(0.7)
                               : isFuture
-                              ? Colors.grey.withOpacity(0.5)
+                              ? Colors.grey.withOpacity(0.5)  // Future dates are grayed out
                               : Colors.black,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
@@ -1642,7 +1694,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                               : isToday
                               ? blue3F9D.withOpacity(0.7)
                               : isFuture
-                              ? Colors.grey.withOpacity(0.5)
+                              ? Colors.grey.withOpacity(0.5)  // Future dates are grayed out
                               : Colors.black,
                         ),
                       ),
