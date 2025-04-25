@@ -52,6 +52,15 @@ void showSnackbar(BuildContext context, String message) {
   );
 
 }
+
+bool isBusy = false;
+Future<void> runOnce(Function action) async {
+  if (isBusy) return;
+  isBusy = true;
+  await action();
+  isBusy = false;
+}
+
 void showGreenSnackbar(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.clearSnackBars();

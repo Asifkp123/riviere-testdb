@@ -613,11 +613,11 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
             Consumer<SalesExecutiveProvider>(
               builder: (context56,salesExPro,child) {
                 return InkWell(
-                  onTap: () async {
+                  onTap: () => runOnce(() async {
                     salesExPro.dsrClearanceRemarkForSeCt.clear();
                     bool requestExist=await salesExPro.checkDsrClearanceRequestSent(data!.customerId);
                     if(requestExist){
-showSnackbar(context, "Request already sent");
+                     showSnackbar(context, "Request already sent");
                     }else{
                       showDialog(
                         context: context,
@@ -625,7 +625,7 @@ showSnackbar(context, "Request already sent");
                       );
                     }
 
-                  },
+                  },),
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -903,6 +903,7 @@ showSnackbar(context, "Request already sent");
     );
   }
 }
+
 class DSRClearanceRequestDialog extends StatelessWidget {
   CustomerDetailsModel? data;
    DSRClearanceRequestDialog({super.key,required this.data});
@@ -929,27 +930,31 @@ class DSRClearanceRequestDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white),
-              ),
-              child: TextFormField(
-                maxLines: 5,
-                minLines: 1,
-                keyboardType: TextInputType.multiline,
-                decoration: const InputDecoration(
-                  fillColor: Colors.white,
-                  filled: true,
-                  hintText: 'Remarks',
-                  hintStyle: TextStyle(
-                    color: Colors.grey,fontSize: 15
+            Consumer<SalesExecutiveProvider>(
+                builder: (context56,salesExPro,child) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.white),
                   ),
-                  contentPadding: EdgeInsets.all(16),
-                  border: InputBorder.none,
-                ),
-              ),
+                  child: TextFormField(
+                    maxLines: 5,
+                    minLines: 1,
+                    keyboardType: TextInputType.multiline,
+                    controller:salesExPro.dsrClearanceRemarkForSeCt,
+                    decoration:const InputDecoration(
+                      fillColor:Colors.white,
+                      filled: true,
+                      hintText: 'Remarks',
+                      hintStyle:TextStyle(
+                        color:Colors.grey,fontSize: 15),
+                      contentPadding: EdgeInsets.all(16),
+                      border: InputBorder.none,
+                    ),
+                  ),
+                );
+              }
             ),
             const SizedBox(height: 24),
             Row(
@@ -981,12 +986,16 @@ class DSRClearanceRequestDialog extends StatelessWidget {
                       builder: (context56,salesExPro,child) {
                       return ElevatedButton(
                         onPressed: () {
-                          salesExPro.addDSRClearanceRequest(data!);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Request sent!')),
-                          );
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pop();
+                          if(salesExPro.dsrClearanceRemarkForSeCt.text.isNotEmpty){
+                            salesExPro.addDSRClearanceRequest(data!);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Request sent!')),
+                            );
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pop();
+                          }else{
+                            showSnackbar(context, "Please enter remark");
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,

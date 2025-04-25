@@ -20,8 +20,6 @@ class SalesManagerNavBarScreen extends StatelessWidget {
   String salesmanRegionId;
 
   SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion,required this.salesmanRegionId});
-
-
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
