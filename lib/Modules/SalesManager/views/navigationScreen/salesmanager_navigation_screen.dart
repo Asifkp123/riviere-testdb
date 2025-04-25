@@ -17,13 +17,13 @@ class SalesManagerNavBarScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String salesmanRegion;
-  String salesmanRegionId;
+  String sMRegionId;
 
-  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion,required this.salesmanRegionId});
+  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion,required this.sMRegionId});
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
-      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion:salesmanRegion),
+      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion:salesmanRegion, regionId: sMRegionId,),
       RoutesHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:salesmanRegion),
       SalesManagerSalesExecutiveScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:salesmanRegion),
       SalesmanHomeScreen_SalesManager(addedById:addedById, addedByName: addedByName, addedByPhone: addedByPhone,addedRegion:salesmanRegion),

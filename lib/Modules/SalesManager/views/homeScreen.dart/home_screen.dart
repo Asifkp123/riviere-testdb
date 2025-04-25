@@ -27,7 +27,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
-  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+  String regionId;
+  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.regionId});
   List<String> productType = [
     'Customers',
     'Bottles',
@@ -744,10 +745,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.fetchSalesMangerRoutes("1743744545116000");
-                            salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000","All");
-                            salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",'All');
-                            callNext(MissingExcessAdjustmentScreen(), context);
+                            salesManagerPro.fetchSalesMangerRoutes(regionId);
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All");
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
+                            callNext(MissingExcessAdjustmentScreen(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.25,
@@ -808,9 +809,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             smMainPro.setSalesReportFromDate(day);
                             smMainPro.setSalesReportToDate(day);
-                            smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: firstDate, endDate: endDate);
-                            smMainPro.productWiseSalesTotalAmount('1743744545116000',firstDate, endDate);
-                            callNext(ProductWiseSalesReportScreenForSalesManager(), context);
+                            smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
+                            smMainPro.productWiseSalesTotalAmount(regionId,firstDate, endDate);
+                            callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.3,

@@ -5464,6 +5464,7 @@ notifyListeners();
     dsrMap["CUSTOMER_ID"]=customerData.customerId;
     dsrMap["CUSTOMER_NAME"]=customerData.customerName;
     dsrMap["CUSTOMER_PHONE"]=customerData.customerPhone;
+    dsrMap["CUSTOMER_PRICE"]=customerData.customerPrice;
     dsrMap["CUSTOMER_PHONE_NUMBERS"]=customerData.customerPhoneNumbers;
     dsrMap["EMAIL_ID"] = customerData.email;
     dsrMap["BACHELOR"] =customerData.isBachelor;

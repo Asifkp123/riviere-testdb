@@ -17,7 +17,8 @@ import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 
-Widget missingViewScreen(BuildContext context) {
+Widget missingViewScreen(BuildContext context,String regionId) {
+
   final provider = Provider.of<SalesManagerHomeScreenProvider>(
     context,
   );
@@ -47,7 +48,7 @@ Widget missingViewScreen(BuildContext context) {
                               DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                               salesManagerPro.setMissingFromDate(selectedDate);
-                                salesManagerPro.fetchMissingProducts(firstDate,endDate,'1743744545116000',salesManagerPro.selectedRoute);
+                                salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
 
                             },
                           );
@@ -93,7 +94,7 @@ Widget missingViewScreen(BuildContext context) {
                             if (!selectedDate.isBefore(salesManagerPro.missingFromDateTime!)) {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                               salesManagerPro.setMissingTodDate(selectedDate);
-                              salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,'1743744545116000',salesManagerPro.selectedRoute);
+                              salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute);
                             }else{
                               showSnackbar(context,"Please select a To Date that is after the From Date");
                             }
@@ -450,7 +451,7 @@ Widget missingViewScreen(BuildContext context) {
   );
 }
 
-Widget excessViewScreen(BuildContext context) {
+Widget excessViewScreen(BuildContext context,String regionId) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
@@ -480,7 +481,7 @@ Widget excessViewScreen(BuildContext context) {
 
                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                             salesManagerPro.setExcessFromDate(selectedDate);
-                            salesManagerPro.fetchExcessProducts(firstDate,endDate,'1743744545116000',salesManagerPro.selectedRoute);
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
 
                           },
                         );
@@ -526,7 +527,7 @@ Widget excessViewScreen(BuildContext context) {
                                 if (!selectedDate.isBefore(salesManagerPro.excessFromDateTime!)) {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                 salesManagerPro.setExcessTodDate(selectedDate);
-                                salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,'1743744545116000',salesManagerPro.selectedRoute);
+                                salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute);
                                 }else{
                                   showSnackbar(context,"Please select a To Date that is after the From Date");
                                 }

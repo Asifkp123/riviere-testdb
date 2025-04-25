@@ -302,7 +302,7 @@ class BottomNavigation extends StatelessWidget {
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
                         case 3:
                           mainPro.updateStockTransferTab('Pending');
-                          saleExPro.fetchStockTransfer('1743744545116000');
+                          saleExPro.fetchStockTransfer(regionId);
                           break;
                         default:
                           break;

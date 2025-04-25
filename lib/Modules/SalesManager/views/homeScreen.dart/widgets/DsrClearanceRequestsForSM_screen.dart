@@ -12,6 +12,7 @@ import '../../../../../Widgets/customerCardWidget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 class DsrClearanceScreenForSM extends StatelessWidget {
@@ -434,7 +435,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                     ],
                                   ),
                                   CustomerCardWidget(
-                                    // items: ,
+                                    items:EnquiryModel.fromDSRClearanceRequestModel(item),
                                   )
                                 ],
                               ),
