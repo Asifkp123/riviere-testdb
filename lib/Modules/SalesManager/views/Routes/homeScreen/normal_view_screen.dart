@@ -8,6 +8,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'route_details_screen.dart';
 
 Widget normalViewScreen(BuildContext context, String addedById,
@@ -33,6 +34,7 @@ Widget normalViewScreen(BuildContext context, String addedById,
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
     String addedByName, String addedByPhone, String addedRegion) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
 
   return InkWell(
     onTap: () async {
@@ -53,7 +55,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
 
       try {
-        await Future.wait([
+        await Future.wait<void>([
           managerProvider.getProgressBarCount(routeNumber, DateTime.now()),
           managerProvider.getExecutivesForRoute(routeNumber),
           managerProvider.salesMenForRouteSelect(routeNumber),
@@ -61,12 +63,17 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.getBuildingSettings(routeNumber),
           managerProvider.getSalesmen(),
           managerProvider.getTodaysOverViewCountsOnly(routeNumber, DateTime.now()),
+          managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
         ]);
-      } catch (e) {
-
+      } catch (e, stackTrace) {
+        print('Error in parallel fetching: $e');
+        print(stackTrace);
       } finally {
 
-        Navigator.of(context).pop();
+      }
+
+
+      Navigator.of(context).pop();
 
 
         callNext(RouteDetailsScreen(
@@ -76,8 +83,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           addedRegion: addedRegion,
           routeNumber: routeNumber,
         ), context);
-      }
-    },
+      },
     child: Container(
       padding: const EdgeInsets.only(top: 14, bottom: 14, left: 16, right: 16),
       margin: const EdgeInsets.only(bottom: 15),

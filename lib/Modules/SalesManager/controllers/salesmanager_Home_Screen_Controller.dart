@@ -3,19 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/modalClass.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
 class SalesManagerHomeScreenProvider with ChangeNotifier {
-  final FirebaseFirestore db=FirebaseFirestore.instance;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   bool? isSubmitButtonClicked;
+
   void submitButtonClick() {
     isSubmitButtonClicked = true;
     notifyListeners();
   }
 
   List<bool> isSubmitButtonClickedList = List.filled(5, false);
-
 
 
   int _facilityQuantity = 0;
@@ -38,6 +40,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   bool _isDateTextVisible = true;
 
   String get dateValue => _dateValue;
+
   bool get isDateTextVisible => _isDateTextVisible;
 
   void updateDateReport(String newDate) {
@@ -57,24 +60,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   TextEditingController datePickerController = TextEditingController();
   TextEditingController datePickerControllerSalesByCard =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerSalesByCredit =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerSalesByOnlineCoupon =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerSalesByOfflineCoupon =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerClearance = TextEditingController();
   TextEditingController datePickerControllerMaintenanceCharge =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerShortageCompansation =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerSalesByCash =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerCorporateCustomer =
-      TextEditingController();
+  TextEditingController();
   TextEditingController datePickerControllerCouponsBookSale =
-      TextEditingController();
+  TextEditingController();
 
   void updateDate(String date) {
     datePickerController.text = date;
@@ -209,6 +212,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     _selectedIndexSalesManger = index;
     notifyListeners();
   }
+
   List<CustomerCareTaskModel> pendingCustomerCareList = [];
   List<CustomerCareTaskModel> filteredPendingCustomerCareList = [];
   bool pendingPhoneOrdersLoading = false;
@@ -227,7 +231,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
           .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
           .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
-          .orderBy("CREATED_AT",descending: true)
+          .orderBy("CREATED_AT", descending: true)
           .get();
 
       print("Total logs assigned to Store Manager: ${snapshot.docs.length}");
@@ -237,15 +241,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-          
+
           print("Processing document ID: ${doc.id}");
           String dateString = data["DATE"] is DateTime
               ? data["DATE"].toString()
               : data["DATE"] ?? DateTime.now().toString();
 
           // Safely access fields with null checks
-          pendingCustomerCareList.add( CustomerCareTaskModel(
-              data["ID"]??"-",
+          pendingCustomerCareList.add(CustomerCareTaskModel(
+              data["ID"] ?? "-",
               data["CUSTOMER_ID"] ?? "-",
               data["REGION"] ?? "-",
               data["ROUTE"] ?? "-",
@@ -263,15 +267,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ));
 
           print("Customer Care Log: $data");
-          print("Successfully added customer care task for: ${data["CUSTOMER_ID"] ?? "Unknown"}");
+          print(
+              "Successfully added customer care task for: ${data["CUSTOMER_ID"] ??
+                  "Unknown"}");
         } catch (docError) {
           print("Error processing document: $docError");
         }
       }
 
       // filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-      filteredPendingCustomerCareList = List<CustomerCareTaskModel>.from(pendingCustomerCareList);
-      print("Successfully processed ${pendingCustomerCareList.length} customer care tasks");
+      filteredPendingCustomerCareList =
+      List<CustomerCareTaskModel>.from(pendingCustomerCareList);
+      print("Successfully processed ${pendingCustomerCareList
+          .length} customer care tasks");
     } catch (e) {
       print("Error fetching data from customer care to sales manager: $e");
     } finally {
@@ -279,7 +287,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<CustomerCareTaskModel> newAssignedList = [];
+
   void fetchAssignedPhoneOrders() async {
     print("fetching assigned phone orders....");
     assignedPendingLoading = true;
@@ -289,7 +299,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       QuerySnapshot snapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
           .where('CUSTOMER_STATUS', isEqualTo: 'ASSIGNED')
-          .orderBy("CREATED_AT",descending: true)
+          .orderBy("CREATED_AT", descending: true)
           .get();
       assignedCustomerCaretList.clear();
 
@@ -300,7 +310,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             ? data["DATE"].toString()
             : data["DATE"] ?? DateTime.now().toString();
 
-        newAssignedList.add( CustomerCareTaskModel(
+        newAssignedList.add(CustomerCareTaskModel(
             doc.id,
             data["CUSTOMER_ID"] ?? "-",
             data["REGION"] ?? "",
@@ -321,11 +331,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
       assignedCustomerCaretList = newAssignedList;
       // filteredAssignedCustomerList = List.from(assignedCustomerCaretList);
-      filteredAssignedCustomerList = List<CustomerCareTaskModel>.from(assignedCustomerCaretList);
+      filteredAssignedCustomerList =
+      List<CustomerCareTaskModel>.from(assignedCustomerCaretList);
 
       print("Loaded ${assignedCustomerCaretList.length} assigned items");
-
-
     } catch (e) {
       debugPrint("Error fetching assigned shift location requests: $e");
     } finally {
@@ -334,13 +343,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  Future<void> assignPendingRequest(
-      BuildContext context,
+  Future<void> assignPendingRequest(BuildContext context,
       String requestId,
       String addedById,
       String addedByName,
-      String addedByPhone
-      ) async {
+      String addedByPhone) async {
     try {
       showDialog(
         context: context,
@@ -359,8 +366,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       });
 
       print("knblk");
-      pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
-      filteredPendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      pendingCustomerCareList.removeWhere((element) =>
+      element.docId == requestId,);
+      filteredPendingCustomerCareList.removeWhere((element) =>
+      element.docId == requestId,);
       // Close the loading dialog
       Navigator.pop(context);
 
@@ -389,6 +398,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print('Error assigning shift location request: $e');
     }
   }
+
   // Set of expanded items
   Set<int> expandedItems = {};
 
@@ -408,11 +418,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   /// home screen over view
-  int totalCustomersCount=0;
-  int completedCustomersCount=0;
-  double totalBottlesCount=0;
-  double totalCompletedBottlesCount=0;
-  Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
+  int totalCustomersCount = 0;
+  int completedCustomersCount = 0;
+  double totalBottlesCount = 0;
+  double totalCompletedBottlesCount = 0;
+
+  Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate,
+      DateTime endDate) async {
     totalCustomersCount = 0;
     totalBottlesCount = 0;
     completedCustomersCount = 0;
@@ -481,11 +493,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .toList();
 
     List<Map<String, dynamic>> filteredCustomers = rawData
-        .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+        .where((customerData) => billCustomerIds.contains(
+        (customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
     completedCustomersCount = filteredCustomers.length;
-    totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+    totalCompletedBottlesCount =
+        billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
     notifyListeners();
   }
@@ -495,11 +509,289 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   void updatePercentage() {
     smCurrentPercent = 0;
     if (completedCustomersCount > 0) {
-      smCurrentPercent = (completedCustomersCount / totalCustomersCount)*100;
+      smCurrentPercent = (completedCustomersCount / totalCustomersCount) * 100;
     } else {
       smCurrentPercent = 0;
     }
     notifyListeners();
   }
 
+
+  /// Servive Agreement ,,,,,,,,,,,,,,,
+
+
+  String _selectedCategory = "New";
+
+  String get selectedServiceCategory => _selectedCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  DateTime _selectedDate = DateTime.now();
+
+  // Getter
+  DateTime get selectedDate => _selectedDate;
+
+  // Method to update the date
+  void updateDatee(DateTime date) {
+    _selectedDate = date;
+    notifyListeners();
+  }
+
+  void clearDate() {
+    _selectedDate = DateTime.now();
+    notifyListeners();
+  }
+
+  // extra
+  String _selectDateExtra = ''; // Default to current date
+
+  // Getter
+  String get selectDateExtra => _selectDateExtra;
+
+  // Method to update the date
+  void updateSelectDateExtra(DateTime date, String route) {
+    _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
+    // വിഭാഗം null അല്ലെങ്കിൽ മാത്രം ഫെച്ച് ചെയ്യുക
+    if (_selectedCategory != null && _selectedCategory.isNotEmpty) {
+      fetchServiceAgreementsForSalesMan(
+          date, route, agreementType: _selectedCategory.toUpperCase());
+    }
+    notifyListeners();
+  }
+
+  // Return
+  DateTime _selectedDateReturn = DateTime.now();
+
+
+  DateTime get selectedDateReturn => _selectedDateReturn;
+
+
+  void updateSelectedDateReturn(DateTime date) {
+    _selectedDateReturn = date;
+    notifyListeners();
+  }
+
+  // Lost
+  DateTime _selectedDateLost = DateTime.now();
+
+  // Getter for selected date
+  DateTime get selectedDateLost => _selectedDateLost;
+
+  // Method to update the selected date
+  void updateSelectedDateLost(DateTime date) {
+    _selectedDateLost = date;
+    notifyListeners();
+  }
+
+  // cancel
+  DateTime _selectedDateCancel = DateTime.now();
+
+  // Getter for selected date
+  DateTime get selectedDateCancel => _selectedDateCancel;
+
+  // Method to update the selected date
+  void updateSelectedDateCancel(DateTime date) {
+    _selectedDateCancel = date;
+    notifyListeners();
+  }
+
+  // For expanded UI elements
+  List<bool> _expandedItems = [];
+  List<bool> _expandedReturnItems = [];
+  List<bool> _expandedLostItems = [];
+  List<bool> _expandedCancelItems = [];
+
+  bool isExpandedd(int index) {
+    if (index >= 0 && index < _expandedItems.length) {
+      return _expandedItems[index];
+    }
+    return false;
+  }
+
+  bool isReturnExpanded(int index) {
+    if (index >= 0 && index < _expandedReturnItems.length) {
+      return _expandedReturnItems[index];
+    }
+    return false;
+  }
+
+  bool isLostExpanded(int index) {
+    if (index >= 0 && index < _expandedLostItems.length) {
+      return _expandedLostItems[index];
+    }
+    return false;
+  }
+
+  bool isCancelExpanded(int index) {
+    if (index >= 0 && index < _expandedCancelItems.length) {
+      return _expandedCancelItems[index];
+    }
+    return false;
+  }
+
+  void togglee(int index) {
+    // Ensure the list has enough items
+    while (_expandedItems.length <= index) {
+      _expandedItems.add(false);
+    }
+    _expandedItems[index] = !_expandedItems[index];
+    notifyListeners();
+  }
+
+  void toggleReturn(int index) {
+    // Ensure the list has enough items
+    while (_expandedReturnItems.length <= index) {
+      _expandedReturnItems.add(false);
+    }
+    _expandedReturnItems[index] = !_expandedReturnItems[index];
+    notifyListeners();
+  }
+
+  void toggleLost(int index) {
+    // Ensure the list has enough items
+    while (_expandedLostItems.length <= index) {
+      _expandedLostItems.add(false);
+    }
+    _expandedLostItems[index] = !_expandedLostItems[index];
+    notifyListeners();
+  }
+
+  void toggleCancel(int index) {
+    // Ensure the list has enough items
+    while (_expandedCancelItems.length <= index) {
+      _expandedCancelItems.add(false);
+    }
+    _expandedCancelItems[index] = !_expandedCancelItems[index];
+    notifyListeners();
+  }
+
+  // For PDF generation
+  bool _isGeneratePdf = false;
+
+  bool get isGeneratePdf => _isGeneratePdf;
+
+  void isLoadingPdf(bool val) {
+    _isGeneratePdf = val;
+    notifyListeners();
+  }
+
+  void toggleExtra(int index) {
+    for (int i = 0; i < serviceAgreementsBySalesMan.length; i++) {
+      serviceAgreementsBySalesMan[i].isExpanded = i == index
+          ? !serviceAgreementsBySalesMan[i].isExpanded
+          : false;
+    }
+    notifyListeners();
+  }
+
+  // For salesmanager agreements
+  bool isFirstLoad = true;
+  List<ServiceAgreementModelForSalesman> serviceAgreementsBySalesMan = [];
+
+  int serviceAgreementsCount = 0;
+
+  Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
+      String route, {String? agreementType}) async {
+    serviceAgreementsBySalesMan.clear();
+    if (isFirstLoad) {
+      serviceAgreementsCount = 0;
+    }
+
+    DateTime startOfDay = DateTime(
+        selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(
+        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+    Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+    Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+        .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+        .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+        .where('ROUTE_NUMBER', isEqualTo: route)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
+
+    if (billQuerySnapshot.docs.isNotEmpty) {
+      serviceAgreementsBySalesMan.clear();
+      for (var element in billQuerySnapshot.docs) {
+        Map<dynamic, dynamic>map = element.data();
+
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              if (value["CATEGORY"] == 'Accessories') {
+                products[key] =
+                    ProductsModel.fromMap(value as Map<String, dynamic>);
+              }
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+
+        FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+          deposit: 0,
+          facility: 0,
+          totalPrice: 0,
+          totalCount: 0,
+          depositPrice: 0,
+          facilityPrice: 0,
+        );
+
+        if (map['FIVE_GALLON_BOTTLE'] != null) {
+          try {
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+          } catch (e) {
+            print('Error parsing FIVE_GALLON_BOTTLE: $e');
+          }
+        }
+
+        serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesman(
+          billId: map["BILL_ID"] ?? '',
+          customerId: map["CUSTOMER_ID"] ?? '',
+          customerName: map["CUSTOMER_NAME"] ?? '',
+          customerPhone: map["CUSTOMER_PHONE"] ?? '',
+          agreementType: map["AGREEMENT_TYPE"] ?? '',
+          buildingName: map["BUILDING_NAME"] ?? '',
+          buildingNumber: map["BUILDING_NUMBER"] ?? '',
+          buildingId: map["BUILDING_ID"] ?? '',
+          region: map["REGION"] ?? '',
+          landMark: map["LANDMARK"] ?? "",
+          roomNumber: map["ROOM_NUMBER"] ?? '',
+          route: map["ROUTE_NUMBER"] ?? '',
+          floor: map["FLOOR"] ?? '',
+          addedDate: map["ADDED_BY_DATE"].toDate(),
+          fiveGallonBottle: fiveGallonBottle,
+          products: products,
+          isExpanded: false,
+          totalPrice: map["TOTAL_PRICE"] ?? 0,
+          serviceDay: map["DELIVERY_DAY"] ?? '',
+          email: map["EMAIL_ID"] ?? '',
+        ));
+      }
+      if (isFirstLoad) {
+        serviceAgreementsCount = serviceAgreementsBySalesMan.length;
+        isFirstLoad = false;
+      }
+      notifyListeners();
+    } else {
+      serviceAgreementsBySalesMan.clear();
+      // Only update the count on first load
+      if (isFirstLoad) {
+        serviceAgreementsCount = 0;
+        isFirstLoad = false;
+      }
+      notifyListeners();
+    }
+  }
 }
+
