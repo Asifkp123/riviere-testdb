@@ -9,6 +9,7 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDet
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
@@ -971,13 +972,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   const SizedBox(width: 13,),
 
                   Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                        builder: (context,salesManagerPro,child) {
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context54,salesManagerPro,salesHomePro,child) {
                           return InkWell(
                             onTap: () {
-                              print("ggghghhggh");
-                              salesManagerPro.fetchEnquiries(addedRegion);
-                              callNext(Newenquerydetailscreen(addedRegion: addedRegion,), context);
+                              salesHomePro.updateDsrClearanceHome("Pending");
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING");
+                              callNext(const DsrClearanceScreenForSM(), context);
                             },
                             child: Container(
                               width: width / 2.3,

@@ -1,0 +1,502 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/customerCardWidget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+
+class DsrClearanceScreenForSM extends StatelessWidget {
+  const DsrClearanceScreenForSM({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return  Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: Appbar_Widget(
+        fontSize: 16,
+        fontWeight: wt600,
+        title: 'DSR Clearance Requests',
+        backgroundColor: whiteFFFF,
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+        height: MediaQuery.of(context).size.height / 11,
+      ),
+      body: Column(
+        children: [
+          Container(
+            height: 50,
+            width: width / 1.03,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
+            decoration: BoxDecoration(
+              border: Border.all(color: whiteE6E6, width: 0.5),
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context56,salesHomePro, child) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      salesHomePro.dsrClearanceTabHome== 'Enquiries'
+                          ? FittedBox(
+                        child: CustomButton(
+                          height: 35,
+                          text: 'Pending',
+                          text1: '',
+                          fontSize: 12,
+                          radius: 13,
+                          backgroundColor:
+                          salesHomePro.dsrClearanceTabHome== 'Pending'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor:salesHomePro.dsrClearanceTabHome== 'Pending'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            salesHomePro.updateDsrClearanceHome('Pending');
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                            },
+                        ),
+                      )
+                          : Expanded(
+                        child: CustomButton(
+                          height: 35,
+                          fontSize: 12,
+                          text: 'Pending',
+                          text1:'',
+                          radius: 13,
+                          backgroundColor:
+                          salesHomePro.dsrClearanceTabHome== 'Pending'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor: salesHomePro.dsrClearanceTabHome== 'Pending'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            salesHomePro.updateDsrClearanceHome('Pending');
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                            // saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+
+                          },
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      salesHomePro.dsrClearanceTabHome== 'Requested'
+                          ? FittedBox(
+                        child: CustomButton(
+                          text: 'Requested',
+                          fontSize: 12,
+                          height: 35,
+                          text1: '',
+                          radius: 13,
+                          backgroundColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            salesHomePro.updateDsrClearanceHome('Requested');
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+
+                            // saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+
+                          },
+                        ),
+                      )
+                          : Expanded(
+                        child: CustomButton(
+                          text: 'Requested',
+                          fontSize: 12,
+                          height: 35,
+                          text1: '',
+                          radius: 13,
+                          backgroundColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            salesHomePro.updateDsrClearanceHome('Requested');
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+
+                            // saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+
+                          },
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      salesHomePro.dsrClearanceTabHome== 'DSR Cleared'
+                          ? FittedBox(
+                        child: CustomButton(
+                          text: 'DSR Cleared',
+                          text1:'',
+                          fontSize: 11,
+                          radius: 13,
+                          height: 35,
+                          backgroundColor:
+                          salesHomePro.dsrClearanceTabHome== 'DSR Cleared'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor:  salesHomePro.dsrClearanceTabHome== 'DSR Cleared'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            salesHomePro.updateDsrClearanceHome('DSR Cleared');
+                            DateTime now = DateTime.now();
+                            final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                            final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+
+                            // saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+
+                          },
+                        ),
+                      ):Expanded(
+                        child: CustomButton(
+                          text: 'DSR Cleared',
+                          text1: '',
+                          radius: 13,
+                          fontSize: 10.5,
+                          height: 35,
+                          backgroundColor:
+                          salesHomePro.dsrClearanceTabHome== 'DSR Cleared'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor:  salesHomePro.dsrClearanceTabHome== 'DSR Cleared'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            salesHomePro.updateDsrClearanceHome('DSR Cleared');
+                            DateTime now = DateTime.now();
+                            final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                            final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+
+                            // saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+                          },
+                        ),
+                      ),
+
+
+                    ],
+                  );
+                }),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal:15),
+            child: Row(
+              children: [
+                Consumer2<SalesExecutiveProvider,MainProvider>(
+                    builder: (context44, salesExPro, mainPro,child) {
+                      return Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: (){
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate:DateTime.now() ,
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                salesExPro.setHomeFromDate(selectedDate);
+                              },
+                            );
+                          },
+                          child: Container(
+                            height:height/17.5,
+                            // width: width/2.2,/
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            // margin: const EdgeInsets.symmetric(horizontal: 15),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color:whiteFFFF,
+                            ),
+
+                            child:Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(text:salesExPro.homeFromDate.isNotEmpty?salesExPro.homeFromDate:"From Date", fontSize: font13),
+                                const SizedBox(width: 7,),
+                                const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                              ],
+                            ),
+
+                          ),
+                        ),
+                      );
+                    }
+                ),
+                sizedBoxWT15,
+                Consumer2<SalesExecutiveProvider,MainProvider>(
+                    builder: (context44, salesExPro,mainPro, child) {
+                      return Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: (){
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate:DateTime.now() ,
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                if(salesExPro.homeFromDateTime!=null){
+                                  if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    salesExPro.setHomeToDate(selectedDate);
+                                  }else{
+                                    showSnackbar(context,"Please select a To Date that is after the From Date");
+                                  }
+                                }else{
+                                  showSnackbar(context,"Please select from Date");
+                                }
+
+                              },
+                            );
+                          },
+                          child: Container(
+                            height:height/17.5,
+                            // width: width/2.2,/
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            // margin: const EdgeInsets.symmetric(horizontal: 15),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color:whiteFFFF,
+                            ),
+
+                            child:Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(text:salesExPro.homeToDate.isNotEmpty?salesExPro.homeToDate:"To Date", fontSize: font13),
+                                const SizedBox(width: 7,),
+                                const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                              ],
+                            ),
+
+                          ),
+                        ),
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context58,smHomePro,child) {
+                return ListView.builder(
+                    itemCount: smHomePro.dsrClearanceRequestsList.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context25,int index) {
+                      var item=smHomePro.dsrClearanceRequestsList[index];
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        margin: const EdgeInsets.only(left: 16, right: 16, top: 15),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: whiteFFFF,
+                        ),
+                        child:
+                        Column(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: Text_Widget(
+                                  text: 'Remark',
+                                  textAlign: TextAlign.left,
+                                  color: black5454,
+                                  fontSize: font10,
+                                  fontweight: wt500,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: Text_Widget(
+                                  text: item.executiveRemark,
+                                  textAlign: TextAlign.left,
+                                  color: redF0303,
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
+                              ),
+                              sizedBoxHT5,
+                              Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                                        decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(vertical: 3),
+                                              child:
+                                              item.customerCategory == 'Residence Customer'
+                                                  ? const ImageIcon(
+                                                AssetImage('assets/icons/person.png'),
+                                                color: blue3F9D,
+                                                size: 13,
+                                              )
+                                                  : item.customerCategory == 'Corporate Customer'
+                                                  ? const ImageIcon(
+                                                AssetImage('assets/icons/corporate.png'),
+                                                color: blue3F9D,
+                                                size: 13,
+                                              )
+                                                  : item.customerCategory == 'Shop'
+                                                  ? const ImageIcon(
+                                                AssetImage('assets/icons/shop.png'),
+                                                color: blue3F9D,
+                                                size: 13,
+                                              ) :
+                                              const ImageIcon(
+                                                AssetImage('assets/icons/watchman.png'),
+                                                color: blue3F9D,
+                                                size: 13,
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding:
+                                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                                              child: Text_Widget(
+                                                text: item.customerCategory,
+                                                fontSize: font11,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 6),
+                                        child: Text_Widget(
+                                          text: outputDateFormat1.format(item.addedDate),
+                                          color: black5454,
+                                          fontSize: font12,
+                                          fontweight: wt500,
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                  sizedBoxHT8,
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.corporate_fare_outlined,
+                                        color: black0000,
+                                        size: 24,
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 8),
+                                        child: SizedBox(
+                                          width: width/1.35,
+                                          child: Text_Widget(
+                                            text: item.buildingName,
+                                            // text: 'hloo',
+                                            fontSize: font14,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                  CustomerCardWidget(
+                                    // items: ,
+                                  )
+                                ],
+                              ),
+                              sizedBoxHT8,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      style: OutlinedButton.styleFrom(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(24),
+                                        ),
+                                        side: const BorderSide(color: Colors.black),
+                                      ),
+                                      child: const Text(
+                                        'Add Remark',
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Consumer<SalesExecutiveProvider>(
+                                        builder: (context56,salesExPro,child) {
+                                          return ElevatedButton(
+                                            onPressed: () {
+
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.red,
+                                              foregroundColor: Colors.white,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(24),
+                                              ),
+                                            ),
+                                            child: const Text(
+                                              'Send request',
+                                              style: TextStyle(fontWeight: FontWeight.bold,fontSize: 13),
+                                            ),
+                                          );
+                                        }
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ]),
+                      );
+                    }
+                );
+              }
+            ),
+          ),
+          sizedBoxHT10,
+        ],
+      ),
+    );
+  }
+}
