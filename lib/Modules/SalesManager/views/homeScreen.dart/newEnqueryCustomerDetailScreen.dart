@@ -153,8 +153,8 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                       onTap: () {
                                         print('map Button clicked');
                                         print('map Button clicked');
-                                        final double latitude = double.tryParse(enquiry.customerlat.toString()) ?? 0.0;
-                                        final double longitude = double.tryParse(enquiry.customerlong.toString()) ?? 0.0;
+                                        final double latitude = enquiry.customerLat?? 0.0;
+                                        final double longitude = enquiry.customerLong?? 0.0;
 
                                         launchMaps(latitude, longitude);
                                       },

@@ -35,8 +35,8 @@ class EnquiryModel {
   String road;
   String salesman;
   String salesexecutive;
-  String customerlat;
-  String customerlong;
+  double customerLat;
+  double customerLong;
 
 
 
@@ -70,8 +70,8 @@ class EnquiryModel {
       this.road,
       this.salesman,
       this.salesexecutive,
-      this.customerlat,
-      this.customerlong,
+      this.customerLat,
+      this.customerLong,
       );
 
   // Dummy Data Constructor
@@ -107,8 +107,8 @@ class EnquiryModel {
       "hgggggg",
       "testtt",
       "tesdd1",
-      '2.43333333',
-      '3.555555'
+        2.43333333,
+        3.555555
     );
   }
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
@@ -142,8 +142,8 @@ class EnquiryModel {
       order.road,
       order.salesman,
       order.salesexecutive,// followUpDate
-      order.customerlat,// followUpDate
-      order.customerlong// followUpDate
+      double.parse(order.customerlat),// followUpDate
+      double.parse(order.customerlong)// followUpDate
     );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
@@ -176,8 +176,8 @@ class EnquiryModel {
         order.road,
         order.salesman,
         order.salesexecutive,
-      order.customerlat,// followUpDate
-      order.customerlong// followUpDate
+     double.parse(order.customerlat),// followUpDate
+      double.parse(order.customerlong)// followUpDate
     );
   }
   factory EnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
@@ -211,8 +211,8 @@ class EnquiryModel {
         order.customerMainRoad??"",
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
-        order.customerLatitude?.toString() ?? "", // followUpDate
-        order.customerLongitude?.toString() ?? "",
+        order.customerLatitude??0, // followUpDate
+        order.customerLongitude??0,
     );
   }
 
@@ -260,7 +260,7 @@ class EnquiryModel {
       return EnquiryModel(
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
-        "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "", "", "", "", 0, 0,
       );
        // <‑‑ make the factory nullable!
     }

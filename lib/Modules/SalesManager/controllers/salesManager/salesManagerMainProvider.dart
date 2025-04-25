@@ -4011,8 +4011,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         map["MAIN_ROAD"] ?? "",
         map["ADDED_BY_NAME"] ?? "",
         "", // Reserved field
-        map["LATITUDE"]?.toString() ?? "",
-        map["LONGITUDE"]?.toString() ?? "",
+        map["LATITUDE"]??0,
+        map["LONGITUDE"]??0,
       ));
     }
 

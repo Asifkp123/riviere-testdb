@@ -427,8 +427,7 @@ print("generate otp $generatedOTP");
       await smMainPro.getSalesManagerRoutes(staffRegionId);
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName: staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion, salesmanRegionId: staffRegionId,), context);
   }else{
-      debugPrint("Sales Manager not exist  "+phoneNumber!);
-
+      debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }
 

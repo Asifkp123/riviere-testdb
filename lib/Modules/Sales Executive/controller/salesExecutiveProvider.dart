@@ -1046,7 +1046,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '','',''
+      '',0,0
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1513,7 +1513,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-          '','','',
+          '',0,0,
 
     );
     if(fromWhere == "NEW"){
@@ -2610,7 +2610,8 @@ homeListLoaderOn(){
           map["STREET_NAME"]??"",
           map["MAIN_ROAD"]??"",
           map["ADDED_BY_NAME"]??"",
-          "", map["LATITUDE"]??"",
+          "",
+          map["LATITUDE"]??"",
           map["LONGITUDE"]??"",
         ));
       }
