@@ -1039,5 +1039,14 @@ fetchDsrClearanceRequests(DateTime startDate,DateTime endDate,String status) asy
   }
     
 }
-  
+
+  TextEditingController dsrClearanceRemarkForSMCt = TextEditingController();
+
+addDSRClearanceRemarkForSm(String docId){
+  dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].managerRemarkStatus="YES";
+  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"MANAGER_REMARK":dsrClearanceRemarkForSMCt.text,"MANAGER_REMARK_ADDED_STATUS":"YES"},SetOptions(merge: true));
+notifyListeners();
+}
+
+
 }

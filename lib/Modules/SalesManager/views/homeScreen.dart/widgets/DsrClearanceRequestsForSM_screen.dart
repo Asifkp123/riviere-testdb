@@ -439,13 +439,16 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   )
                                 ],
                               ),
-                              sizedBoxHT8,
+                              sizedBoxHT10,
                               Row(
                                 children: [
+                                  item.managerRemarkStatus=="NO"?
                                   Expanded(
                                     child: OutlinedButton(
                                       onPressed: () {
-                                        Navigator.of(context).pop();
+                                        showDialog(
+                                        context: context,
+                                        builder: (context) =>  AddRemarkDialog(docId: item.docId,),);
                                       },
                                       style: OutlinedButton.styleFrom(
                                         shape: RoundedRectangleBorder(
@@ -462,7 +465,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ):const SizedBox.shrink(),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Consumer<SalesExecutiveProvider>(
@@ -497,6 +500,124 @@ class DsrClearanceScreenForSM extends StatelessWidget {
           ),
           sizedBoxHT10,
         ],
+      ),
+    );
+  }
+}
+
+class AddRemarkDialog extends StatelessWidget {
+  String docId;
+  AddRemarkDialog({super.key,required this.docId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      backgroundColor: whiteF4F4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Add Remark',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context56,smHomePro,child) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white),
+                    ),
+                    child: TextFormField(
+                      maxLines: 5,
+                      minLines: 1,
+                      keyboardType: TextInputType.multiline,
+                      controller:smHomePro.dsrClearanceRemarkForSMCt,
+                      decoration:const InputDecoration(
+                        fillColor:Colors.white,
+                        filled: true,
+                        hintText: 'Remark',
+                        hintStyle:TextStyle(
+                            color:Colors.grey,fontSize: 15),
+                        contentPadding: EdgeInsets.all(16),
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  );
+                }
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      side: const BorderSide(color: blue2C3F),
+                    ),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: blue2C3F,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Consumer<SalesManagerHomeScreenProvider>(
+                      builder: (context56,smHomePro,child) {
+                        return ElevatedButton(
+                          onPressed: () {
+                            if(smHomePro.dsrClearanceRemarkForSMCt.text.isNotEmpty){
+                              smHomePro.addDSRClearanceRemarkForSm(docId);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Remark added successfully')),
+                              );
+                              Navigator.of(context).pop();
+                            }else{
+                              showSnackbar(context, "Please enter remark");
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:blue2C3F,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                          ),
+                          child: const Text(
+                            'Submit',
+                            style: TextStyle(fontWeight: FontWeight.bold,color: Colors.white,fontSize: 14),
+                          ),
+                        );
+                      }
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 15),
+          ],
+        ),
       ),
     );
   }
