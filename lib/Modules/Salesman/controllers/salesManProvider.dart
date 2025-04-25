@@ -1336,7 +1336,6 @@ notifyAgreementPdf(bool value){
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
        final userData = await getUserData();
-       final db = FirebaseFirestore.instance;
        Map<String, dynamic> salesMap = {};
        Map<String, dynamic> extraAgreementMap = {};
        Map<String, dynamic> returnAgreementMap = {};
@@ -1607,6 +1606,7 @@ notifyAgreementPdf(bool value){
          "BILL_ID": "${customerData.route}_$key",
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "AGREEMENT_TYPE": "CANCEL",
+         "DSR_BOTTLES": customerData.dsrBottles,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 
@@ -1614,7 +1614,7 @@ notifyAgreementPdf(bool value){
          "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "AGREEMENT_TYPE": "CANCEL",
-         "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         "DSR_BOTTLES": customerData.dsrBottles,
          "REQUIRED_BOTTLES": customerData.dsrBottles,
          "CUSTOMER_TYPE": customerData.classification,
          "CUSTOMER_ID": customerData.customerId,

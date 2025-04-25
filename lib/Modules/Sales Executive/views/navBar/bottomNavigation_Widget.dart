@@ -28,7 +28,7 @@ class BottomNavigation extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
-      ReportScreen(userId:userId,),
+      ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE',),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
       VehicleStatusScreen(),

@@ -114,8 +114,7 @@ import 'Providers/MainProvider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {
-    {
+  if (kIsWeb) {{
       await Firebase.initializeApp(
           options: const FirebaseOptions(
 
@@ -146,7 +145,8 @@ void main() async {
         "https://riviere-a1ff4-default-rtdb.firebaseio.com";
   }
 
-  runApp(MultiProvider(providers: [
+  runApp(
+      MultiProvider(providers: [
     ChangeNotifierProvider(
       create: (context) => PaginationProvider(),
     ),
@@ -430,8 +430,8 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            // home: SplashScreenForSalesManager(),
-            home: SplashScreen(),
+            home: SplashScreenForSalesManager(),
+            // home: SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),

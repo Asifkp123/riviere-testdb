@@ -1,40 +1,42 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/SalesManager/views/loginScreen/loginScreenForSalesManager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/controller/authProviderForSE.dart';
+import '../../controllers/authProviderForSalesManager.dart';
 
 class SplashScreenForSalesManager extends StatefulWidget {
-
-
-
-  SplashScreenForSalesManager();
 
   @override
   _SplashScreenForSalesManagerState createState() =>
       _SplashScreenForSalesManagerState();
 }
 
-class _SplashScreenForSalesManagerState
-    extends State<SplashScreenForSalesManager> {
+class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManager> {
+  late SharedPreferences prefs;
+  Future<void> localDB() async {
+    prefs = await SharedPreferences.getInstance();
+  }
   @override
   void initState() {
     super.initState();
-
+    localDB();
+    AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
+    AuthProviderForSalesManager authProviderForSM=Provider.of<AuthProviderForSalesManager>(context,listen: false);
+    authProviderForSE.lockApp();
+    authProviderForSE.getAppVersion();
     // 🔹 Delay for 3 seconds then navigate
-    Timer(Duration(milliseconds: 5000), () {
-      // User? user = FirebaseAuth.instance.currentUser;
-
-      // if (user != null) {
-      //   // 🔹 If user is logged in, go to Home Screen
-      //   Navigator.pushReplacement(
-      //     context,
-      //     MaterialPageRoute(builder: (context) => BottomNavigation()),
-      //   );
-      // } else {
-      //   // 🔹 If user is not logged in, go to Login Screen
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => LoginScreenForSalesManager()),
-      );
+    Timer(const Duration(milliseconds: 5000), () {
+      authProviderForSM.fixedOtpChecking();
+      var user = prefs.getString("phoneNumber");
+      if (user == null) {
+        callNextReplacement(LoginScreenForSalesManager(), context);
+      }else{
+        authProviderForSM.userAuthorizedForSalesManager(user, context);
+      }
     }
         // }
 

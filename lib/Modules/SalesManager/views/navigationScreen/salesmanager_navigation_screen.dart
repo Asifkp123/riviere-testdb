@@ -17,8 +17,9 @@ class SalesManagerNavBarScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String salesmanRegion;
+  String salesmanRegionId;
 
-  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion});
+  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion,required this.salesmanRegionId});
 
 
   @override
@@ -97,11 +98,8 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                 currentIndex: value1.selectedIndexSalesManager,
                 onTap: (index) {
                   if (index == 0) {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    // value1.fetchTodayDeliveriesCount("1743744545116000",firstDate,endDate);
-                    value1.fetchTodayDeliveriesCount("R1739871714485000",firstDate,endDate);
+
+                    // value1.fetchTodayOverView("R1739871714485000",firstDate,endDate);
                     sale.fetchEnquiries(salesmanRegion);
                     sale.fetchFOCData(salesmanRegion);
 

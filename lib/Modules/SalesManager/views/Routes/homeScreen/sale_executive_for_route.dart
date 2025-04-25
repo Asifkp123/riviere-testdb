@@ -12,6 +12,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -20,6 +21,11 @@ import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../Sales Executive/views/salesReportScreen/reports_Screen.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
@@ -354,13 +360,25 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _buildColumn(
-                            "Report",
-                            "assets/images/lab_profile.png",
-                            width,
-                            context, () {
-                          callNext(const SalesExecutiveReportScreen(), context);
-                        }),
+                        child:Consumer<SaleReportScreenProvider>(
+                            builder: (context12,salesReportPro,child) {
+                            return _buildColumn(
+                                "Report",
+                                "assets/images/lab_profile.png",
+                                width,
+                                context, () {
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        salesReportPro.setSalesDashboardDateDefault();
+                        salesReportPro.fetchDashboardReportForSalesman(executive!.staffId,firstDate,endDate);
+                        salesReportPro.selectCategory('Dashboard');
+                              // callNext(ReportScreen(userId: executive!.staffId, fromWhere: 'SALES_MANAGER',), context);
+                              callNext(SalesReportScreen(userId: executive!.staffId, route: executive!.staffRoute.first, fromWhere: 'SALES_MANAGER',), context);
+                              // callNext(const SalesExecutiveReportScreen(), context);
+                            });
+                          }
+                        ),
                       ),
                       sizedBoxWT5,
                       Expanded(
