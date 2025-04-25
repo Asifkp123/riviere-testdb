@@ -26,6 +26,7 @@ import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
 import '../BuildingSettings.dart';
@@ -348,10 +349,71 @@ class RouteDetailsScreen extends StatelessWidget {
                     },
                   ),
 
-                _buildOptimizedSection(
-                  child: _buildRowContainers(),
-                  bottomPadding: 20,
+                 // Service Agreement ...
+
+                 sizedBoxHT10,
+                InkWell(
+                  onTap: () async{
+                    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                    await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                        DateTime.now(),
+                        routeNumber,
+                        agreementType: "NEW"
+                    );
+                    callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/agreement.png",
+                          scale: 3.6,
+                        ),
+                        const SizedBox(width: 7),
+                        Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context1,value,child) {
+                            return Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                children: [
+                                  Text(
+                                    value.serviceAgreementsCount.toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Service Agreements",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                        ),
+                        Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
+                      ],
+                    ),
+                  ),
                 ),
+
+
                 // managerProvider.executivesForRoute.isEmpty?
                 // SizedBox():
                 _buildSectionWithHeader(

@@ -103,7 +103,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
   String selectedComplaint = "";
-  int activityLogsPageSize=1;
+  int activityLogsPageSize=10;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>>activityLogsPages=[];
   int activityLogsCurrentPageIndex=-1;
@@ -365,7 +365,8 @@ String selectedCustomerID="";
 String selectedCustomerRegion="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
-    print("fromDate: $fromDate");
+
+    print("activity logs function called");
     print("toDate: $toDate");
     print("selectedRegion: $selectedRegion");
     print("selectedRoute: $selectedRoute");
@@ -431,7 +432,7 @@ String selectedCustomerRegion="";
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
       activityLogsDocCount = snapshot.count!;
-      print("Total documents found with filters: $activityLogsDocCount");
+      print("Total documents found with filters ACTIVITY: $activityLogsDocCount");
       notifyListeners();
 
       // Execute the query
@@ -856,9 +857,9 @@ String selectedCustomerRegion="";
 
     filteractivityLogsList = List.from(activityLogsList);
 
-    // ThreeitemfilteractivityLogsList = filteractivityLogsList.length >= 3
-    //     ? filteractivityLogsList.sublist(filteractivityLogsList.length - 3)
-    //     : List.from(filteractivityLogsList);
+    ThreeitemfilteractivityLogsList = filteractivityLogsList.length >= 3
+        ? filteractivityLogsList.sublist(filteractivityLogsList.length - 3)
+        : List.from(filteractivityLogsList);
     //
     // print(ThreeitemfilteractivityLogsList.length.toString()+"1111111111111111111111");
     notifyListeners();
