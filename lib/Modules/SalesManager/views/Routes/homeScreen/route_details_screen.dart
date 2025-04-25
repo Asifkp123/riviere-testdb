@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
@@ -50,6 +51,19 @@ class RouteDetailsScreen extends StatelessWidget {
   @override
 
   Widget build(BuildContext context) {
+    List<String> productType = [
+      'Customers',
+      'Bottles',
+      'PhoneOrders',
+      // 'PetBottles'
+    ];
+    List<String> listItems = [
+      "assets/images/user-group.png",
+      "assets/images/waterbottle.png",
+      "assets/images/orderbox.png",
+      // "assets/images/petBottle.png"
+    ];
+    var width = MediaQuery.of(context).size.width;
     final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -78,276 +92,165 @@ class RouteDetailsScreen extends StatelessWidget {
                   bottomPadding: 10,
                 ),
 
-                // Progress bar ........
+                /// Progress bar ...........................................
 
-                  Consumer<SalesManagerMainProvider>(
-                    builder: (context, provider, _) {
-                      List<String> productType = [
-                        'Building',
-                        'Customers',
-                        'Bottles',
-                        'PhoneOrders',
-                        'PetBottles'
-                      ];
-                      List<int> itemCounts = [
-                        provider.buildingsCount,
-                        provider.customersCount,
-                        provider.dsrBottlesCount,
-                        provider.phoneOrdersCount,
-                        provider.petBottlesCount
-                      ];
-                      var height = MediaQuery.of(context).size.height;
-                      var width = MediaQuery.of(context).size.width;
-                      return SizedBox(
-                        child: ListView.separated(
-                          separatorBuilder: (BuildContext context, int index) {
-                            return const SizedBox(
-                              height: 10,
-                            );
-                          },
-                          itemCount: provider.progressBars.length,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            final progressBarItem = provider.progressBars[index];
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Progress Bar for each item
-                                Container(
-                                  width: width,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 10),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      color: whiteFFFF),
-                                  child: Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 53,
-                                        child: Column(
-                                          children: [
-                                            index == 0
-                                                ? Image.asset(
-                                              "assets/images/buildings.png",
-                                              scale: 4,
-                                            )
-                                                : index == 1
-                                                ? Image.asset(
-                                              "assets/images/user-group.png",
-                                              color: blue2C3F,
-                                              scale: 3.8,
-                                            )
-                                                : index == 2
-                                                ? Image.asset(
-                                              "assets/images/waterbottle.png",
-                                              scale: 4,
-                                            )
-                                                : index == 3
-                                                ? Image.asset(
-                                              "assets/images/orderbox.png",
-                                              scale: 4,
-                                            )
-                                                : Image.asset(
-                                              "assets/images/petBottle.png",
-                                              scale: 4,
-                                            ),
-                                            SizedBox(height: 3,),
-                                            Text(productType[index],
-                                              style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 7.34,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ],
-                                        )
-                                        ,
-                                      ),
-                                      const SizedBox(
-                                        width: 20,
-                                      ),
-                                      Expanded(
-                                        flex: 78,
-                                        child: Stack(
-                                          children: [
-                                            Container(
-                                              width: width / 1.5,
-                                              height: 22,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                BorderRadius.circular(4),
-                                                color: Colors.grey[300],
-                                              ),
-                                            ),
-                                            Row(
-                                              children: [
-                                                // First Section
-                                                Expanded(
-                                                  flex: progressBarItem.percentage1
-                                                      .toInt(),
-                                                  child: Container(
-                                                    height: 22,
-                                                    decoration: BoxDecoration(
-                                                      color: green34C7,
-                                                      borderRadius:
-                                                      BorderRadius.horizontal(
-                                                        left: const Radius.circular(
-                                                            4),
-                                                        right: Radius.circular(
-                                                          progressBarItem.percentage2 ==
-                                                              0 &&
-                                                              progressBarItem
-                                                                  .percentage3 ==
-                                                                  0
-                                                              ? 4
-                                                              : 0,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    child: Align(
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: progressBarItem
-                                                          .percentage1 !=
-                                                          0
-                                                          ? Padding(
-                                                        padding:
-                                                        const EdgeInsets
-                                                            .only(
-                                                            left: 3),
-                                                        child: Text(
-                                                            "${index == 0 ? provider.deliveredBuildings : index == 1 ?
-                                                            provider.deliveredCustomers : index == 2 ? provider.dsrDelivered :
-                                                            index == 4 ? provider.petDelivered : 0}",
-                                                            style: GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight: FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )
-                                                        ),
-                                                      )
-                                                          : const SizedBox(),
-                                                    ),
-                                                  ),
-                                                ),
-                                                // Second Section
-                                                Expanded(
-                                                  flex: progressBarItem.percentage2
-                                                      .toInt(),
-                                                  child: Container(
-                                                    height: 22,
-                                                    color: Colors.red.shade400,
-                                                    child: Align(
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: progressBarItem
-                                                          .percentage2 !=
-                                                          0
-                                                          ? Padding(
-                                                        padding:
-                                                        const EdgeInsets
-                                                            .only(
-                                                            left: 3),
-                                                        child: Text(
-                                                            "${index == 0 ? provider.cancelledBuildings : index == 1 ?
-                                                            provider.cancelledCustomers : index == 2 ? provider.dsrCancelled :
-                                                            index == 4 ? provider.petCancelled : 0}",
-                                                            style: GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight: FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )
-                                                        ),
-                                                      )
-                                                          : const SizedBox(),
-                                                    ),
-                                                  ),
-                                                ),
-                                                // Third Section
-                                                Expanded(
-                                                  flex: progressBarItem.percentage3
-                                                      .toInt(),
-                                                  child: Container(
-                                                    height: 22,
-                                                    decoration: BoxDecoration(
-                                                      color: blue32AD,
-                                                      borderRadius:
-                                                      BorderRadius.horizontal(
-                                                        right:
-                                                        const Radius.circular(
-                                                            4),
-                                                        left: Radius.circular(
-                                                          progressBarItem.percentage1 ==
-                                                              0 &&
-                                                              progressBarItem
-                                                                  .percentage2 ==
-                                                                  0
-                                                              ? 4
-                                                              : 0,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    child: Align(
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: progressBarItem
-                                                          .percentage3 !=
-                                                          0
-                                                          ? Padding(
-                                                        padding:
-                                                        const EdgeInsets
-                                                            .only(
-                                                            left: 3),
-                                                        child: Text(
-                                                            "${index == 0 ? provider.pendingBuildings : index == 1 ?
-                                                            provider.pendingCustomers : index == 2 ? provider.dsrPending :
-                                                            index == 4 ? provider.petPending : 0}",
-                                                            style: GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight: FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )
-                                                        ),
-                                                      )
-                                                          : const SizedBox(),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Container(
-                                        // height: 10,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 5),
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(5),
-                                            color: blueDBF3),
-                                        child: Text(
-                                            "${itemCounts[index]}",
-                                            style: GoogleFonts.inter(
-                                              color: black1111,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 12,
-                                            )),
-                                      )
-                                    ],
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context58, provider, child) {
+                      return Container(
+                        width: width,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 10),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: whiteFFFF),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 53,
+                              child: Column(
+                                children: [
+                                  Image.asset(
+                                    color:blue2C3F,
+                                    "assets/images/buildings.png", scale:3.9,),
+                                  const SizedBox(height: 3,),
+                                  Text('Building',
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 7.34,
+                                    ),
+                                    maxLines: 1,
                                   ),
-                                ),
+                                ],
+                              )
+                              ,
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            MultiSegmentLinearIndicatorCustom(
+                              width: MediaQuery.of(context).size.width * .56,
+                              lineHeight: 22.0,
+                              barRadius: const Radius.circular(4.0),
+                              animation: true,
+                              animationDuration: 1000,
+                              curve: Curves.easeInOut,
+                              animateFromLastPercent: false,
+                              segments: [
+                                // SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
                               ],
-                            );
-                          },
+                            ),
+
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 5),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  color: blueDBF3),
+                              child: Text(provider.totalBuildings.toString(),
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  )),
+                            )
+                          ],
                         ),
                       );
-                    },
-                  ),
+                    }
+                ),
+                sizedBoxHT10,
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context58, provider, child) {
+                    return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
+                    ListView.separated(
+                      separatorBuilder: (BuildContext context58, int index) {
+                        return const SizedBox(
+                          height: 10,
+                        );
+                      },
+                      itemCount: productType.length,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context58, index) {
+                        return Container(
+                          width: width,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 10),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 53,
+                                child: Column(
+                                  children: [
+                                    Image.asset(
+                                      color:blue2C3F,
+                                      listItems[index], scale:3.9,),
+                                    const SizedBox(height: 3,),
+                                    Text(productType[index],
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 7.34,
+                                      ),
+                                      maxLines: 1,
+                                    ),
+                                  ],
+                                )
+                                ,
+                              ),
+                              const SizedBox(
+                                width: 10,
+                              ),
+                              MultiSegmentLinearIndicatorCustom(
+                                width: MediaQuery.of(context).size.width * .56,
+                                lineHeight: 22.0,
+                                barRadius: const Radius.circular(4.0),
+                                animation: true,
+                                animationDuration: 1000,
+                                curve: Curves.easeInOut,
+                                animateFromLastPercent: false,
+                                segments: [
+                                  SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
+                                  SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
+                                  SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
+                                ],
+                              ),
+
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              Container(
+                                // height: 10,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 5),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                    color: blueDBF3),
+                                child: Text(provider.totalProgressItems[index].toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    )),
+                              )
+                            ],
+                          ),
+                        );
+                      },
+                    ): Image.asset('assets/loading.gif', scale: 4.5,);
+                  },
+                ),
+
+
+
 
                  // Service Agreement ...
 
@@ -719,7 +622,7 @@ class RouteDetailsScreen extends StatelessWidget {
   Widget _buildStatusLegend() {
     return Row(
       children: [
-        _buildStatusItem(Colors.white, "Total"),
+        _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
         sizedBoxWT10,
         _buildStatusItem(green34C7, "Delivered"),
         sizedBoxWT10,
@@ -1578,23 +1481,10 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
           .setSelectedDate(selectedDate);
 
       // If a route is available during initialization, load data
-      _loadDataIfRouteAvailable();
+      // _loadDataIfRouteAvailable();
     });
   }
 
-  void _loadDataIfRouteAvailable() {
-    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-
-
-    String? effectiveRouteNumber = widget.routeNumber ??
-        (managerProvider.routeNumber.isNotEmpty ? managerProvider.routeNumber[0] : null);
-
-    if (effectiveRouteNumber != null && effectiveRouteNumber != "Select Route") {
-
-      managerProvider.getTodaysOverViewCountsOnly(effectiveRouteNumber, selectedDate);
-      managerProvider.getProgressBarCount(effectiveRouteNumber, selectedDate);
-    }
-  }
 
   void _scrollToCurrentDate() {
     if (!_isInitialScroll) return;
@@ -1685,22 +1575,21 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   });
                   managerProvider.setSelectedDate(date);
 
-
                   String? routeNumber = _getEffectiveRouteNumber();
 
                   if (routeNumber != null) {
-
-                    Provider.of<SalesManagerMainProvider>(context, listen: false)
-                        .getTodaysOverViewCountsOnly(routeNumber, selectedDate);
-
-
-                    Provider.of<SalesManagerMainProvider>(context, listen: false)
-                        .getProgressBarCount(routeNumber, selectedDate);
-
-
                     print('Loading data for route: $routeNumber, date: $selectedDate');
-                  } else {
 
+
+                    DateTime startDate = DateTime(date.year, date.month, date.day);
+                    DateTime endDate = DateTime(date.year, date.month, date.day, 23, 59, 59);
+
+                    await managerProvider.fetchTodayDeliveriesCount(
+                        routeNumber,
+                        startDate,
+                        endDate
+                    );
+                  } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('route not fetch ..')),
                     );
@@ -2140,4 +2029,173 @@ class PendingDetailsCardWidget extends StatelessWidget {
 }
 
 
+class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
+  final double width;
+  final double lineHeight;
+  final Radius barRadius;
+  final bool animation;
+  final int animationDuration;
+  final Curve curve;
+  final bool animateFromLastPercent;
+  final List<SegmentLinearIndicatorCustom> segments;
+  final bool showPercentages;
 
+  const MultiSegmentLinearIndicatorCustom({
+    super.key,
+    required this.width,
+    required this.lineHeight,
+    required this.barRadius,
+    this.animation = true,
+    this.animationDuration = 1000,
+    this.curve = Curves.easeInOut,
+    this.animateFromLastPercent = false,
+    required this.segments,
+    this.showPercentages = true,
+  });
+
+  @override
+  State<MultiSegmentLinearIndicatorCustom> createState() =>
+      _MultiSegmentLinearIndicatorCustomState();
+}
+
+class _MultiSegmentLinearIndicatorCustomState
+    extends State<MultiSegmentLinearIndicatorCustom> {
+  late List<double> animatedPercents; // 0‑1 numbers
+
+  @override
+  void initState() {
+    super.initState();
+    animatedPercents = List.filled(widget.segments.length, 0.0);
+
+    // start animation on next frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() {
+        for (int i = 0; i < widget.segments.length; i++) {
+          animatedPercents[i] = _normSegments[i].percent;
+        }
+      });
+    });
+  }
+
+  List<SegmentLinearIndicatorCustom> get _normSegments {
+    final total = widget.segments.fold<double>(
+        0.0, (sum, s) => sum + s.percent);
+
+    if (total == 0) {
+      // avoid /0
+      return widget.segments
+          .map((s) => s.copyWith(percent: 0))
+          .toList();
+    }
+
+    return widget.segments
+        .map((s) =>
+        s.copyWith(percent: s.percent / total))
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final segs = _normSegments;
+
+    return Stack(
+      children: [
+        SizedBox(
+          width: widget.width,
+          height: widget.lineHeight,
+          child: ClipRRect(
+            borderRadius: BorderRadius.all(widget.barRadius),
+            child: Row(children: _buildSegments(segs)),
+          ),
+        ),
+        if (widget.showPercentages)
+          Positioned(
+            top: 1,
+            child: SizedBox(
+              width: widget.width,
+              height: 20,
+              child: _buildPercentageLabels(segs),
+            ),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _buildSegments(List<SegmentLinearIndicatorCustom> segs) {
+    return List.generate(segs.length, (i) {
+      final pct =
+      animatedPercents[i].clamp(0.0, segs[i].percent); // safety
+
+      return AnimatedContainer(
+        duration: Duration(
+            milliseconds: widget.animation ? widget.animationDuration : 0),
+        curve: widget.curve,
+        width: widget.width * pct,
+        height: widget.lineHeight,
+        color: widget.segments[i].color,
+      );
+    });
+  }
+
+
+  /// --------  Build labels  ------------------------------------------------
+
+  Widget _buildPercentageLabels(List<SegmentLinearIndicatorCustom> segs) {
+    return Stack(alignment: Alignment.center,
+        children: _buildPercentagePositions(segs));
+  }
+
+  List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+    List<Widget> labels = [];
+    double left = 0;
+
+    for (final s in segs) {
+
+      final segW = widget.width * s.percent;
+      labels.add(Positioned(
+        top: 0,
+        left: left,
+        width: segW,
+        height: 20,
+        child: Center(
+          child: Text(
+            s.originalCount!=0?'${(s.originalCount).round()}':'',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: Colors.white,
+            ),
+            overflow: TextOverflow.visible,
+          ),
+        ),
+      ));
+
+      left += segW;
+    }
+    return labels;
+  }
+}
+
+
+class SegmentLinearIndicatorCustom {
+  final double percent;
+  final double originalCount;
+  final Color color;
+
+  const SegmentLinearIndicatorCustom({
+    required this.percent,
+    required this.originalCount,
+    required this.color,
+  });
+
+  SegmentLinearIndicatorCustom copyWith({
+    double? percent,
+    double? originalCount,
+    Color? color,
+  }) =>
+      SegmentLinearIndicatorCustom(
+        percent: percent ?? this.percent,
+        originalCount: originalCount ?? this.originalCount,
+        color: color ?? this.color,
+      );
+}

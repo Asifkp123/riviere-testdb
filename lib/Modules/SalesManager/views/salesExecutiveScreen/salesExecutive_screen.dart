@@ -82,7 +82,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                             status: salseExicutive.staffPhoneNumber??"",
                             staffLatitude: salseExicutive.stafflatitude??"",
                             staffLongitude: salseExicutive.stafflongitude??"",
-                            staffRegion: salseExicutive.staffRegion??"",
+                            staffRegion: salseExicutive.staffRegion??"",staffRegionId:salseExicutive.staffRegionId ,
                           ),
                         ),
                       );

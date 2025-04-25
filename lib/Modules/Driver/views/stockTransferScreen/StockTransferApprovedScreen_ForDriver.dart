@@ -900,8 +900,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
     try {
       // Perform all data fetching operations
-      await managerProvider.getTodaysOverViewCountsOnly(routeNumber, date);
-      await managerProvider.getProgressBarCount(routeNumber, date);
+      // await managerProvider.getTodaysOverViewCountsOnly(routeNumber, date);
+      // await managerProvider.getProgressBarCount(routeNumber, date);
 
 
       // Set the selected date in the provider

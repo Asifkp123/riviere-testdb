@@ -328,7 +328,9 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                           context,
                           MaterialPageRoute(
                               builder: (_) =>
-                                  StockTransferexecutive_SalesManager())),
+                                  StockTransferexecutive_SalesManager(userRoute: '',
+                                  addedByPhone: '',addedById: '',addedByName: '',
+                                  ))),
                     ),
                     _buildColumn(
                       "Vehicle\nStatus",

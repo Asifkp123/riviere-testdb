@@ -1183,6 +1183,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "DAILY_CLOSING_UPDATED_BY_DATE": "",
         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
         if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+        if (staffType == 'Sales Executive') "SALES_EXECUTIVE_ID": selectedExecutiveDetails?.staffId ?? '',
       });
     }
 
@@ -1218,6 +1219,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "DAILY_CLOSING_UPDATED_BY_DATE": "",
         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
         if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
+        if (staffType == 'Sales Executive') "SALES_EXECUTIVE_ID": selectedExecutiveDetails?.staffId ?? '',
       });
     }
 

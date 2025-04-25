@@ -103,6 +103,13 @@ class StockTransferPending_Screen_SalesManager extends StatelessWidget {
   }
 }
 
+
+
+
+
+
+
+
 Widget warehouseListStockTranferSalesManager() {
   return Consumer<SalesExecutiveScreenProvider>(
       builder: (context, value, child) {

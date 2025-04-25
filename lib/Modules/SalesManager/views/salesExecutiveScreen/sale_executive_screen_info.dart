@@ -44,6 +44,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
   final String staffLatitude;
   final String staffLongitude;
   final String staffRegion;
+  final String staffRegionId;
    SaleExecutiveScreenInfo({super.key,
    required this.staffName,
    required this.staffEMPID,
@@ -56,6 +57,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
    required this.staffLatitude,
    required this.staffLongitude,
    required this.staffRegion,
+   required this.staffRegionId,
    });
 
   @override
@@ -399,11 +401,16 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 "assets/images/forward.png",
                                 width / 7.5,
                                 context,
-                                () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) =>
-                                            StockTransferexecutive_SalesManager())),
+                                () {
+                                  final stock = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                                  stock.getStockTransferPending(staffId,staffRegionId);
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) =>
+                                              StockTransferexecutive_SalesManager(addedByName: '',addedById: '',
+                                                addedByPhone: '',userRoute: '',)));
+                                }
                               ),
                               _buildColumn(
                                 "Vehicle\nStatus",
