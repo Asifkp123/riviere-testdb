@@ -29,7 +29,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
     authProviderForSE.lockApp();
     authProviderForSE.getAppVersion();
     // 🔹 Delay for 3 seconds then navigate
-    Timer(Duration(milliseconds: 5000), () {
+    Timer(const Duration(milliseconds: 5000), () {
       authProviderForSM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {

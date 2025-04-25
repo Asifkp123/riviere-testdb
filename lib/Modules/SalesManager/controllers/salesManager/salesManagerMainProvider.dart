@@ -2514,7 +2514,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           isDeactivated: false
       );
 
-      await getSalesManagerRoutes();
+      // await getSalesManagerRoutes();
 
       isLoadingForList = false;
       notifyListeners();
@@ -2532,16 +2532,11 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   List<Map<String, dynamic>> routesForListing = [];
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
-  Future<void> getSalesManagerRoutes() async {
-    if (currentStaff == null || currentStaff!.staffRegionId.isEmpty) {
-      error = 'SalesManager not found.........';
-      notifyListeners();
-      return;
-    }
+  Future<void> getSalesManagerRoutes(String regionId) async {
+
 
     try {
-      String regionId = currentStaff!.staffRegionId;
-
+      // String regionId = currentStaff!.staffRegionId;
 
       QuerySnapshot routesSnapshot = await db
           .collection('ROUTES')
@@ -2555,7 +2550,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       filteredRoutesForListing = List.from(routesForListing);
 
 
-      await getCustomerCountsByRouteAndDay();
+      await getCustomerCountsByRouteAndDay(regionId);
 
       notifyListeners();
     } catch (e) {
@@ -2578,7 +2573,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
-  Future getCustomerCountsByRouteAndDay() async {
+  Future getCustomerCountsByRouteAndDay(String regionId) async {
     try {
       routeCustomerCounts = {};
 
@@ -2603,7 +2598,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
       }
 
-      String regionId = currentStaff!.staffRegionId;
+      // String regionId = currentStaff!.staffRegionId;
       QuerySnapshot customersSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
