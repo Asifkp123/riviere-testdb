@@ -2225,6 +2225,8 @@ pro.fetchInitalPendingTasks("PHONEORDER");
   List<Map<String, dynamic>> _customerData = [];
   String errorMessage = '';
   Map<String, dynamic>? customerDetails;
+  Map<String, dynamic>? customerDetailsForExistingCustomer;
+
 
   List<Map<String, dynamic>> get customerData => _customerData;
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
@@ -2452,6 +2454,116 @@ pro.fetchInitalPendingTasks("PHONEORDER");
           return null; // Return null on error
         }
       }
+      Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
+      String phoneNumber) async {
+    try {
+           errorMessage = '';
+          notifyListeners();
+
+          // First, try to find the customer by CUSTOMER_ID
+          // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
+
+          // If no customer found by ID, try finding by phone number
+          // if (querySnapshot.docs.isEmpty) {
+          var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: phoneNumber).get();
+          // }
+
+          if (querySnapshot.docs.isNotEmpty) {
+            Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
+            customerDetailsForExistingCustomer = data;
+
+            print("Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+            // Create CustomerModel from the fetched data
+            CustomerModel customer = CustomerModel(
+              customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+              customerName: data['CUSTOMER_NAME'] ?? '-',
+              bachelorStatus: data['BACHELOR'] ?? '-',
+              customerPhone: data['CUSTOMER_PHONE'] ?? '-',
+              customerWhatsapp: data['WHATSAPP_NUMBER'] ?? '-',
+              customerEmail: data['EMAIL'] ?? '-',
+              customerLatitude: _parseToNum(data['LATITUDE']),
+              customerLongitude: _parseToNum(data['LONGITUDE']),
+              customerStreet: data['STREET_NAME'] ?? '-',
+              customerMainRoad: data['MAIN_ROAD'] ?? '-',
+              customerLandmark: data['LANDMARK'] ?? '-',
+              customerBuildingName: data['BUILDING_NAME'] ?? '-',
+              customerBuildingNumber: _parseToNum(data['BUILDING_NUMBER']),
+              customerRegion: data['REGION'] ?? '-',
+              customerRoute: data['ROUTE_NUMBER'] ?? '-',
+              customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+              customerFloor: _parseToNum(data['FLOOR']),
+              customerRoomNo: _parseToNum(data['ROOM_NUMBER']),
+              customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+              customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+              customerRequiredBottleCount: _parseToNum(data['REQUIRED_BOTTLES']),
+              customerBottlePrice: _parseToNum(data['BOTTLE_PRICE']),
+              customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+              customerDndStatus: data['DND_STATUS'] ?? '-',
+              customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              customerId: data['CUSTOMER_ID'],
+              customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+              addedById: data['ADDED_BY_ID'] ?? '-',
+              addedByName: data['ADDED_BY_NAME'] ?? '-',
+              addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+              addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+              addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+            );
+
+            // If you need to add it to a list (assuming customerDataList is accessible here)
+            customerDataListForExistingCustomer.add(customer);
+            // 🔽 Add to recentSearches
+            // CustomerSearch search = CustomerSearch(
+            //   customer.customerId,
+            //   customer.customerName,
+            //   customer.customerPhone,
+            //   customer.customerRegion,
+            //   customer.customerMainRoad,
+            //   customer.customerBuildingName,
+            //   customer.customerBuildingNumber.toString(),
+            //   customer.customerRoute,
+            //   customer.customerFloor.toString(),
+            //   customer.customerRoomNo.toString(),
+            //   customer.customerDeliveryDay
+            //
+            // );
+
+            // Add to start of the list (most recent first)
+            // recentSearches.insert(0, search);
+
+            // Remove duplicates by CUSTOMER_ID (optional)
+            // final seen = <String>{};
+            // recentSearches = recentSearches.where((entry) => seen.add(entry.custId)).toList();
+            //
+            // // Keep only latest 3
+            // if (recentSearches.length > 3) {
+            //   recentSearches = recentSearches.sublist(0, 3);
+            // }
+            // // Save to shared prefs
+            // await saveRecentSearches();
+
+
+            notifyListeners();
+            // return {
+            //   "CUSTOMER_ID": customerDetails!["CUSTOMER_ID"] as String?,
+            //   "REGION": customerDetails!["REGION"] as String?,
+            // }; // Return both CUSTOMER_ID and REGION
+          } else {
+            customerDetailsForExistingCustomer = null;
+            errorMessage = "Customer not found.";
+            print("No customer found with identifier: $phoneNumber");
+            notifyListeners();
+            return null; // Return null if no customer found
+          }
+        }
+        catch (e) {
+          errorMessage = "Unable to fetch customer details: ${e.toString()}";
+          print("Unable to fetch the customerDetails: ${e.toString()}");
+          notifyListeners();
+          return null; // Return null on error
+        }
+      }
 
   int _selectedIndexForNewStructure = 0;
 
@@ -2516,6 +2628,8 @@ pro.fetchInitalPendingTasks("PHONEORDER");
         if (customerDataForNewStructireHome.isNotEmpty) {
           pro.selectedCustomerID = customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
           pro.selectedCustomerRegion = customerDataForNewStructireHome[0]['REGION'] ?? '';
+         fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
+
           print("Selected Customer ID: ${pro.selectedCustomerID}");
         } else {
           pro.selectedCustomerID = '';
@@ -2597,12 +2711,12 @@ pro.fetchInitalPendingTasks("PHONEORDER");
   }
 
   String getCustomerValue(String key, String defaultValue) {
-    if (customerDetails == null) {
+    if (customerDetailsForExistingCustomer == null) {
       return "no customer found";
     }
 
-    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
-      String value = customerDetails![key].toString();
+    if (customerDetailsForExistingCustomer!.containsKey(key) && customerDetailsForExistingCustomer![key] != null) {
+      String value = customerDetailsForExistingCustomer![key].toString();
       return value
           .trim()
           .isNotEmpty ? value : defaultValue;
@@ -2612,6 +2726,7 @@ pro.fetchInitalPendingTasks("PHONEORDER");
   }
 
   List<CustomerModel> customerDataList = [];
+  List<CustomerModel> customerDataListForExistingCustomer = [];
 
   Future<void> loadCustomerForEdit(String customerId) async {
     print("llllllll");

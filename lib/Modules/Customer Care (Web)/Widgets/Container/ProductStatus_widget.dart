@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Customerdetails_Viewmore.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ProductStatus_ViewMore.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -17,8 +18,8 @@ class ProductStatus_widget extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<CustomerCareWebMainProvider>(
-      builder: (context,value,child) {
+    return Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+      builder: (context,value,value10,child) {
         return Row(
           children: [
             Container(
@@ -30,10 +31,10 @@ class ProductStatus_widget extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  ProductStatus_ViewMore(),
+                  const ProductStatus_ViewMore(),
                   // sizedBoxHT10,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 50),
+                    padding: const EdgeInsets.symmetric(horizontal: 50),
                     width: width / 2.15,
                     height: height / 1100,
                     color: greyEAED,
@@ -41,10 +42,10 @@ class ProductStatus_widget extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       // value.fetchCustomerDetails(value.searchController.text);
-                      value.fetchCustomerDetails(custId);
+                      value.fetchCustomerDetails(value10.selectedCustomerID,);
                       var customerData=value.customerDataList;
                     },
-                      child: Customerdetails_Viewmore(CustID: custId, )
+                      child: Customerdetails_Viewmore(CustID: value10.selectedCustomerID, )
                   ),
 
                   Padding(
@@ -67,7 +68,7 @@ class ProductStatus_widget extends StatelessWidget {
                               fontweight: wt500,
                               color: blue3F9D,
                             ),
-                            Icon(
+                            const Icon(
                               Icons.arrow_forward_ios,
                               color: blue3F9D,
                               size: 11,
@@ -137,7 +138,7 @@ class ProductStatus_widget extends StatelessWidget {
                                   ),
                                   Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.fire_truck_sharp,
                                         size: 15,
                                         color: grey5454,
@@ -240,7 +241,7 @@ class ProductStatus_widget extends StatelessWidget {
                   ),
                   sizedBoxHT20,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
                     height: height / 16,
                     width: width / 2.15,
                     decoration: BoxDecoration(
@@ -252,7 +253,7 @@ class ProductStatus_widget extends StatelessWidget {
                           color: black0000.withOpacity(0.1),
                           spreadRadius: -5,
                           blurRadius: 8,
-                          offset: Offset(0, 2),
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
@@ -276,7 +277,7 @@ class ProductStatus_widget extends StatelessWidget {
                   ),
                   sizedBoxHT10,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
                     height: height / 16,
                     width: width / 2.15,
                     decoration: BoxDecoration(
@@ -288,7 +289,7 @@ class ProductStatus_widget extends StatelessWidget {
                           color: black0000.withOpacity(0.1),
                           spreadRadius: -5,
                           blurRadius: 8,
-                          offset: Offset(0, 2),
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),

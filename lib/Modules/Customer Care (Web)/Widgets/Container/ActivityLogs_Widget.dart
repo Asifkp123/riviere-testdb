@@ -25,7 +25,7 @@ import '../../views/activityLogs/widgets/activityLogsCustomerDetailsDialogue.dar
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 
 class ActivityLogs_Widget extends StatelessWidget {
-   ActivityLogs_Widget({super.key});
+  ActivityLogs_Widget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,16 +33,29 @@ class ActivityLogs_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<ActivityLogsProvider>(
       builder: (context, value, child) {
-        print(value.filteractivityLogsList.length.toString()+"22222222222222222");
-        // Filter activity logs for "Phone Order" and "Complaint - Service"
-        final phoneOrderLogs = value.filteractivityLogsList
+        print(value.ThreeitemfilteractivityLogsList.map((e) => e.callType,));
+        print("saasdadsas");
+        // Filter activity logs for different call types
+        final phoneOrderLogs = value.ThreeitemfilteractivityLogsList
             .where((log) => log.callType == "PHONEORDER")
             .toList();
-        final complaintLogs = value.filteractivityLogsList
+        final complaintLogs = value.ThreeitemfilteractivityLogsList
             .where((log) => log.callType == "TICKET")
             .toList();
-   final shiftLocLogs = value.filteractivityLogsList
+        final shiftLocLogs = value.ThreeitemfilteractivityLogsList
             .where((log) => log.callType == "SHIFT_LOCATION")
+            .toList();
+        final markVaction = value.ThreeitemfilteractivityLogsList
+            .where((log) => log.callType == "MARK VACATION")
+            .toList();
+        final otherCall = value.ThreeitemfilteractivityLogsList
+            .where((log) => log.callType == "OTHERCALL")
+            .toList();
+        final newConnection = value.ThreeitemfilteractivityLogsList
+            .where((log) => log.callType == "NEW CONNECTION")
+            .toList();
+        final serviceRequest = value.ThreeitemfilteractivityLogsList
+            .where((log) => log.callType == "SERVICE_REQUEST")
             .toList();
 
         return Row(
@@ -56,7 +69,7 @@ class ActivityLogs_Widget extends StatelessWidget {
               child: Column(
                 children: [
                   // 1st part: Header
-                  Padding(
+                  value.ThreeitemfilteractivityLogsList.isNotEmpty?   Padding(
                     padding: const EdgeInsets.only(
                         left: 20, right: 20, top: 10, bottom: 10),
                     child: Row(
@@ -71,9 +84,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         InkWell(
                           onTap: () {
                             value.applyInitalActivityLogs("TICKET");
-
                             callNext(const Activitylogsscreen(), context);
-                            // Implement View More navigation
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -94,7 +105,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
+                  ):SizedBox(),
                   sizedBoxHT5,
 
                   // 2nd part: Phone Order Section
@@ -276,19 +287,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                                         ),
                                         child: InkWell(
                                           onTap: () async {
-                                            // Call the pickTicketImage method to upload the image
                                             await context
-                                                .read<CustomerCareWebMainProvider>()
-                                                .pickTicketImage(
-                                                context, "activityPhoneOrder",log.id);
-                                            // Update the log with the image URL
-                                            // if (value
-                                            //     .selectedActivityLogsPhoneOrderImageUrl !=
-                                            //     null) {
-                                            //   value.updateTransactionImage(log.id,
-                                            //       value
-                                            //           .selectedActivityLogsPhoneOrderImageUrl!);
-                                            // }
+                                                .read<
+                                                CustomerCareWebMainProvider>()
+                                                .pickTicketImage(context,
+                                                "activityPhoneOrder", log.id);
                                           },
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
@@ -317,8 +320,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                       ),
                                       sizedBoxWT40,
                                       // Show Transaction Verified only if an image is uploaded
-                                      if (log.photo != null ||
-                                          log.photo != null)
+                                      if (log.photo != null)
                                         Column(
                                           mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -343,8 +345,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                             sizedBoxHT3,
                                             Text_Widget(
                                               text: outputDateTimeFormat.format(
-                                                  log.createdDateTime ??
-                                                      log.createdDateTime),
+                                                  log.createdDateTime),
                                               fontSize: font8,
                                               color: grey5454,
                                               fontweight: wt400,
@@ -367,7 +368,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                                           showDialog(
                                             context: context,
                                             builder: (context) {
-                                              return  Reschedule_ShowDialog(docID:log.id ,);
+                                              return Reschedule_ShowDialog(
+                                                  docID: log.id);
                                             },
                                           );
                                         },
@@ -534,9 +536,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text:
-
-                                      outputDateTimeFormat
+                                      text: outputDateTimeFormat
                                           .format(log.createdDateTime),
                                       fontSize: font10,
                                       fontweight: wt400,
@@ -545,36 +545,6 @@ class ActivityLogs_Widget extends StatelessWidget {
                                   ],
                                 ),
                                 sizedBoxHT15,
-                                // Row(
-                                //   mainAxisAlignment:
-                                //   MainAxisAlignment.spaceEvenly,
-                                //   children: [
-                                //     // OutlinedButton.icon(
-                                //     //   onPressed: () {
-                                //     //     showDialog(
-                                //     //       context: context,
-                                //     //       builder: (context) {
-                                //     //         return const followUpCall_showDialogue();
-                                //     //       },
-                                //     //     );
-                                //     //   },
-                                //     //   icon: const Icon(Icons.call, color: blue3F9D),
-                                //     //   label: Text_Widget(
-                                //     //     text: "Follow Up Call",
-                                //     //     fontSize: font12,
-                                //     //     fontweight: wt500,
-                                //     //     color: blue3F9D,
-                                //     //   ),
-                                //     //   style: OutlinedButton.styleFrom(
-                                //     //     side: const BorderSide(color: blue3F9D),
-                                //     //     shape: RoundedRectangleBorder(
-                                //     //       borderRadius:
-                                //     //       BorderRadius.circular(30),
-                                //     //     ),
-                                //     //   ),
-                                //     // ),
-                                //   ],
-                                // ),
                               ],
                             ),
                           ),
@@ -582,7 +552,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       },
                     ),
 
-                  ///shiftlocation
+                  // 4th part: Shift Location Section
                   if (shiftLocLogs.isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
@@ -592,7 +562,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ActivityModel log = shiftLocLogs[index];
                         return InkWell(
                           onTap: () {
-                            activityLogsShowDialogue(context,log);
+                            activityLogsShowDialogue(context, log);
                           },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 33),
@@ -632,11 +602,13 @@ class ActivityLogs_Widget extends StatelessWidget {
                                         width: width / 15,
                                         decoration: BoxDecoration(
                                           color: greenC759.withAlpha(15),
-                                          borderRadius: BorderRadius.circular(18),
+                                          borderRadius:
+                                          BorderRadius.circular(18),
                                         ),
                                         child: Center(
                                           child: Text_Widget(
-                                            text: log.customerStatus == "Resolved"
+                                            text: log.customerStatus ==
+                                                "Resolved"
                                                 ? "Resolved"
                                                 : log.customerStatus,
                                             fontSize: font10,
@@ -659,7 +631,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                                         color: black1111,
                                       ),
                                       Padding(
-                                        padding: const EdgeInsets.only(right: 30),
+                                        padding:
+                                        const EdgeInsets.only(right: 30),
                                         child: Text_Widget(
                                           text: "By ${log.agentName}",
                                           fontSize: font12,
@@ -682,36 +655,6 @@ class ActivityLogs_Widget extends StatelessWidget {
                                     ],
                                   ),
                                   sizedBoxHT15,
-                                  // Row(
-                                  //   mainAxisAlignment:
-                                  //   MainAxisAlignment.spaceEvenly,
-                                  //   children: [
-                                  //     // OutlinedButton.icon(
-                                  //     //   onPressed: () {
-                                  //     //     showDialog(
-                                  //     //       context: context,
-                                  //     //       builder: (context) {
-                                  //     //         return const followUpCall_showDialogue();
-                                  //     //       },
-                                  //     //     );
-                                  //     //   },
-                                  //     //   icon: const Icon(Icons.call, color: blue3F9D),
-                                  //     //   label: Text_Widget(
-                                  //     //     text: "Follow Up Call",
-                                  //     //     fontSize: font12,
-                                  //     //     fontweight: wt500,
-                                  //     //     color: blue3F9D,
-                                  //     //   ),
-                                  //     //   style: OutlinedButton.styleFrom(
-                                  //     //     side: const BorderSide(color: blue3F9D),
-                                  //     //     shape: RoundedRectangleBorder(
-                                  //     //       borderRadius:
-                                  //     //       BorderRadius.circular(30),
-                                  //     //     ),
-                                  //     //   ),
-                                  //     // ),
-                                  //   ],
-                                  // ),
                                 ],
                               ),
                             ),
@@ -719,10 +662,117 @@ class ActivityLogs_Widget extends StatelessWidget {
                         );
                       },
                     ),
+
+                  // The remaining sections (Mark Vacation, Other Call, New Connection, Service Request)
+                  // have been refactored into a helper function to reduce duplicate code
+                  _buildLogSection(markVaction, "Mark Vacation", context, height, width),
+                  _buildLogSection(otherCall, "Other Call", context, height, width),
+                  _buildLogSection(newConnection, "New Connection", context, height, width),
+                  _buildLogSection(serviceRequest, "Service Request", context, height, width),
                 ],
               ),
             ),
           ],
+        );
+      },
+    );
+  }
+
+  // Helper method to reduce duplicate code for similar log sections
+  Widget _buildLogSection(List<ActivityModel> logs, String title, BuildContext context, double height, double width) {
+    if (logs.isEmpty) return const SizedBox.shrink();
+
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: logs.length,
+      itemBuilder: (context, index) {
+        final log = logs[index];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 33),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            height: height / 6.6,
+            width: width / 2.6,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: greyE9E9),
+              boxShadow: [
+                BoxShadow(
+                  color: black0000.withOpacity(0.1),
+                  spreadRadius: -5,
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text_Widget(
+                      text: title,
+                      fontSize: font12,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                    Container(
+                      height: height / 35,
+                      width: width / 15,
+                      decoration: BoxDecoration(
+                        color: greenC759.withAlpha(15),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
+                          fontSize: font10,
+                          color: greenC759,
+                          fontweight: wt600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT5,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text_Widget(
+                      text: log.complaintBrief,
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 30),
+                      child: Text_Widget(
+                        text: "By ${log.agentName}",
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT5,
+                Row(
+                  children: [
+                    Text_Widget(
+                      text: outputDateTimeFormat.format(log.createdDateTime),
+                      fontSize: font10,
+                      fontweight: wt400,
+                      color: grey5454,
+                    ),
+                  ],
+                ),
+                sizedBoxHT15,
+              ],
+            ),
+          ),
         );
       },
     );
