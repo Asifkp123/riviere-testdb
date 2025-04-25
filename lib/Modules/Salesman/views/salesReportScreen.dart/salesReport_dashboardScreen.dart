@@ -26,8 +26,8 @@ import 'coupon_book_sale_screen.dart';
 import 'maintenance_charge_screen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
-  String route,userId;
-   salesReport_dashboardScreen({super.key,required this.route,required this.userId});
+  String route,userId,fromWhere;
+   salesReport_dashboardScreen({super.key,required this.route,required this.userId,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -36,68 +36,129 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
     return Column(
       children: [
+        fromWhere != "SALES_MANAGER" ?
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal:15),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+             Expanded(
+                flex: 1,
+                    child: Container(
+                                  height:height/17.5,
+                                  // width: width/2.2,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color:whiteFFFF,
+                                  ),
+                                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(text: 'Route No :',
+                          fontSize: font13,
+                      fontweight: wt600,
+                       color: blue3F9D,),
+                      Text_Widget(text:route, fontSize: font12,
+                        fontweight: wt600,
+                      color: blue3F9D,)
+                    ],
+                                  ),
+                                ),
+                  ),
+              const SizedBox(width: 10,),
+              Consumer<SaleReportScreenProvider>(
+                  builder: (context23,reportPro,child) {
+                  return Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: (){
+                        selectDateDialogue(
+                          context: context,
+                          lastDate: DateTime.now(),
+                          firstDate: DateTime(2015),
+                          initialDate:DateTime.now() ,
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) async {
+                            DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                            DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                            reportPro.setDashboardDate(selectedDate);
+                            reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
+
+
+                          },
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 12,top: 3),
+                        height:height/17.5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color:whiteFFFF,
+                        ),
+
+                        child:Row(
+                          mainAxisAlignment:MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(text:reportPro.dashboardDateCt.text.isNotEmpty?reportPro.dashboardDateCt.text:"From Date", fontSize: font13),
+                            const SizedBox(width: 7,),
+                            const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                          ],
+                        ),
+
+                      ),
+                    ),
+                  );
+                }
+              ),
+
+            ],
+          ),
+        ):
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Container(
-              height:height/17.5,
-              width: width/2.2,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:whiteFFFF,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Route No :',
-                      fontSize: font13,
-                  fontweight: wt600,
-                   color: blue3F9D,),
-                  Text_Widget(text:route, fontSize: font12,
-                    fontweight: wt600,
-                  color: blue3F9D,)
-                ],
-              ),
-            ),
             Consumer<SaleReportScreenProvider>(
                 builder: (context23,reportPro,child) {
-                return InkWell(
-                  onTap: (){
-                    selectDateDialogue(
-                      context: context,
-                      lastDate: DateTime.now(),
-                      firstDate: DateTime(2015),
-                      initialDate:DateTime.now() ,
-                      iconColor: blue3F9D,
-                      onDateSelected: (DateTime selectedDate) async {
-                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                        reportPro.setDashboardDate(selectedDate);
-                        reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
+                return Expanded(
+                  flex: 1,
+                  child: InkWell(
+                    onTap: (){
+                      selectDateDialogue(
+                        context: context,
+                        lastDate: DateTime.now(),
+                        firstDate: DateTime(2015),
+                        initialDate:DateTime.now() ,
+                        iconColor: blue3F9D,
+                        onDateSelected: (DateTime selectedDate) async {
+                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                          DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                          reportPro.setDashboardDate(selectedDate);
+                          reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
 
 
-                      },
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 12,top: 3),
-                    height:height/17.5,
-                    width: width/2.2,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color:whiteFFFF,
+                        },
+                      );
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 15),
+                      padding: const EdgeInsets.only(left: 15,top: 3,right: 10),
+                      height:height/17.5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color:whiteFFFF,
+                      ),
+
+                      child:Row(
+                        mainAxisAlignment:MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(text:reportPro.dashboardDateCt.text.isNotEmpty?reportPro.dashboardDateCt.text:"From Date", fontSize: font13),
+                          const SizedBox(width: 7,),
+                          const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                        ],
+                      ),
+
                     ),
-
-                    child:Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text_Widget(text:reportPro.dashboardDateCt.text.isNotEmpty?reportPro.dashboardDateCt.text:"From Date", fontSize: font13),
-                        const SizedBox(width: 7,),
-                        const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
-                      ],
-                    ),
-
                   ),
                 );
               }

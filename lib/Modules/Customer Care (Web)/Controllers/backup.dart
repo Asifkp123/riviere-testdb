@@ -20,7 +20,7 @@ import 'package:path_provider/path_provider.dart';
 class CustomerCareWebProvider with ChangeNotifier {
   CustomerCareWebProvider() {
     getCustomerTypes();
-    getCustomerPhoneOrder();
+    // getCustomerPhoneOrder();
     fetchData();
     fetchActivityRegions();
   }
@@ -360,7 +360,7 @@ class CustomerCareWebProvider with ChangeNotifier {
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
       {String? customerId}) async {
     print("return");
-    print("Fetching agreements of type: $type, customerId: $customerId");
+    // print("Fetching agreements of type: $type, customerId: $customerId");
     try {
 
       final sampleQuery = await db.collection("SERVICE_AGREEMENTS").limit(3).get();
@@ -461,7 +461,7 @@ class CustomerCareWebProvider with ChangeNotifier {
       // print("return4");
       return serviceAgreements;
     } catch (e) {
-      debugPrint("Error fetching $type agreements: $e");
+      // debugPrint("Error fetching $type agreements: $e");
       rethrow; // Allows error to propagate further for better debugging
     }
   }
@@ -482,7 +482,7 @@ class CustomerCareWebProvider with ChangeNotifier {
 
   Future<List<ServiceAgreementModel>> fetchExtraAgreements(
       {String? customerId}) {
-    print("Trying without customer filter");
+    // print("Trying without customer filter");
     return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
 
   }
@@ -1201,7 +1201,7 @@ class CustomerCareWebProvider with ChangeNotifier {
             RegionModel(
                 doc.id, regionData["REGION_NAME"].toString() ?? "", false),
           );
-          print("activity region: ${regionData}");
+          // print("activity region: ${regionData}");
         }
       }
       notifyListeners();

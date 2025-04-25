@@ -968,12 +968,60 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       }
                     ),
                   ),
-                  SizedBox(
-                    width: 13,
+                  const SizedBox(width: 13,),
+
+                  Expanded(
+                    child: Consumer<SalesManagerMainProvider>(
+                        builder: (context,salesManagerPro,child) {
+                          return InkWell(
+                            onTap: () {
+                              print("ggghghhggh");
+                              salesManagerPro.fetchEnquiries(addedRegion);
+                              callNext(Newenquerydetailscreen(addedRegion: addedRegion,), context);
+                            },
+                            child: Container(
+                              width: width / 2.3,
+                              padding: const EdgeInsets.only(
+                                  left: 9, top: 11,bottom: 11,right: 5),
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.do_not_disturb,color: blue3F9D,size: 22,),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(salesManagerPro.countString,
+                                          style: GoogleFonts.inter(
+                                            color: black1111,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
+                                          )),
+                                      Text("DSR Clearance Requests",
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 9,
+                                          )),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                    ),
                   ),
-                  Expanded(child: SizedBox()),
                 ],
-              )
+              ),
+              const SizedBox(
+                height: 14,
+              ),
             ],
           ),
         ),

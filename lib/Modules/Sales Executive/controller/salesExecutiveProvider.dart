@@ -1046,7 +1046,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '','',''
+      '',0,0
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1513,7 +1513,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-          '','','',
+          '',0,0,
 
     );
     if(fromWhere == "NEW"){
@@ -2610,7 +2610,8 @@ homeListLoaderOn(){
           map["STREET_NAME"]??"",
           map["MAIN_ROAD"]??"",
           map["ADDED_BY_NAME"]??"",
-          "", map["LATITUDE"]??"",
+          "",
+          map["LATITUDE"]??"",
           map["LONGITUDE"]??"",
         ));
       }
@@ -2708,8 +2709,10 @@ homeListLoaderOn(){
     return text;
   }
   /// fetch customer details
+
   Future<CustomerDetailsModel?> getCustomerDetails(String enquiryId) async {
-    debugPrint('Customer enquiryid $enquiryId');
+    debugPrint('Customer enquiry $enquiryId');
+
     try {
       final docSnapshot = await db.collection('CUSTOMERS').doc(enquiryId).get();
       // final docSnapshot = await db.collection('enquiries_test').doc(enquiryId).get();
@@ -5387,7 +5390,7 @@ List<NotificationModelForSe>notificationsList=[];
         ));
       }
       notifyListeners();
-      print("dkkkkkkkkkkkkkkcd : "+notificationsList.length.toString());
+      print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
     }
   }
   Stream<int> getUnreadNotificationsCountForSalesExecutive(String regionId, String route) {
@@ -5449,6 +5452,56 @@ notifyListeners();
   void removePhoneField(int index) {
     customerPhoneControllers.removeAt(index);
     notifyListeners();
+  }
+
+  TextEditingController dsrClearanceRemarkForSeCt = TextEditingController();
+
+  addDSRClearanceRequest(CustomerDetailsModel customerData){
+    HashMap<String, Object> dsrMap = HashMap();
+    String key = "${DateTime.now().millisecondsSinceEpoch}";
+    dsrMap["ADDED_DATE"]=DateTime.now();
+    dsrMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+    dsrMap["CUSTOMER_ID"]=customerData.customerId;
+    dsrMap["CUSTOMER_NAME"]=customerData.customerName;
+    dsrMap["CUSTOMER_PHONE"]=customerData.customerPhone;
+    dsrMap["CUSTOMER_PHONE_NUMBERS"]=customerData.customerPhoneNumbers;
+    dsrMap["EMAIL_ID"] = customerData.email;
+    dsrMap["BACHELOR"] =customerData.isBachelor;
+    dsrMap["EXISTING_CUSTOMER"] = customerData.isExistingCustomer;
+    dsrMap["WHATSAPP_NUMBER"] =customerData.whatsappNumber;
+    dsrMap["REGION"] = customerData.region;
+    dsrMap["REGION_ID"] = customerData.regionId;
+    dsrMap["ROUTE_NUMBER"] = customerData.route;
+    dsrMap["STREET_NAME"] =customerData.streetName;
+    dsrMap["MAIN_ROAD"] = customerData.mainRoad;
+    dsrMap["LAND_MARK"] =customerData.landMark;
+    dsrMap["BUILDING_NAME"] = customerData.buildingName;
+    dsrMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+    dsrMap["BUILDING_ID"]=customerData.buildingId;
+    dsrMap["REQUIRED_BOTTLES"] = customerData.requiredBottles;
+    dsrMap["FLOOR"] = customerData.floor;
+    dsrMap["ROOM_NUMBER"] = customerData.roomNumber;
+    dsrMap["DND_STATUS"] = customerData.dndStatus;
+    dsrMap["DELIVERY_DAY"] = customerData.serviceDay;
+    dsrMap["LOCATION"] = customerData.location;
+    dsrMap["LATITUDE"] = customerData.latitude;
+    dsrMap["LONGITUDE"] = customerData.longitude;
+    dsrMap["BUILDING_LOCATION"] = customerData.buildingLocation;
+    dsrMap["CUSTOMER_CATEGORY"]=customerData.classification;
+    dsrMap["SALES_EXECUTIVE_REMARKS"]=dsrClearanceRemarkForSeCt.text;
+    dsrMap["STATUS"]="PENDING";
+
+    db.collection("CUSTOMERS").doc(customerData.customerId).set({"DSR_CLEARANCE_REQUEST_SENT":"YES"},SetOptions(merge: true));
+    db.collection("DSR_CLEARANCE_REQUESTS").doc(key).set(dsrMap);
+
+  }
+
+  Future<bool> checkDsrClearanceRequestSent(String customerId) async {
+    final snapshot = await db
+        .collection('DSR_CLEARANCE_REQUESTS')
+        .where('CUSTOMER_ID', isEqualTo: customerId)
+        .get();
+    return snapshot.docs.isNotEmpty;
   }
 
 }

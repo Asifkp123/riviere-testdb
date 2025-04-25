@@ -59,8 +59,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           sizedBoxHT20,
-                          Consumer<CustomerCareWebMainProvider>(
-                            builder: (context1, carePro, child) {
+                          Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+                            builder: (context1, carePro,logsPro, child) {
                               return SizedBox(
                                 width: width/2.2,
                                 child: Wrap(
@@ -85,6 +85,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       onTap: () {
                                         carePro.setCustomerID(customer['CUSTOMER_ID'],context,customer['REGION']);
                                         carePro.setSelectedIndexNewStructure(index);
+                                        carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
+
                                         // callNext(
                                         //   PhoneOrderPage_CustomerCareWeb(
                                         //     region: customer['REGION'] ?? '',
