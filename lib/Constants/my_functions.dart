@@ -41,18 +41,25 @@ void launchMaps(double latitude, double longitude) async {
   }
 }
 void showSnackbar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
     SnackBar(
-      backgroundColor: Colors.red,
       content: Text(message),
+      backgroundColor: Colors.red,
+      duration: const Duration(seconds: 2),
     ),
   );
+
 }
 void showGreenSnackbar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
     SnackBar(
-      backgroundColor: Colors.green,
       content: Text(message),
+      backgroundColor: Colors.green,
+      duration: const Duration(seconds: 2),
     ),
   );
 }

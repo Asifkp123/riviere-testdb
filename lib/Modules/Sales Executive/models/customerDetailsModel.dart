@@ -63,6 +63,7 @@ class CustomerDetailsModel {
   double totalAmount;
   int dsrBottles;
   final DateTime? lastServiceDate;
+  final DateTime? inActiveDate;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -124,6 +125,7 @@ class CustomerDetailsModel {
     this.totalAmount = 0,
     this.dsrBottles = 0,
     this.lastServiceDate,
+    this.inActiveDate,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -250,6 +252,7 @@ class CustomerDetailsModel {
       dsrBottles: 1,
       regionId: 'R1739871714485000',
       lastServiceDate: DateTime.now(),
+      inActiveDate:DateTime.now()
     );
   }
 
@@ -314,6 +317,7 @@ class CustomerDetailsModel {
     double? totalAmount,
     int? dsrBottles,
     DateTime? lastServiceDate,
+    DateTime? inActiveDate,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -375,6 +379,7 @@ class CustomerDetailsModel {
       totalAmount: totalAmount ?? this.totalAmount,
       dsrBottles: dsrBottles ?? this.dsrBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
+      inActiveDate:lastServiceDate ?? this.lastServiceDate,
     );
   }
 
@@ -500,6 +505,9 @@ class CustomerDetailsModel {
       totalAmount: totalAmount,
       dsrBottles: dsrBottles,
       lastServiceDate: lastServiceDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
+          : null,
+      inActiveDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
     );
@@ -634,6 +642,7 @@ class CustomerDetailsModel {
       dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
+      inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null
     );
   }
 
@@ -704,6 +713,9 @@ class CustomerDetailsModel {
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
+      'INACTIVE_DATE':  inActiveDate != null
+    ? Timestamp.fromDate(inActiveDate!)
+        : FieldValue.serverTimestamp(),
     };
   }
 }
@@ -790,7 +802,6 @@ class ProductsModel {
     );
   }
 
-  // Convert to map for Firestore
   Map<String, dynamic> toMap() {
     return {
       'PRODUCT_ID': productId,
