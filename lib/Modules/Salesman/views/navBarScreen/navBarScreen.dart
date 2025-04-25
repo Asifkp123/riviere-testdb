@@ -30,7 +30,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     final List<Widget> pages = [
        HomeScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId, userDesignation: '',),
-       SalesReportScreen(userId:userId,route:route),
+       SalesReportScreen(userId:userId,route:route, fromWhere: 'SALESMAN',),
       CurrentStatusScreen(),
        ServiceAgreementScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId,),
        CustomersScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route:route,),

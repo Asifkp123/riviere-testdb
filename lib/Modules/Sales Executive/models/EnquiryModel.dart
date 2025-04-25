@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 
 import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
@@ -218,41 +219,53 @@ class EnquiryModel {
 
   // Factory Constructor to create an object from a Map
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
-    print("jdnchdcnusdybufv "+map["CUSTOMER_ID"] ?? "",);
-    return EnquiryModel(
-      map["ENQUIRY_ID"] ?? "",
-      map["CUSTOMER_CATEGORY"] ?? "",
-      map["BUILDING_NAME"] ?? "",
-      map["BUILDING_ID"] ?? "",
-      map["CUSTOMER_NAME"] ?? "",
-      map["CUSTOMER_PHONE"] ?? "",
-      map["CUSTOMER_ID"] ?? "",
-      map["ROUTE_NUMBER"] ?? "",
-      map["BUILDING_NUMBER"] ?? "",
-      map["DND_STATUS"] ?? "",
-      map["RECENTLY_ADDED"] ?? "",
-      map["VACATION_STATUS"] ?? "",
-      map["ENQUIRY_STATUS"] ?? "",
-      map["FOLLOWUP_STATUS"] ?? "",
-      map["ROOM_NUMBER"] ?? "",
-      map["FLOOR"] ?? "",
-      (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-      (map["DSR_BOTTLES"] ?? 0).toInt(),
-      (map["CUSTOMER_PRICE"] ?? 0.0).toDouble(),
-      (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-      (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-      map["WHATSAPP_NUMBER"]??"",
-      map["DELIVERY_DAY"]??"",
-      map["EMAIL_ID"]??"",
-      map["LOCATION"]??"",
-      map["STREET_NAME"]??"",
-      map["MAIN_ROAD"]??"",
-      map["ADDED_BY_NAME"]??"",
-      "",
-      map["LATITUDE"]??"",
-      map["LONGITUDE"]??"",
-    );
+    try {
+      return EnquiryModel(
+        map["ENQUIRY_ID"]          ?? "",
+        map["CUSTOMER_CATEGORY"]   ?? "",
+        map["BUILDING_NAME"]       ?? "",
+        map["BUILDING_ID"]         ?? "",
+        map["CUSTOMER_NAME"]       ?? "",
+        map["CUSTOMER_PHONE"]      ?? "",
+        map["CUSTOMER_ID"]         ?? "",
+        map["ROUTE_NUMBER"]        ?? "",
+        map["BUILDING_NUMBER"]     ?? "",
+        map["DND_STATUS"]          ?? "",
+        map["RECENTLY_ADDED"]      ?? "",
+        map["VACATION_STATUS"]     ?? "",
+        map["ENQUIRY_STATUS"]      ?? "",
+        map["FOLLOWUP_STATUS"]     ?? "",
+        map["ROOM_NUMBER"]         ?? "",
+        map["FLOOR"]               ?? "",
+        (map["REQUIRED_BOTTLES"]   ?? 0).toInt(),
+        (map["DSR_BOTTLES"]        ?? 0).toInt(),
+        (map["CUSTOMER_PRICE"]     ?? 0.0).toDouble(),
+        (map["ENQUIRY_DATE"]  as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        map["WHATSAPP_NUMBER"] ?? "",
+        map["DELIVERY_DAY"]    ?? "",
+        map["EMAIL_ID"]        ?? "",
+        map["LOCATION"]        ?? "",
+        map["STREET_NAME"]     ?? "",
+        map["MAIN_ROAD"]       ?? "",
+        map["ADDED_BY_NAME"]   ?? "",
+        "",
+        map["LATITUDE"]        ?? "",
+        map["LONGITUDE"]       ?? "",
+      );
+    } catch (e, st) {
+
+      debugPrint(' map["CUSTOMER_ID"]     '+ map["CUSTOMER_ID"]);
+      debugPrint('EnquiryModel.fromMap error: $e\n$st');
+      return EnquiryModel(
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+        0, 0, 0.0, DateTime.now(), DateTime.now(),
+        "", "", "", "", "", "", "", "", "", "",
+      );
+       // <‑‑ make the factory nullable!
+    }
   }
+
   // Convert the model to a Map (for Firestore)
   Map<String, dynamic> toMap() {
     return {

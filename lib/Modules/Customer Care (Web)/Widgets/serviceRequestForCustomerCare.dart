@@ -225,9 +225,18 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                     builder: (context1,value34,child) {
                       return Expanded(
                         child: PrimaryButton_Widget(
-                          onPressed: () {
+                          onPressed: () async {
+    if(value34.jobRollValidation()){
+
     if (value34.validateForm()) {
-      value34.submitServiceRequest(context, cusID);
+   var result= await value34.submitServiceRequest(context, cusID);
+   ScaffoldMessenger.of(context).showSnackBar(
+     SnackBar(
+       content: Text(result.message),
+       backgroundColor: result.success ? Colors.green : Colors.red,
+       duration: const Duration(seconds: 2),
+     ),
+   );
     }else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -236,6 +245,17 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
           duration: Duration(seconds: 2),
         ),
       );
+    }}
+    else{
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please select a job role."),
+          backgroundColor:  Colors.red,
+          duration: Duration(seconds: 2),
+        ),
+      );
+
     }
                           },
                           text: 'Submit',

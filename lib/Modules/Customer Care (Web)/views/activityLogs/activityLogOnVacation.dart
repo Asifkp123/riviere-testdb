@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -804,17 +805,17 @@ class ActivityLogOnVacation extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(
-                                    width: width / 9,
-                                    child: Text(
-                                      "Assigned To",
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: width / 120,
-                                      ),
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width: width / 9,
+                                  //   child: Text(
+                                  //     "Assigned To",
+                                  //     style: GoogleFonts.poppins(
+                                  //       color: Colors.black,
+                                  //       fontWeight: FontWeight.w500,
+                                  //       fontSize: width / 120,
+                                  //     ),
+                                  //   ),
+                                  // ),
                                   SizedBox(
                                     width: width / 9,
                                     child: Text(
@@ -826,17 +827,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(
-                                    width: width / 10,
-                                    child: Text(
-                                      "Edit",
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: width / 120,
-                                      ),
-                                    ),
-                                  ),
+
                                   Scrollbar(
                                     controller: verticalScrollCT,
                                     scrollbarOrientation:
@@ -935,37 +926,15 @@ class ActivityLogOnVacation extends StatelessWidget {
                                                 width,
                                                 height),
                                             tableCellText(
-                                                activity.customerDeliveryDay,
+                                                activity.customerNextDeliveryDate,
                                                 width,
                                                 height),
-                                            tableCellText(activity.assignedTo,
-                                                width, height),
+                                            // tableCellText(activity.assignedTo,
+                                            //     width, height),
                                             tableCellText(
                                                 activity.customerMessage,
                                                 width,
                                                 height),
-                                            TableCell(
-                                              child: Container(
-                                                alignment: Alignment.centerLeft,
-                                                height: height / 15,
-                                                child: Container(
-                                                  width: width / 18,
-                                                  height: height / 26,
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.blueAccent,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            8),
-                                                  ),
-                                                  child: Center(
-                                                      child: Text_Widget(
-                                                    text: "Edit",
-                                                    fontSize: width / 135,
-                                                    color: Colors.white,
-                                                  )),
-                                                ),
-                                              ),
-                                            ),
                                           ],
                                         );
                                       }),
@@ -977,229 +946,8 @@ class ActivityLogOnVacation extends StatelessWidget {
                       );
                     }),
                   ),
-                  Consumer<ActivityLogsProvider>(
-                      builder: (context, val, child) {
-                    int totalPages =
-                        (val.activityLogsDocCount / val.activityLogsPageSize)
-                            .ceil();
+                  const ActivityLogPaginationWidget(callType: "MARK VACATION")
 
-                    return Container(
-                      height: height / 12,
-                      padding: EdgeInsets.only(left: height / 97),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              print("Pevioussss");
-                              val.fetchPreviousActivity();
-                            },
-                            child: Icon(
-                              Icons.arrow_back_ios_rounded,
-                              size: 15,
-                            ),
-                          ),
-                          SizedBox(width: 20),
-                          Row(
-                            children: [
-                              if (val.activityLogsCurrentPageIndex > 1)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    '1',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          1 == val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color:
-                                          1 == val.activityLogsCurrentPageIndex
-                                              ? Color(0xffEE2724)
-                                              : Colors.black,
-                                    ),
-                                  ),
-                                ),
-                              if (val.activityLogsCurrentPageIndex > 2)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    '2',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          2 == val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color:
-                                          2 == val.activityLogsCurrentPageIndex
-                                              ? Color(0xffEE2724)
-                                              : Colors.black,
-                                    ),
-                                  ),
-                                ),
-
-                              if (val.activityLogsCurrentPageIndex > 3 &&
-                                  totalPages > 5)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text("..."),
-                                ),
-
-                              // This condition ensures we only show the previous pages relevant to the current page
-                              if (val.activityLogsCurrentPageIndex > 3)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    (val.activityLogsCurrentPageIndex - 2)
-                                        .toString(),
-                                    style: TextStyle(
-                                      fontWeight:
-                                          (val.activityLogsCurrentPageIndex -
-                                                      2) ==
-                                                  val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color: (val.activityLogsCurrentPageIndex -
-                                                  2) ==
-                                              val.activityLogsCurrentPageIndex
-                                          ? Color(0xffEE2724)
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ),
-                              if (val.activityLogsCurrentPageIndex > 2)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    (val.activityLogsCurrentPageIndex - 1)
-                                        .toString(),
-                                    style: TextStyle(
-                                      fontWeight:
-                                          (val.activityLogsCurrentPageIndex -
-                                                      1) ==
-                                                  val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color: (val.activityLogsCurrentPageIndex -
-                                                  1) ==
-                                              val.activityLogsCurrentPageIndex
-                                          ? Color(0xffEE2724)
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ),
-
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  val.activityLogsCurrentPageIndex.toString(),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xffEE2724),
-                                  ),
-                                ),
-                              ),
-
-                              // Make sure to check totalPages to prevent index out of bounds
-                              if (val.activityLogsCurrentPageIndex <
-                                  val.activityLogsCurrentPageIndex)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    (val.activityLogsCurrentPageIndex + 1)
-                                        .toString(),
-                                    style: TextStyle(
-                                      fontWeight:
-                                          (val.activityLogsCurrentPageIndex +
-                                                      1) ==
-                                                  val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color: (val.activityLogsCurrentPageIndex +
-                                                  1) ==
-                                              val.activityLogsCurrentPageIndex
-                                          ? Color(0xffEE2724)
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ),
-
-                              if (val.activityLogsCurrentPageIndex <
-                                  val.activityLogsCurrentPageIndex - 1)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    (val.activityLogsCurrentPageIndex + 2)
-                                        .toString(),
-                                    style: TextStyle(
-                                      fontWeight:
-                                          (val.activityLogsCurrentPageIndex +
-                                                      2) ==
-                                                  val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color: (val.activityLogsCurrentPageIndex +
-                                                  2) ==
-                                              val.activityLogsCurrentPageIndex
-                                          ? Color(0xffEE2724)
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ),
-
-                              if (val.activityLogsCurrentPageIndex <
-                                  totalPages - 3)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text("..."),
-                                ),
-                              if (val.activityLogsCurrentPageIndex > 5)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    val.activityLogsCurrentPageIndex.toString(),
-                                    style: TextStyle(
-                                      fontWeight:
-                                          val.activityLogsCurrentPageIndex ==
-                                                  val.activityLogsCurrentPageIndex
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                      color: val.activityLogsCurrentPageIndex ==
-                                              val.activityLogsCurrentPageIndex
-                                          ? Color(0xffEE2724)
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          SizedBox(width: 20),
-                          InkWell(
-                            onTap: () {
-                              print("NEXTtTTTT");
-                              val.fetchNextActivity("TICKET");
-                            },
-                            child: Icon(
-                              Icons.arrow_forward_ios_outlined,
-                              size: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  })
                 ],
               ),
             ),

@@ -221,7 +221,9 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     builder: (context1, value10, child) {
                       return GestureDetector(
                         onTap: () async {
-                          if (value10.validateForm()) {
+                          if(value10.jobRollValidation()){
+
+                            if (value10.validateForm()) {
                             final result = await value10.addTicketToFirestore(
                               customerId: cusId,
                               complaintBrief: value10.briefForTicketsController.text,
@@ -237,7 +239,8 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                 duration: const Duration(seconds: 2),
                               ),
                             );
-                          } else {
+                          }
+                          else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text("Please Select a complaint"),
@@ -246,7 +249,17 @@ class RaiseATicketForCustomer extends StatelessWidget {
                               ),
                             );
                           }
-                        },
+                        }
+                        else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please select a job role."),
+                                backgroundColor: Colors.red,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                      },
                         child: Container(
                           height: height / 23,
                           width: formElementWidth / 3,

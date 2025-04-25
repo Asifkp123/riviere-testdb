@@ -16,6 +16,8 @@ class ActivityLogsProvider with ChangeNotifier {
   _generateDateRangesForCurrentMonth();
   getRegionsForAdmin();
   fetchActivityRegions();
+  getAllProducts("");
+
   }
 
   TextEditingController activityLogsSearchController = TextEditingController();
@@ -101,7 +103,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
   String selectedComplaint = "";
-  int activityLogsPageSize=10;
+  int activityLogsPageSize=1;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>>activityLogsPages=[];
   int activityLogsCurrentPageIndex=-1;
@@ -109,6 +111,7 @@ class ActivityLogsProvider with ChangeNotifier {
   int activityLogsDocCount=0;
   List<ActivityModel>activityLogsList=[];
   List<ActivityModel> filteractivityLogsList=[];
+  List<ActivityModel> ThreeitemfilteractivityLogsList=[];
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
 
@@ -438,6 +441,7 @@ String selectedCustomerRegion="";
         activityLogsPages.clear();
         activityLogsList.clear();
         filteractivityLogsList.clear();
+        ThreeitemfilteractivityLogsList.clear();
         activityLogsPages = [value1.docs];
         activityLogsCurrentPageIndex = 1;
         activityLogsLastDocument = value1.docs.last;
@@ -445,6 +449,8 @@ String selectedCustomerRegion="";
       } else {
         activityLogsList.clear();
         filteractivityLogsList.clear();
+        ThreeitemfilteractivityLogsList.clear();
+
         print("No documents found with the applied filters");
       }
     }
@@ -653,6 +659,22 @@ String selectedCustomerRegion="";
         }
       }
 
+      String formattedNextDeliveryDate = "-";
+      if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
+        if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
+          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+        } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+            formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+
       // Counters for products
       int newCustomerFiveGallonTotal = 0;
       int existingCustomerFiveGallonTotal = 0;
@@ -807,7 +829,7 @@ String selectedCustomerRegion="";
         hotcoolDispenser.toString(),
         deliveryDate,
         map["CUSTOMER_STATUS"]?.toString() ?? "-",
-        map["VACATION_NEXT_DELIVERY_DATE"]?.toString() ?? "-",
+          formattedNextDeliveryDate,
         imageBytes,
         map["PAYMENT_TYPE"]?.toString() ?? "-",
         map["REQUIRED_BOTTLES"] ?? 0,
@@ -833,6 +855,12 @@ String selectedCustomerRegion="";
     }
 
     filteractivityLogsList = List.from(activityLogsList);
+
+    // ThreeitemfilteractivityLogsList = filteractivityLogsList.length >= 3
+    //     ? filteractivityLogsList.sublist(filteractivityLogsList.length - 3)
+    //     : List.from(filteractivityLogsList);
+    //
+    // print(ThreeitemfilteractivityLogsList.length.toString()+"1111111111111111111111");
     notifyListeners();
   }
 
@@ -1260,5 +1288,64 @@ String selectedCustomerRegion="";
   List<NewProduct> petBottlesListNew = [];
   List<NewProduct> fiveGallonListNew = [];
   bool isLoadingProducts = false;
+  List<SelectedProduct> selectedProductsForCC = [];
+
+
+  Future<void> getAllProducts(String? religion) async {
+    isLoadingProducts = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+      couponsListNew.clear();
+      accessoriesListNew.clear();
+      petBottlesListNew.clear();
+      fiveGallonListNew.clear();
+      selectedProductsForCC.clear(); // Clear to avoid duplicates
+
+      for (var doc in snapshot.docs) {
+        NewProduct product = NewProduct.fromFirestore(
+            doc.data() as Map<String, dynamic>, doc.id);
+        switch (product.productCategoryName.toLowerCase()) {
+          case 'coupons':
+            couponsListNew.add(product);
+            break;
+          case 'accessories':
+            accessoriesListNew.add(product);
+            break;
+          case 'pet bottles':
+            petBottlesListNew.add(product);
+            break;
+          case 'five gallon bottle':
+            fiveGallonListNew.add(product);
+            print(product.productName+"nameeeeeee");
+            // Assuming we need to pick a price from productPrices
+            // For example, using a default region key or first available price
+            String price = '0';
+            if (product.productPrices.isNotEmpty) {
+              // Example: Use first available price or specify a region key
+              // Replace 'default' with actual region key or logic to select region
+              ProductPrice? selectedPrice = product.productPrices[religion] ??
+                  product.productPrices.values.first;
+              price = selectedPrice.price.toString();
+            }
+            selectedProductsForCC.add(SelectedProduct(
+              productID: doc.id,
+              productName: product.productName,
+              productCategory: product.productCategoryName,
+              price: price,
+              quantity: 1.0, // Default quantity
+            ));
+            break;
+        }
+      }
+
+    } catch (e) {
+      print('Error fetching products: $e');
+    } finally {
+      isLoadingProducts = false;
+      notifyListeners();
+    }
+  }
 
 }
