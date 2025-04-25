@@ -424,6 +424,7 @@ print("generate otp $generatedOTP");
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       smHomePro.fetchTodayDeliveriesCount("R1739871714485000",firstDate,endDate);
+      await smMainPro.getSalesManagerRoutes(staffRegionId);
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName: staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion, salesmanRegionId: staffRegionId,), context);
   }else{
       debugPrint("Sales Manager not exist  "+phoneNumber!);

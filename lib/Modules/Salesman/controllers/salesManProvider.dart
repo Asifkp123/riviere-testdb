@@ -1336,7 +1336,6 @@ notifyAgreementPdf(bool value){
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
        final userData = await getUserData();
-       final db = FirebaseFirestore.instance;
        Map<String, dynamic> salesMap = {};
        Map<String, dynamic> extraAgreementMap = {};
        Map<String, dynamic> returnAgreementMap = {};
