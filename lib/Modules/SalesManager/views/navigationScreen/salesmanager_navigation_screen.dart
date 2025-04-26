@@ -38,7 +38,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
               automaticallyImplyLeading: false,
               scrolledUnderElevation: 0,
               backgroundColor: whiteFFFF,
-              title: Row(
+              title: const Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   CircleAvatar(
@@ -51,7 +51,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text_Widget(
+                      Text_Widget(
                         text: "Muhammed Naushad",
                         fontSize: 14,
                         fontweight: FontWeight.w600,
@@ -59,7 +59,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          const Text_Widget(
+                          Text_Widget(
                               text: "Sales Manager",
                               fontSize: 14,
                               fontweight: FontWeight.w600,
