@@ -391,7 +391,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                               Consumer<SaleReportScreenProvider>(
                                   builder: (context12,salesReportPro,child) {
                                   return _buildColumn(
-                                    "Report",
+                                    "Sales Report",
                                     "assets/images/lab_profile.png",
                                     width / 7.5,
                                     context,
@@ -412,19 +412,20 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 }
                               ),
                               _buildColumn(
-                                "Stock\nTransfer",
+                                "Transfer\nReport",
                                 "assets/images/forward.png",
                                 width / 7.5,
                                 context,
                                 () {
                                   final stock = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                                  stock.getStockTransferPending(staffId,staffRegionId);
                                   Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                           builder: (_) =>
-                                              StockTransferexecutive_SalesManager(addedByName: '',addedById: '',
-                                                addedByPhone: '',userRoute: '',)));
+                                              StockTransferexecutive_SalesManager(
+                                                addedByName: '',addedById: staffId,
+                                                addedByPhone: '',userRoute: '',regionId: staffRegionId,
+                                              )));
                                 }
                               ),
                               _buildColumn(
@@ -433,7 +434,10 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 width / 7.5,
                                 context,
                                 () => Navigator.push(context,
-                                    MaterialPageRoute(builder: (_) => VehicleStatus())),
+                                    MaterialPageRoute(builder: (_) => VehicleStatus(
+                                      addedByName: '',addedById: staffId,
+                                      addedByPhone: '',userRoute: '',regionId: staffRegionId,
+                                    ))),
                               ),
                             ],
                           ),
