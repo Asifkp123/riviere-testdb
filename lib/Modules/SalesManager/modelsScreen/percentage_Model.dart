@@ -104,6 +104,7 @@ class BuildingModel {
 
 class CustomerModel {
   final String addedAdminType;
+  final List<dynamic> customerPhoneNumbers;
   final Timestamp addedByDate;
   final int addedByDateMillis;
   final String addedById;
@@ -166,6 +167,7 @@ class CustomerModel {
 
   CustomerModel({
     required this.addedAdminType,
+    required this.customerPhoneNumbers,
     required this.addedByDate,
     required this.addedByDateMillis,
     required this.addedById,
@@ -230,6 +232,7 @@ class CustomerModel {
   factory CustomerModel.fromJson(Map<String, dynamic> json) {
     return CustomerModel(
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '',
+      customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] ?? [],
       addedByDate: json['ADDED_BY_DATE'] ?? Timestamp.now(),
       addedByDateMillis: json['ADDED_BY_DATE_MILLIS'] ?? 0,
       addedById: json['ADDED_BY_ID'] ?? '',

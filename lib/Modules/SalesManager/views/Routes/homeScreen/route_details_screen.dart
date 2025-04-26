@@ -137,7 +137,7 @@ class RouteDetailsScreen extends StatelessWidget {
                               curve: Curves.easeInOut,
                               animateFromLastPercent: false,
                               segments: [
-                                // SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
                                 SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
                               ],
                             ),
@@ -2105,6 +2105,7 @@ class _MultiSegmentLinearIndicatorCustomState
           height: widget.lineHeight,
           child: ClipRRect(
             borderRadius: BorderRadius.all(widget.barRadius),
+            clipBehavior: Clip.hardEdge,
             child: Row(children: _buildSegments(segs)),
           ),
         ),
@@ -2123,16 +2124,19 @@ class _MultiSegmentLinearIndicatorCustomState
 
   List<Widget> _buildSegments(List<SegmentLinearIndicatorCustom> segs) {
     return List.generate(segs.length, (i) {
-      final pct =
-      animatedPercents[i].clamp(0.0, segs[i].percent); // safety
+      final max = segs[i].percent > 0.0 ? segs[i].percent : 0.00001;
+      final pct = animatedPercents[i].clamp(0.0, max);
 
-      return AnimatedContainer(
-        duration: Duration(
-            milliseconds: widget.animation ? widget.animationDuration : 0),
-        curve: widget.curve,
-        width: widget.width * pct,
-        height: widget.lineHeight,
-        color: widget.segments[i].color,
+      return Flexible(
+        flex: (pct * 1000).round(),
+        child: AnimatedContainer(
+          duration: Duration(
+              milliseconds: widget.animation ? widget.animationDuration : 0),
+          curve: widget.curve,
+          width: widget.width * pct,
+          height: widget.lineHeight,
+          color: widget.segments[i].color,
+        ),
       );
     });
   }
@@ -2145,21 +2149,63 @@ class _MultiSegmentLinearIndicatorCustomState
         children: _buildPercentagePositions(segs));
   }
 
+  // List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+  //   List<Widget> labels = [];
+  //   double left = 0;
+  //
+  //   for (final s in segs) {
+  //
+  //     final segW = widget.width * s.percent;
+  //     labels.add(Positioned(
+  //       top: 0,
+  //       left: left,
+  //       width: segW,
+  //       height: 20,
+  //       child: Center(
+  //         child: Text(
+  //           s.originalCount!=0?'${(s.originalCount).round()}':'',
+  //           style: const TextStyle(
+  //             fontWeight: FontWeight.bold,
+  //             fontSize: 12,
+  //             color: Colors.white,
+  //           ),
+  //           overflow: TextOverflow.visible,
+  //         ),
+  //       ),
+  //     ));
+  //
+  //     left += segW;
+  //   }
+  //   return labels;
+  // }
+
   List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
     List<Widget> labels = [];
     double left = 0;
 
-    for (final s in segs) {
-
+    for (int i = 0; i < segs.length; i++) {
+      final s = segs[i];
       final segW = widget.width * s.percent;
+
+      // Skip zero-width segments
+      if (segW < 1) continue;
+
+      // Calculate center position for text
+      final centerPos = left + (segW / 2);
+
+      // Ensure text stays within bounds
+      double textPosition = centerPos;
+      if (textPosition < 10) textPosition = 10; // Keep text from going too far left
+      if (textPosition > widget.width - 10) textPosition = widget.width - 10; // Keep text from going too far right
+
       labels.add(Positioned(
         top: 0,
-        left: left,
-        width: segW,
+        left: textPosition - 10, // Center around the position with some adjustment
+        width: 20, // Fixed width for the text container
         height: 20,
         child: Center(
           child: Text(
-            s.originalCount!=0?'${(s.originalCount).round()}':'',
+            s.originalCount != 0 ? '${(s.originalCount).round()}' : '',
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 12,

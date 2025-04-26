@@ -58,6 +58,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
       try {
         await Future.wait<void>([
+          managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
           managerProvider.getExecutivesForRoute(routeNumber),
           managerProvider.salesMenForRouteSelect(routeNumber),
           managerProvider.driverForRouteSelect(routeNumber),

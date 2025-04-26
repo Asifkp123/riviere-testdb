@@ -1307,7 +1307,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print("Error fetching customers: $e");
+      print("Error fetching customers by details screen: $e");
     }
   }
   Future<void> setRoutesForSalesExecutive() async {
@@ -3207,8 +3207,15 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
   Future<void> getBuildingSettings(String routeNumber) async {
     try {
-      String region = currentStaff!.staffRegion;
-      String regionId = currentStaff!.staffRegionId;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String region = prefs.getString('region') ?? '';
+      String regionId = prefs.getString('regionId') ?? '';
+
+      if (regionId.isEmpty) {
+        print('Region ID is empty');
+        notifyListeners();
+        return;
+      }
 
       QuerySnapshot buildingsSnapshot = await db
           .collection('CUSTOMERS')
@@ -3368,9 +3375,15 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       buildingNames.clear();
       floorsByBuilding.clear();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionId = prefs.getString('regionId') ?? '';
+      String region = prefs.getString('region') ?? '';
 
-      String region = currentStaff!.staffRegion;
-      String regionId = currentStaff!.staffRegionId;
+      if (regionId.isEmpty) {
+        print('Region ID is empty');
+        notifyListeners();
+        return;
+      }
 
       QuerySnapshot customersSnapshot = await db
           .collection('CUSTOMERS')
@@ -3386,7 +3399,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           CustomerModel customer = CustomerModel.fromJson(data);
 
 
-          String buildingId = customer.buildingId;
+          String buildingId = customer.buildingId ?? '';
 
           if (!uniqueBuildingsMap.containsKey(buildingId)) {
             uniqueBuildingsMap[buildingId] = customer;
@@ -4139,7 +4152,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
       notifyListeners();
     } catch (error) {
-      print("Error fetching customers: $error");
+      print("Error fetching customersssssssssssssss: $error");
     }
   }
 
