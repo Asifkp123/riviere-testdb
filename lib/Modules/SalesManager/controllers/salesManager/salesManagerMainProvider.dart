@@ -2054,6 +2054,7 @@ int totalCompanyAdjustedCount=0;
     missingToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+
   clearMissingControllers(){
     missingToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
@@ -2069,6 +2070,7 @@ int totalCompanyAdjustedCount=0;
     missingFromDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+
   List<MissingAndExcessModel>excessProductsList=[];
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
     try {

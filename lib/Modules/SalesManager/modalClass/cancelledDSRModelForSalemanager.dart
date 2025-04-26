@@ -87,6 +87,7 @@ class DsrClearanceRequestsModelForSM {
    String location;
    String street;
    String road;
+   String status;
 
    DsrClearanceRequestsModelForSM(
        this.docId,
@@ -114,6 +115,7 @@ class DsrClearanceRequestsModelForSM {
        this.location,
        this.street,
        this.road,
+       this.status,
 
        );
 }

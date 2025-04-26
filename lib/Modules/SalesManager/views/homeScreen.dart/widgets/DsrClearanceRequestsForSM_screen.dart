@@ -18,7 +18,8 @@ import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../modalClass/MissingAndExcessModel.dart';
 
 class DsrClearanceScreenForSM extends StatelessWidget {
-  const DsrClearanceScreenForSM({super.key});
+  String regionId;
+   DsrClearanceScreenForSM({super.key,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +54,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      salesHomePro.dsrClearanceTabHome== 'Enquiries'
+                      salesHomePro.dsrClearanceTabHome== 'Pending'
                           ? FittedBox(
                         child: CustomButton(
                           height: 35,
@@ -206,14 +207,14 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                   );
                 }),
           ),
-          Consumer<SalesManagerMainProvider>(
-              builder: (context32,salesManagerPro,child) {
+          Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+              builder: (context32,salesManagerPro,smHomePro,child) {
                 return PopupMenuButton<RoutesForSalesManagerModel>(
                   position: PopupMenuPosition.under,
                   color: Colors.white,
                   child: Container(
                     width: width,
-                    margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                    margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -225,7 +226,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                          smHomePro.selectedDsrClearanceRoute.isNotEmpty?smHomePro.selectedDsrClearanceRoute:'Route',
                           style: const TextStyle(
                             fontSize: 14,
                             fontFamily: "Poppins",
@@ -237,11 +238,11 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                     ),
                   ),
                   onSelected: (RoutesForSalesManagerModel newValue) {
-                    salesManagerPro.selectRouteNumber(newValue.routeName);
+                    smHomePro.setDsrClearanceRoute(newValue.routeName);
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
+                    smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,newValue.routeName);
                   },
                   itemBuilder: (BuildContext context58) {
                     return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
@@ -262,11 +263,11 @@ class DsrClearanceScreenForSM extends StatelessWidget {
               }
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal:15),
+            padding: const EdgeInsets.symmetric(horizontal:15,vertical: 5),
             child: Row(
               children: [
-                Consumer2<SalesExecutiveProvider,MainProvider>(
-                    builder: (context44, salesExPro, mainPro,child) {
+                Consumer<SalesManagerHomeScreenProvider>(
+                    builder: (context44, smHomePro,child) {
                       return Expanded(
                         flex: 1,
                         child: InkWell(
@@ -280,7 +281,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                               onDateSelected: (DateTime selectedDate) async {
                                 DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                salesExPro.setHomeFromDate(selectedDate);
+                                smHomePro.setDsrClearReqFromDate(selectedDate);
+                                smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
                               },
                             );
                           },
@@ -298,7 +300,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             child:Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text_Widget(text:salesExPro.homeFromDate.isNotEmpty?salesExPro.homeFromDate:"From Date", fontSize: font13),
+                                Text_Widget(text:smHomePro.dsrClearReqFromDate.isNotEmpty?smHomePro.dsrClearReqFromDate:"From Date", fontSize: font13),
                                 const SizedBox(width: 7,),
                                 const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                               ],
@@ -310,8 +312,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                     }
                 ),
                 sizedBoxWT15,
-                Consumer2<SalesExecutiveProvider,MainProvider>(
-                    builder: (context44, salesExPro,mainPro, child) {
+                Consumer<SalesManagerHomeScreenProvider>(
+                    builder: (context44, smHomePro, child) {
                       return Expanded(
                         flex: 1,
                         child: InkWell(
@@ -323,10 +325,12 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                               initialDate:DateTime.now() ,
                               iconColor: blue3F9D,
                               onDateSelected: (DateTime selectedDate) async {
-                                if(salesExPro.homeFromDateTime!=null){
-                                  if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
+                                if(smHomePro.dsrClearReqFromDateTime!=null){
+                                  if (!selectedDate.isBefore(smHomePro.dsrClearReqFromDateTime!)) {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                    salesExPro.setHomeToDate(selectedDate);
+                                    smHomePro.dsrClearReqTodDate(selectedDate);
+                                    smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
+
                                   }else{
                                     showSnackbar(context,"Please select a To Date that is after the From Date");
                                   }
@@ -351,7 +355,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             child:Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text_Widget(text:salesExPro.homeToDate.isNotEmpty?salesExPro.homeToDate:"To Date", fontSize: font13),
+                                Text_Widget(text:smHomePro.dsrClearReqToDate.isNotEmpty?smHomePro.dsrClearReqToDate:"To Date", fontSize: font13),
                                 const SizedBox(width: 7,),
                                 const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                               ],
@@ -368,7 +372,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
           Expanded(
             child: Consumer<SalesManagerHomeScreenProvider>(
               builder: (context58,smHomePro,child) {
-                return ListView.builder(
+                return smHomePro.dsrClearanceRequestsList.isNotEmpty?
+                  ListView.builder(
                     itemCount: smHomePro.dsrClearanceRequestsList.length,
                     shrinkWrap: true,
                     itemBuilder: (context25,int index) {
@@ -551,6 +556,15 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             ]),
                       );
                     }
+                ):  Container(
+                  alignment: Alignment.center,
+                  height: height/2,
+                  child: Text_Widget(
+                  text: "No Data found !!!",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                  ),
                 );
               }
             ),

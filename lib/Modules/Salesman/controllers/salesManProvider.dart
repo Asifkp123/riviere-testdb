@@ -498,6 +498,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   TextEditingController searchController = TextEditingController();
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
     print("jnfjffnfnjfnfjfnfjn : "+route);
+    print("regionId : "+regionId);
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
@@ -1077,7 +1078,8 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map["STREET_NAME"]??"",
         map["MAIN_ROAD"]??"",
         map["ADDED_BY_NAME"]??"",
-        "", map["LATITUDE"]??"",
+        "",
+        map["LATITUDE"]??"",
         map["LONGITUDE"]??"",
       ));
     }

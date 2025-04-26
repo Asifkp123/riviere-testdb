@@ -993,13 +993,56 @@ notifyListeners();
   }
 
 List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
+List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
 
-fetchDsrClearanceRequests(DateTime startDate,DateTime endDate,String status) async {
+  String dsrClearReqToDate="";
+  dsrClearReqTodDate(DateTime date){
+    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String selectedDsrClearanceRoute="";
+
+  setDsrClearanceRoute(String route){
+    selectedDsrClearanceRoute=route;
+    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    notifyListeners();
+  }
+  dsrClearReqControllers(){
+    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDateTime=null;
+    selectedDsrClearanceRoute="All";
+    notifyListeners();
+  }
+  String dsrClearReqFromDate="";
+  DateTime? dsrClearReqFromDateTime=DateTime.now();
+  setDsrClearReqFromDate(DateTime date){
+    dsrClearReqToDate="";
+    dsrClearReqFromDateTime=date;
+    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+fetchDsrClearanceRequests(DateTime startDate,DateTime endDate,String status,String regionId,String routeNumber) async {
   dsrClearanceRequestsList.clear();
-  final querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
-      .where('STATUS', isEqualTo: status)
-      .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  filterDsrClearanceRequestsList.clear();
+  final querySnapshot;
+  if(routeNumber=="All"){
+    querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('STATUS', isEqualTo: status)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+  }else{
+     querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo:routeNumber)
+        .where('STATUS', isEqualTo: status)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+  }
+
   if(querySnapshot.docs.isNotEmpty){
     dsrClearanceRequestsList.clear();
     for(var element in querySnapshot.docs){
@@ -1031,6 +1074,7 @@ fetchDsrClearanceRequests(DateTime startDate,DateTime endDate,String status) asy
         map["LOCATION"]??"",
         map["STREET_NAME"]??"",
         map["MAIN_ROAD"]??"",
+        map["STATUS"]??"",
       ));
 
     }
@@ -1046,6 +1090,13 @@ addDSRClearanceRemarkForSm(String docId){
   dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].managerRemarkStatus="YES";
   db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"MANAGER_REMARK":dsrClearanceRemarkForSMCt.text,"MANAGER_REMARK_ADDED_STATUS":"YES"},SetOptions(merge: true));
 notifyListeners();
+}
+
+sendDsrClearanceRequestFromSM(String docId){
+  dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].status="REQUESTED";
+  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED","MANAGER_REMARK_ADDED_STATUS":"YES"},SetOptions(merge: true));
+  notifyListeners();
+
 }
 
 
