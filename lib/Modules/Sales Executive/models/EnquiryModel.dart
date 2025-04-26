@@ -113,6 +113,17 @@ class EnquiryModel {
   }
 
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
+
+    double safeParseDouble(String? value) {
+      if (value == null || value.isEmpty) {
+        return 0.0;
+      }
+      try {
+        return double.parse(value);
+      } catch (e) {
+        return 0.0;
+      }
+    }
     return EnquiryModel(
       order.phoneOrderId,           // enquiryId
       order.customerCategory,       // customerCategory
@@ -143,8 +154,9 @@ class EnquiryModel {
       order.road,
       order.salesman,
       order.salesexecutive,// followUpDate
-      double.parse(order.customerlat),// followUpDate
-      double.parse(order.customerlong)// followUpDate
+        safeParseDouble(order.customerlat),  // Safely parse latitude
+        safeParseDouble(order.customerlong)  // Safely parse longitude
+
     );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
@@ -181,6 +193,7 @@ class EnquiryModel {
       double.parse(order.customerlong)// followUpDate
     );
   }
+
   factory EnquiryModel.fromDSRClearanceRequestModel(DsrClearanceRequestsModelForSM order) {
     return EnquiryModel(
       order.docId,           // enquiryId
