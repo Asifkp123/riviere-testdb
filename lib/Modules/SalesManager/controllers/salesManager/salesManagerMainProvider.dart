@@ -3045,7 +3045,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     if (querySnap.docs.isEmpty) return 0;
     for (final doc in querySnap.docs) {
       final productsRaw = doc.data()['PRODUCTS'];
-      if (productsRaw is! Map) continue;               // skip if malformed
+      if (productsRaw is! Map) continue;
       final products = Map<String, dynamic>.from(productsRaw);
       totalPetBottles += products.values
           .where((p) =>

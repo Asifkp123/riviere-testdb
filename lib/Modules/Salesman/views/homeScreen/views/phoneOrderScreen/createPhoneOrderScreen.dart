@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../Driver/Provider/authProviderForDriver.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
 
 class CreatePhoneOrderScreen extends StatelessWidget {
@@ -85,12 +86,20 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT10,
-                      Consumer2<SalesManProvider,AuthProviderForSalesMan>(
-                        builder: (context12,salesManPro,authPro,child) {
+                      Consumer3<SalesManProvider,AuthProviderForSalesMan,AuthProviderForDriver>(
+                        builder: (context12,salesManPro,authPro,authProDriver,child) {
                           return FloatingActionButton(
                             onPressed: () {
+
+                              String regionId="";
+                              if(fromWhere!="DRIVER"){
+                                regionId=authPro.staffRegionId;
+                              }else{
+                                regionId=authProDriver.driverRegionId;
+                              }
+                              print("staffRegionId: ${regionId}");
                               if(salesManPro.searchController.text.isNotEmpty){
-                                salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
+                                salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,regionId,salesManPro.searchController.text).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
                                     callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                   } else {

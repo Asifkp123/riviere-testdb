@@ -96,9 +96,15 @@ class RouteDetailsScreen extends StatelessWidget {
 
                 Consumer<SalesManagerMainProvider>(
                     builder: (context58, provider, child) {
+                      if (provider.totalBuildings == 0 ||
+                          (provider.totalDeliveredBuilding == 0 && provider.totalPendingBuilding == 0)) {
+                        return Center(
+                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                        );
+                      }
                       return Container(
                         width: width,
-                        padding: const EdgeInsets.symmetric(
+                        padding:  EdgeInsets.symmetric(
                             horizontal: 8, vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(6),
