@@ -809,7 +809,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             smMainPro.setSalesReportFromDate(day);
                             smMainPro.setSalesReportToDate(day);
                             smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
-                            smMainPro.productWiseSalesTotalAmount(regionId,firstDate, endDate);
                             callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,), context);
                           },
                           child: Container(

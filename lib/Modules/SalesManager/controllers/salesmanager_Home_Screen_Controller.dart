@@ -591,8 +591,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
-    fetchTodayOverView(regionId,startDate,endDate);
-     fetchPetBottlesOverview(regionId);
+   await fetchTodayOverView(regionId,startDate,endDate);
+     await fetchPetBottlesOverview(regionId);
     notifyListeners();
   }
 
@@ -1093,8 +1093,10 @@ notifyListeners();
 }
 
 sendDsrClearanceRequestFromSM(String docId){
+
   dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].status="REQUESTED";
-  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED","MANAGER_REMARK_ADDED_STATUS":"YES"},SetOptions(merge: true));
+  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED",},SetOptions(merge: true));
+  dsrClearanceRequestsList.removeWhere((element) => element.docId==docId,);
   notifyListeners();
 
 }

@@ -530,11 +530,11 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   ):const SizedBox.shrink(),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: Consumer<SalesExecutiveProvider>(
-                                        builder: (context56,salesExPro,child) {
+                                    child: Consumer<SalesManagerHomeScreenProvider>(
+                                        builder: (context56,smHomePro,child) {
                                           return ElevatedButton(
                                             onPressed: () {
-
+                                              smHomePro.sendDsrClearanceRequestFromSM(item.docId);
                                             },
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Colors.red,
