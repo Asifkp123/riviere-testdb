@@ -163,7 +163,7 @@ class CustomerModel {
   final String customerCategory;
   final String customerName;
   final String bachelorStatus;
-  final String customerPhone;
+  final List<dynamic> customerPhone;
   final String customerWhatsapp;
   final String customerEmail;
   final num customerLatitude;

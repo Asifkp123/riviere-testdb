@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Models/newProductModel.dart';
@@ -907,16 +908,18 @@ String selectedCustomerRegion="";
   }
 
   // Reschedule order in Firestore
-  Future<void> rescheduleOrder(String logId, String newDate, String message) async {
+  Future<void> rescheduleOrder(String logId, String newDate, String message,BuildContext context) async {
     try {
       await db
           .collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId)
           .set({
-        'RESCHEDULED_DATE': newDate,
+        'DELIVERY_DATE': newDate,
         'CUSTOMER_MESSAGE': message,
         // 'customerStatus': 'Rescheduled',
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {
       print("Error rescheduling order: $e");

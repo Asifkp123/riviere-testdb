@@ -102,13 +102,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         ),
-        SizedBox(
+        const SizedBox(
           height: 1,
         ),
         Container(
           width: double.infinity,
-          margin: EdgeInsets.symmetric(horizontal: 4),
-          padding: EdgeInsets.all(8),
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
@@ -119,9 +119,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               controller: controller,
               focusNode: focusNode,
               decoration: InputDecoration(
-                contentPadding: EdgeInsets.only(left: 0),
+                contentPadding: const EdgeInsets.only(left: 0),
                 hintText: hint,
-                border: OutlineInputBorder(borderSide: BorderSide.none),
+                border: const OutlineInputBorder(borderSide: BorderSide.none),
               ),
               onSubmitted: (_) {
                 if (nextFocus != null) {
@@ -158,7 +158,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 onTap: () {
                   back(context);
                 },
-                child: CircleAvatar(
+                child: const CircleAvatar(
                   backgroundColor: whiteFFFF,
                   radius: 11,
                   child: Icon(
@@ -178,7 +178,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
-                  BoxShadow(
+                  const BoxShadow(
                     color: greyFAFA,
                     blurRadius: 15.0,
                     offset: Offset(0, 2),
@@ -232,7 +232,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
                           color: whiteFFFF,
                           size: 14,
@@ -257,7 +257,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
                           color: grey5454,
                           size: 14,
@@ -282,7 +282,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
                           color: grey5454,
                           size: 14,
@@ -307,7 +307,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
                           color: grey5454,
                           size: 14,
@@ -332,7 +332,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
                           color: grey5454,
                           size: 14,
@@ -481,7 +481,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   ),
                   sizedBoxHT25,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     height: height / 22,
                     width: width / 4,
                     decoration: BoxDecoration(
@@ -493,7 +493,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.remove_circle,
                               color: red30000,
                               size: 15,
@@ -507,7 +507,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             ),
                           ],
                         ),
-                        ToggleButton(),
+                        const ToggleButton(),
                       ],
                     ),
                   ),
@@ -541,7 +541,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         color: black1111,
                       ),
                       sizedBoxWT250,
-                      Icon(Icons.keyboard_arrow_up_sharp)
+                      const Icon(Icons.keyboard_arrow_up_sharp)
                     ],
                   ),
                 ),
@@ -577,7 +577,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         fontweight: wt400,
                         color: black1111,
                       ),
-                      Icon(
+                      const Icon(
                         Icons.calendar_month,
                         color: blue3F9D,
                         size: 17,
@@ -622,7 +622,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.sell_outlined,
                                 size: 17,
                               ),
@@ -637,7 +637,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                           Row(
                             children: [
-                              CircleAvatar(
+                              const CircleAvatar(
                                 backgroundColor: blueF3FF,
                                 radius: 12,
                                 child: Icon(
@@ -654,7 +654,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 color: black1111,
                               ),
                               sizedBoxWT10,
-                              CircleAvatar(
+                              const CircleAvatar(
                                 radius: 12,
                                 backgroundColor: blueF3FF,
                                 child: Icon(
@@ -676,7 +676,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               sizedBoxHT10,
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.verified,
                     color: greenC759,
                     size: 17,
@@ -691,7 +691,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 ],
               ),
               sizedBoxHT10,
-              PaymentType_Widget(),
+              const PaymentType_Widget(),
               //radiobutton
               Row(
                 children: [
@@ -704,7 +704,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 ],
               ),
               //checklbox
-              AssignToCheckbox(),
+              const AssignToCheckbox(),
               sizedBoxHT15,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

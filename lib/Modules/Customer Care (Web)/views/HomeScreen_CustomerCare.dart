@@ -31,7 +31,7 @@ import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
-  const HomeScreen_CustomerCare({super.key});
+  const   HomeScreen_CustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -829,76 +829,100 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                             int index = entry.key;
                             CustomerSearch customer = entry.value;
 
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 20, top: 20),
-                              child: Stack(
-                                children: [
-                                  Container(
-                                    width: width / 4.6,
-                                    height: height / 11,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(8),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: -4,
-                                          blurRadius: 13,
-                                          offset: Offset(0, 5),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: CircleAvatar(
-                                            backgroundColor: blue3F9D,
-                                            child: Icon(
-                                              Icons.person_2_outlined,
-                                              color: whiteFFFF,
-                                              size: 20,
-                                            ),
-                                            radius: 15,
+                            return InkWell(
+                              onTap: () async {
+
+
+                var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone[0],context1);
+                if (customers != null) {
+                String? region = customers.first['REGION']; // Use first customer's region
+                String? cusID = customers.first['CUSTOMER_ID'];
+                carePro.getAllProducts(region);
+                activityLogPro.applyInitalActivityLogs("");
+                callNext(
+                ExistingCustomer_Details(
+
+                customer: activityLogPro.selectedCustomerID,
+                region: activityLogPro.selectedCustomerRegion,
+                customers:customers ,
+
+                ),
+                context,
+                );
+                }
+
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 20, top: 20),
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      width: width / 4.6,
+                                      height: height / 11,
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: -4,
+                                            blurRadius: 13,
+                                            offset: Offset(0, 5),
                                           ),
-                                        ),
-                                        sizedBoxWT5,
-                                        Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                              text: customer.custId,
-                                              fontSize: font12,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: CircleAvatar(
+                                              backgroundColor: blue3F9D,
+                                              child: Icon(
+                                                Icons.person_2_outlined,
+                                                color: whiteFFFF,
+                                                size: 20,
+                                              ),
+                                              radius: 15,
                                             ),
-                                            Text_Widget(
-                                              text: customer.customerName,
-                                              fontSize: font10,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
-                                            ),
-                                          ],
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  Positioned(
-                                    right: 8,
-                                    top: 8,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        carePro.removeRecentSearch(index);
-                                      },
-                                      child: Icon(
-                                        Icons.cancel,
-                                        color: blue8ED0,
+                                          ),
+                                          sizedBoxWT5,
+                                          Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(
+                                                text: customer.custId,
+                                                fontSize: font12,
+                                                fontweight: wt500,
+                                                color: blue3F9D,
+                                              ),
+                                              Text_Widget(
+                                                text: customer.customerName,
+                                                fontSize: font10,
+                                                fontweight: wt500,
+                                                color: blue3F9D,
+                                              ),
+                                            ],
+                                          )
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    Positioned(
+                                      right: 8,
+                                      top: 8,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          carePro.removeRecentSearch(index);
+                                        },
+                                        child: Icon(
+                                          Icons.cancel,
+                                          color: blue8ED0,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             );
                           }).toList(),

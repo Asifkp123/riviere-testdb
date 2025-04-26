@@ -212,23 +212,23 @@ class ActivityLogs_Widget extends StatelessWidget {
                                       crossAxisAlignment:
                                       CrossAxisAlignment.end,
                                       children: [
-                                        Row(
-                                          children: [
-                                            Text_Widget(
-                                              text: "Delivery Time :",
-                                              fontSize: font12,
-                                              fontweight: wt400,
-                                              color: grey5454,
-                                            ),
-                                            sizedBoxWT10,
-                                            Text_Widget(
-                                              text: log.time,
-                                              fontSize: font12,
-                                              fontweight: wt500,
-                                              color: black1111,
-                                            ),
-                                          ],
-                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Text_Widget(
+                                        //       text: "Delivery Time :",
+                                        //       fontSize: font12,
+                                        //       fontweight: wt400,
+                                        //       color: grey5454,
+                                        //     ),
+                                        //     sizedBoxWT10,
+                                        //     Text_Widget(
+                                        //       text: log.time,
+                                        //       fontSize: font12,
+                                        //       fontweight: wt500,
+                                        //       color: black1111,
+                                        //     ),
+                                        //   ],
+                                        // ),
                                         Row(
                                           children: [
                                             Text_Widget(
@@ -239,7 +239,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                             ),
                                             sizedBoxWT10,
                                             Text_Widget(
-                                              text: log.date,
+                                              text: log.deliveryDate,
                                               fontSize: font12,
                                               fontweight: wt500,
                                               color: black1111,

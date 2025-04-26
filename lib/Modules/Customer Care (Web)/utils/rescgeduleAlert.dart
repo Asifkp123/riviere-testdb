@@ -143,7 +143,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
                     SizedBox(width: 10),
                     ElevatedButton(
                       onPressed: () {
-                        value1.rescheduleOrder(widget.docID,_dateController.text, _messageController.text);
+                        value1.rescheduleOrder(widget.docID,_dateController.text, _messageController.text,c,);
                         // Implement reschedule logic here
                       },
                       style: ElevatedButton.styleFrom(

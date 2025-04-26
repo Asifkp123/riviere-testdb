@@ -1809,6 +1809,8 @@ pro.fetchInitalPendingTasks("PHONEORDER");
         };
       } else {
         // Existing Customer
+        map["CUSTOMER_CATEGORY"] = selectedCustomerType;
+
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -1822,135 +1824,7 @@ pro.fetchInitalPendingTasks("PHONEORDER");
           id
         ];
 
-        //Products with both sale and facility counts
-        // Map<String, Map<String, dynamic>> saleProductsMap = {};
-        // Map<String, Map<String, dynamic>> facilityProductsMap = {};
 
-        // for (var product in selectedProductsForCC) {
-        //   switch (product.productName) {
-        //     case 'Mini Water Dispenser':
-        //       if (product.productPlan == 'Sale' &&
-        //           miniDispenserSaleController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(miniDispenserSaleController.text) ?? 0.0;
-        //         saleProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       } else if (product.productPlan == 'Facility' &&
-        //           miniDispenserFacilityController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(miniDispenserFacilityController.text) ??
-        //                 0.0;
-        //         facilityProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       }
-        //       break;
-
-        //     case 'Hot & Cool Dispenser':
-        //       if (product.productPlan == 'Sale' &&
-        //           hotCoolDispenserSaleController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(hotCoolDispenserSaleController.text) ?? 0.0;
-        //         saleProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       } else if (product.productPlan == 'Facility' &&
-        //           hotCoolDispenserFacilityController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(hotCoolDispenserFacilityController.text) ??
-        //                 0.0;
-        //         facilityProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       }
-        //       break;
-
-        //     case 'Manual Pump':
-        //       if (product.productPlan == 'Sale' &&
-        //           manualPumpSaleController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(manualPumpSaleController.text) ?? 0.0;
-        //         saleProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       } else if (product.productPlan == 'Facility' &&
-        //           manualPumpFacilityController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(manualPumpFacilityController.text) ?? 0.0;
-        //         facilityProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       }
-        //       break;
-
-        //     case 'Bottle Rack':
-        //       if (product.productPlan == 'Sale' &&
-        //           bottleRackSaleController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(bottleRackSaleController.text) ?? 0.0;
-        //         saleProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       } else if (product.productPlan == 'Facility' &&
-        //           bottleRackFacilityController.text.isNotEmpty) {
-        //         product.quantity =
-        //             double.tryParse(bottleRackFacilityController.text) ?? 0.0;
-        //         facilityProductsMap[product.productName] = {
-        //           'NAME': product.productName,
-        //           'PRICE': product.productPrice.toString(),
-        //           'PLAN': product.productPlan,
-        //           'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //           'CATEGORY': product.productCategory,
-        //           'QUANTITY': product.quantity.toString(),
-        //         };
-        //       }
-        //       break;
-        //   }
-
-        //   map["PRODUCTS"] = selectedIndex == 0
-        //       ? productsMap
-        //       : product.productPlan == 'Sale' && selectedIndex == 1
-        //           ? saleProductsMap
-        //           : product.productPlan == 'Facility' && selectedIndex == 1
-        //               ? facilityProductsMap
-        //               : [];
-        // }
         // Five Gallon with deposit and facility counts
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
@@ -2404,23 +2278,23 @@ pro.fetchInitalPendingTasks("PHONEORDER");
             // If you need to add it to a list (assuming customerDataList is accessible here)
             customerDataList.add(customer);
             // 🔽 Add to recentSearches
-            CustomerSearch search = CustomerSearch(
-              customer.customerId,
-              customer.customerName,
-              customer.customerPhone,
-              customer.customerRegion,
-              customer.customerMainRoad,
-              customer.customerBuildingName,
-              customer.customerBuildingNumber.toString(),
-              customer.customerRoute,
-              customer.customerFloor.toString(),
-              customer.customerRoomNo.toString(),
-              customer.customerDeliveryDay
-
-            );
+            // CustomerSearch search = CustomerSearch(
+            //   customer.customerId,
+            //   customer.customerName,
+            //   customer.customerPhone,
+            //   customer.customerRegion,
+            //   customer.customerMainRoad,
+            //   customer.customerBuildingName,
+            //   customer.customerBuildingNumber.toString(),
+            //   customer.customerRoute,
+            //   customer.customerFloor.toString(),
+            //   customer.customerRoomNo.toString(),
+            //   customer.customerDeliveryDay
+            //
+            // );
 
             // Add to start of the list (most recent first)
-            recentSearches.insert(0, search);
+            // recentSearches.insert(0, search);
 
             // Remove duplicates by CUSTOMER_ID (optional)
             final seen = <String>{};
@@ -2449,7 +2323,7 @@ pro.fetchInitalPendingTasks("PHONEORDER");
         }
         catch (e) {
           errorMessage = "Unable to fetch customer details: ${e.toString()}";
-          print("Unable to fetch the customerDetails: ${e.toString()}");
+          // print("Unable to fetch the customerDetails: ${e.toString()}");
           notifyListeners();
           return null; // Return null on error
         }
@@ -2514,34 +2388,34 @@ pro.fetchInitalPendingTasks("PHONEORDER");
             // If you need to add it to a list (assuming customerDataList is accessible here)
             customerDataListForExistingCustomer.add(customer);
             // 🔽 Add to recentSearches
-            // CustomerSearch search = CustomerSearch(
-            //   customer.customerId,
-            //   customer.customerName,
-            //   customer.customerPhone,
-            //   customer.customerRegion,
-            //   customer.customerMainRoad,
-            //   customer.customerBuildingName,
-            //   customer.customerBuildingNumber.toString(),
-            //   customer.customerRoute,
-            //   customer.customerFloor.toString(),
-            //   customer.customerRoomNo.toString(),
-            //   customer.customerDeliveryDay
-            //
-            // );
+            CustomerSearch search = CustomerSearch(
+              customer.customerId,
+              customer.customerName,
+              customer.customerPhone,
+              customer.customerRegion,
+              customer.customerMainRoad,
+              customer.customerBuildingName,
+              customer.customerBuildingNumber.toString(),
+              customer.customerRoute,
+              customer.customerFloor.toString(),
+              customer.customerRoomNo.toString(),
+              customer.customerDeliveryDay
+
+            );
 
             // Add to start of the list (most recent first)
-            // recentSearches.insert(0, search);
+            recentSearches.insert(0, search);
 
             // Remove duplicates by CUSTOMER_ID (optional)
-            // final seen = <String>{};
-            // recentSearches = recentSearches.where((entry) => seen.add(entry.custId)).toList();
+            final seen = <String>{};
+            recentSearches = recentSearches.where((entry) => seen.add(entry.customerPhone[0])).toList();
             //
             // // Keep only latest 3
-            // if (recentSearches.length > 3) {
-            //   recentSearches = recentSearches.sublist(0, 3);
-            // }
+            if (recentSearches.length > 3) {
+              recentSearches = recentSearches.sublist(0, 3);
+            }
             // // Save to shared prefs
-            // await saveRecentSearches();
+            await saveRecentSearches();
 
 
             notifyListeners();
@@ -2559,7 +2433,7 @@ pro.fetchInitalPendingTasks("PHONEORDER");
         }
         catch (e) {
           errorMessage = "Unable to fetch customer details: ${e.toString()}";
-          print("Unable to fetch the customerDetails: ${e.toString()}");
+          print("Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
           notifyListeners();
           return null; // Return null on error
         }
@@ -2613,21 +2487,21 @@ pro.fetchInitalPendingTasks("PHONEORDER");
       notifyListeners();
 
       var querySnapshot = await db.collection("CUSTOMERS").where(
-          "CUSTOMER_PHONE", isEqualTo: phoneNumber).get();
+          "CUSTOMER_PHONE_NUMBERS", arrayContains:   phoneNumber).get();
 
       if (querySnapshot.docs.isNotEmpty) {
         print("sadasdads");
         customerDataForNewStructireHome =
             querySnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>)
                 .toList();
-        print(customerDataForNewStructireHome.length);
-        print("_customerDataForNewStructire.length");
         setSelectedIndexNewStructure(0); // Set the first index as selected
 
         // Set selectedCustomerID to the CUSTOMER_ID of the first customer
         if (customerDataForNewStructireHome.isNotEmpty) {
           pro.selectedCustomerID = customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
           pro.selectedCustomerRegion = customerDataForNewStructireHome[0]['REGION'] ?? '';
+          print(customerDataForNewStructireHome[0]['CUSTOMER_PHONE'] );
+          print("customer phone number");
          fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
 
           print("Selected Customer ID: ${pro.selectedCustomerID}");
@@ -2725,16 +2599,38 @@ pro.fetchInitalPendingTasks("PHONEORDER");
     return defaultValue;
   }
 
+
+  // New method for list values
+  List<String> getCustomerListValue(String key, List<String> defaultValue) {
+    if (customerDetailsForExistingCustomer == null) {
+      return defaultValue;
+    }
+
+    if (customerDetailsForExistingCustomer!.containsKey(key) &&
+        customerDetailsForExistingCustomer![key] != null) {
+      // Check if the value is a List
+      if (customerDetailsForExistingCustomer![key] is List) {
+        // Convert List<dynamic> to List<String>, filtering out null or invalid entries
+        return (customerDetailsForExistingCustomer![key] as List<dynamic>)
+            .where((item) => item != null && item.toString().trim().isNotEmpty)
+            .map((item) => item.toString())
+            .toList();
+      }
+    }
+
+    return defaultValue;
+  }
+
   List<CustomerModel> customerDataList = [];
   List<CustomerModel> customerDataListForExistingCustomer = [];
 
   Future<void> loadCustomerForEdit(String customerId) async {
     print("llllllll");
     // First, fetch the customer details
-    await fetchCustomerDetails(customerId);
+    await fetchCustomerDetailsForExistingCus(customerId);
     print("Testingg");
     // Then populate the controllers with the fetched data
-    if (customerDetails != null) {
+    if (customerDetailsForExistingCustomer != null) {
       print("Set values in the controllers");
       messageController.text = getCustomerValue("CUSTOMER_MESSAGE", "");
       customerNameController.text = getCustomerValue("CUSTOMER_NAME", "");
@@ -2790,7 +2686,7 @@ pro.fetchInitalPendingTasks("PHONEORDER");
           // Add any other fields you need to update
         };
 
-        await db.collection("CUSTOMERS").doc(docId).update(updatedFields);
+         db.collection("CUSTOMERS").doc(docId).update(updatedFields);
 
         var careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS")
             .where("CUSTOMER_ID", isEqualTo: cusID)
@@ -2819,7 +2715,7 @@ pro.fetchInitalPendingTasks("PHONEORDER");
 
         // Close the dialog
         Navigator.pop(context);
-        fetchCustomerDetails(cusID);
+        fetchCustomerDetailsForExistingCus(cusID);
       } else {
         print("No customer found with ID or phone: $cusID");
         showSnackbar(context, "Customer not found");

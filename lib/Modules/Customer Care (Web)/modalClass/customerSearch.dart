@@ -8,7 +8,7 @@
 class CustomerSearch {
   final String custId;
   final String customerName;
-  final String customerPhone;
+  final List<dynamic> customerPhone;
   final String customerRegion;
   final String customerLocation;
   final String buildingName;
