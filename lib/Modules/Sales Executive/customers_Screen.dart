@@ -116,6 +116,7 @@ class CustomersScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             salesExPro.clearCalenderVariables();
+                            print("dddddddddddddddd "+salesExPro.selectedRoute);
                             salesExPro.fetchCustomers(firstDate,endDate,"INACTIVE",userId,salesExPro.selectedRoute);
                           },
                           image: 'assets/icons/inactive.png',

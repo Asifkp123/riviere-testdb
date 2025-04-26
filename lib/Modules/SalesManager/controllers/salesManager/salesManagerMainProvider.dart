@@ -2374,6 +2374,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
   Future<void> fetchSalesMangerRoutes(String regionId) async {
+    print("regionID" +regionId);
     try {
       salesManagerRoutes.clear();
       salesManagerRoutes.add(RoutesForSalesManagerModel(
@@ -2396,7 +2397,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           ),
         );
       }
-
+print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
       notifyListeners();
     } catch (e) {
       debugPrint("❌ Error fetching sales manager routes: $e");

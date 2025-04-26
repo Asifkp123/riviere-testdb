@@ -206,6 +206,61 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                   );
                 }),
           ),
+          Consumer<SalesManagerMainProvider>(
+              builder: (context32,salesManagerPro,child) {
+                return PopupMenuButton<RoutesForSalesManagerModel>(
+                  position: PopupMenuPosition.under,
+                  color: Colors.white,
+                  child: Container(
+                    width: width,
+                    margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.white),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child:  Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontFamily: "Poppins",
+                            color: Colors.black,
+                          ),
+                        ),
+                        const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                      ],
+                    ),
+                  ),
+                  onSelected: (RoutesForSalesManagerModel newValue) {
+                    salesManagerPro.selectRouteNumber(newValue.routeName);
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                  },
+                  itemBuilder: (BuildContext context58) {
+                    return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+                      return PopupMenuItem<RoutesForSalesManagerModel>(
+                        value: value,
+                        child: Text(
+                          value.routeName,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontFamily: "Poppins",
+                            color: Colors.black,
+                          ),
+                        ),
+                      );
+                    }).toList();
+                  },
+                );
+              }
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal:15),
             child: Row(
@@ -310,63 +365,6 @@ class DsrClearanceScreenForSM extends StatelessWidget {
               ],
             ),
           ),
-
-          Consumer<SalesManagerMainProvider>(
-              builder: (context32,salesManagerPro,child) {
-                return PopupMenuButton<RoutesForSalesManagerModel>(
-                  position: PopupMenuPosition.under,
-                  color: Colors.white,
-                  child: Container(
-                    width: width,
-                    margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.white),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child:  Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontFamily: "Poppins",
-                            color: Colors.black,
-                          ),
-                        ),
-                        const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                      ],
-                    ),
-                  ),
-                  onSelected: (RoutesForSalesManagerModel newValue) {
-                    salesManagerPro.selectRouteNumber(newValue.routeName);
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                  },
-                  itemBuilder: (BuildContext context58) {
-                    return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
-                      return PopupMenuItem<RoutesForSalesManagerModel>(
-                        value: value,
-                        child: Text(
-                          value.routeName,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontFamily: "Poppins",
-                            color: Colors.black,
-                          ),
-                        ),
-                      );
-                    }).toList();
-                  },
-                );
-              }
-          ),
-
           Expanded(
             child: Consumer<SalesManagerHomeScreenProvider>(
               builder: (context58,smHomePro,child) {
