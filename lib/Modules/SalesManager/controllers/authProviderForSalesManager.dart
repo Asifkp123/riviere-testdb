@@ -426,7 +426,8 @@ print("generate otp $generatedOTP");
       smHomePro.fetchTodayDeliveriesCount("R1739871714485000",firstDate,endDate);
       await smMainPro.getSalesManagerRoutes(staffRegionId);
       // await smMainPro.getBuildingSettings(staffRegionId);
-      callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName: staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion, salesmanRegionId: staffRegionId,), context);
+      callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:
+      staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegion,), context);
   }else{
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
