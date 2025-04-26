@@ -5464,6 +5464,7 @@ notifyListeners();
     dsrMap["CUSTOMER_ID"]=customerData.customerId;
     dsrMap["CUSTOMER_NAME"]=customerData.customerName;
     dsrMap["CUSTOMER_PHONE"]=customerData.customerPhone;
+    dsrMap["CUSTOMER_PRICE"]=customerData.customerPrice;
     dsrMap["CUSTOMER_PHONE_NUMBERS"]=customerData.customerPhoneNumbers;
     dsrMap["EMAIL_ID"] = customerData.email;
     dsrMap["BACHELOR"] =customerData.isBachelor;
@@ -5488,8 +5489,11 @@ notifyListeners();
     dsrMap["LONGITUDE"] = customerData.longitude;
     dsrMap["BUILDING_LOCATION"] = customerData.buildingLocation;
     dsrMap["CUSTOMER_CATEGORY"]=customerData.classification;
-    dsrMap["SALES_EXECUTIVE_REMARKS"]=dsrClearanceRemarkForSeCt.text;
+    dsrMap["SALES_EXECUTIVE_REMARK"]=dsrClearanceRemarkForSeCt.text;
+    dsrMap["SE_REMARK_ADDED_DATE"]=DateTime.now();
     dsrMap["STATUS"]="PENDING";
+    dsrMap["MANAGER_REMARK_ADDED_STATUS"]="NO";
+
 
     db.collection("CUSTOMERS").doc(customerData.customerId).set({"DSR_CLEARANCE_REQUEST_SENT":"YES"},SetOptions(merge: true));
     db.collection("DSR_CLEARANCE_REQUESTS").doc(key).set(dsrMap);

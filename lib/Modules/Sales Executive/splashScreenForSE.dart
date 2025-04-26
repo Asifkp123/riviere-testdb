@@ -12,7 +12,6 @@ import 'controller/authProviderForSE.dart';
 
 class SplashScreenForSE extends StatefulWidget {
   const SplashScreenForSE({super.key});
-
   @override
   _SplashScreenForSEState createState() => _SplashScreenForSEState();
 }

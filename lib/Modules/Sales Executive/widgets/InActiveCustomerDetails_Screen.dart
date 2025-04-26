@@ -438,7 +438,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                               text: data!.previousSupplier, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
-                              text: "Remarks",
+                              text: "Remark",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
@@ -946,7 +946,7 @@ class DSRClearanceRequestDialog extends StatelessWidget {
                     decoration:const InputDecoration(
                       fillColor:Colors.white,
                       filled: true,
-                      hintText: 'Remarks',
+                      hintText: 'Remark',
                       hintStyle:TextStyle(
                         color:Colors.grey,fontSize: 15),
                       contentPadding: EdgeInsets.all(16),

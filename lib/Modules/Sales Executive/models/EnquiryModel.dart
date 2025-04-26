@@ -111,6 +111,7 @@ class EnquiryModel {
         3.555555
     );
   }
+
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
     return EnquiryModel(
       order.phoneOrderId,           // enquiryId
@@ -180,6 +181,41 @@ class EnquiryModel {
       double.parse(order.customerlong)// followUpDate
     );
   }
+  factory EnquiryModel.fromDSRClearanceRequestModel(DsrClearanceRequestsModelForSM order) {
+    return EnquiryModel(
+      order.docId,           // enquiryId
+      order.customerCategory,       // customerCategory
+      order.buildingName,           // buildingName
+      order.buildingId,           // buildingName
+      order.customerName,           // customerName
+      order.customerPhone,          // customerPhone
+      order.customerId,             // customerId
+      order.routeNumber,                  // route
+      order.buildingNumber,         // buildingNumber
+      '',              // dndStatus
+      "NO",                         // recentlyAdded (default)
+      '',             // vacationStatus (default)
+      "",                      // enquiryStatus (default)
+      "",                 // followUpStatus (default)
+      order.roomNumber,             // roomNumber
+      order.floor,                  // floor
+     order.dsrBottle.toInt(),       // requiredBottles
+     order.dsrBottle.toInt(),       // requiredBottles
+      order.customerPrice,                          // customerPrice (default, adjust if needed)
+      order.addedDate,            // enquiryDate
+    DateTime.now().add(const Duration(days: 7)), order.whatsappNumber,
+        order.serviceDay,
+        order.email,
+        order.location,
+        order.street,
+        order.road,
+        '',
+       '',
+     0,// followUpDate
+      0// followUpDate
+    );
+  }
+
   factory EnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
     return EnquiryModel(
       '',                         // enquiryId (if not available, leave as empty string)
