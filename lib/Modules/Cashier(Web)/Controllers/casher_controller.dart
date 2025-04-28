@@ -126,7 +126,7 @@ class CashierProvider with ChangeNotifier {
 
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
-    notifyListeners(); // Notify immediately when cleared to update UI
+    notifyListeners();
 
     if (query.isEmpty) {
       // Just return if query is empty - list is already cleared
@@ -134,18 +134,21 @@ class CashierProvider with ChangeNotifier {
     }
 
     Set<String> addedDocumentIds = {};
-    print("searching for: $query");
-    print("region id: $regionId");
-
     final nameSnapshot = await db
         .collection('STAFF_DETAILS')
-    // .where("REGION_ID", isEqualTo: regionId)
+         .where("STAFF_REGION_ID", isEqualTo: regionId)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
         .where('STAFF_NAME_LOWERCASE', isGreaterThanOrEqualTo: query.toLowerCase().trim())
         .where('STAFF_NAME_LOWERCASE', isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
         .get();
-
-    for (var element in nameSnapshot.docs) {
-      print("Processing document result: ${element.id}");
+    final routeSnapshot = await db
+        .collection('STAFF_DETAILS')
+         .where("STAFF_REGION_ID", isEqualTo: regionId)
+        .where('STAFF_ROUTE_LOWERCASE', arrayContains: query.toLowerCase().trim())
+        .get();
+    final combinedResults = [...nameSnapshot.docs, ...routeSnapshot.docs];
+    salesExecutiveAndRouteList.clear();
+    for (var element in  combinedResults) {
       if (!addedDocumentIds.contains(element.id)) {
         Map<String, dynamic> map = element.data();
         List<String> routes = [];

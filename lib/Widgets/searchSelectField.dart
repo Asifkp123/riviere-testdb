@@ -43,6 +43,9 @@ String regionId;
                           onChanged:(value){
         if (value.isNotEmpty) {
           cashierPro.searchSalesExecutiveOrRouteNumber(value,regionId);
+        }else{
+          cashierPro.salesExecutiveAndRouteList.clear();
+          cashierPro. notifyListeners();
         }
 
                           },
