@@ -746,8 +746,11 @@ class SalesManagerMainProvider with ChangeNotifier {
     print('Filtered List Length: ${filtersalesExecutiveEnquiryList.length}'); // Debug
     notifyListeners();
   }
+  bool isExecutiveLoading=false;
   Future<void> getSalesExecutiveEnquiry(String staffId, String status,String region,
       {bool filterByDate = false}) async {
+    isExecutiveLoading=true;
+    notifyListeners();
     if (!isDateFilterActive && !filterByDate) {
       await getExecutiveCounts(staffId);
     }
@@ -890,7 +893,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         followUpCount = 0;
       }
     }
-
+    isExecutiveLoading=false;
     notifyListeners();
   }
 
