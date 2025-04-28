@@ -1011,7 +1011,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                               print("dddddd-----------+${activity.customerId}");
 
                                                               value100.isEditing = true;
-    var customers = await value100.fetchCustomerDetails(activity.customerPhoneNumber);
+    var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
     if (customers != null && value100.customerDetails != null) {
       String? region = customers.first['REGION']; // Use first customer's region
       String? cusID = customers.first['CUSTOMER_ID'];

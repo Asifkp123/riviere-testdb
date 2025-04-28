@@ -106,7 +106,7 @@ class appbarWithblue extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Text_Widget(
-                                              text: customer.customerPhone,
+                                              text: customer.customerPhone[0],
                                               fontSize: font12,
                                               fontweight: wt500,
                                               color: whiteFFFF,
@@ -295,7 +295,7 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                         ),
                         sizedBoxWT3,
                         Text_Widget(
-                          text: customer.customerPhone,
+                          text: customer.customerPhone[0],
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,

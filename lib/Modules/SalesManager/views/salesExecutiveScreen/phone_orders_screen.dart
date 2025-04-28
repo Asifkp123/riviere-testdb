@@ -18,8 +18,9 @@ import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'customerDetailScreenForSalesExective.dart';
 
 class PhoneOrdersScreen extends StatelessWidget {
-  String userName,route,userId,userPhone,userDesignation;
-   PhoneOrdersScreen({super.key,required this.userDesignation,required this.route,required this.userId,required this.userName,required this.userPhone});
+  String userName,route,userId,userPhone,userDesignation,from;
+   PhoneOrdersScreen({super.key,required this.userDesignation,required this.route,required this.userId,required this.userName,required this.userPhone,
+   required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -68,21 +69,21 @@ class PhoneOrdersScreen extends StatelessWidget {
     final salesmanager = Provider.of<SalesManagerMainProvider>(context, listen: false);
     switch (category) {
       case "Pending":
-        salesmanager.fetchPhoneOrdersForSalesManager(route ,'PENDING');
-        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
+        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'PENDING',userId);
+        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
       case "Completed":
-        salesmanager.fetchPhoneOrdersForSalesManager(route ,'COMPLETED');
-        return completedForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
+        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'COMPLETED',userId);
+        return completedForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
       case "Cancelled":
-        salesmanager.fetchPhoneOrdersForSalesManager(route ,'CANCELLED');
-        return cancelledForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
+        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'CANCELLED',userId);
+        return cancelledForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
       default:
-        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation);
+        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
     }
   }
 }
 
-Widget pendingForPhoneOrders(BuildContext context,String userName,String route,String userId,String userPhone,String userDesignation) {
+Widget pendingForPhoneOrders(BuildContext context,String userName,String route,String userId,String userPhone,String userDesignation,String from) {
   var width = MediaQuery.of(context).size.width;
   return Column(
     children: [
@@ -96,6 +97,7 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
                 fontSize: font14,
                 fontweight: wt500,
               ),
+              from!='Salesman'?
               InkWell(
                 onTap: () {
                   salesmanPro.searchControllerSalesMan.clear();
@@ -126,7 +128,7 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
                     ],
                   ),
                 ),
-              ),
+              ):SizedBox.shrink(),
             ],
           );
         }
@@ -499,7 +501,7 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
   );
 }
 
-Widget completedForPhoneOrders(BuildContext context,String userName,String route,String userId,String  userPhone,String userDesignation) {
+Widget completedForPhoneOrders(BuildContext context,String userName,String route,String userId,String  userPhone,String userDesignation,String from) {
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -517,6 +519,7 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
             fontSize: font14,
             fontweight: wt500,
           ),
+          from!='Salesman'?
           InkWell(
             onTap: () {
               callNext(PhoneOrders2Screen(addedByName: userName,
@@ -545,7 +548,7 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
                 ],
               ),
             ),
-          ),
+          ):SizedBox.shrink(),
         ],
       ),
       sizedBoxHT15,
@@ -918,7 +921,7 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
   );
 }
 
-Widget cancelledForPhoneOrders(BuildContext context,String userName,String route,String userId,String  userPhone,String userDesignation) {
+Widget cancelledForPhoneOrders(BuildContext context,String userName,String route,String userId,String  userPhone,String userDesignation,String from) {
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -936,6 +939,7 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
             fontSize: font14,
             fontweight: wt500,
           ),
+          from!='Salesman'?
           InkWell(
             onTap: () {
               callNext(PhoneOrders2Screen(addedByName: userName,
@@ -964,7 +968,7 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
                 ],
               ),
             ),
-          ),
+          ):SizedBox.shrink(),
         ],
       ),
       sizedBoxHT15,

@@ -524,7 +524,7 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                     return PrimaryButton_Widget(
                       text: "Continue",
                       onPressed: () {
-                        salesmanPro.fetchPhoneOrdersForSalesManager(addedRegion,'PENDING');
+                        salesmanPro.fetchPhoneOrdersForSalesManagerByRoute(addedRegion,'PENDING',addedById);
                         Navigator.pop(context);
                         Navigator.pop(context);
                         Navigator.pop(context);

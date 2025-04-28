@@ -1134,7 +1134,7 @@ class Activitylogsphoneorder extends StatelessWidget {
       activity.customerId,
       activity.customerMessage,
       activity.customerName,
-      activity.customerPhoneNumber,
+      activity.customerMainPhoneNumber,
       activity.customerRegion,
       activity.customerRoute,
       activity.date,
