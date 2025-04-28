@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
   }
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    prefs.clear();
+
   }
   @override
   Widget build(BuildContext context) {
