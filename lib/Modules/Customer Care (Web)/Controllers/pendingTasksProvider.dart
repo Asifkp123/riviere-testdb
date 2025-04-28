@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
@@ -1183,8 +1184,8 @@ class PendingTasksProvider with ChangeNotifier {
           createdAt,
           map["CUSTOMER_ID"]??"-",
           map["CUSTOMER_MESSAGE"]??"-",
-          map["NAME"]??"-",
-          map["CUSTOMER_PHONE_NUMBERS"],
+          map["CUSTOMER_NAME"]??"-",
+          map["CUSTOMER_PHONE_NUMBERS"]??[],
           map["REGION"]??"-",
           map["ROUTE"]??"-",
           formattedDate,
@@ -1637,20 +1638,21 @@ class PendingTasksProvider with ChangeNotifier {
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
+print("asdasdasdasasdasd");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
-        'NAME': customerData['NAME'] ?? '',
-        'PHONE': customerData['PHONE'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
-        'SEARCHABLE_FIELD': [  customerData['NAME']?.toLowerCase(),customerData['PHONE'],customerId],
+        'SEARCHABLE_FIELD': [  customerData['CUSTOMER_NAME']?.toLowerCase(),customerData['CUSTOMER_PHONE'],customerId],
 
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -1671,6 +1673,8 @@ class PendingTasksProvider with ChangeNotifier {
 
 
 
+      print("asdasdadsasd");
+      print(key);
 
       db.collection("CALL_BACK").doc(key).set(ticketData, SetOptions(merge: true));
 
@@ -1679,7 +1683,7 @@ class PendingTasksProvider with ChangeNotifier {
 
       // }else{
       db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
-
+finish(context);
       // }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
