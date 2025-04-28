@@ -532,8 +532,8 @@ userAuthorizedForSE(phoneNumber, context);
         debugPrint("Error getting location: $e");
       }
 
-                  switch(packageName){
-                   case "com.spine.salesexecutive":
+                  // switch(packageName){
+                  //  case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -544,10 +544,10 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
-                     break;
-                   default:
-                     break;
-                 }
+                 //     break;
+                 //   default:
+                 //     break;
+                 // }
 
 
 

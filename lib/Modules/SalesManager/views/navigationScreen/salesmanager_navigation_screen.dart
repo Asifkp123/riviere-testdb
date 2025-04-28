@@ -17,15 +17,13 @@ class SalesManagerNavBarScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String salesmanRegion;
-  String salesmanRegionId;
+  String sMRegionId;
 
-  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion,required this.salesmanRegionId});
-
-
+  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.salesmanRegion,required this.sMRegionId});
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
-      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion:salesmanRegion),
+      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion:salesmanRegion, regionId: sMRegionId,),
       RoutesHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:salesmanRegion),
       SalesManagerSalesExecutiveScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:salesmanRegion),
       SalesmanHomeScreen_SalesManager(addedById:addedById, addedByName: addedByName, addedByPhone: addedByPhone,addedRegion:salesmanRegion),
@@ -40,7 +38,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
               automaticallyImplyLeading: false,
               scrolledUnderElevation: 0,
               backgroundColor: whiteFFFF,
-              title: Row(
+              title: const Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   CircleAvatar(
@@ -53,7 +51,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text_Widget(
+                      Text_Widget(
                         text: "Muhammed Naushad",
                         fontSize: 14,
                         fontweight: FontWeight.w600,
@@ -61,7 +59,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          const Text_Widget(
+                          Text_Widget(
                               text: "Sales Manager",
                               fontSize: 14,
                               fontweight: FontWeight.w600,

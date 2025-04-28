@@ -20,7 +20,8 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 
 class MissingExcessAdjustmentScreen extends StatelessWidget {
-   MissingExcessAdjustmentScreen({super.key});
+  String regionId;
+   MissingExcessAdjustmentScreen({super.key,required this.regionId});
 
 
 
@@ -58,11 +59,11 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           if(category=="Excess"){
-                            salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",'All');
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
                             salesManagerPro.clearExcessControllers();
                           }else{
                             salesManagerPro.clearMissingControllers();
-                            salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000",'All');
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,'All');
                           }
                         },
                         onToggleIndexChanged: (index) {
@@ -108,9 +109,9 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                            DateTime firstDate = DateTime(day.year, day.month, day.day);
                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                            if(value.selectedRouteCategoryForMissingOrExcessAdjust=="Missing"){
-                             salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000",newValue.routeName);
+                             salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,newValue.routeName);
                            }else{
-                             salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",newValue.routeName);
+                             salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,newValue.routeName);
                            }
 
                          },
@@ -133,7 +134,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                      }
                    ),
                   const SizedBox(height: 5,),
-                  _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,context)
+                  _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,regionId,context)
 
                 ],
               );
@@ -143,12 +144,12 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
   }
 }
 
-Widget _getContentForSelectedCategoryForMissingOrExcess(String category,BuildContext context) {
+Widget _getContentForSelectedCategoryForMissingOrExcess(String category,String regionId,BuildContext context) {
   switch (category) {
     case "Missing":
-      return missingViewScreen(context);
+      return missingViewScreen(context,regionId);
     case "Excess":
-      return excessViewScreen(context);
+      return excessViewScreen(context,regionId);
     default:
       return const Center(child: Text("No Data Available"));
   }

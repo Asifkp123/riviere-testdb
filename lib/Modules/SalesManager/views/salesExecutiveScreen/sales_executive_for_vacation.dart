@@ -328,7 +328,9 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                           context,
                           MaterialPageRoute(
                               builder: (_) =>
-                                  StockTransferexecutive_SalesManager())),
+                                  StockTransferexecutive_SalesManager(userRoute: '',
+                                  addedByPhone: '',addedById: '',addedByName: '', regionId: '',
+                                  ))),
                     ),
                     _buildColumn(
                       "Vehicle\nStatus",
@@ -336,7 +338,10 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       width / 7.5,
                       context,
                       () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => VehicleStatus())),
+                          MaterialPageRoute(builder: (_) => VehicleStatus(
+                            addedByName: '',addedById: "staffId",
+                            addedByPhone: '',userRoute: '',regionId: "staffRegionId",
+                          ))),
                     ),
                   ],
                 ),

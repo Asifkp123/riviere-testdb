@@ -115,7 +115,7 @@ class SalesReportScreen extends StatelessWidget {
                 builder: (context56, provider, child) {
               switch (provider.selectedCategory) {
                 case 'Dashboard':
-                  return salesReport_dashboardScreen(route: route, userId: userId,);
+                  return salesReport_dashboardScreen(route: route, userId: userId, fromWhere: fromWhere,);
                 case 'Sales Reports':
                   return SalesReportForSalesMan(userId: userId,);
                 case 'Credit Report':

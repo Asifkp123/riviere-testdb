@@ -9,6 +9,7 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDet
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
@@ -26,7 +27,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
-  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+  String regionId;
+  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.regionId});
   List<String> productType = [
     'Customers',
     'Bottles',
@@ -743,10 +745,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.fetchSalesMangerRoutes("1743744545116000");
-                            salesManagerPro.fetchMissingProducts(firstDate,endDate,"1743744545116000","All");
-                            salesManagerPro.fetchExcessProducts(firstDate,endDate,"1743744545116000",'All');
-                            callNext(MissingExcessAdjustmentScreen(), context);
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All");
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
+                            callNext(MissingExcessAdjustmentScreen(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.25,
@@ -807,9 +808,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             smMainPro.setSalesReportFromDate(day);
                             smMainPro.setSalesReportToDate(day);
-                            smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: firstDate, endDate: endDate);
-                            smMainPro.productWiseSalesTotalAmount('1743744545116000',firstDate, endDate);
-                            callNext(ProductWiseSalesReportScreenForSalesManager(), context);
+                            smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
+                            callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.3,
@@ -968,12 +968,64 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       }
                     ),
                   ),
-                  SizedBox(
-                    width: 13,
+                  const SizedBox(width: 13,),
+
+                  Expanded(
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context54,salesManagerPro,salesHomePro,child) {
+                          return InkWell(
+                            onTap: () {
+                              salesHomePro.updateDsrClearanceHome("Pending");
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesHomePro.dsrClearReqControllers();
+                              salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,"All");
+                              callNext(DsrClearanceScreenForSM(regionId: regionId,), context);
+                            },
+                            child: Container(
+                              width: width / 2.3,
+                              padding: const EdgeInsets.only(
+                                  left: 9, top: 11,bottom: 11,right: 5),
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.do_not_disturb,color: blue3F9D,size: 22,),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(salesManagerPro.countString,
+                                          style: GoogleFonts.inter(
+                                            color: black1111,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
+                                          )),
+                                      Text("DSR Clearance Requests",
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 9,
+                                          )),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                    ),
                   ),
-                  Expanded(child: SizedBox()),
                 ],
-              )
+              ),
+              const SizedBox(
+                height: 14,
+              ),
             ],
           ),
         ),

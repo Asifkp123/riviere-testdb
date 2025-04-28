@@ -22,6 +22,8 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
@@ -44,6 +46,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
   final String staffLatitude;
   final String staffLongitude;
   final String staffRegion;
+  final String staffRegionId;
    SaleExecutiveScreenInfo({super.key,
    required this.staffName,
    required this.staffEMPID,
@@ -56,6 +59,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
    required this.staffLatitude,
    required this.staffLongitude,
    required this.staffRegion,
+   required this.staffRegionId,
    });
 
   @override
@@ -384,26 +388,45 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                     MaterialPageRoute(
                                         builder: (_) => Customers_salesexecutive(addedByName: staffName,region: staffRegion,))),
                               ),
-                              _buildColumn(
-                                "Report",
-                                "assets/images/lab_profile.png",
-                                width / 7.5,
-                                context,
-                                () => Navigator.push(
+                              Consumer<SaleReportScreenProvider>(
+                                  builder: (context12,salesReportPro,child) {
+                                  return _buildColumn(
+                                    "Sales Report",
+                                    "assets/images/lab_profile.png",
+                                    width / 7.5,
                                     context,
-                                    MaterialPageRoute(
-                                        builder: (_) => SalesExecutiveReportScreen())),
+                                    () {
+                                      DateTime day = DateTime.now();
+                                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                      salesReportPro.setSalesDashboardDateDefault();
+                                      salesReportPro.fetchDashboardReportForSalesman(staffId,firstDate,endDate);
+                                      salesReportPro.selectCategory('Dashboard');
+                                      callNext(SalesReportScreen(userId: staffId, route: staffRoutes, fromWhere: 'SALES_MANAGER',), context);
+                                    },
+                                    // () => Navigator.push(
+                                    //     context,
+                                    //     MaterialPageRoute(
+                                    //         builder: (_) => SalesExecutiveReportScreen())),
+                                  );
+                                }
                               ),
                               _buildColumn(
-                                "Stock\nTransfer",
+                                "Transfer\nReport",
                                 "assets/images/forward.png",
                                 width / 7.5,
                                 context,
-                                () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) =>
-                                            StockTransferexecutive_SalesManager())),
+                                () {
+                                  final stock = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) =>
+                                              StockTransferexecutive_SalesManager(
+                                                addedByName: '',addedById: staffId,
+                                                addedByPhone: '',userRoute: '',regionId: staffRegionId,
+                                              )));
+                                }
                               ),
                               _buildColumn(
                                 "Vehicle\nStatus",
@@ -411,7 +434,10 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 width / 7.5,
                                 context,
                                 () => Navigator.push(context,
-                                    MaterialPageRoute(builder: (_) => VehicleStatus())),
+                                    MaterialPageRoute(builder: (_) => VehicleStatus(
+                                      addedByName: '',addedById: staffId,
+                                      addedByPhone: '',userRoute: '',regionId: staffRegionId,
+                                    ))),
                               ),
                             ],
                           ),

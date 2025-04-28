@@ -35,7 +35,9 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
     String addedByName, String addedByPhone, String addedRegion) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-
+  DateTime day = DateTime.now();
+  DateTime firstDate = DateTime(day.year, day.month, day.day);
+  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   return InkWell(
     onTap: () async {
 
@@ -56,14 +58,14 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
       try {
         await Future.wait<void>([
-          managerProvider.getProgressBarCount(routeNumber, DateTime.now()),
+          managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
           managerProvider.getExecutivesForRoute(routeNumber),
           managerProvider.salesMenForRouteSelect(routeNumber),
           managerProvider.driverForRouteSelect(routeNumber),
           managerProvider.getBuildingSettings(routeNumber),
           managerProvider.getSalesmen(),
-          managerProvider.getTodaysOverViewCountsOnly(routeNumber, DateTime.now()),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+          managerProvider.fetchTodayDeliveriesCount(routeNumber,firstDate,endDate)
         ]);
       } catch (e, stackTrace) {
         print('Error in parallel fetching: $e');

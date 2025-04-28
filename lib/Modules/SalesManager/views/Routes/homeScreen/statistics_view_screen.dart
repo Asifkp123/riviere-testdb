@@ -104,7 +104,6 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
                   managerProvider.getExecutivesForRoute(routeNumber);
                   managerProvider.salesMenForRouteSelect(routeNumber);
                   managerProvider.driverForRouteSelect(routeNumber);
-                  managerProvider.getTodaysOverViewCountsOnly(routeNumber,DateTime.now());
 
                   callNext(
                     RouteDetailsScreen(

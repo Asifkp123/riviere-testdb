@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
+import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/modalClass.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
@@ -19,6 +20,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   List<bool> isSubmitButtonClickedList = List.filled(5, false);
 
 
+  String dsrClearanceTabHome = "Pending";
+  void updateDsrClearanceHome(String item) {
+    dsrClearanceTabHome = item;
+    notifyListeners();
+  }
 
   int _facilityQuantity = 0;
 
@@ -585,8 +591,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
-    fetchTodayOverView(regionId,startDate,endDate);
-     fetchPetBottlesOverview(regionId);
+   await fetchTodayOverView(regionId,startDate,endDate);
+     await fetchPetBottlesOverview(regionId);
     notifyListeners();
   }
 
@@ -985,6 +991,115 @@ notifyListeners();
       notifyListeners();
     }
   }
+
+List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
+List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
+
+  String dsrClearReqToDate="";
+  dsrClearReqTodDate(DateTime date){
+    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String selectedDsrClearanceRoute="";
+
+  setDsrClearanceRoute(String route){
+    selectedDsrClearanceRoute=route;
+    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    notifyListeners();
+  }
+  dsrClearReqControllers(){
+    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDateTime=null;
+    selectedDsrClearanceRoute="All";
+    notifyListeners();
+  }
+  String dsrClearReqFromDate="";
+  DateTime? dsrClearReqFromDateTime=DateTime.now();
+  setDsrClearReqFromDate(DateTime date){
+    dsrClearReqToDate="";
+    dsrClearReqFromDateTime=date;
+    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+fetchDsrClearanceRequests(DateTime startDate,DateTime endDate,String status,String regionId,String routeNumber) async {
+  dsrClearanceRequestsList.clear();
+  filterDsrClearanceRequestsList.clear();
+  final querySnapshot;
+  if(routeNumber=="All"){
+    querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('STATUS', isEqualTo: status)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+  }else{
+     querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo:routeNumber)
+        .where('STATUS', isEqualTo: status)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+  }
+
+  if(querySnapshot.docs.isNotEmpty){
+    dsrClearanceRequestsList.clear();
+    for(var element in querySnapshot.docs){
+      Map<dynamic,dynamic>map=element.data();
+      final addedDate = (map['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+      dsrClearanceRequestsList.add(DsrClearanceRequestsModelForSM(
+        element.id,
+        map["CUSTOMER_CATEGORY"]??"",
+        map["SALES_EXECUTIVE_REMARK"]??"",
+        map["MANAGER_REMARK_ADDED_STATUS"]??"",
+        map["MANAGER_REMARK"]??"",
+        map["BUILDING_NAME"]??"",
+        map["BUILDING_ID"]??"",
+        map["BUILDING_NUMBER"]??"",
+        map["FLOOR"]??"",
+        map["ROOM_NUMBER"]??"",
+        map["REGION"]??"",
+        map["REGION_ID"]??"",
+        map["ROUTE_NUMBER"]??"",
+        map["DSR_BOTTLES"]??0,
+        map["CUSTOMER_PRICE"]??0,
+        map["CUSTOMER_ID"]??'',
+        map["CUSTOMER_NAME"]??'',
+        map["CUSTOMER_PHONE"]??'',
+        addedDate,
+        map["WHATSAPP_NUMBER"]??"",
+        map["DELIVERY_DAY"]??"",
+        map["EMAIL_ID"]??"",
+        map["LOCATION"]??"",
+        map["STREET_NAME"]??"",
+        map["MAIN_ROAD"]??"",
+        map["STATUS"]??"",
+      ));
+
+    }
+    notifyListeners();
+
+  }
+    
+}
+
+  TextEditingController dsrClearanceRemarkForSMCt = TextEditingController();
+
+addDSRClearanceRemarkForSm(String docId){
+  dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].managerRemarkStatus="YES";
+  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"MANAGER_REMARK":dsrClearanceRemarkForSMCt.text,"MANAGER_REMARK_ADDED_STATUS":"YES"},SetOptions(merge: true));
+notifyListeners();
+}
+
+sendDsrClearanceRequestFromSM(String docId){
+
+  dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].status="REQUESTED";
+  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED",},SetOptions(merge: true));
+  dsrClearanceRequestsList.removeWhere((element) => element.docId==docId,);
+  notifyListeners();
+
+}
 
 
 }

@@ -209,6 +209,7 @@ import 'package:riviere/Modules/Sales%20Executive/inhand_products_for_executive.
 import 'package:riviere/Modules/Sales%20Executive/phoneOrder_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -236,7 +237,7 @@ class CustomerInactive_Screen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
-        builder: (context, sePro, salesExPro,child) {
+        builder: (context58, sePro, salesExPro,child) {
       return Column(
         children: [
           Padding(
@@ -335,7 +336,8 @@ class CustomerInactive_Screen extends StatelessWidget {
                           salesExPro.clearPickUpControllers();
                           salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                             if (customerDetailsModel != null) {
-                              callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                              // callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                              callNext(InActiveCustomerDetailScreen(data: customerDetailsModel), context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(content: Text('Customer details not found'))

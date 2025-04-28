@@ -484,7 +484,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             Consumer<MainProvider>(builder: (context56, value, child) {
               return  value.currentTabHome == 'Follow-Up'?
                FollowUpHomeScreen_salesExecutive(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,):
-                     EnquiryHomeScreen_salesExecutive(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,);
+                EnquiryHomeScreen_salesExecutive(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,);
+
                 // value.currentTabHome == 'Enquiries'
                 //   ? EnquiryHomeScreen_salesExecutive()
                 //   : value.currentTabHome == 'Sales'

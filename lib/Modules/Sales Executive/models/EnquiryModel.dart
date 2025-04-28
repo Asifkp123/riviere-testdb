@@ -35,8 +35,8 @@ class EnquiryModel {
   String road;
   String salesman;
   String salesexecutive;
-  String customerlat;
-  String customerlong;
+  double customerLat;
+  double customerLong;
 
 
 
@@ -70,8 +70,8 @@ class EnquiryModel {
       this.road,
       this.salesman,
       this.salesexecutive,
-      this.customerlat,
-      this.customerlong,
+      this.customerLat,
+      this.customerLong,
       );
 
   // Dummy Data Constructor
@@ -107,11 +107,23 @@ class EnquiryModel {
       "hgggggg",
       "testtt",
       "tesdd1",
-      '2.43333333',
-      '3.555555'
+        2.43333333,
+        3.555555
     );
   }
+
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
+
+    double safeParseDouble(String? value) {
+      if (value == null || value.isEmpty) {
+        return 0.0;
+      }
+      try {
+        return double.parse(value);
+      } catch (e) {
+        return 0.0;
+      }
+    }
     return EnquiryModel(
       order.phoneOrderId,           // enquiryId
       order.customerCategory,       // customerCategory
@@ -142,8 +154,9 @@ class EnquiryModel {
       order.road,
       order.salesman,
       order.salesexecutive,// followUpDate
-      order.customerlat,// followUpDate
-      order.customerlong// followUpDate
+        safeParseDouble(order.customerlat),  // Safely parse latitude
+        safeParseDouble(order.customerlong)  // Safely parse longitude
+
     );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
@@ -176,10 +189,46 @@ class EnquiryModel {
         order.road,
         order.salesman,
         order.salesexecutive,
-      order.customerlat,// followUpDate
-      order.customerlong// followUpDate
+     double.parse(order.customerlat),// followUpDate
+      double.parse(order.customerlong)// followUpDate
     );
   }
+
+  factory EnquiryModel.fromDSRClearanceRequestModel(DsrClearanceRequestsModelForSM order) {
+    return EnquiryModel(
+      order.docId,           // enquiryId
+      order.customerCategory,       // customerCategory
+      order.buildingName,           // buildingName
+      order.buildingId,           // buildingName
+      order.customerName,           // customerName
+      order.customerPhone,          // customerPhone
+      order.customerId,             // customerId
+      order.routeNumber,                  // route
+      order.buildingNumber,         // buildingNumber
+      '',              // dndStatus
+      "NO",                         // recentlyAdded (default)
+      '',             // vacationStatus (default)
+      "",                      // enquiryStatus (default)
+      "",                 // followUpStatus (default)
+      order.roomNumber,             // roomNumber
+      order.floor,                  // floor
+     order.dsrBottle.toInt(),       // requiredBottles
+     order.dsrBottle.toInt(),       // requiredBottles
+      order.customerPrice,                          // customerPrice (default, adjust if needed)
+      order.addedDate,            // enquiryDate
+    DateTime.now().add(const Duration(days: 7)), order.whatsappNumber,
+        order.serviceDay,
+        order.email,
+        order.location,
+        order.street,
+        order.road,
+        '',
+       '',
+     0,// followUpDate
+      0// followUpDate
+    );
+  }
+
   factory EnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
     return EnquiryModel(
       '',                         // enquiryId (if not available, leave as empty string)
@@ -211,8 +260,8 @@ class EnquiryModel {
         order.customerMainRoad??"",
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
-        order.customerLatitude?.toString() ?? "", // followUpDate
-        order.customerLongitude?.toString() ?? "",
+        order.customerLatitude??0, // followUpDate
+        order.customerLongitude??0,
     );
   }
 
@@ -260,7 +309,7 @@ class EnquiryModel {
       return EnquiryModel(
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
-        "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "", "", "", "", 0, 0,
       );
        // <‑‑ make the factory nullable!
     }

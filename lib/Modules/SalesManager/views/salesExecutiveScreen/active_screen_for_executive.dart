@@ -47,7 +47,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                     status: item.staffId,
                       staffLatitude:item.stafflatitude,
                       staffLongitude:item.stafflongitude,
-                    staffRegion: item.staffRegion,
+                    staffRegion: item.staffRegion,staffRegionId: item.staffRegionId,
                   ), context);
                 },
                 child: Container(

@@ -12,7 +12,6 @@ import 'controller/authProviderForSE.dart';
 
 class SplashScreenForSE extends StatefulWidget {
   const SplashScreenForSE({super.key});
-
   @override
   _SplashScreenForSEState createState() => _SplashScreenForSEState();
 }
@@ -21,6 +20,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
+    // prefs.clear();
   }
 
   @override

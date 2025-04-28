@@ -15,7 +15,8 @@ import '../../../Salesman/views/salesReportScreen.dart/views/product_wise_sale_s
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
-  ProductWiseSalesReportScreenForSalesManager({super.key});
+  String regionId;
+  ProductWiseSalesReportScreenForSalesManager({super.key,required this.regionId});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -56,7 +57,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     smMainPro.setSalesReportFromDate(selectedDate);
-                                    smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: firstDate, endDate: endDate);
+                                    smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
                                   },
                                 );
                               },
@@ -101,7 +102,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       if (!selectedDate.isBefore(smMainPro.salesReportFromDateTime!)) {
                                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                         smMainPro.setSalesReportToDate(selectedDate);
-                                        smMainPro.fetchProductSalesReportForSm(regionId: '1743744545116000', startDate: smMainPro.salesReportFromDateTime!, endDate: endDate);
+                                        smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: smMainPro.salesReportFromDateTime!, endDate: endDate);
                                       }else{
                                         showSnackbar(context,"Please select a To Date that is after the From Date");
                                       }

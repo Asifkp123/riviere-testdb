@@ -289,13 +289,23 @@ class SalesManProvider extends ChangeNotifier{
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
+      bool inactive = isCustomerInactive(customerData.lastServiceDate!);
+      if(inactive){
+       await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
+      }
     }
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(cancelMapForCustomerCare,SetOptions(merge: true));
 
 notifyListeners();
   }
+   bool isCustomerInactive(DateTime lastServiceDate) {
+     final currentDate = DateTime.now();
+     final difference = currentDate.difference(lastServiceDate).inDays;
+     return difference > 28; // More than 4 weeks
+   }
 
-  bool isBuildingLoad = false;
+
+   bool isBuildingLoad = false;
   int buildingCustomersCount=0;
   Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate) async {
     buildingCustomersCount=0;
@@ -488,6 +498,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   TextEditingController searchController = TextEditingController();
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
     print("jnfjffnfnjfnfjfnfjn : "+route);
+    print("regionId : "+regionId);
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
@@ -1067,7 +1078,8 @@ fetchPhoneOrdersForSalesMan(String routeNumber,String orderStatus) async {
         map["STREET_NAME"]??"",
         map["MAIN_ROAD"]??"",
         map["ADDED_BY_NAME"]??"",
-        "", map["LATITUDE"]??"",
+        "",
+        map["LATITUDE"]??"",
         map["LONGITUDE"]??"",
       ));
     }
