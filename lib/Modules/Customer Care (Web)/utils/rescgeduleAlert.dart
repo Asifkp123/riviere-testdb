@@ -8,8 +8,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/fontWeights.dart';
 
 class Reschedule_ShowDialog extends StatefulWidget {
-  String docID;
-   Reschedule_ShowDialog({super.key,required this.docID});
+  String docID, date;
+  int index;
+  Reschedule_ShowDialog({super.key, required this.docID, required this.date,required this.index});
 
   @override
   State<Reschedule_ShowDialog> createState() => _Reschedule_ShowDialogState();
@@ -22,8 +23,14 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
   @override
   void initState() {
     super.initState();
-    // Set initial date (e.g., current date or from the log)
-    _dateController.text = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    // Parse the string date to DateTime and format it
+    try {
+      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(widget.date);
+      _dateController.text = DateFormat('dd-MM-yyyy').format(parsedDate);
+    } catch (e) {
+      // Fallback to current date if parsing fails
+      _dateController.text = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    }
   }
 
   @override
@@ -53,7 +60,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
     var width = MediaQuery.of(context).size.width;
 
     return Consumer<ActivityLogsProvider>(
-      builder: (context,value1,child) {
+      builder: (context, value1, child) {
         return Dialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
@@ -143,7 +150,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
                     SizedBox(width: 10),
                     ElevatedButton(
                       onPressed: () {
-                        value1.rescheduleOrder(widget.docID,_dateController.text, _messageController.text,c,);
+                        value1.rescheduleOrder(widget.docID, _dateController.text, _messageController.text, context,widget.index);
                         // Implement reschedule logic here
                       },
                       style: ElevatedButton.styleFrom(
@@ -165,7 +172,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
             ),
           ),
         );
-      }
+      },
     );
   }
 }

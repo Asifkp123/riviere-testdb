@@ -69,7 +69,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
               return value12.selectedOtherCallImage != null
                   ? GestureDetector(
                 onTap: () {
-                  value12.pickTicketImage(context,"othercall","");
+                  value12.pickTicketImage(context,"othercall","",0);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -87,7 +87,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
               )
                   : InkWell(
                 onTap: () {
-                  value12.pickTicketImage(context,"othercall","");
+                  value12.pickTicketImage(context,"othercall","",0);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -185,7 +185,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 ),
               ),
               Consumer<CustomerCareWebMainProvider>(
-                builder: (context,value19,child) {
+                builder: (context1,value19,child) {
                   return value19.isOtherCallLoad
                       ? const CircularProgressIndicator()
                       : GestureDetector(
@@ -196,6 +196,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                               customerId: cusId,
                               remark: value19.remarkForCallOtherCT.text,
                               customerMessage: value19.customerMessageForCallOtherCT.text,
+      context: context
                             );
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(

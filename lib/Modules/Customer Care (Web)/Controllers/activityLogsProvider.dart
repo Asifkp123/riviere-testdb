@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -180,6 +182,21 @@ class ActivityLogsProvider with ChangeNotifier {
       setFromDate(picked);
     }
   }
+  List<String> months = [
+    "Select Month",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ];
   Future<void> selectCusToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -377,7 +394,7 @@ String selectedCustomerRegion="";
 
     try {
       // Base query for the collection
-      Query<Map<String, dynamic>> collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS");
+      Query<Map<String, dynamic>> collectionRef = db.collection("CUSTOMER_LOGS");
 
   if (callType != "") {
    collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
@@ -443,7 +460,6 @@ String selectedCustomerRegion="";
         activityLogsPages.clear();
         activityLogsList.clear();
         filteractivityLogsList.clear();
-        ThreeitemfilteractivityLogsList.clear();
         activityLogsPages = [value1.docs];
         activityLogsCurrentPageIndex = 1;
         activityLogsLastDocument = value1.docs.last;
@@ -451,7 +467,7 @@ String selectedCustomerRegion="";
       } else {
         activityLogsList.clear();
         filteractivityLogsList.clear();
-        ThreeitemfilteractivityLogsList.clear();
+
 
         print("No documents found with the applied filters");
       }
@@ -507,7 +523,7 @@ String selectedCustomerRegion="";
     try {
       // Use startAfterDocument to ensure we get the next set of documents
       dynamic query = db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: callType)
           .orderBy("CREATED_AT", descending: true)
           .startAfterDocument(activityLogsLastDocument!)
@@ -781,6 +797,9 @@ String selectedCustomerRegion="";
       String subIssue = map["SUB_ISSUE"]?.toString() ?? "-";
       String subDetaiIssue = map["SUB_DETAILS_ISSUE"]?.toString() ?? "-";
       String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
+      String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+      String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+
 
       // Add to activityLogsList
       activityLogsList.add(ActivityModel(
@@ -792,7 +811,7 @@ String selectedCustomerRegion="";
         map["CUSTOMER_ID"]?.toString() ?? "-",
         map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
         map["NAME"]?.toString() ?? "-",
-        map["PHONE"]?.toString() ?? "-",
+          map["CUSTOMER_PHONE_NUMBERS"],
         map["REGION"]?.toString() ?? "-",
         map["ROUTE"]?.toString() ?? "-",
         formattedDate,
@@ -850,7 +869,11 @@ String selectedCustomerRegion="";
         subIssue,
         subDetaiIssue,
         mainIssue,
-          createdAtDateTime
+          createdAtDateTime,
+          phoneOrderStatus,
+          phoneOrderPaymentStatus,
+        map["CUSTOMER_PHONE"],
+
       ));
 
       print("Processed document: ${map["CUSTOMER_ID"] ?? "Unknown"}");
@@ -858,9 +881,6 @@ String selectedCustomerRegion="";
 
     filteractivityLogsList = List.from(activityLogsList);
 
-    ThreeitemfilteractivityLogsList = filteractivityLogsList.length >= 3
-        ? filteractivityLogsList.sublist(filteractivityLogsList.length - 3)
-        : List.from(filteractivityLogsList);
     //
     // print(ThreeitemfilteractivityLogsList.length.toString()+"1111111111111111111111");
     notifyListeners();
@@ -868,6 +888,30 @@ String selectedCustomerRegion="";
 
 
 
+
+  Future<void> cancelPhoneOrderByCustomerCare(String docID,int index,BuildContext context) async {
+    HashMap<String, Object> phoneOrderMap = HashMap();
+
+
+    final prefs = await SharedPreferences.getInstance();
+    String agentID = prefs.getString('id') ?? 'Unknown';
+    String agentName = prefs.getString('user_name') ?? 'Unknown';
+    String? agentDesignation = prefs.getString('Designation');
+
+    phoneOrderMap["CANCELLED_BY_ID"]=agentID;
+    phoneOrderMap["CANCELLED_BY_NAME"]=agentName;
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=agentDesignation!;
+    phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
+    phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
+    phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+
+    ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "CANCELLED" ;
+    db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+
+    finish(context);
+notifyListeners();
+
+  }
   void resetActivityLogsFilters() {
     print("======= RESETTING FILTERS =======");
 
@@ -908,17 +952,17 @@ String selectedCustomerRegion="";
   }
 
   // Reschedule order in Firestore
-  Future<void> rescheduleOrder(String logId, String newDate, String message,BuildContext context) async {
+  Future<void> rescheduleOrder(String logId, String newDate, String message,BuildContext context,int index) async {
     try {
-      await db
-          .collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId)
+       db
+          .collection('CUSTOMER_LOGS').doc(logId)
           .set({
         'DELIVERY_DATE': newDate,
         'CUSTOMER_MESSAGE': message,
         // 'customerStatus': 'Rescheduled',
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-
+        ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {
@@ -931,7 +975,7 @@ String selectedCustomerRegion="";
   Future<void> cancelOrder(String logId, String reason, String message) async {
     try {
       await db
-          .collection('CUSTOMER_CARE_PENDING_TASKS') // Adjust collection name as per your schema
+          .collection('CUSTOMER_LOGS') // Adjust collection name as per your schema
           .doc(logId)
           .set({
         'CUSTOMER_STATUS': 'CANCELLED',
@@ -1351,5 +1395,38 @@ String selectedCustomerRegion="";
       notifyListeners();
     }
   }
+
+
+  Future<void> fetchLastThreeActivityLogs(String userID) async {
+    print("fetch staRTT");
+    try {
+      // Query the CUSTOMER_LOGS collection
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMER_LOGS')
+          .where('CUSTOMER_ID', isEqualTo: userID)
+          .orderBy('CREATED_AT', descending: true)
+          .limit(3)
+          .get();
+
+      // Convert documents to ActivityModel objects and update the list
+      ThreeitemfilteractivityLogsList = querySnapshot.docs
+          .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      // Notify listeners if this is part of a ChangeNotifier
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching last three activity logs: $e');
+      ThreeitemfilteractivityLogsList = [];
+      notifyListeners();
+    }
+    print("fetch ENDED");
+
+    notifyListeners();
+
+  }
+
+
+
 
 }

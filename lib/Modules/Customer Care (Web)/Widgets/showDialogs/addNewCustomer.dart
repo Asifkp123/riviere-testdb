@@ -2490,10 +2490,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           onPressed: () {
                                             if (_formKey.currentState!
                                                 .validate()) {
+                                              log.addNewCustomerForCC(context);
+
                                               // Handle form submission
                                             }
                                             print("Clicked submit");
-                                            log.addNewCustomerForCC(context);
                                           }),
                                     ),
                                   ],

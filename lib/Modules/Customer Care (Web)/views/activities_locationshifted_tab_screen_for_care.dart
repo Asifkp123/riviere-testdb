@@ -1064,7 +1064,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                           print("dddddd-----------+${activity.customerId}");
 
                                                           tval.isEditing = true;
-                                                          var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                          var customers = await tval.fetchCustomerDetails(activity.customerMainPhoneNumber);
                                                           if (customers != null && tval.customerDetails != null) {
                                                             String? region = customers.first['REGION']; // Use first customer's region
                                                             String? cusID = customers.first['CUSTOMER_ID'];

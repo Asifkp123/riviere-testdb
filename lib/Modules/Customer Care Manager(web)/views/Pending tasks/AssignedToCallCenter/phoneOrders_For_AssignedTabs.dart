@@ -1086,7 +1086,7 @@ onTap: () async {
 value2.updatePhoneOrder(activity);
 value3.selectedCustomerRegion = activity.customerRegion;
 value3.selectedCustomerID = activity.customerId;
-var customers = await value2.fetchCustomerDetails(activity.customerPhoneNumber);
+var customers = await value2.fetchCustomerDetails(activity.customerMainPhoneNumber);
 callNext(
 PhoneOrderPage_CustomerCareWeb(
 region: activity.customerRegion,
@@ -1215,7 +1215,7 @@ activity.createdAt,
 activity.customerId,
 activity.customerMessage,
 activity.customerName,
-activity.customerPhoneNumber,
+activity.customerMainPhoneNumber,
 activity.customerRegion,
 activity.customerRoute,
 activity.date,

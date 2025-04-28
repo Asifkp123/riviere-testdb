@@ -5,159 +5,556 @@ import 'package:riviere/Models/newProductModel.dart';
 import 'modals.dart';
 
 
-  class ActivityModel{
-    int sl;
-    String id;
-    String callType;
-    String complaintBrief;
-    String createdAt;
-    String customerId;
-    String customerMessage;
-    String customerName;
-    String customerPhoneNumber;
-    String customerRegion;
-    String customerRoute;
-    String date;
-    String forwardedById;
-    String agentName;
-    String issue;
-    String role;
-    String time;
-    String customerBuildingName;
-    String customerCategory;
-    String customerDeliveryDay;
-    String customerFloorNo;
-    String customerRoomNo;
-    String vacationFromDate;
-    String vacationToDate;
-    String assignedTo;
-    String deliveryDay;
-    String dsrShift;
-    String landMark;
-    String shiftedDate;
-    String shiftedBuildingName;
-    String shiftedBuildingNumber;
-    String shiftedFloor;
-    String shiftedLandmark;
-    String shiftedRoomNo;
-    String shiftedStreet;
-    String shiftedRegion;
-    String shiftedRoute;
-    String dsrBottles;
-    //new customer
-    String location;
-    String streetName;
-    String mainRoad;
-    String fiveGallon;
-    String minidispenser;
-    String bottleRack;
-    String hotcoolDispenser;
-    String deliveryDate;
-    String customerStatus;
-    String customerNextDeliveryDate;
-    Uint8List? photo;
-    String paymentType;
-    int requiredBottles;
-  
-    String newRegion;
-    String newRoute;
-    String newCustomerCategory;
-    String newBuildingName;
-    String newCustomerName;
-    List<SelectedProduct> productModel;
-    bool urgentOrder;
-    String phoneOrderDeliveryDate;
-    String calledStatus;
-    String calledBy;
-    String calledDate;
-    String calledTime;
-  
-    String subIssue;
-    String subDetailIssue;
-    String mainIssue;
-    DateTime createdDateTime;
+  // class ActivityModel{
+  //   int sl;
+  //   String id;
+  //   String callType;
+  //   String complaintBrief;
+  //   String createdAt;
+  //   String customerId;
+  //   String customerMessage;
+  //   String customerName;
+  //   String customerPhoneNumber;
+  //   String customerRegion;
+  //   String customerRoute;
+  //   String date;
+  //   String forwardedById;
+  //   String agentName;
+  //   String issue;
+  //   String role;
+  //   String time;
+  //   String customerBuildingName;
+  //   String customerCategory;
+  //   String customerDeliveryDay;
+  //   String customerFloorNo;
+  //   String customerRoomNo;
+  //   String vacationFromDate;
+  //   String vacationToDate;
+  //   String assignedTo;
+  //   String deliveryDay;
+  //   String dsrShift;
+  //   String landMark;
+  //   String shiftedDate;
+  //   String shiftedBuildingName;
+  //   String shiftedBuildingNumber;
+  //   String shiftedFloor;
+  //   String shiftedLandmark;
+  //   String shiftedRoomNo;
+  //   String shiftedStreet;
+  //   String shiftedRegion;
+  //   String shiftedRoute;
+  //   String dsrBottles;
+  //   //new customer
+  //   String location;
+  //   String streetName;
+  //   String mainRoad;
+  //   String fiveGallon;
+  //   String minidispenser;
+  //   String bottleRack;
+  //   String hotcoolDispenser;
+  //   String deliveryDate;
+  //   String customerStatus;
+  //   String customerNextDeliveryDate;
+  //   Uint8List? photo;
+  //   String paymentType;
+  //   int requiredBottles;
+  //
+  //   String newRegion;
+  //   String newRoute;
+  //   String newCustomerCategory;
+  //   String newBuildingName;
+  //   String newCustomerName;
+  //   List<SelectedProduct> productModel;
+  //   bool urgentOrder;
+  //   String phoneOrderDeliveryDate;
+  //   String calledStatus;
+  //   String calledBy;
+  //   String calledDate;
+  //   String calledTime;
+  //
+  //   String subIssue;
+  //   String subDetailIssue;
+  //   String mainIssue;
+  //   DateTime createdDateTime;
+  //   String phoneOrderDeliveryStatus;
+  //   String phoneOrderTransactionStatus;
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //   // String image;
+  //   ActivityModel(
+  //       this.sl,
+  //       this.id,
+  //       this.callType,
+  //       this.complaintBrief,
+  //       this.createdAt,
+  //       this.customerId,
+  //       this.customerMessage,
+  //       this.customerName,
+  //       this.customerPhoneNumber,
+  //       this.customerRegion,
+  //       this.customerRoute,
+  //       this.date,
+  //       this.forwardedById,
+  //       this.agentName,
+  //       this.issue,
+  //       this.role,
+  //       this.time,
+  //       this.customerBuildingName,
+  //       this.customerCategory,
+  //       this.customerDeliveryDay,
+  //       this.customerFloorNo,
+  //       this.customerRoomNo,
+  //       this.vacationFromDate,
+  //       this.vacationToDate,
+  //       this.assignedTo,
+  //       this.deliveryDay,
+  //       this.dsrShift,
+  //       this.landMark,
+  //       this.shiftedDate,
+  //       this.shiftedBuildingName,
+  //       this.shiftedBuildingNumber,
+  //       this.shiftedFloor,
+  //       this.shiftedLandmark,
+  //       this.shiftedRoomNo,
+  //       this.shiftedStreet,
+  //       this.shiftedRegion,
+  //       this.shiftedRoute,
+  //       this.dsrBottles,
+  //
+  //       this.location,
+  //       this.streetName,
+  //       this.mainRoad,
+  //       this.fiveGallon,
+  //       this.minidispenser,
+  //       this.bottleRack,
+  //       this.hotcoolDispenser,
+  //       this.deliveryDate,
+  //       this.customerStatus,
+  //       this.customerNextDeliveryDate,
+  //       this.photo,
+  //       this.paymentType,
+  //       this.requiredBottles,
+  //       this.newRegion,
+  //       this.newRoute,
+  //       this.newCustomerCategory,
+  //       this.newBuildingName,
+  //       this.newCustomerName,
+  //       this.productModel,
+  //       this.urgentOrder,
+  //       this.phoneOrderDeliveryDate,
+  //       this.calledStatus,
+  //       this.calledBy,
+  //       this.calledDate,
+  //       this.calledTime,
+  //       this.subIssue,
+  //       this.subDetailIssue,
+  //       this.mainIssue,
+  //       this.createdDateTime,
+  //       this.phoneOrderDeliveryStatus,
+  //       this.phoneOrderTransactionStatus,
+  //
+  //
+  //       );
+  //
+  // }
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
+import 'dart:typed_data';
 
-  
-  
-  
-  
-  
-    // String image;
-    ActivityModel(
-        this.sl,
-        this.id,
-        this.callType,
-        this.complaintBrief,
-        this.createdAt,
-        this.customerId,
-        this.customerMessage,
-        this.customerName,
-        this.customerPhoneNumber,
-        this.customerRegion,
-        this.customerRoute,
-        this.date,
-        this.forwardedById,
-        this.agentName,
-        this.issue,
-        this.role,
-        this.time,
-        this.customerBuildingName,
-        this.customerCategory,
-        this.customerDeliveryDay,
-        this.customerFloorNo,
-        this.customerRoomNo,
-        this.vacationFromDate,
-        this.vacationToDate,
-        this.assignedTo,
-        this.deliveryDay,
-        this.dsrShift,
-        this.landMark,
-        this.shiftedDate,
-        this.shiftedBuildingName,
-        this.shiftedBuildingNumber,
-        this.shiftedFloor,
-        this.shiftedLandmark,
-        this.shiftedRoomNo,
-        this.shiftedStreet,
-        this.shiftedRegion,
-        this.shiftedRoute,
-        this.dsrBottles,
-  
-        this.location,
-        this.streetName,
-        this.mainRoad,
-        this.fiveGallon,
-        this.minidispenser,
-        this.bottleRack,
-        this.hotcoolDispenser,
-        this.deliveryDate,
-        this.customerStatus,
-        this.customerNextDeliveryDate,
-        this.photo,
-        this.paymentType,
-        this.requiredBottles,
-        this.newRegion,
-        this.newRoute,
-        this.newCustomerCategory,
-        this.newBuildingName,
-        this.newCustomerName,
-        this.productModel,
-        this.urgentOrder,
-        this.phoneOrderDeliveryDate,
-        this.calledStatus,
-        this.calledBy,
-        this.calledDate,
-        this.calledTime,
-        this.subIssue,
-        this.subDetailIssue,
-        this.mainIssue,
-        this.createdDateTime,
+class ActivityModel {
+   int sl;
+   String id;
+   String callType;
+   String complaintBrief;
+   String createdAt;
+   String customerId;
+   String customerMessage;
+   String customerName;
+     List<dynamic> customerPhoneNumber;
+   String customerRegion;
+   String customerRoute;
+   String date;
+   String forwardedById;
+   String agentName;
+   String issue;
+   String role;
+   String time;
+   String customerBuildingName;
+   String customerCategory;
+   String customerDeliveryDay;
+   String customerFloorNo;
+   String customerRoomNo;
+   String vacationFromDate;
+   String vacationToDate;
+   String assignedTo;
+   String deliveryDay;
+   String dsrShift;
+   String landMark;
+   String shiftedDate;
+   String shiftedBuildingName;
+   String shiftedBuildingNumber;
+   String shiftedFloor;
+   String shiftedLandmark;
+   String shiftedRoomNo;
+   String shiftedStreet;
+   String shiftedRegion;
+   String shiftedRoute;
+   String dsrBottles;
+   String location;
+   String streetName;
+   String mainRoad;
+   String fiveGallon;
+   String minidispenser;
+   String bottleRack;
+   String hotcoolDispenser;
+   String deliveryDate;
+   String customerStatus;
+   String customerNextDeliveryDate;
+   Uint8List? photo;
+   String paymentType;
+   int requiredBottles;
+   String newRegion;
+   String newRoute;
+   String newCustomerCategory;
+   String newBuildingName;
+   String newCustomerName;
+   List<SelectedProduct> productModel;
+   bool urgentOrder;
+   String phoneOrderDeliveryDate;
+   String calledStatus;
+   String calledBy;
+   String calledDate;
+   String calledTime;
+   String subIssue;
+   String subDetailIssue;
+   String mainIssue;
+   DateTime createdDateTime;
+   String phoneOrderDeliveryStatus;
+   String phoneOrderTransactionStatus;
+   String customerMainPhoneNumber;
 
-  
-        );
-  
+  ActivityModel(
+      this.sl,
+      this.id,
+      this.callType,
+      this.complaintBrief,
+      this.createdAt,
+      this.customerId,
+      this.customerMessage,
+      this.customerName,
+      this.customerPhoneNumber,
+      this.customerRegion,
+      this.customerRoute,
+      this.date,
+      this.forwardedById,
+      this.agentName,
+      this.issue,
+      this.role,
+      this.time,
+      this.customerBuildingName,
+      this.customerCategory,
+      this.customerDeliveryDay,
+      this.customerFloorNo,
+      this.customerRoomNo,
+      this.vacationFromDate,
+      this.vacationToDate,
+      this.assignedTo,
+      this.deliveryDay,
+      this.dsrShift,
+      this.landMark,
+      this.shiftedDate,
+      this.shiftedBuildingName,
+      this.shiftedBuildingNumber,
+      this.shiftedFloor,
+      this.shiftedLandmark,
+      this.shiftedRoomNo,
+      this.shiftedStreet,
+      this.shiftedRegion,
+      this.shiftedRoute,
+      this.dsrBottles,
+      this.location,
+      this.streetName,
+      this.mainRoad,
+      this.fiveGallon,
+      this.minidispenser,
+      this.bottleRack,
+      this.hotcoolDispenser,
+      this.deliveryDate,
+      this.customerStatus,
+      this.customerNextDeliveryDate,
+      this.photo,
+      this.paymentType,
+      this.requiredBottles,
+      this.newRegion,
+      this.newRoute,
+      this.newCustomerCategory,
+      this.newBuildingName,
+      this.newCustomerName,
+      this.productModel,
+      this.urgentOrder,
+      this.phoneOrderDeliveryDate,
+      this.calledStatus,
+      this.calledBy,
+      this.calledDate,
+      this.calledTime,
+      this.subIssue,
+      this.subDetailIssue,
+      this.mainIssue,
+      this.createdDateTime,
+      this.phoneOrderDeliveryStatus,
+      this.phoneOrderTransactionStatus,
+      this.customerMainPhoneNumber,
+      );
+
+  factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
+    // Handle CREATED_AT
+    String createdAt = "-";
+    DateTime createdAtDateTime = DateTime.now();
+    if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+      createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+      createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+    }
+
+    // Handle TIME
+    String formattedTime = "-";
+    if (map["TIME"] != null && map["TIME"] is String) {
+      try {
+        DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+        formattedTime = DateFormat('hh:mm a').format(parsedTime);
+      } catch (e) {
+        formattedTime = map["TIME"];
+      }
+    }
+
+    // Handle DATE
+    String formattedDate = "-";
+    if (map["DATE"] != null) {
+      if (map["DATE"] is Timestamp) {
+        formattedDate = DateFormat('dd-MM-yyyy').format((map["DATE"] as Timestamp).toDate());
+      } else if (map["DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["DATE"]);
+          formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          formattedDate = map["DATE"];
+        }
+      }
+    }
+
+    // Handle VACATION_FROM
+    String formattedVacationFromDate = "-";
+    if (map["VACATION_FROM"] != null) {
+      if (map["VACATION_FROM"] is Timestamp) {
+        formattedVacationFromDate =
+            DateFormat('dd-MM-yyyy').format((map["VACATION_FROM"] as Timestamp).toDate());
+      } else if (map["VACATION_FROM"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
+          formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          formattedVacationFromDate = map["VACATION_FROM"];
+        }
+      }
+    }
+
+    // Handle VACATION_TO
+    String formattedVacationToDate = "-";
+    if (map["VACATION_TO"] != null) {
+      if (map["VACATION_TO"] is Timestamp) {
+        formattedVacationToDate =
+            DateFormat('dd-MM-yyyy').format((map["VACATION_TO"] as Timestamp).toDate());
+      } else if (map["VACATION_TO"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+          formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          formattedVacationToDate = map["VACATION_TO"];
+        }
+      }
+    }
+
+    // Handle SHIFTING_DATE
+    String shiftedDate = "-";
+    if (map["SHIFTING_DATE"] != null) {
+      if (map["SHIFTING_DATE"] is Timestamp) {
+        shiftedDate = DateFormat('dd-MM-yyyy').format((map["SHIFTING_DATE"] as Timestamp).toDate());
+      } else if (map["SHIFTING_DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+          shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          shiftedDate = map["SHIFTING_DATE"];
+        }
+      }
+    }
+
+    // Handle VACATION_NEXT_DELIVERY_DATE
+    String formattedNextDeliveryDate = "-";
+    if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
+      if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
+        formattedNextDeliveryDate = DateFormat('dd-MM-yyyy')
+            .format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+      } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"];
+        }
+      }
+    }
+
+    // Handle FIVE_GALLON_BOTTLE
+    int fiveGallonCount = 0;
+    String callType = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+    if (map.containsKey("FIVE_GALLON_BOTTLE") && map["FIVE_GALLON_BOTTLE"] is Map) {
+      var fiveGallonData = map["FIVE_GALLON_BOTTLE"] as Map;
+      fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"]?.toString() ?? "0") ?? 0;
+    }
+
+    // Handle PRODUCTS
+    int miniDispenserCount = 0;
+    int bottleRack = 0;
+    int hotcoolDispenser = 0;
+    List<SelectedProduct> selectedProductsForCC = [];
+    if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+      Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+      productsMap.forEach((productId, productData) {
+        if (productData is Map) {
+          selectedProductsForCC.add(
+            SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+          );
+          String lowerKey = productId.toString().toLowerCase();
+          int quantity = int.tryParse(productData["QUANTITY"]?.toString() ?? "0") ?? 0;
+          if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
+            miniDispenserCount = quantity;
+          } else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
+            hotcoolDispenser = quantity;
+          } else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
+            bottleRack = quantity;
+          }
+        }
+      });
+    }
+
+    // Handle DELIVERY_DATE
+    String deliveryDate = "-";
+    if (map["DELIVERY_DATE"] != null) {
+      deliveryDate = map["DELIVERY_DATE"]?.toString() ?? "-";
+    }
+
+    // Handle URGENT_ORDER
+    bool isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
+
+    // Handle image
+    Uint8List? imageBytes;
+    if (map["image"] != null) {
+      try {
+        if (map["image"] is Blob) {
+          imageBytes = (map["image"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
+
+    // Handle PHONE_ORDER_DELIVERY_DATE
+    String phoneOrderDeliveryDate = "-";
+    if (map["PHONE_ORDER_DELIVERY_DATE"] != null && map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
+      phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+    }
+
+    // Handle other fields with null safety
+    String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
+    String calledBy = map["CALLED_BY"]?.toString() ?? "-";
+    String calledDate = map["CALLED_DATE"]?.toString() ?? "-";
+    String calledTime = map["CALLED_TIME"]?.toString() ?? "-";
+    String subIssue = map["SUB_ISSUE"]?.toString() ?? "-";
+    String subDetailIssue = map["SUB_DETAILS_ISSUE"]?.toString() ?? "-";
+    String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
+    String phoneOrderDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+    String phoneOrderTransactionStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+
+    return ActivityModel(
+      sl,
+      map["ID"]?.toString() ?? "-",
+      map["CALL_TYPE"]?.toString() ?? "-",
+      map["COMPLAINT_BRIEF"]?.toString() ?? "-",
+      createdAt,
+      map["CUSTOMER_ID"]?.toString() ?? "-",
+      map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
+      map["CUSTOMER_NAME"]?.toString() ?? "-",
+      map["CUSTOMER_PHONE_NUMBERS"],
+      map["REGION"]?.toString() ?? "-",
+      map["ROUTE"]?.toString() ?? "-",
+      formattedDate,
+      map["FORWARDED_BY_ID"]?.toString() ?? "-",
+      map["ADDED_BY_NAME"]?.toString() ?? "-",
+      map["ISSUE"]?.toString() ?? "-",
+      map["ROLE"]?.toString() ?? "-",
+      formattedTime,
+      map["BUILDING_NAME"]?.toString() ?? "-",
+      map["CUSTOMER_CATEGORY"]?.toString() ?? "-",
+      map["DELIVARY_DAY"]?.toString() ?? "-",
+      map["FLOOR"]?.toString() ?? "-",
+      map["ROOM_NUMBER"]?.toString() ?? "-",
+      formattedVacationFromDate,
+      formattedVacationToDate,
+      map["ASSIGNED_TO"]?.toString() ?? "-",
+      map["DELIVERY_DAY"]?.toString() ?? "-",
+      map["DSR_IN_SHIFT"]?.toString() ?? "-",
+      map["LAND_MARK"]?.toString() ?? "-",
+      shiftedDate,
+      map["SHIFTED_BUILDING_NAME"]?.toString() ?? "-",
+      map["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
+      map["SHIFTED_FLOOR"]?.toString() ?? "-",
+      map["SHIFTED_LAND_MARK"]?.toString() ?? "-",
+      map["SHIFTED_ROOM_NUMBER"]?.toString() ?? "-",
+      map["SHIFTED_STREET_NAME"]?.toString() ?? "-",
+      map["SHIFTED_REGION"]?.toString() ?? "-",
+      map["SHIFTED_ROUTE"]?.toString() ?? "-",
+      map["DSR_BOTTLES"]?.toString() ?? "-",
+      map["LOCATION"]?.toString() ?? "-",
+      map["STREET_NAME"]?.toString() ?? "-",
+      map["MAIN_ROAD"]?.toString() ?? "-",
+      fiveGallonCount.toString(),
+      miniDispenserCount.toString(),
+      bottleRack.toString(),
+      hotcoolDispenser.toString(),
+      deliveryDate,
+      map["CUSTOMER_STATUS"]?.toString() ?? "-",
+      formattedNextDeliveryDate,
+      imageBytes,
+      map["PAYMENT_TYPE"]?.toString() ?? "-",
+      map["REQUIRED_BOTTLES"] ?? 0,
+      map["NEW_REGION"]?.toString() ?? "-",
+      map["NEW_ROUTE"]?.toString() ?? "-",
+      map["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
+      map["NEW_BUILDINGNAME"]?.toString() ?? "-",
+      map["NEW_CUSTOMERNAME"]?.toString() ?? "-",
+      selectedProductsForCC,
+      isUrgentOrder,
+      phoneOrderDeliveryDate,
+      calledStatus,
+      calledBy,
+      calledDate,
+      calledTime,
+      subIssue,
+      subDetailIssue,
+      mainIssue,
+      createdAtDateTime,
+      phoneOrderDeliveryStatus,
+      phoneOrderTransactionStatus,
+        map["CUSTOMER_PHONE"]
+
+    );
   }
-
+}
 
 class CustomerModel {
   final String customerCategory;

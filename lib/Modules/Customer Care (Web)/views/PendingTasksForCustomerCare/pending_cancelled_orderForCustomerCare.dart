@@ -547,7 +547,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                   task.customerRoute,
                   task.customerName,
                   task.customerId,
-                  task.customerPhoneNumber,
+                  task.customerMainPhoneNumber,
                   task.customerMessage.isEmpty ? "----------" : task.customerMessage,
                   task.date,
                   task.time,
