@@ -205,7 +205,7 @@ class BuildingTile extends StatelessWidget {
                                           onPressed: () {
                                             if(!building.hasYesStatus){
                                               salesmanPro.collapseAllBuildings();
-                                              callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,), context);
+                                              callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,from:'salesman'), context);
                                             }else{
                                               showSnackbar(context, "Already shared ");
                                             }
