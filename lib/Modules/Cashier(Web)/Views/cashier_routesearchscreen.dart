@@ -99,7 +99,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
               SizedBox(
                 height: height / 18,
               ),
-              SearchSelectWidget(),
+              SearchSelectWidget(regionId: '',),
               SizedBox(
                 height: 15,
               ),

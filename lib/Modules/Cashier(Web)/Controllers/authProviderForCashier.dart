@@ -321,7 +321,7 @@ class AuthProviderForCashier with ChangeNotifier {
       // switch(packageName){
       //  case "com.spine.cashier":
 
-      callNextReplacement(CashierMainHomeScreen(userName: staffName, userId: staffId, userPhone:staffPhone,),context);
+      callNextReplacement(CashierMainHomeScreen(userName: staffName, userId: staffId, userPhone:staffPhone, regionId: staffRegionId,),context);
      // break;
       //   default:
       //     break;

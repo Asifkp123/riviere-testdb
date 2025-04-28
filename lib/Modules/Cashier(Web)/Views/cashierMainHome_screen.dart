@@ -9,8 +9,8 @@ import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
 class CashierMainHomeScreen extends StatelessWidget {
-  String userName,userId,userPhone;
-   CashierMainHomeScreen({super.key,required this.userName,required this.userId,required this.userPhone});
+  String userName,userId,userPhone,regionId;
+   CashierMainHomeScreen({super.key,required this.userName,required this.userId,required this.userPhone,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +101,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                   SizedBox(
                     height: height / 18,
                   ),
-                  SearchSelectWidget(),
+                  SearchSelectWidget(regionId: regionId,),
                   SizedBox(
                     height: 15,
                   ),
