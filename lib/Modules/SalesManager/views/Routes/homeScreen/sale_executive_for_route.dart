@@ -509,12 +509,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () {
+                              print(executive!.staffJobRole+"fffffff");
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
                                          PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
-                                           userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,
+                                           userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole
                                        ),
                                   ));
                             },

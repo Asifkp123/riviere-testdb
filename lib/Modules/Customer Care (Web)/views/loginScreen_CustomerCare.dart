@@ -12,7 +12,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../Cashier(Web)/Views/cashier_searchscreen.dart';
+import '../../Cashier(Web)/Views/cashierMainHome_screen.dart';
 import '../Controllers/home_screen_provider.dart';
 
 class LoginScreen_CustomerCare extends StatelessWidget {

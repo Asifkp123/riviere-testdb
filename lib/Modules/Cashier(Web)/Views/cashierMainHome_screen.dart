@@ -8,8 +8,8 @@ import '../Controllers/casher_controller.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
-class CashierSearchscreen extends StatelessWidget {
-  const CashierSearchscreen({super.key});
+class CashierMainHomeScreen extends StatelessWidget {
+  const CashierMainHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

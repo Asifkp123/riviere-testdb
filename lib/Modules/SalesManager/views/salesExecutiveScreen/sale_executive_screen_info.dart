@@ -624,7 +624,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                             userId: staffId,
                                             userName: staffName,
                                             userDesignation: '',
-                                            userPhone: staffPhoneNumber,
+                                            userPhone: staffPhoneNumber,from: '',
                                           ),
                                         ),
                                       );
@@ -687,7 +687,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT12,
-                        getContentForSelectedCategory(value1.selectedCategoryy),
+                        getContentForSelectedCategory(value1.selectedCategory),
                       ],
                     ),
                   ),

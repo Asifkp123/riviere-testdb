@@ -81,7 +81,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
 
             InkWell(
               onTap: () {
-                callNext(PhoneOrdersScreen(userPhone:addedByPhone ,route: addedRegion, userName: addedByName,userDesignation:'SALESMAN' ,userId:addedById ),context);
+                callNext(PhoneOrdersScreen(userPhone:addedByPhone ,route: addedRegion, userName: addedByName,userDesignation:'SALESMAN' ,userId:addedById,from:'Salesman' ),context);
               },
               child: Stack(
                 children: [
