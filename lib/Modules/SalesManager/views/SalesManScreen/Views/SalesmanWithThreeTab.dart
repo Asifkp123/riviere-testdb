@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_saleman_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CustomeTabbarthree.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
@@ -18,6 +19,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 import 'Customer/CustomersSalesman_salesManager.dart';
@@ -581,8 +583,24 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
               ),
               // sizedBoxHT28,
               sizedBoxHT18,
-              getContentForSelectedCategory(
-                phoneOrderProvider.selectedSalesMenCategory,
+        FutureBuilder<Widget>(
+          future: getContentForSelectedCategory(
+            phoneOrderProvider.selectedSalesMenCategory,
+            addedById,addedRegion,
+            context,
+          ),
+          builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(child: Text('Error: ${snapshot.error}'));
+            } else if (!snapshot.hasData) {
+              return Center(child: Text('No data available.'));
+            } else {
+              return snapshot.data!;  // Return the widget fetched asynchronously
+            }
+          },
+
               ),
               sizedBoxHT35,
             ],
@@ -592,22 +610,60 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String categoryn) {
-    // Condition to display the "Phone Order" button for specific categories
-    bool showPhoneOrderButton =
-        categoryn != "Pending" && categoryn != "Cancelled";
+  Future<Widget> getContentForSelectedCategory(
+      String categoryn, String id, String region,BuildContext context) async {
+    final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    switch (categoryn) {
-      case "Pending":
-        // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
-      case "Completed":
-        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
-      case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion:addedRegion);
-      // return CancelledOrdersList_Driver();
-      default:
-        return const Center(child: Text("No Orders Available"));
+    try {
+      switch (categoryn) {
+        case "Pending":
+          print('Fetching Pending data for ID: $id');
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id,region);
+          if (salesmanProvider.filterSalesBuildingsSMData == null ||
+              salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
+            print('No buildings fetched for Pending');
+            return const Center(child: Text('No pending buildings available'));
+          }
+          return PendingSalesmenList_Salesmanager(
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
+            addedRegion: addedRegion,
+          );
+        case "Completed":
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id,region);
+          if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+            salesmanProvider.collapseAllBuildings();
+          }
+          return completedSalesmenList_salesmanager(
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
+            addedRegion: addedRegion,
+          );
+        case "Cancelled":
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate, );
+          if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+            salesmanProvider.collapseAllBuildings();
+          }
+          return cancelledOrderList_salesmenSalesmanager(
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
+            addedRegion: addedRegion,
+          );
+        default:
+          print('Unknown category: $categoryn');
+          return const Center(child: Text('No Orders Available'));
+      }
+    } catch (e, st) {
+      print('Error in getContentForSelectedCategory for $categoryn: $e\n$st');
+      return const Center(child: Text('Error loading data'));
     }
   }
+
 }

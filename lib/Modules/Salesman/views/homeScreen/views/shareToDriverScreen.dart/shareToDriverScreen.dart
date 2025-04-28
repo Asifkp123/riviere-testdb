@@ -11,6 +11,8 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import '../../../../../SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import '../../../../controllers/salesManProvider.dart';
 import '../../../../controllers/salesmanHomeScreenController.dart';
 import '../../../../widgets/orderCancellation_ForSalesman.dart';
@@ -22,7 +24,8 @@ class ShareToDriverScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   final dynamic building;
-   ShareToDriverScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.building,});
+  String from;
+   ShareToDriverScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.building,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +74,8 @@ class ShareToDriverScreen extends StatelessWidget {
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                             salesmanPro.shareToDriverSalesBuildings(building.buildingId,building.name);
-                            _showCustomBottomSheetAndNavigate(context);
+                           _showCustomBottomSheetAndNavigate(context,from);
+
                           },
                         );
                       }
@@ -88,7 +92,7 @@ class ShareToDriverScreen extends StatelessWidget {
 
   void showConfirmationDialog(BuildContext context) {}
 
-  void _showCustomBottomSheetAndNavigate(BuildContext context) {
+  void _showCustomBottomSheetAndNavigate(BuildContext context,from) {
     String gifImage = getGifForCategory();
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
 
@@ -146,7 +150,9 @@ class ShareToDriverScreen extends StatelessWidget {
 
     Future.delayed(const Duration(seconds: 3), () async {
       final userData = await salesmanPro.getUserData();
-      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context);
+     from=='salesman'?
+      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context)
+     : pushAndRemoveUntil(SalesManagerNavBarScreen(addedById: userData["userId"]??"", addedByName: userData["userName"]??"", addedByPhone: userData["phoneNumber"]??"", salesmanRegion: userData["region"]??"", sMRegionId: userData["regionId"]??"", ), context);
 
     });
   }
