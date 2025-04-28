@@ -836,7 +836,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                               onTap: () async {
 
 
-                var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone[0],context1);
+                var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1);
                 if (customers != null) {
                 String? region = customers.first['REGION']; // Use first customer's region
                 String? cusID = customers.first['CUSTOMER_ID'];

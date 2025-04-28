@@ -24,6 +24,7 @@ import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import 'newConnectionScreen.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
   String customer,region;
@@ -75,18 +76,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     int index = entry.key;
                                     Map<String, dynamic> customer = entry.value;
                                     // Handle CUSTOMER_PHONE as a List
-                                    String displayPhone = customer['CUSTOMER_PHONE_NUMBERS'] is List && customer['CUSTOMER_PHONE_NUMBERS'].isNotEmpty
-                                        ? customer['CUSTOMER_PHONE_NUMBERS'][0].toString() // Convert to string
-                                        : '-'; // Fallback if empty or not a list
-                                    print(displayPhone);
+
                                     print("displayPhone");
                                     return GestureDetector(
                                       onTap: () {
-                                        logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
 
                                         carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION']);
                                         carePro.setSelectedIndexNewStructure(index);
-                                        carePro.setSelectedIndexNewStructure(index);
+                                        logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
                                         carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
                                       },
                                       child: Padding(
@@ -95,7 +92,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           width: MediaQuery.of(context).size.width / 8,
                                           height: MediaQuery.of(context).size.height / 17,
                                           decoration: BoxDecoration(
-                                            color: carePro.selectedIndex == index ? blue8ED0 : Colors.white,
+                                            color: carePro.selectedIndexForUserTabs == index ? blue8ED0 : Colors.white,
                                             borderRadius: BorderRadius.circular(5),
                                           ),
                                           child: Padding(
@@ -108,7 +105,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   child: Center(
                                                     child: Icon(
                                                       Icons.person_outline_outlined,
-                                                      color: carePro.selectedIndex == index ? Colors.white : Colors.black,
+                                                      color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
                                                       size: 20,
                                                     ),
                                                   ),
@@ -122,13 +119,13 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       text: customer['CUSTOMER_NAME'] ?? '',
                                                       fontSize: 10,
                                                       fontweight: FontWeight.w400,
-                                                      color: carePro.selectedIndex == index ? Colors.white : Colors.black,
+                                                      color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
                                                     ),
                                                     Text_Widget(
-                                                      text: displayPhone, // Use the processed phone number
+                                                      text: customer['CUSTOMER_PHONE'], // Use the processed phone number
                                                       fontSize: 8,
                                                       fontweight: FontWeight.w500,
-                                                      color: carePro.selectedIndex == index ? Colors.white : Colors.black,
+                                                      color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
                                                     ),
                                                   ],
                                                 ),
@@ -654,8 +651,9 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                   InkWell(
                                     onTap: () {
+                                      value.setSelectedIndex();
                                       callNext(
-                                          const AddNewCustomerScreen(), context);
+                                          const NewConnectionScreen(), context);
                                     },
                                     child: Container(
                                       height: height / 14,

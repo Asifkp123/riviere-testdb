@@ -561,7 +561,7 @@ class CustomerModel {
   final String customerName;
   final String bachelorStatus;
   final List<dynamic> customerPhone;
-  final String customerWhatsapp;
+  final List<dynamic> customerWhatsapp;
   final String customerEmail;
   final num customerLatitude;
   final num customerLongitude;
@@ -590,6 +590,7 @@ class CustomerModel {
   final DateTime addedByDate;
   final String addedAdminType;
   final num addedByDateMillis;
+  final String customerMainNumber;
 
   CustomerModel({
     required this.customerCategory,
@@ -625,5 +626,6 @@ class CustomerModel {
     required this.addedByDate,
     required this.addedAdminType,
     required this.addedByDateMillis,
+    required this.customerMainNumber,
   });
 }

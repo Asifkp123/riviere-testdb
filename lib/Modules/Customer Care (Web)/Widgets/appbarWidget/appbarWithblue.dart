@@ -21,14 +21,14 @@ class appbarWithblue extends StatelessWidget {
         return Container(
           width: width / 1,
           height: height / 10,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
               borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(20),
                   bottomRight: Radius.circular(20)),
               // color: blue3F9D,
-              color: const Color(0xFF122CB1),
-              image: new DecorationImage(
-                image: new AssetImage("assets/waterImageAppBar.png"),
+              color: Color(0xFF122CB1),
+              image:  DecorationImage(
+                image:  AssetImage("assets/waterImageAppBar.png"),
                 fit: BoxFit.fill,
               )),
           child: Padding(
@@ -42,7 +42,7 @@ class appbarWithblue extends StatelessWidget {
                   child: CircleAvatar(
                     radius: 15,
                     backgroundColor: violet3F9D.withGreen(80),
-                    child: Center(
+                    child: const Center(
                         child: Icon(
                       Icons.arrow_back_ios,
                       color: whiteFFFF,
@@ -57,90 +57,93 @@ class appbarWithblue extends StatelessWidget {
                     int index = entry.key;
                     CustomerSearch customer = entry.value;
 
-                    return Container(
-                      width: width / 5,
-                      height: height / 15,
-                      decoration: BoxDecoration(
-                          color: blue8ED0,
-                          borderRadius: BorderRadius.only(
-                              bottomRight: Radius.circular(15),
-                              topLeft: Radius.circular(15)
-                          )
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () {
-                            showCustomerDetailsDialog(context, customer);
-                            // Dialog code moved outside of this callback
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      flex: 4,
-                                      child: CircleAvatar(
-                                        radius: 15,
-                                        backgroundColor: blue3F9D,
-                                        child: Center(
-                                            child: Icon(
-                                              Icons.person_outline_outlined,
-                                              color: whiteFFFF,
-                                              size: 20,
-                                            )
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Container(
+                        width: width / 5,
+                        height: height / 15,
+                        decoration: const BoxDecoration(
+                            color: blue8ED0,
+                            borderRadius: BorderRadius.only(
+                                bottomRight: Radius.circular(15),
+                                topLeft: Radius.circular(15)
+                            )
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              showCustomerDetailsDialog(context, customer);
+                              // Dialog code moved outside of this callback
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Flexible(
+                                        flex: 4,
+                                        child: CircleAvatar(
+                                          radius: 15,
+                                          backgroundColor: blue3F9D,
+                                          child: Center(
+                                              child: Icon(
+                                                Icons.person_outline_outlined,
+                                                color: whiteFFFF,
+                                                size: 20,
+                                              )
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    sizedBoxWT5,
-                                    Expanded(
-                                      child: Container(
-                                        width: (width / 5) - 70,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text_Widget(
-                                              text: customer.customerPhone[0],
-                                              fontSize: font12,
-                                              fontweight: wt500,
-                                              color: whiteFFFF,
-                                            ),
-                                            Text_Widget(
-                                              text: customer.customerName,
-                                              fontSize: font8,
-                                              fontweight: wt400,
-                                              color: whiteFFFF,
-                                              textOverflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
+                                      sizedBoxWT5,
+                                      Expanded(
+                                        child: SizedBox(
+                                          width: (width / 5) - 70,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text_Widget(
+                                                text: customer.customerPhone,
+                                                fontSize: font12,
+                                                fontweight: wt500,
+                                                color: whiteFFFF,
+                                              ),
+                                              Text_Widget(
+                                                text: customer.customerName,
+                                                fontSize: font8,
+                                                fontweight: wt400,
+                                                color: whiteFFFF,
+                                                textOverflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                Center(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      carePro.removeRecentSearch(index);
-                                    },
-                                    child: CircleAvatar(
-                                      backgroundColor: whiteFFFF,
-                                      radius: 11.5,
-                                      child: Icon(
-                                        Icons.close,
-                                        color: redF1818,
-                                        size: 15,
+                                    ],
+                                  ),
+                                  Center(
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        carePro.removeRecentSearch(index);
+                                      },
+                                      child: const CircleAvatar(
+                                        backgroundColor: whiteFFFF,
+                                        radius: 11.5,
+                                        child: Icon(
+                                          Icons.close,
+                                          color: redF1818,
+                                          size: 15,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -234,7 +237,7 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
     barrierLabel: "Label",
     barrierDismissible: true,
     barrierColor: Colors.black.withOpacity(0.1),
-    transitionDuration: Duration(milliseconds: 700),
+    transitionDuration: const Duration(milliseconds: 700),
     context: context,
     pageBuilder: (context, anim1, anim2) {
       return Padding(
@@ -250,67 +253,70 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Customer Name
                 Row(
                   children: [
-                    Icon(
-                      Icons.person_pin,
+                    const Icon(
+                        Icons.person_pin,
                       color: black1111,
                       size: 20,
                     ),
                     sizedBoxWT3,
                     Text_Widget(
-                      text: "Zayan Faris KK",
+                      text: customer.customerName,
                       fontSize: font10,
                       fontweight: wt500,
                       color: black1111,
-                    )
+                    ),
                   ],
                 ),
                 sizedBoxHT5,
+                // Customer ID and Phone
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.person_pin_sharp,
                           color: black1111,
                           size: 20,
                         ),
                         sizedBoxWT3,
                         Text_Widget(
-                          text:customer.custId,
+                          text: customer.custId,
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
+                        ),
                       ],
                     ),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.phone_outlined,
                           color: black1111,
                           size: 20,
                         ),
                         sizedBoxWT3,
                         Text_Widget(
-                          text: customer.customerPhone[0],
+                          text: customer.customerPhone,
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
+                        ),
                       ],
-                    )
+                    ),
                   ],
                 ),
                 sizedBoxHT5,
+                // Region and Delivery Day
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_city,
                           color: black1111,
                           size: 20,
@@ -321,12 +327,12 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
+                        ),
                       ],
                     ),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.calendar_month,
                           color: black1111,
                           size: 20,
@@ -337,15 +343,16 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
+                        ),
                       ],
-                    )
+                    ),
                   ],
                 ),
                 sizedBoxHT5,
+                // Location
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.location_on_outlined,
                       color: black1111,
                       size: 20,
@@ -356,13 +363,14 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                       fontSize: font10,
                       fontweight: wt500,
                       color: black1111,
-                    )
+                    ),
                   ],
                 ),
                 sizedBoxHT5,
+                // Building Name and Number
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.location_city,
                       color: black1111,
                       size: 20,
@@ -373,16 +381,17 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                       fontSize: font10,
                       fontweight: wt500,
                       color: black1111,
-                    )
+                    ),
                   ],
                 ),
                 sizedBoxHT5,
+                // Route Number, Floor, and Room
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.roundabout_left,
                           color: black1111,
                           size: 20,
@@ -393,29 +402,13 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_city,
-                          color: black1111,
-                          size: 20,
                         ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: customer.buildingNumber,
-                          fontSize: font10,
-                          fontweight: wt500,
-                          color: black1111,
-                        )
                       ],
                     ),
                     Row(
                       children: [
-                        Icon(
-                          Icons.calendar_month,
+                        const Icon(
+                          Icons.stairs,
                           color: black1111,
                           size: 20,
                         ),
@@ -425,13 +418,13 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
+                        ),
                       ],
                     ),
                     Row(
                       children: [
-                        Icon(
-                          Icons.calendar_month,
+                        const Icon(
+                          Icons.meeting_room,
                           color: black1111,
                           size: 20,
                         ),
@@ -441,9 +434,9 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
-                        )
+                        ),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ],
@@ -455,12 +448,11 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
     transitionBuilder: (context, anim1, anim2, child) {
       return SlideTransition(
         position: Tween<Offset>(
-          begin: Offset(0, -1),
-          end: Offset(0, 0),
+          begin: const Offset(0, -1),
+          end: const Offset(0, 0),
         ).animate(anim1),
         child: child,
       );
     },
   );
 }
-

@@ -1398,7 +1398,9 @@ notifyListeners();
 
 
   Future<void> fetchLastThreeActivityLogs(String userID) async {
+    ThreeitemfilteractivityLogsList.clear();
     print("fetch staRTT");
+    print(userID);
     try {
       // Query the CUSTOMER_LOGS collection
       final querySnapshot = await FirebaseFirestore.instance
