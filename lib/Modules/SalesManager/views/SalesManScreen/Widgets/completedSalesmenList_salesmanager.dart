@@ -83,7 +83,7 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
                 callNext(PhoneOrdersScreen(userName: addedByName,
                   userId: addedById,
                   userPhone: addedByPhone,
-                  userDesignation: 'SALESMAN',route: addedRegion,), context);
+                  userDesignation: 'SALESMAN',route: addedRegion,from:'Salesman'), context);
               },
               child: Stack(
                 children: [

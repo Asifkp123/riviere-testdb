@@ -111,11 +111,11 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
                       builder: (context, value, child) {
                       return InkWell(
                         onTap: () {
-                          value.fetchPhoneOrdersForSalesManager(addedRegion,'PENDING');
+                          value.fetchPhoneOrdersForSalesManagerByRoute(addedRegion,'PENDING',addedById);
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,),
+                                builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,from:'Salesman'),
                               ));
                         },
                         child: Container(

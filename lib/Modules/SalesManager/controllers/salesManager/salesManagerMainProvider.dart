@@ -1819,7 +1819,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
   List<SalesManagerPhoneOrderModel>saleManagerPhoneOrdersList=[];
   List<SalesManagerPhoneOrderModel>filterSaleManagerPhoneOrdersList=[];
-  fetchPhoneOrdersForSalesManager(String routeNumber,String orderStatus) async {
+  fetchPhoneOrdersForSalesManagerByRoute(String routeNumber,String orderStatus,String id) async {
     print("gfffffffff");
     saleManagerPhoneOrdersList.clear();
     filterSaleManagerPhoneOrdersList.clear();
@@ -1830,20 +1830,20 @@ class SalesManagerMainProvider with ChangeNotifier {
     switch(orderStatus){
       case "PENDING":
         querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus).where('ORDER_BY_ID',isEqualTo: id)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
         break;
       case "COMPLETED":
-        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
+        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where('ORDER_BY_ID',isEqualTo: id)
             .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
             // .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             // .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true)
             .get();
         break;
       default:
-        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where('ORDER_BY_ID',isEqualTo: id).
+            where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
             // .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
             // .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true)
             .get();
@@ -1903,12 +1903,129 @@ class SalesManagerMainProvider with ChangeNotifier {
         ));
       }
       filterSaleManagerPhoneOrdersList=saleManagerPhoneOrdersList;
+
       notifyListeners();
     }
 
   }
+  fetchPhoneOrdersForSalesManagerByRegion(String routeNumber, String orderStatus, String id) async {
+    print("Fetching phone orders...");
+    saleManagerPhoneOrdersList.clear();
+    filterSaleManagerPhoneOrdersList.clear();
 
-List<CancelledDsrModelForSalesManager>cancelledDsrList=[];
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    print("Route: $routeNumber");
+    print("Order Status: $orderStatus");
+    print("Order By ID: $id");
+    print("Date Range: $firstDate to $endDate");
+
+    final querySnapshot;
+    switch (orderStatus) {
+      case "PENDING":
+        querySnapshot = await db.collection("PHONE_ORDERS")
+            .where("REGION", isEqualTo: routeNumber)
+            .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+            .where("ORDER_BY_ID", isEqualTo: id)
+            // .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+            // .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            // .orderBy("ADDED_DATE", descending: true)   // .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+            // .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            // .orderBy("ADDED_DATE", descending: true)
+            .get();
+        break;
+      case "COMPLETED":
+        querySnapshot = await db.collection("PHONE_ORDERS")
+            .where("REGION", isEqualTo: routeNumber)
+            .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+            .where("ORDER_BY_ID", isEqualTo: id)
+            .get();
+        break;
+      case "CANCELLED":
+        querySnapshot = await db.collection("PHONE_ORDERS")
+            .where("REGION", isEqualTo: routeNumber)
+            .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+            .where("ORDER_BY_ID", isEqualTo: id)
+            .get();
+        break;
+      default:
+        querySnapshot = await db.collection("PHONE_ORDERS")
+            .where("REGION", isEqualTo: routeNumber)
+            .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+            .where("ORDER_BY_ID", isEqualTo: id)
+            .get();
+        break;
+    }
+
+    print("Query Snapshot Size: ${querySnapshot.docs.length}");
+
+    if (querySnapshot.docs.isNotEmpty) {
+      saleManagerPhoneOrdersList.clear();
+      filterSaleManagerPhoneOrdersList.clear();
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        DateTime orderDate = DateTime.now();
+        if (map['ORDER_BY_DATE'] != null) {
+          Timestamp timestamp = map['ORDER_BY_DATE'];
+          orderDate = timestamp.toDate();
+        }
+
+        DateTime dateTime = DateTime.now();
+        String dateTimeString = "";
+        switch (orderStatus) {
+          case "PENDING":
+            dateTimeString = "ADDED_DATE";
+            break;
+          case "COMPLETED":
+            dateTimeString = "COMPLETED_BY_DATE";
+            break;
+          default:
+            dateTimeString = "CANCELLED_DATE";
+            break;
+        }
+
+        if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
+          dateTime = (map[dateTimeString] as Timestamp).toDate();
+        }
+
+        saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
+            map["PHONE_ORDER_ID"] ?? "",
+            map["CUSTOMER_ID"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            map["PHONE_ORDER_STATUS"] ?? "",
+            map["REGION"] ?? "",
+            map["REGION_ID"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
+            map["FLOOR"] ?? "",
+            map["DELIVERY_TIME"] ?? "",
+            map["CUSTOMER_STATUS"] ?? "",
+            map["DND_STATUS"] ?? "",
+            orderDate,
+            map['FIVE_GALLON_BOTTLE'] ?? 0,
+            map["CUSTOMER_PRICE"] ?? 0,
+            map["REASON"] ?? '',
+            map["CANCELLATION_TYPE"] ?? '',
+            dateTime
+        ));
+      }
+
+      filterSaleManagerPhoneOrdersList = saleManagerPhoneOrdersList;
+      notifyListeners();
+    } else {
+      print("No documents found for the given query.");
+    }
+  }
+
+
+  List<CancelledDsrModelForSalesManager>cancelledDsrList=[];
 fetchCancelledDsr(DateTime startDate,DateTime endDate,String regionId) async {
   cancelledDsrList.clear();
   final querySnapshot = await db.collection('BILLS')
