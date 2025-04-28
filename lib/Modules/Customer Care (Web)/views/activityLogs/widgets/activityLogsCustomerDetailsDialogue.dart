@@ -49,7 +49,7 @@ void activityLogsShowDialogue(BuildContext context, ActivityModel model) {
                             color: grey9B9B,
                           ),
                           Text_Widget(
-                            text: model.customerPhoneNumber ?? "-",
+                            text: model.customerPhoneNumber[0],
                             fontSize: font10,
                             fontweight: wt400,
                             color: black1111,

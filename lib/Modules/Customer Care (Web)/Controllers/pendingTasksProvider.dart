@@ -1158,6 +1158,9 @@ class PendingTasksProvider with ChangeNotifier {
       if (map["SUB_DETAILS_ISSUE"] != null) {
         subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
       }
+      String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+      String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+
 
       String mainIssue = "";
       if (map["MAIN_ISSUE"] != null) {
@@ -1181,7 +1184,7 @@ class PendingTasksProvider with ChangeNotifier {
           map["CUSTOMER_ID"]??"-",
           map["CUSTOMER_MESSAGE"]??"-",
           map["NAME"]??"-",
-          map["PHONE"]??"-",
+          map["CUSTOMER_PHONE_NUMBERS"],
           map["REGION"]??"-",
           map["ROUTE"]??"-",
           formattedDate,
@@ -1239,8 +1242,10 @@ class PendingTasksProvider with ChangeNotifier {
           subIssue,
           subDetaiIssue,
           mainIssue,
-          createdAtDateTime
-
+          createdAtDateTime,
+          phoneOrderStatus,
+          phoneOrderPaymentStatus,
+        map["CUSTOMER_PHONE"],
 
       ));
 

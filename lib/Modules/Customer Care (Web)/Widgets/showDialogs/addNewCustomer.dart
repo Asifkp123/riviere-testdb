@@ -1002,7 +1002,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, tabProvider, child) {
                         return Container(
-                          padding: EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(8),
                           color: whiteFFFF,
                           child: Row(
                             children: [
@@ -1013,7 +1013,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 isSelected: tabProvider.selectedIndex == 0,
                                 onTap: () => tabProvider.changeTab(0),
                               ),
-                              SizedBox(width: 16),
+                              const SizedBox(width: 16),
                               _buildTabItem(
                                 //  context,
                                 text: 'Existing Customer',
@@ -1036,20 +1036,20 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             children: [
                               Column(
                                 children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(
+                                  const Padding(
+                                    padding: EdgeInsets.only(
                                         left: 4, bottom: 4),
                                     child: Row(
                                       children: [
                                         Text(
                                           'Customer Type',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
                                             color: Color(0xFF545454),
                                           ),
                                         ),
-                                        const Text(
+                                        Text(
                                           ' *',
                                           style: TextStyle(
                                             fontSize: 12,
@@ -1181,12 +1181,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     const SizedBox(height: 4),
                                     ListView.builder(
                                       shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
+                                      physics: const NeverScrollableScrollPhysics(),
                                       itemCount: log.whatsappNumbers.length,
                                       itemBuilder: (context, index) {
                                         return Container(
-                                          margin: EdgeInsets.only(bottom: 8),
-                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                          margin: const EdgeInsets.only(bottom: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                           decoration: BoxDecoration(
                                             color: Colors.green.withOpacity(0.1),
                                             borderRadius: BorderRadius.circular(10),
@@ -1244,14 +1244,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
+                                          const Text(
                                             'Route',
                                             style: TextStyle(
                                               color: grey5454,
                                               fontSize: 12,
                                             ),
                                           ),
-                                          SizedBox(height: 5),
+                                          const SizedBox(height: 5),
                                           KeyboardAutocompleteTextFieldNew(
                                             hint: 'Select Route',
                                             nextFocusNode:
@@ -1292,6 +1292,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                         ),
                         const SizedBox(width: 16),
+
+
                         Expanded(
                           child: Column(
                             children: [
@@ -1323,14 +1325,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
+                                          const Text(
                                             'Location',
                                             style: TextStyle(
                                               color: grey5454,
                                               fontSize: 12,
                                             ),
                                           ),
-                                          SizedBox(height: 8),
+                                          const SizedBox(height: 8),
                                           KeyboardAutocompleteTextFieldNew(
                                             hint: 'Select Location',
                                             nextFocusNode: _customerFormData
@@ -1443,14 +1445,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
+                                          const Text(
                                             'Building Name',
                                             style: TextStyle(
                                               color: grey5454,
                                               fontSize: 12,
                                             ),
                                           ),
-                                          SizedBox(height: 5),
+                                          const SizedBox(height: 5),
                                           KeyboardAutocompleteTextFieldNew(
                                             hint: 'Select Building Name',
                                             nextFocusNode: _customerFormData
@@ -1566,7 +1568,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               isNumeric: true),
                                         ],
                                       )
-                                    : SizedBox();
+                                    : const SizedBox();
                               }),
                               Row(
                                 children: [
@@ -1842,7 +1844,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           ),
                                         ],
                                       )
-                                    : SizedBox();
+                                    : const SizedBox();
                               }),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, tabProvider, child) {
@@ -1859,7 +1861,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         keyboardType: TextInputType.number,
                                         isNumeric: true,
                                       )
-                                    : SizedBox();
+                                    : const SizedBox();
                               }),
                               Container(
                                 height: 50,
@@ -1882,15 +1884,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
+                                    const Row(
                                       children: [
                                         Icon(
                                           Icons.remove_circle,
-                                          color: const Color(0xFFFF3030),
+                                          color: Color(0xFFFF3030),
                                           size: 18,
                                         ),
-                                        const SizedBox(width: 8),
-                                        const Text(
+                                        SizedBox(width: 8),
+                                        Text(
                                           "Do Not Disturb",
                                           style: TextStyle(
                                             fontSize: 13,
@@ -2403,7 +2405,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                             sizedBoxHT10,
                             AddOtherProductDropDown(region: _selectedRegion,),
-                            SizedBox(
+                            const SizedBox(
                               height: 8,
                             ),
                             InkWell(
@@ -2451,7 +2453,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ),
                               ),
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 8,
                             ),
                             // Urgent order checkbox
@@ -2479,7 +2481,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         },
                                       ),
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 15,
                                     ),
                                     Expanded(
@@ -2488,10 +2490,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           onPressed: () {
                                             if (_formKey.currentState!
                                                 .validate()) {
+                                              log.addNewCustomerForCC(context);
+
                                               // Handle form submission
                                             }
                                             print("Clicked submit");
-                                            log.addNewCustomerForCC(context);
                                           }),
                                     ),
                                   ],

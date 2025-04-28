@@ -31,7 +31,7 @@ import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
-  const HomeScreen_CustomerCare({super.key});
+  const   HomeScreen_CustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
             height: height / 1,
             width: width / 1,
             decoration: BoxDecoration(
-              image: DecorationImage(
+              image: const DecorationImage(
                   image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover),
               color: red30000.withAlpha(5),
             ),
@@ -118,7 +118,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                       width: width / 1,
                       height: height / 10,
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.only(
+                          borderRadius: const BorderRadius.only(
                               bottomLeft: Radius.circular(20),
                               bottomRight: Radius.circular(20)),
                           // color: blue3F9D,
@@ -141,7 +141,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                     Column(
                       children: [
                         Container(
-                          padding: EdgeInsets.only(left: 45, right: 45, top: 120),
+                          padding: const EdgeInsets.only(left: 45, right: 45, top: 120),
                           child: Row(
                             children: [
                               Column(
@@ -190,6 +190,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                     String? cusID = customers.first['CUSTOMER_ID'];
                                                   carePro.getAllProducts(region);
                                                     activityLogPro.applyInitalActivityLogs("");
+                                                    activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                                                   callNext(
                                                     ExistingCustomer_Details(
                                                       customer: activityLogPro.selectedCustomerID,
@@ -221,7 +222,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       color: whiteFFFF,
                                                     ),
                                                     sizedBoxWT3,
-                                                    Icon(
+                                                    const Icon(
                                                       Icons.search,
                                                       color: whiteFFFF,
                                                       size: 15,
@@ -241,7 +242,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           carePro.fetchInitalActivities("TICKET");
-                                          callNext(ActivitiesCustomTabCareWeb(), context);
+                                          callNext(const ActivitiesCustomTabCareWeb(), context);
                                           print("Navigate to activities");
                                         },
                                         child: Container(
@@ -257,7 +258,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -303,7 +304,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -345,7 +346,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -375,7 +376,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: () {
-                                          callNext(CallLoggs(), context);
+                                          callNext(const CallLoggs(), context);
                                         },
                                         child: Container(
                                           width: width / 4.6,
@@ -390,7 +391,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -423,10 +424,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             barrierColor:
                                                 Colors.black.withOpacity(0.5),
                                             transitionDuration:
-                                                Duration(milliseconds: 700),
+                                                const Duration(milliseconds: 700),
                                             context: context,
                                             pageBuilder: (context, anim1, anim2) {
-                                              return Align(
+                                              return const Align(
                                                 alignment: Alignment.bottomCenter,
                                                 child:
                                                     Offers_TransparentContainer(),
@@ -436,8 +437,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                 (context, anim1, anim2, child) {
                                               return SlideTransition(
                                                 position: Tween(
-                                                        begin: Offset(0, 1),
-                                                        end: Offset(0, 0))
+                                                        begin: const Offset(0, 1),
+                                                        end: const Offset(0, 0))
                                                     .animate(anim1),
                                                 child: child,
                                               );
@@ -464,7 +465,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -497,7 +498,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      callNext(AdvancedSearch(), context);
+                                      callNext(const AdvancedSearch(), context);
                                     },
                                     child: Container(
                                       height: height / 12,
@@ -530,60 +531,62 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                   ),
                                   sizedBoxHT10,
                                   Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      InkWell(
-                                        onTap: () {
-                                          showDialog(
-                                            context: context,
-                                            builder: (context) {
-                                              return ExistingCustomer_showDialog(region: '',);
-                                            },
-                                          );
-                                        },
-                                        child: Container(
-                                          width: width / 7.1,
-                                          height: height / 16,
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: -4,
-                                                  blurRadius: 13,
-                                                  offset: Offset(0, 5),
-                                                ),
-                                              ]),
-                                          // color: whiteFFFF,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.person_2_outlined,
-                                                color: blue3F9D,
-                                                size: 20,
-                                              ),
-                                              sizedBoxWT5,
-                                              Text_Widget(
-                                                text: "Existing Customer",
-                                                fontSize: font11,
-                                                fontweight: wt600,
-                                                color: black0000,
-                                              )
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      sizedBoxWT10,
+                                      // InkWell(
+                                      //   onTap: () {
+                                      //     showDialog(
+                                      //       context: context,
+                                      //       builder: (context) {
+                                      //         return ExistingCustomer_showDialog(region: '',);
+                                      //       },
+                                      //     );
+                                      //   },
+                                      //   child: Container(
+                                      //     width: width / 7.1,
+                                      //     height: height / 16,
+                                      //     decoration: BoxDecoration(
+                                      //         color: whiteFFFF,
+                                      //         borderRadius:
+                                      //             BorderRadius.circular(8),
+                                      //         boxShadow: [
+                                      //           BoxShadow(
+                                      //             color:
+                                      //                 Colors.grey.withOpacity(0.5),
+                                      //             spreadRadius: -4,
+                                      //             blurRadius: 13,
+                                      //             offset: Offset(0, 5),
+                                      //           ),
+                                      //         ]),
+                                      //     // color: whiteFFFF,
+                                      //     child: Row(
+                                      //       mainAxisAlignment:
+                                      //           MainAxisAlignment.center,
+                                      //       children: [
+                                      //         Icon(
+                                      //           Icons.person_2_outlined,
+                                      //           color: blue3F9D,
+                                      //           size: 20,
+                                      //         ),
+                                      //         sizedBoxWT5,
+                                      //         Text_Widget(
+                                      //           text: "Existing Customer",
+                                      //           fontSize: font11,
+                                      //           fontweight: wt600,
+                                      //           color: black0000,
+                                      //         )
+                                      //       ],
+                                      //     ),
+                                      //   ),
+                                      // ),
+                                      // sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
                                           carePro.getRegionsForAddNewCustomer();
                                           carePro.fetchAllProducts();
-                                          carePro.fetchCoupons();();
-                                          callNext(AddNewCustomerScreen(), context);
+                                          carePro.fetchCoupons();
+                                          carePro.changeTab(0);
+                                          callNext(const AddNewCustomerScreen(), context);
                                         },
                                         child: Container(
                                           width: width / 7.1,
@@ -598,7 +601,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -612,7 +615,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               ),
                                               sizedBoxWT5,
                                               Text_Widget(
-                                                text: "New Customer",
+                                                text: "Add Customer",
                                                 fontSize: font11,
                                                 fontweight: wt600,
                                                 color: black0000,
@@ -625,7 +628,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
 
-                                          callNext(ServiceAgremenScreen(), context);
+                                          callNext(const ServiceAgremenScreen(), context);
                                         },
                                         child: Container(
                                           width: width / 7.1,
@@ -640,7 +643,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -676,10 +679,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             barrierColor:
                                                 Colors.black.withOpacity(0.5),
                                             transitionDuration:
-                                                Duration(milliseconds: 700),
+                                                const Duration(milliseconds: 700),
                                             context: context,
                                             pageBuilder: (context, anim1, anim2) {
-                                              return Align(
+                                              return const Align(
                                                 alignment: Alignment.bottomCenter,
                                                 child:
                                                     Information_TransparentContainer(),
@@ -689,8 +692,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                 (context, anim1, anim2, child) {
                                               return SlideTransition(
                                                 position: Tween(
-                                                        begin: Offset(0, 1),
-                                                        end: Offset(0, 0))
+                                                        begin: const Offset(0, 1),
+                                                        end: const Offset(0, 0))
                                                     .animate(anim1),
                                                 child: child,
                                               );
@@ -717,7 +720,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -725,7 +728,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Icon(
+                                              const Icon(
                                                 Icons.info,
                                                 color: blue3F9D,
                                                 size: 20,
@@ -750,10 +753,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             barrierColor:
                                                 Colors.black.withOpacity(0.5),
                                             transitionDuration:
-                                                Duration(milliseconds: 700),
+                                                const Duration(milliseconds: 700),
                                             context: context,
                                             pageBuilder: (context, anim1, anim2) {
-                                              return Align(
+                                              return const Align(
                                                 alignment: Alignment.bottomCenter,
                                                 child:
                                                     waterCombinations_TransparentContainer(),
@@ -763,8 +766,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                 (context, anim1, anim2, child) {
                                               return SlideTransition(
                                                 position: Tween(
-                                                        begin: Offset(0, 1),
-                                                        end: Offset(0, 0))
+                                                        begin: const Offset(0, 1),
+                                                        end: const Offset(0, 0))
                                                     .animate(anim1),
                                                 child: child,
                                               );
@@ -791,7 +794,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                       Colors.grey.withOpacity(0.5),
                                                   spreadRadius: -4,
                                                   blurRadius: 13,
-                                                  offset: Offset(0, 5),
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ]),
                                           // color: whiteFFFF,
@@ -799,7 +802,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Icon(
+                                              const Icon(
                                                 Icons.water_drop,
                                                 color: blue3F9D,
                                                 size: 20,
@@ -829,76 +832,102 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                             int index = entry.key;
                             CustomerSearch customer = entry.value;
 
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 20, top: 20),
-                              child: Stack(
-                                children: [
-                                  Container(
-                                    width: width / 4.6,
-                                    height: height / 11,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(8),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: -4,
-                                          blurRadius: 13,
-                                          offset: Offset(0, 5),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: CircleAvatar(
-                                            backgroundColor: blue3F9D,
-                                            child: Icon(
-                                              Icons.person_2_outlined,
-                                              color: whiteFFFF,
-                                              size: 20,
-                                            ),
-                                            radius: 15,
+                            return InkWell(
+                              onTap: () async {
+
+
+                var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone[0],context1);
+                if (customers != null) {
+                String? region = customers.first['REGION']; // Use first customer's region
+                String? cusID = customers.first['CUSTOMER_ID'];
+                carePro.getAllProducts(region);
+                activityLogPro.applyInitalActivityLogs("");
+                activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+
+                callNext(
+                ExistingCustomer_Details(
+
+                customer: activityLogPro.selectedCustomerID,
+                region: activityLogPro.selectedCustomerRegion,
+                customers:customers ,
+
+                ),
+                context,
+                );
+                }
+
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 20, top: 20),
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      width: width / 4.6,
+                                      height: height / 11,
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: -4,
+                                            blurRadius: 13,
+                                            offset: const Offset(0, 5),
                                           ),
-                                        ),
-                                        sizedBoxWT5,
-                                        Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                              text: customer.custId,
-                                              fontSize: font12,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: CircleAvatar(
+                                              backgroundColor: blue3F9D,
+                                              child: Icon(
+                                                Icons.person_2_outlined,
+                                                color: whiteFFFF,
+                                                size: 20,
+                                              ),
+                                              radius: 15,
                                             ),
-                                            Text_Widget(
-                                              text: customer.customerName,
-                                              fontSize: font10,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
-                                            ),
-                                          ],
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  Positioned(
-                                    right: 8,
-                                    top: 8,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        carePro.removeRecentSearch(index);
-                                      },
-                                      child: Icon(
-                                        Icons.cancel,
-                                        color: blue8ED0,
+                                          ),
+                                          sizedBoxWT5,
+                                          Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(
+                                                text: customer.custId,
+                                                fontSize: font12,
+                                                fontweight: wt500,
+                                                color: blue3F9D,
+                                              ),
+                                              Text_Widget(
+                                                text: customer.customerName,
+                                                fontSize: font10,
+                                                fontweight: wt500,
+                                                color: blue3F9D,
+                                              ),
+                                            ],
+                                          )
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    Positioned(
+                                      right: 8,
+                                      top: 8,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          carePro.removeRecentSearch(index);
+                                        },
+                                        child: const Icon(
+                                          Icons.cancel,
+                                          color: blue8ED0,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             );
                           }).toList(),
@@ -963,7 +992,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                       log.passwordController.clear();
 
                       // Navigate back to login screen
-                      pushAndRemoveUntil(LoginScreen_CustomerCare(), context);
+                      pushAndRemoveUntil(const LoginScreen_CustomerCare(), context);
                     },
 
                     borderColor: whiteFFFF,
@@ -976,7 +1005,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
               top: 10,
               right: 10,
               child: IconButton(
-                icon: Icon(Icons.close, color: Colors.black87),
+                icon: const Icon(Icons.close, color: Colors.black87),
                 onPressed: () => Navigator.pop(context),
               ),
             ),

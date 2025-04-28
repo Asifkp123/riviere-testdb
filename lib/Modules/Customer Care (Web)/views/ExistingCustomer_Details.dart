@@ -5,7 +5,6 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
@@ -15,17 +14,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Servic
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ThreeDropDown_Containers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/NewConnections_showDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/OtherCall_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../Sales Executive/models/customerDetailsModel.dart';
-import '../../Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
+
 import '../Controllers/CustomerCareWebMainProvider.dart';
-import '../Controllers/pendingTasksProvider.dart';
 import '../Widgets/callBackMentiningAler.dart';
 import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
@@ -59,10 +52,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           sizedBoxHT20,
-                          Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
-                            builder: (context1, carePro,logsPro, child) {
+                          Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
+                            builder: (context1, carePro, logsPro, child) {
                               return SizedBox(
-                                width: width/2.2,
+                                width: width / 2.2,
                                 child: Wrap(
                                   spacing: 1,
                                   runSpacing: 10,
@@ -72,7 +65,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       width: MediaQuery.of(context).size.width / 7,
                                       height: MediaQuery.of(context).size.height / 17,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF8ED0),
+                                        color: const Color(0xFF8ED0), // blue8ED0
                                         borderRadius: BorderRadius.circular(5),
                                       ),
                                       child: const Center(child: Text("No data")),
@@ -81,21 +74,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       : carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
                                     int index = entry.key;
                                     Map<String, dynamic> customer = entry.value;
+                                    // Handle CUSTOMER_PHONE as a List
+                                    String displayPhone = customer['CUSTOMER_PHONE_NUMBERS'] is List && customer['CUSTOMER_PHONE_NUMBERS'].isNotEmpty
+                                        ? customer['CUSTOMER_PHONE_NUMBERS'][0].toString() // Convert to string
+                                        : '-'; // Fallback if empty or not a list
+                                    print(displayPhone);
+                                    print("displayPhone");
                                     return GestureDetector(
                                       onTap: () {
-                                        carePro.setCustomerID(customer['CUSTOMER_ID'],context,customer['REGION']);
+                                        logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
+
+                                        carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION']);
+                                        carePro.setSelectedIndexNewStructure(index);
                                         carePro.setSelectedIndexNewStructure(index);
                                         carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
-
-                                        // callNext(
-                                        //   PhoneOrderPage_CustomerCareWeb(
-                                        //     region: customer['REGION'] ?? '',
-                                        //     cusID: customer['CUSTOMER_ID'] ?? '',
-                                        //     docID: "",
-                                        //     isEdit: false,
-                                        //   ),
-                                        //   context,
-                                        // );
                                       },
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -103,7 +95,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           width: MediaQuery.of(context).size.width / 8,
                                           height: MediaQuery.of(context).size.height / 17,
                                           decoration: BoxDecoration(
-                                            color: carePro.selectedIndex == index ?  blue8ED0 : Colors.white,
+                                            color: carePro.selectedIndex == index ? blue8ED0 : Colors.white,
                                             borderRadius: BorderRadius.circular(5),
                                           ),
                                           child: Padding(
@@ -112,11 +104,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               children: [
                                                 CircleAvatar(
                                                   radius: 15,
-                                                  backgroundColor: const Color(0xFF3F9D),
+                                                  backgroundColor: const Color(0xFF3F9D), // blue3F9D
                                                   child: Center(
                                                     child: Icon(
                                                       Icons.person_outline_outlined,
-                                                      color:  carePro.selectedIndex == index ?Colors.white:Colors.black,
+                                                      color: carePro.selectedIndex == index ? Colors.white : Colors.black,
                                                       size: 20,
                                                     ),
                                                   ),
@@ -133,12 +125,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       color: carePro.selectedIndex == index ? Colors.white : Colors.black,
                                                     ),
                                                     Text_Widget(
-                                                      text: customer['CUSTOMER_PHONE'] ?? '',
+                                                      text: displayPhone, // Use the processed phone number
                                                       fontSize: 8,
                                                       fontweight: FontWeight.w500,
                                                       color: carePro.selectedIndex == index ? Colors.white : Colors.black,
                                                     ),
-
                                                   ],
                                                 ),
                                               ],
