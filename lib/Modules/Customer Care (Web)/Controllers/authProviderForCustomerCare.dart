@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../views/HomeScreen_CustomerCare.dart';
