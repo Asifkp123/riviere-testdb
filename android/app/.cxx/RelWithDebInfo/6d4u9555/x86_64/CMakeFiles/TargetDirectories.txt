@@ -1,0 +1,2 @@
+C:/Users/91812/projects/riviere/android/app/.cxx/RelWithDebInfo/6d4u9555/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/91812/projects/riviere/android/app/.cxx/RelWithDebInfo/6d4u9555/x86_64/CMakeFiles/rebuild_cache.dir

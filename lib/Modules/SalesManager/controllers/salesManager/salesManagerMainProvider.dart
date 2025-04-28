@@ -761,7 +761,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     QuerySnapshot querySnapshot = await query.get();
 
     if (querySnapshot.docs.isNotEmpty) {
-      salesExecutiveEnquiryList.clear();
+      // salesExecutiveEnquiryList.clear();
 
       // Date filtering logic
       DateTime selectedDateTime = DateFormat('dd-MM-yyyy').parse(selectedDate);

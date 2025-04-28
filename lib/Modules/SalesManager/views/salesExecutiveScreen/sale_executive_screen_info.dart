@@ -687,7 +687,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT12,
-                        getContentForSelectedCategory(value1.selectedCategoryy),
+                        getContentForSelectedCategory(value1.selectedCategory),
                       ],
                     ),
                   ),
