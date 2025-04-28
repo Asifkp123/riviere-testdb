@@ -116,4 +116,7 @@ class CashierProvider with ChangeNotifier {
     _items.removeAt(index);
     notifyListeners(); // Notify listeners to rebuild the UI
   }
+
+
+
 }

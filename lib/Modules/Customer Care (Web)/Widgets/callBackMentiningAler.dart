@@ -25,7 +25,7 @@ class _CallBackScreenState extends State<CallBackScreen> {
   @override
   Widget build(BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
-      builder: (context,provider,child) {
+      builder: (context1,provider,child) {
         return Container(
           width: 300,
           padding: const EdgeInsets.all(10),
@@ -132,7 +132,6 @@ class _CallBackScreenState extends State<CallBackScreen> {
                               context: context,
                               from: "ToAll"
                             );
-                            finish(context);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
@@ -160,7 +159,7 @@ class _CallBackScreenState extends State<CallBackScreen> {
                             selectedAgentID: provider.selectedAgent!.agentID
 
                           );
-                          finish(context);
+                          // finish(context);
 
                       },
                       style: ElevatedButton.styleFrom(

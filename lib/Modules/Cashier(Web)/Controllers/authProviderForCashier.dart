@@ -1,18 +1,30 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:dio/dio.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../Constants/my_functions.dart';
+import '../Views/cashierMainHome_screen.dart';
 
 class AuthProviderForCashier with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
-  bool _isOtpSent = false;
 
-  bool get isOtpSent => _isOtpSent;
+  bool isOtpSent=false;
+
+  notifyOtpSendValue(bool value){
+    isOtpSent=value;
+    _isLoading=false;
+    notifyListeners();
+  }
   String _mobileNumber = '';
   String adminId =
       'cLogin${DateTime.now().microsecondsSinceEpoch.toString()}';
@@ -164,7 +176,7 @@ class AuthProviderForCashier with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
-    _isOtpSent = true;
+    notifyOtpSendValue(true);
     notifyListeners();
   }
 
@@ -197,16 +209,14 @@ class AuthProviderForCashier with ChangeNotifier {
     if (enteredOTP == _otp) {
       try {
         // 🔹 Save OTP and login timestamp to Firestore
-        await db.collection("LOGINS").doc(adminId).set(
-            {
+        await db.collection("LOGINS").doc(adminId).set({
               'MOBILE': _mobileNumber,
               'OTP': _otp,
               'DESIGNATION': 'Cashier',
               'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-            },
-            SetOptions(
-                merge: true)); // 🔹 Ensures existing data is not overwritten
+            }, SetOptions(merge: true)); // 🔹 Ensures existing data is not overwritten
 
+        userAuthorizedForCashier(_mobileNumber, context);
         // Show success message with duration and behavior
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -217,17 +227,8 @@ class AuthProviderForCashier with ChangeNotifier {
           ),
         );
 
-        // Add delay before navigation
-        await Future.delayed(const Duration(milliseconds: 500));
+        notifyOtpSendValue(false);
 
-        // Navigate with mounted check
-        if (context.mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-                builder: (context) => CashierHomeScreen()),
-          );
-        }
       } catch (e) {
         print("Error updating login data: $e");
       }
@@ -239,6 +240,97 @@ class AuthProviderForCashier with ChangeNotifier {
         ),
       );
     }
+  }
+  /// for fixed otp
+  List<String> fixedOtpList = [];
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
+
+  }
+  void checkValueForKey(String targetKey, String pin, BuildContext context) {
+    _isLoading = true;
+    notifyListeners();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+
+        map.forEach((key, value) {
+          String keyControllerValue = key.toString();
+          String valueControllerValue = value.toString();
+
+          if (keyControllerValue == targetKey) {
+            if (valueControllerValue == pin) {
+
+              userAuthorizedForCashier(mobileController.text, context);
+            }else{
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: Colors.red,
+                  content: Text("Invalid OTP. Please check your entered code"),
+                ),
+              );
+              _isLoading = false;
+              otpController.clear();
+              notifyListeners();
+            }
+          }
+        });
+      }
+    });
+
+  }
+
+  Future<void> userAuthorizedForCashier(String? phoneNumber, BuildContext context) async {
+    final QuerySnapshot staffSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Cashier")
+        .get();
+    if (staffSnapshot.docs.isNotEmpty) {
+      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String staffId= map["STAFF_ID"]??"";
+      String staffName= map["STAFF_NAME"]??"";
+      String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
+      String staffRegion= map["STAFF_REGION"]??"";
+      String staffRegionId= map["STAFF_REGION_ID"]??"";
+      String staffJobRole= map["STAFF_JOB_ROLE"]??"";
+      prefs.setString('userName', staffName);
+      prefs.setString('userId', staffId);
+      prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
+      prefs.setString('phoneNumber', staffPhone);
+      prefs.setString('region', staffRegion);
+      prefs.setString('regionId', staffRegionId);
+      prefs.setString('job_role', staffJobRole);
+
+      notifyListeners();
+
+
+      // switch(packageName){
+      //  case "com.spine.cashier":
+
+      callNextReplacement(CashierMainHomeScreen(userName: staffName, userId: staffId, userPhone:staffPhone,),context);
+     // break;
+      //   default:
+      //     break;
+      // }
+
+
+
+    }
+
   }
 
   @override

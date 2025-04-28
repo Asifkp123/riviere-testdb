@@ -8,15 +8,16 @@ import '../Controllers/casher_controller.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
-class CashierSearchscreen extends StatelessWidget {
-  const CashierSearchscreen({super.key});
+class CashierMainHomeScreen extends StatelessWidget {
+  String userName,userId,userPhone;
+   CashierMainHomeScreen({super.key,required this.userName,required this.userId,required this.userPhone});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
           image: DecorationImage(
               image: AssetImage("assets/images/webbg.png"), fit: BoxFit.cover)),
       child: Scaffold(
@@ -32,7 +33,7 @@ class CashierSearchscreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      "Muhammed Naushad Para...",
+                     userName,
                       style: GoogleFonts.poppins(
                         color: blue2C3F,
                         fontWeight: FontWeight.w600,
@@ -40,7 +41,7 @@ class CashierSearchscreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "+971 2-8765432",
+                    userPhone,
                       style: GoogleFonts.poppins(
                         color: grey5454,
                         fontWeight: FontWeight.w600,

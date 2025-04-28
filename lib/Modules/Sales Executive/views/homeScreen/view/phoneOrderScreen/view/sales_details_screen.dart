@@ -1462,4 +1462,5 @@ class SalesDetailsScreen extends StatelessWidget {
       },
     );
   }
+
 }
