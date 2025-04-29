@@ -433,8 +433,8 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            home: SplashScreenForSalesManager(),
-            // home: const SplashScreen(),
+            // home: SplashScreenForSalesManager(),
+            home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
@@ -442,7 +442,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
-            // home: SplashScreenForStoreManager(),7
+            // home: SplashScreenForStoreManager(),
             // home: SplashScreenForSE(),
           );
         });

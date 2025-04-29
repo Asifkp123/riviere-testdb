@@ -78,7 +78,8 @@ class expandedModependingListForDriver extends StatelessWidget {
                             image: demoImage[index],
                             customerType: customerType[index])),
                     separatorBuilder: (context, index) => sizedBoxHT10,
-                    itemCount: 2),
+                    itemCount: 2
+                ),
                 sizedBoxHT10,
                 sizedBoxHT10,
                 FloorCard(floorCount: '2', bottleCount: '60'),
