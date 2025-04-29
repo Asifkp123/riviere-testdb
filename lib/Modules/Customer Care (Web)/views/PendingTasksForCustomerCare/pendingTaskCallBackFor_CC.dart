@@ -183,11 +183,8 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                                               child: Consumer<PendingTasksProvider>(
                                                 builder:
                                                     (context, dropdownState, child) {
-                                                  if (dropdownState
-                                                      .dateRanges.isNotEmpty &&
-                                                      !dropdownState.dateRanges
-                                                          .contains(dropdownState
-                                                          .selectedWeek)) {
+                                                  if (dropdownState.dateRanges.isNotEmpty &&
+                                                      !dropdownState.dateRanges.contains(dropdownState.selectedWeek)) {
                                                     dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
                                                   }
                                                   return DropdownButtonHideUnderline(
