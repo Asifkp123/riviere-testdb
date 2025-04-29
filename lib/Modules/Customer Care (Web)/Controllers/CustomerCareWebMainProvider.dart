@@ -2036,26 +2036,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
+
+// 2. Fill them only if there’s input
         if (miniDispenserSaleController.text.isNotEmpty) {
-          plan = 'Sale';
+          final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
-            'NAME': 'Mini Water Dispenser',
-            'PRICE': '0.0',
-            'PLAN': plan,
-            'TOTAL_PRICE': '0.0',
-            'CATEGORY': 'Accessories',
-            'QUANTITY': miniDispenserSaleController.text,
+            'NAME':        'Mini Water Dispenser',
+            'PRICE':       0.0,           // always a double
+            'TOTAL_PRICE': 0.0,           // always a double
+            'PLAN':        'Sale',
+            'CATEGORY':    'Accessories',
+            'QUANTITY':    qty,           // always an int
           };
         }
+
         if (miniDispenserFacilityController.text.isNotEmpty) {
-          plan = 'Facility';
+          final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
           facilityProductsMap['Mini Water Dispenser'] = {
-            'NAME': 'Mini Water Dispenser',
-            'PRICE': '0.0',
-            'PLAN': plan,
-            'TOTAL_PRICE': '0.0',
-            'CATEGORY': 'Accessories',
-            'QUANTITY': miniDispenserFacilityController.text,
+            'NAME':        'Mini Water Dispenser',
+            'PRICE':       0.0,           // keep numeric
+            'TOTAL_PRICE': 0.0,           // keep numeric
+            'PLAN':        'Facility',
+            'CATEGORY':    'Accessories',
+            'QUANTITY':    qty,           // keep numeric
           };
         }
 
