@@ -122,11 +122,32 @@ class CashierProvider with ChangeNotifier {
     searchedSalesMansList.first.isSelected=true;
     notifyListeners();
   }
+  loopStaff(){
+    db.collection("STAFF_DETAILS").get().then((value) async {
+      if(value.docs.isNotEmpty){
+        for(var element in value.docs){
+          await db.collection("STAFF_DETAILS").doc(element.id).set({"CREDIT_LIMIT":1000},SetOptions(merge: true));
+        }
+      }
+
+    });
+  }
+  setSalesmanSelectionItemWise(String  itemId){
+    for(var element in searchedSalesMansList){
+      element.isSelected=false;
+      if(element.docId==itemId){
+        element.isSelected=true;
+      }
+    }
+    notifyListeners();
+  }
 
 checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
   searchedSalesMansList.clear();
  final querySnapshot= await db.collection('STAFF_DETAILS')
-      .where("STAFF_REGION_ID", isEqualTo: regionId).where("STAFF_ROUTE_LOWERCASE",arrayContains:route).get();
+      .where("STAFF_REGION_ID", isEqualTo: regionId)
+     .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+     .where("STAFF_ROUTE_LOWERCASE",arrayContains:route).get();
  if(querySnapshot.docs.isNotEmpty){
    searchedSalesMansList.clear();
    for(var element in querySnapshot.docs){
@@ -158,7 +179,6 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
 }
   TextEditingController searchRouteOrSeCt = TextEditingController();
   List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
-
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
     notifyListeners();
@@ -371,6 +391,7 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
 
 
 // Set search focus state
+  
 void setSearchFocused(bool focused) {
   isSearchFocused = focused;
   notifyListeners();
@@ -381,6 +402,52 @@ void setSearchFilter(String filter) {
   selectedSearchFilter = filter;
   notifyListeners();
 }
+String storeClosingStatusForCashier="";
+
+  Future<void> fetchStoreStatusForCashier(
+      String regionId,
+      String routeNumber,
+      String salesExecutiveId,
+      String fromWhere,DateTime startDate,DateTime endDate) async {
+
+    storeClosingStatusForCashier = "";
+
+    try {
+      QuerySnapshot querySnapshot;
+
+      if (fromWhere == "Route") {
+        querySnapshot = await db.collection("STOCK_TRANSFER")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .get();
+      } else {
+        querySnapshot = await db.collection("STOCK_TRANSFER")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("SALES_EXECUTIVE_ID", isEqualTo: salesExecutiveId)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .get();
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        storeClosingStatusForCashier =
+        data["DAILY_CLOSING_STATUS"] == "Pending" ? "Pending" : "Closed";
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching store status: $e");
+      // Optionally handle error state here
+    }
+  }
+
+
+
+
+
 
 // Clear selected filter
 void clearSearchFilter() {

@@ -103,12 +103,15 @@ String regionId;
                                         cashierPro.setSearchFocused(true);
                                       },
                                       onChanged: (value) {
-                                        if (value.isNotEmpty) {
-                                          cashierPro.searchSalesExecutiveOrRouteNumber(value, regionId);
-                                        } else {
-                                          cashierPro.salesExecutiveAndRouteList.clear();
-                                          cashierPro.notifyListeners();
+                                        if(cashierPro.selectedSearchFilter.isNotEmpty){
+                                          if (value.isNotEmpty) {
+                                            cashierPro.searchSalesExecutiveOrRouteNumber(value, regionId);
+                                          } else {
+                                            cashierPro.salesExecutiveAndRouteList.clear();
+                                            cashierPro.notifyListeners();
+                                          }
                                         }
+
                                       },
                                       decoration: InputDecoration(
                                         hintText: cashierPro.selectedSearchFilter.isEmpty
@@ -147,11 +150,13 @@ String regionId;
                           const SizedBox(width: 8),
                           GestureDetector(
                             onTap: () {
+                              if (cashierPro.selectedSearchFilter.isNotEmpty) {
                               if (cashierPro.searchRouteOrSeCt.text.isNotEmpty) {
                                 cashierPro.searchSalesExecutiveOrRouteNumber(cashierPro.searchRouteOrSeCt.text, regionId);
                               } else {
                                 cashierPro.salesExecutiveAndRouteList.clear();
                                 cashierPro.notifyListeners();
+                              }
                               }
 
                             },
@@ -173,10 +178,10 @@ String regionId;
                                       color: whiteFFFF,
                                     ),
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     width: 5,
                                   ),
-                                  Icon(
+                                  const Icon(
                                     Icons.search_rounded,
                                     color: whiteFFFF,
                                     size: 15,
@@ -292,15 +297,19 @@ String regionId;
                                 await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
                                 cashierPro.setSearchFocused(false);
                                 FocusScope.of(context).unfocus();
-                                callNext(CashierHomeScreen(docId: item.docId, fromWhere: 'Sales_Executive',), context);
-                              }else{
+                                cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,'','Sales_Executive',firstDate,endDate);
+                                callNext(CashierHomeScreen(docId: item.docId, fromWhere: 'Sales_Executive', regionId: item.regionId, routeNumber:item.routeNumber.first,), context);
+                              }
+                              else{
                                 await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId,item.routeNumber.first);
                                 if(cashierPro.searchedSalesMansList.isNotEmpty){
                                   await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
                                   cashierPro.setSearchFocused(false);
                                   cashierPro.setSalesmanSelection();
+                                  cashierPro.loopStaff();
                                   FocusScope.of(context).unfocus();
-                                  callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route',), context);
+                                  cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,item.docId,'Route',firstDate,endDate);
+                                  callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route', regionId:item.regionId, routeNumber: item.routeNumber.first,), context);
 
                                 }
 
