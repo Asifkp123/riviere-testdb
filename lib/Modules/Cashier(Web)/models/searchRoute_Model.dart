@@ -4,6 +4,7 @@ class SearchRouteAndSEModel {
   List<dynamic> routeNumber;
   String region;
   String regionId;
+  String searchType;
 
   SearchRouteAndSEModel(
       this.docId,
@@ -11,6 +12,26 @@ class SearchRouteAndSEModel {
       this.routeNumber,
       this.region,
       this.regionId,
+      this.searchType,
+      );
+}
 
+
+class SearchSalesmanDetailsModel {
+  String docId;
+  String staffName;
+  List<dynamic> routeNumber;
+  List<dynamic> routeNumberIds;
+  String region;
+  String regionId;
+  bool isSelected;
+  SearchSalesmanDetailsModel(
+      this.docId,
+      this.staffName,
+      this.routeNumber,
+      this.routeNumberIds,
+      this.region,
+      this.regionId,
+      this.isSelected,
       );
 }
