@@ -383,9 +383,10 @@ class CustomerCareWebProvider with ChangeNotifier {
 
 
       print("return1");
+      print("return2" +type);
       if (customerId?.isNotEmpty ?? false) {
         query = query.where("CUSTOMER_ID", isEqualTo: customerId);
-        print("return2");
+        print("return2" );
       }
 
       QuerySnapshot querySnapshot = await query.get();
@@ -436,7 +437,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           customerId: data["CUSTOMER_ID"] as String? ?? "",
           customerName: data["CUSTOMER_NAME"] as String? ?? "",
           customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
-          customerType: data["CUSTOMER_TYPE"] as String? ?? "",
+          customerType: data["CUSTOMER_CATEGORY"] as String? ?? "",
           route: data["ROUTE_NUMBER"] as String? ?? "",
           region: data["REGION"] as String? ?? "",
           buildingName: data["BUILDING_NAME"] as String? ?? "",
