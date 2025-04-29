@@ -838,6 +838,14 @@ class DriverProvider with ChangeNotifier {
             addedDate = staffData['ADDED_TIME'];
           }
         }
+        String latitude = '';
+        if (staffData['STAFF_LATITUDE'] != null) {
+          latitude = staffData['STAFF_LATITUDE'].toString();
+        }
+        String longitude = '';
+        if (staffData['STAFF_LONGITUDE'] != null) {
+          longitude = staffData['STAFF_LONGITUDE'].toString();
+        }
 
 // In SalesManagerMainProvider
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
@@ -855,8 +863,8 @@ class DriverProvider with ChangeNotifier {
           staffData['STAFF_IMAGE'] ?? "",
           staffData['STAFF_PHONE_NUMBER'] ?? "",
           staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
-          staffData['STAFF_LATITUDE'] ?? '',
-          staffData['STAFF_LONGITUDE'] ?? '',
+          latitude,
+          longitude,
           staffRoutes,
           staffRouteIds,
           staffData['ACTIVE_CUSTOMER'] ?? "",addedDate,
