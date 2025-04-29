@@ -1159,11 +1159,15 @@ class CashierHomeScreen extends StatelessWidget {
                                   fontweight: wt400,
                                   color: whiteFFFF,
                                 ),
-                                Text_Widget(
-                                  text: "1,360 AED",
-                                  fontSize: 20,
-                                  fontweight: wt600,
-                                  color: whiteFFFF,
+                                Consumer<CashierProvider>(
+                                  builder: (context25,cashierPro,child) {
+                                    return Text_Widget(
+                                      text: "${ cashierPro.totalSalesByCashAmount+cashierPro.totalSalesByCardAmount} AED",
+                                      fontSize: 20,
+                                      fontweight: wt600,
+                                      color: whiteFFFF,
+                                    );
+                                  }
                                 ),
                               ],
                             ),

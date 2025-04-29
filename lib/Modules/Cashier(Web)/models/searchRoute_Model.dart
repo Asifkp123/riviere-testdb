@@ -1,6 +1,7 @@
 class SearchRouteAndSEModel {
   String docId;
    String staffName;
+   double creditLimit;
   List<dynamic> routeNumber;
   String region;
   String regionId;
@@ -9,6 +10,7 @@ class SearchRouteAndSEModel {
   SearchRouteAndSEModel(
       this.docId,
       this.staffName,
+      this.creditLimit,
       this.routeNumber,
       this.region,
       this.regionId,

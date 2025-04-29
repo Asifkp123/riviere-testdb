@@ -122,16 +122,7 @@ class CashierProvider with ChangeNotifier {
     searchedSalesMansList.first.isSelected=true;
     notifyListeners();
   }
-  loopStaff(){
-    db.collection("STAFF_DETAILS").get().then((value) async {
-      if(value.docs.isNotEmpty){
-        for(var element in value.docs){
-          await db.collection("STAFF_DETAILS").doc(element.id).set({"CREDIT_LIMIT":1000},SetOptions(merge: true));
-        }
-      }
 
-    });
-  }
   setSalesmanSelectionItemWise(String  itemId){
     for(var element in searchedSalesMansList){
       element.isSelected=false;
@@ -222,6 +213,7 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
           SearchRouteAndSEModel(
             element.id,
             map["STAFF_NAME"] ?? "",
+            map["CREDIT_LIMIT"] ?? 0,
             routes,
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "", selectedSearchFilter

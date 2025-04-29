@@ -306,7 +306,6 @@ String regionId;
                                   await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
                                   cashierPro.setSearchFocused(false);
                                   cashierPro.setSalesmanSelection();
-                                  cashierPro.loopStaff();
                                   FocusScope.of(context).unfocus();
                                   cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,item.docId,'Route',firstDate,endDate);
                                   callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route', regionId:item.regionId, routeNumber: item.routeNumber.first,), context);
