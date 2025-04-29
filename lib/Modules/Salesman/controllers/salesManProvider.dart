@@ -619,11 +619,13 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     if(showDSRSaleCount>dsrSaleCount){
       dsrSaleCount++;
     }
+    selectedPaymentTypes.clear();
     notifyListeners();
   }
   void decrementSale() {
     if (dsrSaleCount > 0) {
       dsrSaleCount--;
+      selectedPaymentTypes.clear();
       notifyListeners();
     }
   }
@@ -1303,10 +1305,12 @@ notifySalesShowCount(CustomerDetailsModel customerData){
      if (item.salesCount == 0) {
        item.isSelected = false;
      }
+     selectedPaymentTypes.clear();
      notifyListeners();
    }
    void incrementProduct(ProductModel item) {
      item.salesCount++;
+     selectedPaymentTypes.clear();
      notifyListeners();
    }
    selectedPlanType(String value,ProductModel item){

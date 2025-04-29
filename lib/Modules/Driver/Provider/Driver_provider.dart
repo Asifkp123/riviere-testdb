@@ -3293,7 +3293,7 @@ class DriverProvider with ChangeNotifier {
         return transfer.addedByType == "Store Operator" || transfer.addedByType == "Store Manager";
       }).toList();
     }
-    else if (filterType == 'Route') {
+    else if (filterType == 'Route or Executive') {
 
       filteredLoadedOnlyList = filteredLoadedOnlyList.where((transfer) {
         return transfer.addedByType == "Driver";
@@ -4295,13 +4295,24 @@ class DriverProvider with ChangeNotifier {
   int sharedBuildingCustomersCount=0;
   BuildingsData? sharedBuildingsData;
   BuildingsData? filterSharedBuildingsData;
+  bool _isLoadingForDriver = false;
+  bool get isLoadingForDriver => _isLoadingForDriver;
+
+  void setLoading(bool loading) {
+    _isLoadingForDriver = loading;
+    notifyListeners();
+  }
+
   Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber) async {
     sharedBuildingCustomersCount=0;
+    isBuildingLoad = true;
+    notifyListeners();
     sharedBuildingsData = await fetchSharedPendingBuildings(startDate,endDate,routeNumber);
     filterSharedBuildingsData=sharedBuildingsData;
     sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
+    isBuildingLoad = false;
     notifyListeners();
     debugPrint("fetchSharedToDriverPendingBuilding : $sharedBuildingCustomersCount");
 
@@ -4359,13 +4370,17 @@ class DriverProvider with ChangeNotifier {
 
     return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
   }
+
   Future<void> fetchSharedToDriverCompletedBuilding (var startDate,var endDate,String routeNumber) async {
     sharedBuildingCustomersCount=0;
+    isBuildingLoad = true;
+    notifyListeners();
     sharedBuildingsData = await fetchSharedCompletedBuildings(startDate,endDate,routeNumber);
     filterSharedBuildingsData=sharedBuildingsData;
     sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
+    isBuildingLoad = false;
     notifyListeners();
     debugPrint("fetchSharedCompletedBuildings : $sharedBuildingCustomersCount");
 
@@ -4423,12 +4438,15 @@ class DriverProvider with ChangeNotifier {
   }
   Future<void> fetchSharedToDriverCancelledBuilding (var startDate,var endDate,String routeNumber) async {
     sharedBuildingCustomersCount=0;
+    isBuildingLoad = true;
+    notifyListeners();
     sharedBuildingsData = await fetchSharedCancelledBuildings(startDate,endDate,routeNumber);
     filterSharedBuildingsData=sharedBuildingsData;
     sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
     notifyListeners();
+    isBuildingLoad = false;
     debugPrint("fetchSharedCompletedBuildings : $sharedBuildingCustomersCount");
 
   }
