@@ -25,6 +25,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Providers/ServiceAgrementProvider.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
@@ -35,6 +36,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final servicePro = Provider.of<ServiceAgreementProvider>(context);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -627,6 +630,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
+                                          servicePro.fetchInitalPendingTasks("NEW");
+                                          servicePro.resetPendingFilters();
 
                                           callNext(const ServiceAgremenScreen(), context);
                                         },
