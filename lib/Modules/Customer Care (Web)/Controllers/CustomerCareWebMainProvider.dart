@@ -2056,16 +2056,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : [];
 
         map["FIVE_GALLON_BOTTLE"] = {
-          "PRICE": bottlePriceController.text,
-          "SALE_COUNT": _bottleCountNewForm.toString(),
-          "DEPOSIT_COUNT": fiveGallonDepositController.text,
-          "FACILITY_COUNT": fiveGallonFacilityController.text,
-          "TOTAL_COUNT": _bottleCountNewForm +
-              ((double.tryParse(fiveGallonDepositController.text) ?? 0) +
-                  (double.tryParse(fiveGallonFacilityController.text) ?? 0)),
-          "TOTAL_PRICE":
-          ((double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm)
-              .toString()
+          // "PRICE": bottlePriceController.text,
+          "DEPOSIT": _bottleCountNewForm.toString(),
+          "DEPOSIT_PRICE": ((double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm).toString(),
+       "FACILITY": fiveGallonFacilityController.text,
+          "FACILITY_PRICE": fiveGallonFacilityController.text,
+
+          // "DEPOSIT_COUNT": fiveGallonDepositController.text,
+          "TOTAL_COUNT": _bottleCountNewForm + ((double.tryParse(fiveGallonDepositController.text) ?? 0) +
+              (double.tryParse(fiveGallonFacilityController.text) ?? 0)),
+          "TOTAL_PRICE": ((double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm).toString(),
         };
       }
 

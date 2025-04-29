@@ -499,6 +499,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
     print("jnfjffnfnjfnfjfnfjn : "+route);
     print("regionId : "+regionId);
+    print("queryquery : "+query);
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
@@ -850,6 +851,8 @@ bool customerDetailsLoading=false;
 
   await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
   await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
+  await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
+  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
   // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
 notifyListeners();
 }
