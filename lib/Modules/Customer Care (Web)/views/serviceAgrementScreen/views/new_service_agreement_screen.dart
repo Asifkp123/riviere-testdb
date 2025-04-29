@@ -442,8 +442,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                               sizedBoxWT5,
                               buildDropdownField( 'Select region',
                                   newProvider.activityRegionList.map((e) => e.regionName,).toList(),
-                                  newProvider.selectedActivityRegion,
-                                      (value) {
+                                  newProvider.selectedActivityRegion, (value) {
                                         newProvider.selectedActivityRegionn=value;
                                         newProvider.fetchRoutesByRegion(value!);
                                     print("Selected region status: $value");

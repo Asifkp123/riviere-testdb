@@ -1322,6 +1322,7 @@ class CustomerCareWebProvider with ChangeNotifier {
 
       // 4. Apply region filter
       if (selectedActivityRegionn != null && selectedActivityRegionn!.isNotEmpty && selectedActivityRegionn != "Select region") {
+
         print("Applying region filter: $selectedActivityRegionn");
 
         int beforeCount = filteredAgreements.length;
@@ -1338,6 +1339,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         print("Applying route filter: $selectedActivityRoutee");
 
         int beforeCount = filteredAgreements.length;
+
         filteredAgreements = filteredAgreements.where((agreement) {
           bool matches = agreement.route.toLowerCase() == selectedActivityRoutee!.toLowerCase();
           return matches;
