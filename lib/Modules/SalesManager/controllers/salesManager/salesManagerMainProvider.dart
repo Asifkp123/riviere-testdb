@@ -357,7 +357,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         notifyListeners();
       }
     } catch (e) {
-      print("Error fetching customers: $e");
+      print("Error fetching customers33333333333333: $e");
     }
   }
 
@@ -419,7 +419,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print("❌ Error fetching customers: $e");
+      print("❌ Error fetching customers444444444444: $e");
     }
   }
 
@@ -1373,7 +1373,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print("Error fetching customers: $e");
+      print("Error fetching customers555555555555: $e");
     }
   }
 

@@ -4338,13 +4338,13 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
           _customersList.add(CustomerDetails(
               customerId: doc.id,
-              customerName: data['NAME'] ?? '',
+              customerName: data['CUSTOMER_NAME'] ?? '',
               region: data['REGION'] ?? '',
               routeNumber: data['ROUTE'] ?? '',
               location: data['LOCATION'] ?? '',
               streetName: data['STREET_NAME'] ?? '',
               mainRoad: data['MAIN_ROAD'] ?? '',
-              mobileNumber: data['PHONE'] ?? '',
+              mobileNumber: data['CUSTOMER_PHONE'] ?? '',
               whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
               buildingName: data['BUILDING_NAME'] ?? '',
               buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -4352,10 +4352,10 @@ class AdminProvider with ChangeNotifier {
               roomNumber: data['ROOM_NUMBER'] ?? '',
               email: data['EMAIL_ID'] ?? '',
               currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-              weeklyConsumption: data['REQUIRED_BOTTLES'] ?? 0,
-              currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+              weeklyConsumption: int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+              currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0,
               bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(),
-              numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
+              numberOfDispensers: int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ?? 0,
               landMark: data['LAND_MARK'] ?? '',
               remark: data['REMARKS'] ?? '',
               isBachelor: data['BACHELOR'] == 'YES',
@@ -4372,7 +4372,7 @@ class AdminProvider with ChangeNotifier {
         print('Fetched ${_customersList.length} customers');
       }
     } catch (e) {
-      print('Error fetching customers: $e');
+      print('Error fetching customers22222222: $e');
       _customersList = [];
     } finally {
       isLoadingCustomers = false;
