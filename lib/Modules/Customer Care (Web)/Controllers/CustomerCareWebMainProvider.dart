@@ -1937,9 +1937,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
 
       // Handle WhatsApp numbers
-      if (whatsappNumbers.isNotEmpty) {
-        map["WHATSAPP_NUMBER"] = whatsappNumbers;
-      }
+      // if (whatsappNumbers.isNotEmpty) {
+        map["CUSTOMER_PHONE"] = whatsappNumbers[0];
+        map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
+      // }
 
       map["EMAIL_ID"] = emailController.text;
       map["REMARKS"] = remarkController.text;

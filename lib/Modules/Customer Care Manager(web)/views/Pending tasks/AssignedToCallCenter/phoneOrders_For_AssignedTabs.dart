@@ -1,6 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -999,7 +1000,7 @@ child: Container(
 alignment: Alignment.centerLeft,
 height: height / 15,
 child: Text(
-"Cash",
+  activity.paymentType,
 style: GoogleFonts.poppins(
 color: Colors.black,
 fontWeight: FontWeight.w500,
@@ -1069,7 +1070,10 @@ child: Container(
 alignment: Alignment.centerLeft,
 height: height / 15,
 child: Text(
-activity.deliveryDate,
+  DateFormat('dd-MM-yyyy').format(
+  DateTime.parse(activity.phoneOrderDeliveryDate),
+  ),
+
 style: GoogleFonts.poppins(
 color: Colors.black,
 fontWeight: FontWeight.w500,
