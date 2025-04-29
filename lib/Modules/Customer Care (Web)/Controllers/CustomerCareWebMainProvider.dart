@@ -1937,9 +1937,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
 
       // Handle WhatsApp numbers
-      if (whatsappNumbers.isNotEmpty) {
-        map["WHATSAPP_NUMBER"] = whatsappNumbers;
-      }
+      // if (whatsappNumbers.isNotEmpty) {
+        map["CUSTOMER_PHONE"] = whatsappNumbers[0];
+        map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
+      // }
 
       map["EMAIL_ID"] = emailController.text;
       map["REMARKS"] = remarkController.text;
@@ -1985,14 +1986,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
 
         // Products with only sale quantities
+        // for (var product in selectedProductsForCC) {
+        //   productsMap[product.productName] = {
+        //     'PRODUCT_ID': product.productID,
+        //     'NAME': product.productName,
+        //     'PRICE': product.productPrice.toString(),
+        //     'PLAN': product.productPlan,
+        //     'TOTAL_PRICE': product.priceForFirebase.toString(),
+        //     'CATEGORY': product.productCategory,
+        //     'QUANTITY': product.quantity.toString(),
+        //   };
+        // }
+        // Products with only sale quantities
         for (var product in selectedProductsForCC) {
           productsMap[product.productName] = {
-            'NAME': product.productName,
-            'PRICE': product.productPrice.toString(),
-            'PLAN': product.productPlan,
-            'TOTAL_PRICE': product.priceForFirebase.toString(),
-            'CATEGORY': product.productCategory,
-            'QUANTITY': product.quantity.toString(),
+            'PRODUCT_ID': product.productID       ?? '',
+            'NAME':       product.productName     ?? '',
+            'PRICE':      product.productPrice    ?? 0.0, // keep as double
+            'QUANTITY':   product.quantity        ?? 1,   // keep as int
+            'PLAN':       product.productPlan     ?? '',
+            'CATEGORY':   product.productCategory ?? '',
           };
         }
         map["PRODUCTS"] = productsMap;
@@ -2023,26 +2036,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
+
+// 2. Fill them only if there’s input
         if (miniDispenserSaleController.text.isNotEmpty) {
-          plan = 'Sale';
+          final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
-            'NAME': 'Mini Water Dispenser',
-            'PRICE': '0.0',
-            'PLAN': plan,
-            'TOTAL_PRICE': '0.0',
-            'CATEGORY': 'Accessories',
-            'QUANTITY': miniDispenserSaleController.text,
+            'NAME':        'Mini Water Dispenser',
+            'PRICE':       0.0,           // always a double
+            'TOTAL_PRICE': 0.0,           // always a double
+            'PLAN':        'Sale',
+            'CATEGORY':    'Accessories',
+            'QUANTITY':    qty,           // always an int
           };
         }
+
         if (miniDispenserFacilityController.text.isNotEmpty) {
-          plan = 'Facility';
+          final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
           facilityProductsMap['Mini Water Dispenser'] = {
-            'NAME': 'Mini Water Dispenser',
-            'PRICE': '0.0',
-            'PLAN': plan,
-            'TOTAL_PRICE': '0.0',
-            'CATEGORY': 'Accessories',
-            'QUANTITY': miniDispenserFacilityController.text,
+            'NAME':        'Mini Water Dispenser',
+            'PRICE':       0.0,           // keep numeric
+            'TOTAL_PRICE': 0.0,           // keep numeric
+            'PLAN':        'Facility',
+            'CATEGORY':    'Accessories',
+            'QUANTITY':    qty,           // keep numeric
           };
         }
 
@@ -2055,23 +2071,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : [];
 
         map["FIVE_GALLON_BOTTLE"] = {
-          "PRICE": bottlePriceController.text,
-          "SALE_COUNT": _bottleCountNewForm.toString(),
-          "DEPOSIT_COUNT": fiveGallonDepositController.text,
-          "FACILITY_COUNT": fiveGallonFacilityController.text,
-          "TOTAL_COUNT": _bottleCountNewForm +
-              ((double.tryParse(fiveGallonDepositController.text) ?? 0) +
-                  (double.tryParse(fiveGallonFacilityController.text) ?? 0)),
-          "TOTAL_PRICE":
-          ((double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm)
-              .toString()
+          "DEPOSIT": _bottleCountNewForm,
+          // Should be an int, assuming _bottleCountNewForm is an int
+          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ??
+              0.0) * (_bottleCountNewForm.toDouble()),
+          // Ensure double
+          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+          // Convert to int
+          "FACILITY_PRICE": double.tryParse(
+              fiveGallonFacilityController.text) ?? 0.0,
+          // Convert to double
+          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+          // Ensure double
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) *
+              (_bottleCountNewForm.toDouble()),
+          // Ensure double
         };
       }
-
       // Save to database
-      print(selectedIndex.toString() + "asdkasdkaksdkddddd");
-      print(fromWhere + "asdkasdkaksdkddddd");
-      print(connectionAddedBy + "asdkasdkaksdkddddd");
+
       if (selectedIndex == 0) {
         db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
       } else {

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
-
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
@@ -13,13 +12,12 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/activityModel.dart';
 import '../../modalClass/modals.dart';
-import '../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
 class Activitylogsphoneorder extends StatelessWidget {
   Activitylogsphoneorder({super.key});
 
   final selectedRouteNotifier = ValueNotifier<String?>(null);
-  ScrollController verticalScrollCT = ScrollController();
+  final ScrollController verticalScrollCT = ScrollController();
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +25,6 @@ class Activitylogsphoneorder extends StatelessWidget {
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;
     double baseIconSize = (screenWidth / 1920) * 20;
-    double basePadding = (screenWidth / 1920) * 10;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -35,420 +32,385 @@ class Activitylogsphoneorder extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Consumer<ActivityLogsProvider>(
         builder: (context, provider, child) {
+          // Defer state updates for dropdowns
+          if (provider.dateRanges.isNotEmpty &&
+              !provider.dateRanges.contains(provider.selectedWeek)) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              provider.selectCusWeekDate(provider.dateRanges.first);
+            });
+          }
+          if (![
+            "Select Month",
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ].contains(provider.selectedMonth)) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              provider.selectMonth("Select Month");
+            });
+          }
+
           return Column(
             children: [
-              Consumer<ActivityLogsProvider>(
-                builder: (context, provider, child) {
-                  return Row(
-                    children: [
-                      Container(
-                        width: width / 6.5,
-                        height: height / 17,
-                        decoration: BoxDecoration(
+              Row(
+                children: [
+                  // Search TextField
+                  Container(
+                    width: width / 5.5,
+                    height: height / 17,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: grey9B9B),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: provider.activityLogsSearchController,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: width / 70),
+                        hintText: "Search Customer Name, ID",
+                        hintStyle: TextStyle(color: grey9B9B, fontSize: width / 125),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.grey),
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2)),
-                            BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4)),
-                          ],
+                          borderSide: BorderSide.none,
                         ),
-                        child: TextFormField(
-                          controller: provider.activityLogsSearchController,
-                          decoration: InputDecoration(
-                            prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
-                            hintText: "Search Customer Name, ID",
-                            hintStyle: TextStyle(color: Colors.grey, fontSize: width / 125),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide: BorderSide.none),
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  // From Date Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () => provider.selectCusFromDate(context),
+                    child: Container(
+                      width: width / 9.3,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Colors.grey),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+                          SizedBox(width: 8),
+                          Text(formatDate(provider.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  // To Date Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () => provider.selectCusToDate(context),
+                    child: Container(
+                      width: width / 9.3,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Colors.grey),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+                          SizedBox(width: 8),
+                          Text(formatDate(provider.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  // Week Dropdown
+                  Container(
+                    width: width / 9.3,
+                    height: height / 17,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Colors.grey),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Center(
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton2<dynamic>(
+                            iconStyleData: IconStyleData(
+                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
+                            ),
+                            isExpanded: true,
+                            items: provider.dateRanges.map((item) {
+                              return DropdownMenuItem(
+                                value: item,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                    const Divider(color: clF2F2F2, thickness: 1),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            value: provider.selectedWeek,
+                            onChanged: (value) {
+                              provider.selectCusWeekDate(value);
+                              provider.weekClear();
+                            },
+                            buttonStyleData: ButtonStyleData(width: width / 8),
+                            dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                            menuItemStyleData: MenuItemStyleData(height: height / 12),
+                            selectedItemBuilder: (BuildContext context) {
+                              return provider.dateRanges.map((item) {
+                                return Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    item,
+                                    style: GoogleFonts.poppins(
+                                      color: provider.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: width / 125,
+                                    ),
+                                  ),
+                                );
+                              }).toList();
+                            },
+                            onMenuStateChange: (isOpen) {
+                              if (!isOpen) {}
+                            },
                           ),
                         ),
                       ),
-                      const SizedBox(width: 5),
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, value, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  // Month Dropdown
+                  Container(
+                    width: width / 9.3,
+                    height: height / 17,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Colors.grey),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Center(
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton2<dynamic>(
+                            iconStyleData: IconStyleData(
+                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
                             ),
-                            onPressed: () => value.selectCusFromDate(context),
-                            child: Container(
-                              width: width / 9.3,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2)),
-                                  BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
-                                      blurRadius: 6,
-                                      spreadRadius: -0.25,
-                                      offset: const Offset(0, 4)),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                  const SizedBox(width: 8),
-                                  Text(formatDate(value.fromDate),
-                                      style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 5),
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, value, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ),
-                            onPressed: () => value.selectCusToDate(context),
-                            child: Container(
-                              width: width / 9.3,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2)),
-                                  BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
-                                      blurRadius: 6,
-                                      spreadRadius: -0.25,
-                                      offset: const Offset(0, 4)),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                  const SizedBox(width: 8),
-                                  Text(formatDate(value.toDate),
-                                      style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 5),
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, cu, _) {
-                          return Consumer<ActivityLogsProvider>(
-                            builder: (context, val, child) {
-                              return Container(
-                                width: width / 9.3,
-                                height: height / 17,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: Colors.grey),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2)),
-                                    BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
-                                        blurRadius: 6,
-                                        spreadRadius: -0.25,
-                                        offset: const Offset(0, 4)),
+                            isExpanded: true,
+                            items: [
+                              "Select Month",
+                              "January",
+                              "February",
+                              "March",
+                              "April",
+                              "May",
+                              "June",
+                              "July",
+                              "August",
+                              "September",
+                              "October",
+                              "November",
+                              "December"
+                            ].map((item) {
+                              return DropdownMenuItem(
+                                value: item,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                    const Divider(color: clF2F2F2, thickness: 1),
                                   ],
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                                  child: Center(
-                                    child: Consumer<ActivityLogsProvider>(
-                                      builder: (context, dropdownState, child) {
-                                        if (dropdownState.dateRanges.isNotEmpty &&
-                                            !dropdownState.dateRanges.contains(dropdownState.selectedWeek)) {
-                                          dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
-                                        }
-                                        return DropdownButtonHideUnderline(
-                                          child: DropdownButton2<dynamic>(
-                                            iconStyleData: IconStyleData(
-                                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
-                                            ),
-                                            isExpanded: true,
-                                            items: dropdownState.dateRanges.map((item) {
-                                              return DropdownMenuItem(
-                                                value: item,
-                                                child: Column(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                                    const Divider(color: clF2F2F2, thickness: 1),
-                                                  ],
-                                                ),
-                                              );
-                                            }).toList(),
-                                            value: dropdownState.selectedWeek,
-                                            onChanged: (value) {
-                                              dropdownState.selectCusWeekDate(value);
-                                              dropdownState.weekClear();
-                                            },
-                                            buttonStyleData: ButtonStyleData(width: width / 8),
-                                            dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                            menuItemStyleData: MenuItemStyleData(height: height / 12),
-                                            selectedItemBuilder: (BuildContext context) {
-                                              return dropdownState.dateRanges.map((item) {
-                                                return Container(
-                                                  alignment: Alignment.centerLeft,
-                                                  child: Text(
-                                                    item,
-                                                    style: GoogleFonts.poppins(
-                                                      color: dropdownState.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: width / 125,
-                                                    ),
-                                                  ),
-                                                );
-                                              }).toList();
-                                            },
-                                            onMenuStateChange: (isOpen) {
-                                              if (!isOpen) {}
-                                            },
-                                          ),
-                                        );
-                                      },
+                              );
+                            }).toList(),
+                            value: provider.selectedMonth,
+                            onChanged: (value) {
+                              provider.selectMonth(value);
+                              provider.monthClear();
+                            },
+                            buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                            dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                            menuItemStyleData: const MenuItemStyleData(),
+                            selectedItemBuilder: (BuildContext context) {
+                              return [
+                                "Select Month",
+                                "January",
+                                "February",
+                                "March",
+                                "April",
+                                "May",
+                                "June",
+                                "July",
+                                "August",
+                                "September",
+                                "October",
+                                "November",
+                                "December"
+                              ].map((item) {
+                                return Container(
+                                  height: height / 18,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    item,
+                                    style: GoogleFonts.poppins(
+                                      color: provider.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: width / 125,
                                     ),
                                   ),
-                                ),
-                              );
+                                );
+                              }).toList();
                             },
-                          );
-                        },
+                            onMenuStateChange: (isOpen) {
+                              if (!isOpen) {}
+                            },
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 5),
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, cu, _) {
-                          return Consumer<ActivityLogsProvider>(
-                            builder: (context, val, child) {
-                              return Container(
-                                width: width / 9.3,
-                                height: height / 17,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: Colors.grey),
-                                  boxShadow: [
-                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                  ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                                  child: Center(
-                                    child: Consumer<ActivityLogsProvider>(
-                                      builder: (context, dropdownState, child) {
-                                        List<String> months = [
-                                          "Select Month",
-                                          "January",
-                                          "February",
-                                          "March",
-                                          "April",
-                                          "May",
-                                          "June",
-                                          "July",
-                                          "August",
-                                          "September",
-                                          "October",
-                                          "November",
-                                          "December"
-                                        ];
-                                        if (months.isNotEmpty && !months.contains(dropdownState.selectedMonth)) {
-                                          dropdownState.selectMonth(months.first);
-                                        }
-                                        return DropdownButtonHideUnderline(
-                                          child: DropdownButton2<dynamic>(
-                                            iconStyleData: IconStyleData(
-                                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
-                                            ),
-                                            isExpanded: true,
-                                            items: months.map((item) {
-                                              return DropdownMenuItem(
-                                                value: item,
-                                                child: Column(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                                    const Divider(color: clF2F2F2, thickness: 1),
-                                                  ],
-                                                ),
-                                              );
-                                            }).toList(),
-                                            value: dropdownState.selectedMonth,
-                                            onChanged: (value) {
-                                              dropdownState.selectMonth(value);
-                                              dropdownState.monthClear();
-                                            },
-                                            buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                                            dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                            menuItemStyleData: const MenuItemStyleData(),
-                                            selectedItemBuilder: (BuildContext context) {
-                                              return months.map((item) {
-                                                return Container(
-                                                  height: height / 18,
-                                                  alignment: Alignment.centerLeft,
-                                                  child: Text(
-                                                    item,
-                                                    style: GoogleFonts.poppins(
-                                                      color: dropdownState.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: width / 125,
-                                                    ),
-                                                  ),
-                                                );
-                                              }).toList();
-                                            },
-                                            onMenuStateChange: (isOpen) {
-                                              if (!isOpen) {}
-                                            },
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          );
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  sizedBoxWT5,
+                  // Region and Route Dropdowns
+                  Row(
+                    children: [
+                      sizedBoxWT5,
+                      buildDropdownField(
+                        'Select region',
+                        provider.regionModelList.map((e) => e.regionName).toList(),
+                        provider.selectedPendingTaskRegion,
+                            (value) {
+                          provider.selectedPendingTaskRegion.value = value;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            provider.fetchRoutesByRegion(value!);
+                          });
+                          print("Selected status: $value");
                         },
+                        width / 9.3,
+                        height / 17,
+                        baseIconSize,
+                        baseFontSize,
                       ),
                       sizedBoxWT5,
-                      sizedBoxWT5,
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, value100, child) {
-                          return buildDropdownField(
-                            'Select region',
-                            value100.regionModelList.map((e) => e.regionName).toList(),
-                            value100.selectedPendingTaskRegion,
-                                (value) {
-                              value100.selectedPendingTaskRegion.value = value;
-                              value100.fetchRoutesByRegion(value!);
-                              print("Selected status: $value");
-                            },
-                            width / 9.3,
-                            height / 17,
-                            baseIconSize,
-                            baseFontSize,
-                          );
+                      buildDropdownField(
+                        'Select Route',
+                        provider.routeList,
+                        provider.selectedPendingTaskRoute,
+                            (value) {
+                          provider.selectedPendingTaskRoute.value = value;
+                          print("Selected status: $value");
                         },
-                      ),
-                      sizedBoxWT5,
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, value123, child) {
-                          return buildDropdownField(
-                            'Select Route',
-                            value123.routeList,
-                            value123.selectedPendingTaskRoute, (value) {
-                            value123.selectedPendingTaskRoute.value = value;
-                            print("Selected status: $value");
-                          },
-                            width / 9.3,
-                            height / 17,
-                            baseIconSize,
-                            baseFontSize,
-                          );
-                        },
-                      ),
-                      sizedBoxWT5,
-
-                      sizedBoxWT5,
-                      const SizedBox(width: 5),
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, value100, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ),
-                            onPressed: () {
-                              value100.applyInitalActivityLogs("PHONEORDER");
-                            },
-                            child: Container(
-                              width: width / 12.7,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                color: Colors.blue,
-                                borderRadius: BorderRadius.circular(28),
-                                boxShadow: [
-                                  BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                  BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.search, color: Colors.white, size: width / 50),
-                                  const SizedBox(width: 5),
-                                  Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 5),
-                      Consumer<ActivityLogsProvider>(
-                        builder: (context, value10, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ),
-                            onPressed: () {
-                              value10.resetAndFetchActivityLogProvider("PHONEORDER");
-                            },
-                            child: Container(
-                              width: width / 40,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.blue,
-                                boxShadow: [
-                                  BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                  BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                ],
-                              ),
-                              child: Icon(Icons.replay, color: Colors.white, size: width / 50),
-                            ),
-                          );
-                        },
+                        width / 9.3,
+                        height / 17,
+                        baseIconSize,
+                        baseFontSize,
                       ),
                     ],
-                  );
-                },
+                  ),
+                  sizedBoxWT5,
+                  // Search Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () {
+                      provider.applyInitalActivityLogs("PHONEORDER");
+                    },
+                    child: Container(
+                      width: width / 11.5,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.search, color: whiteFFFF, size: width / 50),
+                          sizedBoxWT5,
+                          Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  // Replay Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () {
+                      provider.resetAndFetchActivityLogProvider("PHONEORDER");
+                    },
+                    child: Container(
+                      width: width / 40,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
+                    ),
+                  ),
+                ],
               ),
               sizedBoxHT16,
               Consumer<ActivityLogsProvider>(
@@ -491,7 +453,15 @@ class Activitylogsphoneorder extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: "60", fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(
+                                text: value.activityLogsList
+                                    .where((activity) => activity.customerStatus.trim().toLowerCase() == "delivered")
+                                    .length
+                                    .toString(),
+                                fontSize: width / 98,
+                                fontweight: FontWeight.w700,
+                                color: blue3F9D,
+                              ),
                             ],
                           ),
                         ),
@@ -509,7 +479,15 @@ class Activitylogsphoneorder extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: "40", fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(
+                                text: value.activityLogsList
+                                    .where((activity) => activity.customerStatus.trim().toLowerCase() == "pending")
+                                    .length
+                                    .toString(),
+                                fontSize: width / 98,
+                                fontweight: FontWeight.w700,
+                                color: blue3F9D,
+                              ),
                             ],
                           ),
                         ),
@@ -527,7 +505,15 @@ class Activitylogsphoneorder extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: "20", fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(
+                                text: value.activityLogsList
+                                    .where((activity) => activity.customerStatus.trim().toLowerCase() == "cancelled")
+                                    .length
+                                    .toString(),
+                                fontSize: width / 98,
+                                fontweight: FontWeight.w700,
+                                color: blue3F9D,
+                              ),
                             ],
                           ),
                         ),
@@ -567,10 +553,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: Container(
                   height: height / 1.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: Colors.white,
-                  ),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
                   child: Column(
                     children: [
                       Flexible(
@@ -583,277 +566,125 @@ class Activitylogsphoneorder extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(
-                                      color: tableblue,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
+                                    decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
                                     height: 54,
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       children: [
                                         SizedBox(
                                           width: width / 19,
-                                          child: Text(
-                                            "SL.No",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 8,
-                                          child: Text(
-                                            "Region",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text(
-                                            "Route",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text(
-                                            "Agent Name",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 7,
-                                          child: Text(
-                                            "Customer type",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Customer Name",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text(
-                                            "Customer ID",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text(
-                                            "Mobile Number",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9.5,
-                                          child: Text(
-                                            "Service Day",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text(
-                                            "Building Name",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Building Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 8,
-                                          child: Text(
-                                            "Floor Number",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Floor Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text(
-                                            "Room Number",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
-// Accessories headers
+                                        // Accessories headers
                                         ...val.accessoriesListNew.map((product) {
                                           return SizedBox(
                                             width: screenWidth / 9,
                                             child: Text(
                                               product.productName,
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: screenWidth / 120,
-                                              ),
+                                              style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           );
                                         }).toList(),
-// Pet Bottles headers
+                                        // Pet Bottles headers
                                         ...val.petBottlesListNew.map((product) {
                                           return SizedBox(
                                             width: screenWidth / 9,
                                             child: Text(
                                               product.productName,
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: screenWidth / 120,
-                                              ),
+                                              style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           );
                                         }).toList(),
-// Five Gallon headers
+                                        // Five Gallon headers
                                         ...val.fiveGallonListNew.map((product) {
                                           return SizedBox(
                                             width: screenWidth / 9,
                                             child: Text(
                                               product.productName,
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: screenWidth / 120,
-                                              ),
+                                              style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           );
                                         }).toList(),
-// Static headers
+                                        // Static headers
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Payment Type",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Urgent Order",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Urgent Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Date Of Order",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Date Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Customer Message",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Assigned To",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Assigned To", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text(
-                                            "Date Of Delivery",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
+                                          child: Text("Date Of Delivery", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
-
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.start,
                                             children: [
-                                              Text(
-                                                "Delivery Status",
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120,
-                                                ),
-                                              ),
+                                              Text("Delivery Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                               const SizedBox(width: 8),
-                                              Image.asset(
-                                                "assets/images/sort icon.png",
-                                                scale: height / 125,
-                                              ),
+                                              Image.asset("assets/images/sort icon.png", scale: height / 125),
                                             ],
                                           ),
                                         ),
@@ -866,6 +697,17 @@ class Activitylogsphoneorder extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<ActivityLogsProvider>(
                                         builder: (context, tValue, _) {
+                                          if (tValue.activityLogsList.isEmpty) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                "No records found",
+                                                style: GoogleFonts.poppins(color: Colors.black54, fontWeight: FontWeight.w500, fontSize: width / 80),
+                                              ),
+                                            );
+                                          }
                                           return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
@@ -877,32 +719,28 @@ class Activitylogsphoneorder extends StatelessWidget {
                                               6: FixedColumnWidth(width / 9), // Customer ID
                                               7: FixedColumnWidth(width / 9), // Mobile Number
                                               8: FixedColumnWidth(width / 9.5), // Service Day
-                                              10: FixedColumnWidth(width / 9), // Building Name
-                                              11: FixedColumnWidth(width / 8), // Floor Number
-                                              12: FixedColumnWidth(width / 9), // Room Number
-// Dynamic widths for Accessories products (starting at index 13)
-                                              for (int i = 0; i < val.accessoriesListNew.length; i++)
-                                                13 + i: FixedColumnWidth(screenWidth / 9),
-// Dynamic widths for Pet Bottles products
-                                              for (int i = 0; i < val.petBottlesListNew.length; i++)
-                                                13 + val.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-// Dynamic widths for Five Gallon products
-                                              for (int i = 0; i < val.fiveGallonListNew.length; i++)
-                                                13 + val.accessoriesListNew.length + val.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-// Static widths for remaining columns
-                                              13 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
-                                              14 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
-                                              15 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
-                                              16 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Time Of Order
-                                              17 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
-                                              18 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
-                                              19 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
-                                              20 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Edit
-                                              21 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
-                                              22 + val.accessoriesListNew.length + val.petBottlesListNew.length + val.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Call
+                                              9: FixedColumnWidth(width / 9), // Building Name
+                                              10: FixedColumnWidth(width / 8), // Floor Number
+                                              11: FixedColumnWidth(width / 9), // Room Number
+                                              // Dynamic widths for Accessories products
+                                              for (int i = 0; i < tValue.accessoriesListNew.length; i++)
+                                                12 + i: FixedColumnWidth(screenWidth / 9),
+                                              // Dynamic widths for Pet Bottles products
+                                              for (int i = 0; i < tValue.petBottlesListNew.length; i++)
+                                                12 + tValue.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
+                                              // Dynamic widths for Five Gallon products
+                                              for (int i = 0; i < tValue.fiveGallonListNew.length; i++)
+                                                12 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
+                                              // Static widths for remaining columns
+                                              12 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
+                                              13 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
+                                              14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
+                                              15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
+                                              16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
+                                              17 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
+                                              18 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
-                                              print(val.accessoriesListNew.length.toString()+"asdasdasdasdqsawsasazxcv bv");
                                               var activity = tValue.activityLogsList[index];
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                               return TableRow(
@@ -917,25 +755,11 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   tableCellText(activity.customerId, width, height),
                                                   tableCellText("+ ${activity.customerPhoneNumber}", width, height),
                                                   tableCellText(activity.customerDeliveryDay, width, height),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        "",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
                                                   tableCellText(activity.customerBuildingName, width, height),
                                                   tableCellText(activity.customerFloorNo, width, height),
                                                   tableCellText(activity.customerRoomNo, width, height),
-// Accessories quantities
-                                                  for (var product in val.accessoriesListNew)
+                                                  // Accessories quantities
+                                                  for (var product in tValue.accessoriesListNew)
                                                     tableCellText(
                                                           () {
                                                         var matchedProduct = activity.productModel.firstWhere(
@@ -947,8 +771,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       screenWidth,
                                                       screenHeight,
                                                     ),
-// Pet Bottles quantities
-                                                  for (var product in val.petBottlesListNew)
+                                                  // Pet Bottles quantities
+                                                  for (var product in tValue.petBottlesListNew)
                                                     tableCellText(
                                                           () {
                                                         var matchedProduct = activity.productModel.firstWhere(
@@ -960,8 +784,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       screenWidth,
                                                       screenHeight,
                                                     ),
-// Five Gallon quantities
-                                                  for (var product in val.fiveGallonListNew)
+                                                  // Five Gallon quantities
+                                                  for (var product in tValue.fiveGallonListNew)
                                                     tableCellText(
                                                           () {
                                                         var matchedProduct = activity.productModel.firstWhere(
@@ -973,91 +797,12 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       screenWidth,
                                                       screenHeight,
                                                     ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        "Cash",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        activity.urgentOrder == true ? "Urgent Order" : "---",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        activity.date,
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        activity.customerMessage.isEmpty?"------":activity.customerMessage,
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        activity.assignedTo,
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Text(
-                                                        activity.deliveryDate,
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 135,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-
+                                                  tableCellText("Cash", width, height), // Payment Type
+                                                  tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
+                                                  tableCellText(activity.date, width, height), // Date Of Order
+                                                  tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
+                                                  tableCellText(activity.assignedTo, width, height), // Assigned To
+                                                  tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
@@ -1066,12 +811,16 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: index == 1 || index == 2 ? webBC8 : webFC7,
+                                                          color: activity.customerStatus.trim().toLowerCase() == "delivered"
+                                                              ? webFC7
+                                                              : activity.customerStatus.trim().toLowerCase() == "cancelled"
+                                                              ? webBC8
+                                                              : Colors.grey,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
                                                           child: Text_Widget(
-                                                            text: index == 1 || index == 2 ? "Delivered" : "Cancelled",
+                                                            text: activity.customerStatus,
                                                             fontSize: width / 135,
                                                             color: Colors.black,
                                                             fontweight: FontWeight.w500,
@@ -1087,19 +836,18 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         },
                                       ),
                                     ),
-                                  )],
+                                  ),
+                                ],
                               ),
                             );
                           },
                         ),
                       ),
-                      const ActivityLogPaginationWidget(callType: "PHONEORDER")
-
+                      const ActivityLogPaginationWidget(callType: "PHONEORDER"),
                     ],
                   ),
                 ),
               ),
-
             ],
           );
         },
@@ -1114,61 +862,13 @@ class Activitylogsphoneorder extends StatelessWidget {
         height: customHeight ?? height / 15,
         child: Text(
           text,
-          style: GoogleFonts.poppins(
-            color: Colors.black,
-            fontWeight: FontWeight.w500,
-            fontSize: width / 135,
-          ),
+          style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
         ),
       ),
     );
   }
 
-  List<String> _convertActivityModelToList(ActivityModel activity) {
-    return [
-      activity.sl.toString(),
-      activity.id,
-      activity.callType,
-      activity.complaintBrief,
-      activity.createdAt,
-      activity.customerId,
-      activity.customerMessage,
-      activity.customerName,
-      activity.customerMainPhoneNumber,
-      activity.customerRegion,
-      activity.customerRoute,
-      activity.date,
-      activity.forwardedById,
-      activity.agentName,
-      activity.issue,
-      activity.role,
-      activity.time,
-      activity.customerBuildingName,
-      activity.customerCategory,
-      activity.customerDeliveryDay,
-      activity.customerFloorNo,
-      activity.customerRoomNo,
-      activity.vacationFromDate,
-      activity.vacationToDate,
-      activity.assignedTo,
-      activity.deliveryDay,
-      activity.dsrShift,
-      activity.landMark,
-      activity.shiftedDate,
-      activity.shiftedBuildingName,
-      activity.shiftedBuildingNumber,
-      activity.shiftedFloor,
-      activity.shiftedLandmark,
-      activity.shiftedRoomNo,
-      activity.shiftedStreet,
-      activity.shiftedRegion,
-      activity.shiftedRoute,
-      activity.dsrBottles,
-      activity.location,
-      activity.streetName,
-      activity.mainRoad,
-      activity.fiveGallon,
-      activity.minidispenser
-    ];
+  String formatDate(DateTime? date) {
+    return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
   }
 }
