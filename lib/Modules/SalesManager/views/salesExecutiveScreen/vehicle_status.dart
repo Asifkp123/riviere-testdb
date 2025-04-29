@@ -577,6 +577,8 @@ class VehicleStatus extends StatelessWidget {
                             // SizedBox(
                             //   height: 10,
                             // ),
+                            petBottlesList.isEmpty?
+                                SizedBox():
                             Text_Widget(
                               text: 'Pet Bottles',
                               fontSize: font14,
@@ -634,6 +636,8 @@ class VehicleStatus extends StatelessWidget {
                                 );
                               },
                             ),
+                            accessoriesList.isEmpty?
+                            SizedBox():
                             Text_Widget(
                               text: 'Accessories',
                               fontSize: font14,
