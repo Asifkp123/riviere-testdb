@@ -3921,6 +3921,7 @@ class DriverProvider with ChangeNotifier {
 
     String currentRoute = currentStaffDetails?.staffRoute.toString() ?? "";
 
+
     try {
       String routesString = currentStaffDetails?.staffRoute.toString() ?? "";
 
@@ -3929,7 +3930,7 @@ class DriverProvider with ChangeNotifier {
 
       routes = routes.map((route) => route.trim()).toList();
 
-      // print("Current route: $currentRoute");
+        print(routes.toString()+"ffffffff");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);

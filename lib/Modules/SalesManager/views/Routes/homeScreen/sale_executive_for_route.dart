@@ -138,11 +138,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text_Widget(
-                                              text: executive!.staffName,
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w500,
-                                              color: black1111,
+                                            SizedBox(
+                                              width:width/3,
+                                              child: Text_Widget(
+                                                text: executive!.staffName,
+                                                fontSize: 14,
+                                                fontweight: FontWeight.w500,
+                                                color: black1111,
+                                              ),
                                             ),
                                             RichText(
                                               text: TextSpan(
@@ -285,39 +288,87 @@ class SaleExecutiveForRoute extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 15, vertical: 6),
-                                decoration: const BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(26),
-                                    bottomRight: Radius.circular(26),
-                                  ),
-                                  color: blueDBF3,
+                          // Row(
+                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //   children: [
+                          //     Container(
+                          //       padding: const EdgeInsets.symmetric(
+                          //           horizontal: 15, vertical: 6),
+                          //       decoration: const BoxDecoration(
+                          //         borderRadius: BorderRadius.only(
+                          //           topRight: Radius.circular(26),
+                          //           bottomRight: Radius.circular(26),
+                          //         ),
+                          //         color: blueDBF3,
+                          //       ),
+                          //       child: Row(
+                          //         mainAxisAlignment:
+                          //             MainAxisAlignment.spaceBetween,
+                          //         children: [
+                          //           const Text_Widget(
+                          //               text: "In charge Route",
+                          //               fontSize: 10,
+                          //               fontweight: FontWeight.w400,
+                          //               color: blue2C3F),
+                          //           sizedBoxWT5,
+                          //           if (executive != null && executive!.staffRoute != null)
+                          //             ...executive!.staffRoute.map(
+                          //                   (route) {
+                          //                 return Container(
+                          //                   padding: const EdgeInsets.symmetric(
+                          //                       horizontal: 10, vertical: 4),
+                          //                   decoration: BoxDecoration(
+                          //                       color: whiteFFFF,
+                          //                       borderRadius: BorderRadius.circular(18)),
+                          //                   child: Center(
+                          //                     child: Text_Widget(
+                          //                       text: route,
+                          //                       fontSize: 12,
+                          //                       fontweight: FontWeight.w400,
+                          //                       color: Colors.black,
+                          //                     ),
+                          //                   ),
+                          //                 );
+                          //               },
+                          //             ).toList(),
+                          //         ],
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                            decoration: const BoxDecoration(
+                              borderRadius: BorderRadius.only(
+                                topRight: Radius.circular(26),
+                                bottomRight: Radius.circular(26),
+                              ),
+                              color: blueDBF3,
+                            ),
+                            child: Row(
+                              children: [
+                                const Text_Widget(
+                                  text: "In charge Route",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: blue2C3F,
                                 ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Text_Widget(
-                                        text: "In charge Route",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F),
-                                    sizedBoxWT5,
-                                    if (executive != null && executive!.staffRoute != null)
-                                      ...executive!.staffRoute.map(
-                                            (route) {
-                                          return Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 4),
-                                            decoration: BoxDecoration(
+                                sizedBoxWT10,
+                                if (executive != null && executive!.staffRoute != null)
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: executive!.staffRoute.map((route) {
+                                          return Padding(
+                                            padding: const EdgeInsets.only(right: 6),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 10, vertical: 4),
+                                              decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(18)),
-                                            child: Center(
+                                                borderRadius: BorderRadius.circular(18),
+                                              ),
                                               child: Text_Widget(
                                                 text: route,
                                                 fontSize: 12,
@@ -326,13 +377,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               ),
                                             ),
                                           );
-                                        },
-                                      ).toList(),
-                                  ],
-                                ),
-                              ),
-                            ],
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
+
                         ],
                       ),
                     ),
@@ -655,9 +707,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
                       SizedBox(
                         height: 10,
                       ),
-                      Consumer<DriverProvider>(builder: (context2, value, child) {
+                      Consumer<SalesManagerMainProvider>(builder: (context2, value, child) {
                         return FutureBuilder<Map<String, List<StockTransferClass>>>(
-                            future: value.getStoreOperatorAddedStockTransfer(),
+                            future: value.getStoreOperatorAddedStockTransferDriver(executive!.staffRoute.first,executive!.staffId),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return Center(child: CircularProgressIndicator());
@@ -669,13 +721,19 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
                               List<StockTransferClass> allTransfers = [];
 
-                              if (snapshot.hasData) {
-                                allTransfers = [
-                                  ...snapshot.data!['loadedOnly'] ?? [],
-                                  ...snapshot.data!['unloadedOnly'] ?? [],
-                                  ...snapshot.data!['loadedAndUnloaded'] ?? []
-                                ];
-                              }
+                              // if (snapshot.hasData) {
+                              //   allTransfers = [
+                              //     ...snapshot.data!['loadedOnly'] ?? [],
+                              //     ...snapshot.data!['unloadedOnly'] ?? [],
+                              //     ...snapshot.data!['loadedAndUnloaded'] ?? []
+                              //   ];
+                              // }
+                              final data = snapshot.data ?? {};
+                              allTransfers = [
+                                ...data['loadedOnly'] ?? [],
+                                ...data['unloadedOnly'] ?? [],
+                                ...data['loadedAndUnloaded'] ?? [],
+                              ];
 
                               Map<String, dynamic> netInventory =
                               value.calculateNetInventory(allTransfers);
