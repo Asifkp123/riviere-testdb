@@ -790,15 +790,26 @@ class ProductsModel {
     this.salesCount = 0,
   });
 
+  // factory ProductsModel.fromMap(Map<String, dynamic> map) {
+  //   return ProductsModel(
+  //     productId: map['PRODUCT_ID'] ?? '',
+  //     productName: map['NAME'] ?? '',
+  //     price: (map['PRICE'] ?? 0).toDouble(),
+  //     quantity: (map['QUANTITY'] ?? 1).toInt(),
+  //     plans: map['PLAN'] ?? '',
+  //     productCategory: map['CATEGORY'] ?? '',
+  //     salesCount: 0,
+  //   );
+  // }
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productId: map['PRODUCT_ID'] ?? '',
-      productName: map['NAME'] ?? '',
-      price: (map['PRICE'] ?? 0).toDouble(),
-      quantity: (map['QUANTITY'] ?? 1).toInt(),
-      plans: map['PLAN'] ?? '',
-      productCategory: map['CATEGORY'] ?? '',
-      salesCount: 0,
+      productId:       map['PRODUCT_ID']       as String?  ?? '',
+      productName:     map['NAME']             as String?  ?? '',
+      price:           (map['PRICE']    as num? ?? 0).toDouble(),
+      quantity:        (map['QUANTITY'] as num? ?? 1).toInt(),
+      plans:           map['PLAN']             as String?  ?? '',
+      productCategory: map['CATEGORY']         as String?  ?? '',
+      salesCount:      0,
     );
   }
 
