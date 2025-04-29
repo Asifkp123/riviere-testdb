@@ -2971,7 +2971,6 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   DateTime? getDateFromItem(StockTransferClass item) {
 
     if (item.addedDate != null) {
