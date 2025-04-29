@@ -10,12 +10,102 @@ import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 // Import the provider
 
+// class CustomTabBarHome extends StatelessWidget {
+//   String userRouteNumber;
+//   final Function(String) onCategorySelected;
+//   final bool? showServiceTab;
+//   CustomTabBarHome(
+//       {super.key, required this.userRouteNumber,required this.onCategorySelected, this.showServiceTab});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final categoryProvider = Provider.of<DriverProvider>(context);
+//     String selectedCategory = categoryProvider.currentTabAssigned;
+//     return Container(
+//       width: double.infinity,
+//       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+//       decoration: BoxDecoration(
+//         border: Border.all(color: whiteE6E6),
+//         borderRadius: BorderRadius.circular(10.91),
+//         color: whiteFFFF,
+//       ),
+//       child: SingleChildScrollView(
+//         scrollDirection: Axis.horizontal,
+//         child: Consumer<DriverProvider>(
+//           builder: (context32,driverPro,child) {
+//             return Row(
+//               children: [
+//                 BasicButton_Widget_Home(
+//                   text: "Pending",
+//                   fontSize: font14,
+//                   fontweight: FontWeight.w400,
+//                   text1: driverPro.sharedBuildingCustomersCount.toString(),
+//                   onPressed: () {
+//                     categoryProvider.selectCategoryAssigned("Pending");
+//                     onCategorySelected("Pending");
+//                     DateTime day = DateTime.now();
+//                     DateTime firstDate = DateTime(day.year, day.month, day.day);
+//                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+//
+//                     driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
+//                   },
+//                   backgroundColor: selectedCategory == "Pending"
+//                       ? blue3F9D
+//                       : const Color.fromRGBO(243, 243, 243, 1),
+//                   textColor:
+//                   selectedCategory == "Pending" ? Colors.white : Colors.black,
+//                 ),
+//                 sizedBoxWT10,
+//                 BasicButton_Widget_Home(
+//                   text: "Completed",
+//                   text1: driverPro.sharedBuildingCustomersCount.toString(),
+//                   onPressed: () {
+//                     categoryProvider.selectCategoryAssigned("Completed");
+//                     onCategorySelected("Completed");
+//                     DateTime day = DateTime.now();
+//                     DateTime firstDate = DateTime(day.year, day.month, day.day);
+//                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+//                     driverPro.fetchSharedToDriverCompletedBuilding(firstDate,endDate,userRouteNumber);
+//                   },
+//                   backgroundColor: selectedCategory == "Completed"
+//                       ? blue3F9D
+//                       : const Color.fromRGBO(243, 243, 243, 1),
+//                   textColor:
+//                   selectedCategory == "Completed" ? Colors.white : Colors.black,
+//                 ),
+//                 sizedBoxWT10,
+//                 BasicButton_Widget_Home(
+//                   text: "Cancelled",
+//                   text1: driverPro.sharedBuildingCustomersCount.toString(),
+//                   onPressed: () {
+//                     categoryProvider.selectCategoryAssigned("Cancelled");
+//                     onCategorySelected("Cancelled");
+//                     DateTime day = DateTime.now();
+//                     DateTime firstDate = DateTime(day.year, day.month, day.day);
+//                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+//                     driverPro.fetchSharedToDriverCancelledBuilding(firstDate,endDate,userRouteNumber);
+//                   },
+//                   backgroundColor: selectedCategory == "Cancelled"
+//                       ? blue3F9D
+//                       : const Color.fromRGBO(243, 243, 243, 1),
+//                   textColor:
+//                   selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+//                 ),
+//               ],
+//             );
+//           }
+//         ),
+//       ),
+//     );
+//   }
+// }
+
 class CustomTabBarHome extends StatelessWidget {
   String userRouteNumber;
   final Function(String) onCategorySelected;
   final bool? showServiceTab;
   CustomTabBarHome(
-      {super.key, required this.userRouteNumber,required this.onCategorySelected, this.showServiceTab});
+      {super.key, required this.userRouteNumber, required this.onCategorySelected, this.showServiceTab});
 
   @override
   Widget build(BuildContext context) {
@@ -32,73 +122,106 @@ class CustomTabBarHome extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Consumer<DriverProvider>(
-          builder: (context32,driverPro,child) {
-            return Row(
-              children: [
-                BasicButton_Widget_Home(
-                  text: "Pending",
-                  fontSize: font14,
-                  fontweight: FontWeight.w400,
-                  text1: driverPro.sharedBuildingCustomersCount.toString(),
-                  onPressed: () {
-                    categoryProvider.selectCategoryAssigned("Pending");
-                    onCategorySelected("Pending");
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+            builder: (context32, driverPro, child) {
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      BasicButton_Widget_Home(
+                        text: "Pending",
+                        fontSize: font14,
+                        fontweight: FontWeight.w400,
+                        text1: driverPro.sharedBuildingCustomersCount.toString(),
+                        onPressed: () {
+                          if (driverPro.isBuildingLoad) return;
 
-                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
-                  },
-                  backgroundColor: selectedCategory == "Pending"
-                      ? blue3F9D
-                      : const Color.fromRGBO(243, 243, 243, 1),
-                  textColor:
-                  selectedCategory == "Pending" ? Colors.white : Colors.black,
-                ),
-                sizedBoxWT10,
-                BasicButton_Widget_Home(
-                  text: "Completed",
-                  text1: driverPro.sharedBuildingCustomersCount.toString(),
-                  onPressed: () {
-                    categoryProvider.selectCategoryAssigned("Completed");
-                    onCategorySelected("Completed");
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    driverPro.fetchSharedToDriverCompletedBuilding(firstDate,endDate,userRouteNumber);
-                  },
-                  backgroundColor: selectedCategory == "Completed"
-                      ? blue3F9D
-                      : const Color.fromRGBO(243, 243, 243, 1),
-                  textColor:
-                  selectedCategory == "Completed" ? Colors.white : Colors.black,
-                ),
-                sizedBoxWT10,
-                BasicButton_Widget_Home(
-                  text: "Cancelled",
-                  text1: driverPro.sharedBuildingCustomersCount.toString(),
-                  onPressed: () {
-                    categoryProvider.selectCategoryAssigned("Cancelled");
-                    onCategorySelected("Cancelled");
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    driverPro.fetchSharedToDriverCancelledBuilding(firstDate,endDate,userRouteNumber);
-                  },
-                  backgroundColor: selectedCategory == "Cancelled"
-                      ? blue3F9D
-                      : const Color.fromRGBO(243, 243, 243, 1),
-                  textColor:
-                  selectedCategory == "Cancelled" ? Colors.white : Colors.black,
-                ),
-              ],
-            );
-          }
+                          categoryProvider.selectCategoryAssigned("Pending");
+                          onCategorySelected("Pending");
+
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate, endDate, userRouteNumber);
+                        },
+                        backgroundColor: selectedCategory == "Pending"
+                            ? blue3F9D
+                            : const Color.fromRGBO(243, 243, 243, 1),
+                        textColor:
+                        selectedCategory == "Pending" ? Colors.white : Colors.black,
+                      ),
+                      sizedBoxWT10,
+                      BasicButton_Widget_Home(
+                        text: "Completed",
+                        text1: driverPro.sharedBuildingCustomersCount.toString(),
+                        onPressed: () {
+                          if (driverPro.isBuildingLoad) return;
+
+                          categoryProvider.selectCategoryAssigned("Completed");
+                          onCategorySelected("Completed");
+
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                          driverPro.fetchSharedToDriverCompletedBuilding(firstDate, endDate, userRouteNumber);
+                        },
+                        backgroundColor: selectedCategory == "Completed"
+                            ? blue3F9D
+                            : const Color.fromRGBO(243, 243, 243, 1),
+                        textColor:
+                        selectedCategory == "Completed" ? Colors.white : Colors.black,
+                      ),
+                      sizedBoxWT10,
+                      BasicButton_Widget_Home(
+                        text: "Cancelled",
+                        text1: driverPro.sharedBuildingCustomersCount.toString(),
+                        onPressed: () {
+                          // Prevent multiple clicks while loading
+                          if (driverPro.isBuildingLoad) return;
+
+                          categoryProvider.selectCategoryAssigned("Cancelled");
+                          onCategorySelected("Cancelled");
+
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                          driverPro.fetchSharedToDriverCancelledBuilding(firstDate, endDate, userRouteNumber);
+                        },
+                        backgroundColor: selectedCategory == "Cancelled"
+                            ? blue3F9D
+                            : const Color.fromRGBO(243, 243, 243, 1),
+                        textColor:
+                        selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                      ),
+                    ],
+                  ),
+                  if (driverPro.isBuildingLoad)
+                    // Container(
+                    //   margin: const EdgeInsets.only(top: 8),
+                    //   child: const SizedBox(
+                    //     width: 20,
+                    //     height: 20,
+                    //     child: CircularProgressIndicator(
+                    //       strokeWidth: 2,
+                    //       valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                    //     ),
+                    //   ),
+                    // ),
+                    SizedBox()
+                ],
+              );
+            }
         ),
       ),
     );
   }
 }
+
+
+
+
 
 
 class BasicButton_Widget_Home extends StatelessWidget {
