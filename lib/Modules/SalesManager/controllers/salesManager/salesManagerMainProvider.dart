@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -13,12 +14,14 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../../Salesman/models/SalesManPhoneOrderModel.dart';
+import '../../../Salesman/models/buildingDataModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
 import '../../../Salesman/models/serviceAgreement_model.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
+import '../../modalClass/buildingdetailsfrorSM.dart';
 import '../../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
@@ -743,8 +746,11 @@ class SalesManagerMainProvider with ChangeNotifier {
     print('Filtered List Length: ${filtersalesExecutiveEnquiryList.length}'); // Debug
     notifyListeners();
   }
+  bool isExecutiveLoading=false;
   Future<void> getSalesExecutiveEnquiry(String staffId, String status,String region,
       {bool filterByDate = false}) async {
+    isExecutiveLoading=true;
+    notifyListeners();
     if (!isDateFilterActive && !filterByDate) {
       await getExecutiveCounts(staffId);
     }
@@ -887,7 +893,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         followUpCount = 0;
       }
     }
-
+    isExecutiveLoading=false;
     notifyListeners();
   }
 
@@ -5166,5 +5172,184 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       "accessories": accessoriesMap,
     };
   }
+  BuildingsSMData? salesBuildingsSMData;
+  BuildingsSMData? filterSalesBuildingsSMData;
+  bool isBuildingLoad = false;
+  int buildingCustomerCount=0;
+  Future<void> fetchRequiredBottlesForPendingBuilding(DateTime startDate, DateTime endDate, String id,String region) async {
+    buildingCustomerCount = 0;
+    print('Starting fetchRequiredBottlesForPendingBuilding for ID: $id');
+    salesBuildingsSMData = await fetchBuildingFloorPendingEnquiry(startDate, endDate, id,region);
+    filterSalesBuildingsSMData = salesBuildingsSMData;
+    print('filterSalesBuildingsSMData buildings: ${salesBuildingsSMData?.buildings.keys.toList()}');
+    buildingCustomerCount = salesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;
+      });
+    }) ?? 0;
+    print('buildingCustomersCount: $buildingCustomerCount');
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+      print('notifyListeners called in fetchRequiredBottlesForPendingBuilding');
+    });
+  }
 
+  Future<BuildingsSMData> fetchBuildingFloorPendingEnquiry(DateTime startDate, DateTime endDate, String id,String region) async {
+    try {
+      isBuildingLoad = true;
+      print('Starting fetchBuildingFloorPendingEnquiry for DELIVERY_DAY: ${DateFormat('EEEE').format(startDate)}, ID: $id');
+
+      String today = DateFormat('EEEE').format(startDate);
+      final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region ).get();
+      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+        Map<String, dynamic> data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }).toList();
+      print('Raw CUSTOMERS count: ${rawData.length}');
+      if (rawData.isEmpty) {
+        print('No customers found for DELIVERY_DAY: $today');
+      }
+
+      final billQuerySnapshot = await db.collection("BILLS")
+          .where('ADDED_BY_ID', isEqualTo: id)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+      List<String> billCustomerIds = billQuerySnapshot.docs
+          .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toList();
+      print('Bill CUSTOMER_IDs count: ${billCustomerIds.length}');
+
+      List<Map<String, dynamic>> filteredCustomers = rawData
+          .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+          .toList();
+      print('Filtered CUSTOMERS count: ${filteredCustomers.length}');
+
+      final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+          .where('ADDED_BY_ID', isEqualTo: id)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+      List<String> buildingIds = driverSalesSnapshot.docs
+          .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toList();
+      print('DRIVER_SALES BUILDING_IDs count: ${buildingIds.length}');
+
+      BuildingsSMData result = BuildingsSMData.fromEnquiries(filteredCustomers, buildingIds);
+      print('Buildings count: ${result.buildings.length}');
+
+      isBuildingLoad = false;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        notifyListeners();
+        print('notifyListeners called, isBuildingLoad: $isBuildingLoad');
+      });
+
+      return result;
+    } catch (e, st) {
+      isBuildingLoad = false;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        notifyListeners();
+        print('notifyListeners called in catch, isBuildingLoad: $isBuildingLoad');
+      });
+      print('Error fetching pending enquiries: $e\n$st');
+      return BuildingsSMData(buildings: {});
+    }
+  }
+  Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String id,String region) async {
+    buildingCustomerCount=0;
+    filterSalesBuildingsSMData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,id,region);
+    buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;});})?? 0;
+    notifyListeners();
+    debugPrint("buildingCustomersCount : $buildingCustomerCount");
+  }
+  Future<BuildingsSMData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String id,String region) async {
+    isBuildingLoad = true;
+    // notifyListeners();
+
+    String today = DateFormat('EEEE').format(startDate);
+
+    final querySnapshot = await db.collection('CUSTOMERS')
+        .where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region )
+        .get();
+
+    List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+      Map<String, dynamic> data = doc.data();
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+
+    final billQuerySnapshot = await db.collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> billCustomerIds = billQuerySnapshot.docs
+        .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
+        .toList();
+    List<Map<String, dynamic>> filteredCustomers = rawData
+        .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+        .toList();
+    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> buildingIds = driverSalesSnapshot.docs
+        .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
+        .toList();
+    isBuildingLoad = false;
+    notifyListeners();
+
+    // Return only customers that don't have bill records
+    return BuildingsSMData.fromEnquiries(filteredCustomers,buildingIds);
+  }
+  Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
+    buildingCustomerCount=0;
+    filterSalesBuildingsSMData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
+    buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;});})?? 0;
+    notifyListeners();
+  }
+  Future<BuildingsSMData> fetchCancelledBuildingFloorEnquiry(var startDate,var endDate) async {
+    isBuildingLoad = true;
+    // notifyListeners();
+    final querySnapshot = await db.collection('BILLS').where("STATUS",isEqualTo:"CANCELLED")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+    List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+      Map<String, dynamic> data = doc.data();
+      data['id'] = doc.id; // Add the document ID
+      return data;
+    }).toList();
+    isBuildingLoad = false;
+    notifyListeners();
+    return BuildingsSMData.fromEnquiries(rawData,[]);
+
+  }
+  void collapseAllBuildings() {
+    // notifyIsExpandingList(true);
+    if (filterSalesBuildingsSMData == null || filterSalesBuildingsSMData!.buildings.isEmpty) return;
+    final updatedBuildings = filterSalesBuildingsSMData!.buildings.map((key, building) {
+      final updatedFloors = building.floors.map((floorKey, floor) {
+        return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
+      });
+
+      return MapEntry(key, building.copyWith(
+          isExpanded: false,
+          floors: updatedFloors
+      ));
+    });
+
+    filterSalesBuildingsSMData = filterSalesBuildingsSMData!.copyWith(buildings: updatedBuildings);
+    // notifyIsExpandingList(false);
+    notifyListeners();
+  }
 }

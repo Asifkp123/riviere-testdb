@@ -1,10 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
+import '../models/searchRoute_Model.dart';
 
 class CashierProvider with ChangeNotifier {
   ///select date for coupon details
+  final FirebaseFirestore db = FirebaseFirestore.instance;
 
   String selectedDate = '';
 
@@ -116,4 +119,72 @@ class CashierProvider with ChangeNotifier {
     _items.removeAt(index);
     notifyListeners(); // Notify listeners to rebuild the UI
   }
+
+
+  TextEditingController searchRouteOrSeCt = TextEditingController();
+  List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
+
+  searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
+    salesExecutiveAndRouteList.clear();
+    notifyListeners();
+
+    if (query.isEmpty) {
+      // Just return if query is empty - list is already cleared
+      return;
+    }
+
+    Set<String> addedDocumentIds = {};
+    final nameSnapshot = await db
+        .collection('STAFF_DETAILS')
+         .where("STAFF_REGION_ID", isEqualTo: regionId)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+        .where('STAFF_NAME_LOWERCASE', isGreaterThanOrEqualTo: query.toLowerCase().trim())
+        .where('STAFF_NAME_LOWERCASE', isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
+        .get();
+    final routeSnapshot = await db
+        .collection('STAFF_DETAILS')
+         .where("STAFF_REGION_ID", isEqualTo: regionId)
+        .where('STAFF_ROUTE_LOWERCASE', arrayContains: query.toLowerCase().trim())
+        .get();
+    final combinedResults = [...nameSnapshot.docs, ...routeSnapshot.docs];
+    salesExecutiveAndRouteList.clear();
+    for (var element in  combinedResults) {
+      if (!addedDocumentIds.contains(element.id)) {
+        Map<String, dynamic> map = element.data();
+        List<String> routes = [];
+        if (map["STAFF_ROUTE"] is List) {
+          routes = List<String>.from(map["STAFF_ROUTE"]);
+        } else if (map["STAFF_ROUTE"] != null) {
+          routes = [map["STAFF_ROUTE"].toString()];
+        }
+
+        salesExecutiveAndRouteList.add(
+          SearchRouteAndSEModel(
+            element.id,
+            map["STAFF_NAME"] ?? "",
+            routes,
+            map["STAFF_REGION"] ?? "",
+            map["STAFF_REGION_ID"] ?? "",
+          ),
+        );
+        addedDocumentIds.add(element.id);
+      }
+    }
+    notifyListeners();
+  }
+
+// Add a listener to your TextField controller in your initialization code
+// For example, in initState() or constructor:
+  void setupTextFieldListener() {
+    searchRouteOrSeCt.addListener(() {
+      if (searchRouteOrSeCt.text.isEmpty) {
+        salesExecutiveAndRouteList.clear();
+        notifyListeners();
+      }
+    });
+  }
+
+
+
+
 }

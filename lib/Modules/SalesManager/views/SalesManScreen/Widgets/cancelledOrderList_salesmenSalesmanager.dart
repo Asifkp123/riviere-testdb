@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -7,6 +8,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelled_orderList_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
   String addedById;
@@ -131,18 +134,44 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
           ],
         ),
         sizedBoxHT18,
-        ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) =>  CancelledOrderListWidget(
+        Consumer<SalesManagerMainProvider>(
+          builder: (context, smProvider, child) {
+            // Check if data is loading
+            if (smProvider.isBuildingLoad) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            // Check if filterSalesBuildingsSMData is null or buildings is empty
+            if (smProvider.filterSalesBuildingsSMData == null ||
+                smProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
+              return const Center(child: Text('No buildings available'));
+            }
+
+            // Access buildings map
+            final buildings = smProvider.filterSalesBuildingsSMData!.buildings;
+            return ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) {
+                final building = buildings.values.elementAt(index);
+                return CancelledOrderListWidget(
                   showFloorToggleButton: true,
                   showDeliveryButton: true,
-                  bottleCount: '100',
-                  locationName: '109 A - SHADIYA STC BUILDING',
-              addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                ),
-            separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount: 1),
+                  bottleCount: building.floors.values
+                      .fold(0, (total, floor) => total + floor.enquiries.length)
+                      .toString(),
+                  locationName: building.name,
+                  addedByPhone: addedByPhone,
+                  addedById: addedById,
+                  addedByName: addedByName,
+                );
+              },
+              separatorBuilder: (context, index) => sizedBoxHT10,
+              itemCount: buildings.length,
+            );
+          },
+        ),
+
       ],
     );
   }

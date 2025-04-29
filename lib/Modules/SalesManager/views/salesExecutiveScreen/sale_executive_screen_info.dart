@@ -130,67 +130,70 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                   ),
 
                                   sizedBoxWT5,
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: staffName,
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
-                                      RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: "EMP ID ",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 10,
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text:staffEMPID,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 12,
-                                                color: blue008E,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: staffName,
+                                          fontSize: 14,
+                                          fontweight: FontWeight.w500,
+                                          color: black1111,
                                         ),
-                                      ),
-                                      Text_Widget(
-                                        text: staffPhoneNumber,
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: grey5454,
-                                      ),
-                                      RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: "EMIRATE ID ",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 10,
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w400,
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "EMP ID ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
                                               ),
-                                            ),
-                                            TextSpan(
-                                              text:staffEID,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 10,
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w600,
+                                              TextSpan(
+                                                text: staffEMPID,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: blue008E,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        Text_Widget(
+                                          text: staffPhoneNumber,
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
+                                        ),
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "EMIRATE ID ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: staffEID,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
+
                                   SizedBox(height: 44,),
                                   Consumer<SalesManagerHomeScreenProvider>(
                                       builder: (context1, value1, child) {
@@ -763,7 +766,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                   DateFormat('dd-MM-yyyy').format(selectedDate);
         }).toList();
 
-        return filteredEnquiries.isNotEmpty
+        return
+          filteredEnquiries.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
           itemCount: filteredEnquiries.length,

@@ -265,55 +265,122 @@ class EnquiryModel {
     );
   }
 
-
-  // Factory Constructor to create an object from a Map
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
       return EnquiryModel(
-        map["ENQUIRY_ID"]          ?? "",
-        map["CUSTOMER_CATEGORY"]   ?? "",
-        map["BUILDING_NAME"]       ?? "",
-        map["BUILDING_ID"]         ?? "",
-        map["CUSTOMER_NAME"]       ?? "",
-        map["CUSTOMER_PHONE"]      ?? "",
-        map["CUSTOMER_ID"]         ?? "",
-        map["ROUTE_NUMBER"]        ?? "",
-        map["BUILDING_NUMBER"]     ?? "",
-        map["DND_STATUS"]          ?? "",
-        map["RECENTLY_ADDED"]      ?? "",
-        map["VACATION_STATUS"]     ?? "",
-        map["ENQUIRY_STATUS"]      ?? "",
-        map["FOLLOWUP_STATUS"]     ?? "",
-        map["ROOM_NUMBER"]         ?? "",
-        map["FLOOR"]               ?? "",
-        (map["REQUIRED_BOTTLES"]   ?? 0).toInt(),
-        (map["DSR_BOTTLES"]        ?? 0).toInt(),
-        (map["CUSTOMER_PRICE"]     ?? 0.0).toDouble(),
-        (map["ENQUIRY_DATE"]  as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseString(map["ENQUIRY_ID"]),
+        _parseString(map["CUSTOMER_CATEGORY"]),
+        _parseString(map["BUILDING_NAME"]),
+        _parseString(map["BUILDING_ID"]),
+        _parseString(map["CUSTOMER_NAME"]),
+        _parseString(map["CUSTOMER_PHONE"]),
+        _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["ROUTE_NUMBER"]),
+        _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["DND_STATUS"]),
+        _parseString(map["RECENTLY_ADDED"]),
+        _parseString(map["VACATION_STATUS"]),
+        _parseString(map["ENQUIRY_STATUS"]),
+        _parseString(map["FOLLOWUP_STATUS"]),
+        _parseString(map["ROOM_NUMBER"]),
+        _parseString(map["FLOOR"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),
+        _parseDouble(map["CUSTOMER_PRICE"]),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        map["WHATSAPP_NUMBER"] ?? "",
-        map["DELIVERY_DAY"]    ?? "",
-        map["EMAIL_ID"]        ?? "",
-        map["LOCATION"]        ?? "",
-        map["STREET_NAME"]     ?? "",
-        map["MAIN_ROAD"]       ?? "",
-        map["ADDED_BY_NAME"]   ?? "",
-        "",
-        map["LATITUDE"]        ?? "",
-        map["LONGITUDE"]       ?? "",
+        _parseString(map["WHATSAPP_NUMBER"]),
+        _parseString(map["DELIVERY_DAY"]),
+        _parseString(map["EMAIL_ID"]),
+        _parseString(map["LOCATION"]),
+        _parseString(map["STREET_NAME"]),
+        _parseString(map["MAIN_ROAD"]),
+        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["SALESEXECUTIVE"]),
+        _parseDouble(map["LATITUDE"]), // Parse as double
+        _parseDouble(map["LONGITUDE"]), // Parse as double
       );
     } catch (e, st) {
-
-      debugPrint(' map["CUSTOMER_ID"]     '+ map["CUSTOMER_ID"]);
+      debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return EnquiryModel(
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
-        "", "", "", "", "", "", "", "", 0, 0,
+        "", "", "", "", "", "", "", "", 0.0, 0.0,
       );
-       // <‑‑ make the factory nullable!
     }
   }
+
+  static String _parseString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is int || value is double) return value.toString();
+    return value.toString(); // Fallback for other types
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+  // Factory Constructor to create an object from a Map
+  // factory EnquiryModel.fromMap(Map<String, dynamic> map) {
+  //   try {
+  //     return EnquiryModel(
+  //       map["ENQUIRY_ID"]          ?? "",
+  //       map["CUSTOMER_CATEGORY"]   ?? "",
+  //       map["BUILDING_NAME"]       ?? "",
+  //       map["BUILDING_ID"]         ?? "",
+  //       map["CUSTOMER_NAME"]       ?? "",
+  //       map["CUSTOMER_PHONE"]      ?? "",
+  //       map["CUSTOMER_ID"]         ?? "",
+  //       map["ROUTE_NUMBER"]        ?? "",
+  //       map["BUILDING_NUMBER"]     ?? "",
+  //       map["DND_STATUS"]          ?? "",
+  //       map["RECENTLY_ADDED"]      ?? "",
+  //       map["VACATION_STATUS"]     ?? "",
+  //       map["ENQUIRY_STATUS"]      ?? "",
+  //       map["FOLLOWUP_STATUS"]     ?? "",
+  //       map["ROOM_NUMBER"]         ?? "",
+  //       map["FLOOR"]               ?? "",
+  //       (map["REQUIRED_BOTTLES"]   ?? 0).toInt(),
+  //       (map["DSR_BOTTLES"]        ?? 0).toInt(),
+  //       (map["CUSTOMER_PRICE"]     ?? 0.0).toDouble(),
+  //       (map["ENQUIRY_DATE"]  as Timestamp?)?.toDate() ?? DateTime.now(),
+  //       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+  //       map["WHATSAPP_NUMBER"] ?? "",
+  //       map["DELIVERY_DAY"]    ?? "",
+  //       map["EMAIL_ID"]        ?? "",
+  //       map["LOCATION"]        ?? "",
+  //       map["STREET_NAME"]     ?? "",
+  //       map["MAIN_ROAD"]       ?? "",
+  //       map["ADDED_BY_NAME"]   ?? "",
+  //       "",
+  //       map["LATITUDE"]        ?? "",
+  //       map["LONGITUDE"]       ?? "",
+  //     );
+  //   } catch (e, st) {
+  //
+  //     debugPrint(' map["CUSTOMER_ID"]     '+ map["CUSTOMER_ID"]);
+  //     debugPrint('EnquiryModel.fromMap error: $e\n$st');
+  //     return EnquiryModel(
+  //       "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+  //       0, 0, 0.0, DateTime.now(), DateTime.now(),
+  //       "", "", "", "", "", "", "", "", 0, 0,
+  //     );
+  //      // <‑‑ make the factory nullable!
+  //   }
+  // }
 
   // Convert the model to a Map (for Firestore)
   Map<String, dynamic> toMap() {

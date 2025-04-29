@@ -889,7 +889,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
-                                      text: "${item.customerName}",
+                                      text: "${item.staffName}",
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
