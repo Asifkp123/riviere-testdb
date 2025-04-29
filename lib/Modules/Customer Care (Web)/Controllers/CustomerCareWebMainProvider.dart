@@ -2056,19 +2056,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : [];
 
         map["FIVE_GALLON_BOTTLE"] = {
-          "PRICE": bottlePriceController.text,
-          "SALE_COUNT": _bottleCountNewForm.toString(),
-          "DEPOSIT_COUNT": fiveGallonDepositController.text,
-          "FACILITY_COUNT": fiveGallonFacilityController.text,
-          "TOTAL_COUNT": _bottleCountNewForm +
-              ((double.tryParse(fiveGallonDepositController.text) ?? 0) +
-                  (double.tryParse(fiveGallonFacilityController.text) ?? 0)),
-          "TOTAL_PRICE":
-          ((double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm)
-              .toString()
+          "DEPOSIT": _bottleCountNewForm,
+          // Should be an int, assuming _bottleCountNewForm is an int
+          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ??
+              0.0) * (_bottleCountNewForm.toDouble()),
+          // Ensure double
+          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+          // Convert to int
+          "FACILITY_PRICE": double.tryParse(
+              fiveGallonFacilityController.text) ?? 0.0,
+          // Convert to double
+          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+          // Ensure double
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) *
+              (_bottleCountNewForm.toDouble()),
+          // Ensure double
         };
       }
-
       // Save to database
       print(selectedIndex.toString() + "asdkasdkaksdkddddd");
       print(fromWhere + "asdkasdkaksdkddddd");
