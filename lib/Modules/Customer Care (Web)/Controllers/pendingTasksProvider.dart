@@ -72,7 +72,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=1 ;
+  int pendingTaskPageSize=10 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=-1;
@@ -1009,15 +1009,15 @@ class PendingTasksProvider with ChangeNotifier {
 
       // Five Gallon Bottle Count
       int fiveGallonCount = 0;
-      if (map.containsKey("FIVE_GALLON_BOTTLE")) {
-        var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
-        fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"].toString()) ?? 0;
-        if (callType == "NEW CUSTOMER") {
-          newCustomerFiveGallonTotal += fiveGallonCount;
-        } else {
-          existingCustomerFiveGallonTotal += fiveGallonCount;
-        }
-      }
+      // if (map.containsKey("FIVE_GALLON_BOTTLE")) {
+      //   var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+      //   fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"].toString()) ?? 0;
+      //   if (callType == "NEW CUSTOMER") {
+      //     newCustomerFiveGallonTotal += fiveGallonCount;
+      //   } else {
+      //     existingCustomerFiveGallonTotal += fiveGallonCount;
+      //   }
+      // }
 
       int miniDispenserCount = 0;
 
@@ -1173,6 +1173,18 @@ class PendingTasksProvider with ChangeNotifier {
       if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
         createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
       }
+      // Safely handle CUSTOMER_PHONE_NUMBERS
+      List<dynamic> customerPhoneNumbers = [];
+      if (map.containsKey("CUSTOMER_PHONE_NUMBERS")) {
+        var phoneNumbers = map["CUSTOMER_PHONE_NUMBERS"];
+        if (phoneNumbers is List) {
+          customerPhoneNumbers = List<dynamic>.from(phoneNumbers);
+        } else {
+          print("Warning: CUSTOMER_PHONE_NUMBERS is not a List for document ${doc.id}");
+        }
+      } else {
+        print("Warning: CUSTOMER_PHONE_NUMBERS not found for document ${doc.id}");
+      }
 
 
       pendingTaskList.add(ActivityModel(
@@ -1185,7 +1197,7 @@ class PendingTasksProvider with ChangeNotifier {
           map["CUSTOMER_ID"]??"-",
           map["CUSTOMER_MESSAGE"]??"-",
           map["CUSTOMER_NAME"]??"-",
-          map["CUSTOMER_PHONE_NUMBERS"]??[],
+        customerPhoneNumbers,
           map["REGION"]??"-",
           map["ROUTE"]??"-",
           formattedDate,

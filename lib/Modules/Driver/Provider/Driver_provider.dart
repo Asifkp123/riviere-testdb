@@ -4323,7 +4323,10 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
     debugPrint("fetchSharedToDriverPendingBuilding : $sharedBuildingCustomersCount");
 
+
   }
+
+
   Future<BuildingsData> fetchSharedPendingBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
     isBuildingLoad = true;
     notifyListeners();

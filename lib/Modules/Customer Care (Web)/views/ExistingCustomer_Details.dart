@@ -147,12 +147,16 @@ class ExistingCustomer_Details extends StatelessWidget {
                             fontweight: wt700,
                             color: orange7100,
                           ),
-                          Text_Widget(
-                            text:
-                                "Thank you for calling Riviere water, my name is Rashid, How may I assist you?",
-                            fontSize: font12,
-                            fontweight: wt400,
-                            color: black1111,
+                          Consumer<ActivityLogsProvider>(
+                              builder: (context2,value000,child) {
+                                return Text_Widget(
+                                text:
+                                    "Thank you for calling Riviere water, my name is ${value000.agentName} , How may I assist you?",
+                                fontSize: font12,
+                                fontweight: wt400,
+                                color: black1111,
+                              );
+                            }
                           ),
                           sizedBoxHT15,
                           // customer message container start
