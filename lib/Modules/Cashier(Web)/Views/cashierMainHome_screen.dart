@@ -66,13 +66,13 @@ class CashierMainHomeScreen extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           child: Center(
-            child: Consumer<CashierProvider>(builder: (context, val, child) {
+            child: Consumer<CashierProvider>(builder: (context58, val, child) {
               return Column(
                 children: [
                   Container(
                     height: 60,
                     width: width,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                         borderRadius: BorderRadius.only(
                           bottomRight: Radius.circular(30),
                           bottomLeft: Radius.circular(30),
@@ -102,9 +102,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                     height: height / 18,
                   ),
                   SearchSelectWidget(regionId: regionId,),
-                  SizedBox(
-                    height: 15,
-                  ),
+                  const SizedBox(
+                    height: 15,),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -112,16 +111,16 @@ class CashierMainHomeScreen extends StatelessWidget {
                       InkWell(
                         onTap: () {
                           callNext(CashierSettlementreport(), context);
+
                         },
                         child: Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(9),
-                                image: DecorationImage(
+                                image: const DecorationImage(
                                     image: AssetImage(
-                                        "assets/images/settlebg.png"),
-                                    fit: BoxFit.cover)),
+                                        "assets/images/settlebg.png"), fit: BoxFit.cover)),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -144,7 +143,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               ],
                             )),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 50,
                       ),
                       InkWell(
@@ -152,11 +151,11 @@ class CashierMainHomeScreen extends StatelessWidget {
                           callNext(CreditSettlementScreen(), context);
                         },
                         child: Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(9),
-                                image: DecorationImage(
+                                image: const DecorationImage(
                                     image: AssetImage(
                                         "assets/images/settlebg.png"),
                                     fit: BoxFit.cover)),

@@ -96,12 +96,6 @@ class RouteDetailsScreen extends StatelessWidget {
 
                 Consumer<SalesManagerMainProvider>(
                     builder: (context58, provider, child) {
-                      if (provider.totalBuildings == 0 ||
-                          (provider.totalDeliveredBuilding == 0 && provider.totalPendingBuilding == 0)) {
-                        return Center(
-                          child: Image.asset('assets/loading.gif', scale: 4.5),
-                        );
-                      }
                       return Container(
                         width: width,
                         padding:  EdgeInsets.symmetric(
@@ -342,7 +336,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 _buildSectionWithHeader(
                   title: 'Driver',
                   onAddTap: () => callNext(AddDriverForRoute(), context),
-                  child: _buildDriverContent(context),
+                  child: _buildDriverContent(context,),
                 ),
                 sizedBoxHT10,
                 _buildBuildingTitleHeader(
@@ -432,7 +426,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 child: InkWell(
                   onTap: () {
                     managerProvider.getRouteNumbersForChange(addedRegion);
-                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,), context);
+                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,), context);
                   },
                   child: Container(
                     child:  _buildContainersCard(
@@ -472,7 +466,7 @@ class RouteDetailsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   managerProvider.getRouteNumbersForChange(addedRegion);
-                  callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,), context);
+                  callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(
@@ -491,7 +485,7 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
 
-  Widget _buildDriverContent(BuildContext context) {
+  Widget _buildDriverContent(BuildContext context,) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
 
@@ -512,7 +506,13 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () {
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,), context);
+                  String routeStr = "";
+
+                  if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
+                    routeStr = executive.staffRoute[0];
+                  }
+                  print("Selected route: " + routeStr);
+                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(

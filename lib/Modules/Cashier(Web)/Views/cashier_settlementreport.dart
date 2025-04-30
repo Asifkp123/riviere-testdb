@@ -24,7 +24,7 @@ class CashierSettlementreport extends StatelessWidget {
               onTap: () {
                 back(context);
               },
-              child: Icon(Icons.keyboard_arrow_left_sharp)),
+              child: const Icon(Icons.keyboard_arrow_left_sharp)),
           title: Text(
             "Settlement Report",
             style: GoogleFonts.poppins(
