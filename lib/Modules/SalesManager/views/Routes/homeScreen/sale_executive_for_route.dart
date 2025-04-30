@@ -314,10 +314,11 @@ class SaleExecutiveForRoute extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT10,
-                          Row(
-                            children: [
-                              Expanded( // Allow the inner content to scroll and not overflow
-                                child: Container(
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
                                   decoration: const BoxDecoration(
                                     borderRadius: BorderRadius.only(
@@ -326,48 +327,43 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                     ),
                                     color: blueDBF3,
                                   ),
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: [
-                                        const Text_Widget(
-                                          text: "In charge Route",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: blue2C3F,
-                                        ),
-                                        sizedBoxWT5,
-                                        if (executive != null && executive!.staffRoute != null)
-                                          ...executive!.staffRoute.map(
-                                                (route) {
-                                              return Padding(
-                                                padding: const EdgeInsets.only(right: 6),
-                                                child: Container(
-                                                  padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 4),
-                                                  decoration: BoxDecoration(
-                                                    color: whiteFFFF,
-                                                    borderRadius: BorderRadius.circular(18),
-                                                  ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: route,
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Text_Widget(
+                                        text: "In charge Route",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: blue2C3F,
+                                      ),
+                                      sizedBoxWT5,
+                                      if (executive != null && executive!.staffRoute != null)
+                                        ...executive!.staffRoute.map(
+                                              (route) => Padding(
+                                            padding: const EdgeInsets.only(right: 6),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius: BorderRadius.circular(18),
+                                              ),
+                                              child: Center(
+                                                child: Text_Widget(
+                                                  text: route,
+                                                  fontSize: 12,
+                                                  fontweight: FontWeight.w400,
+                                                  color: Colors.black,
                                                 ),
-                                              );
-                                            },
-                                          ).toList(),
-                                      ],
-                                    ),
+                                              ),
+                                            ),
+                                          ),
+                                        ).toList(),
+                                    ],
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
+                          )
+
 
                         ],
                       ),
@@ -380,25 +376,25 @@ class SaleExecutiveForRoute extends StatelessWidget {
                         children: [
                           Consumer<SalesExecutiveScreenProvider>(
                             builder: (context, provider, _) {
-                              return provider.selectedCategory == "Enquiries"
-                                  ? Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 8),
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: grey.withOpacity(0.1),
-                                            spreadRadius: 0,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 0),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const HorizontalCalendar(),
-                                    )
-                                  : const SizedBox.shrink();
+                              return provider.selectedCategory == "Sales"
+                                  ? const SizedBox.shrink()
+                                  : Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey.withOpacity(0.1),
+                                      spreadRadius: 0,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 0),
+                                    ),
+                                  ],
+                                ),
+                                child: const HorizontalCalendar(),
+                              );
                             },
                           ),
 
@@ -509,9 +505,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
                           label: "Search",
                           length: width / 1.28,
                         ),
-                        const CalenderBox_Widget(
-                          iconColor: blue3F9D,
-                        )
+                        // const CalenderBox_Widget(
+                        //   iconColor: blue3F9D,
+                        // )
                       ],
                     ),
                     sizedBoxHT12,
@@ -649,7 +645,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     ),
                     sizedBoxHT15,
                     SingleChildScrollView(
-
                       child: getContentForSelectedCategory(selectedCategory,context),
                     ),
                   ],
@@ -1146,25 +1141,45 @@ class SaleExecutiveForRoute extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category, BuildContext context) {
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+    DateTime? selectedDate = provider.selectedDateIfAny; // e.g., a getter returning _selectedDates
+    bool isDateFilterActive = provider.isDateFilterActive;
+
     switch (category) {
       case "Enquiries":
         Future.microtask(() {
-          Provider.of<SalesManagerMainProvider>(context, listen: false)
-              .getDriverEnquiry(executive!.staffId, 'SAVED', executive!.staffRegion);
+          provider.getDriverEnquiry(
+            executive!.staffId,
+            'SAVED',
+            executive!.staffRegion,
+            filterByDate: isDateFilterActive,
+            filterDate: selectedDate,
+          );
         });
         return enquiriesTabView();
 
       case "Sales":
         Future.microtask(() {
-          Provider.of<SalesManagerMainProvider>(context, listen: false)
-              .getDriverEnquiry(executive!.staffId, 'SALE', executive!.staffRegion);
+          provider.getDriverEnquiry(
+            executive!.staffId,
+            'SALE',
+            executive!.staffRegion,
+            filterByDate: isDateFilterActive,
+            filterDate: selectedDate,
+          );
         });
         return salesTabView();
 
       case "Follow-Up":
         Future.microtask(() {
-          Provider.of<SalesManagerMainProvider>(context, listen: false)
-              .getDriverEnquiry(executive!.staffId, 'FOLLOW_UP', executive!.staffRegion);
+          provider.getDriverEnquiry(
+            executive!.staffId,
+            'FOLLOW_UP',
+            executive!.staffRegion,
+            filterByDate: isDateFilterActive,
+            filterDate: selectedDate,
+          );
         });
         return followUpTabView();
 
@@ -1172,6 +1187,8 @@ class SaleExecutiveForRoute extends StatelessWidget {
         return enquiriesTabView();
     }
   }
+
+
 
 
 

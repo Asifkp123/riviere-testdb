@@ -1,11 +1,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/myColors.dart';
+import '../../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 class HorizontalCalendar extends StatefulWidget {
   const HorizontalCalendar({super.key});
@@ -29,7 +31,19 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+    // Scroll to current date after frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToCurrentDate();
+      // Initialize filtering after provider is accessible
+      try {
+        final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+        print('Initializing filter with selectedDate: $selectedDate');
+        provider.filterEnquiriesByDate(selectedDate);
+        print('Initial filter applied. Filtered list length: ${provider.filterdriverEnquiryLists.length}');
+      } catch (e) {
+        print('Error accessing provider in initState: $e');
+      }
+    });
   }
 
   void _scrollToCurrentDate() {
@@ -39,12 +53,16 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
     if (currentIndex != -1) {
       double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
       _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
+      print('Scrolled to current date: $selectedDate, index: $currentIndex');
+    } else {
+      print('Current date not found in dateList');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     List<DateTime> dateList = generateDateList(currentMonth);
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     return Column(
       children: [
@@ -61,6 +79,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                       currentMonth.year,
                       currentMonth.month - 1,
                     );
+                    print('Navigated to previous month: ${DateFormat.yMMMM().format(currentMonth)}');
                   });
                   WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
@@ -78,6 +97,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                       currentMonth.year,
                       currentMonth.month + 1,
                     );
+                    print('Navigated to next month: ${DateFormat.yMMMM().format(currentMonth)}');
                   });
                   WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
@@ -93,8 +113,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
             itemCount: dateList.length,
             itemBuilder: (context, index) {
               DateTime date = dateList[index];
-              bool isSelected = date.isAtSameMomentAs(selectedDate);
-              bool isToday = date.isAtSameMomentAs(DateTime.now());
+              bool isSelected = date.day == selectedDate.day &&
+                  date.month == selectedDate.month &&
+                  date.year == selectedDate.year;
+              bool isToday = date.day == DateTime.now().day &&
+                  date.month == DateTime.now().month &&
+                  date.year == DateTime.now().year;
               bool isPastOrToday = !date.isAfter(DateTime.now());
               bool isFuture = date.isAfter(DateTime.now());
 
@@ -103,7 +127,14 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                     ? () {
                   setState(() {
                     selectedDate = date;
+                    print('Selected date: $selectedDate');
                   });
+                  try {
+                    provider.filterEnquiriesByDate(date);
+                    print('Filter applied for date: $date, Filtered list length: ${provider.filterdriverEnquiryList.length}');
+                  } catch (e) {
+                    print('Error filtering enquiries: $e');
+                  }
                 }
                     : null,
                 child: Container(
@@ -126,16 +157,25 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                         DateFormat.d().format(date),
                         style: TextStyle(
                           fontSize: font16,
-                          color: isSelected || isToday ? blue3F9D : isFuture ? Colors.grey.withOpacity(0.5) : Colors.black,
-                          fontWeight:
-                          isSelected || isToday ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected || isToday
+                              ? blue3F9D
+                              : isFuture
+                              ? Colors.grey.withOpacity(0.5)
+                              : Colors.black,
+                          fontWeight: isSelected || isToday
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                       Text(
                         DateFormat.E().format(date),
                         style: TextStyle(
                           fontSize: font16,
-                          color: isSelected || isToday ? blue3F9D : isFuture ? Colors.grey.withOpacity(0.5) : Colors.black,
+                          color: isSelected || isToday
+                              ? blue3F9D
+                              : isFuture
+                              ? Colors.grey.withOpacity(0.5)
+                              : Colors.black,
                         ),
                       ),
                       if (isSelected || isToday)
@@ -157,6 +197,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
         ),
       ],
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }
 
