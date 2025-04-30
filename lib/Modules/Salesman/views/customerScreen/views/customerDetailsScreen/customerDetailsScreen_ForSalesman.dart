@@ -598,8 +598,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
-                builder: (context55, salesManPro,serviceProvider, child) {
+            Consumer<ServiceAgreementProviderForSalesMan>(
+                builder: (context55,serviceProvider, child) {
               return InkWell(
                 onTap: () {
                   serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW");

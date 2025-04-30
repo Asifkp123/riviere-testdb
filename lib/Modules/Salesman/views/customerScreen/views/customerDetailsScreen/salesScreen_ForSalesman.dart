@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -27,10 +28,7 @@ class SalesScreenForSalesman extends StatelessWidget {
       Appbar_Widget(
         title: 'Sales',
         onBackPressed: (){
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) =>CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(), addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,)),
-          );
+        finish(context);
         },
         height: height/12.7,),
 
