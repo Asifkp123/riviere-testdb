@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/transferReportForDriver.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -44,12 +45,15 @@ class SaleExecutiveForRoute extends StatelessWidget {
   final bool isSalesMen;
   final bool isSalesExecutive;
   final bool isDriver;
-  SaleExecutiveForRoute(
-      {super.key,  this.executive,
-        this.isSalesMen = false,
-        this.isSalesExecutive = false,
-        this.isDriver = false,
-      });
+  final String route;
+  SaleExecutiveForRoute({
+    super.key,
+    this.executive,
+    this.isSalesMen = false,
+    this.isSalesExecutive = false,
+    this.isDriver = false,
+    required this.route,
+  });
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
@@ -73,10 +77,10 @@ class SaleExecutiveForRoute extends StatelessWidget {
         title: isSalesExecutive
             ? "Sale Executive"
             : isSalesMen
-            ? "Sales Man"
-            : isDriver
-            ? "Driver"
-            : "Staff Details",
+                ? "Sales Man"
+                : isDriver
+                    ? "Driver"
+                    : "Staff Details",
         fontSize: 16,
         fontWeight: wt600,
       ),
@@ -85,14 +89,16 @@ class SaleExecutiveForRoute extends StatelessWidget {
         child: SingleChildScrollView(
           child: Consumer<SalesExecutiveScreenProvider>(
               builder: (context, value, child) {
-                void showChangeRouteDialog(BuildContext context) {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext dialogContext) {
-                      return _buildOptimizedRouteChangeDialog(dialogContext,executive!.staffId);
-                    },
-                  );
-                }
+            void showChangeRouteDialog(BuildContext context) {
+              showDialog(
+                context: context,
+                builder: (BuildContext dialogContext) {
+                  return _buildOptimizedRouteChangeDialog(
+                      dialogContext, executive!.staffId,route);
+                },
+              );
+            }
+
             String selectedCategory = value.selectedCategory;
 
             return Column(
@@ -117,9 +123,12 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
                                   image: DecorationImage(
-                                    image: executive != null && executive!.staffImage.isNotEmpty
-                                        ? NetworkImage(executive!.staffImage) as ImageProvider
-                                        : const AssetImage("assets/images/Rahman.png"),
+                                    image: executive != null &&
+                                            executive!.staffImage.isNotEmpty
+                                        ? NetworkImage(executive!.staffImage)
+                                            as ImageProvider
+                                        : const AssetImage(
+                                            "assets/images/Rahman.png"),
                                     fit: BoxFit.fill,
                                   ),
                                 ),
@@ -172,13 +181,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               ),
                                             ),
                                             Text_Widget(
-                                              text:  executive!.staffPhoneNumber,
+                                              text: executive!.staffPhoneNumber,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
                                             Text_Widget(
-                                              text:  executive!.staffEmiratesId,
+                                              text: executive!.staffEmiratesId,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
@@ -203,22 +212,30 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               // ),
 
                                               GestureDetector(
-                                                onTap: (){
-                                                  showChangeRouteDialog(context);
+                                                onTap: () {
+                                                  showChangeRouteDialog(
+                                                      context);
                                                 },
                                                 child: Container(
                                                   width: 97,
-                                                  padding: const EdgeInsets.symmetric(
-                                                      horizontal: 8, vertical: 4),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4),
                                                   decoration: BoxDecoration(
                                                     color: blueDBF3,
-                                                    borderRadius: BorderRadius.circular(30),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            30),
                                                   ),
                                                   child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
                                                     children: [
                                                       const Icon(
-                                                        Icons.change_circle_outlined,
+                                                        Icons
+                                                            .change_circle_outlined,
                                                         color: blue3F9D,
                                                         size: 18,
                                                       ),
@@ -246,10 +263,19 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     sizedBoxWT5,
                                                     InkWell(
                                                       onTap: () {
-                                                        final double latitude = double.tryParse( executive!.stafflatitude.toString()) ?? 0.0;
-                                                        final double longitude = double.tryParse( executive!.stafflongitude.toString()) ?? 0.0;
+                                                        final double latitude =
+                                                            double.tryParse(executive!
+                                                                    .stafflatitude
+                                                                    .toString()) ??
+                                                                0.0;
+                                                        final double longitude =
+                                                            double.tryParse(executive!
+                                                                    .stafflongitude
+                                                                    .toString()) ??
+                                                                0.0;
 
-                                                        launchMaps(latitude, longitude);
+                                                        launchMaps(latitude,
+                                                            longitude);
                                                       },
                                                       child: Image.asset(
                                                         'assets/mapButton.png',
@@ -288,87 +314,41 @@ class SaleExecutiveForRoute extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT10,
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          //   children: [
-                          //     Container(
-                          //       padding: const EdgeInsets.symmetric(
-                          //           horizontal: 15, vertical: 6),
-                          //       decoration: const BoxDecoration(
-                          //         borderRadius: BorderRadius.only(
-                          //           topRight: Radius.circular(26),
-                          //           bottomRight: Radius.circular(26),
-                          //         ),
-                          //         color: blueDBF3,
-                          //       ),
-                          //       child: Row(
-                          //         mainAxisAlignment:
-                          //             MainAxisAlignment.spaceBetween,
-                          //         children: [
-                          //           const Text_Widget(
-                          //               text: "In charge Route",
-                          //               fontSize: 10,
-                          //               fontweight: FontWeight.w400,
-                          //               color: blue2C3F),
-                          //           sizedBoxWT5,
-                          //           if (executive != null && executive!.staffRoute != null)
-                          //             ...executive!.staffRoute.map(
-                          //                   (route) {
-                          //                 return Container(
-                          //                   padding: const EdgeInsets.symmetric(
-                          //                       horizontal: 10, vertical: 4),
-                          //                   decoration: BoxDecoration(
-                          //                       color: whiteFFFF,
-                          //                       borderRadius: BorderRadius.circular(18)),
-                          //                   child: Center(
-                          //                     child: Text_Widget(
-                          //                       text: route,
-                          //                       fontSize: 12,
-                          //                       fontweight: FontWeight.w400,
-                          //                       color: Colors.black,
-                          //                     ),
-                          //                   ),
-                          //                 );
-                          //               },
-                          //             ).toList(),
-                          //         ],
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
-                            decoration: const BoxDecoration(
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(26),
-                                bottomRight: Radius.circular(26),
-                              ),
-                              color: blueDBF3,
-                            ),
-                            child: Row(
-                              children: [
-                                const Text_Widget(
-                                  text: "In charge Route",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: blue2C3F,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 15, vertical: 6),
+                                decoration: const BoxDecoration(
+                                  borderRadius: BorderRadius.only(
+                                    topRight: Radius.circular(26),
+                                    bottomRight: Radius.circular(26),
+                                  ),
+                                  color: blueDBF3,
                                 ),
-                                sizedBoxWT10,
-                                if (executive != null && executive!.staffRoute != null)
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Row(
-                                        children: executive!.staffRoute.map((route) {
-                                          return Padding(
-                                            padding: const EdgeInsets.only(right: 6),
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 10, vertical: 4),
-                                              decoration: BoxDecoration(
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text_Widget(
+                                        text: "In charge Route",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: blue2C3F),
+                                    sizedBoxWT5,
+                                    if (executive != null &&
+                                        executive!.staffRoute != null)
+                                      ...executive!.staffRoute.map(
+                                        (route) {
+                                          return Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(18),
-                                              ),
+                                                borderRadius:
+                                                    BorderRadius.circular(18)),
+                                            child: Center(
                                               child: Text_Widget(
                                                 text: route,
                                                 fontSize: 12,
@@ -377,118 +357,145 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               ),
                                             ),
                                           );
-                                        }).toList(),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                                        },
+                                      ).toList(),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-
                         ],
                       ),
                     ),
                   ),
                 ),
                 sizedBoxHT10,
-                     !isDriver?
-                Column(
-                  children: [
-                    Consumer<SalesExecutiveScreenProvider>(
-                      builder: (context, provider, _) {
-                        return provider.selectedCategory == "Enquiries"
-                            ? Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey.withOpacity(0.1),
-                                      spreadRadius: 0,
-                                      blurRadius: 2,
-                                      offset: const Offset(0, 0),
-                                    ),
-                                  ],
-                                ),
-                                child: const HorizontalCalendar(),
-                              )
-                            : const SizedBox.shrink();
-                      },
-                    ),
-                    ///report,customers
-                    Container(
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                !isDriver
+                    ? Column(
                         children: [
-                          Expanded(
-                            child:Consumer<SaleReportScreenProvider>(
-                                builder: (context12,salesReportPro,child) {
-                                  return _buildColumn(
-                                      "Report",
-                                      "assets/images/lab_profile.png",
-                                      width,
-                                      context, () {
-                                    DateTime day = DateTime.now();
-                                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                    salesReportPro.setSalesDashboardDateDefault();
-                                    salesReportPro.fetchDashboardReportForSalesman(executive!.staffId,firstDate,endDate);
-                                    salesReportPro.selectCategory('Dashboard');
-                                    // callNext(ReportScreen(userId: executive!.staffId, fromWhere: 'SALES_MANAGER',), context);
-                                    callNext(SalesReportScreen(userId: executive!.staffId, route: executive!.staffRoute.first, fromWhere: 'SALES_MANAGER',), context);
-                                    // callNext(const SalesExecutiveReportScreen(), context);
-                                  });
-                                }
+                          Consumer<SalesExecutiveScreenProvider>(
+                            builder: (context, provider, _) {
+                              return provider.selectedCategory == "Enquiries"
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: grey.withOpacity(0.1),
+                                            spreadRadius: 0,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 0),
+                                          ),
+                                        ],
+                                      ),
+                                      child: const HorizontalCalendar(),
+                                    )
+                                  : const SizedBox.shrink();
+                            },
+                          ),
+
+                          ///report,customers
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 18),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: whiteFFFF,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Consumer<SaleReportScreenProvider>(
+                                      builder:
+                                          (context12, salesReportPro, child) {
+                                    return _buildColumn(
+                                        "Report",
+                                        "assets/images/lab_profile.png",
+                                        width,
+                                        context, () {
+                                      DateTime day = DateTime.now();
+                                      DateTime firstDate = DateTime(
+                                          day.year, day.month, day.day);
+                                      DateTime endDate = firstDate.add(
+                                          const Duration(
+                                              hours: 23,
+                                              seconds: 59,
+                                              minutes: 59));
+                                      salesReportPro
+                                          .setSalesDashboardDateDefault();
+                                      salesReportPro
+                                          .fetchDashboardReportForSalesman(
+                                              executive!.staffId,
+                                              firstDate,
+                                              endDate);
+                                      salesReportPro
+                                          .selectCategory('Dashboard');
+                                      // callNext(ReportScreen(userId: executive!.staffId, fromWhere: 'SALES_MANAGER',), context);
+                                      callNext(
+                                          SalesReportScreen(
+                                            userId: executive!.staffId,
+                                            route: executive!.staffRoute.first,
+                                            fromWhere: 'SALES_MANAGER',
+                                          ),
+                                          context);
+                                      // callNext(const SalesExecutiveReportScreen(), context);
+                                    });
+                                  }),
+                                ),
+                                sizedBoxWT5,
+                                isDriver
+                                    ? SizedBox()
+                                    : Expanded(
+                                        child: _buildColumn(
+                                            "Customers",
+                                            "assets/images/user-group.png",
+                                            width,
+                                            context, () {
+                                          final provider = Provider.of<
+                                                  SalesManagerMainProvider>(
+                                              context,
+                                              listen: false);
+                                          if (executive != null &&
+                                              executive!.staffId != null) {
+                                            // print("Selected Staff ID: ${executive!.staffId}");
+                                            // print("Is Sales Executive: $isSalesExecutive");
+                                            // print("Is Sales Men: $isSalesMen");
+                                            provider.loadCustomersIfNeeded(
+                                                executive!.staffId!,
+                                                isSalesExecutive,
+                                                executive!.staffRegionId);
+                                          }
+                                          callNext(
+                                              CustomersForRoute(
+                                                executive: executive,
+                                                isSalesExecutive:
+                                                    isSalesExecutive,
+                                                isSalesMen: isSalesMen,
+                                              ),
+                                              context);
+                                        }),
+                                      ),
+                              ],
                             ),
                           ),
-                          sizedBoxWT5,
-                          isDriver?
-                          SizedBox():
-                          Expanded(
-                            child: _buildColumn("Customers",
-                                "assets/images/user-group.png", width, context, () {
-                                  final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                                  if (executive != null && executive!.staffId != null) {
-                                    // print("Selected Staff ID: ${executive!.staffId}");
-                                    // print("Is Sales Executive: $isSalesExecutive");
-                                    // print("Is Sales Men: $isSalesMen");
-                                    provider.loadCustomersIfNeeded(
-                                        executive!.staffId!,
-                                        isSalesExecutive,
-                                        executive!.staffRegionId
-                                    );
-                                  }
-                                  callNext( CustomersForRoute(
-                                    executive: executive,
-                                    isSalesExecutive: isSalesExecutive,
-                                    isSalesMen: isSalesMen,), context);
-                                }),
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT12,
-                    Consumer<SalesManagerMainProvider>(
-                        builder: (context, provider, _) {
-                        return CustomtabbarForSalesenquiries(
-                          onCategorySelected: (category) {
-                            value.onCategorySelected(category);
-                          },
-                          EnquiriesCount: provider.enquiriesCount,
-                          Follow_UpCount: provider.followUpCount,
-                          SalesCount: provider.salesCount,
-                        );
-                      }
-                    ),
+                          sizedBoxHT12,
+                          Consumer<SalesManagerMainProvider>(
+                              builder: (context, provider, _) {
+                            return CustomtabbarForSalesenquiries(
+                              onCategorySelected: (category) {
+                                value.onCategorySelected(category);
+                              },
+                              EnquiriesCount: provider.enquiriesCount,
+                              Follow_UpCount: provider.followUpCount,
+                              SalesCount: provider.salesCount,
+                            );
+                          }),
+
                     sizedBoxHT10,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -587,7 +594,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       MaterialPageRoute(
                                         builder: (context) =>
                                             PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
-                                                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole
+                                                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
                                             ),
                                       ));
                                 },
@@ -641,79 +648,108 @@ class SaleExecutiveForRoute extends StatelessWidget {
                       child: getContentForSelectedCategory(selectedCategory,context),
                     ),
                   ],
-                ):
-                  Column(
-                    children: [
-                      Container(
-                      padding: EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(13),
-                                      ),
-                                      child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                      children: [
+                )
+                    : Column(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                // Common column builder to avoid repetition
+                                // _buildIconColumn(
+                                // iconWidget: Image.asset(
+                                // 'assets/icons/stockTransfer_Icon.png',
+                                // scale: 2.5,
+                                // ),
+                                // label: "Stock\nTransfer",
+                                // ),
 
-                                      // Common column builder to avoid repetition
-                                      _buildIconColumn(
-                                      iconWidget: Image.asset(
-                                      'assets/icons/stockTransfer_Icon.png',
-                                      scale: 2.5,
-                                      ),
-                                      label: "Stock\nTransfer",
+                                InkWell(
+                                        onTap:(){
+                print(executive!.staffJobRole+"fffffff");
+                Navigator.push(
+                context,
+                MaterialPageRoute(
+                builder: (context) =>
+                PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
+                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
+                ),
+                ));
+                },
+                                        child: _buildIconColumn(
+
+                                        iconWidget: Stack(
+                                        alignment: Alignment.topRight,
+                                        children: [
+                                        Center(child: Icon(Icons.phone, color: Colors.white)),
+                                        Positioned(
+                                        right: 2,
+                                        top: -2,
+                                        child: Container(
+                                        padding: EdgeInsets.all(3),
+                                        decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                        ),
+                                        child: Text(
+                                        '3',
+                                        style: TextStyle(color: Colors.white, fontSize: 8),
+                                        ),
+                                        ),
+                                        ),
+                                        ],
+                                        ),
+                                        label: "Phone\nOrders",
+                                        ),
                                       ),
 
-                                      _buildIconColumn(
-                                      iconWidget: Stack(
-                                      alignment: Alignment.topRight,
-                                      children: [
-                                      Center(child: Icon(Icons.phone, color: Colors.white)),
-                                      Positioned(
-                                      right: 2,
-                                      top: -2,
-                                      child: Container(
-                                      padding: EdgeInsets.all(3),
-                                      decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                      ),
-                                      child: Text(
-                                      '3',
-                                      style: TextStyle(color: Colors.white, fontSize: 8),
-                                      ),
-                                      ),
-                                      ),
-                                      ],
-                                      ),
-                                      label: "Phone\nOrders",
-                                      ),
+                                _buildIconColumn(
+                                  iconWidget: Image.asset(
+                                    'assets/icons/user-switch.png',
+                                    width: 24,
+                                    height: 24,
+                                  ),
+                                  label: "Assigned",
+                                ),
 
-                                      _buildIconColumn(
-                                      iconWidget: Image.asset(
-                                      'assets/icons/user-switch.png',
-                                      width: 24,
-                                      height: 24,
-                                      ),
-                                      label: "Assigned",
-                                      ),
+                                InkWell(
+                                  onTap: () {
 
-                                      _buildIconColumn(
-                                      iconWidget: Icon(Icons.receipt, color: Colors.white),
-                                      label: "Transfer\nReport",
-                                      ),
-                                      ],
-                                      ),
-                                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      Consumer<SalesManagerMainProvider>(builder: (context2, value, child) {
-                        return FutureBuilder<Map<String, List<StockTransferClass>>>(
-                            future: value.getStoreOperatorAddedStockTransferDriver(executive!.staffRoute.first,executive!.staffId),
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState == ConnectionState.waiting) {
-                                return Center(child: CircularProgressIndicator());
-                              }
+                                    callNext(transferReportDriver(addedByName: '',addedById: executive!.staffId,
+                                     addedByPhone: '',userRoute:route,regionId: "",), context);
+                                    print("idddddddddddddddd${executive!.staffId}");
+
+                                  },
+
+                                  child: _buildIconColumn(
+                                    iconWidget:
+                                        Icon(Icons.receipt, color: Colors.white),
+                                    label: "Transfer\nReport",
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          Consumer<DriverProvider>(
+                              builder: (context2, value, child) {
+                            return FutureBuilder<
+                                    Map<String, List<StockTransferClass>>>(
+                                future:
+                                    value.getStoreOperatorAddedStockTransfer(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                      ConnectionState.waiting) {
+                                    return Center(
+                                        child: CircularProgressIndicator());
+                                  }
 
                               if (snapshot.hasError) {
                                 return Center(child: Text("Error: ${snapshot.error}"));
@@ -721,19 +757,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
                               List<StockTransferClass> allTransfers = [];
 
-                              // if (snapshot.hasData) {
-                              //   allTransfers = [
-                              //     ...snapshot.data!['loadedOnly'] ?? [],
-                              //     ...snapshot.data!['unloadedOnly'] ?? [],
-                              //     ...snapshot.data!['loadedAndUnloaded'] ?? []
-                              //   ];
-                              // }
-                              final data = snapshot.data ?? {};
-                              allTransfers = [
-                                ...data['loadedOnly'] ?? [],
-                                ...data['unloadedOnly'] ?? [],
-                                ...data['loadedAndUnloaded'] ?? [],
-                              ];
+                              if (snapshot.hasData) {
+                                allTransfers = [
+                                  ...snapshot.data!['loadedOnly'] ?? [],
+                                  ...snapshot.data!['unloadedOnly'] ?? [],
+                                  ...snapshot.data!['loadedAndUnloaded'] ?? []
+                                ];
+                              }
 
                               Map<String, dynamic> netInventory =
                               value.calculateNetInventory(allTransfers);
@@ -1111,25 +1141,33 @@ class SaleExecutiveForRoute extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category, BuildContext context) {
-    final salesmanager = Provider.of<SalesManagerMainProvider>(context, listen: false);
-
     switch (category) {
       case "Enquiries":
-        salesmanager.getDriverEnquiry(executive!.staffId,'SAVED',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'SAVED', executive!.staffRegion);
+        });
         return enquiriesTabView();
 
       case "Sales":
-        salesmanager.getDriverEnquiry(executive!.staffId,'SALE',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'SALE', executive!.staffRegion);
+        });
         return salesTabView();
 
       case "Follow-Up":
-        salesmanager.getDriverEnquiry(executive!.staffId,'FOLLOW_UP',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'FOLLOW_UP', executive!.staffRegion);
+        });
         return followUpTabView();
 
       default:
         return enquiriesTabView();
     }
   }
+
 
 
   Widget enquiriesTabView() {
@@ -1428,7 +1466,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
 }
 
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1449,6 +1487,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
                   onChanged: (selected) {
                     if (selected != null) {
                       value.setChangeRoutes(selected);
+
                     }
                   },
                   label: 'Select Route',
@@ -1479,7 +1518,13 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
                         onPressed: () async {
                           showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
                           await value.updateStaffRoute(staffId: id);
-                          Navigator.pop(context); // remove loader
+                          back(context);
+                          back(context);
+
+                          value.getExecutivesForRoute(route);
+                          value.salesMenForRouteSelect(route);
+                          value.driverForRouteSelect(route);
+
                           back(context);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
                         },

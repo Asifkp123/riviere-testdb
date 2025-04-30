@@ -24,7 +24,7 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(addedRegion+"fffffffff");
+    print(addedRegion.toString()+"fffffffff");
     final List<String> buildingNames = [
       '109 A - SHADIYA STC BUILDING',
       '205 B - AL NOOR RESIDENCY',
@@ -121,7 +121,7 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,from:'Salesman'),
+                                builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,from:'Salesman',whereFrom: '',),
                               ));
                         },
                         child: Container(

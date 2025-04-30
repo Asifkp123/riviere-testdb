@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 
+import '../../SalesManager/modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../../Salesman/models/SalesManPhoneOrderModel.dart';
@@ -264,7 +265,41 @@ class EnquiryModel {
         order.customerLongitude??0,
     );
   }
-
+  factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
+    return EnquiryModel(
+      '',                         // enquiryId (if not available, leave as empty string)
+      order.customerCategory ?? '',  // customerCategory
+      order.buildingName ?? '',  // buildingName
+      order.customerId ?? '',          // buildingId (assuming customerId maps to buildingId)
+      order.customerName ?? '',        // customerName
+      order.customerPhone ?? '', // customerPhone
+      order.customerId ?? '',          // customerId
+      order.route ?? '',       // routeNumber
+      order.buildingNumber ?? '', // buildingNumber
+      '',                            // dndStatus
+      "NO",                          // recentlyAdded (default)
+      '',                            // vacationStatus (default)
+      "",                            // enquiryStatus (default)
+      "",                            // followUpStatus (default)
+      order.roomNumber ?? '',   // roomNumber
+      order.floor ?? '',  // floor
+      0,                             // requiredBottles (default, adjust if needed)
+      0,                             // requiredBottles (default, adjust if needed)
+      0.0,                           // customerPrice (default, adjust if needed)
+      DateTime.now(),                 // enquiryDate (default to current date)
+      DateTime.now().add(const Duration(days: 7)),
+      order.customerwhatsapp??"",
+      order.deliveryTime??"",
+      order.customerEmail??"",
+      order.customerlocation??"",
+      order.customerstreet??"",
+      order.customerMainRoad??"",
+      order.addedBy??"",
+      order.addedBy??"",// followUpDate (default to 7 days later)
+      double.tryParse(order.customerlat ?? '') ?? 0.0,
+      double.tryParse(order.customerlong ?? '') ?? 0.0,
+    );
+  }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
       return EnquiryModel(

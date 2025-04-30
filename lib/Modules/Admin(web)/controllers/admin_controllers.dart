@@ -1402,6 +1402,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_ROUTE": _selectedRoutes,
         "STAFF_ROUTE_LOWERCASE": _selectedRoutes.map((route) => route.toLowerCase()).toList(),
         "STAFF_ROUTE_ID": selectedRouteIds,
+        "CREDIT_LIMIT": 1000,
         "ACTIVE_CUSTOMER": "YES",
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),

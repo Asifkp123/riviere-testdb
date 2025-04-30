@@ -2775,6 +2775,7 @@ class DriverProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
           .get();
 
+
       print("Total pending transfers: ${allPendingSnapshot.docs.length}");
 
       List<QueryDocumentSnapshot> filteredDocs = [];
@@ -2916,6 +2917,178 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
+
+
+
+  // Future<void> getStockTransferPending() async {
+  //   try {
+  //     if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
+  //       await loadSavedData();
+  //     }
+  //
+  //     if (currentStaffDetails?.staffRoute == null || currentStaffDetails!.staffRoute.isEmpty) {
+  //       print("No staff route found");
+  //       return;
+  //     }
+  //
+  //     if (currentStaffDetails?.staffRegionId == null || currentStaffDetails!.staffRegionId.isEmpty) {
+  //       print("No staff region ID found");
+  //       return;
+  //     }
+  //     print("Staff Route array: ${currentStaffDetails?.staffRoute}");
+  //
+  //
+  //     String routeNumber = "";
+  //     try {
+  //       routeNumber = currentStaffDetails!.staffRoute[0].toString().trim();
+  //     } catch (e) {
+  //       print("Error extracting route number: $e");
+  //       return;
+  //     }
+  //
+  //
+  //
+  //     loadedOnlyList.clear();
+  //     unloadedOnlyList.clear();
+  //     loadedAndUnloadedList.clear();
+  //
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //
+  //     QuerySnapshot allPendingSnapshot = await db
+  //         .collection("STOCK_TRANSFER")
+  //         .where('TRANSFER_STATUS', isEqualTo: "Pending")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+  //         .where('ADDED_BY_TYPE', whereIn:["Driver","Store Operator","Store Manager"])
+  //         .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+  //         .get();
+  //
+  //
+  //     print("Total pending transfers: ${allPendingSnapshot.docs.length}");
+  //
+  //     List<QueryDocumentSnapshot> filteredDocs = [];
+  //
+  //
+  //     for (var doc in allPendingSnapshot.docs) {
+  //       Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+  //
+  //       if (data == null) continue;
+  //
+  //       String addedByType = data['ADDED_BY_TYPE'] ?? '';
+  //       String transferTo = data['TRANSFER_TO'] ?? '';
+  //
+  //       // Only include transfers where the driver added them to a sales executive
+  //       if (addedByType == "Driver" && transferTo == "Sales Executive") {
+  //         filteredDocs.add(doc);
+  //       }
+  //     }
+  //
+  //     Map<String, List<StockTransferClass>> groupedByTransferId = {};
+  //
+  //     for (var doc in filteredDocs) {
+  //       Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+  //
+  //       if (data == null || !data.containsKey('TRANSFER_ID')) {
+  //         continue;
+  //       }
+  //
+  //       String transferId = data['TRANSFER_ID'];
+  //       String transferType = data['TRANSFER_TYPE'] ?? '';
+  //
+  //       Map<String, dynamic> otherProductsMap = {};
+  //       if (data['OTHER_PRODUCTS'] != null) {
+  //         if (data['OTHER_PRODUCTS'] is List) {
+  //           List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
+  //           for (int i = 0; i < productsList.length; i++) {
+  //             otherProductsMap[i.toString()] = productsList[i];
+  //           }
+  //         } else if (data['OTHER_PRODUCTS'] is Map) {
+  //           otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
+  //         }
+  //       }
+  //
+  //       dynamic routeNumberData = data['ROUTE_NUMBER'];
+  //       String routeNumberValue;
+  //
+  //       if (routeNumberData is List && routeNumberData.isNotEmpty) {
+  //         routeNumberValue = routeNumberData[0].toString();
+  //       } else if (routeNumberData is String) {
+  //         routeNumberValue = routeNumberData;
+  //       } else {
+  //         routeNumberValue = '';
+  //       }
+  //
+  //       // Create StockTransferClass object
+  //       StockTransferClass stockTransfer = StockTransferClass(
+  //         transferToRouteNumber:data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+  //         routeNumber: routeNumberValue,
+  //         regionName: data['REGION_NAME'] ?? '',
+  //         regionId: data['REGION_ID'] ?? '',
+  //         transferType: transferType,
+  //         transferId: transferId,
+  //         id: data['ID'] ?? '',
+  //         fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
+  //         emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+  //         otherProducts: otherProductsMap,
+  //         addedBy: data['ADDED_BY'] ?? '',
+  //         addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
+  //         addedDate: getStringValue(data['ADDED_DATE']),
+  //         transferTo: data['TRANSFER_TO'] ?? '',
+  //         transferStatus: data['TRANSFER_STATUS'] ?? '',
+  //         approvedDate: getStringValue(data['APPROVED_DATE']),
+  //         approvedBy: data['APPROVED_BY'] ?? '',
+  //         approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
+  //         unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+  //         unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+  //         executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
+  //       );
+  //
+  //       // Add to grouped map
+  //       if (!groupedByTransferId.containsKey(transferId)) {
+  //         groupedByTransferId[transferId] = [];
+  //       }
+  //       groupedByTransferId[transferId]!.add(stockTransfer);
+  //     }
+  //
+  //     for (var transferId in groupedByTransferId.keys) {
+  //       var transferItems = groupedByTransferId[transferId]!;
+  //
+  //       bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
+  //       bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+  //
+  //       if (hasLoaded && hasUnloaded) {
+  //         loadedAndUnloadedList.addAll(transferItems);
+  //       } else if (hasLoaded) {
+  //         var loadedItems = transferItems
+  //             .where((item) => item.transferType == "LOADED")
+  //             .toList();
+  //         loadedOnlyList.addAll(loadedItems);
+  //       } else if (hasUnloaded) {
+  //         var unloadedItems = transferItems
+  //             .where((item) => item.transferType == "UNLOADED")
+  //             .toList();
+  //         unloadedOnlyList.addAll(unloadedItems);
+  //       }
+  //     }
+  //
+  //     filteredLoadedOnlyList = List.from(loadedOnlyList);
+  //     filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+  //     filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+  //
+  //     print("Loaded only list: ${loadedOnlyList.length}");
+  //     print("Unloaded only list: ${unloadedOnlyList.length}");
+  //     print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     print("Error getting stock transfers for pending: $e");
+  //     print(stackTrace);
+  //   }
+  // }
 
   //search  filtter pending and Approve data ....
 

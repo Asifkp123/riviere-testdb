@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../../../Constants/fontSize.dart';
 import '../../../Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../modelsScreen/percentage_Model.dart';
@@ -153,7 +154,12 @@ class BuildingTile extends StatelessWidget {
                                   image: "assets/icons/shareDeliverIcon (2).png",
                                   label: 'Share to Driver',
                                   onPressed: () {
-                                    // Share to driver logic
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return  RouteDayDialog();
+                                      },
+                                    );
                                   },
                                 ),
                                 const SizedBox(width: 8),
@@ -708,6 +714,314 @@ class CustomerCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class IconTextButton_Widget extends StatelessWidget {
+  final String image;
+  final String label;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  final Color? labelColor;
+  final Color? iconColor;
+  final bool selected;
+
+  double? width;
+  double? height;
+  double? fontSize;
+  double? borderRadius;
+  double? scale;
+
+  bool? isSelected;
+
+  final Color? borderColor;
+
+  IconTextButton_Widget({
+    super.key,
+    required this.image,
+    required this.label,
+    required this.onPressed,
+    this.backgroundColor,
+    this.labelColor,
+    this.iconColor,
+    this.selected = false,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.borderRadius,
+    this.scale,
+    this.isSelected,
+    this.borderColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(borderRadius ?? 16),
+      child: Container(
+        padding: const EdgeInsets.only(left: 10,right: 10,top: 6,bottom: 6),
+        decoration: BoxDecoration(
+            color: backgroundColor,
+            // color: isSelected! ? blue8ED0 : whiteFFFF ,
+            borderRadius: BorderRadius.circular(borderRadius ?? 16),
+            border: Border.all(color: borderColor ?? Colors.transparent)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              image,
+              color: iconColor,
+              scale: scale ?? 2,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(label,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                        color: labelColor ?? whiteFFFF,
+                        fontWeight: wt400,
+                        fontSize: fontSize ?? font14),
+                  )),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RouteDayDialog extends StatelessWidget {
+  const RouteDayDialog({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<SalesManagerMainProvider>(context);
+    const Color blueTab = Color(0xFF008ED0);
+
+    return Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Color(0xffF4F4F4),
+            borderRadius: BorderRadius.circular(12)
+        ),
+        padding: const EdgeInsets.all(16),
+
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Change Day or Route',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Tab buttons with no space between them
+            Row(
+              children: [
+                // Route tab button
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      provider.setTab(true);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: provider.isRouteTab ? blueTab : Colors.white,
+                      borderRadius: BorderRadius.circular(8)
+                        // border: Border.all(
+                        //   color: provider.isRouteTab ? blueTab : Colors.grey.shade300,
+                        // ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Route',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: provider.isRouteTab ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                 sizedBoxWT10,
+                // Day tab button
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      provider.setTab(false);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: !provider.isRouteTab ? blueTab : Colors.white,
+                          borderRadius: BorderRadius.circular(8)
+
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Day',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: !provider.isRouteTab ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Change to label
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Change to',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[700],
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // Dropdown
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.10),
+                    blurRadius: 5,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: DropdownButtonHideUnderline(
+                child: provider.isRouteTab
+                    ? // Route dropdown
+                DropdownButton<String>(
+                  value: provider.selectedRouteForChange,
+                  isExpanded: true,
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  items: provider.assignedRoutesForReport.map((String route) {
+                    return DropdownMenuItem<String>(
+                      value: route,
+                      child: Text(
+                        route,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      provider.setRoute(newValue);
+                    }
+                  },
+                )
+                    : // Day dropdown
+                DropdownButton<String>(
+                  value: provider.selectedDay,
+                  isExpanded: true,
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  items: provider.days.map((String day) {
+                    return DropdownMenuItem<String>(
+                      value: day,
+                      child: Text(
+                        day,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      provider.setDay(newValue);
+                    }
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Buttons
+            Row(
+              children: [
+                // Cancel button
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                      side: const BorderSide( color:  Color(0xff2C3F9D),),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: GoogleFonts.poppins(
+                        color:  Color(0xff2C3F9D),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+
+                // Submit button
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:  Color(0xff2C3F9D),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                    ),
+                    child: Text(
+                      'Submit',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

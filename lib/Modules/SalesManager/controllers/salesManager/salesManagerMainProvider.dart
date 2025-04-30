@@ -1883,29 +1883,41 @@ class SalesManagerMainProvider with ChangeNotifier {
           dateTime = (map[dateTimeString] as Timestamp).toDate();
         }
 
-        saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
-            map["PHONE_ORDER_ID"]??"",
-            map["CUSTOMER_ID"]??"",
-            map["CUSTOMER_NAME"]??"",
-            map["CUSTOMER_CATEGORY"]??"",
-            map["CUSTOMER_PHONE"]??"",
-            map["PHONE_ORDER_STATUS"]??"",
-            map["REGION"]??"",
-            map["REGION_ID"]??"",
-            map["BUILDING_NAME"]??"",
-            map["BUILDING_NUMBER"]??"",
-            map["BUILDING_ID"]??"",
-            map["ROOM_NUMBER"]??"",
-            map["ROUTE_NUMBER"]??"",
-            map["FLOOR"]??"",
-            map["DELIVERY_TIME"]??"",
-            map["CUSTOMER_STATUS"]??"",
-            map["DND_STATUS"]??"",
-            orderDate,
-            map['FIVE_GALLON_BOTTLE']??0,
-            map["CUSTOMER_PRICE"]??0,
-            map["REASON"]??'',
-            map["CANCELLATION_TYPE"]??'',dateTime
+
+            saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
+              map["PHONE_ORDER_ID"] ?? "",
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["PHONE_ORDER_STATUS"] ?? "",
+              map["REGION"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["ROUTE_NUMBER"] ?? "",
+              map["FLOOR"] ?? "",
+              map["DELIVERY_TIME"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              map["DND_STATUS"] ?? "",
+              orderDate,
+              map['FIVE_GALLON_BOTTLE'] ?? 0,
+              (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+              map["REASON"] ?? '',
+              map["CANCELLATION_TYPE"] ?? '',
+              dateTime,
+              map["WHATSAPP"] ?? '',            // assuming you store this key
+              map["LOCATION"] ?? '',
+              map["BUILDING_STREET"] ?? '',     // correctly mapped street
+              map["EMAIL"] ?? '',
+              map["MAIN_ROAD"] ?? '',
+              map["ADDED_BY"] ?? '',
+              map["LATITUDE"]?.toString() ?? '',
+              map["LONGITUDE"]?.toString() ?? '',
+
+
         ));
       }
       filterSaleManagerPhoneOrdersList=saleManagerPhoneOrdersList;
@@ -1996,30 +2008,40 @@ class SalesManagerMainProvider with ChangeNotifier {
           dateTime = (map[dateTimeString] as Timestamp).toDate();
         }
 
-        saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
-            map["PHONE_ORDER_ID"] ?? "",
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["PHONE_ORDER_STATUS"] ?? "",
-            map["REGION"] ?? "",
-            map["REGION_ID"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_ID"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["FLOOR"] ?? "",
-            map["DELIVERY_TIME"] ?? "",
-            map["CUSTOMER_STATUS"] ?? "",
-            map["DND_STATUS"] ?? "",
-            orderDate,
-            map['FIVE_GALLON_BOTTLE'] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0,
-            map["REASON"] ?? '',
-            map["CANCELLATION_TYPE"] ?? '',
-            dateTime
+
+            saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
+              map["PHONE_ORDER_ID"] ?? "",
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["PHONE_ORDER_STATUS"] ?? "",
+              map["REGION"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["ROUTE_NUMBER"] ?? "",
+              map["FLOOR"] ?? "",
+              map["DELIVERY_TIME"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              map["DND_STATUS"] ?? "",
+              orderDate,
+              map['FIVE_GALLON_BOTTLE'] ?? 0,
+              (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+              map["REASON"] ?? '',
+              map["CANCELLATION_TYPE"] ?? '',
+              dateTime,
+              map["WHATSAPP"] ?? '',            // assuming you store this key
+              map["LOCATION"] ?? '',
+              map["BUILDING_STREET"] ?? '',     // correctly mapped street
+              map["EMAIL"] ?? '',
+              map["MAIN_ROAD"] ?? '',
+              map["ADDED_BY"] ?? '',
+              map["LATITUDE"]?.toString() ?? '',
+              map["LONGITUDE"]?.toString() ?? '',
+
         ));
       }
 
@@ -3057,11 +3079,13 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
   }
 
   fetchTodayOverView(String route,DateTime startDate, DateTime endDate) async {
+
     totalCancelledBottles=0;
     totalBuildings = 0;
     totalCancelledBuildings = 0;
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
+
     String today = DateFormat('EEEE').format(DateTime.now());
     final results = await Future.wait([
       db.collection('CUSTOMERS')
@@ -3152,6 +3176,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
+
     notifyListeners();
   }
 
@@ -3181,6 +3206,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     notifyListeners();
   }
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
+
     totalCustomersCount=0;
     completedCustomersCount=0;
     cancelledCustomersCount=0;
@@ -3190,6 +3216,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     totalPhoneOrders=0;
     completedPhoneOrders=0;
     cancelledPhoneOrders=0;
+    notifyListeners();
 
     String today = DateFormat('EEEE').format(DateTime.now());
     final results = await Future.wait([
@@ -3318,8 +3345,10 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
-    fetchTodayOverView(rote,startDate,endDate);
-    fetchPetBottlesOverview(rote);
+    await fetchTodayOverView(rote, startDate, endDate);
+
+    await fetchPetBottlesOverview(rote);
+
     notifyListeners();
   }
 
@@ -3640,6 +3669,27 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     _changeroutes = newRoute;
     notifyListeners();
   }
+  Future<void> updateStaffDetailsWithRoute(String staffId) async {
+    try {
+      final selectedRoute = _changeroutes;
+
+      if (selectedRoute == "Select Route") {
+        print("Please select a valid route");
+        return;
+      }
+
+      // Assuming staffId is passed and is used to identify the document in staffdetails
+      await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .doc(staffId) // Assuming staffId is the document ID
+          .update({'STAFF_ROUTE': selectedRoute});
+
+      print("Route updated successfully for staff $staffId");
+    } catch (e) {
+      print("Error updating route in staffdetails: $e");
+    }
+  }
+
   Map<String, String> routeIdMap = {};
   Future<void> getRouteNumbersForChange(String addedRegion) async {
     try {
@@ -4621,6 +4671,103 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     return stockTransfers;
   }
 
+  
+  Future<List<StockTransferClass>> fetchStockTransferDriver(String routeNumber) async {
+    List<StockTransferClass> stockTransfers = [];
+    try {
+
+      DateTime startDate = DateTime(
+          _fromDateForReport.year,
+          _fromDateForReport.month,
+          _fromDateForReport.day,
+          0, 0, 0
+      );
+
+      DateTime endDate = DateTime(
+          _toDateForReport.year,
+          _toDateForReport.month,
+          _toDateForReport.day,
+          23, 59, 59
+      );
+
+
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+      Query query;
+
+      if (selectedFilter == 'Route') {
+
+        query = db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TO', isEqualTo: 'Route')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+
+
+        if (selectedRouteForReport.isNotEmpty) {
+          query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: selectedRouteForReport);
+        }
+      }
+
+      else {
+        query = db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator"])
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+      }
+
+
+      final QuerySnapshot querySnapshot = await query.get();
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        StockTransferClass transfer = StockTransferClass(
+          transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
+          transferToExecutiveId: data["SALES_EXECUTIVE_ID"],
+          executiveName: data['SALES_EXECUTIVE_NAME'],
+          routeNumber: data['ROUTE_NUMBER'] != null ?
+          (data['ROUTE_NUMBER'] is List ?
+          (data['ROUTE_NUMBER'] as List).join(', ') :
+          data['ROUTE_NUMBER'].toString()) : '',
+          regionName: data['REGION_NAME'],
+          regionId: data['REGION_ID'],
+          transferType: data['TRANSFER_TYPE'],
+          transferId: data['TRANSFER_ID'],
+          id: data['ID'],
+          fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
+          emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
+          otherProducts: data['OTHER_PRODUCTS'] is List
+              ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
+              : data['OTHER_PRODUCTS'],
+          addedBy: data['ADDED_BY'],
+          addedByType: data['ADDED_BY_TYPE'],
+          addedDate: data['ADDED_DATE'] is Timestamp
+              ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+              : data['ADDED_DATE'],
+          transferTo: data['TRANSFER_TO'],
+          transferStatus: data['TRANSFER_STATUS'],
+          approvedDate: data['APPROVED_DATE'] is Timestamp
+              ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
+              : data['APPROVED_DATE'],
+          approvedBy: data['APPROVED_BY'],
+          approvedUserType: data['APPROVED_USER_TYPE'],
+        );
+
+        stockTransfers.add(transfer);
+      }
+    } catch (e) {
+      print('eerror fetch inventory reports,..... $e');
+    }
+
+    return stockTransfers;
+  }
+
+
+
 
   // date filtter .........
   DateTime _fromDateForReport = DateTime.now();
@@ -5549,4 +5696,47 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     // notifyIsExpandingList(false);
     notifyListeners();
   }
+
+  /// Change day or Route Function..........
+
+  final List<String> routess = [
+    'Route 108',
+    'Route 201',
+    'Route 305',
+    'Route 417',
+    'Route 523'
+  ];
+
+  // List of available days
+  final List<String> days = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday'
+  ];
+  bool _isRouteTab = true;
+  String _selectedRouteForChange = 'Route 108';
+  String _selectedDay = 'Monday';
+
+  String get selectedRouteForChange => _selectedRouteForChange;
+  String get selectedDay => _selectedDay;
+  bool get isRouteTab => _isRouteTab;
+
+
+  void setRoute(String route) {
+    _selectedRouteForChange = route;
+    notifyListeners();
+  }
+
+  void setDay(String day) {
+    _selectedDay = day;
+    notifyListeners();
+  }
+  void setTab(bool isRoute) {
+    _isRouteTab = isRoute;
+    notifyListeners();
+  }
+
 }

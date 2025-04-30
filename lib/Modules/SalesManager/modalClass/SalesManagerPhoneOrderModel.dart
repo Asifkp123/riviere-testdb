@@ -22,6 +22,14 @@ class SalesManagerPhoneOrderModel{
   String cancelReason;
   String cancelType;
   DateTime dateTime;
+  String customerwhatsapp;
+  String customerlocation;
+  String customerstreet;
+  String customerEmail;
+  String customerMainRoad;
+  String addedBy;
+  String customerlat;
+  String customerlong;
   SalesManagerPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
       this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
       this.regionId,this.buildingName,
@@ -38,6 +46,14 @@ class SalesManagerPhoneOrderModel{
       this.cancelReason,
       this.cancelType,
       this.dateTime,
+  this. customerwhatsapp,
+  this. customerlocation,
+  this. customerstreet,
+  this. customerEmail,
+  this. customerMainRoad,
+  this. addedBy,
+  this. customerlat,
+  this. customerlong,
       );
 
 }
