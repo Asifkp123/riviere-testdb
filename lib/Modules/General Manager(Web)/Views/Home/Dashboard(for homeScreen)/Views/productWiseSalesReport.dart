@@ -169,7 +169,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                   child: Container(
                                       height: 110,
                                       child: Expanded(
-                                          child: HorizontalCalendar())),
+                                          child: HorizontalCalendar(staffRegionId: '',))),
                                 ),
                                 Expanded(
                                   flex: 1,

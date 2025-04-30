@@ -18,7 +18,7 @@ class ResponsiveDatePickerHeaderSection extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: Column(
         children: [
-          Container(height: 110, child: HorizontalCalendar()),
+          Container(height: 110, child: HorizontalCalendar(staffRegionId: '',)),
           sizedBoxHT10,
           Row(
             children: [

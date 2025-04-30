@@ -143,7 +143,7 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
             ),
-            child: const HorizontalCalendar(),
+            child:  HorizontalCalendar(staffRegionId: '',),
           ),
         ),
         const SizedBox(width: 10),

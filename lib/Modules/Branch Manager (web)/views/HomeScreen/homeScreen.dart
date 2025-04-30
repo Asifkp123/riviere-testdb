@@ -149,7 +149,8 @@ class HomeScreen extends StatelessWidget {
                                                   : 3,
                                               child: Container(
                                                   height: 110,
-                                                  child: HorizontalCalendar()),
+                                                  child:
+                                                  HorizontalCalendar(staffRegionId: '',)),
                                             ),
                                             sizedBoxHT10,
                                             Expanded(

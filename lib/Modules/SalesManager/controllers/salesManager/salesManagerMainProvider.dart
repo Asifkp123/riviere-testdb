@@ -3205,6 +3205,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     notifyListeners();
   }
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
+    print("ibgubgtbt  "+rote);
 
     totalCustomersCount=0;
     completedCustomersCount=0;

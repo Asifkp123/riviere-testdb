@@ -367,7 +367,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                child: HorizontalCalendar(),
+                                child: HorizontalCalendar(staffRegionId: '',),
                               )
                             : SizedBox.shrink(),
                         sizedBoxHT10,

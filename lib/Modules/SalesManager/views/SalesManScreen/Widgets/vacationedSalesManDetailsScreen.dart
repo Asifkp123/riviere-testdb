@@ -246,7 +246,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 17),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(),
+                child: HorizontalCalendar(staffRegionId: '',),
               ),
               sizedBoxHT10,
               ProgressBarListWidget(
