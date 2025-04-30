@@ -294,7 +294,9 @@ class SalesManProvider extends ChangeNotifier{
        await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
       }
     }
-    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(cancelMapForCustomerCare,SetOptions(merge: true));
+    print(phoneOrderId);
+    print("phoneOrderId");
+    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
 
 notifyListeners();
   }
@@ -496,37 +498,73 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 }
 
   TextEditingController searchController = TextEditingController();
-  Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
-    print("jnfjffnfnjfnfjfnfjn : "+route);
-    print("regionId : "+regionId);
-    print("queryquery : "+query);
-    try {
-      final phoneSnapshot = await db
-          .collection('CUSTOMERS')
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .where('CUSTOMER_PHONE', isEqualTo: query.trim())
-          // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
-          // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
-          .get();
-      if (phoneSnapshot.docs.first.exists) {
-        debugPrint('Customer with phone  exist');
-        try{
-          return CustomerDetailsModel.fromMap(phoneSnapshot.docs.first.data(), phoneSnapshot.docs.first.id);
-        }
-        catch(e){
-        }
-      } else {
-        debugPrint('Customer with phone does not exist');
-        return null;
-      }
+  // Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
+  //   print("jnfjffnfnjfnfjfnfjn : "+route);
+  //   print("regionId : "+regionId);
+  //   print("queryquery : "+query);
+  //   try {
+  //     final phoneSnapshot = await db
+  //         .collection('CUSTOMERS')
+  //         // .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ROUTE_NUMBER", isEqualTo: route)
+  //         .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+  //         // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
+  //         // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
+  //         .get();
+  //     if (phoneSnapshot.docs.first.exists) {
+  //       debugPrint('Customer with phone  exist');
+  //       try{
+  //         return CustomerDetailsModel.fromMap(phoneSnapshot.docs.first.data(), phoneSnapshot.docs.first.id);
+  //       }
+  //       catch(e){
+  //
+  //       }
+  //     } else {
+  //       debugPrint('Customer with phone does not exist');
+  //       return null;
+  //     }
+  //
+  //   } catch (e) {
+  //     debugPrint('Error getting customer profile111111: $e');
+  //     return null;
+  //   }
+  //   return null;
+  // }
+   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(
+       String route, String regionId, String query) async {
+     print("jnfjffnfnjfnfjfnfjn : $route");
+     print("regionId : $regionId");
+     print("queryquery : $query");
+     try {
+       final phoneSnapshot = await db
+           .collection('CUSTOMERS')
+       // .where("REGION_ID", isEqualTo: regionId)
+           .where("ROUTE_NUMBER", isEqualTo: route)
+           .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+           .get();
 
-    } catch (e) {
-      debugPrint('Error getting customer profile: $e');
-      return null;
-    }
-    return null;
-  }
+       if (phoneSnapshot.docs.isNotEmpty && phoneSnapshot.docs.first.exists) {
+
+         debugPrint('Document data: ${phoneSnapshot.docs.first.data()}');
+         debugPrint('Customer with phone exist');
+         try {
+           final data = phoneSnapshot.docs.first.data();
+           final id = phoneSnapshot.docs.first.id;
+           debugPrint('Document data: $data'); // Log the document data for debugging
+           return CustomerDetailsModel.fromMap(data, id);
+         } catch (e, stackTrace) {
+           debugPrint('Error parsing customer data: $e, StackTrace: $stackTrace');
+           return null; // Explicitly return null after logging the error
+         }
+       } else {
+         debugPrint('Customer with phone does not exist');
+         return null;
+       }
+     } catch (e, stackTrace) {
+       debugPrint('Error getting customer profile: $e, StackTrace: $stackTrace');
+       return null;
+     }
+   }
    List<EnquiryModel>advancedSearchList=[];
    advancedSearchForCustomer(String route,String regionId,String floor,String roomNumber,String buildingName) async {
     try {
@@ -850,8 +888,12 @@ bool customerDetailsLoading=false;
   phoneMap["DND_STATUS"]=customerData.dndStatus;
   phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
   phoneMap["CALLED_STATUS"]="Pending";
+  phoneMap['CALL_TYPE']= 'PHONEORDER';
+  phoneMap['CREATED_AT']=  FieldValue.serverTimestamp();
+  phoneMap['PHONE_ORDER_DELIVERY_DATE']= phoneOrderSelectDatetime!;
 
-  await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
+
+     await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
   await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
   await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
   // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));

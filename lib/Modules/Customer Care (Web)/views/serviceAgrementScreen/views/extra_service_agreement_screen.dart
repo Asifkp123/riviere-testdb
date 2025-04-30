@@ -18,9 +18,11 @@ import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'PaginationForServiceAgrement.dart';
 
 class ExtraServiceAgreementScreen extends StatelessWidget {
-  const ExtraServiceAgreementScreen({super.key});
+  String fromWhere;
+   ExtraServiceAgreementScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +30,15 @@ class ExtraServiceAgreementScreen extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => CustomerCareWebProvider()),
       ],
-      child: _ExtraServiceAgreementContent(),
+      child: _ExtraServiceAgreementContent(fromWhere: fromWhere,),
     );
   }
 }
 
 class _ExtraServiceAgreementContent extends StatelessWidget {
+  String fromWhere;
+  _ExtraServiceAgreementContent({super.key,required this.fromWhere});
+
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeScreenProviderForCC>(context);
@@ -645,11 +650,11 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                   ),
                   SizedBox(width: 16.0),
                   Consumer<ServiceAgreementProvider>(
-                      builder: (context,value100,child) {
+                      builder: (context454,value100,child) {
                         return Row(
                           children: [
                             InkWell(
-                              onTap: () => value100.fetchInitalPendingTasks("EXTRA"),
+                              onTap: () => value100.fetchInitalPendingTasks("EXTRA",fromWhere,context),
                               child: Container(
                                 width: 160,
                                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -679,7 +684,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                                 builder: (context,value100,child) {
                                   return InkWell(
                                     onTap: () {
-                                      value100.resetAndFetchPendingTaskProvider("EXTRA");
+                                      value100.resetAndFetchPendingTaskProvider("EXTRA",fromWhere,context);
                                     },
                                     child: Container(
                                       width: 50,
@@ -714,32 +719,33 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
               ? Center(child: Text("No New service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList, context: context),
         ),
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 8.0),
-          color: Colors.blueGrey[50],
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                onPressed: extraProvider.extraCurrentPage > 1
-                    ? () => extraProvider.previousExtraPage()
-                    : null,
-                icon: Icon(Icons.keyboard_arrow_left),
-              ),
-              Text(
-                "Page ${extraProvider.extraCurrentPage} / ${extraProvider.extraTotalPages}",
-                style: TextStyle(fontSize: 16),
-              ),
-              IconButton(
-                onPressed: extraProvider.extraCurrentPage <
-                    extraProvider.extraTotalPages
-                    ? () => extraProvider.nextExtraPage()
-                    : null,
-                icon: Icon(Icons.keyboard_arrow_right),
-              ),
-            ],
-          ),
-        ),
+        // Container(
+        //   padding: EdgeInsets.symmetric(vertical: 8.0),
+        //   color: Colors.blueGrey[50],
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.center,
+        //     children: [
+        //       IconButton(
+        //         onPressed: extraProvider.extraCurrentPage > 1
+        //             ? () => extraProvider.previousExtraPage()
+        //             : null,
+        //         icon: Icon(Icons.keyboard_arrow_left),
+        //       ),
+        //       Text(
+        //         "Page ${extraProvider.extraCurrentPage} / ${extraProvider.extraTotalPages}",
+        //         style: TextStyle(fontSize: 16),
+        //       ),
+        //       IconButton(
+        //         onPressed: extraProvider.extraCurrentPage <
+        //             extraProvider.extraTotalPages
+        //             ? () => extraProvider.nextExtraPage()
+        //             : null,
+        //         icon: Icon(Icons.keyboard_arrow_right),
+        //       ),
+        //     ],
+        //   ),
+        // ),
+        PaginationForServiceAgreemenetTaskWidget(callType: "EXTRA")
       ],
     );
   }
@@ -892,11 +898,12 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
 
                       final List<String> rowData = [
                         // Calculate serial number based on current page
-                        ((extraProvider.extraCurrentPage - 1) *
-                            CustomerCareWebProvider.itemsPerPage +
-                            index +
-                            1)
-                            .toString(),
+                        // ((extraProvider.extraCurrentPage - 1) *
+                        //     CustomerCareWebProvider.itemsPerPage +
+                        //     index +
+                        //     1)
+                        //     .toString(),
+                        agreement.serialNumber.toString(),
                         agreement.region,
                         agreement.route,
                         formattedDate,

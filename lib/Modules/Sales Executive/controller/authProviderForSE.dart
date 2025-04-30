@@ -486,6 +486,8 @@ userAuthorizedForSE(phoneNumber, context);
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
+      print("asdkasdaksd");
+      prefs.clear();
 
            String staffId= map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
