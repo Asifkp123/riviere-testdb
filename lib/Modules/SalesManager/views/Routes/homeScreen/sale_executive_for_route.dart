@@ -94,7 +94,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                 context: context,
                 builder: (BuildContext dialogContext) {
                   return _buildOptimizedRouteChangeDialog(
-                      dialogContext, executive!.staffId);
+                      dialogContext, executive!.staffId,route);
                 },
               );
             }
@@ -495,176 +495,160 @@ class SaleExecutiveForRoute extends StatelessWidget {
                               SalesCount: provider.salesCount,
                             );
                           }),
-                          sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              SearchBar_Widget(
-                                label: "Search",
-                                length: width / 1.28,
-                              ),
-                              const CalenderBox_Widget(
-                                iconColor: blue3F9D,
-                              )
-                            ],
-                          ),
-                          sizedBoxHT12,
+
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        SearchBar_Widget(
+                          label: "Search",
+                          length: width / 1.28,
+                        ),
+                        const CalenderBox_Widget(
+                          iconColor: blue3F9D,
+                        )
+                      ],
+                    ),
+                    sizedBoxHT12,
+                    SizedBox(
+                      width: width / 1.08,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
                           SizedBox(
-                            width: width / 1.08,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.corporate_fare_outlined,
-                                        size: 12,
-                                        color: black0000,
-                                      ),
-                                      sizedBoxWT3,
-                                      Text_Widget(
-                                        text: 'Building',
-                                        fontSize: font12,
-                                        color: grey8181,
-                                      ),
-                                    ],
-                                  ),
+                                const Icon(
+                                  Icons.corporate_fare_outlined,
+                                  size: 12,
+                                  color: black0000,
                                 ),
-                                SizedBox(
-                                  child: Row(
-                                    children: [
-                                      const Image(
-                                        image: AssetImage(
-                                            'assets/icons/stackIcon.png'),
-                                        width: 12,
-                                        color: black0000,
-                                      ),
-                                      sizedBoxWT3,
-                                      Text_Widget(
-                                        text: 'floor',
-                                        fontSize: font12,
-                                        color: grey8181,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.circle,
-                                        size: 12,
-                                        color: greenCF08,
-                                      ),
-                                      sizedBoxWT3,
-                                      Text_Widget(
-                                        text: 'New',
-                                        fontSize: font12,
-                                        color: grey8181,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(
-                                    child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.remove_circle,
-                                      size: 12,
-                                      color: red30000,
-                                    ),
-                                    sizedBoxWT3,
-                                    Text_Widget(
-                                      text: 'DND',
-                                      fontSize: font12,
-                                      color: grey8181,
-                                    ),
-                                  ],
-                                )),
-                                sizedBoxWT10,
-                                Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        print(executive!.staffJobRole +
-                                            "fffffff");
-                                        Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  PhoneOrdersScreen(
-                                                      userPhone: executive!
-                                                          .staffPhoneNumber,
-                                                      userDesignation:
-                                                          executive!
-                                                              .staffJobRole,
-                                                      userName:
-                                                          executive!.staffName,
-                                                      userId:
-                                                          executive!.staffId,
-                                                      route: executive!
-                                                          .staffRoute.first,
-                                                      from: executive!
-                                                          .staffJobRole),
-                                            ));
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 7, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: blue8ED0,
-                                          borderRadius:
-                                              BorderRadius.circular(22),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: [
-                                            Image.asset(
-                                                "assets/icons/order.png",
-                                                scale: 2),
-                                            sizedBoxWT5,
-                                            const Text_Widget(
-                                              text: "Phone Orders",
-                                              fontSize: 13,
-                                              color: Colors.white,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const Positioned(
-                                      top: -7,
-                                      right: 0,
-                                      child: CircleAvatar(
-                                        radius: 9,
-                                        backgroundColor: Colors.red,
-                                        child: Text(
-                                          "3",
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: 'Building',
+                                  fontSize: font12,
+                                  color: grey8181,
                                 ),
                               ],
                             ),
                           ),
-                          sizedBoxHT15,
-                          SingleChildScrollView(
-                            child: getContentForSelectedCategory(
-                                selectedCategory, context),
+                          SizedBox(
+                            child: Row(
+                              children: [
+                                const Image(
+                                  image: AssetImage('assets/icons/stackIcon.png'),
+                                  width: 12,
+                                  color: black0000,
+                                ),
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: 'floor',
+                                  fontSize: font12,
+                                  color: grey8181,
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.circle,
+                                  size: 12,
+                                  color: greenCF08,
+                                ),
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: 'New',
+                                  fontSize: font12,
+                                  color: grey8181,
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.remove_circle,
+                                    size: 12,
+                                    color: red30000,
+                                  ),
+                                  sizedBoxWT3,
+                                  Text_Widget(
+                                    text: 'DND',
+                                    fontSize: font12,
+                                    color: grey8181,
+                                  ),
+                                ],
+                              )),
+                          sizedBoxWT10,
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  print(executive!.staffJobRole+"fffffff");
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
+                                                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
+                                            ),
+                                      ));
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 7, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: blue8ED0,
+                                    borderRadius: BorderRadius.circular(22),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Image.asset("assets/icons/order.png",
+                                          scale: 2),
+                                      sizedBoxWT5,
+                                      const Text_Widget(
+                                        text: "Phone Orders",
+                                        fontSize: 13,
+                                        color: Colors.white,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const Positioned(
+                                top: -7,
+                                right: 0,
+                                child: CircleAvatar(
+                                  radius: 9,
+                                  backgroundColor: Colors.red,
+                                  child: Text(
+                                    "3",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
-                      )
+                      ),
+                    ),
+                    sizedBoxHT15,
+                    SingleChildScrollView(
+
+                      child: getContentForSelectedCategory(selectedCategory,context),
+                    ),
+                  ],
+                )
                     : Column(
                         children: [
                           Container(
@@ -685,34 +669,44 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 // label: "Stock\nTransfer",
                                 // ),
 
-                                _buildIconColumn(
-                                  iconWidget: Stack(
-                                    alignment: Alignment.topRight,
-                                    children: [
-                                      Center(
-                                          child: Icon(Icons.phone,
-                                              color: Colors.white)),
-                                      Positioned(
+                                InkWell(
+                                        onTap:(){
+                print(executive!.staffJobRole+"fffffff");
+                Navigator.push(
+                context,
+                MaterialPageRoute(
+                builder: (context) =>
+                PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
+                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
+                ),
+                ));
+                },
+                                        child: _buildIconColumn(
+
+                                        iconWidget: Stack(
+                                        alignment: Alignment.topRight,
+                                        children: [
+                                        Center(child: Icon(Icons.phone, color: Colors.white)),
+                                        Positioned(
                                         right: 2,
                                         top: -2,
                                         child: Container(
-                                          padding: EdgeInsets.all(3),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Text(
-                                            '3',
-                                            style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 8),
-                                          ),
+                                        padding: EdgeInsets.all(3),
+                                        decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                        ),
+                                        child: Text(
+                                        '3',
+                                        style: TextStyle(color: Colors.white, fontSize: 8),
+                                        ),
+                                        ),
+                                        ),
+                                        ],
+                                        ),
+                                        label: "Phone\nOrders",
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  label: "Phone\nOrders",
-                                ),
 
                                 _buildIconColumn(
                                   iconWidget: Image.asset(
@@ -1147,25 +1141,33 @@ class SaleExecutiveForRoute extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category, BuildContext context) {
-    final salesmanager = Provider.of<SalesManagerMainProvider>(context, listen: false);
-
     switch (category) {
       case "Enquiries":
-        salesmanager.getDriverEnquiry(executive!.staffId,'SAVED',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'SAVED', executive!.staffRegion);
+        });
         return enquiriesTabView();
 
       case "Sales":
-        salesmanager.getDriverEnquiry(executive!.staffId,'SALE',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'SALE', executive!.staffRegion);
+        });
         return salesTabView();
 
       case "Follow-Up":
-        salesmanager.getDriverEnquiry(executive!.staffId,'FOLLOW_UP',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'FOLLOW_UP', executive!.staffRegion);
+        });
         return followUpTabView();
 
       default:
         return enquiriesTabView();
     }
   }
+
 
 
   Widget enquiriesTabView() {
@@ -1464,7 +1466,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
 }
 
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1485,6 +1487,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
                   onChanged: (selected) {
                     if (selected != null) {
                       value.setChangeRoutes(selected);
+
                     }
                   },
                   label: 'Select Route',
@@ -1515,6 +1518,9 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
                         onPressed: () async {
                           showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
                           await value.updateStaffRoute(staffId: id);
+                          value.getExecutivesForRoute(route);
+                          value.salesMenForRouteSelect(route);
+                          value.driverForRouteSelect(route);
                           Navigator.pop(context); // remove loader
                           back(context);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
