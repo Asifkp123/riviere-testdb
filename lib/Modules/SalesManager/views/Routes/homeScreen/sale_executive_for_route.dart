@@ -94,7 +94,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                 context: context,
                 builder: (BuildContext dialogContext) {
                   return _buildOptimizedRouteChangeDialog(
-                      dialogContext, executive!.staffId);
+                      dialogContext, executive!.staffId,route);
                 },
               );
             }
@@ -1466,7 +1466,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
 }
 
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1487,6 +1487,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
                   onChanged: (selected) {
                     if (selected != null) {
                       value.setChangeRoutes(selected);
+
                     }
                   },
                   label: 'Select Route',
@@ -1517,6 +1518,9 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id) {
                         onPressed: () async {
                           showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
                           await value.updateStaffRoute(staffId: id);
+                          value.getExecutivesForRoute(route);
+                          value.salesMenForRouteSelect(route);
+                          value.driverForRouteSelect(route);
                           Navigator.pop(context); // remove loader
                           back(context);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
