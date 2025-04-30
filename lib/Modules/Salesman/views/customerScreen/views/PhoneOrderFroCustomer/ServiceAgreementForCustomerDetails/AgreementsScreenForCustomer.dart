@@ -95,29 +95,32 @@ class AgreementsScreenForCustomer extends StatelessWidget {
                               ):const SizedBox.shrink(),
                               item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                               Padding(
-                                padding: const EdgeInsets.only(top: 5),
+                                padding: const EdgeInsets.only(top: 3),
                                 child: ListView.builder(
                                     itemCount:item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().length,
                                     physics: const NeverScrollableScrollPhysics(),
                                     shrinkWrap: true,
                                     itemBuilder: (BuildContext context5,int index){
                                       var productItem=item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList()[index];
-                                      return  Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                              text: '${productItem.productName}(${productItem.quantity})',
-                                              fontSize: font12h,
-                                              fontweight: wt400,
-                                              color: blue3F9D
-                                          ),
-                                          Text_Widget(
-                                              text: '${productItem.price*productItem.quantity} AED',
-                                              fontSize: font12h,
-                                              fontweight: wt400,
-                                              color: blue3F9D
-                                          )
-                                        ],
+                                      return  Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                                text: '${productItem.productName}(${productItem.quantity})',
+                                                fontSize: font12h,
+                                                fontweight: wt400,
+                                                color: Colors.black
+                                            ),
+                                            Text_Widget(
+                                                text: '${productItem.price*productItem.quantity} AED',
+                                                fontSize: font12h,
+                                                fontweight: wt400,
+                                                color: Colors.black
+                                            )
+                                          ],
+                                        ),
                                       );
 
                                     }),

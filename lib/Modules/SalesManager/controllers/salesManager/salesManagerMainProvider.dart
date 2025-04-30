@@ -540,12 +540,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       salesExecutiveListAcitve.clear();
       salesMenList.clear();
-
-
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
-          .where("STAFF_REGION", isEqualTo: region)
+          // .where("STAFF_REGION", isEqualTo: region)
+          .where("STAFF_REGION", isEqualTo: "Dubai")
           .get();
 
       if (datas.docs.isNotEmpty) {

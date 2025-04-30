@@ -357,8 +357,7 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                       buildDropdownField(
                         'Select Route',
                         provider.routeList,
-                        provider.selectedActivityRoute,
-                            (value) {
+                        provider.selectedActivityRoute, (value) {
                           provider.selectedActivityRoute.value = value;
                           print("Selected status: $value");
                         },

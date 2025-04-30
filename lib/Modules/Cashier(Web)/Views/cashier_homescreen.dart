@@ -1376,7 +1376,7 @@ class CashierHomeScreen extends StatelessWidget {
                         )
                       ],
                     ),
-                    
+
                   ],
                 ),
               ),

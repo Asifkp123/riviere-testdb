@@ -11,7 +11,8 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CallLoggs extends StatelessWidget {
-  const CallLoggs({super.key});
+  String fromWhere;
+   CallLoggs({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +67,7 @@ class CallLoggs extends StatelessWidget {
                       return OutgoingCallLoggsScreen(); // Replace with your actual widget
                     // Replace with your actual widget
                     default:
-                      return NewServiceAgreementScreen(); // Fallback widget
+                      return NewServiceAgreementScreen(fromWhere: fromWhere,); // Fallback widget
                   }
                 },
               ),
