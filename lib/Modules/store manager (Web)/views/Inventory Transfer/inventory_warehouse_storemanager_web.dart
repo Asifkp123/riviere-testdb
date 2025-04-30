@@ -263,7 +263,7 @@ class _InventoryWarehouseState extends State<InventoryWarehouseStoremanagerWeb1>
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
           ),
-          child: const HorizontalCalendar(),
+          child:  HorizontalCalendar(staffRegionId: '',),
         ),
         sizedBoxHT10,
         Row(

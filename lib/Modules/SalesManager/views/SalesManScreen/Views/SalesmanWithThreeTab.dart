@@ -55,8 +55,8 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phoneOrderProvider =
-        Provider.of<SalesmanProvider_SalesManager>(context);
+    final phoneOrderProvider = Provider.of<SalesmanProvider_SalesManager>(context);
+    final value = Provider.of<SalesManagerMainProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
@@ -351,7 +351,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 17),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(),
+                child: HorizontalCalendar(staffRegionId: '',),
               ),
               sizedBoxHT10,
               ProgressBarListWidget(
@@ -496,6 +496,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
+                            value.loadCustomerForSalseMen(staffId,addedRegion);
                             callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                           },
                           child: Container(

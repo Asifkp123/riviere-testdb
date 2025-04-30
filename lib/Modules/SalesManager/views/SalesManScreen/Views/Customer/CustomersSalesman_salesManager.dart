@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/modelsScreen/percentage_Model.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomerDetails_salesmanSalesManager.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
@@ -11,151 +13,448 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Admin(web)/models/adminModels.dart';
+import '../../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../Routes/homeScreen/active_customer_details_for_route.dart';
+
 class CustomersSalesman_salesManager extends StatelessWidget {
+  final StaffDetailsClass? executive;
+  final bool isSalesExecutive;
+  final bool isSalesMen;
   String addedById;
   String addedByName;
   String addedByPhone;
-   CustomersSalesman_salesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+
+   CustomersSalesman_salesManager({
+    super.key,
+    this.executive,
+    this.isSalesExecutive = false,
+    this.isSalesMen = false,
+    required this.addedById,required this.addedByName,required this.addedByPhone
+  });
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
+    // Get provider reference
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final TextEditingController searchController = TextEditingController();
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: 'Customers',
+        title: "Customers",
+        fontSize: 16,
+        fontWeight: wt600,
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-        child: Column(
-          children: [
-            ///searchbar
-            SearchBar_Widget(
-              label: "Search",
-              textColor: grey9B9B,
-            ),
-            sizedBoxHT10,
-            ///calender
-            Container(
-              color: whiteFFFF,
-              child: HorizontalCalendar(),
-            ),
-            sizedBoxHT10,
-            ///totalcustomers
-            Container(
-              height: height / 35,
-              decoration: BoxDecoration(
-                  color: whiteFFFF, borderRadius: BorderRadius.circular(25)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(
-                    text: "Total Customers : ",
-                    fontSize: font14,
-                    fontweight: wt400,
-                    color: grey5454,
+      body: Consumer<SalesManagerMainProvider>(
+        builder: (context, customerProvider, child) {
+          // Get the right list based on search status and user type
+          final customerList = isSalesExecutive
+              ? (customerProvider.isSearching
+              ? customerProvider.filteredCustomerListForExecutive
+              : customerProvider.salesmenCustomerList)
+              : (customerProvider.isSearching
+              ? customerProvider.filteredCustomerListForSalesMen
+              : customerProvider.customerListForSalesMen);
+
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: SearchBar_Widget(
+                    label: "Search Customer",
+                    textColor: grey5454,
+                    iconColor: grey5454,
+                    controller: searchController,
+                    onChanged: (value) {
+                      customerProvider.searchCustomers(value);
+                    },
+                    suffixIcon: customerProvider.isSearching
+                        ? IconButton(
+                      icon: Icon(Icons.clear, color: grey5454),
+                      onPressed: () {
+                        searchController.clear();
+                        customerProvider.searchCustomers('');
+                      },
+                    )
+                        : null,
                   ),
-                  Text_Widget(
-                    text: "14",
-                    fontSize: font14,
-                    fontweight: wt700,
-                    color: blue3F9D,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: customerList.isEmpty
+                      ? Center(
+                      child: Text(
+                          customerProvider.isSearching
+                              ? "No search results found"
+                              : "No Customers Found for this ${isSalesExecutive ? 'Executive' : 'Salesman'}",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)
+                      )
+                  )
+                      : ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: customerList.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final customerItem = customerList[index];
+                      return InkWell(
+                        onTap: (){
+                          // callNext(const ActiveCustomerDetailsForRoute(), context);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Container(
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                child: CustomerCardWidget(
+                                  showContactButtons: true,
+                                  items: customerItem,
+                                  isSalesExecutive: isSalesExecutive,
+                                ),
+                              )
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+class CustomerCardWidget extends StatelessWidget {
+  CustomerCardWidget({
+    super.key,
+    this.items,
+    this.showContactButtons,
+    this.showCustomerId = true,
+    this.isSalesExecutive = false,
+
+  });
+  final CustomerModel? items;
+  final bool? showContactButtons;
+  final bool showCustomerId;
+  final bool isSalesExecutive;
+
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Consumer<SalesManagerMainProvider>(builder: (context48, value, child) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 10.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                Stack(
+                  children: [
+                    Container(
+                      height: 60,
+                      width: width / 5.5,
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(10),
+                          topRight: Radius.circular(10),
+                        ),
+                        color: blue8ED0,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: isSalesExecutive ?
+                            (items!.routeNumber.isNotEmpty ? 'Room' : 'Floor') :
+                            (items!.roomNumber.isNotEmpty ? 'Room' : 'Floor'),
+                            fontSize: font14,
+                            color: whiteFFFF,
+                            fontweight: wt500,
+                          ),
+                          Text_Widget(
+                            text: isSalesExecutive ?
+                            (items!.roomNumber.isNotEmpty ? items!.roomNumber.toString() : items!.floor.toString()) :
+                            (items!.roomNumber.isNotEmpty ? items!.roomNumber.toString() : items!.floor.toString()),
+                            fontSize: 20,
+                            fontweight: wt700,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      top: -2,
+                      left: 20,
+                      right: 20,
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                            bottomLeft: Radius.circular(2),
+                            bottomRight: Radius.circular(2)),
+                        child: Container(
+                          height: 4,
+                          width: 15,
+                          decoration: const BoxDecoration(
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Stack(
+                  children: [
+                    Container(
+                      height: 28,
+                      width: width / 5.5,
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(10),
+                          bottomRight: Radius.circular(10),
+                        ),
+                        color: blue8ED0,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/icons/water_bottle.png",
+                            scale: 3.5,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: isSalesExecutive ?
+                            (items!.enquiryStatus=="SAVED" ? items!.requiredBottles.toString() : items!.dsrBottles.toString()) :
+                            (items!.enquiryStatus=="SAVED" ? items!.requiredBottles.toString() : items!.dsrBottles.toString()),
+                            fontSize: font16,
+                            color: whiteFFFF,
+                            fontweight: wt600,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      bottom: -2,
+                      left: 15,
+                      right: 15,
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(2),
+                            topRight: Radius.circular(2)),
+                        child: Container(
+                          height: 4,
+                          width: 20,
+                          decoration: const BoxDecoration(
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(
+              width: 14,
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: const Color.fromARGB(125, 244, 244, 245),
+                    ),
+                    padding:
+                    const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                            text: items!.customerName,
+                            color: black0000,
+                            fontweight: wt500,
+                            fontSize: font13),
+                        sizedBoxHT5,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: items!.customerPhone,
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                ),
+                                isSalesExecutive ?
+                                (items!.enquiryStatus=="SALE" ?
+                                Text_Widget(
+                                  text: items!.customerId,
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                ) : const SizedBox()) :
+                                (items!.enquiryStatus=="SALE" ?
+                                Text_Widget(
+                                  text: items!.customerId,
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                ) : const SizedBox()),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                showContactButtons == true
+                                    ? SizedBox()
+                                    : SizedBox(),
+                              ],
+                            ),
+                            Text_Widget(
+                              text: isSalesExecutive ?
+                              "${items!.customerPrice.toStringAsFixed(1)} AED" :
+                              "${items!.customerPrice.toStringAsFixed(1)} AED",
+                              fontSize: 13.5,
+                              fontweight: wt600,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 13,
+                  ),
+                  FittedBox(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.corporate_fare_outlined,
+                                color: black0000,
+                                size: 14,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: items!.buildingNumber,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                        isSalesExecutive ?
+                        (items!.floor.isNotEmpty ?
+                        Container(
+                          margin: const EdgeInsets.only(left: 10),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                "assets/icons/stacks.png",
+                                scale: 4,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: items!.floor.toString(),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ) : const SizedBox.shrink()) :
+                        (items!.floor.isNotEmpty ?
+                        Container(
+                          margin: const EdgeInsets.only(left: 10),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                "assets/icons/stacks.png",
+                                scale: 4,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: items!.floor.toString(),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ) : const SizedBox.shrink()),
+                        const SizedBox(width: 10,),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
+                          ),
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Route',
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: items!.routeNumber,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 ],
               ),
             ),
-            sizedBoxHT10,
-            ///customers
-            Expanded(
-              child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: 3,
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: InkWell(
-                        onTap: () {
-                          callNext(
-                              CustomerDetails_salesmanSalesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Image.asset(
-                                    "assets/images/corporate_fare.png",
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: "Demo Building Name",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT5,
-                              Row(
-                                children: [
-                                  Container(
-                                    width: width / 3,
-                                    height: height / 32,
-                                    decoration: BoxDecoration(
-                                      color: whiteF7F7,
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: "Enquiry : 05-07-2024",
-                                        fontSize: font10,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT8,
-                                  Container(
-                                    width: width / 3,
-                                    height: height / 32,
-                                    decoration: BoxDecoration(
-                                      color: whiteF7F7,
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: "Follow Up : 05-07-2024",
-                                        fontSize: font10,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              CustomerCardWidget(
-                                showContactButtons: true,
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-            ),
           ],
         ),
-      ),
-    );
+      );
+    });
   }
 }

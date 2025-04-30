@@ -2448,7 +2448,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
             print("Customer found with ID: ${customerDetails!["CUSTOMER_ID"]}");
             // Create CustomerModel from the fetched data
-            CustomerModel customer = CustomerModel(
+            CustomerModel2 customer = CustomerModel2(
               customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
               customerName: data['CUSTOMER_NAME'] ?? '-',
               bachelorStatus: data['BACHELOR'] ?? '-',
@@ -2560,7 +2560,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
             print("Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
             // Create CustomerModel from the fetched data
-            CustomerModel customer = CustomerModel(
+            CustomerModel2 customer = CustomerModel2(
               customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
               customerName: data['CUSTOMER_NAME'] ?? '-',
               bachelorStatus: data['BACHELOR'] ?? '-',
@@ -2930,8 +2930,8 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     return defaultValue;
   }
 
-  List<CustomerModel> customerDataList = [];
-  List<CustomerModel> customerDataListForExistingCustomer = [];
+  List<CustomerModel2> customerDataList = [];
+  List<CustomerModel2> customerDataListForExistingCustomer = [];
 
   Future<void> loadCustomerForEdit(String customerId) async {
     print("llllllll");

@@ -285,7 +285,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                           ),
                         ],
                       ),
-                      child: HorizontalCalendar(),
+                      child: HorizontalCalendar(staffRegionId: '',),
                     )
                   : SizedBox.shrink(),
               sizedBoxHT10,

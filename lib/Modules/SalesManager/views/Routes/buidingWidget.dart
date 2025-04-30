@@ -6,16 +6,22 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../modelsScreen/percentage_Model.dart';
+import '../homeScreen.dart/newEnqueryCustomerDetailScreen.dart';
+import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
+import 'newBuidingCustomerDetails.dart';
 
 
 class BuildingWithFloorsCardList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
+  String region;
+  BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.region,}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +43,9 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               fromWhere: "BUILDINGS",
               building: building,
               provider: provider,
-              addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+              addedByPhone: addedByPhone,addedById: addedById,
+              addedByName: addedByName,region: region,buildingId:building.buildingId ,
+
             );
           },
         );
@@ -53,6 +61,8 @@ class BuildingTile extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String fromWhere;
+  String region;
+  String buildingId;
 
   BuildingTile({
     super.key,
@@ -62,142 +72,149 @@ class BuildingTile extends StatelessWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.fromWhere,
+    required this.region,
+    required this.buildingId,
   });
 
   @override
   Widget build(BuildContext context) {
     final isExpanded = provider.isBuildingExpanded(building.buildingName);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 7),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: blue3F9D,
-        borderRadius: BorderRadius.circular(20),
-        image: const DecorationImage(
-          image: AssetImage("assets/deliverInfoCardBgImage.png"),
-          fit: BoxFit.fill,
-        ),
-      ),
-      child: Column(
-        children: [
-          InkWell(
-            onTap: () => provider.toggleBuilding(building.buildingName),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  // Building icon
-                  const CircleAvatar(
-                    backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
-                    radius: 15.64,
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Building details
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              '${building.buildingNumber} -',
-                              style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
-                            ),
-                            sizedBoxWT10,
-                            Expanded(
-                              child: Text(
-                                building.buildingName,
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: wt600,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ),
-
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Image.asset(
-                                  'assets/icons/water_bottle.png',
-                                  color: whiteFFFF,
-                                  scale: 3,
-                                ),
-                                const SizedBox(width: 5),
-                                // Total dsr
-                                Text(
-                                  "${provider.getTotalDSRBottlesForBuilding(building.buildingId)}",
-                                  style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                IconTextButton_Widget(
-                                  backgroundColor: whiteFFFF,
-                                  borderRadius: 10,
-                                  fontSize: 14,
-                                  height: 31,
-                                  width: 130,
-                                  scale: 4,
-                                  iconColor: blue3F9D,
-                                  labelColor: blue3F9D,
-                                  image: "assets/icons/shareDeliverIcon (2).png",
-                                  label: 'Share to Driver',
-                                  onPressed: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return  RouteDayDialog();
-                                      },
-                                    );
-                                  },
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  height: 31,
-                                  width: 31,
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      isExpanded
-                                          ? Icons.keyboard_arrow_up
-                                          : Icons.keyboard_arrow_down,
-                                      color: blue3F9D,
-                                      size: 25,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    return Consumer<SalesManagerMainProvider>(
+      builder: (context1,value,child) {
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 7),
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: blue3F9D,
+            borderRadius: BorderRadius.circular(20),
+            image: const DecorationImage(
+              image: AssetImage("assets/deliverInfoCardBgImage.png"),
+              fit: BoxFit.fill,
             ),
           ),
-          const SizedBox(height: 5),
+          child: Column(
+            children: [
+              InkWell(
+                onTap: () => provider.toggleBuilding(building.buildingName),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: [
+                      // Building icon
+                      const CircleAvatar(
+                        backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
+                        radius: 15.64,
+                      ),
+                      const SizedBox(width: 12),
 
-          // Floor list (visible when expanded)
-          if (isExpanded)
-            _buildFloorsList(context, building, addedById, addedByName, addedByPhone),
-        ],
-      ),
+                      // Building details
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  '${building.buildingNumber} -',
+                                  style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
+                                ),
+                                sizedBoxWT10,
+                                Expanded(
+                                  child: Text(
+                                    building.buildingName,
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: wt600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      'assets/icons/water_bottle.png',
+                                      color: whiteFFFF,
+                                      scale: 3,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    // Total dsr
+                                    Text(
+                                      "${provider.getTotalDSRBottlesForBuilding(building.buildingId)}",
+                                      style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    IconTextButton_Widget(
+                                      backgroundColor: whiteFFFF,
+                                      borderRadius: 10,
+                                      fontSize: 14,
+                                      height: 31,
+                                      width: 130,
+                                      scale: 4,
+                                      iconColor: blue3F9D,
+                                      labelColor: blue3F9D,
+                                      image: "assets/icons/shareDeliverIcon (2).png",
+                                      label: 'Change Day or Route ',
+                                      onPressed: () {
+                                        value.getRouteNumbersForChange(region);
+                                        showDialog(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return  RouteDayDialog(regionName: region,buildingId: buildingId,);
+                                          },
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      height: 31,
+                                      width: 31,
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Center(
+                                        child: Icon(
+                                          isExpanded
+                                              ? Icons.keyboard_arrow_up
+                                              : Icons.keyboard_arrow_down,
+                                          color: blue3F9D,
+                                          size: 25,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 5),
+
+              // Floor list (visible when expanded)
+              if (isExpanded)
+                _buildFloorsList(context, building, addedById, addedByName, addedByPhone),
+            ],
+          ),
+        );
+      }
     );
   }
 
@@ -335,11 +352,17 @@ class FloorTile extends StatelessWidget {
               itemCount: floor.customers.length,
               itemBuilder: (context, index) {
                 CustomerModel customer = floor.customers[index];
-                return CustomerCard(
-                  customer: customer,
-                  addedById: addedById,
-                  addedByName: addedByName,
-                  addedByPhone: addedByPhone,
+                return InkWell(
+                  onTap: (){
+
+
+                  },
+                  child: CustomerCard(
+                    customer: customer,
+                    addedById: addedById,
+                    addedByName: addedByName,
+                    addedByPhone: addedByPhone,
+                  ),
                 );
               },
             ),
@@ -430,7 +453,16 @@ class CustomerCard extends StatelessWidget {
 
           // Existing Customer Card
           InkWell(
-            onTap: () {
+
+    onTap: () {
+      callNext(
+        NewBuildingCustomerDetailScreen(
+          enquiry: customer,
+          addedRegion: addedByName,
+        ),
+        context,
+      );
+
             },
             // Keep all the existing code below this point
             child: Container(
@@ -672,38 +704,41 @@ class CustomerCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                            const SizedBox(width: 10),
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              constraints: BoxConstraints(maxWidth: 120),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Route',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  SizedBox(width: 2),
-                                  Flexible(
-                                    child: Text(
-                                      customer.routeNumber,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            // const SizedBox(width: 10),
+                            // Container(
+                            //   constraints: const BoxConstraints(maxWidth: 100),
+                            //   padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                            //   decoration: BoxDecoration(
+                            //     borderRadius: BorderRadius.circular(12),
+                            //     color: const Color.fromARGB(125, 244, 244, 245),
+                            //   ),
+                            //   child: Row(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       const Text(
+                            //         'Route ',
+                            //         style: TextStyle(
+                            //           fontSize: 14,
+                            //           fontWeight: FontWeight.w500,
+                            //         ),
+                            //       ),
+                            //       Flexible(
+                            //         child: Text(
+                            //           customer.routeNumber,
+                            //           style: const TextStyle(
+                            //             fontSize: 14,
+                            //             fontWeight: FontWeight.w500,
+                            //           ),
+                            //           overflow: TextOverflow.ellipsis,
+                            //           softWrap: false,
+                            //         ),
+                            //       ),
+                            //     ],
+                            //   ),
+                            // ),
+
+
+
                           ],
                         ),
                       ],
@@ -793,8 +828,239 @@ class IconTextButton_Widget extends StatelessWidget {
   }
 }
 
+// class RouteDayDialog extends StatelessWidget {
+//   final String regionName;
+//   final String buildingId;
+//   const RouteDayDialog({Key? key, required this.regionName,required this.buildingId,}) : super(key: key);
+//
+//   @override
+//   Widget build(BuildContext context) {
+//
+//     final provider = Provider.of<SalesManagerMainProvider>(context);
+//     const Color blueTab = Color(0xFF008ED0);
+//
+//     return Dialog(
+//       shape: RoundedRectangleBorder(
+//         borderRadius: BorderRadius.circular(20),
+//       ),
+//       child: Container(
+//         decoration: BoxDecoration(
+//             color: Color(0xffF4F4F4),
+//             borderRadius: BorderRadius.circular(12)
+//         ),
+//         padding: const EdgeInsets.all(16),
+//
+//         child: Column(
+//           mainAxisSize: MainAxisSize.min,
+//           children: [
+//             Text(
+//               'Change Day or Route',
+//               style: GoogleFonts.poppins(
+//                 fontSize: 14,
+//                 fontWeight: FontWeight.w600,
+//                 color: Colors.black,
+//               ),
+//             ),
+//             const SizedBox(height: 16),
+//
+//             // Tab buttons with no space between them
+//             Row(
+//               children: [
+//                 // Route tab button
+//                 Expanded(
+//                   child: GestureDetector(
+//                     onTap: () {
+//                       provider.setTab(true);
+//                     },
+//                     child: Container(
+//                       padding: const EdgeInsets.symmetric(vertical: 12),
+//                       decoration: BoxDecoration(
+//                           color: provider.isRouteTab ? blueTab : Colors.white,
+//                           borderRadius: BorderRadius.circular(8)
+//                       ),
+//                       child: Center(
+//                         child: Text(
+//                           'Route',
+//                           style: GoogleFonts.poppins(
+//                             fontSize: 14,
+//                             fontWeight: FontWeight.w600,
+//                             color: provider.isRouteTab ? Colors.white : Colors.black,
+//                           ),
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//                 sizedBoxWT10,
+//                 // Day tab button
+//                 Expanded(
+//                   child: GestureDetector(
+//                     onTap: () {
+//                       provider.setTab(false);
+//                     },
+//                     child: Container(
+//                       padding: const EdgeInsets.symmetric(vertical: 12),
+//                       decoration: BoxDecoration(
+//                           color: !provider.isRouteTab ? blueTab : Colors.white,
+//                           borderRadius: BorderRadius.circular(8)
+//                       ),
+//                       child: Center(
+//                         child: Text(
+//                           'Day',
+//                           style: GoogleFonts.poppins(
+//                             fontSize: 14,
+//                             fontWeight: FontWeight.w600,
+//                             color: !provider.isRouteTab ? Colors.white : Colors.black,
+//                           ),
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//             const SizedBox(height: 16),
+//
+//             if (provider.isRouteTab)
+//             // Route dropdown
+//               CustomDropDownButton(
+//                 items: provider.routeNumberChange,
+//                 initialValue: provider.forChangeRoute,
+//                 onChanged: (selected) {
+//                   if (selected != null) {
+//                     provider.forChangeRouteUpdate(selected);
+//                   }
+//                 },
+//                 label: 'Select Route',
+//                 title: 'Change to',
+//                 textColor: black1111,
+//               )
+//             else
+//             // Day dropdown - standard Flutter dropdown
+//               Column(
+//                 crossAxisAlignment: CrossAxisAlignment.start,
+//                 children: [
+//                   Text(
+//                     'Change to',
+//                     style: GoogleFonts.poppins(
+//                       color: grey5454,
+//                       fontSize: font13,
+//                       fontWeight: wt400,
+//                     ),
+//                   ),
+//                   const SizedBox(height: 8),
+//                   Container(
+//                     padding: const EdgeInsets.symmetric(horizontal: 16),
+//                     decoration: BoxDecoration(
+//                       borderRadius: BorderRadius.circular(15),
+//                       color: Colors.white
+//                     ),
+//                     child: DropdownButtonHideUnderline(
+//                       child: DropdownButton<String>(
+//                         isExpanded: true,
+//                         value: provider.selectedDay,
+//                         icon: const Icon(Icons.keyboard_arrow_down),
+//                         style: GoogleFonts.poppins(
+//                           fontSize: 14,
+//                           color: Colors.black,
+//                         ),
+//                         onChanged: (String? value) {
+//                           if (value != null) {
+//                             provider.setDay(value);
+//                           }
+//                         },
+//                         items: [
+//                           'Monday',
+//                           'Tuesday',
+//                           'Wednesday',
+//                           'Thursday',
+//                           'Saturday',
+//                           'Sunday'
+//                         ].map<DropdownMenuItem<String>>((String value) {
+//                           return DropdownMenuItem<String>(
+//                             value: value,
+//                             child: Text(value),
+//                           );
+//                         }).toList(),
+//                       ),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//
+//             const SizedBox(height: 24),
+//
+//             // Buttons
+//             Row(
+//               children: [
+//                 // Cancel button
+//                 Expanded(
+//                   child: OutlinedButton(
+//                     onPressed: () {
+//                       Navigator.pop(context);
+//                     },
+//                     style: OutlinedButton.styleFrom(
+//                       padding: const EdgeInsets.symmetric(vertical: 12),
+//                       shape: RoundedRectangleBorder(
+//                         borderRadius: BorderRadius.circular(32),
+//                       ),
+//                       side: const BorderSide( color:  Color(0xff2C3F9D),),
+//                     ),
+//                     child: Text(
+//                       'Cancel',
+//                       style: GoogleFonts.poppins(
+//                         color:  Color(0xff2C3F9D),
+//                         fontSize: 14,
+//                         fontWeight: FontWeight.w600,
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//                 const SizedBox(width: 16),
+//
+//                 // Submit button
+//                 Expanded(
+//                   child: ElevatedButton(
+//                     onPressed: () {
+//
+//                       ScaffoldMessenger.of(context).showSnackBar(
+//                         SnackBar(
+//                           content: Text('Successfully changed'),
+//                           backgroundColor: Colors.green,
+//                           duration: const Duration(seconds: 2),
+//                         ),
+//                       );
+//                       Navigator.pop(context);
+//                     },
+//                     style: ElevatedButton.styleFrom(
+//                       backgroundColor:  Color(0xff2C3F9D),
+//                       padding: const EdgeInsets.symmetric(vertical: 12),
+//                       shape: RoundedRectangleBorder(
+//                         borderRadius: BorderRadius.circular(32),
+//                       ),
+//                     ),
+//                     child: Text(
+//                       'Submit',
+//                       style: GoogleFonts.poppins(
+//                         color: Colors.white,
+//                         fontSize: 14,
+//                         fontWeight: FontWeight.w600,
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
 class RouteDayDialog extends StatelessWidget {
-  const RouteDayDialog({Key? key}) : super(key: key);
+  final String regionName;
+  final String buildingId;
+  const RouteDayDialog({Key? key, required this.regionName, required this.buildingId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -807,7 +1073,7 @@ class RouteDayDialog extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: Color(0xffF4F4F4),
+            color: Color(0xffF4F4F4),
             borderRadius: BorderRadius.circular(12)
         ),
         padding: const EdgeInsets.all(16),
@@ -837,11 +1103,8 @@ class RouteDayDialog extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: provider.isRouteTab ? blueTab : Colors.white,
-                      borderRadius: BorderRadius.circular(8)
-                        // border: Border.all(
-                        //   color: provider.isRouteTab ? blueTab : Colors.grey.shade300,
-                        // ),
+                          color: provider.isRouteTab ? blueTab : Colors.white,
+                          borderRadius: BorderRadius.circular(8)
                       ),
                       child: Center(
                         child: Text(
@@ -856,7 +1119,7 @@ class RouteDayDialog extends StatelessWidget {
                     ),
                   ),
                 ),
-                 sizedBoxWT10,
+                sizedBoxWT10,
                 // Day tab button
                 Expanded(
                   child: GestureDetector(
@@ -866,9 +1129,8 @@ class RouteDayDialog extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: !provider.isRouteTab ? blueTab : Colors.white,
+                          color: !provider.isRouteTab ? blueTab : Colors.white,
                           borderRadius: BorderRadius.circular(8)
-
                       ),
                       child: Center(
                         child: Text(
@@ -887,84 +1149,73 @@ class RouteDayDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Change to label
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Change to',
-                style: GoogleFonts.poppins(
-                  color: Colors.grey[700],
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Dropdown
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.10),
-                    blurRadius: 5,
-                    offset: Offset(0, 2),
+            if (provider.isRouteTab)
+            // Route dropdown
+              CustomDropDownButton(
+                items: provider.routeNumberChange,
+                initialValue: provider.forChangeRoute,
+                onChanged: (selected) {
+                  if (selected != null) {
+                    provider.forChangeRouteUpdate(selected);
+                  }
+                },
+                label: 'Select Route',
+                title: 'Change to',
+                textColor: black1111,
+              )
+            else
+            // Day dropdown - standard Flutter dropdown
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Change to',
+                    style: GoogleFonts.poppins(
+                      color: grey5454,
+                      fontSize: font13,
+                      fontWeight: wt400,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: Colors.white
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: provider.selectedDay,
+                        icon: const Icon(Icons.keyboard_arrow_down),
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: Colors.black,
+                        ),
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            provider.setDay(value);
+                          }
+                        },
+                        items: [
+                          'Monday',
+                          'Tuesday',
+                          'Wednesday',
+                          'Thursday',
+                          'Saturday',
+                          'Sunday'
+                        ].map<DropdownMenuItem<String>>((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              child: DropdownButtonHideUnderline(
-                child: provider.isRouteTab
-                    ? // Route dropdown
-                DropdownButton<String>(
-                  value: provider.selectedRouteForChange,
-                  isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  items: provider.assignedRoutesForReport.map((String route) {
-                    return DropdownMenuItem<String>(
-                      value: route,
-                      child: Text(
-                        route,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    if (newValue != null) {
-                      provider.setRoute(newValue);
-                    }
-                  },
-                )
-                    : // Day dropdown
-                DropdownButton<String>(
-                  value: provider.selectedDay,
-                  isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  items: provider.days.map((String day) {
-                    return DropdownMenuItem<String>(
-                      value: day,
-                      child: Text(
-                        day,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    if (newValue != null) {
-                      provider.setDay(newValue);
-                    }
-                  },
-                ),
-              ),
-            ),
+
             const SizedBox(height: 24),
 
             // Buttons
@@ -981,12 +1232,12 @@ class RouteDayDialog extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(32),
                       ),
-                      side: const BorderSide( color:  Color(0xff2C3F9D),),
+                      side: const BorderSide(color: Color(0xff2C3F9D),),
                     ),
                     child: Text(
                       'Cancel',
                       style: GoogleFonts.poppins(
-                        color:  Color(0xff2C3F9D),
+                        color: Color(0xff2C3F9D),
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -996,13 +1247,69 @@ class RouteDayDialog extends StatelessWidget {
                 const SizedBox(width: 16),
 
                 // Submit button
+                // സബ്മിറ്റ് ബട്ടൺ
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
+                    onPressed: () async {
+                      try {
+                        // ഇപ്പോഴത്തെ സജീവമായ ടാബ് അനുസരിച്ച് - റൂട്ട് അല്ലെങ്കിൽ ദിവസം
+                        final bool isRouteUpdate = provider.isRouteTab;
+
+                        // നിലവിലെ ടാബ് അനുസരിച്ച് ശരിയായ മൂല്യം എടുക്കുക
+                        String valueToUpdate;
+
+                        if (isRouteUpdate) {
+                          // റൂട്ട് ടാബ് ആണെങ്കിൽ
+                          if (provider.forChangeRoute == "Select Route") {
+                            // റൂട്ട് തിരഞ്ഞെടുത്തിട്ടില്ലെങ്കിൽ
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('ദയവായി ഒരു റൂട്ട് തിരഞ്ഞെടുക്കുക'),
+                                backgroundColor: Colors.red,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                            return; // ഇവിടെ നിർത്തുക
+                          }
+                          valueToUpdate = provider.forChangeRoute;
+                        } else {
+                          // ദിവസം ടാബ് ആണെങ്കിൽ
+                          valueToUpdate = provider.selectedDay;
+                        }
+
+                        // ഫംഗ്ഷൻ വിളിക്കുക - ശരിയായ ടാബ് അനുസരിച്ച് isRouteUpdate അയയ്ക്കുക
+                        await provider.updateRouteOrDay(
+                          buildingId: buildingId,
+                          isRouteUpdate: isRouteUpdate, // നിലവിലെ ടാബ്
+                          newValue: valueToUpdate,
+                        );
+
+                        // വിജയകരമായി പൂർത്തിയായി എന്ന് കാണിക്കുക
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('വിജയകരമായി മാറ്റങ്ങൾ വരുത്തി'),
+                              backgroundColor: Colors.green,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                          Navigator.pop(context);
+                        }
+                      } catch (e) {
+                        // പിശക് കാണിക്കുക
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('പിശക്: $e'),
+                              backgroundColor: Colors.red,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:  Color(0xff2C3F9D),
+                      backgroundColor: Color(0xff2C3F9D),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(32),
@@ -1017,7 +1324,7 @@ class RouteDayDialog extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
+                )
               ],
             ),
           ],
@@ -1027,190 +1334,150 @@ class RouteDayDialog extends StatelessWidget {
   }
 }
 
+class CustomDropDownButton extends StatefulWidget {
+  final List<String> items;
+  final double? fontSize;
+  final String? label;
+  final String? title;
+  final Color? textColor;
+  final FontWeight? fontWeight;
+  final String? initialValue;
+  final Function(String?)? onChanged;
+  final Alignment? titleAlignment;
+  final TextStyle? itemStyle;
+  final bool showPrefixIcon;
+  final double? width;
+  final Color? borderColor;
+  final double? borderRadius;
+  final double? height;
+  final String? selectedItem; // Add selectedItem property
 
-// class PendingOrderDetailCard extends StatelessWidget {
-//   EnquiryModel items;
-//   final List<String>? ordersCount;
-//   final String? customerName;
-//   final bool isFromSalesmanRoute;
-//   String addedById;
-//   String addedByName;
-//   String addedByPhone;
-//   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     var height = MediaQuery.of(context).size.height;
-//     var width = MediaQuery.of(context).size.width;
-//
-//     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-//         builder: (context12,salesmanPro,salesmanHomePro,child) {
-//           return InkWell(
-//             onTap: () async {
-//               if (salesmanPro.customerDetailsLoading) {
-//                 showCustomSnackBar(context);
-//                 return;
-//               }
-//               salesmanPro.customerDetailsLoader(true);
-//               salesmanPro.toggleDismiss();
-//
-//               try {
-//                 switch (salesmanHomePro.selectedStatusCategory) {
-//                   case "Pending":
-//                     salesmanPro.toggleDismiss();
-//                     salesmanPro.clearExtraAgreementControllers();
-//                     salesmanPro.clearReturnControllers();
-//                     salesmanPro.clearLostControllers();
-//                     salesmanPro.clearCancelAgreement();
-//                     salesmanPro.clearSaleDetailsControllers();
-//                     salesmanPro.notifyAgreementPdf(false);
-//                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
-//                     if (customerDetailsModel != null) {
-//                       salesmanPro.showOtherProducts(customerDetailsModel);
-//                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-//                       salesmanPro.notifySalesShowCount(customerDetailsModel);
-//
-//                       callNext(
-//                         SalesDetailsScreen(
-//                           customerData: customerDetailsModel,
-//                           addedByPhone: addedByPhone,
-//                           addedById: addedById,
-//                           addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
-//                         ),
-//                         context,
-//                       );
-//                     }
-//                     else {
-//                       ScaffoldMessenger.of(context).showSnackBar(
-//                         const SnackBar(content: Text('Customer details not found')),
-//                       );
-//                     }
-//                     break;
-//                   case "Completed":
-//                     await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
-//                     break;
-//                   case "Cancelled":
-//                     await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
-//                     break;
-//                   default:
-//                     break;
-//                 }
-//               } finally {
-//                 salesmanPro.customerDetailsLoader(false); // Ensure loader resets
-//               }
-//             },
-//             child: Container(
-//               width: double.infinity,
-//               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-//               decoration: BoxDecoration(
-//                 borderRadius: BorderRadius.circular(15),
-//                 color: whiteFFFF,
-//               ),
-//               child: Column(
-//                 mainAxisSize: MainAxisSize.min,
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//
-//                   Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       // Left Section: Customer Category
-//                       Container(
-//                         padding: const EdgeInsets.symmetric(horizontal: 8),
-//                         decoration: BoxDecoration(
-//                           color: blueF3FF,
-//                           borderRadius: BorderRadius.circular(16),
-//                         ),
-//                         child: Row(
-//                           children: [
-//                             const Icon(
-//                               CupertinoIcons.person,
-//                               color: blue3F9D,
-//                               size: 13,
-//                             ),
-//                             Padding(
-//                               padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-//                               child: Text_Widget(
-//                                 text: items.customerCategory,
-//                                 fontSize: font11,
-//                                 color: blue3F9D,
-//                               ),
-//                             ),
-//                           ],
-//                         ),
-//                       ),
-//
-//                       // Right Section: Icons Row
-//                       Expanded(
-//                         child: Row(
-//                           mainAxisAlignment: MainAxisAlignment.end,
-//                           children: [
-//
-//                             if (items.recentlyAdded == "YES")
-//                               const Icon(
-//                                 Icons.circle,
-//                                 size: 13.5,
-//                                 color: greenCF08,
-//                               ),
-//                             if (items.dndStatus == "YES")
-//                               const Icon(
-//                                 Icons.remove_circle,
-//                                 size: 13.5,
-//                                 color: red30000,
-//                               ),
-//
-//                             if (items.vacationStatus == "YES")
-//                               CircleAvatar(
-//                                 radius: 6,
-//                                 backgroundColor: yellowD200,
-//                                 child: Center(
-//                                   child: Image.asset(
-//                                     'assets/icons/markVacation_Img.png',
-//                                     color: whiteFFFF,
-//                                     fit: BoxFit.cover,
-//                                     scale: 6,
-//                                   ),
-//                                 ),
-//                               ),
-//                           ],
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//
-//                   Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       Row(
-//                         children: [
-//                           const Icon(
-//                             Icons.corporate_fare_outlined,
-//                             color: black0000,
-//                             size: 24,
-//                           ),
-//                           Padding(
-//                             padding: const EdgeInsets.only(left: 8),
-//                             child: SizedBox(
-//                               width: width*.76,
-//                               child: Text_Widget(
-//                                 text: items.buildingName,
-//                                 fontSize: font14,
-//                                 fontweight: wt500,
-//                               ),
-//                             ),
-//                           )
-//                         ],
-//                       ),
-//
-//                     ],
-//                   ),
-//                   CustomerCardWidget(items: items,
-//                   )
-//                 ],
-//               ),
-//             ),
-//           );
-//         }
-//     );
-//   }
-// }
+  const CustomDropDownButton({
+    super.key,
+    required this.items,
+    this.fontSize,
+    this.label,
+    this.title,
+    this.textColor,
+    this.fontWeight,
+    this.initialValue,
+    this.onChanged,
+    this.titleAlignment,
+    this.itemStyle,
+    this.showPrefixIcon = false,
+    this.width,
+    this.borderColor,
+    this.borderRadius,
+    this.height,
+    this.selectedItem
+  });
+
+  @override
+  State<CustomDropDownButton> createState() => _CustomDropDownButtonState();
+}
+
+class _CustomDropDownButtonState extends State<CustomDropDownButton> {
+  String? selectedBuilding;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedBuilding = widget.selectedItem ??
+        widget.initialValue;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (widget.title != null)
+          Align(
+            alignment: widget.titleAlignment ?? const Alignment(-0.88, 0),
+            child: Text(
+              widget.title!,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: grey5454,
+                  fontSize: font13,
+                  fontWeight: wt400,
+                ),
+              ),
+            ),
+          ),
+        if (widget.title != null) const SizedBox(height: 1),
+        Container(
+          height: widget.height ?? 44,
+          width: widget.width,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+            border: Border.all(color: widget.borderColor ?? Colors.transparent),
+          ),
+          child: DropdownButtonFormField<String>(
+            decoration: InputDecoration(
+              prefixIcon: widget.showPrefixIcon
+                  ? Image.asset('assets/icons/coupan.png', scale: 4)
+                  : null,
+              hintStyle: TextStyle(
+                color: grey9B9B,
+                fontSize: font14,
+                fontWeight: FontWeight.w400,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 5,
+                horizontal: 15,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.transparent),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+              ),
+            ),
+            hint: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.label ?? "",
+                style: TextStyle(
+                  color: widget.textColor ?? grey9B9B,
+                  fontSize: widget.fontSize ?? font14,
+                  fontWeight: widget.fontWeight ?? FontWeight.w400,
+                ),
+              ),
+            ),
+            value: selectedBuilding,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_outlined,
+              color: Colors.black,
+            ),
+            iconSize: 24,
+            style: widget.itemStyle ??
+                GoogleFonts.poppins(
+                  textStyle: TextStyle(color: black0000, fontSize: font12),
+                ),
+            onChanged: (String? newValue) {
+              setState(() {
+                selectedBuilding = newValue; // Update selectedBuilding
+              });
+              if (widget.onChanged != null) {
+                widget.onChanged!(newValue); // Call onChanged callback
+              }
+            },
+            items: widget.items.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+            dropdownColor: whiteFFFF,
+          ),
+        ),
+      ],
+    );
+  }
+}
+

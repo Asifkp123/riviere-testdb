@@ -3205,6 +3205,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     notifyListeners();
   }
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
+    print("ibgubgtbt  "+rote);
 
     totalCustomersCount=0;
     completedCustomersCount=0;
@@ -5717,7 +5718,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   ];
   bool _isRouteTab = true;
   String _selectedRouteForChange = 'Route 108';
-  String _selectedDay = 'Monday';
+  String _selectedDay = 'select day';
 
   String get selectedRouteForChange => _selectedRouteForChange;
   String get selectedDay => _selectedDay;
@@ -5736,6 +5737,110 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   void setTab(bool isRoute) {
     _isRouteTab = isRoute;
     notifyListeners();
+  }
+
+  String _forChangeRoute = "Select Route";
+  String get forChangeRoute => _forChangeRoute;
+
+  void forChangeRouteUpdate(String newRoute) {
+    _forChangeRoute = newRoute;
+    notifyListeners();
+  }
+// Add this function to your SalesManagerMainProvider class
+
+  Future<void> updateRouteOrDay({
+    required String buildingId,
+    required bool isRouteUpdate, // true = route update, false = day update
+    required String newValue,
+  }) async {
+    try {
+      // Show loading indicator if needed
+      // setLoading(true);
+
+      final db = FirebaseFirestore.instance;
+
+      // Determine which field to update based on isRouteUpdate flag
+      // BUILDING collection: Use 'ROUTE' for route updates and 'DELIVERY_DAY' for day updates
+      final buildingFieldToUpdate = isRouteUpdate ? 'ROUTE' : 'DELIVERY_DAY';
+
+      // CUSTOMERS collection: Use 'ROUTE_NUMBER' for route updates and 'DELIVERY_DAY' for day updates
+      final customerFieldToUpdate = isRouteUpdate ? 'ROUTE_NUMBER' : 'DELIVERY_DAY';
+
+      print('Updating ${isRouteUpdate ? "route" : "day"} to: $newValue');
+      print('Building field: $buildingFieldToUpdate');
+      print('Customer field: $customerFieldToUpdate');
+
+      // Update the building document in Firestore
+      await db.collection('BUILDINGS').doc(buildingId).update({
+        buildingFieldToUpdate: newValue,
+      });
+
+      // Also update the CUSTOMERS collection with the same building ID
+      // First get all customers in this building
+      final customersQuery = await db.collection('CUSTOMERS')
+          .where('BUILDING_ID', isEqualTo: buildingId)
+          .get();
+
+      // Update each customer document with the correct field
+      final batch = db.batch();
+      for (var doc in customersQuery.docs) {
+        batch.update(doc.reference, {customerFieldToUpdate: newValue});
+      }
+
+      // Commit the batch
+      await batch.commit();
+
+      // Optionally refresh building data after update
+      // await fetchBuildingData();
+
+      // Success notification can be handled by the UI
+
+    } catch (e) {
+      print('Error updating route or day: $e');
+      // Handle error (can be passed back to UI if needed)
+      rethrow;
+    } finally {
+      // Hide loading indicator if needed
+      // setLoading(false);
+    }
+  }
+
+  List<CustomerModel> salesmenCustomerList = [];
+
+  Future<void> fetchCustomersSalseMen(String staffId, String regionId) async {
+    try {
+      // Clear the existing list before fetching new data
+      salesmenCustomerList.clear();
+
+      final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
+      QuerySnapshot querySnapshot;
+
+      querySnapshot = await customersRef
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        CustomerModel customer = CustomerModel.fromJson(data);
+        salesmenCustomerList.add(customer);
+      }
+
+      // print("Loaded ${salesmenCustomerList.length} customers for staffId: $staffId");
+
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching customers: $error");
+    }
+  }
+
+  Future<void> loadCustomerForSalseMen(String staffId, String regionId) async {
+
+    bool dataExists = salesmenCustomerList.isNotEmpty;
+
+    if (!dataExists) {
+      return fetchCustomersSalseMen(staffId, regionId);
+    }
+    return Future.value();
   }
 
 }

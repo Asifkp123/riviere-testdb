@@ -123,7 +123,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const HorizontalCalendar(),
+                        child:  HorizontalCalendar(staffRegionId: '',),
                       ),
                     ),
                     Padding(

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 
+import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../SalesManager/modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
@@ -300,6 +301,8 @@ class EnquiryModel {
       double.tryParse(order.customerlong ?? '') ?? 0.0,
     );
   }
+
+
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
       return EnquiryModel(

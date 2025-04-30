@@ -119,6 +119,7 @@ import 'active_customer_details_for_route.dart';
 //     );
 //   }
 // }
+
 class CustomersForRoute extends StatelessWidget {
   final StaffDetailsClass? executive;
   final bool isSalesExecutive;
@@ -198,7 +199,7 @@ class CustomersForRoute extends StatelessWidget {
                       final customerItem = customerList[index];
                       return InkWell(
                         onTap: (){
-                          callNext(const ActiveCustomerDetailsForRoute(), context);
+                          callNext( ActiveCustomerDetailsForRoute(customerData: customerItem,), context);
                         },
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 10),
