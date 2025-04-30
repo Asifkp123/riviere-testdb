@@ -6,9 +6,14 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../modelsScreen/percentage_Model.dart';
+import '../homeScreen.dart/newEnqueryCustomerDetailScreen.dart';
+import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
+import 'newBuidingCustomerDetails.dart';
 
 
 class BuildingWithFloorsCardList extends StatelessWidget {
@@ -335,11 +340,17 @@ class FloorTile extends StatelessWidget {
               itemCount: floor.customers.length,
               itemBuilder: (context, index) {
                 CustomerModel customer = floor.customers[index];
-                return CustomerCard(
-                  customer: customer,
-                  addedById: addedById,
-                  addedByName: addedByName,
-                  addedByPhone: addedByPhone,
+                return InkWell(
+                  onTap: (){
+
+
+                  },
+                  child: CustomerCard(
+                    customer: customer,
+                    addedById: addedById,
+                    addedByName: addedByName,
+                    addedByPhone: addedByPhone,
+                  ),
                 );
               },
             ),
@@ -430,7 +441,16 @@ class CustomerCard extends StatelessWidget {
 
           // Existing Customer Card
           InkWell(
-            onTap: () {
+
+    onTap: () {
+      callNext(
+        NewBuildingCustomerDetailScreen(
+          enquiry: customer,
+          addedRegion: addedByName,
+        ),
+        context,
+      );
+
             },
             // Keep all the existing code below this point
             child: Container(
@@ -672,38 +692,41 @@ class CustomerCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                            const SizedBox(width: 10),
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              constraints: BoxConstraints(maxWidth: 120),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Route',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  SizedBox(width: 2),
-                                  Flexible(
-                                    child: Text(
-                                      customer.routeNumber,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            // const SizedBox(width: 10),
+                            // Container(
+                            //   constraints: const BoxConstraints(maxWidth: 100),
+                            //   padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                            //   decoration: BoxDecoration(
+                            //     borderRadius: BorderRadius.circular(12),
+                            //     color: const Color.fromARGB(125, 244, 244, 245),
+                            //   ),
+                            //   child: Row(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       const Text(
+                            //         'Route ',
+                            //         style: TextStyle(
+                            //           fontSize: 14,
+                            //           fontWeight: FontWeight.w500,
+                            //         ),
+                            //       ),
+                            //       Flexible(
+                            //         child: Text(
+                            //           customer.routeNumber,
+                            //           style: const TextStyle(
+                            //             fontSize: 14,
+                            //             fontWeight: FontWeight.w500,
+                            //           ),
+                            //           overflow: TextOverflow.ellipsis,
+                            //           softWrap: false,
+                            //         ),
+                            //       ),
+                            //     ],
+                            //   ),
+                            // ),
+
+
+
                           ],
                         ),
                       ],

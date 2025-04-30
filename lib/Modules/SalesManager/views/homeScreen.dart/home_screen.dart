@@ -612,8 +612,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R1739871714485000");
-
+                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
                             callNext(const Cancelleddsrscreen(), context);
                           },
                           child: Container(

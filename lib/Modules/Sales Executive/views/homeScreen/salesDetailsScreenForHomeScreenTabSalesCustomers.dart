@@ -852,6 +852,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                         ListView.builder(
                             shrinkWrap: true,
                             itemCount:customerData.products.length,
+                            physics: const NeverScrollableScrollPhysics(),
                             itemBuilder: (BuildContext context55,int index) {
                               var productsList = customerData.products.values.toList();
                               var item = productsList[index];
@@ -879,6 +880,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                         sizedBoxHT3,
                         ListView.builder(
                             shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount:customerData.coupons.length,
                             itemBuilder: (BuildContext context55,int index) {
                               var couponsList = customerData.coupons.values.toList();
@@ -1029,5 +1031,6 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       provider.downloadLoaderOff();
     }
   }
+
 }
 

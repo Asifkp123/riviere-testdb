@@ -47,14 +47,15 @@ class Cancelleddsrscreen extends StatelessWidget {
                   title: "",
                   hintText: "Select Route",
                   height: 45,
-                  options: ['101', '102', '103', '104', '105', '106'],
+                  options: const ['101', '102', '103', '104', '105', '106'],
                   onSelected: (String selection) {},
                   borderRadius: 14,
                 ),
                 sizedBoxHT15,
                 Consumer<SalesManagerMainProvider>(
                     builder: (context32,salesManagerPro,child) {
-                    return ListView.builder(
+                    return salesManagerPro.cancelledDsrList.isNotEmpty?
+                      ListView.builder(
                       shrinkWrap: true,
                       itemCount: salesManagerPro.cancelledDsrList.length,
                       physics: const NeverScrollableScrollPhysics(),
@@ -159,6 +160,15 @@ class Cancelleddsrscreen extends StatelessWidget {
                               ),
                             ));
                       },
+                    ):Container(
+                      height: height/2,
+                      alignment: Alignment.center,
+                      child:Text_Widget(
+                        text: "No Data found",
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: Colors.black,
+                      ),
                     );
                   }
                 ),
