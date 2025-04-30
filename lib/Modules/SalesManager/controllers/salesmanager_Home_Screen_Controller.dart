@@ -399,6 +399,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print('Error assigning shift location request: $e');
     }
   }
+
+
   // Set of expanded items
   Set<int> expandedItems = {};
 
@@ -718,7 +720,63 @@ List<int>cancelledProgressItems=[];
 notifyListeners();
   }
 
+  /// home screen all tabs count
 
+  int taskCount=0;
+  int cancelledDRSCount=0;
+  int serviceAgreementCount=0;
+  int MissingExcessCount=0;
+  int productWiseSalesReportCount=0;
+  int focRequestCount=0;
+  int NewEnquiryCount=0;
+  int dSRClearenceRequestCount=0;
+  Future<void> fetchAllTabsCount(
+      // String addedByRegion,String agreementType
+      String regionId
+      ) async {
+    try {
+      final aggregateQuery = await db.collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
+          .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+          .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
+          .count()
+          .get();
+
+      taskCount = aggregateQuery.count!;
+      print("Phone order task count: $taskCount");
+
+
+// final aggregateQuery2 =  await FirebaseFirestore.instance
+//     .collection("SERVICE_AGREEMENTS")
+//     .where("REGION", isEqualTo: addedByRegion)
+//     .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+//     // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+//     // .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+//     // .orderBy('ADDED_BY_DATE', descending: true)
+//     .count()
+//     .get();
+//
+//       serviceAgreementCount = aggregateQuery2.count!;
+//       print("Phone order task count: $serviceAgreementCount");
+
+
+
+
+      final aggregateQueryEnquiry =    await db
+          .collection("ENQUIRIES")
+          .where("REGION", isEqualTo: regionId)
+          .count()
+          .get();
+
+      NewEnquiryCount = aggregateQueryEnquiry.count!;
+      print(" new enquiry count: $NewEnquiryCount");
+
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching phone order task count: $e");
+    }
+  }
 
   String _selectedCategory = "New";
 

@@ -579,7 +579,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text("16",
+                                        Text(sPro.taskCount.toString(),
                                             style: GoogleFonts.inter(
                                               color: black1111,
                                               fontWeight: FontWeight.w600,
@@ -611,7 +611,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
                             salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R1739871714485000");
+
                             callNext(const Cancelleddsrscreen(), context);
                           },
                           child: Container(
@@ -919,8 +921,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                        builder: (context,salesManagerPro,child) {
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context,salesManagerPro,smpro,child) {
                         return InkWell(
                           onTap: () {
                             print("ggghghhggh");
@@ -948,7 +950,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(salesManagerPro.countString,
+                                    Text(
+                                        // salesManagerPro.countString,
+                                        smpro.NewEnquiryCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
