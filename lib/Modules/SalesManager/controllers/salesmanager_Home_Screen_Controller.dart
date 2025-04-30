@@ -884,13 +884,11 @@ final aggregateQueryEnquiry =    await db
   // Getter
   String get selectDateExtra => _selectDateExtra;
 
-  // Method to update the date
-  void updateSelectDateExtra(DateTime date, String route) {
+  void updateSelectDateExtra(DateTime date, String route, {String? staffId}) {
     _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
-    // വിഭാഗം null അല്ലെങ്കിൽ മാത്രം ഫെച്ച് ചെയ്യുക
     if (_selectedCategory != null && _selectedCategory.isNotEmpty) {
       fetchServiceAgreementsForSalesMan(
-          date, route, agreementType: _selectedCategory.toUpperCase());
+          date, route, agreementType: _selectedCategory.toUpperCase(),staffId:staffId);
     }
     notifyListeners();
   }
@@ -1020,14 +1018,115 @@ final aggregateQueryEnquiry =    await db
     notifyListeners();
   }
 
-  // For salesmanager agreements
+  // For salesmanager agreements...........
   bool isFirstLoad = true;
   List<ServiceAgreementModelForSalesman> serviceAgreementsBySalesMan = [];
 
   int serviceAgreementsCount = 0;
 
+  // Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
+  //     String route, {String? agreementType}) async {
+  //   serviceAgreementsBySalesMan.clear();
+  //   if (isFirstLoad) {
+  //     serviceAgreementsCount = 0;
+  //   }
+  //
+  //   DateTime startOfDay = DateTime(
+  //       selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+  //   DateTime endOfDay = DateTime(
+  //       selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+  //
+  //   Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+  //   Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+  //
+  //   final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+  //       .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+  //       .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+  //       .where('ROUTE_NUMBER', isEqualTo: route)
+  //       .orderBy('ADDED_DATE', descending: true)
+  //       .get();
+  //
+  //   if (billQuerySnapshot.docs.isNotEmpty) {
+  //     serviceAgreementsBySalesMan.clear();
+  //     for (var element in billQuerySnapshot.docs) {
+  //       Map<dynamic, dynamic>map = element.data();
+  //
+  //       Map<String, ProductsModel> products = {};
+  //       if (map['PRODUCTS'] != null) {
+  //         try {
+  //           final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+  //           productsMap.forEach((key, value) {
+  //             if (value["CATEGORY"] == 'Accessories') {
+  //               products[key] =
+  //                   ProductsModel.fromMap(value as Map<String, dynamic>);
+  //             }
+  //           });
+  //         } catch (e) {
+  //           print('Error parsing PRODUCTS: $e');
+  //         }
+  //       }
+  //
+  //       FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+  //         deposit: 0,
+  //         facility: 0,
+  //         totalPrice: 0,
+  //         totalCount: 0,
+  //         depositPrice: 0,
+  //         facilityPrice: 0,
+  //       );
+  //
+  //       if (map['FIVE_GALLON_BOTTLE'] != null) {
+  //         try {
+  //           fiveGallonBottle = FiveGallonBottleModel.fromMap(
+  //               map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+  //         } catch (e) {
+  //           print('Error parsing FIVE_GALLON_BOTTLE: $e');
+  //         }
+  //       }
+  //
+  //       serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesman(
+  //         billId: map["BILL_ID"] ?? '',
+  //         customerId: map["CUSTOMER_ID"] ?? '',
+  //         customerName: map["CUSTOMER_NAME"] ?? '',
+  //         customerPhone: map["CUSTOMER_PHONE"] ?? '',
+  //         agreementType: map["AGREEMENT_TYPE"] ?? '',
+  //         buildingName: map["BUILDING_NAME"] ?? '',
+  //         buildingNumber: map["BUILDING_NUMBER"] ?? '',
+  //         buildingId: map["BUILDING_ID"] ?? '',
+  //         region: map["REGION"] ?? '',
+  //         landMark: map["LANDMARK"] ?? "",
+  //         roomNumber: map["ROOM_NUMBER"] ?? '',
+  //         route: map["ROUTE_NUMBER"] ?? '',
+  //         floor: map["FLOOR"] ?? '',
+  //         addedDate: map["ADDED_BY_DATE"].toDate(),
+  //         fiveGallonBottle: fiveGallonBottle,
+  //         products: products,
+  //         isExpanded: false,
+  //         totalPrice: map["TOTAL_PRICE"] ?? 0,
+  //         serviceDay: map["DELIVERY_DAY"] ?? '',
+  //         email: map["EMAIL_ID"] ?? '',
+  //       ));
+  //     }
+  //     if (isFirstLoad) {
+  //       serviceAgreementsCount = serviceAgreementsBySalesMan.length;
+  //       isFirstLoad = false;
+  //     }
+  //     notifyListeners();
+  //   } else {
+  //     serviceAgreementsBySalesMan.clear();
+  //
+  //     if (isFirstLoad) {
+  //       serviceAgreementsCount = 0;
+  //       isFirstLoad = false;
+  //     }
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
-      String route, {String? agreementType}) async {
+      String route, {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
     if (isFirstLoad) {
       serviceAgreementsCount = 0;
@@ -1041,19 +1140,34 @@ final aggregateQueryEnquiry =    await db
     Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
-    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
-        .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
-        .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-        .where('ROUTE_NUMBER', isEqualTo: route)
-        .orderBy('ADDED_DATE', descending: true)
-        .get();
+    QuerySnapshot billQuerySnapshot;
+
+
+    if (staffId != null) {
+      billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_ADMIN_TYPE", isEqualTo: "SALESMAN")
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ADDED_BY_ID', isEqualTo: staffId)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+    } else {
+
+      billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ROUTE_NUMBER', isEqualTo: route)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+    }
 
     if (billQuerySnapshot.docs.isNotEmpty) {
       serviceAgreementsBySalesMan.clear();
       for (var element in billQuerySnapshot.docs) {
-        Map<dynamic, dynamic>map = element.data();
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
         Map<String, ProductsModel> products = {};
         if (map['PRODUCTS'] != null) {

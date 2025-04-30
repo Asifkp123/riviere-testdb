@@ -1,12 +1,15 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'dart:html' as html;
 
 import '../../../Constants/my_functions.dart';
+import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../controllers/salesManProvider.dart';
 import '../controllers/serviceAgreementController.dart';
@@ -726,6 +729,8 @@ class AgreementPdfExport {
     await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
   }
 
+
+
   // Helper method to build the items table
   static pw.Widget _buildItemsTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData, double totalAmount) {
 
@@ -874,6 +879,105 @@ class AgreementPdfExport {
     );
   }
 
+
+
+  // Helper method to create the items table
+  static pw.Widget _createItemsTable(ServiceAgreementModel agreement) {
+    print("asdasdadsaf");
+    List<List<String>> tableData = [];
+
+    // Add table headers
+    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+
+    // Add Five Gallon Bottle items
+    if (agreement.fiveGallonBottle != null && agreement.fiveGallonBottle!["QUANTITY"] != null) {
+      tableData.add([
+        'Five Gallon',
+        '--',
+        'Sale',
+        agreement.fiveGallonBottle!["QUANTITY"].toString(),
+      ]);
+    }
+
+    // Add deposit and facility items
+    if (agreement.fiveGallonBottle != null && agreement.fiveGallonBottle!["DEPOSIT"] != null && agreement.fiveGallonBottle!["DEPOSIT"] != 0) {
+      tableData.add([
+        'Five Gallon',
+        '--',
+        'Deposit',
+        agreement.fiveGallonBottle!["DEPOSIT"].toString(),
+      ]);
+    }
+    if (agreement.fiveGallonBottle != null && agreement.fiveGallonBottle!["FACILITY"] != null && agreement.fiveGallonBottle!["FACILITY"] != 0) {
+      tableData.add([
+        'Five Gallon',
+        '--',
+        'Facility',
+        agreement.fiveGallonBottle!["FACILITY"].toString(),
+      ]);
+    }
+
+    // Add other products
+    if (agreement.products != null && agreement.products!.isNotEmpty) {
+      agreement.products!.forEach((productName, details) {
+        if (details["QUANTITY"] != null) {
+          tableData.add([
+            productName,
+            '--',
+            'Sale',
+            details["QUANTITY"].toString(),
+          ]);
+        }
+      });
+    }
+
+    // Add DSR Bottle if applicable
+    if (agreement.dsrBottle != 0) {
+      tableData.add([
+        'DSR Bottle',
+        '--',
+        'Sale',
+        agreement.dsrBottle.toString(),
+      ]);
+    }
+
+    // Add Required Bottle if applicable
+    if (agreement.requiredBottle != 0) {
+      tableData.add([
+        'Required Bottle',
+        '--',
+        'Sale',
+        agreement.requiredBottle.toString(),
+      ]);
+    }
+
+    // Create the table
+    return pw.Table.fromTextArray(
+      border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+      headerDecoration: const pw.BoxDecoration(
+        color: PdfColors.white,
+      ),
+      headerHeight: 20,
+      cellHeight: 18,
+      cellAlignments: {
+        0: pw.Alignment.centerLeft,
+        1: pw.Alignment.center,
+        2: pw.Alignment.center,
+        3: pw.Alignment.center,
+      },
+      headerStyle: pw.TextStyle(
+        color: PdfColors.black,
+        fontSize: 8,
+        fontWeight: pw.FontWeight.bold,
+      ),
+      cellStyle: const pw.TextStyle(
+        color: PdfColors.black,
+        fontSize: 7,
+      ),
+      data: tableData,
+    );
+  }
+
   // Helper method to load the logo image
   static Future<pw.ImageProvider?> _loadLogoImage() async {
     try {
@@ -886,6 +990,23 @@ class AgreementPdfExport {
     }
   }
 }
+  // Helper method to load the logo image
+  Future<pw.ImageProvider?> _loadLogoImage() async {
+    try {
+      final ByteData data = await rootBundle.load('assets/images/Logo.png');
+      final Uint8List bytes = data.buffer.asUint8List();
+      return pw.MemoryImage(bytes);
+    } catch (e) {
+      print('Error loading logo image: $e');
+      return null;
+    }
+  }
+
+
+
+
+
+
 
 class ServiceAgreementsPdfExportInDb {
 

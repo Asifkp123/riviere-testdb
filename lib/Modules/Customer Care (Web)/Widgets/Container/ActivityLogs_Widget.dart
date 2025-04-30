@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -8,18 +6,14 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/ActivityLogsPage.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CancelOrder_showDialogue.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Reschedule_ShowDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/followUpCall_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activityLogsScreen.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/activityModel.dart';
 import '../../utils/rescgeduleAlert.dart';
-import '../../views/activityLogs/widgets/activityLogsCustomerDetailsDialogue.dart';
 
 // Date format for output
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
