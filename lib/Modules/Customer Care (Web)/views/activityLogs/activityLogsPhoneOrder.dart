@@ -413,8 +413,22 @@ class Activitylogsphoneorder extends StatelessWidget {
                 ],
               ),
               sizedBoxHT16,
+
+
               Consumer<ActivityLogsProvider>(
                 builder: (context, value, child) {
+                  final deliveredCount = value.activityLogsList
+                      .where((activity) => activity.phoneOrderDeliveryStatus != "PENDING" && activity.phoneOrderDeliveryStatus != "CANCELLED")
+                      .length
+                      .toString();
+                  final pendingCount = value.activityLogsList
+                      .where((activity) => activity.phoneOrderDeliveryStatus == "PENDING")
+                      .length
+                      .toString();
+                  final cancelledCount = value.activityLogsList
+                      .where((activity) => activity.phoneOrderDeliveryStatus == "CANCELLED")
+                      .length
+                      .toString();
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -454,10 +468,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                               Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
                               Text_Widget(
-                                text: value.activityLogsList
-                                    .where((activity) => activity.customerStatus.trim().toLowerCase() == "delivered")
-                                    .length
-                                    .toString(),
+                                text: deliveredCount,
                                 fontSize: width / 98,
                                 fontweight: FontWeight.w700,
                                 color: blue3F9D,
@@ -480,10 +491,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                               Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
                               Text_Widget(
-                                text: value.activityLogsList
-                                    .where((activity) => activity.customerStatus.trim().toLowerCase() == "pending")
-                                    .length
-                                    .toString(),
+                                text: pendingCount,
                                 fontSize: width / 98,
                                 fontweight: FontWeight.w700,
                                 color: blue3F9D,
@@ -506,10 +514,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                               Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
                               Text_Widget(
-                                text: value.activityLogsList
-                                    .where((activity) => activity.customerStatus.trim().toLowerCase() == "cancelled")
-                                    .length
-                                    .toString(),
+                                text: cancelledCount,
                                 fontSize: width / 98,
                                 fontweight: FontWeight.w700,
                                 color: blue3F9D,
@@ -811,16 +816,16 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.customerStatus.trim().toLowerCase() == "delivered"
-                                                              ? webFC7
-                                                              : activity.customerStatus.trim().toLowerCase() == "cancelled"
-                                                              ? webBC8
-                                                              : Colors.grey,
+                                                          color:activity.phoneOrderDeliveryStatus=="PENDING" ?
+
+                                                          webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
+// webBC8 : webFC7,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
                                                           child: Text_Widget(
-                                                            text: activity.customerStatus,
+                                                            text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
+                                                            activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
                                                             fontSize: width / 135,
                                                             color: Colors.black,
                                                             fontweight: FontWeight.w500,

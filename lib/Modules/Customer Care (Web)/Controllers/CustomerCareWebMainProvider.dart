@@ -365,6 +365,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CREATED_AT': FieldValue.serverTimestamp(),
         'ID': phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
+        'PHONE_ORDER_STATUS': 'PENDING',
       };
 
       // Add image if available
@@ -1899,8 +1900,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String? userName = prefs.getString('user_name');
       String? type = prefs.getString('Designation');
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
-      String input = buildingNumberController.text.trim();
-      num? buildingNumber = int.tryParse(input) ?? double.tryParse(input);
+      String buildingNumber = buildingNumberController.text.trim();
+      // num? buildingNumber = int.tryParse(input) ?? double.tryParse(input);
       Map<String, dynamic> map = {};
 
       // Common fields
@@ -1954,7 +1955,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["MAIN_ROAD"] = mainRoadController.text;
       map["LAND_MARK"] = landMarkController.text;
       map["BUILDING_NAME"] = _selectedBuildingName;
-      map["BUILDING_NUMBER"] = buildingNumber ?? 0;
+      map["BUILDING_NUMBER"] = buildingNumber ?? "0";
       map["BUILDING_ID"] = buildingId;
       map["FLOOR"] = floorController.text;
       map["ROOM_NUMBER"] = roomController.text;
@@ -2065,10 +2066,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["PRODUCTS"] = selectedIndex == 0
             ? productsMap
             : selectedIndex == 1 && plan == "Sale"
-            ? saleProductsMap
-            : selectedIndex == 1 && plan == "Facility"
-            ? facilityProductsMap
-            : [];
+            ? saleProductsMap:facilityProductsMap;
+            // : selectedIndex == 1 && plan == "Facility"
+            // ? facilityProductsMap
+            // : [];
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm,
@@ -2099,10 +2100,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(id)
-          .set(map, SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
 
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
