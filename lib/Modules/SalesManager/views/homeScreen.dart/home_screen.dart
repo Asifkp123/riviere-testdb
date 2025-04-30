@@ -67,7 +67,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const HorizontalCalendar(),
+                child:  HorizontalCalendar(staffRegionId: regionId,),
               ),
               const SizedBox(
                 height: 16,
@@ -579,7 +579,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(sPro.taskCount.toString(),
+                                        Text("16",
                                             style: GoogleFonts.inter(
                                               color: black1111,
                                               fontWeight: FontWeight.w600,
@@ -611,8 +611,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
+                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R1739871714485000");
                             callNext(const Cancelleddsrscreen(), context);
                           },
                           child: Container(
@@ -867,6 +866,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             salesManagerPro.fetchFOCData(addedRegion);
+                            print("region id "+addedRegion);
                             salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
                           },
@@ -920,8 +920,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
-                        builder: (context,salesManagerPro,smpro,child) {
+                    child: Consumer<SalesManagerMainProvider>(
+                        builder: (context,salesManagerPro,child) {
                         return InkWell(
                           onTap: () {
                             print("ggghghhggh");
@@ -949,9 +949,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                        // salesManagerPro.countString,
-                                        smpro.NewEnquiryCount.toString(),
+                                    Text(salesManagerPro.countString,
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,

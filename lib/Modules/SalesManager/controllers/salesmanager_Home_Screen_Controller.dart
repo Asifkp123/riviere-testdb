@@ -458,6 +458,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   int completedPhoneOrders=0;
   int cancelledPhoneOrders=0;
   Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
+
      totalCustomersCount=0;
      completedCustomersCount=0;
      cancelledCustomersCount=0;
@@ -468,8 +469,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedPhoneOrders=0;
       cancelledPhoneOrders=0;
 
-    String today = DateFormat('EEEE').format(DateTime.now());
-    final results = await Future.wait([
+      print(startDate.toString()+" hhhhhh "+regionId);
+    String today = DateFormat('EEEE').format(startDate);
+
+    // String today2 = DateFormat('EEEE').format(startDate);
+    //  print(today.toString()+" hhhhhh "+today2.toString());
+
+     final results = await Future.wait([
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("DELIVERY_DAY", isEqualTo: today)
@@ -594,7 +600,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
-    updatePercentage();
+     await updatePercentage();
+
    await fetchTodayOverView(regionId,startDate,endDate);
      await fetchPetBottlesOverview(regionId);
     notifyListeners();
@@ -607,7 +614,11 @@ List<int>cancelledProgressItems=[];
 
 
   double smCurrentPercent = 0;
-  void updatePercentage() {
+  Future<void> updatePercentage() async {
+    print("heree count");
+    print("heree count"+completedCustomersCount.toString());
+    print("heree count"+cancelledCustomersCount.toString());
+    print("heree count"+totalCustomersCount.toString());
     smCurrentPercent = 0;
     if (completedCustomersCount > 0) {
       smCurrentPercent = ((completedCustomersCount+cancelledCustomersCount) / totalCustomersCount)*100;
@@ -621,6 +632,7 @@ List<int>cancelledProgressItems=[];
   int totalCancelledBuildings = 0;
   int totalDeliveredBuilding = 0;
   int totalPendingBuilding = 0;
+
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
      totalCancelledBottles=0;
      totalBuildings = 0;

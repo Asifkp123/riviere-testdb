@@ -77,7 +77,8 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
 
           Consumer<SalesManagerMainProvider>(
             builder: (context, val, child) {
-              List<FOCCombinedModel> customerType = val.originalList;  // Use originalList instead of filteredData/ Use filtered data if available, else original list
+              List<FOCCombinedModel> customerType = val.originalList;
+              // Use originalList instead of filteredData/ Use filtered data if available, else original list
 
               if (customerType.isNotEmpty) {
                 return ListView.separated(

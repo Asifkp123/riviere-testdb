@@ -39,7 +39,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
             ///calender
             Container(
               color: whiteFFFF,
-              child: HorizontalCalendar(),
+              child: HorizontalCalendar(staffRegionId: '',),
             ),
             sizedBoxHT10,
             ///totalcustomers
