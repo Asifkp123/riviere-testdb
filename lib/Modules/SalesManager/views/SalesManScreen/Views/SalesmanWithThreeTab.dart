@@ -19,6 +19,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../Widgets/LinearProgressIndicator.dart';
@@ -529,39 +530,45 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                         width: 5,
                       ),
                       Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            callNext(
-                                SalesReportScreen(
-                                  showAppBar: true, userId: '', route: '', fromWhere: '',
-                                ),
-                                context);
-                          },
-                          child: Container(
-                              height: 50,
-                              // width: width / 7.5,
-                              // height: height / 16,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue8ED0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/salesReport_Icon.png",
-                                    scale: 2,
-                                    color: whiteFFFF,
-                                  ),
-                                  Text_Widget(
-                                    text: " Report",
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              )),
+                        child: Consumer<SaleReportScreenProvider>(
+                            builder: (context12,salesReportPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                salesReportPro.setSalesDashboardDateDefault();
+                                salesReportPro.fetchDashboardReportForSalesman(staffId,firstDate,endDate);
+                                salesReportPro.selectCategory('Dashboard');
+                                callNext(SalesReportScreen(userId: staffId, route: staffRoutes, fromWhere: 'SALES_MANAGER',), context);
+                              },
+                              child: Container(
+                                  height: 50,
+                                  // width: width / 7.5,
+                                  // height: height / 16,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 10),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: blue8ED0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/icons/salesReport_Icon.png",
+                                        scale: 2,
+                                        color: whiteFFFF,
+                                      ),
+                                      Text_Widget(
+                                        text: " Report",
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                        color: whiteFFFF,
+                                      )
+                                    ],
+                                  )),
+                            );
+                          }
                         ),
                       ),
                       SizedBox(

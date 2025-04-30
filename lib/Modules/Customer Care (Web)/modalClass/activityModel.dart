@@ -556,7 +556,7 @@ class ActivityModel {
   }
 }
 
-class CustomerModel {
+class CustomerModel2 {
   final String customerCategory;
   final String customerName;
   final String bachelorStatus;
@@ -592,7 +592,7 @@ class CustomerModel {
   final num addedByDateMillis;
   final String customerMainNumber;
 
-  CustomerModel({
+  CustomerModel2({
     required this.customerCategory,
     required this.customerName,
     required this.bachelorStatus,

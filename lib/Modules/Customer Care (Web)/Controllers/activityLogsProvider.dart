@@ -907,6 +907,7 @@ String selectedCustomerRegion="";
 
     ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "CANCELLED" ;
     db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
 
     finish(context);
 notifyListeners();
@@ -924,6 +925,8 @@ notifyListeners();
     // Reset region and route selections
     selectedActivityRegion.value = null;
     selectedActivityRoute.value = null;
+    selectedPendingTaskRegion.value=null;
+    selectedPendingTaskRoute.value=null;
     routeList.clear();
 
     // Clear search text
@@ -944,9 +947,7 @@ notifyListeners();
 
     print("All activity filters have been reset");
 
-    // Print the state after reset
 
-    // Notify listeners to update UI
     notifyListeners();
     print("======= RESET COMPLETE =======");
   }
@@ -1427,7 +1428,12 @@ notifyListeners();
     notifyListeners();
 
   }
-
+  String agentName="";
+  void getUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    agentName  = prefs.getString('user_name') ?? 'Guest';
+    notifyListeners();
+  }
 
 
 

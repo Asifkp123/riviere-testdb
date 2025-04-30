@@ -17,7 +17,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Providers/ServiceAgrementProvider.dart';
 
 class ServiceAgremenScreen extends StatelessWidget {
-  const ServiceAgremenScreen({super.key});
+  String fromWhere;
+   ServiceAgremenScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +56,7 @@ class ServiceAgremenScreen extends StatelessWidget {
             ),
             sizedBoxHT16,
             Consumer<CustomerCareWebProvider>(
-              builder: (context,extraProvider,child) {
+              builder: (context555,extraProvider,child) {
 
 
                 return ServiceAgreementScreenTabBar(
@@ -68,26 +69,26 @@ class ServiceAgremenScreen extends StatelessWidget {
                       // extraProvider.fetchNewAgreements();
                       // extraProvider.fetchNewAgreements();
 
-                      servicePro.fetchInitalPendingTasks("NEW");
+                      servicePro.fetchInitalPendingTasks("NEW",fromWhere,context);
 
                     }
                     if (selectedCategory == "Extra") {
-                      servicePro.fetchInitalPendingTasks("EXTRA");
+                      servicePro.fetchInitalPendingTasks("EXTRA",fromWhere,context);
                       // extraProvider.fetchExtraAgreements();
                     }
                   if (selectedCategory == "Return") {
-                    servicePro.fetchInitalPendingTasks("RETURN");
+                    servicePro.fetchInitalPendingTasks("RETURN",fromWhere,context);
 
                     // extraProvider.fetchReturnAgreements();
                   }
                     if (selectedCategory == "Lost") {
                       // extraProvider.fetchLostAgreements();
-                      servicePro.fetchInitalPendingTasks("LOST");
+                      servicePro.fetchInitalPendingTasks("LOST",fromWhere,context);
 
                     }
 
                 if (selectedCategory == "Cancel") {
-                  servicePro.fetchInitalPendingTasks("CANCEL");
+                  servicePro.fetchInitalPendingTasks("CANCEL",fromWhere,context);
 
                   // extraProvider.fetchCancelAgreements();
                 }
@@ -105,17 +106,17 @@ class ServiceAgremenScreen extends StatelessWidget {
                 builder: (context) {
                   switch (homePro.selectedCategory) {
                     case "New":
-                      return const NewServiceAgreementScreen();
+                      return  NewServiceAgreementScreen(fromWhere: fromWhere,);
                     case "Extra":
-                      return const ExtraServiceAgreementScreen();
+                      return  ExtraServiceAgreementScreen(fromWhere:fromWhere ,);
                     case "Return":
-                      return const ReturnServiceAgreementScreen();
+                      return  ReturnServiceAgreementScreen(fromWhere: fromWhere);
                     case "Lost":
-                      return const LostServiceAgreementScreen();
+                      return  LostServiceAgreementScreen(fromWhere: fromWhere);
                     case "Cancel":
-                      return const CancelServiceAgreementScreen();
+                      return  CancelServiceAgreementScreen(fromWhere: fromWhere);
                     default:
-                      return const NewServiceAgreementScreen();
+                      return  NewServiceAgreementScreen(fromWhere: fromWhere);
                   }
                 },
               ),

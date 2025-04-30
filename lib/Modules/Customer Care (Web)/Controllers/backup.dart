@@ -449,7 +449,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
-          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
 
         );
 
@@ -580,7 +580,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         products: data["PRODUCTS"] as Map<String, dynamic>?,
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
-        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
       ));
     }
 
@@ -1636,7 +1636,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           requiredBottle: data['REQUIRED_BOTTLES'] ?? 0,
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
           products: data['PRODUCTS'],
-          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'],
+          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'], serialNumber: 1,
 
         );
 

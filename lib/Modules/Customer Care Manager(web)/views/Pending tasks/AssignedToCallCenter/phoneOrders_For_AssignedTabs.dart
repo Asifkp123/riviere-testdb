@@ -452,117 +452,146 @@ child: Icon(Icons.replay, color: Colors.white, size: width / 50),
 },
 ),
 sizedBoxHT16,
-Consumer<PendingTasksProvider>(
-builder: (context, value, child) {
-return Row(
-mainAxisAlignment: MainAxisAlignment.spaceBetween,
-children: [
-Container(
-height: height / 12.5,
-width: width / 5.8,
-decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-child: Padding(
-padding: const EdgeInsets.all(5),
-child: Column(
-mainAxisAlignment: MainAxisAlignment.center,
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-Text_Widget(text: "Total Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-sizedBoxHT5,
-Text_Widget(
-text: value.pendingTaskDocCount.toString(),
-fontSize: width / 98,
-fontweight: FontWeight.w700,
-color: blue3F9D,
-),
-],
-),
-),
-),
-sizedBoxWT5,
-Container(
-height: height / 12.5,
-width: width / 5.8,
-decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-child: Padding(
-padding: const EdgeInsets.all(5),
-child: Column(
-mainAxisAlignment: MainAxisAlignment.center,
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-sizedBoxHT5,
-Text_Widget(text: "60", fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-],
-),
-),
-),
-sizedBoxWT5,
-Container(
-height: height / 12.5,
-width: width / 4.8,
-decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-child: Padding(
-padding: const EdgeInsets.all(5),
-child: Column(
-mainAxisAlignment: MainAxisAlignment.center,
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-sizedBoxHT5,
-Text_Widget(text: "40", fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-],
-),
-),
-),
-sizedBoxWT5,
-Container(
-height: height / 12.5,
-width: width / 5.8,
-decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-child: Padding(
-padding: const EdgeInsets.all(5),
-child: Column(
-mainAxisAlignment: MainAxisAlignment.center,
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-sizedBoxHT5,
-Text_Widget(text: "20", fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-],
-),
-),
-),
-sizedBoxWT5,
-InkWell(
-onTap: () {
-value.exportActivityReportToExcel("PHONEORDER");
-},
-child: Container(
-height: height / 12.5,
-width: width / 8.5,
-decoration: BoxDecoration(
-color: blue3F9D,
-borderRadius: BorderRadius.circular(28),
-boxShadow: [
-BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-],
-),
-child: Row(
-mainAxisAlignment: MainAxisAlignment.center,
-children: [
-Image.asset("assets/images/excel icon.png", scale: 4.5),
-sizedBoxWT5,
-Text_Widget(text: "Download", fontSize: width / 108, fontweight: wt500, color: Colors.white),
-],
-),
-),
-),
-],
-);
-},
-),
+  Consumer<PendingTasksProvider>(
+    builder: (context, value, child) {
+      // Calculate counts from pendingTaskList
+      final deliveredCount = value.pendingTaskList
+          .where((activity) => activity.phoneOrderDeliveryStatus == "COMPLETED")
+          .length
+          .toString();
+      final pendingCount = value.pendingTaskList
+          .where((activity) => activity.phoneOrderDeliveryStatus == "PENDING")
+          .length
+          .toString();
+      final cancelledCount = value.pendingTaskList
+          .where((activity) => activity.phoneOrderDeliveryStatus == "CANCELLED")
+          .length
+          .toString();
+
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Container(
+            height: height / 12.5,
+            width: width / 5.8,
+            decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(text: "Total Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                  sizedBoxHT5,
+                  Text_Widget(
+                    text: value.pendingTaskDocCount.toString(),
+                    fontSize: width / 98,
+                    fontweight: FontWeight.w700,
+                    color: blue3F9D,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          sizedBoxWT5,
+          Container(
+            height: height / 12.5,
+            width: width / 5.8,
+            decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                  sizedBoxHT5,
+                  Text_Widget(
+                    text: deliveredCount,
+                    fontSize: width / 98,
+                    fontweight: FontWeight.w700,
+                    color: blue3F9D,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          sizedBoxWT5,
+          Container(
+            height: height / 12.5,
+            width: width / 4.8,
+            decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                  sizedBoxHT5,
+                  Text_Widget(
+                    text: pendingCount,
+                    fontSize: width / 98,
+                    fontweight: FontWeight.w700,
+                    color: blue3F9D,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          sizedBoxWT5,
+          Container(
+            height: height / 12.5,
+            width: width / 5.8,
+            decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                  sizedBoxHT5,
+                  Text_Widget(
+                    text: cancelledCount,
+                    fontSize: width / 98,
+                    fontweight: FontWeight.w700,
+                    color: blue3F9D,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          sizedBoxWT5,
+          InkWell(
+            onTap: () {
+              value.exportActivityReportToExcel("PHONEORDER");
+            },
+            child: Container(
+              height: height / 12.5,
+              width: width / 8.5,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                  BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset("assets/images/excel icon.png", scale: 4.5),
+                  sizedBoxWT5,
+                  Text_Widget(text: "Download", fontSize: width / 108, fontweight: wt500, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  ),
 sizedBoxHT20,
 Flexible(
 fit: FlexFit.tight,
@@ -1132,12 +1161,16 @@ child: Container(
 width: width / 18,
 height: height / 26,
 decoration: BoxDecoration(
-color: index == 1 || index == 2 ? webBC8 : webFC7,
+color:activity.phoneOrderDeliveryStatus=="PENDING" ?
+
+webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
+// webBC8 : webFC7,
 borderRadius: BorderRadius.circular(12),
 ),
 child: Center(
 child: Text_Widget(
-text: index == 1 || index == 2 ? "Delivered" : "Cancelled",
+text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
+activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
 fontSize: width / 135,
 color: Colors.black,
 fontweight: FontWeight.w500,

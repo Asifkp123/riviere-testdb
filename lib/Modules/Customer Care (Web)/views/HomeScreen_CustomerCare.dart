@@ -194,6 +194,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                   carePro.getAllProducts(region);
                                                     activityLogPro.applyInitalActivityLogs("");
                                                     activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                                                    activityLogPro.getUserName();
                                                   callNext(
                                                     ExistingCustomer_Details(
                                                       customer: activityLogPro.selectedCustomerID,
@@ -379,7 +380,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: () {
-                                          callNext(const CallLoggs(), context);
+                                          callNext( CallLoggs(fromWhere: 'home',), context);
                                         },
                                         child: Container(
                                           width: width / 4.6,
@@ -630,10 +631,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
-                                          servicePro.fetchInitalPendingTasks("NEW");
+                                          servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                           servicePro.resetPendingFilters();
 
-                                          callNext(const ServiceAgremenScreen(), context);
+                                          callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
                                         },
                                         child: Container(
                                           width: width / 7.1,
@@ -848,6 +849,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                 carePro.getAllProducts(region);
                 activityLogPro.applyInitalActivityLogs("");
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                activityLogPro.getUserName();
 
                 callNext(
                 ExistingCustomer_Details(

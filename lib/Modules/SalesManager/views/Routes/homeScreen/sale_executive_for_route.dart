@@ -315,55 +315,60 @@ class SaleExecutiveForRoute extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 15, vertical: 6),
-                                decoration: const BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(26),
-                                    bottomRight: Radius.circular(26),
+                              Expanded( // Allow the inner content to scroll and not overflow
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                                  decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(26),
+                                      bottomRight: Radius.circular(26),
+                                    ),
+                                    color: blueDBF3,
                                   ),
-                                  color: blueDBF3,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Text_Widget(
-                                        text: "In charge Route",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F),
-                                    sizedBoxWT5,
-                                    if (executive != null &&
-                                        executive!.staffRoute != null)
-                                      ...executive!.staffRoute.map(
-                                        (route) {
-                                          return Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 4),
-                                            decoration: BoxDecoration(
-                                                color: whiteFFFF,
-                                                borderRadius:
-                                                    BorderRadius.circular(18)),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: route,
-                                                fontSize: 12,
-                                                fontweight: FontWeight.w400,
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ).toList(),
-                                  ],
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        const Text_Widget(
+                                          text: "In charge Route",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: blue2C3F,
+                                        ),
+                                        sizedBoxWT5,
+                                        if (executive != null && executive!.staffRoute != null)
+                                          ...executive!.staffRoute.map(
+                                                (route) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(right: 6),
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(18),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: route,
+                                                      fontSize: 12,
+                                                      fontweight: FontWeight.w400,
+                                                      color: Colors.black,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ).toList(),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
+
                         ],
                       ),
                     ),
@@ -1518,10 +1523,13 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                         onPressed: () async {
                           showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
                           await value.updateStaffRoute(staffId: id);
+                          back(context);
+                          back(context);
+
                           value.getExecutivesForRoute(route);
                           value.salesMenForRouteSelect(route);
                           value.driverForRouteSelect(route);
-                          Navigator.pop(context); // remove loader
+
                           back(context);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
                         },
