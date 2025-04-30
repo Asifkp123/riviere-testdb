@@ -17,6 +17,7 @@ import '../../Widgets/custom_autocomplete_search.dart';
 import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../modalClass/MissingAndExcessModel.dart';
 import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 
 class Cancelleddsrscreen extends StatelessWidget {
@@ -43,15 +44,63 @@ class Cancelleddsrscreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
 
-                CustomAutocomplete(
-                  title: "",
-                  hintText: "Select Route",
-                  height: 45,
-                  options: const ['101', '102', '103', '104', '105', '106'],
-                  onSelected: (String selection) {},
-                  borderRadius: 14,
-                ),
                 sizedBoxHT15,
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context32,salesManagerPro,child) {
+                      return PopupMenuButton<RoutesForSalesManagerModel>(
+                        position: PopupMenuPosition.under,
+                        color: Colors.white,
+                        child: Container(
+                          width: width,
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: Colors.white),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child:  Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: "Poppins",
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                            ],
+                          ),
+                        ),
+                        onSelected: (RoutesForSalesManagerModel newValue) {
+                          salesManagerPro.selectRouteNumber(newValue.routeName);
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+                        },
+                        itemBuilder: (BuildContext context58) {
+                          return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+                            return PopupMenuItem<RoutesForSalesManagerModel>(
+                              value: value,
+                              child: Text(
+                                value.routeName,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: "Poppins",
+                                  color: Colors.black,
+                                ),
+                              ),
+                            );
+                          }).toList();
+                        },
+                      );
+                    }
+                ),
+                const SizedBox(height: 5,),
                 Consumer<SalesManagerMainProvider>(
                     builder: (context32,salesManagerPro,child) {
                     return salesManagerPro.cancelledDsrList.isNotEmpty?
