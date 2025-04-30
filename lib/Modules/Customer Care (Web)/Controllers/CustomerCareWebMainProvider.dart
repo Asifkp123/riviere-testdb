@@ -6732,7 +6732,7 @@ print("here activityPhoneOrder");
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',

@@ -6,10 +6,12 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/serviceAgreementService.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Providers/ServiceAgrementProvider.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Controllers/backup.dart';
 import '../../../Controllers/home_screen_provider.dart';
@@ -18,24 +20,26 @@ import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart
 import 'PaginationForServiceAgrement.dart';
 
 
+// class NewServiceAgreementScreen extends StatelessWidget {
+//   String fromWhere;
+//    NewServiceAgreementScreen({super.key,required this.fromWhere});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//   //   return MultiProvider(
+//   //     providers: [
+//   //       ChangeNotifierProvider(create: (_) => CustomerCareWebProvider()),
+//   //       ChangeNotifierProvider(create: (_) => ServiceAgreementProvider()),
+//   //     ],
+//   //     child: _NewServiceAgreementScreen(fromWhere: fromWhere,),
+//   //   );
+//   // }
+//     }
+// }
+
 class NewServiceAgreementScreen extends StatelessWidget {
   String fromWhere;
-   NewServiceAgreementScreen({super.key,required this.fromWhere});
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => CustomerCareWebProvider()),
-      ],
-      child: _NewServiceAgreementScreen(fromWhere: fromWhere,),
-    );
-  }
-}
-
-class _NewServiceAgreementScreen extends StatelessWidget {
-  String fromWhere;
-  _NewServiceAgreementScreen({super.key,required this.fromWhere});
+  NewServiceAgreementScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +77,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                   color: Colors.black.withOpacity(0.1),
                                   blurRadius: 10,
                                   spreadRadius: 2,
-                                  offset: Offset(0, 1),
+                                  offset: const Offset(0, 1),
                                 ),
                               ],
                             ),
@@ -130,7 +134,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                                SizedBox(width: 8),
+                                                const SizedBox(width: 8),
                                                 Text(  formatDate(value.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
@@ -138,7 +142,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                         );
                                       },
                                     ),
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 5),
                                     Consumer<ServiceAgreementProvider>(
                                       builder: (context, value, child) {
                                         return ElevatedButton(
@@ -164,7 +168,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                                SizedBox(width: 8),
+                                                const SizedBox(width: 8),
                                                 Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
@@ -172,7 +176,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                         );
                                       },
                                     ),
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 5),
 
                                     Consumer<ServiceAgreementProvider>(
                                         builder: (context, cu, _) {
@@ -295,7 +299,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                               });
                                         }),
 
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 5),
 
                                     Consumer<ServiceAgreementProvider>(
                                         builder: (context, cu, _) {
@@ -472,173 +476,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                   ],
                                 ),
 
-                                // InkWell(
-                                //   onTap: () {
-                                //     homeProvider.selectFromDate(context);
-                                //   },
-                                //   child: Container(
-                                //     width: 160,
-                                //     padding: const EdgeInsets.symmetric(vertical: 12),
-                                //     decoration: BoxDecoration(
-                                //       borderRadius: BorderRadius.circular(30),
-                                //       color: Colors.white,
-                                //       border: Border.all(color: Colors.grey),
-                                //     ),
-                                //     child: Row(
-                                //       mainAxisAlignment: MainAxisAlignment.center,
-                                //       children: [
-                                //         Icon(
-                                //           Icons.calendar_month,
-                                //           color: grey5454,
-                                //           size: 24,
-                                //         ),
-                                //         SizedBox(width: 5),
-                                //         Text(
-                                //           homeProvider.formattedSelectedFromDate,
-                                //           style: TextStyle(
-                                //             fontSize: 15,
-                                //           ),
-                                //           overflow: TextOverflow.ellipsis,
-                                //         ),
-                                //       ],
-                                //     ),
-                                //   ),
-                                // ),
-                                // SizedBox(width: 16.0),
-                                // InkWell(
-                                //   onTap: () {
-                                //     homeProvider.selectToDate(context);
-                                //   },
-                                //   child: Container(
-                                //     width: 160,
-                                //     padding: const EdgeInsets.symmetric(vertical: 12),
-                                //     decoration: BoxDecoration(
-                                //       borderRadius: BorderRadius.circular(30),
-                                //       color: Colors.white,
-                                //       border: Border.all(color: Colors.grey),
-                                //     ),
-                                //     child: Row(
-                                //       mainAxisAlignment: MainAxisAlignment.center,
-                                //       children: [
-                                //         Icon(
-                                //           Icons.calendar_month,
-                                //           color: grey5454,
-                                //           size: 24,
-                                //         ),
-                                //         SizedBox(width: 5),
-                                //         Text(
-                                //           homeProvider.formattedSelectedToDate,
-                                //           style: TextStyle(
-                                //             fontSize: 15,
-                                //           ),
-                                //           overflow: TextOverflow.ellipsis,
-                                //         ),
-                                //       ],
-                                //     ),
-                                //   ),
-                                // ),
-                                // SizedBox(width: 16.0),
-                                // InkWell(
-                                //   onTap: () {
-                                //     homeProvider.selectWeek(context);
-                                //   },
-                                //   child: Container(
-                                //     width: 160,
-                                //     padding: const EdgeInsets.symmetric(vertical: 12),
-                                //     decoration: BoxDecoration(
-                                //       borderRadius: BorderRadius.circular(30),
-                                //       color: whiteFFFF,
-                                //       border: Border.all(color: grey9B9B),
-                                //     ),
-                                //     child: Row(
-                                //       mainAxisAlignment: MainAxisAlignment.center,
-                                //       children: [
-                                //         Icon(
-                                //           Icons.calendar_month,
-                                //           color: grey5454,
-                                //           size: 24,
-                                //         ),
-                                //         SizedBox(width: 5),
-                                //         Text(
-                                //           homeProvider.formattedSelectedWeek,
-                                //           style: TextStyle(fontSize: 15),
-                                //           overflow: TextOverflow.ellipsis,
-                                //         ),
-                                //       ],
-                                //     ),
-                                //   ),
-                                // ),
-                                // SizedBox(width: 16.0),
-                                // InkWell(
-                                //   onTap: () {
-                                //     homeProvider.selectMonth(context);
-                                //   },
-                                //   child: Container(
-                                //     width: 160,
-                                //     padding: const EdgeInsets.symmetric(vertical: 12),
-                                //     decoration: BoxDecoration(
-                                //       borderRadius: BorderRadius.circular(30),
-                                //       color: Colors.white,
-                                //       border: Border.all(color: Colors.grey),
-                                //     ),
-                                //     child: Row(
-                                //       mainAxisAlignment: MainAxisAlignment.center,
-                                //       children: [
-                                //         const Icon(
-                                //           Icons.calendar_month,
-                                //           color: grey5454,
-                                //           size: 24,
-                                //         ),
-                                //         const SizedBox(width: 5),
-                                //         Text(
-                                //           homeProvider.formattedSelectedMonth,
-                                //           style: const TextStyle(
-                                //             fontSize: 15,
-                                //           ),
-                                //           overflow: TextOverflow.ellipsis,
-                                //         ),
-                                //       ],
-                                //     ),
-                                //   ),
-                                // ),
-                                // const SizedBox(width: 16.0),
-                                // SizedBox(
-                                //   width: 160,
-                                //   child: DropdownButtonExample(
-                                //     options: const [
-                                //       'Selected Region',
-                                //       'All',
-                                //       'Dubai',
-                                //       'Sharjah',
-                                //       'Al Ain',
-                                //       'Ajman',
-                                //       'Abu Dhabi'
-                                //     ],
-                                //     initialValue: newProvider.selectedRegion ??
-                                //         'Selected Region',
-                                //     onChanged: (value) {
-                                //       newProvider.setSelectedRegion(value);
-                                //     },
-                                //   ),
-                                // ),
-                                // SizedBox(width: 16.0),
-                                // SizedBox(
-                                //   width: 160,
-                                //   child: DropdownButtonExample(
-                                //     options: const [
-                                //       'Selected Rout',
-                                //       'All',
-                                //       'Rout 1',
-                                //       'Rout 2',
-                                //       'Rout 3'
-                                //     ],
-                                //     initialValue: newProvider.selectedRoute ??
-                                //         'Selected Rout',
-                                //     onChanged: (value) {
-                                //       newProvider.setSelectedRoute(value);
-                                //     },
-                                //   ),
-                                // ),
+
                               ],
                             ),
                           ),
@@ -646,7 +484,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(width: 16.0),
+                  const SizedBox(width: 16.0),
                   Consumer<ServiceAgreementProvider>(
                       builder: (context44,value100,child) {
                         return Row(
@@ -655,19 +493,19 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                               onTap: () => value100.fetchInitalPendingTasks("NEW",fromWhere,context),
                               child: Container(
                                 width: 160,
-                                padding: EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                     color: blue3F9D,
                                     borderRadius: BorderRadius.circular(27)),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.search,
                                       color: whiteFFFF,
                                     ),
                                     sizedBoxWT5,
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: 'Search',
                                       fontSize: 15,
                                       fontweight: FontWeight.w500,
@@ -686,12 +524,12 @@ class _NewServiceAgreementScreen extends StatelessWidget {
                                     },
                                     child: Container(
                                       width: 50,
-                                      padding: EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: blue3F9D,
                                       ),
-                                      child: Icon(
+                                      child: const Icon(
                                         Icons.replay,
                                         size: 30,
                                         color: whiteFFFF,
@@ -708,13 +546,13 @@ class _NewServiceAgreementScreen extends StatelessWidget {
               );
             }
         ),
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
         Flexible(
           fit: FlexFit.tight,
           child: servicePro.isLoadingFetchpendingTask
-              ? Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator())
               : servicePro.pendingTaskList.isEmpty
-              ? Center(child: Text("No New service agreements found"))
+              ? const Center(child: Text("No New service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList,
               context: context),
         ),
@@ -838,7 +676,7 @@ class _NewServiceAgreementScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Text(
               'Found ${filteredAgreements.length} results',
-              style: TextStyle(color: grey5454),
+              style: const TextStyle(color: grey5454),
             ),
           ),
           Expanded(
@@ -959,9 +797,14 @@ class _NewServiceAgreementScreen extends StatelessWidget {
             child: InkWell(
               onTap: () async {
                 try {
-                  // await AgreementPdfExport.generateAndDownloadAgreementPdf(
-                  //   agreement: agreement,
-                  // );
+                  if(agreement!=null) {
+                    print("asdkjsdjnaskldkasdlasd");
+                    await ServiceAgreementServiceAgreementPDF.createAndDownloadServiceAgreementPdf(
+                      agreement: agreement!, // Provide agreement type
+                    );
+                  }
+                  // },
+
                 } catch (e) {
                   print('Error generating PDF: $e');
                 }
@@ -988,7 +831,10 @@ class _NewServiceAgreementScreen extends StatelessWidget {
               ),
             ),
           );
-        } else {
+        }
+
+
+        else {
           content = Container(
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
