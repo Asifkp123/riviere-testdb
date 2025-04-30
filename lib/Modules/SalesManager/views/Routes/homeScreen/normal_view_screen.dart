@@ -57,6 +57,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
 
       try {
+        print("=== LOADING ROUTE DATA START ===");
         await Future.wait<void>([
           managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
           managerProvider.getExecutivesForRoute(routeNumber),
@@ -65,8 +66,18 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.getBuildingSettings(routeNumber),
           managerProvider.getSalesmen(),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
-          managerProvider.fetchTodayDeliveriesCount(routeNumber,firstDate,endDate)
         ]);
+        // print("Starting fetchTodayDeliveriesCount...");
+
+        await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
+
+
+        // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
+        //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
+        //     "Pending=${managerProvider.totalPendingBuilding}");
+
+
+
       } catch (e, stackTrace) {
         print('Error in parallel fetching: $e');
         print(stackTrace);
