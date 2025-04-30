@@ -57,7 +57,6 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
 
       try {
-        print("=== LOADING ROUTE DATA START ===");
         await Future.wait<void>([
           managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
           managerProvider.getExecutivesForRoute(routeNumber),
