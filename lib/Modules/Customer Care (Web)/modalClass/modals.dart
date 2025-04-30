@@ -125,6 +125,8 @@ class PhoneOrderDetailsClass {
 }
 
 class ServiceAgreementModel {
+
+  final int serialNumber;
   final String? roomNumber;
   final String? floorNumber;
   final String agreementId;
@@ -165,6 +167,7 @@ class ServiceAgreementModel {
   }
 
   ServiceAgreementModel({
+    required this.serialNumber,
     this.floorNumber,
     this.roomNumber,
     required this.agreementId,

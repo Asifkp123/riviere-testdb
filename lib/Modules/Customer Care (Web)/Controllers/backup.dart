@@ -383,9 +383,10 @@ class CustomerCareWebProvider with ChangeNotifier {
 
 
       print("return1");
+      print("return2" +type);
       if (customerId?.isNotEmpty ?? false) {
         query = query.where("CUSTOMER_ID", isEqualTo: customerId);
-        print("return2");
+        print("return2" );
       }
 
       QuerySnapshot querySnapshot = await query.get();
@@ -436,7 +437,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           customerId: data["CUSTOMER_ID"] as String? ?? "",
           customerName: data["CUSTOMER_NAME"] as String? ?? "",
           customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
-          customerType: data["CUSTOMER_TYPE"] as String? ?? "",
+          customerType: data["CUSTOMER_CATEGORY"] as String? ?? "",
           route: data["ROUTE_NUMBER"] as String? ?? "",
           region: data["REGION"] as String? ?? "",
           buildingName: data["BUILDING_NAME"] as String? ?? "",
@@ -448,7 +449,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
-          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
 
         );
 
@@ -579,7 +580,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         products: data["PRODUCTS"] as Map<String, dynamic>?,
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
-        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
       ));
     }
 
@@ -1321,6 +1322,7 @@ class CustomerCareWebProvider with ChangeNotifier {
 
       // 4. Apply region filter
       if (selectedActivityRegionn != null && selectedActivityRegionn!.isNotEmpty && selectedActivityRegionn != "Select region") {
+
         print("Applying region filter: $selectedActivityRegionn");
 
         int beforeCount = filteredAgreements.length;
@@ -1337,6 +1339,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         print("Applying route filter: $selectedActivityRoutee");
 
         int beforeCount = filteredAgreements.length;
+
         filteredAgreements = filteredAgreements.where((agreement) {
           bool matches = agreement.route.toLowerCase() == selectedActivityRoutee!.toLowerCase();
           return matches;
@@ -1633,7 +1636,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           requiredBottle: data['REQUIRED_BOTTLES'] ?? 0,
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
           products: data['PRODUCTS'],
-          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'],
+          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'], serialNumber: 1,
 
         );
 

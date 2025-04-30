@@ -12,15 +12,16 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'customerDetailScreenForSalesExective.dart';
 
 class PhoneOrdersScreen extends StatelessWidget {
-  String userName,route,userId,userPhone,userDesignation,from;
+  String userName,route,userId,userPhone,userDesignation,from,whereFrom;
    PhoneOrdersScreen({super.key,required this.userDesignation,required this.route,required this.userId,required this.userName,required this.userPhone,
-   required this.from});
+   required this.from,required this.whereFrom});
 
   @override
   Widget build(BuildContext context) {
@@ -67,15 +68,24 @@ class PhoneOrdersScreen extends StatelessWidget {
 
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     final salesmanager = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    print(route+"Fd");
+    print(whereFrom+"Fddd");
     switch (category) {
       case "Pending":
-        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'PENDING',userId);
+        whereFrom=='info'?
+        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'PENDING',userId):
+        salesmanager.fetchPhoneOrdersForSalesManagerByRoute(route ,'PENDING',userId);
         return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
       case "Completed":
-        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'COMPLETED',userId);
+        whereFrom=='info'?
+
+        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'COMPLETED',userId):
+        salesmanager.fetchPhoneOrdersForSalesManagerByRoute(route ,'COMPLETED',userId);
         return completedForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
       case "Cancelled":
-        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'CANCELLED',userId);
+        whereFrom=='info'?
+        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'CANCELLED',userId):
+        salesmanager.fetchPhoneOrdersForSalesManagerByRoute(route ,'CANCELLED',userId);
         return cancelledForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
       default:
         return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
@@ -97,7 +107,7 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
                 fontSize: font14,
                 fontweight: wt500,
               ),
-              from!='Salesman'?
+              from=='Salesmanager'?
               InkWell(
                 onTap: () {
                   salesmanPro.searchControllerSalesMan.clear();
@@ -146,7 +156,10 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(CustomerDetailScreenForSalesExecutive(), context);
+                    print("tapped");
+                    final enquiryData = EnquiryModel.convertToEnquiry(item);
+                    callNext(CustomerDetailScreenForSalesExecutive(customerData: enquiryData,
+                     ), context);
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -519,7 +532,7 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
             fontSize: font14,
             fontweight: wt500,
           ),
-          from!='Salesman'?
+          from=='Salesmanager'?
           InkWell(
             onTap: () {
               callNext(PhoneOrders2Screen(addedByName: userName,
@@ -564,7 +577,8 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(CustomerDetailScreenForSalesExecutive(), context);
+                    final enquiryData = EnquiryModel.convertToEnquiry(item);
+                    callNext(CustomerDetailScreenForSalesExecutive(customerData: enquiryData,), context);
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -939,7 +953,7 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
             fontSize: font14,
             fontweight: wt500,
           ),
-          from!='Salesman'?
+          from=='Salesmanager'?
           InkWell(
             onTap: () {
               callNext(PhoneOrders2Screen(addedByName: userName,
@@ -984,7 +998,8 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(CustomerDetailScreenForSalesExecutive(), context);
+                    final enquiryData = EnquiryModel.convertToEnquiry(item);
+                    callNext(CustomerDetailScreenForSalesExecutive(customerData: enquiryData,), context);
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),

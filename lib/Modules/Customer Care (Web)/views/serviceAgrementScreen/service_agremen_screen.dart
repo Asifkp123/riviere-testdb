@@ -14,11 +14,16 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScr
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Providers/ServiceAgrementProvider.dart';
+
 class ServiceAgremenScreen extends StatelessWidget {
-  const ServiceAgremenScreen({super.key});
+  String fromWhere;
+   ServiceAgremenScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
+    final servicePro = Provider.of<ServiceAgreementProvider>(context);
+
     final paginationProvider = Provider.of<PaginationScreenProvider>(context);
     final homePro = Provider.of<HomeScreenProvider>(context);
     final carePro = Provider.of<CustomerCareWebMainProvider>(context);
@@ -51,7 +56,7 @@ class ServiceAgremenScreen extends StatelessWidget {
             ),
             sizedBoxHT16,
             Consumer<CustomerCareWebProvider>(
-              builder: (context,extraProvider,child) {
+              builder: (context555,extraProvider,child) {
 
 
                 return ServiceAgreementScreenTabBar(
@@ -61,20 +66,31 @@ class ServiceAgremenScreen extends StatelessWidget {
                     extraProvider.fetchActivityRegions();
                     if (selectedCategory == "New") {
                       print("Tap on the new btn");
-                      extraProvider.fetchNewAgreements();
+                      // extraProvider.fetchNewAgreements();
+                      // extraProvider.fetchNewAgreements();
+
+                      servicePro.fetchInitalPendingTasks("NEW",fromWhere,context);
+
                     }
                     if (selectedCategory == "Extra") {
-                      extraProvider.fetchExtraAgreements();
+                      servicePro.fetchInitalPendingTasks("EXTRA",fromWhere,context);
+                      // extraProvider.fetchExtraAgreements();
                     }
                   if (selectedCategory == "Return") {
-                  extraProvider.fetchReturnAgreements();
+                    servicePro.fetchInitalPendingTasks("RETURN",fromWhere,context);
+
+                    // extraProvider.fetchReturnAgreements();
                   }
                     if (selectedCategory == "Lost") {
-                      extraProvider.fetchLostAgreements();
+                      // extraProvider.fetchLostAgreements();
+                      servicePro.fetchInitalPendingTasks("LOST",fromWhere,context);
+
                     }
 
                 if (selectedCategory == "Cancel") {
-                extraProvider.fetchCancelAgreements();
+                  servicePro.fetchInitalPendingTasks("CANCEL",fromWhere,context);
+
+                  // extraProvider.fetchCancelAgreements();
                 }
 
     },
@@ -90,17 +106,17 @@ class ServiceAgremenScreen extends StatelessWidget {
                 builder: (context) {
                   switch (homePro.selectedCategory) {
                     case "New":
-                      return const NewServiceAgreementScreen();
+                      return  NewServiceAgreementScreen(fromWhere: fromWhere,);
                     case "Extra":
-                      return const ExtraServiceAgreementScreen();
+                      return  ExtraServiceAgreementScreen(fromWhere:fromWhere ,);
                     case "Return":
-                      return const ReturnServiceAgreementScreen();
+                      return  ReturnServiceAgreementScreen(fromWhere: fromWhere);
                     case "Lost":
-                      return const LostServiceAgreementScreen();
+                      return  LostServiceAgreementScreen(fromWhere: fromWhere);
                     case "Cancel":
-                      return const CancelServiceAgreementScreen();
+                      return  CancelServiceAgreementScreen(fromWhere: fromWhere);
                     default:
-                      return const NewServiceAgreementScreen();
+                      return  NewServiceAgreementScreen(fromWhere: fromWhere);
                   }
                 },
               ),

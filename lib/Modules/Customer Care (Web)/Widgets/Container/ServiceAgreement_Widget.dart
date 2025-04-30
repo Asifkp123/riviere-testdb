@@ -11,6 +11,9 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/customerServiceAgrementScreen/customer_service_agremen_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Providers/ServiceAgrementProvider.dart';
+import '../../views/serviceAgrementScreen/service_agremen_screen.dart';
+
 class ServiceAgreementWidget extends StatefulWidget {
   final String customerId;
   const ServiceAgreementWidget({super.key, required this.customerId});
@@ -159,32 +162,47 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
                         ),
                       ],
                     ),
-                    InkWell(
-                      onTap: () => callNext(
-                          CustomerServiceAgremenScreen(
-                              customerId: widget.customerId),
-                          context),
-                      child: Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: blue3F9D.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Row(
-                          children: [
-                            Text_Widget(
-                              text: "View All",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: blue3F9D,
+                    Consumer<ServiceAgreementProvider>(
+                        builder: (context,servicePro,child) {
+                        return InkWell(
+                            onTap: () {
+
+                            // callNext(
+                            //     CustomerServiceAgremenScreen(
+                            //         customerId: widget.customerId),
+                            //     context);
+                              servicePro.fetchInitalPendingTasks("NEW",'',context);
+                              servicePro.resetPendingFilters();
+
+                              callNext( ServiceAgremenScreen(fromWhere: '',), context);
+
+
+                          },
+
+
+                          child: Container(
+                            padding:
+                                EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: blue3F9D.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(15),
                             ),
-                            SizedBox(width: 4),
-                            Icon(Icons.arrow_forward,
-                                color: blue3F9D, size: 14),
-                          ],
-                        ),
-                      ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: "View All",
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                                SizedBox(width: 4),
+                                Icon(Icons.arrow_forward,
+                                    color: blue3F9D, size: 14),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
                     ),
                   ],
                 ),

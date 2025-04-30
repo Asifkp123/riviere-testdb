@@ -632,6 +632,7 @@ class PendingTasksProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
     if (pageIndex < 0 ||
         pageIndex >=
@@ -1268,6 +1269,7 @@ class PendingTasksProvider with ChangeNotifier {
     filterpendingTaskList = List.from(pendingTaskList);
     notifyListeners();
   }
+
   int _pageIndex = 0;
 
   int get pageIndex => _pageIndex; // Define the getter

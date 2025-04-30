@@ -5,6 +5,11 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../Constants/SizedBox.dart';
+import '../Constants/fontSize.dart';
+import '../Constants/fontWeights.dart';
 
 class SearchSelectWidget extends StatelessWidget {
 String regionId;
@@ -15,152 +20,316 @@ String regionId;
 
   @override
   Widget build(BuildContext context) {
-    return  Consumer<CashierProvider>(
-        builder: (context33,cashierPro,child) {
-        return AnimatedContainer(
-          margin: EdgeInsets.symmetric(horizontal: 50),
-          padding: EdgeInsets.all(12),
-          decoration: BoxDecoration(boxShadow: [
-            BoxShadow(
-              color: Colors.grey.shade400,
-              offset: Offset(0, 1),
-              blurRadius: 2,
-              spreadRadius: 1,
+    return Consumer<CashierProvider>(
+        builder: (context33, cashierPro, child) {
+          double searchBarHeight = 64; // Height of search bar row
+          double filterHeight = (cashierPro.isSearchFocused && cashierPro.selectedSearchFilter.isEmpty) ? 50 : 0;
+          double listViewHeight = cashierPro.salesExecutiveAndRouteList.isNotEmpty && cashierPro.isSearchFocused
+              ? 165 : 0;
+          double totalHeight = searchBarHeight + filterHeight + listViewHeight + 21;
+          return AnimatedContainer(
+            margin: const EdgeInsets.symmetric(horizontal: 50),
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade400,
+                    offset: Offset(0, 1),
+                    blurRadius: 2,
+                    spreadRadius: 1,
+                  ),
+                ],
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(12)
             ),
-          ], color: whiteFFFF, borderRadius: BorderRadius.circular(12)),
-          duration: const Duration(milliseconds: 300),
-          height: cashierPro.salesExecutiveAndRouteList.isNotEmpty? 220 : 73,
-          width: 800,
-          child: Column(
-            children: [
-              Consumer<CashierProvider>(
-                builder: (context25,cashierPro,child) {
-                  return Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: cashierPro.searchRouteOrSeCt,
-                          onChanged:(value){
-        if (value.isNotEmpty) {
-          cashierPro.searchSalesExecutiveOrRouteNumber(value,regionId);
-        }else{
-          cashierPro.salesExecutiveAndRouteList.clear();
-          cashierPro. notifyListeners();
-        }
+            duration: const Duration(milliseconds: 300),
+            height: totalHeight,
+            width: 800,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Consumer<CashierProvider>(
+                    builder: (context25, cashierPro, child) {
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: cashierPro.isSearchFocused ? Colors.grey.shade200 : Colors.white,
+                                borderRadius: BorderRadius.circular(8.0),
+                              ),
+                              child: Row(
+                                children: [
 
-                          },
+                                  if (cashierPro.selectedSearchFilter.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: blue3F9D.withOpacity(0.2),
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              cashierPro.selectedSearchFilter,
+                                              style: GoogleFonts.poppins(
+                                                color: blue3F9D,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            SizedBox(width: 4),
+                                            GestureDetector(
+                                              onTap: () {
+                                                cashierPro.clearSearchFilter();
+                                              },
+                                              child: Icon(
+                                                Icons.close,
+                                                size: 16,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: cashierPro.searchRouteOrSeCt,
+                                      focusNode: cashierPro.searchFocusNode,
+                                      onTap: () {
+                                        cashierPro.setSearchFocused(true);
+                                      },
+                                      onChanged: (value) {
+                                        if(cashierPro.selectedSearchFilter.isNotEmpty){
+                                          if (value.isNotEmpty) {
+                                            cashierPro.searchSalesExecutiveOrRouteNumber(value, regionId);
+                                          } else {
+                                            cashierPro.salesExecutiveAndRouteList.clear();
+                                            cashierPro.notifyListeners();
+                                          }
+                                        }
 
-                          decoration: InputDecoration(
-                            hintText: 'Enter Route',
-                            // suffixIcon: IconButton(
-                            //   icon: Icon(Icons.clear),
-                            //   onPressed: () {
-                            //     cashierPro.searchRouteOrSeCt.clear();
-                            //     // The listener we added will clear the list
-                            //   },
-                            // ),
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                          ),
-
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          callNext(CashierHomeScreen(), context);
-                        },
-                        child: Container(
-                            height: 40,
-                            width: 116,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: blue2C3F,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  "Search",
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
-                                    color: whiteFFFF,
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: cashierPro.selectedSearchFilter.isEmpty
+                                            ? 'Search...'
+                                            : 'Search in ${cashierPro.selectedSearchFilter}',
+                                        prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                                        suffixIcon: cashierPro.searchRouteOrSeCt.text.isNotEmpty
+                                            ? IconButton(
+                                          icon: const Icon(Icons.clear),
+                                          onPressed: () {
+                                            cashierPro.searchRouteOrSeCt.clear();
+                                            cashierPro.salesExecutiveAndRouteList.clear();
+                                            cashierPro.notifyListeners();
+                                          },
+                                        )
+                                            : (cashierPro.isSearchFocused
+                                            ? IconButton(
+                                          icon: Icon(Icons.close),
+                                          onPressed: () {
+                                            cashierPro.setSearchFocused(false);
+                                            FocusScope.of(context).unfocus();
+                                          },
+                                        )
+                                            : null),
+                                        border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius: BorderRadius.circular(8.0),
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                SizedBox(
-                                  width: 5,
-                                ),
-                                Icon(
-                                  Icons.search_rounded,
-                                  color: whiteFFFF,
-                                  size: 15,
-                                )
-                              ],
-                            )),
-                      ),
-                    ],
-                  );
-                }
-              ),
-              Consumer<CashierProvider>(
-                builder: (context33, cashierPro, child) {
-                  print("SE List length: ${cashierPro.salesExecutiveAndRouteList.length}");
-                  return cashierPro.salesExecutiveAndRouteList.isNotEmpty
-                      ? Expanded(
-                    child: ListView.builder(
-                      itemCount: cashierPro.salesExecutiveAndRouteList.length,
-                      itemBuilder: (context86, index) {
-                        final item = cashierPro.salesExecutiveAndRouteList[index];
-                        final query = cashierPro.searchRouteOrSeCt.text;
-                        final queryLower = query.toLowerCase();
-
-                        // Check if name contains query
-                        bool nameMatches = item.staffName.toLowerCase().contains(queryLower);
-                        String displayText = item.staffName;
-
-                        // Check if any route contains the query
-                        String matchingRoute = "";
-                        for (String route in item.routeNumber) {
-                          if (route.toLowerCase().contains(queryLower)) {
-                            matchingRoute = route;
-                            break;
-                          }
-                        }
-
-                        // If route matches and name doesn't, show the route instead
-                        if (matchingRoute.isNotEmpty && !nameMatches) {
-                          displayText = matchingRoute;
-                        }
-
-                        return ListTile(
-                          title: RichText(
-                            text: TextSpan(
-                              style: DefaultTextStyle.of(context86).style,
-                              children: _highlightMatchedText(displayText, query),
+                                ],
+                              ),
                             ),
                           ),
-                          subtitle: Text("ID: ${item.docId}"), // Optional: show ID to verify uniqueness
-                          onTap: () {
-                            callNext(CashierHomeScreen(), context);
-                          },
-                          trailing: const Icon(
-                            Icons.keyboard_arrow_right,
-                            color: black1111,
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              if (cashierPro.selectedSearchFilter.isNotEmpty) {
+                              if (cashierPro.searchRouteOrSeCt.text.isNotEmpty) {
+                                cashierPro.searchSalesExecutiveOrRouteNumber(cashierPro.searchRouteOrSeCt.text, regionId);
+                              } else {
+                                cashierPro.salesExecutiveAndRouteList.clear();
+                                cashierPro.notifyListeners();
+                              }
+                              }
+
+                            },
+                            child: Container(
+                              height: 40,
+                              width: 116,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                color: blue2C3F,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    "Search",
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                  const Icon(
+                                    Icons.search_rounded,
+                                    color: whiteFFFF,
+                                    size: 15,
+                                  )
+                                ],
+                              ),
+                            ),
                           ),
-                        );
-                      },
+                        ],
+                      );
+                    }
+                ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: (cashierPro.isSearchFocused && cashierPro.selectedSearchFilter.isEmpty) ? 50 : 0,
+                  child: cashierPro.isSearchFocused && cashierPro.selectedSearchFilter.isEmpty
+                      ? Padding(
+                    padding: const EdgeInsets.only(top: 10.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              cashierPro.setSearchFilter('Sales Executive');
+                              cashierPro.searchRouteOrSeCt.clear();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: 'Sales Executive',
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              cashierPro.setSearchFilter('Route');
+                              cashierPro.searchRouteOrSeCt.clear();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: 'Route',
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   )
-                      : const SizedBox.shrink();
-                },
-              ),
-            ],
-          ),
-        );
-      }
+                      : const SizedBox.shrink(),
+                ),
+
+                Consumer<CashierProvider>(
+                  builder: (context33, cashierPro, child) {
+                    return cashierPro.salesExecutiveAndRouteList.isNotEmpty && cashierPro.isSearchFocused
+                        ? Expanded(
+                      child: ListView.builder(
+                        itemCount: cashierPro.salesExecutiveAndRouteList.length,
+                        shrinkWrap: true,
+                        itemBuilder: (context86, index) {
+                          final item = cashierPro.salesExecutiveAndRouteList[index];
+                          final query = cashierPro.searchRouteOrSeCt.text;
+                          final queryLower = query.toLowerCase();
+                          bool nameMatches = item.staffName.toLowerCase().contains(queryLower);
+                          String displayText = item.staffName;
+
+                          String matchingRoute = "";
+                          for (String route in item.routeNumber) {
+                            if (route.toLowerCase().contains(queryLower)) {
+                              matchingRoute = route;
+                              break;
+                            }
+                          }
+
+                          // If route matches and name doesn't, show the route instead
+                          if (matchingRoute.isNotEmpty && !nameMatches) {
+                            displayText = matchingRoute;
+                          }
+
+                          return ListTile(
+                            title: RichText(
+                              text: TextSpan(
+                                style: DefaultTextStyle.of(context86).style,
+                                children: _highlightMatchedText(displayText, query),
+                              ),
+                            ),
+                            subtitle: Text("ID: ${item.docId}"),
+                            onTap: () async {
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                              if(item.searchType!="Route"){
+                                cashierPro.selectCashierDate(day);
+                                await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                cashierPro.setSearchFocused(false);
+                                FocusScope.of(context).unfocus();
+                                cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,'','Sales_Executive',firstDate,endDate);
+                                callNext(CashierHomeScreen(docId: item.docId, fromWhere: 'Sales_Executive', regionId: item.regionId, routeNumber:item.routeNumber.first,), context);
+                              }
+                              else{
+                                await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId,item.routeNumber.first);
+                                if(cashierPro.searchedSalesMansList.isNotEmpty){
+                                  await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
+                                  cashierPro.setSearchFocused(false);
+                                  cashierPro.setSalesmanSelection();
+                                  FocusScope.of(context).unfocus();
+                                  cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,item.docId,'Route',firstDate,endDate);
+                                  callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route', regionId:item.regionId, routeNumber: item.routeNumber.first,), context);
+
+                                }
+
+                              }
+
+                            },
+                            trailing: const Icon(
+                              Icons.keyboard_arrow_right,
+                              color: black1111,
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                        : const SizedBox.shrink();
+                  },
+                ),
+              ],
+            ),
+          );
+        }
     );
   }
 

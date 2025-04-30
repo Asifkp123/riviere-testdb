@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart'
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/serviceAgrementSE.dart';
+import 'package:riviere/Modules/Salesman/models/SalesManPhoneOrderModel.dart';
 import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -26,6 +27,7 @@ import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/phoneOrder_Screen.dart';
 import '../../../Sales Executive/sales_Screen.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
+import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 
 class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
   EnquiryModel? customerData;
@@ -824,44 +826,44 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
             ),
 
             ///shift location
-            InkWell(
-              onTap: () {
-                showShiftLocationDialog(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: blueFAFC,
-                      child: ImageIcon(
-                          AssetImage('assets/icons/shiftCustomer_Icon.png'),
-                          color: blueC6E1,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Shift Location",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showShiftLocationDialog(context);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            // InkWell(
+            //   onTap: () {
+            //     showShiftLocationDialog(context);
+            //   },
+            //   child: Container(
+            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(8),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: Row(
+            //       children: [
+            //         const CircleAvatar(
+            //           backgroundColor: blueFAFC,
+            //           child: ImageIcon(
+            //               AssetImage('assets/icons/shiftCustomer_Icon.png'),
+            //               color: blueC6E1,
+            //               size: 20),
+            //         ),
+            //         sizedBoxWT10,
+            //         Text_Widget(
+            //           text: "Shift Location",
+            //           fontSize: font14,
+            //         ),
+            //         const Spacer(),
+            //         IconButton(
+            //           onPressed: () {
+            //             showShiftLocationDialog(context);
+            //           },
+            //           icon: Icon(
+            //             Icons.navigate_next_outlined,
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
             // Deactivate Customer
             // InkWell(
             //   onTap: () => showDeactivateCustomersDialog(context),
@@ -898,11 +900,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
             //     ),
             //   ),
             // ),
-            InkWell(
-                onTap: () {
-                  showMarkVacationDialog(context);
-                },
-                child: container),
+            // InkWell(
+            //     onTap: () {
+            //       showMarkVacationDialog(context);
+            //     },
+            //     child: container),
             sizedBoxHT10
           ],
         ),
