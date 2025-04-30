@@ -768,6 +768,7 @@ class CashierHomeScreen extends StatelessWidget {
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: Column(
@@ -1140,218 +1141,242 @@ class CashierHomeScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        SizedBox(
-                          width: 65,
-                        ),
-                        Expanded(
-                          child: Container(
-                            // width: 546,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(9),
-                                color: blue008E),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                  text: "Receivable Amount ",
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: whiteFFFF,
-                                ),
-                                Consumer<CashierProvider>(
-                                  builder: (context25,cashierPro,child) {
-                                    return Text_Widget(
-                                      text: "${ cashierPro.totalSalesByCashAmount+cashierPro.totalSalesByCardAmount} AED",
-                                      fontSize: 20,
-                                      fontweight: wt600,
-                                      color: whiteFFFF,
-                                    );
-                                  }
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                       Expanded(child: SizedBox()),
-                        SizedBox(
+                        const SizedBox(
                           width: 65,
                         ),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
                                   Expanded(
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
+                                      // width: 546,
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(9),
-                                        color: whiteFFFF,
-                                        boxShadow: [
-                                          const BoxShadow(
-                                            color: Color(
-                                                0x21000000), // Shadow color with 12.5% opacity (#00000021)
-                                            offset: Offset(0,
-                                                0), // 0px horizontal and 0px vertical offset
-                                            blurRadius: 5, // 5px blur radius
-                                            spreadRadius:
-                                                0, // 0px spread radius (no spread)
-                                          ),
-                                        ],
-                                      ),
+                                          borderRadius: BorderRadius.circular(9),
+                                          color: blue008E),
                                       child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Text_Widget(
-                                            text: "Receiving Amount",
+                                            text: "Receivable Amount ",
                                             fontSize: 14,
-                                            fontweight: wt500,
-                                            color: grey5454,
+                                            fontweight: wt400,
+                                            color: whiteFFFF,
                                           ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "1,000 | ",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 20,
-                                                    color: black1111,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                          Consumer<CashierProvider>(
+                                            builder: (context25,cashierPro,child) {
+                                              return Text_Widget(
+                                                text: "${ cashierPro.totalSalesByCashAmount+cashierPro.totalSalesByCardAmount} AED",
+                                                fontSize: 20,
+                                                fontweight: wt600,
+                                                color: whiteFFFF,
+                                              );
+                                            }
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(
-                                    width: 16,
-                                  ),
-                                  Expanded(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(9),
-                                          color: orangeFFDFBC,
-                                          border:
-                                              Border.all(color: orangeF67F00)),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Pending Amount",
-                                            fontSize: 14,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "360 ",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 20,
-                                                    color: black1111,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-
                                 ],
                               ),
                               SizedBox(
                                 height: height / 40,
                               ),
-                              Container(
-                                width: double.infinity,
-                                padding:
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 15),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(9),
+                                            color: whiteFFFF,
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: Color(0x21000000), // Shadow color with 12.5% opacity (#00000021)
+                                                offset: Offset(0, 0), // 0px horizontal and 0px vertical offset
+                                                blurRadius: 5, // 5px blur radius
+                                                spreadRadius: 0, // 0px spread radius (no spread)
+                                              ),
+                                            ],
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text_Widget(
+                                                text: "Receiving Amount",
+                                                fontSize: 14,
+                                                fontweight: wt500,
+                                                color: grey5454,
+                                              ),
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                                textBaseline: TextBaseline.alphabetic,
+                                                children: [
+                                                  Flexible(
+                                                    child: SizedBox(
+                                                      width: 125, // Adjust width as needed
+                                                      child: TextFormField(
+                                                        keyboardType: const TextInputType.numberWithOptions(decimal: true,),
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 20,
+                                                          color: black1111,
+                                                          fontWeight: FontWeight.w600,
+                                                        ),
+                                                        decoration: InputDecoration(
+                                                          isDense: true,
+                                                          contentPadding: EdgeInsets.zero,
+                                                          border: InputBorder.none,
+                                                          hintText: "Enter amount",
+                                                          hintStyle: GoogleFonts.poppins(
+                                                            fontSize: 14,
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                          suffixText: " | ",
+                                                          suffixStyle: GoogleFonts.poppins(
+                                                            fontSize: 20,
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                        textAlign: TextAlign.center,
+                                                        // Add controller and validators as needed
+                                                        // controller: amountController,
+                                                        // validator: (value) {...},
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    "AED",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 13,
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        width: 16,
+                                      ),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 15),
+                                          decoration: BoxDecoration(
+                                              borderRadius:
+                                              BorderRadius.circular(9),
+                                              color: orangeFFDFBC,
+                                              border:
+                                              Border.all(color: orangeF67F00)),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                            children: [
+                                              Text_Widget(
+                                                text: "Pending Amount",
+                                                fontSize: 14,
+                                                fontweight: wt500,
+                                                color: grey5454,
+                                              ),
+                                              RichText(
+                                                text: TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: "360 ",
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 20,
+                                                        color: black1111,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: "AED",
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 13,
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: height / 40,
+                                  ),
+                                  Container(
+                                    width: double.infinity,
+                                    padding:
                                     const EdgeInsets.symmetric(vertical: 15),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(42),
-                                  color: blue2C3F,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Submit",
-                                      fontSize: 16,
-                                      fontweight: wt500,
-                                      color: whiteFFFF,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(42),
+                                      color: blue2C3F,
                                     ),
-                                  ],
-                                ),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Submit",
+                                          fontSize: 16,
+                                          fontweight: wt500,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    height: height / 40,
+                                  ),
+                                  // InkWell(
+                                  //   onTap: () {
+                                  //     callNext(CouponDetailsForCashier(), context);
+                                  //   },
+                                  //   child: Container(
+                                  //     width: double.infinity,
+                                  //     padding:
+                                  //         const EdgeInsets.symmetric(vertical: 15),
+                                  //     decoration: BoxDecoration(
+                                  //         borderRadius: BorderRadius.circular(42),
+                                  //         color: blueDBF3,
+                                  //         border: Border.all(color: blue2C3F)),
+                                  //     child: Column(
+                                  //       mainAxisAlignment: MainAxisAlignment.center,
+                                  //       children: [
+                                  //         Text_Widget(
+                                  //           text: "Coupen Details",
+                                  //           fontSize: 16,
+                                  //           fontweight: wt500,
+                                  //           color: blue2C3F,
+                                  //         ),
+                                  //       ],
+                                  //     ),
+                                  //   ),
+                                  // ),
+                                ],
                               ),
-                              SizedBox(
-                                height: height / 40,
-                              ),
-                              // InkWell(
-                              //   onTap: () {
-                              //     callNext(CouponDetailsForCashier(), context);
-                              //   },
-                              //   child: Container(
-                              //     width: double.infinity,
-                              //     padding:
-                              //         const EdgeInsets.symmetric(vertical: 15),
-                              //     decoration: BoxDecoration(
-                              //         borderRadius: BorderRadius.circular(42),
-                              //         color: blueDBF3,
-                              //         border: Border.all(color: blue2C3F)),
-                              //     child: Column(
-                              //       mainAxisAlignment: MainAxisAlignment.center,
-                              //       children: [
-                              //         Text_Widget(
-                              //           text: "Coupen Details",
-                              //           fontSize: 16,
-                              //           fontweight: wt500,
-                              //           color: blue2C3F,
-                              //         ),
-                              //       ],
-                              //     ),
-                              //   ),
-                              // ),
                             ],
                           ),
-                        ),
+                        )
                       ],
                     ),
+                    
                   ],
                 ),
               ),
