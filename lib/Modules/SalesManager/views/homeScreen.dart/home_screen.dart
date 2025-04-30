@@ -552,10 +552,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           builder: (context2,sPro,child) {
                             return InkWell(
                               onTap: () {
-
-                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
                                 value. setRouteForAssignedToMeCategory("Pending");
                                 sPro.getPhoneOrderAssignedFromCustomerCare();
+
+                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+
                                 // salesManagerProvider.fetchShiftLocationRequests();
                               },
                               child: Container(
