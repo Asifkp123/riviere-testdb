@@ -4671,6 +4671,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     return stockTransfers;
   }
 
+  
   Future<List<StockTransferClass>> fetchStockTransferDriver(String routeNumber) async {
     List<StockTransferClass> stockTransfers = [];
     try {
@@ -5695,4 +5696,47 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     // notifyIsExpandingList(false);
     notifyListeners();
   }
+
+  /// Change day or Route Function..........
+
+  final List<String> routess = [
+    'Route 108',
+    'Route 201',
+    'Route 305',
+    'Route 417',
+    'Route 523'
+  ];
+
+  // List of available days
+  final List<String> days = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday'
+  ];
+  bool _isRouteTab = true;
+  String _selectedRouteForChange = 'Route 108';
+  String _selectedDay = 'Monday';
+
+  String get selectedRouteForChange => _selectedRouteForChange;
+  String get selectedDay => _selectedDay;
+  bool get isRouteTab => _isRouteTab;
+
+
+  void setRoute(String route) {
+    _selectedRouteForChange = route;
+    notifyListeners();
+  }
+
+  void setDay(String day) {
+    _selectedDay = day;
+    notifyListeners();
+  }
+  void setTab(bool isRoute) {
+    _isRouteTab = isRoute;
+    notifyListeners();
+  }
+
 }
