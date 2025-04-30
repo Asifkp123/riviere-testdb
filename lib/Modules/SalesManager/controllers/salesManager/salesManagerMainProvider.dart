@@ -3669,6 +3669,27 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     _changeroutes = newRoute;
     notifyListeners();
   }
+  Future<void> updateStaffDetailsWithRoute(String staffId) async {
+    try {
+      final selectedRoute = _changeroutes;
+
+      if (selectedRoute == "Select Route") {
+        print("Please select a valid route");
+        return;
+      }
+
+      // Assuming staffId is passed and is used to identify the document in staffdetails
+      await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .doc(staffId) // Assuming staffId is the document ID
+          .update({'STAFF_ROUTE': selectedRoute});
+
+      print("Route updated successfully for staff $staffId");
+    } catch (e) {
+      print("Error updating route in staffdetails: $e");
+    }
+  }
+
   Map<String, String> routeIdMap = {};
   Future<void> getRouteNumbersForChange(String addedRegion) async {
     try {
