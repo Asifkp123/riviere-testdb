@@ -19,8 +19,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../salesExecutiveScreen/vehicle_status.dart';
+import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 import 'Customer/CustomersSalesman_salesManager.dart';
 import 'VehicleStatus.dart';
@@ -54,8 +58,8 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phoneOrderProvider =
-        Provider.of<SalesmanProvider_SalesManager>(context);
+    final phoneOrderProvider = Provider.of<SalesmanProvider_SalesManager>(context);
+    final value = Provider.of<SalesManagerMainProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
@@ -350,7 +354,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 17),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(),
+                child: HorizontalCalendar(staffRegionId: '',),
               ),
               sizedBoxHT10,
               ProgressBarListWidget(
@@ -366,82 +370,146 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
               ),
 
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: EdgeInsets.only(left: 18),
-                    height: height / 13,
-                    width: width / 2.3,
-                    decoration: BoxDecoration(
-                        color: blueEEF8,
-                        borderRadius: BorderRadius.circular(13)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Image.asset(
-                          "assets/icons/ServiceAgreementIcon.png",
-                          color: blue8ED0,
-                        ),
-                        sizedBoxWT10,
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: "8",
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ),
-                            Text_Widget(
-                              text: "Service Agreements",
-                              fontSize: font10,
-                              fontweight: wt500,
-                              color: grey5454,
-                            )
-                          ],
-                        )
-                      ],
-                    ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     Container(
+              //       padding: EdgeInsets.only(left: 18),
+              //       height: height / 13,
+              //       width: width / 2.3,
+              //       decoration: BoxDecoration(
+              //           color: blueEEF8,
+              //           borderRadius: BorderRadius.circular(13)),
+              //       child: Row(
+              //         mainAxisAlignment: MainAxisAlignment.start,
+              //         children: [
+              //           Image.asset(
+              //             "assets/icons/ServiceAgreementIcon.png",
+              //             color: blue8ED0,
+              //           ),
+              //           sizedBoxWT10,
+              //           Column(
+              //             mainAxisAlignment: MainAxisAlignment.center,
+              //             crossAxisAlignment: CrossAxisAlignment.start,
+              //             children: [
+              //               Text_Widget(
+              //                 text: "8",
+              //                 fontSize: font16,
+              //                 fontweight: wt600,
+              //                 color: black1111,
+              //               ),
+              //               Text_Widget(
+              //                 text: "Service Agreements",
+              //                 fontSize: font10,
+              //                 fontweight: wt500,
+              //                 color: grey5454,
+              //               )
+              //             ],
+              //           )
+              //         ],
+              //       ),
+              //     ),
+              //     Container(
+              //       padding: EdgeInsets.only(left: 18),
+              //       height: height / 13,
+              //       width: width / 2.3,
+              //       decoration: BoxDecoration(
+              //           color: blueEEF8,
+              //           borderRadius: BorderRadius.circular(13)),
+              //       child: Row(
+              //         mainAxisAlignment: MainAxisAlignment.start,
+              //         children: [
+              //           Image.asset(
+              //             "assets/icons/LostAdjustments.png",
+              //             scale: 3,
+              //           ),
+              //           sizedBoxWT10,
+              //           Column(
+              //             mainAxisAlignment: MainAxisAlignment.center,
+              //             crossAxisAlignment: CrossAxisAlignment.start,
+              //             children: [
+              //               Text_Widget(
+              //                 text: "1",
+              //                 fontSize: font16,
+              //                 fontweight: wt600,
+              //                 color: black1111,
+              //               ),
+              //               Text_Widget(
+              //                 text: "Lost Adjustments",
+              //                 fontSize: font10,
+              //                 fontweight: wt500,
+              //                 color: grey5454,
+              //               )
+              //             ],
+              //           )
+              //         ],
+              //       ),
+              //     )
+              //   ],
+              // ),
+              // Service Agreement ...
+
+              sizedBoxHT10,
+              InkWell(
+                onTap: () async{
+                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                  await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                      DateTime.now(),
+                      "",
+                      agreementType: "NEW",
+                    staffId: staffId,
+                  );
+                  callNext(ServiceAgreementScreenForSalesManager(route:"routeNumber",
+                    userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: staffId,), context);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  Container(
-                    padding: EdgeInsets.only(left: 18),
-                    height: height / 13,
-                    width: width / 2.3,
-                    decoration: BoxDecoration(
-                        color: blueEEF8,
-                        borderRadius: BorderRadius.circular(13)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Image.asset(
-                          "assets/icons/LostAdjustments.png",
-                          scale: 3,
-                        ),
-                        sizedBoxWT10,
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: "1",
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ),
-                            Text_Widget(
-                              text: "Lost Adjustments",
-                              fontSize: font10,
-                              fontweight: wt500,
-                              color: grey5454,
-                            )
-                          ],
-                        )
-                      ],
-                    ),
-                  )
-                ],
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        "assets/images/agreement.png",
+                        scale: 3.6,
+                      ),
+                      const SizedBox(width: 7),
+                      Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context1,value,child) {
+                            return Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                children: [
+                                  Text(
+                                    value.serviceAgreementsCount.toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Service Agreements",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
+                    ],
+                  ),
+                ),
               ),
               sizedBoxHT18,
               Container(
@@ -459,7 +527,10 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(VehicleSatusForSalesman_ForSalesManager(),
+                            callNext(VehicleStatus(
+                              addedByName: '',addedById: "staffId",
+                              addedByPhone: '',userRoute: '',regionId: "staffRegionId",
+                            ),
                                 context);
                           },
                           child: Container(
@@ -495,6 +566,8 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
+                            // print("fetching start........................................");
+                            value.loadCustomerForSalseMen(staffId,addedRegion);
                             callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                           },
                           child: Container(
@@ -528,39 +601,45 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                         width: 5,
                       ),
                       Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            callNext(
-                                SalesReportScreen(
-                                  showAppBar: true, userId: '', route: '', fromWhere: '',
-                                ),
-                                context);
-                          },
-                          child: Container(
-                              height: 50,
-                              // width: width / 7.5,
-                              // height: height / 16,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue8ED0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/salesReport_Icon.png",
-                                    scale: 2,
-                                    color: whiteFFFF,
-                                  ),
-                                  Text_Widget(
-                                    text: " Report",
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              )),
+                        child: Consumer<SaleReportScreenProvider>(
+                            builder: (context12,salesReportPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                salesReportPro.setSalesDashboardDateDefault();
+                                salesReportPro.fetchDashboardReportForSalesman(staffId,firstDate,endDate);
+                                salesReportPro.selectCategory('Dashboard');
+                                callNext(SalesReportScreen(userId: staffId, route: staffRoutes, fromWhere: 'SALES_MANAGER',), context);
+                              },
+                              child: Container(
+                                  height: 50,
+                                  // width: width / 7.5,
+                                  // height: height / 16,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 10),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: blue8ED0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/icons/salesReport_Icon.png",
+                                        scale: 2,
+                                        color: whiteFFFF,
+                                      ),
+                                      Text_Widget(
+                                        text: " Report",
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                        color: whiteFFFF,
+                                      )
+                                    ],
+                                  )),
+                            );
+                          }
                         ),
                       ),
                       SizedBox(
@@ -583,25 +662,25 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
               ),
               // sizedBoxHT28,
               sizedBoxHT18,
-        FutureBuilder<Widget>(
-          future: getContentForSelectedCategory(
-            phoneOrderProvider.selectedSalesMenCategory,
-            addedById,addedRegion,
-            context,
-          ),
-          builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            } else if (!snapshot.hasData) {
-              return Center(child: Text('No data available.'));
-            } else {
-              return snapshot.data!;  // Return the widget fetched asynchronously
-            }
-          },
-
-              ),
+        // FutureBuilder<Widget>(
+        //   future: getContentForSelectedCategory(
+        //     phoneOrderProvider.selectedSalesMenCategory,
+        //     addedById,addedRegion,
+        //     context,
+        //   ),
+        //   builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
+        //     if (snapshot.connectionState == ConnectionState.waiting) {
+        //       return Center(child: CircularProgressIndicator());
+        //     } else if (snapshot.hasError) {
+        //       return Center(child: Text('Error: ${snapshot.error}'));
+        //     } else if (!snapshot.hasData) {
+        //       return Center(child: Text('No data available.'));
+        //     } else {
+        //       return snapshot.data!;  // Return the widget fetched asynchronously
+        //     }
+        //   },
+        //
+        //       ),
               sizedBoxHT35,
             ],
           ),

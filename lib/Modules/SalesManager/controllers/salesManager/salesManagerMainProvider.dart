@@ -540,12 +540,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       salesExecutiveListAcitve.clear();
       salesMenList.clear();
-
-
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
+          // .where("STAFF_REGION", isEqualTo: "Dubai")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -3206,6 +3205,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     notifyListeners();
   }
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
+    print("ibgubgtbt  "+rote);
 
     totalCustomersCount=0;
     completedCustomersCount=0;
@@ -5718,7 +5718,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   ];
   bool _isRouteTab = true;
   String _selectedRouteForChange = 'Route 108';
-  String _selectedDay = 'Monday';
+  String _selectedDay = 'select day';
 
   String get selectedRouteForChange => _selectedRouteForChange;
   String get selectedDay => _selectedDay;
@@ -5738,5 +5738,89 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     _isRouteTab = isRoute;
     notifyListeners();
   }
+
+  String _forChangeRoute = "Select Route";
+  String get forChangeRoute => _forChangeRoute;
+
+  void forChangeRouteUpdate(String newRoute) {
+    _forChangeRoute = newRoute;
+    notifyListeners();
+  }
+// Add this function to your SalesManagerMainProvider class
+
+  Future<void> updateRouteOrDay({
+    required String buildingId,
+    required bool isRouteUpdate,
+    required String newValue,
+  }) async {
+    try {
+      final db = FirebaseFirestore.instance;
+
+      final buildingFieldToUpdate = isRouteUpdate ? 'ROUTE' : 'DELIVERY_DAY';
+
+
+      final customerFieldToUpdate = isRouteUpdate ? 'ROUTE_NUMBER' : 'DELIVERY_DAY';
+
+      print('Updating ${isRouteUpdate ? "route" : "day"} to: $newValue');
+      print('Building field: $buildingFieldToUpdate');
+      print('Customer field: $customerFieldToUpdate');
+
+      await db.collection('BUILDINGS').doc(buildingId).update({
+        buildingFieldToUpdate: newValue,
+      });
+
+      final customersQuery = await db.collection('CUSTOMERS')
+          .where('BUILDING_ID', isEqualTo: buildingId)
+          .get();
+
+
+      final batch = db.batch();
+      for (var doc in customersQuery.docs) {
+        batch.update(doc.reference, {customerFieldToUpdate: newValue});
+      }
+
+      await batch.commit();
+
+    } catch (e) {
+      print('Error updating route or day: $e');
+      rethrow;
+    } finally {
+
+    }
+  }
+
+  List<CustomerModel> salesmenCustomerList = [];
+
+  Future<void> fetchCustomersSalseMen(String staffId, String regionId) async {
+    try {
+
+      salesmenCustomerList.clear();
+
+      final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
+      QuerySnapshot querySnapshot;
+
+      querySnapshot = await customersRef
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .get();
+
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        CustomerModel customer = CustomerModel.fromJson(data);
+        salesmenCustomerList.add(customer);
+      }
+
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching customers: $error");
+    }
+  }
+
+  Future<void> loadCustomerForSalseMen(String staffId, String regionId) async {
+    return fetchCustomersSalseMen(staffId, regionId);
+  }
+
+
+
 
 }

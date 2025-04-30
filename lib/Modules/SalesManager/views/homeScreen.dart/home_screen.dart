@@ -67,7 +67,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const HorizontalCalendar(),
+                child:  HorizontalCalendar(staffRegionId: regionId,),
               ),
               const SizedBox(
                 height: 16,
@@ -552,10 +552,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           builder: (context2,sPro,child) {
                             return InkWell(
                               onTap: () {
-
-                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
                                 value. setRouteForAssignedToMeCategory("Pending");
                                 sPro.getPhoneOrderAssignedFromCustomerCare();
+
+                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+
                                 // salesManagerProvider.fetchShiftLocationRequests();
                               },
                               child: Container(
@@ -865,6 +866,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             salesManagerPro.fetchFOCData(addedRegion);
+                            print("region id "+addedRegion);
                             salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
                           },

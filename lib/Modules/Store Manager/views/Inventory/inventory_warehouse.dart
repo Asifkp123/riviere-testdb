@@ -252,7 +252,7 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
           ),
-          child: const HorizontalCalendar(),
+          child:  HorizontalCalendar(staffRegionId: '',),
         ),
         sizedBoxHT10,
         Row(
