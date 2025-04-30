@@ -49,13 +49,16 @@ class CustomersSalesman_salesManager extends StatelessWidget {
       body: Consumer<SalesManagerMainProvider>(
         builder: (context, customerProvider, child) {
           // Get the right list based on search status and user type
-          final customerList = isSalesExecutive
-              ? (customerProvider.isSearching
-              ? customerProvider.filteredCustomerListForExecutive
-              : customerProvider.salesmenCustomerList)
-              : (customerProvider.isSearching
-              ? customerProvider.filteredCustomerListForSalesMen
-              : customerProvider.customerListForSalesMen);
+          // final customerList = isSalesExecutive
+          //     ? (customerProvider.isSearching
+          //     ? customerProvider.filteredCustomerListForExecutive
+          //     : customerProvider.salesmenCustomerList)
+          //     : (customerProvider.isSearching
+          //     ? customerProvider.filteredCustomerListForSalesMen
+          //     : customerProvider.customerListForSalesMen);
+
+  final customerList = customerProvider.salesmenCustomerList;
+
 
           return SingleChildScrollView(
             child: Column(

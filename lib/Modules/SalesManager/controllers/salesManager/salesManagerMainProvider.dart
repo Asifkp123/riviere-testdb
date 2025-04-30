@@ -543,8 +543,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
-          // .where("STAFF_REGION", isEqualTo: region)
-          .where("STAFF_REGION", isEqualTo: "Dubai")
+          .where("STAFF_REGION", isEqualTo: region)
+          // .where("STAFF_REGION", isEqualTo: "Dubai")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -5749,58 +5749,42 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   Future<void> updateRouteOrDay({
     required String buildingId,
-    required bool isRouteUpdate, // true = route update, false = day update
+    required bool isRouteUpdate,
     required String newValue,
   }) async {
     try {
-      // Show loading indicator if needed
-      // setLoading(true);
-
       final db = FirebaseFirestore.instance;
 
-      // Determine which field to update based on isRouteUpdate flag
-      // BUILDING collection: Use 'ROUTE' for route updates and 'DELIVERY_DAY' for day updates
       final buildingFieldToUpdate = isRouteUpdate ? 'ROUTE' : 'DELIVERY_DAY';
 
-      // CUSTOMERS collection: Use 'ROUTE_NUMBER' for route updates and 'DELIVERY_DAY' for day updates
+
       final customerFieldToUpdate = isRouteUpdate ? 'ROUTE_NUMBER' : 'DELIVERY_DAY';
 
       print('Updating ${isRouteUpdate ? "route" : "day"} to: $newValue');
       print('Building field: $buildingFieldToUpdate');
       print('Customer field: $customerFieldToUpdate');
 
-      // Update the building document in Firestore
       await db.collection('BUILDINGS').doc(buildingId).update({
         buildingFieldToUpdate: newValue,
       });
 
-      // Also update the CUSTOMERS collection with the same building ID
-      // First get all customers in this building
       final customersQuery = await db.collection('CUSTOMERS')
           .where('BUILDING_ID', isEqualTo: buildingId)
           .get();
 
-      // Update each customer document with the correct field
+
       final batch = db.batch();
       for (var doc in customersQuery.docs) {
         batch.update(doc.reference, {customerFieldToUpdate: newValue});
       }
 
-      // Commit the batch
       await batch.commit();
-
-      // Optionally refresh building data after update
-      // await fetchBuildingData();
-
-      // Success notification can be handled by the UI
 
     } catch (e) {
       print('Error updating route or day: $e');
-      // Handle error (can be passed back to UI if needed)
       rethrow;
     } finally {
-      // Hide loading indicator if needed
-      // setLoading(false);
+
     }
   }
 
@@ -5808,7 +5792,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   Future<void> fetchCustomersSalseMen(String staffId, String regionId) async {
     try {
-      // Clear the existing list before fetching new data
+
       salesmenCustomerList.clear();
 
       final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
@@ -5818,13 +5802,12 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .get();
 
+
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         CustomerModel customer = CustomerModel.fromJson(data);
         salesmenCustomerList.add(customer);
       }
-
-      // print("Loaded ${salesmenCustomerList.length} customers for staffId: $staffId");
 
       notifyListeners();
     } catch (error) {
@@ -5833,13 +5816,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   }
 
   Future<void> loadCustomerForSalseMen(String staffId, String regionId) async {
-
-    bool dataExists = salesmenCustomerList.isNotEmpty;
-
-    if (!dataExists) {
-      return fetchCustomersSalseMen(staffId, regionId);
-    }
-    return Future.value();
+    return fetchCustomersSalseMen(staffId, regionId);
   }
+
+
+
 
 }
