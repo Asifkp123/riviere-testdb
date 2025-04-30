@@ -15,7 +15,7 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  String addedRegion;
+String addedRegion;
    completedSalesmenList_salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
@@ -86,7 +86,7 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
                 callNext(PhoneOrdersScreen(userName: addedByName,
                   userId: addedById,
                   userPhone: addedByPhone,
-                  userDesignation: 'SALESMAN',route: addedRegion,from:'Salesman'), context);
+                  userDesignation: 'SALESMAN',route: addedRegion,from:'Salesman',whereFrom: '',), context);
               },
               child: Stack(
                 children: [

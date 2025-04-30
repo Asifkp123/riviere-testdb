@@ -1883,29 +1883,41 @@ class SalesManagerMainProvider with ChangeNotifier {
           dateTime = (map[dateTimeString] as Timestamp).toDate();
         }
 
-        saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
-            map["PHONE_ORDER_ID"]??"",
-            map["CUSTOMER_ID"]??"",
-            map["CUSTOMER_NAME"]??"",
-            map["CUSTOMER_CATEGORY"]??"",
-            map["CUSTOMER_PHONE"]??"",
-            map["PHONE_ORDER_STATUS"]??"",
-            map["REGION"]??"",
-            map["REGION_ID"]??"",
-            map["BUILDING_NAME"]??"",
-            map["BUILDING_NUMBER"]??"",
-            map["BUILDING_ID"]??"",
-            map["ROOM_NUMBER"]??"",
-            map["ROUTE_NUMBER"]??"",
-            map["FLOOR"]??"",
-            map["DELIVERY_TIME"]??"",
-            map["CUSTOMER_STATUS"]??"",
-            map["DND_STATUS"]??"",
-            orderDate,
-            map['FIVE_GALLON_BOTTLE']??0,
-            map["CUSTOMER_PRICE"]??0,
-            map["REASON"]??'',
-            map["CANCELLATION_TYPE"]??'',dateTime
+
+            saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
+              map["PHONE_ORDER_ID"] ?? "",
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["PHONE_ORDER_STATUS"] ?? "",
+              map["REGION"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["ROUTE_NUMBER"] ?? "",
+              map["FLOOR"] ?? "",
+              map["DELIVERY_TIME"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              map["DND_STATUS"] ?? "",
+              orderDate,
+              map['FIVE_GALLON_BOTTLE'] ?? 0,
+              (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+              map["REASON"] ?? '',
+              map["CANCELLATION_TYPE"] ?? '',
+              dateTime,
+              map["WHATSAPP"] ?? '',            // assuming you store this key
+              map["LOCATION"] ?? '',
+              map["BUILDING_STREET"] ?? '',     // correctly mapped street
+              map["EMAIL"] ?? '',
+              map["MAIN_ROAD"] ?? '',
+              map["ADDED_BY"] ?? '',
+              map["LATITUDE"]?.toString() ?? '',
+              map["LONGITUDE"]?.toString() ?? '',
+
+
         ));
       }
       filterSaleManagerPhoneOrdersList=saleManagerPhoneOrdersList;
@@ -1996,30 +2008,40 @@ class SalesManagerMainProvider with ChangeNotifier {
           dateTime = (map[dateTimeString] as Timestamp).toDate();
         }
 
-        saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
-            map["PHONE_ORDER_ID"] ?? "",
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["PHONE_ORDER_STATUS"] ?? "",
-            map["REGION"] ?? "",
-            map["REGION_ID"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_ID"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["FLOOR"] ?? "",
-            map["DELIVERY_TIME"] ?? "",
-            map["CUSTOMER_STATUS"] ?? "",
-            map["DND_STATUS"] ?? "",
-            orderDate,
-            map['FIVE_GALLON_BOTTLE'] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0,
-            map["REASON"] ?? '',
-            map["CANCELLATION_TYPE"] ?? '',
-            dateTime
+
+            saleManagerPhoneOrdersList.add(SalesManagerPhoneOrderModel(
+              map["PHONE_ORDER_ID"] ?? "",
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["PHONE_ORDER_STATUS"] ?? "",
+              map["REGION"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["ROUTE_NUMBER"] ?? "",
+              map["FLOOR"] ?? "",
+              map["DELIVERY_TIME"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              map["DND_STATUS"] ?? "",
+              orderDate,
+              map['FIVE_GALLON_BOTTLE'] ?? 0,
+              (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+              map["REASON"] ?? '',
+              map["CANCELLATION_TYPE"] ?? '',
+              dateTime,
+              map["WHATSAPP"] ?? '',            // assuming you store this key
+              map["LOCATION"] ?? '',
+              map["BUILDING_STREET"] ?? '',     // correctly mapped street
+              map["EMAIL"] ?? '',
+              map["MAIN_ROAD"] ?? '',
+              map["ADDED_BY"] ?? '',
+              map["LATITUDE"]?.toString() ?? '',
+              map["LONGITUDE"]?.toString() ?? '',
+
         ));
       }
 

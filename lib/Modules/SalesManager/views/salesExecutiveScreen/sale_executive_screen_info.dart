@@ -623,11 +623,11 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) => PhoneOrdersScreen(
-                                            route: staffRoutes,
+                                            route: staffRegion,
                                             userId: staffId,
                                             userName: staffName,
                                             userDesignation: '',
-                                            userPhone: staffPhoneNumber,from: '',
+                                            userPhone: staffPhoneNumber,from: '',whereFrom: 'info',
                                           ),
                                         ),
                                       );

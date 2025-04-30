@@ -587,7 +587,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       MaterialPageRoute(
                                         builder: (context) =>
                                             PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
-                                                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole
+                                                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
                                             ),
                                       ));
                                 },
@@ -663,29 +663,43 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       label: "Stock\nTransfer",
                                       ),
 
-                                      _buildIconColumn(
-                                      iconWidget: Stack(
-                                      alignment: Alignment.topRight,
-                                      children: [
-                                      Center(child: Icon(Icons.phone, color: Colors.white)),
-                                      Positioned(
-                                      right: 2,
-                                      top: -2,
-                                      child: Container(
-                                      padding: EdgeInsets.all(3),
-                                      decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                      ),
-                                      child: Text(
-                                      '3',
-                                      style: TextStyle(color: Colors.white, fontSize: 8),
-                                      ),
-                                      ),
-                                      ),
-                                      ],
-                                      ),
-                                      label: "Phone\nOrders",
+                                      InkWell(
+                                        onTap:(){
+                print(executive!.staffJobRole+"fffffff");
+                Navigator.push(
+                context,
+                MaterialPageRoute(
+                builder: (context) =>
+                PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
+                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
+                ),
+                ));
+                },
+                                        child: _buildIconColumn(
+
+                                        iconWidget: Stack(
+                                        alignment: Alignment.topRight,
+                                        children: [
+                                        Center(child: Icon(Icons.phone, color: Colors.white)),
+                                        Positioned(
+                                        right: 2,
+                                        top: -2,
+                                        child: Container(
+                                        padding: EdgeInsets.all(3),
+                                        decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                        ),
+                                        child: Text(
+                                        '3',
+                                        style: TextStyle(color: Colors.white, fontSize: 8),
+                                        ),
+                                        ),
+                                        ),
+                                        ],
+                                        ),
+                                        label: "Phone\nOrders",
+                                        ),
                                       ),
 
                                       _buildIconColumn(
@@ -1111,25 +1125,33 @@ class SaleExecutiveForRoute extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category, BuildContext context) {
-    final salesmanager = Provider.of<SalesManagerMainProvider>(context, listen: false);
-
     switch (category) {
       case "Enquiries":
-        salesmanager.getDriverEnquiry(executive!.staffId,'SAVED',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'SAVED', executive!.staffRegion);
+        });
         return enquiriesTabView();
 
       case "Sales":
-        salesmanager.getDriverEnquiry(executive!.staffId,'SALE',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'SALE', executive!.staffRegion);
+        });
         return salesTabView();
 
       case "Follow-Up":
-        salesmanager.getDriverEnquiry(executive!.staffId,'FOLLOW_UP',executive!.staffRegion,);
+        Future.microtask(() {
+          Provider.of<SalesManagerMainProvider>(context, listen: false)
+              .getDriverEnquiry(executive!.staffId, 'FOLLOW_UP', executive!.staffRegion);
+        });
         return followUpTabView();
 
       default:
         return enquiriesTabView();
     }
   }
+
 
 
   Widget enquiriesTabView() {
