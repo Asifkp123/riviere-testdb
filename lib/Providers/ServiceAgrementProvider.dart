@@ -1,0 +1,768 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../Modules/Admin(web)/models/adminModels.dart';
+import '../Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import '../Modules/Customer Care (Web)/modalClass/modals.dart';
+
+class ServiceAgreementProvider with ChangeNotifier {
+  ServiceAgreementProvider() {
+    getRegionsForAdmin();
+
+    _generateDateRangesForCurrentMonth();
+  }
+
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+  // Filter variables
+  DateTime? fromDate;
+  DateTime? toDate;
+  String? selectedWeek;
+  String? selectedActivityMonth;
+
+  // Date range for week/month filters
+  DateTime? weekStart;
+  DateTime? weekEnd;
+  DateTime? monthStart;
+  DateTime? monthEnd;
+
+
+  String? selectedMonth;
+  String? selectedRegion;
+  String? selectedRoute;
+  int activityPageSize = 6;
+
+  int pendingTaskPageSize = 10;
+
+  DocumentSnapshot? pendingTaskLastDocument;
+  List<List<DocumentSnapshot>>pendingTaskPages = [];
+  int pendingTaskCurrentPageIndex = -1;
+  bool isLoadingFetchpendingTask = false;
+  int pendingTaskDocCount = 0;
+  List<ServiceAgreementModel>pendingTaskList = [];
+  List<ServiceAgreementModel> filterpendingTaskList = [];
+
+  List<ServiceAgreementModel> filterActivityList = [];
+
+  TextEditingController activitySearchController = TextEditingController();
+  TextEditingController pendingSearchController = TextEditingController();
+
+
+  List<RegionModel> activityRegionList = [];
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(
+      null);
+  ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(
+      null);
+
+  ValueNotifier<String?> selectedActivityComplaint =
+  ValueNotifier<String?>(null);
+
+  String? selectedActivityRegionn;
+  String? selectedActivityRoutee;
+  String? selectedActivityComplaintt;
+
+
+  ValueNotifier<String?> SelectedNewStatus =
+  ValueNotifier<String?>("Select Status");
+
+  void setFromDate(DateTime? date) {
+    fromDate = date;
+    notifyListeners();
+  }
+
+  void setToDate(DateTime? date) {
+    toDate = date;
+    notifyListeners();
+  }
+
+  int currentPage = 1;
+  int totalPages = 10;
+
+  void previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      notifyListeners();
+    }
+  }
+
+  void nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> selectCusFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setFromDate(picked);
+    }
+  }
+
+  Future<void> selectCusToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setToDate(picked);
+    }
+  }
+
+  void selectCusWeekDate(String option) {
+    print(option);
+    selectedWeek = option;
+    if (selectedWeek != "Select Week") {
+      List<String> dates = selectedWeek!.split(" To ");
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+      fromDate = dateFormat.parse(dates[0]);
+      DateTime parsedEndDate = dateFormat.parse(dates[1]);
+      toDate = DateTime(
+        parsedEndDate.year,
+        parsedEndDate.month,
+        parsedEndDate.day,
+        23,
+        59,
+        59,
+      );
+    } else {
+      fromDate = null;
+      toDate = null;
+    }
+    print(fromDate);
+    print(toDate);
+    print("wifhwfweuwe");
+    notifyListeners();
+    // fetchInitialCustomerReports();
+  }
+
+  List<String> dateRanges = [];
+  String? _selectedDateRange;
+
+  void weekClear() {
+    selectedMonth = "Select Month";
+
+    notifyListeners();
+  }
+
+  void monthClear() {
+    selectedWeek = "Select Week";
+
+    notifyListeners();
+  }
+
+  void selectMonth(String month) {
+    selectedMonth = month;
+    if (selectedMonth == "Select Month") {
+      fromDate = null;
+      toDate = null;
+    } else {
+      int monthIndex = _getMonthIndex(month);
+      fromDate = DateTime(DateTime
+          .now()
+          .year, monthIndex, 1);
+      toDate = DateTime(DateTime
+          .now()
+          .year, monthIndex + 1, 0);
+    }
+
+
+    notifyListeners();
+  }
+
+  int _getMonthIndex(String month) {
+    List<String> months = [
+      // "Select Month",
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months.indexOf(month) + 1;
+  }
+
+  List<RegionModel> regionModelList = [];
+
+  Future<void> getRegionsForAdmin() async {
+    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
+            (value) {
+          if (value.docs.isNotEmpty) {
+            regionModelList.clear();
+            for (var element in value.docs) {
+              Map<String, dynamic> reg = element.data();
+              regionModelList.add(
+                  RegionModel(
+                      element.id, reg["REGION_NAME"].toString() ?? "", false));
+            }
+          }
+        });
+  }
+
+  /// Fetch routes based on the selected region
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedPendingTaskRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  void fetchInitalPendingTasks(String type) {
+    // Set some initial filter values
+
+
+    // Apply the filter and fetch data
+    applyInitialPendingFilter(type);
+  }
+
+  // Future<void> applyInitialPendingFilter(String callType) async {
+  //   print("callType: $callType");
+  //   print("fromDate: $fromDate");
+  //   print("toDate: $toDate");
+  //   print("selectedRegion: $selectedRegion");
+  //   print("selectedRoute: $selectedRoute");
+  //   final prefs = await SharedPreferences.getInstance();
+  //
+  //   String userID = prefs.getString('id') ?? 'Unknown';
+  //
+  //   print("Applying initial pending filter for call type: $callType");
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Base query for the collection
+  //     var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE", isEqualTo: callType);
+  //     // Extra filter if it's a callback
+  //     if (callType == "CALL_BACK") {
+  //       collectionRef = collectionRef.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+  //     }
+  //
+  //     // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+  //     if (pendingSearchController.text.isNotEmpty) {
+  //       collectionRef = collectionRef.where("SEARCHABLE_FIELD", arrayContainsAny: [
+  //         pendingSearchController.text
+  //       ]);
+  //     }
+  //
+  //     // Apply date range filters if they exist
+  //     if (fromDate != null) {
+  //       collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+  //     }
+  //     if (toDate != null) {
+  //       // Ensure toDate includes the full day by setting it to 23:59:59
+  //       DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+  //       collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+  //     }
+  //
+  //     // Apply region filter if set
+  //     if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+  //       collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+  //     }
+  //
+  //     // Apply route filter if set
+  //     if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
+  //       collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+  //     }
+  //
+  //     // Final query with ordering and pagination
+  //     var query = collectionRef
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     // Get the total count of documents matching the filter
+  //     final countQuery = collectionRef.count();
+  //     final snapshot = await countQuery.get();
+  //     pendingTaskDocCount = snapshot.count!;
+  //     print("Total documents found with filters: $pendingTaskDocCount");
+  //     notifyListeners();
+  //
+  //     // Execute the query
+  //     final value1 = await query.get();
+  //     if (value1.docs.isNotEmpty) {
+  //       print("Fetched ${value1.docs.length} documents with applied filters");
+  //       pendingTaskPages.clear();
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       pendingTaskPages = [value1.docs];
+  //       pendingTaskCurrentPageIndex = 1;
+  //       pendingTaskLastDocument = value1.docs.last;
+  //       processFetchedActivities(value1.docs);
+  //     } else {
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       print("No documents found with the applied filters for CALL_TYPE: $callType");
+  //     }
+  //   } catch (e) {
+  //     print("Unable to fetch the activities with filters: $e");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void> applyInitialPendingFilter(String callType) async {
+    print("callType: $callType");
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    print("User ID: $userID");
+    print("fromDate: $fromDate");
+    print("toDate: $toDate");
+    print("selectedRegion: ${selectedPendingTaskRegion.value}");
+    print("selectedRoute: ${selectedPendingTaskRoute.value}");
+    print("searchText: ${pendingSearchController.text}");
+
+    print("Applying initial pending filter for call type: $callType");
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      // Base query
+      var query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
+
+      // Apply search filter
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
+
+      // Apply date range filters
+      if (fromDate != null) {
+        query = query.where("ADDED_DATE", isGreaterThanOrEqualTo: fromDate);
+        print("Applied fromDate filter: $fromDate");
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(
+            toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("ADDED_DATE", isLessThanOrEqualTo: endOfDay);
+        print("Applied toDate filter: $endOfDay");
+      }
+
+      // Apply region filter
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query =
+            query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      }
+
+      // Apply route filter
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+        print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      }
+
+      // Get total count of matching documents
+      final countQuery = query.count();
+      final countSnapshot = await countQuery.get();
+      int totalDocs = countSnapshot.count ?? 0;
+      print("Total documents found: $totalDocs");
+
+      // Final query with ordering and pagination
+      query = query.orderBy("ADDED_DATE", descending: true).limit(
+          pendingTaskPageSize);
+
+      // Execute query
+      final value = await query.get();
+      List<QueryDocumentSnapshot> matchedDocs = value.docs;
+      print("Fetched ${matchedDocs.length} documents with applied filters");
+
+      if (matchedDocs.isNotEmpty) {
+        pendingTaskPages.clear();
+        pendingTaskList.clear();
+        filterpendingTaskList.clear();
+        pendingTaskPages = [matchedDocs];
+        pendingTaskCurrentPageIndex = 1;
+        pendingTaskLastDocument = matchedDocs.last;
+        pendingTaskDocCount = totalDocs;
+        processFetchedActivities(matchedDocs);
+      } else {
+        pendingTaskList.clear();
+        filterpendingTaskList.clear();
+        print(
+            "No documents found with the applied filters for CALL_TYPE: $callType");
+      }
+    } catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+      pendingTaskList.clear();
+      filterpendingTaskList.clear();
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+    if (pageIndex < 0 ||
+        pageIndex >=
+            (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      return;
+    }
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    if (pageIndex < pendingTaskPages.length) {
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+      return;
+    }
+
+    for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
+      await fetchNextActivity(callType);
+    }
+
+    if (pageIndex < pendingTaskPages.length) {
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+    }
+    isLoadingFetchpendingTask = false;
+    notifyListeners();
+  }
+
+
+  // Future<void> fetchNextActivity(String callType) async {
+  //   print("Next activity fetch started");
+  //   print(pendingTaskDocCount);
+  //   print(pendingTaskPageSize);
+  //
+  //   // Check if we've reached the total number of pages
+  //   int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+  //   if (pendingTaskCurrentPageIndex >= totalPages) {
+  //     print("Reached end of pages");
+  //     return;
+  //   }
+  //
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Use startAfterDocument to ensure we get the next set of documents
+  //     dynamic query = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE", isEqualTo: callType)
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .startAfterDocument(pendingTaskLastDocument!)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     final value1 = await query.get();
+  //
+  //     if (value1.docs.isNotEmpty) {
+  //       // Clear the existing activity list instead of appending
+  //       // activityList.clear();
+  //       // filterActivityList.clear();
+  //
+  //       // Add the new page of documents to activityPages
+  //       pendingTaskPages.add(value1.docs);
+  //
+  //       // Update the last document for subsequent pagination
+  //       pendingTaskLastDocument = value1.docs.last;
+  //
+  //       // Increment current page index
+  //       pendingTaskCurrentPageIndex++;
+  //
+  //       // Process the new documents, replacing the existing data
+  //       processFetchedActivities(value1.docs);
+  //
+  //       print("Fetched ${value1.docs.length} documents for page $pendingTaskCurrentPageIndex");
+  //     } else {
+  //       print("No more documents to load");
+  //     }
+  //   } catch (error) {
+  //     print("Failed to fetch next activity: $error");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void> fetchNextActivity(String callType) async {
+    print("Next activity fetch started");
+    print("pendingTaskDocCount: $pendingTaskDocCount");
+    print("pendingTaskPageSize: $pendingTaskPageSize");
+
+    int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    print(
+        "Total pages: $totalPages, Current page: $pendingTaskCurrentPageIndex");
+    if (pendingTaskCurrentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      return;
+    }
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("User ID: $userID");
+
+      var query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
+
+      if (fromDate != null) {
+        query = query.where("ADDED_DATE", isGreaterThanOrEqualTo: fromDate);
+        print("Applied fromDate filter: $fromDate");
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(
+            toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("ADDED_DATE", isLessThanOrEqualTo: endOfDay);
+        print("Applied toDate filter: $endOfDay");
+      }
+
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query =
+            query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      }
+
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      }
+
+      query = query
+          .orderBy("ADDED_DATE", descending: true)
+          .startAfterDocument(pendingTaskLastDocument!)
+          .limit(pendingTaskPageSize);
+
+      final value = await query.get();
+      List<QueryDocumentSnapshot> matchedDocs = value.docs;
+      print("Fetched ${matchedDocs.length} documents");
+
+      if (matchedDocs.isNotEmpty) {
+        pendingTaskPages.add(matchedDocs);
+        pendingTaskLastDocument = matchedDocs.last;
+        pendingTaskCurrentPageIndex++;
+        processFetchedActivities(matchedDocs);
+        print("Fetched ${matchedDocs
+            .length} documents for page $pendingTaskCurrentPageIndex");
+      } else {
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next activity: $error");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  void fetchPreviousActivity() {
+    print("Previous activity");
+
+    // Ensure we don't go below the first page
+    if (pendingTaskCurrentPageIndex <= 1) return;
+
+    // Decrement page index
+    pendingTaskCurrentPageIndex--;
+
+    // Clear existing list
+    pendingTaskList.clear();
+    filterpendingTaskList.clear();
+
+    // If we have the page in our loaded pages, use it
+    if (pendingTaskPages.isNotEmpty &&
+        pendingTaskCurrentPageIndex - 1 < pendingTaskPages.length) {
+      // Update last document to the last document of the previous page
+      pendingTaskLastDocument =
+          pendingTaskPages[pendingTaskCurrentPageIndex - 1].last;
+
+      // Process the documents for this page, replacing existing data
+      processFetchedActivities(
+          pendingTaskPages[pendingTaskCurrentPageIndex - 1]);
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
+    pendingTaskList.clear();
+    filterpendingTaskList.clear();
+
+    int startSerialNumber = (pendingTaskCurrentPageIndex - 1) *
+        pendingTaskPageSize + 1;
+
+    // You can build the list directly from docs here
+    for (int i = 0; i < docs.length; i++) {
+      var doc = docs[i];
+      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+      String createdAt = "-";
+      if (map["ADDED_DATE"] != null && map["ADDED_DATE"] is Timestamp) {
+        createdAt = (map["ADDED_DATE"] as Timestamp).toDate().toString();
+      }
+
+      DateTime createdAtDateTime = DateTime.now();
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+      }
+
+      // Build model directly from doc
+      Map<String, dynamic> fiveGallonBottleData = {};
+      if (map["FIVE_GALLON_BOTTLE"] is Map) {
+        final bottleData = map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>;
+        if (bottleData.containsKey("DEPOSIT")) {
+          fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+        }
+        if (bottleData.containsKey("FACILITY")) {
+          fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+        }
+        if (bottleData.containsKey("TOTAL_PRICE")) {
+          fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+        }
+        if (bottleData.containsKey("TOTAL_COUNT")) {
+          fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+        }
+      }
+
+      final model = ServiceAgreementModel(
+        agreementId: map["AGREEMENT_ID"] as String? ?? "",
+        agreementType: map["AGREEMENT_TYPE"] as String? ?? "",
+        customerId: map["CUSTOMER_ID"] as String? ?? "",
+        customerName: map["CUSTOMER_NAME"] as String? ?? "",
+        customerPhone: map["CUSTOMER_PHONE"] as String? ?? "",
+        customerType: map["CUSTOMER_CATEGORY"] as String? ?? "",
+        route: map["ROUTE_NUMBER"] as String? ?? "",
+        region: map["REGION"] as String? ?? "",
+        buildingName: map["BUILDING_NAME"] as String? ?? "",
+        buildingNumber: map["BUILDING_NUMBER"] as String? ?? "",
+        addedById: map["ADDED_BY_ID"] as String? ?? "",
+        addedByName: map["ADDED_BY_NAME"] as String? ?? "",
+        totalPrice: (map["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
+        addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
+        products: (map["PRODUCTS"] as Map<String, dynamic>?) ?? {},
+        fiveGallonBottle: fiveGallonBottleData,
+        dsrBottle: map["DSR_BOTTLES"] ?? 0,
+        requiredBottle: map["REQUIRED_BOTTLES"] ?? 0,
+      );
+
+      pendingTaskList.add(model);
+      filterpendingTaskList.add(model);
+    }
+
+    notifyListeners();
+  }
+
+
+  void resetPendingFilters() {
+    print("======= RESETTING FILTERS =======");
+
+    // Reset date filters
+    fromDate = null;
+    toDate = null;
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
+
+    // Reset region and route selections
+    selectedPendingTaskRegion.value = null;
+    selectedPendingTaskRoute.value = null;
+    routeList.clear();
+
+    // Clear search text
+    pendingSearchController.clear();
+
+    // Reset pagination
+    pendingTaskLastDocument = null;
+    pendingTaskPages.clear();
+    pendingTaskCurrentPageIndex = -1;
+
+    // Reset counters
+    pendingTaskDocCount = 0;
+
+    // Clear lists
+    pendingTaskList.clear();
+    filterpendingTaskList.clear();
+
+    print("All activity filters have been reset");
+
+    // Print the state after reset
+
+    // Notify listeners to update UI
+    notifyListeners();
+    print("======= RESET COMPLETE =======");
+  }
+
+
+  void resetAndFetchPendingTaskProvider(String callType) {
+    resetPendingFilters();
+    fetchInitalPendingTasks(callType);
+  }
+
+  String? get selectedDateRange => _selectedDateRange;
+
+  void _generateDateRangesForCurrentMonth() {
+    DateTime now = DateTime.now();
+    int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+
+    dateRanges = [];
+    for (int i = 1; i <= daysInMonth; i += 7) {
+      DateTime customerStartDate = DateTime(now.year, now.month, i);
+      DateTime customerEndDate = DateTime(
+        now.year,
+        now.month,
+        (i + 6 > daysInMonth) ? daysInMonth : i + 6,
+      );
+      dateRanges.add(
+        '${DateFormat('dd-MM-yyyy').format(customerStartDate)} To ${DateFormat(
+            'dd-MM-yyyy').format(customerEndDate)}',
+      );
+    }
+    dateRanges.insert(0, "Select Week");
+    notifyListeners();
+  }
+
+}

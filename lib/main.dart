@@ -113,6 +113,7 @@ import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart'
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
+import 'Providers/ServiceAgrementProvider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -399,6 +400,8 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
+    ), ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProvider(),
     ),
   ], child: const MyApp()));
 }
@@ -427,7 +430,6 @@ class MyApp extends StatelessWidget {
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
             ),
-
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
@@ -438,10 +440,10 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
-            // home: SplashScreenForCashier(),
+            home: SplashScreenForCashier(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
-            home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver(),
             // home: SplashScreenForStoreManager(),
             // home: SplashScreenForSE(),
           );
