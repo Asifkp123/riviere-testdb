@@ -18,8 +18,10 @@ import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'PaginationForServiceAgrement.dart';
 class ReturnServiceAgreementScreen extends StatelessWidget {
-  const ReturnServiceAgreementScreen({super.key});
+  String fromWhere;
+   ReturnServiceAgreementScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -631,11 +633,11 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 16.0),
                   Consumer<ServiceAgreementProvider>(
-                      builder: (context,value100,child) {
+                      builder: (context888,value100,child) {
                         return Row(
                           children: [
                             InkWell(
-                              onTap: () => value100.fetchInitalPendingTasks("RETURN"),
+                              onTap: () => value100.fetchInitalPendingTasks("RETURN",fromWhere,context),
                               child: Container(
                                 width: 160,
                                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -665,7 +667,7 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                                 builder: (context,value100,child) {
                                   return InkWell(
                                     onTap: () {
-                                      value100.resetAndFetchPendingTaskProvider("RETURN");
+                                      value100.resetAndFetchPendingTaskProvider("RETURN",fromWhere,context);
                                     },
                                     child: Container(
                                       width: 50,
@@ -701,7 +703,9 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
               : servicePro.pendingTaskList.isEmpty
               ? Center(child: Text("No New service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList, ),
+
         ),
+        PaginationForServiceAgreemenetTaskWidget(callType: "RETURN")
       ],
     );
   }
@@ -790,7 +794,8 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
 
 
                 final List<String> rowData = [
-                  (index + 1).toString(),
+                  // (index + 1).toString(),
+                  agreement.serialNumber.toString(),
                   agreement.region,
                   agreement.route,
                   formattedDate,

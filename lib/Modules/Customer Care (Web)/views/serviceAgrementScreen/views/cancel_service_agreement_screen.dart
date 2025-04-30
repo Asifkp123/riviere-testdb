@@ -17,8 +17,10 @@ import '../../../Controllers/backup.dart';
 import '../../../Controllers/home_screen_provider.dart';
 import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'PaginationForServiceAgrement.dart';
 class CancelServiceAgreementScreen extends StatelessWidget {
-  const CancelServiceAgreementScreen({super.key});
+  String fromWhere;
+   CancelServiceAgreementScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +28,15 @@ class CancelServiceAgreementScreen extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => CustomerCareWebProvider()),
       ],
-      child: _CancelServiceAgreementScreen(),
+      child: _CancelServiceAgreementScreen(fromWhere: fromWhere,),
     );
   }
 }
 
 class _CancelServiceAgreementScreen extends StatelessWidget {
+  String fromWhere;
+  _CancelServiceAgreementScreen({super.key,required this.fromWhere});
+
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeScreenProviderForCC>(context);
@@ -644,11 +649,11 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 16.0),
                   Consumer<ServiceAgreementProvider>(
-                      builder: (context,value100,child) {
+                      builder: (context555,value100,child) {
                         return Row(
                           children: [
                             InkWell(
-                              onTap: () => value100.fetchInitalPendingTasks("CANCEL"),
+                              onTap: () => value100.fetchInitalPendingTasks("CANCEL",fromWhere,context),
                               child: Container(
                                 width: 160,
                                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -678,7 +683,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                                 builder: (context,value100,child) {
                                   return InkWell(
                                     onTap: () {
-                                      value100.resetAndFetchPendingTaskProvider("CANCEL");
+                                      value100.resetAndFetchPendingTaskProvider("CANCEL",fromWhere,context);
                                     },
                                     child: Container(
                                       width: 50,
@@ -716,33 +721,35 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
               : _buildAgreementsTable(servicePro.pendingTaskList, context: context, ),
         ),
 
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 8.0),
-          color: Colors.blueGrey[50],
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                onPressed: cancelProvider.extraCurrentPage > 1
-                    ? () => cancelProvider.previousExtraPage()
-                    : null,
-                icon: Icon(Icons.keyboard_arrow_left),
-              ),
-              Text(
-                "Page ${cancelProvider.extraCurrentPage} / ${cancelProvider.extraTotalPages}",
-                style: TextStyle(fontSize: 16),
-              ),
-              IconButton(
-                onPressed: cancelProvider.extraCurrentPage <
-                    cancelProvider.extraTotalPages
-                    ? () => cancelProvider.nextExtraPage()
-                    : null,
-                icon: Icon(Icons.keyboard_arrow_right),
-              ),
-            ],
-          ),
-        ),
+        // Container(
+        //   padding: EdgeInsets.symmetric(vertical: 8.0),
+        //   color: Colors.blueGrey[50],
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.center,
+        //     children: [
+        //       IconButton(
+        //         onPressed: cancelProvider.extraCurrentPage > 1
+        //             ? () => cancelProvider.previousExtraPage()
+        //             : null,
+        //         icon: Icon(Icons.keyboard_arrow_left),
+        //       ),
+        //       Text(
+        //         "Page ${cancelProvider.extraCurrentPage} / ${cancelProvider.extraTotalPages}",
+        //         style: TextStyle(fontSize: 16),
+        //       ),
+        //       IconButton(
+        //         onPressed: cancelProvider.extraCurrentPage <
+        //             cancelProvider.extraTotalPages
+        //             ? () => cancelProvider.nextExtraPage()
+        //             : null,
+        //         icon: Icon(Icons.keyboard_arrow_right),
+        //       ),
+        //     ],
+        //   ),
+        // ),
+        PaginationForServiceAgreemenetTaskWidget(callType: "CANCEL")
       ],
+
     );
   }
 
@@ -894,11 +901,12 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
 
                       final List<String> rowData = [
                         // Calculate serial number based on current page
-                        ((cancelProvider.extraCurrentPage - 1) *
-                            CustomerCareWebProvider.itemsPerPage +
-                            index +
-                            1)
-                            .toString(),
+                        // ((cancelProvider.extraCurrentPage - 1) *
+                        //     CustomerCareWebProvider.itemsPerPage +
+                        //     index +
+                        //     1)
+                        //     .toString(),
+                        agreement.serialNumber.toString(),
                         agreement.region,
                         agreement.route,
                         formattedDate,

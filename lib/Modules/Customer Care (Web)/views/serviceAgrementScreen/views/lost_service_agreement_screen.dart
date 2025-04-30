@@ -16,9 +16,11 @@ import '../../../../../Providers/ServiceAgrementProvider.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'PaginationForServiceAgrement.dart';
 
 class LostServiceAgreementScreen extends StatelessWidget {
-  const LostServiceAgreementScreen({super.key});
+  String fromWhere;
+   LostServiceAgreementScreen({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -630,11 +632,11 @@ class LostServiceAgreementScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 16.0),
                   Consumer<ServiceAgreementProvider>(
-                      builder: (context,value100,child) {
+                      builder: (context888,value100,child) {
                         return Row(
                           children: [
                             InkWell(
-                              onTap: () => value100.fetchInitalPendingTasks("LOST"),
+                              onTap: () => value100.fetchInitalPendingTasks("LOST",fromWhere,context),
                               child: Container(
                                 width: 160,
                                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -664,7 +666,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                 builder: (context,value100,child) {
                                   return InkWell(
                                     onTap: () {
-                                      value100.resetAndFetchPendingTaskProvider("LOST");
+                                      value100.resetAndFetchPendingTaskProvider("LOST",fromWhere,context);
                                     },
                                     child: Container(
                                       width: 50,
@@ -702,32 +704,33 @@ class LostServiceAgreementScreen extends StatelessWidget {
               : _buildAgreementsTable(servicePro.pendingTaskList, context: context, ),
         ),
 
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 8.0),
-          color: Colors.blueGrey[50],
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                onPressed: extraProvider.lostCurrentPage > 1
-                    ? () => extraProvider.previousLostPage()
-                    : null,
-                icon: Icon(Icons.keyboard_arrow_left),
-              ),
-              Text(
-                "Page ${extraProvider.lostCurrentPage} / ${extraProvider.lostTotalPages}",
-                style: TextStyle(fontSize: 16),
-              ),
-              IconButton(
-                onPressed:
-                    extraProvider.lostCurrentPage < extraProvider.lostTotalPages
-                        ? () => extraProvider.nextLostPage()
-                        : null,
-                icon: Icon(Icons.keyboard_arrow_right),
-              ),
-            ],
-          ),
-        ),
+        // Container(
+        //   padding: EdgeInsets.symmetric(vertical: 8.0),
+        //   color: Colors.blueGrey[50],
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.center,
+        //     children: [
+        //       IconButton(
+        //         onPressed: extraProvider.lostCurrentPage > 1
+        //             ? () => extraProvider.previousLostPage()
+        //             : null,
+        //         icon: Icon(Icons.keyboard_arrow_left),
+        //       ),
+        //       Text(
+        //         "Page ${extraProvider.lostCurrentPage} / ${extraProvider.lostTotalPages}",
+        //         style: TextStyle(fontSize: 16),
+        //       ),
+        //       IconButton(
+        //         onPressed:
+        //             extraProvider.lostCurrentPage < extraProvider.lostTotalPages
+        //                 ? () => extraProvider.nextLostPage()
+        //                 : null,
+        //         icon: Icon(Icons.keyboard_arrow_right),
+        //       ),
+        //     ],
+        //   ),
+        // ),
+        PaginationForServiceAgreemenetTaskWidget(callType: "LOST")
       ],
     );
   }
@@ -874,11 +877,12 @@ class LostServiceAgreementScreen extends StatelessWidget {
 
                 final List<String> rowData = [
                   // Calculate serial number based on current page
-                  ((extraProvider.lostCurrentPage - 1) *
-                              CustomerCareWebProvider.itemsPerPage +
-                          index +
-                          1)
-                      .toString(),
+                  // ((extraProvider.lostCurrentPage - 1) *
+                  //             CustomerCareWebProvider.itemsPerPage +
+                  //         index +
+                  //         1)
+                  //     .toString(),
+                  agreement.serialNumber.toString(),
                   agreement.region,
                   agreement.route,
                   formattedDate,

@@ -5977,7 +5977,7 @@ print("iddddddddddddddd");
           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
-          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
         );
       }).toList();
 
@@ -6069,7 +6069,7 @@ print("iddddddddddddddd");
         products: data["PRODUCTS"] as Map<String, dynamic>?,
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
-        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
       ));
     }
 
