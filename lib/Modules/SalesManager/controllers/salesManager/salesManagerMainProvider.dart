@@ -543,8 +543,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
-          // .where("STAFF_REGION", isEqualTo: region)
-          .where("STAFF_REGION", isEqualTo: "Dubai")
+          .where("STAFF_REGION", isEqualTo: region)
+          // .where("STAFF_REGION", isEqualTo: "Dubai")
           .get();
 
       if (datas.docs.isNotEmpty) {
