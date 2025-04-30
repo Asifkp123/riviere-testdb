@@ -1518,10 +1518,13 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                         onPressed: () async {
                           showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
                           await value.updateStaffRoute(staffId: id);
+                          back(context);
+                          back(context);
+
                           value.getExecutivesForRoute(route);
                           value.salesMenForRouteSelect(route);
                           value.driverForRouteSelect(route);
-                          Navigator.pop(context); // remove loader
+
                           back(context);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
                         },
