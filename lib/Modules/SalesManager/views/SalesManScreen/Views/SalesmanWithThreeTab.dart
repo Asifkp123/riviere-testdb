@@ -23,6 +23,7 @@ import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../salesExecutiveScreen/vehicle_status.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 import 'Customer/CustomersSalesman_salesManager.dart';
@@ -526,7 +527,10 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(VehicleSatusForSalesman_ForSalesManager(),
+                            callNext(VehicleStatus(
+                              addedByName: '',addedById: "staffId",
+                              addedByPhone: '',userRoute: '',regionId: "staffRegionId",
+                            ),
                                 context);
                           },
                           child: Container(
