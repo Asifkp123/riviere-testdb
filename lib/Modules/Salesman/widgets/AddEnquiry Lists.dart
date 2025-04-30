@@ -68,7 +68,7 @@ class AddEnquiryResidenceSalesMan extends StatelessWidget {
             Row(
               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -100,7 +100,7 @@ class AddEnquiryResidenceSalesMan extends StatelessWidget {
                 SizedBox(
                   width: 34.56,
                 ),
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -148,7 +148,7 @@ class AddEnquiryResidenceSalesMan extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [
@@ -673,7 +673,7 @@ class AddEnquiryWatchmanSalesMan extends StatelessWidget {
                     ],
                   );
                 }),
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -722,7 +722,7 @@ class AddEnquiryWatchmanSalesMan extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [
@@ -1251,7 +1251,7 @@ class AddEnquiryCorporateSalesMan extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -1301,7 +1301,7 @@ class AddEnquiryCorporateSalesMan extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
               builder: (context, value, child) {
                 return Row(
                   children: [
@@ -1919,7 +1919,7 @@ class AddEnquiryShopSalesMan extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -1968,7 +1968,7 @@ class AddEnquiryShopSalesMan extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [

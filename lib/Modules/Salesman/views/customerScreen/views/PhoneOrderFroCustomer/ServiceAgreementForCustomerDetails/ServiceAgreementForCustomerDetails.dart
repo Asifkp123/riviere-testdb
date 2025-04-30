@@ -21,7 +21,7 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerdetailscreenProvider>(
+    return Consumer<CustomerDetailsProvider>(
         builder: (context58, categoryProvider, child) {
           return Scaffold(
             backgroundColor: whiteF7F7,

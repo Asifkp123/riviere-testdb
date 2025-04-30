@@ -723,7 +723,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   showMarkVacationForSMDialog(context, customerData);
                 },
                 child: container),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return InkWell(
                 onTap: () {

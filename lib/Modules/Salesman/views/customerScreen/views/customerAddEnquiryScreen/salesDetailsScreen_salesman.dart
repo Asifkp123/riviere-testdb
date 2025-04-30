@@ -32,7 +32,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final TextEditingController remarksController = TextEditingController();
 
-    return Consumer<CustomerdetailscreenProvider>(
+    return Consumer<CustomerDetailsProvider>(
         builder: (context, value1, child) {
       return Scaffold(
         backgroundColor: whiteF7F7,

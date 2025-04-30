@@ -23,6 +23,7 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../Salesman/views/customerScreen/views/PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
 import '../../../../../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
@@ -555,33 +556,41 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                   )),
                   sizedBoxWT10,
                   Expanded(
-                      child: InkWell(
-                    onTap: () {
-                      callNext(SalesScreenForSalesman(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(14)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'Sales',
-                            fontSize: 14,
-                            fontweight: wt400,
+                      child: Consumer<CustomerDetailsProvider>(
+                        builder: (context25,customerPro,child) {
+                          return InkWell(
+                         onTap: () {
+                           DateTime day = DateTime.now();
+                           DateTime firstDate = DateTime(day.year, day.month, day.day);
+                           DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                           customerPro.fetchSalesForCustomer("CT1745991290047",firstDate,endDate);
+                          callNext(SalesScreenForSalesman(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
+                          },
+                         child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Sales',
+                                fontSize: 14,
+                                fontweight: wt400,
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_ios_sharp,
+                                size: 18,
+                                color: black454F,
+                              )
+                            ],
                           ),
-                          const Icon(
-                            Icons.arrow_forward_ios_sharp,
-                            size: 18,
-                            color: black454F,
-                          )
-                        ],
-                      ),
-                    ),
-                  ))
+                                              ),
+                                            );
+                        }
+                      ))
                 ],
               ),
 
@@ -639,7 +648,6 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               ),
               sizedBoxHT10,
 
-              ///in hand product
               InkWell(
                 onTap: () {
                   callNext(InHandProductsForSM(), context);

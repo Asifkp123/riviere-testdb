@@ -1,6 +1,7 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -28,10 +29,7 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
       Appbar_Widget(
         title: 'Phone Orders',
         onBackPressed: (){
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) =>CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(), addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,)),
-          );
+    finish(context);
         },
         height: height/12.7,),
 
