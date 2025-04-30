@@ -264,7 +264,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         agreementType: "NEW"
                     );
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                      userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
                   },
                   child: Container(
                     width: double.infinity,

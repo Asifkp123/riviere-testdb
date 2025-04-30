@@ -8,6 +8,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Salesman
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
 Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone,String addedRegion) {
@@ -23,11 +24,14 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
             itemCount: sales.salesMenList.length,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
+              final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
               final item = sales.salesMenList[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
+                    managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), "routeNumber",staffId:item.staffId);
+                    // print(item.staffId+"11111111111111111111111");
                     callNext(SalesmanDetailsWithThreeTab(
                       staffName: item.staffName,
                       staffImage: item.staffImage,
