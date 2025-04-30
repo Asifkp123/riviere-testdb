@@ -8,6 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/serviceAgreementService.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -913,10 +914,11 @@ class LostServiceAgreementScreen extends StatelessWidget {
 }
 
 TableRow _buildTableRow(
-  List<String> cells, {
-  required bool isHeading,
-  bool isOddRow = false,
-}) {
+    List<String> cells, {
+      required bool isHeading,
+      bool isOddRow = false,
+      ServiceAgreementModel? agreement,
+    }) {
   return TableRow(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.only(
@@ -926,44 +928,66 @@ TableRow _buildTableRow(
     ),
     children: cells.map((cell) {
       Widget content;
-      cell == 'Download'
-          ? content = Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                decoration: BoxDecoration(
-                    color: blue8ED0, borderRadius: BorderRadius.circular(10)),
-                alignment: Alignment.center,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                child: Text(
-                  'Download',
-                  textAlign: TextAlign.center,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontWeight: wt500,
-                    fontSize: font12,
-                    color: whiteFFFF,
-                  ),
-                ),
+      if (cell == 'Download' && agreement != null) {
+        content = Align(
+          alignment: Alignment.centerLeft,
+          child: InkWell(
+            onTap: () async {
+              try {
+                if(agreement!=null) {
+                  print("asdkjsdjnaskldkasdlasd");
+                  await ServiceAgreementServiceAgreementPDF.createAndDownloadServiceAgreementPdf(
+                    agreement: agreement!, // Provide agreement type
+                  );
+                }
+                // },
+
+              } catch (e) {
+                print('Error generating PDF: $e');
+              }
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: blue8ED0,
+                borderRadius: BorderRadius.circular(10),
               ),
-            )
-          : content = Container(
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+              padding:
+              const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
               child: Text(
-                cell,
+                'Download',
                 textAlign: TextAlign.center,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.poppins(
                   fontWeight: wt500,
                   fontSize: font12,
-                  color: black1111,
+                  color: whiteFFFF,
                 ),
               ),
-            );
+            ),
+          ),
+        );
+      }
 
+
+      else {
+        content = Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+          child: Text(
+            cell,
+            textAlign: TextAlign.center,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              fontWeight: wt500,
+              fontSize: font12,
+              color: black1111,
+            ),
+          ),
+        );
+      }
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         child: content,

@@ -119,6 +119,7 @@ import 'active_customer_details_for_route.dart';
 //     );
 //   }
 // }
+
 class CustomersForRoute extends StatelessWidget {
   final StaffDetailsClass? executive;
   final bool isSalesExecutive;

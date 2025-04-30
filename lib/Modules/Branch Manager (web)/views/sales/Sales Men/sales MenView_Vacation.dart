@@ -421,7 +421,7 @@ class SalesMenViewVacation extends StatelessWidget {
                                   child: Container(
                                       height: 110,
                                       child: Expanded(
-                                          child: HorizontalCalendar())),
+                                          child: HorizontalCalendar(staffRegionId: '',))),
                                 ),
                                 SizedBox(
                                   width: 23,

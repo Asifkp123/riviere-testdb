@@ -386,7 +386,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                   child: Container(
                                       height: 110,
                                       child: Expanded(
-                                          child: HorizontalCalendar())),
+                                          child: HorizontalCalendar(staffRegionId: '',))),
                                 ),
                                 SizedBox(
                                   width: 23,

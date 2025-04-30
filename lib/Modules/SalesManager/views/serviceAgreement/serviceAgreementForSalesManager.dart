@@ -21,8 +21,8 @@ import '../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
   class ServiceAgreementScreenForSalesManager extends StatelessWidget {
-    String userName,route,userId,userPhone;
-    ServiceAgreementScreenForSalesManager({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
+    String userName,route,userId,userPhone,staffId;
+    ServiceAgreementScreenForSalesManager({super.key,required this.userName,required this.route,required this.userId,required this.userPhone,required this.staffId});
 
     @override
     Widget build(BuildContext context) {
@@ -30,11 +30,11 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
       Future.microtask(() {
         final provider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
 
-        provider.updateSelectDateExtra(DateTime.now(), route);
+        provider.updateSelectDateExtra(DateTime.now(), route,staffId: staffId);
         provider.fetchServiceAgreementsForSalesMan(
             DateTime.now(),
             route,
-            agreementType: provider.selectedServiceCategory.toUpperCase()
+            agreementType: provider.selectedServiceCategory.toUpperCase(),staffId: staffId
         );
       });
 

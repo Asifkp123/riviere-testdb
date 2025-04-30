@@ -409,7 +409,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                   child: Container(
                                       height: 110,
                                       child: Expanded(
-                                          child: HorizontalCalendar())),
+                                          child: HorizontalCalendar(staffRegionId: '',))),
                                 ),
                                 SizedBox(
                                   width: 23,

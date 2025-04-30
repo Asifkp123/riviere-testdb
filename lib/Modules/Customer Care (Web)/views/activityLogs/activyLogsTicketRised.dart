@@ -666,7 +666,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 tableCellText(activity.customerCategory, width, height),
                                                 tableCellText(activity.customerName, width, height),
                                                 tableCellText(activity.customerId, width, height),
-                                                tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                tableCellText("+ ${activity.customerMainPhoneNumber}", width, height),
                                                 tableCellText(activity.deliveryDay, width, height),
                                                 tableCellText(activity.customerBuildingName, width, height),
                                                 tableCellText(activity.customerFloorNo, width, height),

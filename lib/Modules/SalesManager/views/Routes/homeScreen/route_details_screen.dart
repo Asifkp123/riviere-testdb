@@ -264,7 +264,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         agreementType: "NEW"
                     );
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                      userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
                   },
                   child: Container(
                     width: double.infinity,
@@ -344,7 +344,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     onTap: () { callNext( BuildingSettings(), context); }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,),
                 sizedBoxHT10,
               ]),
             ),
@@ -557,75 +557,75 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   void showChangeRouteDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return _buildOptimizedRouteChangeDialog(dialogContext);
-      },
-    );
+    // showDialog(
+    //   context: context,
+    //   // builder: (BuildContext dialogContext) {
+    //   //   return _buildOptimizedRouteChangeDialog(dialogContext);
+    //   // },
+    // );
   }
 
-  AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: whiteF4F4,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
-      content: Container(
-        width: 400,
-        padding: const EdgeInsets.symmetric(vertical: 1),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text_Widget(
-              text: 'Change Route',
-              fontSize: font14,
-              fontweight: wt600,
-              color: black1111,
-            ),
-            // Existing dialog content remains the same
-            const CustomDropDownButton(
-              items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
-              label: 'Dubai',
-              title: 'Region',
-              textColor: black1111,
-
-            ),
-            const CustomDropDownButton(
-              items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
-              label: 'Dubai',
-              title: 'Change to',
-              textColor: black1111,
-            ),
-            const CustomDropDownButton(
-              items: ['Section A','Section B'],
-              label: 'Section A',
-              title: 'Building Section',
-              textColor: black1111,
-            ),
-
-            sizedBoxHT10,
-            Row(
-              children: [
-                Expanded(
-                  child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
-                   back(context);
-                  }),
-                ),
-                sizedBoxWT5,
-                Expanded(
-                  child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
-                    back(context);
-                  }),
-                )
-              ],
-            )
-          ],
-        ),
-      ),
-    );
-  }
+  // AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
+  //   return AlertDialog(
+  //     backgroundColor: whiteF4F4,
+  //     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+  //     shape: RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.circular(15),
+  //     ),
+  //     content: Container(
+  //       width: 400,
+  //       padding: const EdgeInsets.symmetric(vertical: 1),
+  //       child: Column(
+  //         mainAxisSize: MainAxisSize.min,
+  //         children: [
+  //           Text_Widget(
+  //             text: 'Change Route',
+  //             fontSize: font14,
+  //             fontweight: wt600,
+  //             color: black1111,
+  //           ),
+  //           // Existing dialog content remains the same
+  //           const CustomDropDownButton(
+  //             items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+  //             label: 'Dubai',
+  //             title: 'Region',
+  //             textColor: black1111,
+  //
+  //           ),
+  //           const CustomDropDownButton(
+  //             items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+  //             label: 'Dubai',
+  //             title: 'Change to',
+  //             textColor: black1111,
+  //           ),
+  //           const CustomDropDownButton(
+  //             items: ['Section A','Section B'],
+  //             label: 'Section A',
+  //             title: 'Building Section',
+  //             textColor: black1111,
+  //           ),
+  //
+  //           sizedBoxHT10,
+  //           Row(
+  //             children: [
+  //               Expanded(
+  //                 child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+  //                  back(context);
+  //                 }),
+  //               ),
+  //               sizedBoxWT5,
+  //               Expanded(
+  //                 child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
+  //                   back(context);
+  //                 }),
+  //               )
+  //             ],
+  //           )
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildStatusLegend() {
     return Row(

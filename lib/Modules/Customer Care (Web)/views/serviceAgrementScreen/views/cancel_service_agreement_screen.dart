@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/serviceAgreementService.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -961,9 +962,14 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
             child: InkWell(
               onTap: () async {
                 try {
-                  // await AgreementPdfExport.generateAndDownloadAgreementPdf(
-                  //   agreement: agreement,
-                  // );
+                  if(agreement!=null) {
+                    print("asdkjsdjnaskldkasdlasd");
+                    await ServiceAgreementServiceAgreementPDF.createAndDownloadServiceAgreementPdf(
+                      agreement: agreement!, // Provide agreement type
+                    );
+                  }
+                  // },
+
                 } catch (e) {
                   print('Error generating PDF: $e');
                 }
@@ -990,7 +996,10 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
               ),
             ),
           );
-        } else {
+        }
+
+
+        else {
           content = Container(
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),

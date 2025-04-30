@@ -189,7 +189,7 @@ class DashboardScreen_GM extends StatelessWidget {
               children: [
                 Expanded(
                   flex: 4,
-                  child: Container(height: 110, child: HorizontalCalendar()),
+                  child: Container(height: 110, child: HorizontalCalendar(staffRegionId: '',)),
                 ),
                 sizedBoxHT10,
                 Expanded(
