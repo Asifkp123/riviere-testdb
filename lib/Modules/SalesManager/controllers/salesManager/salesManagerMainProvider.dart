@@ -1905,7 +1905,15 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['FIVE_GALLON_BOTTLE']??0,
             map["CUSTOMER_PRICE"]??0,
             map["REASON"]??'',
-            map["CANCELLATION_TYPE"]??'',dateTime
+            map["CANCELLATION_TYPE"]??'',dateTime,
+          map["WHATSAPP"] ?? '',            // assuming you store this key
+          map["LOCATION"] ?? '',
+          map["BUILDING_STREET"] ?? '',     // correctly mapped street
+          map["EMAIL"] ?? '',
+          map["MAIN_ROAD"] ?? '',
+          map["ADDED_BY"] ?? '',
+          map["LATITUDE"]?.toString() ?? '',
+          map["LONGITUDE"]?.toString() ?? '',
         ));
       }
       filterSaleManagerPhoneOrdersList=saleManagerPhoneOrdersList;
@@ -2019,7 +2027,15 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["CUSTOMER_PRICE"] ?? 0,
             map["REASON"] ?? '',
             map["CANCELLATION_TYPE"] ?? '',
-            dateTime
+            dateTime,
+          map["WHATSAPP"] ?? '',            // assuming you store this key
+          map["LOCATION"] ?? '',
+          map["BUILDING_STREET"] ?? '',     // correctly mapped street
+          map["EMAIL"] ?? '',
+          map["MAIN_ROAD"] ?? '',
+          map["ADDED_BY"] ?? '',
+          map["LATITUDE"]?.toString() ?? '',
+          map["LONGITUDE"]?.toString() ?? '',
         ));
       }
 
