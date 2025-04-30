@@ -13,12 +13,16 @@ import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
+import '../../../modelsScreen/percentage_Model.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Sales.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/Phone Orders/phoneOrders_Customers.dart';
 // import '../../Customers/views/Customer HomeScreen/addCustomer.dart';
 class ActiveCustomerDetailsForRoute extends StatelessWidget {
-  const ActiveCustomerDetailsForRoute({super.key});
+  CustomerModel? customerData;
+  String? customerRegion;
+   ActiveCustomerDetailsForRoute({super.key, this.customerData, this.customerRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +67,12 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text_Widget(
-                                      text: 'Muhammed Al Waris P',
+                                      text: customerData!.customerName??"",
                                       fontSize: 14,
                                       fontweight: wt600,
                                     ),
                                     Text_Widget(
-                                      text: '+0548392361',
+                                      text: customerData!.customerPhone??"",
                                       fontSize: 14,
                                       fontweight: wt400,
                                     ),
@@ -144,7 +148,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                             ),
                             sizedBoxHT5,
                             Text_Widget(
-                              text: 'Shadhiya STC Building',
+                              text: customerData!.buildingName??"",
                               fontSize: 14,
                               fontweight: wt400,
                               color: black1111,
@@ -180,7 +184,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: '106',
+                                      text: customerData!.routeNumber??"",
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -197,7 +201,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: '1',
+                                      text: customerData!.floor??"",
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -214,7 +218,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: '313',
+                                      text:customerData!.roomNumber??"",
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -260,7 +264,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                   fontSize: font12),
                                               sizedBoxHT5,
                                               Text_Widget(
-                                                  text: "12313", fontSize: font14),
+                                                  text: customerData!.customerId??"", fontSize: font14),
                                             ],
                                           ),
                                         ),
@@ -282,7 +286,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                   fontSize: font12),
                                               sizedBoxHT5,
                                               Text_Widget(
-                                                  text: "Monday", fontSize: font14),
+                                                  text: customerData!.deliveryDay??"", fontSize: font14),
                                             ],
                                           ),
                                         ),
@@ -312,7 +316,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "+027741491", fontSize: font14),
+                                  Text_Widget(text: customerData!.whatsappNumber??"", fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Email ID",
@@ -320,28 +324,28 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                       fontSize: font12),
                                   sizedBoxHT5,
                                   Text_Widget(
-                                      text: "customer@gmail.com", fontSize: font14),
+                                      text: customerData!.emailId??"", fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Location",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Location Name", fontSize: font14),
+                                  Text_Widget(text:customerData!.location??"", fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Street Name",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Street Name", fontSize: font14),
+                                  Text_Widget(text: customerData!.streetName??"", fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Main Road",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Road Name", fontSize: font14),
+                                  Text_Widget(text:customerData!.mainRoad??"", fontSize: font14),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -356,7 +360,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "Salesman Name",
+                                                text: customerData!.addedByName??"",
                                                 fontSize: font14),
                                           ],
                                         ),
@@ -372,7 +376,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "Sales Executive Name",
+                                                text: customerData!.addedByName??"",
                                                 fontSize: font14),
                                           ],
                                         ),
