@@ -279,7 +279,6 @@ class VehicleStatus extends StatelessWidget {
   String addedByPhone;
   String userRoute;
   String regionId;
-  String route;
   VehicleStatus({
     super.key,required this.addedById,
     required this.addedByName,required this.
