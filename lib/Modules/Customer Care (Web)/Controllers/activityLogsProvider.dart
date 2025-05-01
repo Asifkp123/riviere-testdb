@@ -12,7 +12,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 class ActivityLogsProvider with ChangeNotifier {
 
@@ -1406,13 +1406,13 @@ notifyListeners();
     // Save and download the Excel file
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
-
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${callType}_Report.xlsx')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    //
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
     switch (fieldName) {

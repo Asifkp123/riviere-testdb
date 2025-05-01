@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -5550,12 +5550,12 @@ String mainIssue = "";
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
     //
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${callType}_Report.xlsx')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
 // Helper method to get value by field name using reflection
