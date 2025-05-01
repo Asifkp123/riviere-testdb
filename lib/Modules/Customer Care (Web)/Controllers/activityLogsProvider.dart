@@ -810,7 +810,7 @@ String selectedCustomerRegion="";
         createdAt,
         map["CUSTOMER_ID"]?.toString() ?? "-",
         map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
-        map["NAME"]?.toString() ?? "-",
+        map["CUSTOMER_NAME"]?.toString() ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"],
         map["REGION"]?.toString() ?? "-",
         map["ROUTE"]?.toString() ?? "-",

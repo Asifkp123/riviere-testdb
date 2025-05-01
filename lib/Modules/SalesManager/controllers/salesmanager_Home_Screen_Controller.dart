@@ -238,6 +238,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT",descending: true)
           .get();
 
+
       print("Total logs assigned to Store Manager: ${snapshot.docs.length}");
       pendingCustomerCareList.clear(); // Clear previous data
 
@@ -744,8 +745,12 @@ notifyListeners();
   int dSRClearenceRequestCount=0;
   Future<void> fetchAllTabsCount(
       // String addedByRegion,String agreementType
-      String regionId
+      String regionId,String routeNumber,String addedRegion,
       ) async {
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
     try {
       final aggregateQuery = await db.collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
@@ -758,23 +763,48 @@ notifyListeners();
       print("Phone order task count: $taskCount");
 
 
-// final aggregateQuery2 =  await FirebaseFirestore.instance
-//     .collection("SERVICE_AGREEMENTS")
-//     .where("REGION", isEqualTo: addedByRegion)
-//     .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-//     // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-//     // .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-//     // .orderBy('ADDED_BY_DATE', descending: true)
-//     .count()
-//     .get();
-//
-//       serviceAgreementCount = aggregateQuery2.count!;
-//       print("Phone order task count: $serviceAgreementCount");
+    final aggregateQueryCancel=  await db.collection('BILLS')
+          .where("STATUS",isEqualTo:"CANCELLED")
+          .where("REGION_ID",isEqualTo:regionId)
+          .where("ORDER_TYPE",isEqualTo:"DSR")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).count()
+        .get();
+
+      cancelledDRSCount = aggregateQueryCancel.count!;
+      print("bill count: $cancelledDRSCount");
+
+
+      Query query = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Shortage")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != "All") {
+        query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      final countSnapshot = await query.count().get();
+      MissingExcessCount = countSnapshot.count ?? 0;
 
 
 
 
-      final aggregateQueryEnquiry =    await db
+
+
+      final aggregateQueryfoc =    await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .count()
+          .get();
+
+      focRequestCount = aggregateQueryfoc.count!;
+      print(" foc count: $focRequestCount");
+
+
+final aggregateQueryEnquiry =    await db
           .collection("ENQUIRIES")
           .where("REGION", isEqualTo: regionId)
           .count()
@@ -782,6 +812,39 @@ notifyListeners();
 
       NewEnquiryCount = aggregateQueryEnquiry.count!;
       print(" new enquiry count: $NewEnquiryCount");
+
+
+      final collection = db.collection("DSR_CLEARANCE_REQUESTS");
+
+      Query query2 = collection
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != "All") {
+        query2 = query2.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+      }
+
+      final aggregateQuerySnapshot = await query.count().get();
+
+      dSRClearenceRequestCount = aggregateQuerySnapshot.count ?? 0;
+
+      print(" dsr  count: $dSRClearenceRequestCount");
+
+
+
+      final query3 = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION", isEqualTo: addedRegion)
+          .where("AGREEMENT_TYPE", isEqualTo: 'NEW')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      final aggregateSnapshot = await query3.count().get();
+
+      serviceAgreementCount = aggregateSnapshot.count ?? 0;
+      print(" Service Agreement Count: $serviceAgreementCount");
 
 
       notifyListeners();

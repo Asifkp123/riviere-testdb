@@ -579,7 +579,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text("16",
+                                        Text(sPro.taskCount.toString(),
                                             style: GoogleFonts.inter(
                                               color: black1111,
                                               fontWeight: FontWeight.w600,
@@ -604,14 +604,15 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   ),
                   sizedBoxWT15,
                   Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                      builder: (context32,salesManagerPro,child) {
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                      builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
+                            print("rfff" +regionId);
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R1739871714485000");
+                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R11743744545116000");
                             callNext(const Cancelleddsrscreen(), context);
                           },
                           child: Container(
@@ -634,7 +635,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text("10",
+                                    Text(smPro.cancelledDRSCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -665,8 +666,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Consumer<MainProvider>(
-                      builder: (context, mainpro, child) {
+                  Consumer2<MainProvider,SalesManagerHomeScreenProvider>(
+                      builder: (context, mainpro, smPro,child) {
                         return Expanded(
                           child: InkWell(
                             onTap: () async {
@@ -714,7 +715,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text("102",
+                                    Text(smPro.serviceAgreementCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -739,8 +740,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     width: 13,
                   ),
                   Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                        builder: (context32,salesManagerPro,child) {
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
                             DateTime day = DateTime.now();
@@ -770,7 +771,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text("32",
+                                    Text(
+                                smPro.  MissingExcessCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -861,8 +863,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     width: 13,
                   ),
                   Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                        builder: (context32,salesManagerPro,child) {
+                    child:Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
                             salesManagerPro.fetchFOCData(addedRegion);
@@ -891,7 +893,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(salesManagerPro.countFOC,
+                                    Text(
+                                        // salesManagerPro.countFOC,
+                                smPro. focRequestCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -920,8 +924,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                        builder: (context,salesManagerPro,child) {
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context,salesManagerPro,smpro,child) {
                         return InkWell(
                           onTap: () {
                             print("ggghghhggh");
@@ -949,7 +953,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(salesManagerPro.countString,
+                                    Text(
+                                      // salesManagerPro.countString,
+                                        smpro.NewEnquiryCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -1002,7 +1008,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(salesManagerPro.countString,
+                                      Text(
+                                  salesHomePro.dSRClearenceRequestCount.toString(),
+                                          // salesManagerPro.countString,
                                           style: GoogleFonts.inter(
                                             color: black1111,
                                             fontWeight: FontWeight.w600,
