@@ -420,13 +420,15 @@ print("generate otp $generatedOTP");
       SalesManagerMainProvider smMainPro=Provider.of<SalesManagerMainProvider>(context,listen: false);
       SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
 
+      print(staffRegion+" heeeeee "+staffRegionId);
+
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       await smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
       await smMainPro.getSalesManagerRoutes(staffRegionId);
 
-      await smHomePro.fetchAllTabsCount(staffRegion);
+      await smHomePro.fetchAllTabsCount(staffRegion,"All",staffRegion);
 
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
       smMainPro.fetchSalesMangerRoutes(staffRegionId);
