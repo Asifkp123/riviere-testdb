@@ -5561,6 +5561,9 @@ class DriverProvider with ChangeNotifier {
   }
 
 
+  // add Shortege ....................
+
+
   Future<void> getDamageData() async {
     try {
       int totalFilledDamage = 0;
@@ -5600,9 +5603,6 @@ class DriverProvider with ChangeNotifier {
       print("Error fetching damage data $e");
     }
   }
-
-
-  // add Shortege ....................
 
   String _selectedExcessShortageTab = "Shortage";
 
@@ -5745,7 +5745,7 @@ class DriverProvider with ChangeNotifier {
           'type': _selectedExcessShortageTab
         });
       }
-
+      clearShortageAndExcessValue();
       notifyListeners();
     }
   }
