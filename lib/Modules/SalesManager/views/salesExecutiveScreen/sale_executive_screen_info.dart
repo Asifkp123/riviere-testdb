@@ -439,7 +439,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 () => Navigator.push(context,
                                     MaterialPageRoute(builder: (_) => VehicleStatus(
                                       addedByName: '',addedById: staffId,
-                                      addedByPhone: '',userRoute: '',regionId: staffRegionId,
+                                      addedByPhone: '',userRoute: '',regionId: staffRegionId,isExecutive: true,
                                     )
                                     )),
                               ),

@@ -443,7 +443,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForCashier(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
-            // home: SplashScreenForDriver(),
+            home: SplashScreenForDriver(),
             // home: SplashScreenForStoreManager(),
             // home: SplashScreenForSE(),
           );
