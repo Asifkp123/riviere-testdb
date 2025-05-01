@@ -94,7 +94,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       bool splashShown = prefs.getBool('splashShown') ?? false;
       bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       final phone = prefs.getString('staffPhoneNumber');
-
+// ssssssss
       // Fixed OTP checking
       AuthProviderForDriver authProvider =
       Provider.of<AuthProviderForDriver>(context, listen: false);
