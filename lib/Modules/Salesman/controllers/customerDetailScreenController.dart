@@ -551,8 +551,55 @@ class CustomerDetailsProvider with ChangeNotifier {
         .where("CUSTOMER_ID",isEqualTo: customerId)
         .get();
     if(billQuerySnapshot.docs.isNotEmpty){
-      for(var element in billQuerySnapshot.docs){
+      num depositIssuedCount=0;
+      num depositReturnCount=0;
+      num facilityIssuedCount=0;
+      num facilityReturnCount=0;
+      num productFacilityIssuedCount=0;
+      num productFacilityReturnCount=0;
+      num productSaleIssuedCount=0;
+      num productSaleReturnCount=0;
 
+      for(var element in billQuerySnapshot.docs){
+      Map<dynamic,dynamic>map=element.data();
+
+      if(map["AGREEMENT_TYPE"]=="NEW"||map["AGREEMENT_TYPE"]=="EXTRA"){
+        if (map["FIVE_GALLON_BOTTLE"] is Map) {
+          final bottleData = map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>;
+          if (bottleData.containsKey("DEPOSIT")) {
+            depositIssuedCount+= bottleData["DEPOSIT"];
+          }
+          if (bottleData.containsKey("FACILITY")) {
+            facilityIssuedCount+= bottleData["FACILITY"];
+          }
+        }
+      }
+      else{
+        if (map["FIVE_GALLON_BOTTLE"] is Map) {
+          final bottleData = map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>;
+          if (bottleData.containsKey("DEPOSIT")) {
+            depositReturnCount+= bottleData["DEPOSIT"];
+          }
+          if (bottleData.containsKey("FACILITY")) {
+            facilityReturnCount+= bottleData["FACILITY"];
+          }
+        }
+      }
+
+      if (map['PRODUCTS'] != null) {
+        try {
+          final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+          productsMap.forEach((key, value) {
+            if(value["PLAN"]=="Sale"&&value["CATEGORY"]=="Accessories"){
+              if(value['PRODUCT_ID'])
+
+            }
+
+          });
+        } catch (e) {
+          print('Error parsing PRODUCTS: $e');
+        }
+      }
       }
 
     }
