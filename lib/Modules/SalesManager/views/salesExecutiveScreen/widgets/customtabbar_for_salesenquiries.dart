@@ -337,3 +337,133 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
     );
   }
 }
+
+class CustomTabBarForCustomerEnquiries extends StatefulWidget {
+  final Function(String) onCategorySelected;
+  final int enquiriesCount;
+  final int salesCount;
+  final int followUpCount;
+
+  const CustomTabBarForCustomerEnquiries({
+    super.key,
+    required this.onCategorySelected,
+    required this.enquiriesCount,
+    required this.salesCount,
+    required this.followUpCount,
+  });
+
+  @override
+  State<CustomTabBarForCustomerEnquiries> createState() =>
+      _CustomTabBarForCustomerEnquiriesState();
+}
+
+class _CustomTabBarForCustomerEnquiriesState
+    extends State<CustomTabBarForCustomerEnquiries> {
+  String _selectedCategory = "Enquiries";
+
+  void _selectCategory(String category) {
+    setState(() {
+      _selectedCategory = category;
+    });
+    widget.onCategorySelected(category);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SalesManagerMainProvider>(
+      builder: (context, provider, child) {
+        return Container(
+          height: 45,
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFFE6E6E6)),
+            borderRadius: BorderRadius.circular(10.91),
+            color: Colors.white,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildTab(
+                  title: "Enquiries",
+                  count: widget.enquiriesCount,
+                  isSelected: _selectedCategory == "Enquiries",
+                  onTap: () => _selectCategory("Enquiries"),
+                ),
+                const SizedBox(width: 10),
+                _buildTab(
+                  title: "Sales",
+                  count: widget.salesCount,
+                  isSelected: _selectedCategory == "Sales",
+                  onTap: () => _selectCategory("Sales"),
+                ),
+                const SizedBox(width: 10),
+                _buildTab(
+                  title: "Follow-Up",
+                  count: widget.followUpCount,
+                  isSelected: _selectedCategory == "Follow-Up",
+                  onTap: () => _selectCategory("Follow-Up"),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTab({
+    required String title,
+    required int count,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 27,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            color: isSelected ? const Color(0xFF3F9DD4) : const Color(0xFFF3F3F3),
+          ),
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: isSelected ? Colors.white : Colors.black,
+                  ),
+                ),
+                if (isSelected && count > 0) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Text(
+                        count.toString(),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

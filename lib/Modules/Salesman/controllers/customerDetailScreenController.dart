@@ -276,17 +276,17 @@ class CustomerDetailsProvider with ChangeNotifier {
       final Map<String, dynamic> requestData = {
         'REQUEST_ID': requestId,
         'CUSTOMER_ID': customerId,
-        'REGION': adminProvider.selectedBuildingRegion,
-        'REGION_ID':regionId,
-        'ROUTE_NUMBER': adminProvider.selectedBuildingRoute,
-        'LOCATION': adminProvider.selectedBuildingLocation,
-        'STREET_NAME': streetNameCt.text.trim(),
-        'MAIN_ROAD': roadNameCt.text.trim(),
-        'BUILDING_NAME': buildingNameCt.text.trim(),
-        'BUILDING_NUMBER': buildingNumberCt.text.trim(),
-        'FLOOR': floorCt.text.trim(),
-        'ROOM_NUMBER': roomNumberCt.text.trim(),
-        'LOCATION_REMARKS': remarksCt.text.trim(),
+        'SHIFTED_REGION': adminProvider.selectedBuildingRegion,
+        'SHIFTED_REGION_ID':regionId,
+        'SHIFTED_ROUTE_NUMBER': adminProvider.selectedBuildingRoute,
+        'SHIFTED_LOCATION': adminProvider.selectedBuildingLocation,
+        'SHIFTED_STREET_NAME': streetNameCt.text.trim(),
+        'SHIFTED_MAIN_ROAD': roadNameCt.text.trim(),
+        'SHIFTED_BUILDING_NAME': buildingNameCt.text.trim(),
+        'SHIFTED_BUILDING_NUMBER': buildingNumberCt.text.trim(),
+        'SHIFTED_FLOOR': floorCt.text.trim(),
+        'SHIFTED_ROOM_NUMBER': roomNumberCt.text.trim(),
+        'SHIFTED_LOCATION_REMARKS': remarksCt.text.trim(),
         'REQUEST_STATUS': 'PENDING',
         'REQUESTED_DATE': DateTime.now(),
         'ADDED_BY_TYPE':addedByType,
@@ -318,14 +318,16 @@ class CustomerDetailsProvider with ChangeNotifier {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
-        'FLOOR': customerData['FLOOR'] ?? '',
+        'SHIFTED_FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'REGION': customerData['REGION'] ?? '',
-        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'SHIFTED_ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'SHIFTED_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'SHIFTED_REGION': customerData['REGION'] ?? '',
+        'SHIFTED_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'SHIFTED_LOCATION': adminProvider.selectedBuildingLocation,
+        'REMARKS': remarksCt.text.trim(),
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -718,17 +720,42 @@ class CustomerDetailsProvider with ChangeNotifier {
     salesToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+List<ActivityModelForCustomer>customerActivityList=[];
 
   fetchCustomerActivities(String customerId) async {
+    customerActivityList.clear();
     final querySnapshot = await db.collection("CUSTOMER_LOGS")
         .where("CUSTOMER_ID",isEqualTo:customerId).get();
     if(querySnapshot.docs.isNotEmpty){
+      customerActivityList.clear();
       for(var element in querySnapshot.docs){
-
-
+        Map<dynamic,dynamic>map=element.data();
+        DateTime addedDate=DateTime.now();
+        DateTime vacationToDate=DateTime.now();
+        DateTime vacationFromDate=DateTime.now();
+        if(map["CREATED_AT"]!=null){
+          addedDate=map["CREATED_AT"].toDate();
+        }
+        if(map["VACATION_TO"]!=null){
+          vacationToDate=map["VACATION_TO"].toDate();
+        }
+        if(map["VACATION_FROM"]!=null){
+          vacationFromDate=map["VACATION_FROM"].toDate();
+        }
+        customerActivityList.add(ActivityModelForCustomer(
+            docId: element.id,
+            customerId: map["CUSTOMER_ID"]??"",
+            customerName: map["CUSTOMER_NAME"]??"",
+            customerPhone: map["CUSTOMER_PHONE"]??"",
+            activityType: map["CALL_TYPE"]??"",
+            remark: map["REMARKS"]??"",
+            mainIssue: map["MAIN_ISSUE"]??"",
+            shiftLocation: map["SHIFTED_LOCATION"]??"",
+            addedDate: addedDate,
+            vacationToDate: vacationToDate,
+            vacationFromDate: vacationFromDate,));
       }
-
-
+      notifyListeners();
     }
     
   }

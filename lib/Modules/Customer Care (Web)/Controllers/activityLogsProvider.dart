@@ -635,8 +635,7 @@ String selectedCustomerRegion="";
       String formattedVacationFromDate = "-";
       if (map["VACATION_FROM"] != null) {
         if (map["VACATION_FROM"] is Timestamp) {
-          formattedVacationFromDate =
-              DateFormat('dd-MM-yyyy').format((map["VACATION_FROM"] as Timestamp).toDate());
+          formattedVacationFromDate = DateFormat('dd-MM-yyyy').format((map["VACATION_FROM"] as Timestamp).toDate());
         } else if (map["VACATION_FROM"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);

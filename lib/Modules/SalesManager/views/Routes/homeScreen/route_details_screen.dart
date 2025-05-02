@@ -26,6 +26,7 @@ import '../../../../Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
@@ -472,8 +473,25 @@ class RouteDetailsScreen extends StatelessWidget {
                   managerProvider.getRouteNumbersForChange(addedRegion);
                   managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                     filterDate: DateTime.now(),);
-                  callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
+                  callNext(SalesmanDetailsWithThreeTab(
+                    staffEMPID: executive.staffEmployeeId ?? '',
+                    staffEID: executive.staffEmiratesId??'',
+                    staffPhoneNumber: executive.staffPhoneNumber??'',
+                    staffImage: executive.staffImage??'',
+                    staffName: executive.staffName??'',
+                    staffRoutes: executive.staffRoute.join(",")??"",
+                    staffId: executive.staffId??'',
+                    status: executive.staffPhoneNumber??"",
+                    staffLatitude:executive.stafflatitude??"",
+                    staffLongitude:executive.stafflongitude??"",
+                    addedByPhone: addedByPhone,
+                    addedByName: addedByName,
+                    addedById: addedById,addedRegion: addedRegion,
+                  ), context);
                 },
+
+                  // callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
+
                 child: Container(
                   child:  _buildContainersCard(
                     context,

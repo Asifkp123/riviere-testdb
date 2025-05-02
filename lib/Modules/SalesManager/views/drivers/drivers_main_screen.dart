@@ -64,6 +64,7 @@ class DriversMainScreen extends StatelessWidget {
                               staffLatitude: driver.stafflatitude??"",
                               staffLongitude:driver.stafflongitude??"" ,
                               staffregion: driver.staffRegion??"",
+                              staffJobRole: driver.staffJobRole??"",
 
                             ),
                           ),
