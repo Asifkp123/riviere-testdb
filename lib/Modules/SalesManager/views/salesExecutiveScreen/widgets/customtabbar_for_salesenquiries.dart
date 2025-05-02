@@ -7,6 +7,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
+import '../sale_executive_screen_info.dart';
 
 class CustomtabbarForSalesenquiries extends StatefulWidget {
   final Function(String) onCategorySelected;
@@ -173,13 +174,11 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
   @override
   void initState() {
     super.initState();
-    // Load counts for all tabs on initialization
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<SalesManagerMainProvider>(context, listen: false)
           .countAllTabsData(widget.staffId);
     });
   }
-
 
   void selectCategory(String category) {
     setState(() {
@@ -190,100 +189,109 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    DateTime? selectedDate = provider.selectedDateIfAny;
+    bool isDateFilterActive = provider.isDateFilterActive;
+
     return Consumer<SalesManagerMainProvider>(
-        builder: (context1,value,child) {
-          return Container(
-            height: 45,
-            decoration: BoxDecoration(
-              border: Border.all(color: whiteE6E6),
-              borderRadius: BorderRadius.circular(10.91),
-              color: whiteFFFF,
+      builder: (context1, value, child) {
+        return Container(
+          height: 45,
+          decoration: BoxDecoration(
+            border: Border.all(color: whiteE6E6),
+            borderRadius: BorderRadius.circular(10.91),
+            color: whiteFFFF,
+          ),
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: _buildTab(
+                    context,
+                    title: "Enquiries",
+                    count: widget.EnquiriesCount,
+                    isSelected: selectedCategory == "Enquiries",
+
+                    onTap: () {
+                      value.resetAllCounts();
+                      selectCategory("Enquiries");
+                      print("eddsddffff");
+                      value.getSalesExecutiveEnquiry(
+                        widget.staffId,
+                        "SAVED",
+                        widget.staffRegion,
+                        filterByDate: isDateFilterActive,
+                        filterDate: selectedDate,
+                      );
+                      value.clearSelectedDate();
+                    },
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: _buildTab(
+                    context,
+                    title: "Sales",
+                    count: widget.SalesCount,
+                    isSelected: selectedCategory == "Sales",
+                    onTap: () {
+                      value.resetAllCounts();
+                      selectCategory("Sales");
+                      value.getSalesExecutiveEnquiry(
+                        widget.staffId,
+                        "SALE",
+                        widget.staffRegion,
+                        filterByDate: isDateFilterActive,
+                      );
+                      value.clearSelectedDate();
+                    },
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: _buildTab(
+                    context,
+                    title: "Follow-Up",
+                    count: widget.followUpCount,
+                    isSelected: selectedCategory == "Follow-Up",
+                    onTap: () {
+                      value.resetAllCounts();
+                      selectCategory("Follow-Up");
+                      value.getSalesExecutiveEnquiry(
+                        widget.staffId,
+                        "FOLLOW_UP",
+                        widget.staffRegion,
+                        filterByDate: isDateFilterActive,
+                        filterDate: selectedDate,
+                      );
+                      value.clearSelectedDate();
+                    },
+                  ),
+                ),
+              ],
             ),
-            width: double.infinity,
-            child: Padding(
-              padding:  EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: _buildTab(
-                      title: "Enquiries",
-                      count: widget.EnquiriesCount,
-                      isSelected: selectedCategory == "Enquiries",
-                      onTap: () {
-                        value.resetAllCounts();
-                        selectCategory("Enquiries");
-                        value.getSalesExecutiveEnquiry(
-                            widget.staffId,
-                            "SAVED",widget.staffRegion,
-                          filterByDate: !value.isDateFilterActive,
-                        );
-                        value.clearSelectedDate();
-                      }
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: _buildTab(
-                        title: "Sales",
-
-                        count: widget.SalesCount,
-                        isSelected: selectedCategory == "Sales",
-                        onTap:() {
-                          value.resetAllCounts();
-                          selectCategory("Sales");
-                          value.getSalesExecutiveEnquiry(
-                              widget.staffId,
-                              "SALE",widget.staffRegion, filterByDate: !value.isDateFilterActive,
-                          );
-                          value.clearSelectedDate();
-
-                        }
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: _buildTab(
-                        title: "Follow-Up",
-                        count: widget.followUpCount,
-                        isSelected: selectedCategory == "Follow-Up",
-                        onTap:() {
-                          value.resetAllCounts();
-                          selectCategory("Follow-Up");
-
-                          value.getSalesExecutiveEnquiry(
-                            widget.staffId, "FOLLOW_UP",widget.staffRegion,
-                            filterByDate: !value.isDateFilterActive
-                          );
-
-
-                          setState(() {});
-                          value.clearSelectedDate();
-                        }
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildTab({
-    required String title,
-    required int count,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    final provider = Provider.of<SalesManagerMainProvider>(context, listen: true); // Changed to listen: true
-
-    // Simplified logic for displaying count
-    final displayCount = title == "Enquiries" ? provider.enquiriesCount :
-    title == "Sales" ? provider.salesCount :
-    provider.followUpCount;
+  Widget _buildTab(
+      BuildContext context, {
+        required String title,
+        required int count,
+        required bool isSelected,
+        required VoidCallback onTap,
+      }) {
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: true);
+    final displayCount = title == "Enquiries"
+        ? provider.enquiriesCount
+        : title == "Sales"
+        ? provider.salesCount
+        : provider.followUpCount;
 
     return InkWell(
       onTap: onTap,
@@ -295,7 +303,6 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
         ),
         child: Center(
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text_Widget(
@@ -304,7 +311,6 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                 fontweight: FontWeight.w400,
                 color: isSelected ? Colors.white : Colors.black,
               ),
-
               if (isSelected && !provider.isLoading && displayCount > 0) ...[
                 sizedBoxWT10,
                 Container(
