@@ -468,6 +468,8 @@ class RouteDetailsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   managerProvider.getRouteNumbersForChange(addedRegion);
+                  managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                    filterDate: DateTime.now(),);
                   callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
                 },
                 child: Container(
