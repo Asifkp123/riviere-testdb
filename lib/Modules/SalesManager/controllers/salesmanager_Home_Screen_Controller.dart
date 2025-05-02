@@ -747,6 +747,7 @@ notifyListeners();
       // String addedByRegion,String agreementType
       String regionId,String routeNumber,String addedRegion,
       ) async {
+    print("jjjjj" +regionId);
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -765,7 +766,7 @@ notifyListeners();
 
     final aggregateQueryCancel=  await db.collection('BILLS')
           .where("STATUS",isEqualTo:"CANCELLED")
-          .where("REGION_ID",isEqualTo:regionId)
+          .where("REGION_ID",isEqualTo:addedRegion)
           .where("ORDER_TYPE",isEqualTo:"DSR")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).count()
@@ -789,14 +790,9 @@ notifyListeners();
       final countSnapshot = await query.count().get();
       MissingExcessCount = countSnapshot.count ?? 0;
 
-
-
-
-
-
       final aggregateQueryfoc =    await db
           .collection('FOC_REQUESTS')
-          .where('REGION', isEqualTo: addedRegion)
+          .where('REGION', isEqualTo: regionId)
           .count()
           .get();
 
@@ -817,7 +813,7 @@ final aggregateQueryEnquiry =    await db
       final collection = db.collection("DSR_CLEARANCE_REQUESTS");
 
       Query query2 = collection
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: 'PENDING')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
@@ -836,7 +832,7 @@ final aggregateQueryEnquiry =    await db
 
       final query3 = db
           .collection("SERVICE_AGREEMENTS")
-          .where("REGION", isEqualTo: addedRegion)
+          .where("REGION", isEqualTo: regionId)
           .where("AGREEMENT_TYPE", isEqualTo: 'NEW')
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);

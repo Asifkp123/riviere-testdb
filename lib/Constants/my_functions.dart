@@ -333,6 +333,7 @@ Widget buildHorizontalCalendar({
 
 
 
+
 class CapitalizeFirstLetterFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(

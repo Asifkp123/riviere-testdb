@@ -4483,6 +4483,64 @@ class DriverProvider with ChangeNotifier {
     _isLoadingForDriver = loading;
     notifyListeners();
   }
+  Future<void> fetchSharedToDriverAllBuildings(
+      DateTime startDate, DateTime endDate, String region) async {
+    sharedBuildingCustomersCount = 0;
+    isBuildingLoad = true;
+    notifyListeners();
+
+    sharedBuildingsData = await fetchAllSharedBuildings(startDate, endDate, region);
+    filterSharedBuildingsData = sharedBuildingsData;
+
+    sharedBuildingCustomersCount = sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;
+      });
+    }) ?? 0;
+
+    isBuildingLoad = false;
+    notifyListeners();
+    debugPrint("fetchSharedToDriverAllBuildings : $sharedBuildingCustomersCount");
+  }
+
+  Future<BuildingsData> fetchAllSharedBuildings(
+      DateTime startDate, DateTime endDate, String region) async {
+    isBuildingLoad = true;
+    notifyListeners();
+
+    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+        .where("REGION", isEqualTo: region)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    List<String> buildingIds = driverSalesSnapshot.docs
+        .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+        .toSet()
+        .toList();
+
+    if (buildingIds.isEmpty) {
+      isBuildingLoad = false;
+      notifyListeners();
+      return BuildingsData(buildings: {});
+    }
+
+    // Fetch all customers for those buildings without filtering
+    final customerSnapshot = await db.collection('CUSTOMERS')
+        .where("BUILDING_ID", whereIn: buildingIds)
+        .get();
+
+    List<Map<String, dynamic>> allCustomers = customerSnapshot.docs.map((doc) {
+      final data = doc.data();
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+
+    isBuildingLoad = false;
+    notifyListeners();
+
+    return BuildingsData.fromEnquiries(allCustomers, buildingIds);
+  }
 
   Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber) async {
     sharedBuildingCustomersCount=0;
