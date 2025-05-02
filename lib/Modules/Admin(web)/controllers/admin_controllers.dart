@@ -14,8 +14,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -4928,14 +4930,14 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///addCustomer Complaint
-  void addCustomerComplaint(
+  Future<void> addCustomerComplaint(
       String userId,
       String userName,
       List<String> selectedComplaints,
       String bottleType,
       int bottleCount,
       String complaintDetails,
-      {Map<String, dynamic>? additionalData}) {
+      {Map<String, dynamic>? additionalData}) async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
 
@@ -4962,7 +4964,8 @@ class AdminProvider with ChangeNotifier {
     if (bottleType == 'Water Quality') {
       complaintData['WATER_QUALITY_ISSUES'] =
           additionalData?['waterQualityIssues'] ?? [];
-    } else if (bottleType == 'Bottle Quality') {
+    }
+    else if (bottleType == 'Bottle Quality') {
       complaintData['BOTTLE_QUALITY_ISSUES'] =
           additionalData?['bottleQualityIssues'] ?? [];
     } else if (bottleType == 'Delivery Problems') {
@@ -4982,8 +4985,60 @@ class AdminProvider with ChangeNotifier {
           additionalData?['bottleDispenserIssue'] ?? [];
     }
 
-    db
-        .collection("CUSTOMER_COMPLAINTS")
+    DocumentSnapshot customerDoc =
+        await db.collection("CUSTOMERS").doc(userId).get();
+
+    if (!customerDoc.exists) {
+    }
+
+    Map<String, dynamic> customerData =
+    customerDoc.data() as Map<String, dynamic>;
+
+    // Retrieve forwarded user details from SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('userId') ?? 'Unknown';
+    String forwardedByName = prefs.getString('userName') ?? 'Unknown';
+    String designationID = prefs.getString('job_role') ?? 'Unknown';
+    String? type = prefs.getString('job_role');
+
+
+    final ticketData = {
+      'CUSTOMER_ID': userId,
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+      'ADDED_BY_NAME': forwardedByName,
+      'SEARCHABLE_FIELD': [
+        customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+        customerData['CUSTOMER_PHONE'] ?? '',
+        userId
+      ],
+      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+      'FORWARDED_BY_ID': forwardedById,
+      'FORWARDED_BY_NAME': forwardedByName,
+      'MAIN_ISSUE': bottleType,
+      'SUB_ISSUE': additionalData,
+      // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
+      'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALL_TYPE': "TICKET",
+      'CUSTOMER_STATUS': "PENDING",
+      'ADDED_ADMIN_TYPE': type,
+
+    };
+    String key = DateTime
+        .now()
+        .microsecondsSinceEpoch
+        .toString();
+    db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+    db.collection("CUSTOMER_COMPLAINTS")
         .doc(complaintId)
         .set(complaintData, SetOptions(merge: true));
 
