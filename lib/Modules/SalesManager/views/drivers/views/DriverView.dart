@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_driver_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/salesman_assigned.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/stock_transfer.dart';
@@ -13,6 +15,7 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'driverInventory.dart';
 import 'driver_phone_order.dart';
 
@@ -25,6 +28,7 @@ class Driverview extends StatelessWidget {
   final String staffRoute;
   final String staffLatitude;
   final String staffLongitude;
+  final String staffregion;
   Driverview({super.key,
   required this.staffName,
   required this.staffEmpId,
@@ -34,6 +38,7 @@ class Driverview extends StatelessWidget {
   required this.staffRoute,
   required this.staffLatitude,
   required this.staffLongitude,
+  required this.staffregion,
   });
   List<String> petbottlesName = [
     '220 ml x 1 Carton',
@@ -307,60 +312,22 @@ class Driverview extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT15,
-                Container(
-                  // width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: whiteFFFF),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Column(
+                Consumer<DriverProvider>(
+                    builder: (context1,val,child) {
+                    return Container(
+                      // width: width,
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: whiteFFFF),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              callNext(StockTransfer(), context);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(right: 5, top: 5),
-                              child: Container(
-                                height: 46,
-                                width: 46,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue008E,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/icons/forward.png",
-                                      scale: 3.5,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: "  Stock \nTransfer",
-                              fontSize: 11,
-                              fontweight: FontWeight.w400,
-                              color: black1111),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          Stack(
+                          Column(
                             children: [
                               InkWell(
                                 onTap: () {
-                                  callNext(DriverPhoneOrder(userName: staffName,userDesignation: 'DRIVER',userPhone: staffPhoneNumber,route:staffRoute ,userId: staffEmpId,), context);
+                                  callNext(StockTransfer(), context);
                                 },
                                 child: Container(
                                   padding: EdgeInsets.only(right: 5, top: 5),
@@ -375,119 +342,163 @@ class Driverview extends StatelessWidget {
                                       color: blue008E,
                                     ),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Icon(
-                                          Icons.phone,
-                                          color: whiteFFFF,
+                                        Image.asset(
+                                          "assets/icons/forward.png",
+                                          scale: 3.5,
                                         ),
                                       ],
                                     ),
                                   ),
                                 ),
                               ),
-                              Positioned(
-                                top: 2,
-                                right: 3,
-                                child: CircleAvatar(
-                                  radius: 10,
-                                  backgroundColor: Colors.red,
-                                  child: Text_Widget(
-                                    text: "3",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: whiteFFFF,
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: "  Stock \nTransfer",
+                                  fontSize: 11,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111),
+                            ],
+                          ),
+                          Column(
+                            children: [
+                              Stack(
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+
+                                      callNext(DriverPhoneOrder(userName: staffName,userDesignation: 'DRIVER',userPhone: staffPhoneNumber,route:staffRoute ,userId: staffEmpId,), context);
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.only(right: 5, top: 5),
+                                      child: Container(
+                                        height: 46,
+                                        width: 46,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(12),
+                                          color: blue008E,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.phone,
+                                              color: whiteFFFF,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 2,
+                                    right: 3,
+                                    child: CircleAvatar(
+                                      radius: 10,
+                                      backgroundColor: Colors.red,
+                                      child: Text_Widget(
+                                        text: "3",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: " Phone \nOrders",
+                                  fontSize: 11,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111),
+                            ],
+                          ),
+                          Column(
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  val.fetchSharedToDriverAllBuildings(DateTime.now(),DateTime.now(),staffregion);
+                                  callNext(SalesmanAssigned(), context);
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.only(right: 5, top: 5),
+                                  child: Container(
+                                    height: 46,
+                                    width: 46,
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 0),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: blue008E,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          "assets/icons/user-switch.png",
+                                          scale: 3.5,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: "Salesman\n Assigned",
+                                  fontSize: 11,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111),
                             ],
                           ),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: " Phone \nOrders",
-                              fontSize: 11,
-                              fontweight: FontWeight.w400,
-                              color: black1111),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              callNext(SalesmanAssigned(), context);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(right: 5, top: 5),
-                              child: Container(
-                                height: 46,
-                                width: 46,
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 0),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue008E,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/icons/user-switch.png",
-                                      scale: 3.5,
+                          Column(
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  callNext(DriverInventory(), context);
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.only(right: 5, top: 5),
+                                  child: Container(
+                                    height: 46,
+                                    width: 46,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 8,
                                     ),
-                                  ],
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: blue008E,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.library_books,
+                                          color: whiteFFFF,
+                                        )
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: "Inventory\n  ",
+                                  fontSize: 11,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111),
+                            ],
                           ),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: "Salesman\n Assigned",
-                              fontSize: 11,
-                              fontweight: FontWeight.w400,
-                              color: black1111),
                         ],
                       ),
-                      Column(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              callNext(DriverInventory(), context);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(right: 5, top: 5),
-                              child: Container(
-                                height: 46,
-                                width: 46,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue008E,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.library_books,
-                                      color: whiteFFFF,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: "Inventory\n  ",
-                              fontSize: 11,
-                              fontweight: FontWeight.w400,
-                              color: black1111),
-                        ],
-                      ),
-                    ],
-                  ),
+                    );
+                  }
                 ),
                 sizedBoxHT15,
                 Bottlestatus_Widget(

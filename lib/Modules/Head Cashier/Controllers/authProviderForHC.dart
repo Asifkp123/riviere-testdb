@@ -1,247 +1,454 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:dio/dio.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../Admin(web)/models/adminModels.dart';
 
 class AuthProviderForHC with ChangeNotifier {
-  final FirebaseFirestore db = FirebaseFirestore.instance;
+  // final FirebaseFirestore db = FirebaseFirestore.instance;
+  // final TextEditingController mobileController = TextEditingController();
+  // TextEditingController otpController = TextEditingController();
+  // bool _isOtpSent = false;
+  //
+  // bool get isOtpSent => _isOtpSent;
+  // String _mobileNumber = '';
+  // String adminId = 'HCLogin${DateTime.now().microsecondsSinceEpoch.toString()}';
+  // String _otp = '';
+  // int _otpValidity = 30; // OTP expiry in seconds
+  // Timer? _timer;
+  //
+  // bool _canResendOtp = true;
+  // bool _isLoading = false;
+  //
+  // bool get canResendOtp => _canResendOtp;
+  // bool get isLoading => _isLoading;
+  //
+  // String get mobileNumber => _mobileNumber;
+  // String get formattedTime => _otpValidity.toString();
+  //
+  // void updateMobileNumber(String number) {
+  //   _mobileNumber = number;
+  //   notifyListeners();
+  // }
+  //
+  // void updateOTP(String otpValue) {
+  //   otpController.text = otpValue;
+  //   notifyListeners();
+  // }
+  //
+  // // Modified _startTimer method
+  // void _startTimer() {
+  //   _otpValidity = 30;
+  //   _canResendOtp = false;
+  //   notifyListeners();
+  //
+  //   _timer?.cancel();
+  //   _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+  //     if (_otpValidity > 0) {
+  //       _otpValidity--;
+  //       notifyListeners();
+  //     } else {
+  //       _canResendOtp = true;
+  //       timer.cancel();
+  //       notifyListeners();
+  //     }
+  //   });
+  // }
+  //
+  // // 🔹 Generate a random 6-digit OTP
+  // String _generateOTP() {
+  //   final Random random = Random();
+  //   return (100000 + random.nextInt(900000)).toString(); // 6-digit OTP
+  // }
+  //
+  // // Modified sendOTP method
+  // Future<void> sendOTP(BuildContext context) async {
+  //   if (_isLoading) return;
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   if (!_canResendOtp) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text(
+  //             "Please wait $_otpValidity seconds before requesting new OTP"),
+  //         backgroundColor: Colors.orange,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   if (_mobileNumber.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter your mobile number"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   // 🔹 Check if the number exists in AdminUsers collection and has ADMIN designation
+  //   final QuerySnapshot adminSnapshot = await db
+  //       .collection("STAFF_DETAILS")
+  //       .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+  //       .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
+  //       .get();
+  //
+  //   if (adminSnapshot.docs.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Mobile number not found or not an Head Cashier"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   // 🔹 Generate OTP
+  //   String generatedOTP = _generateOTP();
+  //   _otp = generatedOTP;
+  //   print("Generated OTP: $_otp"); // Debugging
+  //
+  //   // 🔹 Clear OTP fields
+  //   otpController.clear();
+  //   notifyListeners(); // 🔹 Refresh UI
+  //
+  //   _startTimer();
+  //
+  //   try {
+  //     String apiUrl =
+  //         'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
+  //
+  //     final dio = Dio();
+  //     // final response = await dio.get(apiUrl);
+  //     final response = await dio
+  //         .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
+  //
+  //     if (response.statusCode == 200) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("OTP sent successfully!"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //       print("OTP Sent: $generatedOTP"); // Debugging
+  //     } else {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("Failed to send OTP"),
+  //           backgroundColor: Colors.red,
+  //         ),
+  //       );
+  //       print("Failed to send OTP via API");
+  //     }
+  //   } catch (e) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text("Error sending OTP: $e"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     print("Error sending OTP: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  //   _isOtpSent = true;
+  //   notifyListeners();
+  // }
+  //
+  // // 🔹 Validate OTP & Navigate to Next Screen
+  // Future<void> login(BuildContext context) async {
+  //   if (_mobileNumber.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter your mobile number"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   // 🔹 Get OTP entered by the user
+  //   String enteredOTP = otpController.text;
+  //
+  //   if (enteredOTP.length < 6) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter the full 6-digit OTP"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   // 🔹 Compare entered OTP with stored OTP
+  //   if (enteredOTP == _otp) {
+  //     try {
+  //       // 🔹 Save OTP and login timestamp to Firestore
+  //       await db.collection("LOGINS").doc(adminId).set(
+  //           {
+  //             'MOBILE': _mobileNumber,
+  //             'OTP': _otp,
+  //             'DESIGNATION': 'Head Cashier',
+  //             'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+  //           },
+  //           SetOptions(
+  //               merge: true)); // 🔹 Ensures existing data is not overwritten
+  //
+  //       // Show success message with duration and behavior
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("Login successful!"),
+  //           backgroundColor: Colors.green,
+  //           duration: Duration(seconds: 2),
+  //           behavior: SnackBarBehavior.floating,
+  //         ),
+  //       );
+  //
+  //       // Add delay before navigation
+  //       await Future.delayed(const Duration(milliseconds: 500));
+  //
+  //       // Navigate with mounted check
+  //       if (context.mounted) {
+  //         Navigator.pushReplacement(
+  //           context,
+  //           MaterialPageRoute(builder: (context) => HomeScreenForHeadCashier()),
+  //         );
+  //       }
+  //     } catch (e) {
+  //       print("Error updating login data: $e");
+  //     }
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Invalid OTP. Please try again."),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   }
+  // }
+  //
+  // @override
+  // void dispose() {
+  //   _timer?.cancel();
+  //   otpController.dispose();
+  //   super.dispose();
+  // }
+  //
+  // // user old data .............
+  //
+  // final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+  // List<String> fixedOtpList = [];
+  // void fixedOtpChecking() {
+  //   fixedOtpList.clear();
+  //   mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+  //     if (databaseEvent.snapshot.exists) {
+  //       fixedOtpList.clear();
+  //       Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+  //       map.forEach((key, value) {
+  //         fixedOtpList.add(key.toString());
+  //       });
+  //       notifyListeners();
+  //     }
+  //     notifyListeners();
+  //   });
+  //
+  // }
+
+
   final TextEditingController mobileController = TextEditingController();
-  TextEditingController otpController = TextEditingController();
-  bool _isOtpSent = false;
+  final TextEditingController otpController = TextEditingController();
 
-  bool get isOtpSent => _isOtpSent;
-  String _mobileNumber = '';
-  String adminId = 'HCLogin${DateTime.now().microsecondsSinceEpoch.toString()}';
-  String _otp = '';
-  int _otpValidity = 30; // OTP expiry in seconds
+  bool isOtpSent = false;
+  bool canResendOtp = false;
+  bool isHeadCashier = false;
+
+
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+
+  List<String> fixedOtpList = [];
+
   Timer? _timer;
+  int _countdownSeconds = 60;
+  String get formattedTime => '${_countdownSeconds}s';
 
-  bool _canResendOtp = true;
-  bool _isLoading = false;
+  String enteredMobile = '';
+  String enteredOtp = '';
 
-  bool get canResendOtp => _canResendOtp;
-  bool get isLoading => _isLoading;
 
-  String get mobileNumber => _mobileNumber;
-  String get formattedTime => _otpValidity.toString();
+  AuthProviderForHC() {
+    fixedOtpChecking();
+  }
 
-  void updateMobileNumber(String number) {
-    _mobileNumber = number;
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(value.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
+  }
+
+  void updateMobileNumber(String value) {
+    enteredMobile = value;
     notifyListeners();
   }
 
-  void updateOTP(String otpValue) {
-    otpController.text = otpValue;
+  // Update OTP
+  void updateOTP(String value) {
+    enteredOtp = value;
     notifyListeners();
   }
 
-  // Modified _startTimer method
-  void _startTimer() {
-    _otpValidity = 30;
-    _canResendOtp = false;
+
+  Future<bool> validateHeadCashier(String phoneNumber) async {
+    try {
+
+      final snapshot = await FirebaseFirestore.instance.collection("STAFF_DETAILS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+
+        for (var doc in snapshot.docs) {
+          if (doc.data().containsKey("STAFF_PHONE_NUMBER") &&
+              doc.data()["STAFF_PHONE_NUMBER"] == phoneNumber &&
+              doc.data().containsKey("STAFF_JOB_ROLE") &&
+              doc.data()["STAFF_JOB_ROLE"] == "Head Cashier") {
+            return true;
+          }
+        }
+        return false;
+      } else {
+
+        return false;
+      }
+    } catch (e) {
+      print("Error validating head cashier: $e");
+      return false;
+    }
+  }
+
+  // Send OTP
+  Future<void> sendOTP(BuildContext context) async {
+    if (mobileController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter mobile number'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Validate if the user is a Head Cashier
+    isHeadCashier = await validateHeadCashier(mobileController.text.trim());
+
+    if (!isHeadCashier) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:Text('You are not the head cashier! You are not authorized to use this app.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+
+    isOtpSent = true;
+    canResendOtp = false;
+
+
+    startCountdown();
+
+    storeUserDataInFirebase();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content:Text('OTP sent. Please check.'),
+        backgroundColor: Colors.green,
+      ),
+    );
+
     notifyListeners();
+  }
+
+
+  void storeUserDataInFirebase() {
+    final userRef = mRoot.child('users').child(mobileController.text);
+
+    userRef.set({
+      'mobile': mobileController.text,
+      'timestamp': DateTime.now().toString(),
+    });
+  }
+
+
+  void startCountdown() {
+    _countdownSeconds = 60;
 
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_otpValidity > 0) {
-        _otpValidity--;
+      if (_countdownSeconds > 0) {
+        _countdownSeconds--;
         notifyListeners();
       } else {
-        _canResendOtp = true;
-        timer.cancel();
+        canResendOtp = true;
+        _timer?.cancel();
         notifyListeners();
       }
     });
   }
 
-  // 🔹 Generate a random 6-digit OTP
-  String _generateOTP() {
-    final Random random = Random();
-    return (100000 + random.nextInt(900000)).toString(); // 6-digit OTP
-  }
 
-  // Modified sendOTP method
-  Future<void> sendOTP(BuildContext context) async {
-    if (_isLoading) return;
-
-    _isLoading = true;
-    notifyListeners();
-
-    if (!_canResendOtp) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              "Please wait $_otpValidity seconds before requesting new OTP"),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
-
-    if (_mobileNumber.isEmpty) {
+  void login(BuildContext context) {
+    if (fixedOtpList.contains(otpController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter your mobile number"),
-          backgroundColor: Colors.red,
+          content: Text('Login successful'),
+          backgroundColor: Colors.green,
         ),
       );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
 
-    // 🔹 Check if the number exists in AdminUsers collection and has ADMIN designation
-    final QuerySnapshot adminSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
-        .get();
 
-    if (adminSnapshot.docs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Mobile number not found or not an Head Cashier"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
-
-    // 🔹 Generate OTP
-    String generatedOTP = _generateOTP();
-    _otp = generatedOTP;
-    print("Generated OTP: $_otp"); // Debugging
-
-    // 🔹 Clear OTP fields
-    otpController.clear();
-    notifyListeners(); // 🔹 Refresh UI
-
-    _startTimer();
-
-    try {
-      String apiUrl =
-          'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
-
-      final dio = Dio();
-      // final response = await dio.get(apiUrl);
-      final response = await dio
-          .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
-
-      if (response.statusCode == 200) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("OTP sent successfully!"),
-            backgroundColor: Colors.green,
-          ),
-        );
-        print("OTP Sent: $generatedOTP"); // Debugging
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Failed to send OTP"),
-            backgroundColor: Colors.red,
-          ),
-        );
-        print("Failed to send OTP via API");
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error sending OTP: $e"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      print("Error sending OTP: $e");
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-    _isOtpSent = true;
-    notifyListeners();
-  }
-
-  // 🔹 Validate OTP & Navigate to Next Screen
-  Future<void> login(BuildContext context) async {
-    if (_mobileNumber.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter your mobile number"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    // 🔹 Get OTP entered by the user
-    String enteredOTP = otpController.text;
-
-    if (enteredOTP.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter the full 6-digit OTP"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    // 🔹 Compare entered OTP with stored OTP
-    if (enteredOTP == _otp) {
-      try {
-        // 🔹 Save OTP and login timestamp to Firestore
-        await db.collection("LOGINS").doc(adminId).set(
-            {
-              'MOBILE': _mobileNumber,
-              'OTP': _otp,
-              'DESIGNATION': 'Head Cashier',
-              'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-            },
-            SetOptions(
-                merge: true)); // 🔹 Ensures existing data is not overwritten
-
-        // Show success message with duration and behavior
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-
-        // Add delay before navigation
-        await Future.delayed(const Duration(milliseconds: 500));
-
-        // Navigate with mounted check
-        if (context.mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => HomeScreenForHeadCashier()),
-          );
-        }
-      } catch (e) {
-        print("Error updating login data: $e");
-      }
+     callNextReplacement(HomeScreenForHeadCashier(), context);
     } else {
+      // Login failed
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Invalid OTP. Please try again."),
+          content: Text('Incorrect OTP. Please try again.'),
           backgroundColor: Colors.red,
         ),
       );
     }
   }
+
 
   @override
   void dispose() {
-    _timer?.cancel();
+    mobileController.dispose();
     otpController.dispose();
+    _timer?.cancel();
     super.dispose();
   }
+
 }
