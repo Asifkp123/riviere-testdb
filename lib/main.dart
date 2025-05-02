@@ -179,7 +179,7 @@ void main() async {
       create: (context) => CustomerStatusScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CustomerdetailscreenProvider(),
+      create: (context) => CustomerDetailsProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesExecutiveHomeScreenProvider(),
@@ -433,7 +433,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),

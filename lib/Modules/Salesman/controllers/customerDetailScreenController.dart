@@ -6,10 +6,14 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/serviceAgreement_model.dart';
 
-class CustomerdetailscreenProvider with ChangeNotifier {
+class CustomerDetailsProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -290,8 +294,66 @@ class CustomerdetailscreenProvider with ChangeNotifier {
         'ADDED_BY_PHONE':addedByPhone,
         'ADDED_BY_ID':addedById
       };
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
+      DateTime shiftingDate = DateTime.now();
+      final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
 
 
+      Map<String, dynamic> productsMap = {};
+
+      final shiftData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SHIFT_LOCATION",
+        // 'SHIFTING_DATE': _shiftingDate,
+        'SHIFTING_DATE': formattedDate,
+        'ADDED_ADMIN_TYPE': type,
+        'REMARKS': remarksCt.text.trim(),
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
+          customerId
+        ],
+        'CUSTOMER_STATUS': "PENDING"
+      };
+
+      String key = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      db.collection("CUSTOMER_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
       await db
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)
@@ -348,6 +410,178 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<ServiceAgreementModelForSalesman>customerSalesList=[];
+  fetchSalesForCustomer(String customerId,var startDate, var endDate) async {
+    customerSalesList.clear();
+    print("djjsnjvnsn : $customerId");
+    final billQuerySnapshot = await db.collection("BILLS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      customerSalesList.clear();
+      for(var element in billQuerySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+          deposit: 0,
+          facility: 0,
+          totalPrice: 0,
+          totalCount: 0,
+          depositPrice: 0,
+          facilityPrice: 0,
+        );
+        if (map['FIVE_GALLON_BOTTLE'] != null) {
+          try {
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+          } catch (e) {
+            print('Error parsing FIVE_GALLON_BOTTLE: $e');
+          }
+        }
+        customerSalesList.add(ServiceAgreementModelForSalesman(
+          billId: map["BILL_ID"]??'',
+          customerId: map["CUSTOMER_ID"]??'',
+          customerName: map["CUSTOMER_NAME"]??'',
+          customerPhone:map["CUSTOMER_PHONE"]??'',
+          agreementType:map["AGREEMENT_TYPE"]??'',
+          buildingName: map["BUILDING_NAME"]??'',
+          buildingNumber:map["BUILDING_NUMBER"]??'',
+          buildingId:map["BUILDING_ID"]??'',
+          region:map["REGION"]??'',
+          landMark: map["LANDMARK"]??"",
+          roomNumber: map["ROOM_NUMBER"]??'',
+          route: map["ROUTE_NUMBER"]??'',
+          floor: map["FLOOR"]??'',
+          addedDate: map["ADDED_BY_DATE"].toDate(),
+          fiveGallonBottle:fiveGallonBottle,
+          products: products,
+          isExpanded: false,
+          totalPrice: map["TOTAL_PRICE"]??0,
+          serviceDay: map["DELIVERY_DAY"]??'',
+          email: map["EMAIL_ID"]??'',
+        ));
+      }
+      notifyListeners();
+    }else{
+    }
+  }
+
+  List<PhoneOrderModelForSalesManager>customerPhoneOrdersList=[];
+  fetchPhoneOrdersForCustomer(String customerId,DateTime startDate,DateTime endDate) async {
+    customerPhoneOrdersList.clear();
+    final querySnapshot = await db.collection("PHONE_ORDERS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+    if(querySnapshot.docs.isNotEmpty){
+      customerPhoneOrdersList.clear();
+      for(var element in querySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+
+        customerPhoneOrdersList.add(PhoneOrderModelForSalesManager(
+          billId: map["BILL_ID"]??'',
+          customerId: map["CUSTOMER_ID"]??'',
+          customerName: map["CUSTOMER_NAME"]??'',
+          customerPhone:map["CUSTOMER_PHONE"]??'',
+          agreementType:map["AGREEMENT_TYPE"]??'',
+          buildingName: map["BUILDING_NAME"]??'',
+          buildingNumber:map["BUILDING_NUMBER"]??'',
+          buildingId:map["BUILDING_ID"]??'',
+          region:map["REGION"]??'',
+          landMark: map["LANDMARK"]??"",
+          roomNumber: map["ROOM_NUMBER"]??'',
+          route: map["ROUTE_NUMBER"]??'',
+          floor: map["FLOOR"]??'',
+          addedDate: map["ADDED_DATE"].toDate(),
+          fiveGallonBottle:map["FIVE_GALLON_BOTTLE"]??0,
+          products: products,
+          isExpanded: false,
+          totalPrice: (map["GRAND_TOTAL"]??0).toDouble(),
+          serviceDay: map["DELIVERY_DAY"]??'',
+          email: map["EMAIL_ID"]??'',
+        ));
+      }
+      notifyListeners();
+    }
+  }
+  String phoneOrderFromDate="";
+  DateTime? phoneOrderFromDateTime=DateTime.now();
+
+  defaultPhoneOrderDate(DateTime date){
+    phoneOrderFromDateTime=date;
+    phoneOrderFromDate=DateFormat('dd-MM-yyyy').format(date);
+    phoneOrderToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setPhoneOrderFromDate(DateTime date){
+    phoneOrderToDate="";
+    phoneOrderFromDateTime=date;
+    phoneOrderFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String phoneOrderToDate="";
+  setPhoneOrderToDate(DateTime date){
+    phoneOrderToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  fetchInHandProducts(String customerId) async {
+    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      for(var element in billQuerySnapshot.docs){
+
+      }
+
+    }
+
+  }
+
+  String salesFromDate="";
+  DateTime? salesFromDateTime=DateTime.now();
+
+  defaultSalesDate(DateTime date){
+    salesFromDateTime=date;
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setSalesFromDate(DateTime date){
+    salesToDate="";
+    salesFromDateTime=date;
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String salesToDate="";
+  setSalesToDate(DateTime date){
+    salesToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
 
 
 }

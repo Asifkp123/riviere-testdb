@@ -92,6 +92,41 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   focMap["ADDED_BY"]=addedId;
   focMap["ADDED_BY_NAME"]=addedName;
   focMap["ADDED_BY_PHONE"]=addedPhone;
+  focMap["STATUS"]="PENDING";
+  focMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
+  focMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
+  focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+  focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+  if(isSameAsMobile){
+    focMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
+  }else{
+    focMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
+  }
+  focMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
+  focMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
+  focMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
+  focMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
+  focMap["BUILDING_NAME_SEARCH"]=enquiryCustomerBuildingNameCt.text.toLowerCase();
+  focMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
+  focMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+  focMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
+  focMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
+  focMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+  focMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
+  focMap["VACATION_STATUS"]="NO";
+  focMap["REMARKS"]=enquiryCustomerRemarkCt.text;
+  focMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
+  focMap["LOCATION"]=enquiryCustomerLocationCt.text;
+  focMap["CUSTOMER_PRICE"]=waterPrice;
+  focMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
+  focMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+  focMap["LATITUDE"]=enquiryBuildingLocationLatitude;
+  focMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
+  focMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
+  focMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
+  focMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
+  focMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
+  focMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
   db.collection("FOC_REQUESTS").doc(key).set(focMap);
   showSuccessSnackBar(context, 'FOC bottle request sent successfully');
   isFocRequestSuccess=true;
