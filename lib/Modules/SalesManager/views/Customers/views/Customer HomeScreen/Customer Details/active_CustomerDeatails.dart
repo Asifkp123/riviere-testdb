@@ -534,33 +534,37 @@ class ActiveCustomerDetails extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                      child: InkWell(
-                    onTap: () {
-                      callNext(const CustomerDetailsActivity(), context);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(14)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'Activity',
-                            fontSize: 14,
-                            fontweight: wt400,
+                      child: Builder(
+                        builder: (context) {
+                          return InkWell(
+                                              onTap: () {
+                          callNext(const CustomerDetailsActivity(), context);
+                                              },
+                                              child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Activity',
+                                fontSize: 14,
+                                fontweight: wt400,
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_ios_sharp,
+                                size: 18,
+                                color: black454F,
+                              )
+                            ],
                           ),
-                          const Icon(
-                            Icons.arrow_forward_ios_sharp,
-                            size: 18,
-                            color: black454F,
-                          )
-                        ],
-                      ),
-                    ),
-                  )),
+                                              ),
+                                            );
+                        }
+                      )),
                   sizedBoxWT10,
                   Expanded(
                       child: InkWell(
