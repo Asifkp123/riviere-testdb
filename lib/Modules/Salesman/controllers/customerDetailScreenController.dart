@@ -314,9 +314,6 @@ class CustomerDetailsProvider with ChangeNotifier {
       DateTime shiftingDate = DateTime.now();
       final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
 
-
-      Map<String, dynamic> productsMap = {};
-
       final shiftData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
