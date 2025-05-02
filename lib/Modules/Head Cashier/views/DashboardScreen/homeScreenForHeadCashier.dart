@@ -322,6 +322,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                             : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                 ? const TotalSalesAmountDetailScreenForHeadCashier()
                                                                 : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+
                                                                     ? TotalRecievedAmountDetailScreenForHeadCashier()
                                                                     : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                         ? const PaymentHistoryForHeadCashier()
@@ -349,8 +350,10 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                     ? PenaltyDetailScreenCashierForHeadCashier()
                                                                                                                     : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                         ? SalesByOfflineDetailScreenCashierForHeadCashier()
+
                                                                                                                         : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                             ? CorporateCustomerDetailScreenCashierForHeadCashier()
+
                                                                                                                             : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                 ? MaintenanceChargeDetailScreenCashierForHeadCashier()
                                                                                                                                 : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
