@@ -448,8 +448,11 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                      child: InkWell(
+                   child: Consumer<CustomerDetailsProvider>(
+                    builder: (context25,customerPro,child) {
+                      return InkWell(
                         onTap: () {
+
                           callNext(const CustomerDetailsActivity(), context);
                         },
                         child: Container(
@@ -474,49 +477,9 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                             ],
                           ),
                         ),
-                      )),
-                  sizedBoxWT10,
-                  Expanded(
-                      child: Consumer<CustomerDetailsProvider>(
-                      builder: (context25,customerPro,child) {
-    return InkWell(
-    onTap: () {
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-    // CT1745991290047
-    customerPro.defaultSalesDate(day);
-    customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
-    callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
-    },
-                              // callNext(const CustomerDetailsSales(), context);
-
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(14)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Sales',
-                                    fontSize: 14,
-                                    fontweight: wt400,
-                                  ),
-                                  const Icon(
-                                    Icons.arrow_forward_ios_sharp,
-                                    size: 18,
-                                    color: black454F,
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                      ))
-                ],
+                      );
+                    }
+                  ))],
               ),
               sizedBoxHT10,
               Consumer<CustomerDetailsProvider>(

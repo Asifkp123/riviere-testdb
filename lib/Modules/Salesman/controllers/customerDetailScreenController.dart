@@ -681,8 +681,6 @@ class CustomerDetailsProvider with ChangeNotifier {
     return results;
   }
 
-
-
   bool inHandProductIsLoading = true;
   Map<String, dynamic> inHandProductData = {};
 
@@ -721,6 +719,19 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  fetchCustomerActivities(String customerId) async {
+    final querySnapshot = await db.collection("CUSTOMER_LOGS")
+        .where("CUSTOMER_ID",isEqualTo:customerId).get();
+    if(querySnapshot.docs.isNotEmpty){
+      for(var element in querySnapshot.docs){
+
+
+      }
+
+
+    }
+    
+  }
 
 }
 
