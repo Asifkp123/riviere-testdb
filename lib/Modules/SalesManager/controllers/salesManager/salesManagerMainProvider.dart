@@ -4512,15 +4512,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           ? item.followUpDate
           : item.enquiryDate;
 
+      print("Status: ${item.enquiryStatus}");
+      print("Enquiry Date: ${item.enquiryDate} (${item.enquiryDate.runtimeType})");
+      print("Follow Up Date: ${item.followUpDate} (${item.followUpDate.runtimeType})");
+
       bool isIncluded = filterDate != null &&
           filterDate.isAfter(selectedDateStart) &&
           filterDate.isBefore(selectedDateEnd);
 
-      print("Item: ${item.enquiryStatus}, Filter Date: $filterDate, Included: $isIncluded");
+      print("Filter Date: $filterDate, Included: $isIncluded");
 
       return isIncluded;
     }).toList();
-
     filterdriverEnquiryList = _filterdriverEnquiryList;
 
     enquiriesCount = filterdriverEnquiryList.where((item) => item.enquiryStatus == "SAVED").length;

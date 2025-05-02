@@ -1578,7 +1578,8 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                           value.driverForRouteSelect(route);
 
                           back(context);
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Route updated')));
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              backgroundColor:Colors.green,content: Text('Route updated')));
                         },
 
                       ),
