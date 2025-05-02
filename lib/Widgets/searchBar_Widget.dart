@@ -155,7 +155,7 @@ class SearchBar_WidgetForCustomers extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<CustomerdetailscreenProvider>(
+    return Consumer<CustomerDetailsProvider>(
       builder: (context, custPro, child) {
         return Focus(
           onFocusChange: (hasFocus) {

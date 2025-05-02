@@ -20,8 +20,8 @@ class InHandProductForSalesman extends StatelessWidget {
          Navigator.pop(context);
        },
      ),
-     body: Padding(
-       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 14),
+     body: const Padding(
+       padding: EdgeInsets.symmetric(horizontal: 10,vertical: 14),
        child: SingleChildScrollView(
          child: Column(
            children: [

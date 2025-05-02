@@ -72,7 +72,8 @@ import '../../../controllers/salesManProvider.dart';
             sizedBoxHT10,
             Consumer<ServiceAgreementProviderForSalesMan>(
                 builder: (context57, provider, child) {
-              return provider.serviceAgreementsBySalesMan.isNotEmpty?ListView.builder(
+              return provider.serviceAgreementsBySalesMan.isNotEmpty?
+              ListView.builder(
                   itemCount: provider.serviceAgreementsBySalesMan.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

@@ -592,12 +592,23 @@ class CustomAlertDialogForExcess extends StatelessWidget {
           List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories")
               .toList();
-          for (var item in petBottlesLoadingList) {
-            item.controller.clear();
-          }
-          for (var item in accessoriesLoadingList) {
-            item.controller.clear();
-          }
+          // for (var item in petBottlesLoadingList) {
+          //   item.controller.clear();
+          // }
+          // for (var item in accessoriesLoadingList) {
+          //   item.controller.clear();
+          // }
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              for (var item in petBottlesLoadingList) {
+                item.controller.clear();
+              }
+              for (var item in accessoriesLoadingList) {
+                item.controller.clear();
+              }
+            }
+          });
+
 
           return SingleChildScrollView(
             child: Column(

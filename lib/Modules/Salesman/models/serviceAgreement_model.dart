@@ -75,3 +75,46 @@ facilityPrice: 0,
     );
   }
 }
+class PhoneOrderModelForSalesManager{
+  String billId;
+  String customerId;
+  String customerName;
+  String customerPhone;
+  String agreementType;
+  String buildingName;
+  String buildingNumber;
+  String buildingId;
+  String landMark;
+  String region;
+  String roomNumber;
+  String route;
+  String floor;
+  DateTime addedDate;
+  double totalPrice;
+int fiveGallonBottle;
+  final Map<String, dynamic> products;
+  bool isExpanded;
+  String  serviceDay;
+  String  email;
+  PhoneOrderModelForSalesManager({
+      required this.billId,
+      required this.customerId,
+      required this.customerName,
+      required this.customerPhone,
+      required this.agreementType,
+      required this.buildingName,
+      required this.buildingNumber,
+      required this.buildingId,
+      required this.region,
+      required this.landMark,
+      required this.roomNumber,
+      required this.route,
+      required this.floor,
+      required this.addedDate,
+required this.fiveGallonBottle,
+  required this.products,
+  required this.isExpanded,
+  required this.totalPrice,
+  required this.serviceDay,
+  required this.email,
+});}

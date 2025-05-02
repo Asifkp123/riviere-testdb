@@ -110,7 +110,6 @@ class NavBarScreen_Driver extends StatelessWidget {
                     default:
                       break;
                   }
-
                 },
                 backgroundColor: whiteFFFF,
                 selectedLabelStyle: TextStyle(
