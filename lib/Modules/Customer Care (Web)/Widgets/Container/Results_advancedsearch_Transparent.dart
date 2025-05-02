@@ -6,8 +6,13 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/resultContainer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class resultsadvancedSearch_transparent extends StatelessWidget {
-  const resultsadvancedSearch_transparent({super.key});
+import '../../Controllers/customer.dart';
+
+// Updated Results_advancedsearch_transparent widget to accept and display dynamic results
+class Results_advancedsearch_transparent extends StatelessWidget {
+  final List<Customer> results;
+
+  const Results_advancedsearch_transparent({super.key, required this.results});
 
   @override
   Widget build(BuildContext context) {
@@ -30,29 +35,46 @@ class resultsadvancedSearch_transparent extends StatelessWidget {
                 fontweight: wt600,
                 color: whiteFFFF,
               ),
-              CircleAvatar(
-                backgroundColor: grey5454,
-                radius: 12,
-                child: Icon(
-                  Icons.close,
-                  color: whiteFFFF,
-                  size: 12,
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context); // Close the dialog
+                },
+                child: CircleAvatar(
+                  backgroundColor: grey5454,
+                  radius: 12,
+                  child: Icon(
+                    Icons.close,
+                    color: whiteFFFF,
+                    size: 12,
+                  ),
                 ),
-              )
+              ),
             ],
           ),
           sizedBoxHT15,
           Column(
-            children: [
-              resultContainerWidget(
-                name: 'Muhammed Faris kk',
+            children: results.isNotEmpty
+                ? results
+                .map((customer) => Column(
+              children: [
+                resultContainerWidget(
+                  name: customer.customerName ?? 'Unknown',
+                ),
+                sizedBoxHT8,
+              ],
+            ))
+                .toList()
+                : [
+              Column(
+                children: [
+                  resultContainerWidget(
+                    name: 'No results found',
+                  ),
+                  sizedBoxHT8,
+                ],
               ),
-              sizedBoxHT8,
-              // resultContainerWidget(
-              //   name: 'Sabir Ali MN',
-              // ),
             ],
-          )
+          ),
         ],
       ),
     );

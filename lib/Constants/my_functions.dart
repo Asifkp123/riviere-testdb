@@ -4,7 +4,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../Widgets/textWidget/texts_Widget.dart';
+import 'fontSize.dart';
+import 'fontWeights.dart';
+import 'myColors.dart';
 
 callNext(var className, var context) {
   Navigator.push(context, MaterialPageRoute(builder: (context) => className),
@@ -174,6 +181,158 @@ Future<void> selectDateDialogue({
   }
   return;
 }
+
+Widget buildHorizontalCalendar({
+  required BuildContext context,
+  required String staffRegion,
+  required DateTime selectedDate,
+  required DateTime currentMonth,
+  required Function(DateTime) onDateSelected,
+  required void Function(DateTime newMonth) onMonthChanged,
+  required ScrollController scrollController,
+}) {
+  // Generates a list of all dates in the given month
+  List<DateTime> generateDateList(DateTime month) {
+    int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    return List<DateTime>.generate(daysInMonth, (index) {
+      return DateTime(month.year, month.month, index + 1);
+    });
+  }
+
+  // Compares dates without time
+  bool isSameDate(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  // Generate the list of days for the given month
+  List<DateTime> dateList = generateDateList(currentMonth);
+
+  // Scroll to the selected date after build
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    int currentIndex = dateList.indexWhere((date) => isSameDate(date, selectedDate));
+    if (currentIndex != -1 && scrollController.hasClients) {
+      try {
+        double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+        scrollController.jumpTo(
+          scrollTo.clamp(0, scrollController.position.maxScrollExtent),
+        );
+      } catch (e) {
+        // ignore or log
+      }
+    }
+
+  });
+
+  return Column(
+    children: [
+      // Month navigation row
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.arrow_back_ios, size: 12),
+              onPressed: () {
+                final newMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                onMonthChanged(newMonth);
+              },
+            ),
+            Text_Widget(
+              text: DateFormat.yMMMM().format(currentMonth),
+              fontSize: font14,
+              fontweight: wt600,
+            ),
+            IconButton(
+              icon: const Icon(Icons.arrow_forward_ios, size: 12),
+              onPressed: () {
+                final newMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                onMonthChanged(newMonth);
+              },
+            ),
+          ],
+        ),
+      ),
+
+      // Date selector
+      SizedBox(
+        height: 65,
+        child: ListView.builder(
+          controller: scrollController,
+          scrollDirection: Axis.horizontal,
+          itemCount: dateList.length,
+          itemBuilder: (context, index) {
+            DateTime date = dateList[index];
+            bool isSelected = isSameDate(date, selectedDate);
+            bool isFuture = date.isAfter(DateTime.now());
+            bool isPastOrToday = !isFuture;
+
+            return GestureDetector(
+              onTap:
+              isPastOrToday ? () => onDateSelected(date) : null,
+              child: Container(
+                width: 60,
+                margin: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: isSelected
+                        ? [Colors.blue.shade100, Colors.blue.shade200, Colors.white]
+                        : [Colors.transparent, Colors.transparent],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      DateFormat.d().format(date),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: isSelected
+                            ? Colors.blue.shade700
+                            : isFuture
+                            ? Colors.grey.withOpacity(0.5)
+                            : Colors.black,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                    Text(
+                      DateFormat.E().format(date),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: isSelected
+                            ? Colors.blue.shade700
+                            : isFuture
+                            ? Colors.grey.withOpacity(0.5)
+                            : Colors.black,
+                      ),
+                    ),
+                    if (isSelected)
+                      Container(
+                        margin: const EdgeInsets.only(top: 4),
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ],
+  );
+}
+
+
+
+
 class CapitalizeFirstLetterFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
