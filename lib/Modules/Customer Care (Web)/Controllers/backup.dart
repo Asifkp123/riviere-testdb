@@ -1,4 +1,4 @@
-import 'dart:io' as html;
+// import 'dart:io' as html;
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1713,13 +1713,13 @@ class CustomerCareWebProvider with ChangeNotifier {
     var status = await Permission.storage.request();
     if (status.isGranted) {
       // Get external storage directory
-      final directory = await getExternalStorageDirectory();
-      final downloadPath = "${directory!.path}/ServiceAgreement_${agreement.customerName}_$index.pdf";
+      // final directory = await getExternalStorageDirectory();
+      // final downloadPath = "${directory!.path}/ServiceAgreement_${agreement.customerName}_$index.pdf";
+      //
+      // final file = html.File(downloadPath);
+      // await file.writeAsBytes(await pdf.save());
 
-      final file = html.File(downloadPath);
-      await file.writeAsBytes(await pdf.save());
-
-      print("PDF saved at: $downloadPath");
+      // print("PDF saved at: $downloadPath");
     } else {
       print("Storage permission not granted");
     }

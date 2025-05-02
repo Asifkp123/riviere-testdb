@@ -719,6 +719,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<EnquiryModel> filtersalesExecutiveEnquiryList = [];
   bool isDateFilterActive = false;
   String searchQuerySalesExecutive = '';
+  DateTime? get selectedDateIfAny => _selectedDates;  // Getter for selected date
   void searchExecutiveEnquiry(String query,) {
     searchesQuery = query.toLowerCase().trim();
     print('Search Query: "$searchesQuery"'); // Debug
@@ -4328,22 +4329,41 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     enquiriesCount = enruiriesSnapShot.docs.length;
     notifyListeners();
   }
+
+
   bool isStatusLoading=false;
+  List<EnquiryModel> _filterdriverEnquiryList = [];
+  List<EnquiryModel> _originalEnquiryList = []; // Store original list
+  DateTime? _selectedDates;
+  bool _isStatusLoading = false;
+
+  List<EnquiryModel> get filterdriverEnquiryLists => _filterdriverEnquiryList;
+  DateTime? get selectedDatess => _selectedDates;
+  bool get isStatusLoadings => _isStatusLoading;
+
 
   Future<void> getDriverEnquiry(
-      String staffId, String status, String region,
-      {bool filterByDate = false}) async {
+      String staffId,
+      String status,
+      String region, {
+        bool filterByDate = false,
+        DateTime? filterDate,
+
+      }) async {
+    print("Staff ID: $staffId, Region: $region");
     try {
-      isStatusLoading = true; // Set loading to true
-      notifyListeners(); // Notify UI to show loader
+      isStatusLoading = true;
+      notifyListeners();
 
       if (!isDateFilterActive && !filterByDate) {
         await getDriverCounts(staffId);
       }
+      if (filterByDate) {
+        isDateFilterActive = true;
+      }
 
       driverEnquiryList.clear();
 
-      // Create query base
       Query query = FirebaseFirestore.instance
           .collection("ENQUIRIES")
           .where("ADDED_BY_ID", isEqualTo: staffId)
@@ -4355,24 +4375,22 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       if (querySnapshot.docs.isNotEmpty) {
         driverEnquiryList.clear();
 
-        // Date filtering logic
-        DateTime selectedDateTime = DateFormat('dd-MM-yyyy').parse(selectedDate);
+        DateTime selectedDateTime = filterDate ?? _selectedDates ?? DateTime.now();
         DateTime selectedDateStart = DateTime(
-            selectedDateTime.year, selectedDateTime.month, selectedDateTime.day,
-            0, 0, 0);
+            selectedDateTime.year, selectedDateTime.month, selectedDateTime.day, 0, 0, 0);
         DateTime selectedDateEnd = DateTime(
-            selectedDateTime.year, selectedDateTime.month, selectedDateTime.day,
-            23, 59, 59);
+            selectedDateTime.year, selectedDateTime.month, selectedDateTime.day, 23, 59, 59);
 
-        // Today and tomorrow ranges for default filtering
+        print("Filtering for date range: $selectedDateStart to $selectedDateEnd");
+
         DateTime now = DateTime.now();
         DateTime todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
         DateTime todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
         DateTime tomorrowStart = todayStart.add(const Duration(days: 1));
         DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
 
-        int filteredCount = 0; // To count items after filtering
-
+        int filteredCount = 0;
+       print(status+"fddddddddddd");
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
@@ -4388,37 +4406,24 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate = timestamp.toDate();
           }
-
+         print(selectedDateStart.toString()+"fffffffffffffffffe"+selectedDateEnd.toString());
           bool includeRecord = true;
-
-          if (isDateFilterActive) {
-            // When a date is selected from the calendar
+          if (isDateFilterActive ) {
             if (status == "FOLLOW_UP") {
-              // For follow-ups, filter by follow-up date
               includeRecord = followUpDate.isAfter(selectedDateStart) &&
                   followUpDate.isBefore(selectedDateEnd);
             } else {
-              // For enquiries and sales, filter by enquiry date
               includeRecord = enquiryDate.isAfter(selectedDateStart) &&
                   enquiryDate.isBefore(selectedDateEnd);
             }
-          } else if (isDateFilterActive) {
-            // Default filtering for today/tomorrow
-            if (status == "FOLLOW_UP") {
-              // For follow-ups, filter by follow-up date
-              bool isToday = followUpDate.isAfter(todayStart) &&
-                  followUpDate.isBefore(todayEnd);
-              bool isTomorrow = followUpDate.isAfter(tomorrowStart) &&
-                  followUpDate.isBefore(tomorrowEnd);
-              includeRecord = isToday || isTomorrow;
-            } else {
-              // For enquiries and sales, filter by enquiry date (today/tomorrow)
-              bool isToday = enquiryDate.isAfter(todayStart) &&
-                  enquiryDate.isBefore(todayEnd);
-              bool isTomorrow = enquiryDate.isAfter(tomorrowStart) &&
-                  enquiryDate.isBefore(tomorrowEnd);
-              includeRecord = isToday || isTomorrow;
-            }
+
+
+          } else {
+            // ✅ Default filter for today/tomorrow
+            bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
+            bool isTomorrow =
+                enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
+            includeRecord = isToday || isTomorrow;
           }
 
           if (includeRecord) {
@@ -4459,19 +4464,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           }
         }
 
-        // Update the count for the current tab
+        // Update count
         if (status == "SAVED") {
           enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
         } else if (status == "SALE") {
           salesCount = isDateFilterActive ? filteredCount : salesCount;
-          print("Sales Count ${salesCount}");
         } else if (status == "FOLLOW_UP") {
           followUpCount = isDateFilterActive ? filteredCount : followUpCount;
-          print("Follow Count ${followUpCount}");
         }
+
         filterdriverEnquiryList = driverEnquiryList;
       } else {
-        // If no records found, set the count to 0
+        print("No records found for query");
         if (status == "SAVED") {
           enquiriesCount = 0;
         } else if (status == "SALE") {
@@ -4483,10 +4487,241 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     } catch (e) {
       print("Error fetching driver enquiries: $e");
     } finally {
-      isStatusLoading = false; // Set loading to false
-      notifyListeners(); // Notify UI to hide loader
+      isStatusLoading = false;
+      notifyListeners();
     }
   }
+
+
+
+  void filterEnquiriesByDate(DateTime date) {
+    _selectedDates = date;
+    isDateFilterActive = true;
+
+    // Resetting filtered list each time to avoid cumulative filters
+    _filterdriverEnquiryList.clear();
+
+    DateTime selectedDateStart = DateTime(date.year, date.month, date.day, 0, 0, 0);
+    DateTime selectedDateEnd = DateTime(date.year, date.month, date.day, 23, 59, 59);
+
+    print("Filtering for date range: $selectedDateStart to $selectedDateEnd");
+
+    // Always filter from the full unfiltered list
+    _filterdriverEnquiryList = driverEnquiryList.where((item) {
+      DateTime? filterDate = item.enquiryStatus == "FOLLOW_UP"
+          ? item.followUpDate
+          : item.enquiryDate;
+
+      print("Status: ${item.enquiryStatus}");
+      print("Enquiry Date: ${item.enquiryDate} (${item.enquiryDate.runtimeType})");
+      print("Follow Up Date: ${item.followUpDate} (${item.followUpDate.runtimeType})");
+
+      bool isIncluded = filterDate != null &&
+          filterDate.isAfter(selectedDateStart) &&
+          filterDate.isBefore(selectedDateEnd);
+
+      print("Filter Date: $filterDate, Included: $isIncluded");
+
+      return isIncluded;
+    }).toList();
+    filterdriverEnquiryList = _filterdriverEnquiryList;
+
+    enquiriesCount = filterdriverEnquiryList.where((item) => item.enquiryStatus == "SAVED").length;
+    salesCount = filterdriverEnquiryList.where((item) => item.enquiryStatus == "SALE").length;
+    followUpCount = filterdriverEnquiryList.where((item) => item.enquiryStatus == "FOLLOW_UP").length;
+
+    print("Filtered list length: ${_filterdriverEnquiryList.length}");
+    print("Enquiries Count: $enquiriesCount, Sales Count: $salesCount, Follow Up Count: $followUpCount");
+
+    notifyListeners();
+  }
+
+
+
+
+// Helper function to parse date (if needed, adjust based on your date format)
+  DateTime? parseDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return null;
+    try {
+      return DateFormat('dd-MM-yyyy').parse(dateStr);
+    } catch (e) {
+      print("Error parsing date: $e");
+      return null;
+    }
+  }
+
+  // Reset filter to show all enquiries
+  void resetFilter() {
+    _selectedDates = null;
+    _filterdriverEnquiryList = _originalEnquiryList;
+    notifyListeners();
+  }
+
+  // Initialize or update enquiry list
+  void setEnquiryList(List<EnquiryModel> enquiries) {
+    _originalEnquiryList = enquiries;
+    _filterdriverEnquiryList = enquiries;
+    notifyListeners();
+  }
+
+  // Future<void> getDriverEnquiry(
+  //     String staffId, String status, String region,
+  //     {bool filterByDate = false}) async {
+  //   print(staffId+region);
+  //   try {
+  //     isStatusLoading = true; // Set loading to true
+  //     notifyListeners(); // Notify UI to show loader
+  //
+  //     if (!isDateFilterActive && !filterByDate) {
+  //       await getDriverCounts(staffId);
+  //     }
+  //
+  //     driverEnquiryList.clear();
+  //
+  //     // Create query base
+  //     Query query = FirebaseFirestore.instance
+  //         .collection("ENQUIRIES")
+  //         .where("ADDED_BY_ID", isEqualTo: staffId)
+  //         .where("ENQUIRY_STATUS", isEqualTo: status)
+  //         .where("REGION", isEqualTo: region);
+  //
+  //     QuerySnapshot querySnapshot = await query.get();
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       driverEnquiryList.clear();
+  //
+  //       // Date filtering logic
+  //       DateTime selectedDateTime = DateFormat('dd-MM-yyyy').parse(selectedDate);
+  //       DateTime selectedDateStart = DateTime(
+  //           selectedDateTime.year, selectedDateTime.month, selectedDateTime.day,
+  //           0, 0, 0);
+  //       DateTime selectedDateEnd = DateTime(
+  //           selectedDateTime.year, selectedDateTime.month, selectedDateTime.day,
+  //           23, 59, 59);
+  //
+  //       // Today and tomorrow ranges for default filtering
+  //       DateTime now = DateTime.now();
+  //       DateTime todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+  //       DateTime todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+  //       DateTime tomorrowStart = todayStart.add(const Duration(days: 1));
+  //       DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
+  //
+  //       int filteredCount = 0; // To count items after filtering
+  //
+  //       for (var element in querySnapshot.docs) {
+  //         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //
+  //         DateTime enquiryDate = DateTime.now();
+  //         DateTime followUpDate = DateTime.now();
+  //
+  //         if (map['ENQUIRY_DATE'] != null) {
+  //           Timestamp timestamp = map['ENQUIRY_DATE'];
+  //           enquiryDate = timestamp.toDate();
+  //         }
+  //
+  //         if (map['FOLLOW_UP_DATE'] != null) {
+  //           Timestamp timestamp = map['FOLLOW_UP_DATE'];
+  //           followUpDate = timestamp.toDate();
+  //         }
+  //
+  //         bool includeRecord = true;
+  //
+  //         if (isDateFilterActive) {
+  //           // When a date is selected from the calendar
+  //           if (status == "FOLLOW_UP") {
+  //             // For follow-ups, filter by follow-up date
+  //             includeRecord = followUpDate.isAfter(selectedDateStart) &&
+  //                 followUpDate.isBefore(selectedDateEnd);
+  //           } else {
+  //             // For enquiries and sales, filter by enquiry date
+  //             includeRecord = enquiryDate.isAfter(selectedDateStart) &&
+  //                 enquiryDate.isBefore(selectedDateEnd);
+  //           }
+  //         } else if (isDateFilterActive) {
+  //           // Default filtering for today/tomorrow
+  //           if (status == "FOLLOW_UP") {
+  //             // For follow-ups, filter by follow-up date
+  //             bool isToday = followUpDate.isAfter(todayStart) &&
+  //                 followUpDate.isBefore(todayEnd);
+  //             bool isTomorrow = followUpDate.isAfter(tomorrowStart) &&
+  //                 followUpDate.isBefore(tomorrowEnd);
+  //             includeRecord = isToday || isTomorrow;
+  //           } else {
+  //             // For enquiries and sales, filter by enquiry date (today/tomorrow)
+  //             bool isToday = enquiryDate.isAfter(todayStart) &&
+  //                 enquiryDate.isBefore(todayEnd);
+  //             bool isTomorrow = enquiryDate.isAfter(tomorrowStart) &&
+  //                 enquiryDate.isBefore(tomorrowEnd);
+  //             includeRecord = isToday || isTomorrow;
+  //           }
+  //         }
+  //
+  //         if (includeRecord) {
+  //           filteredCount++;
+  //           driverEnquiryList.add(EnquiryModel(
+  //             element.id,
+  //             map["CUSTOMER_CATEGORY"] ?? "",
+  //             map["BUILDING_NAME"] ?? "",
+  //             map["BUILDING_ID"] ?? "",
+  //             map["CUSTOMER_NAME"] ?? "",
+  //             map["CUSTOMER_PHONE"] ?? "",
+  //             map["CUSTOMER_ID"] ?? "",
+  //             map["ROUTE_NUMBER"] ?? "",
+  //             map["BUILDING_NUMBER"] ?? "",
+  //             map["DND_STATUS"] ?? "",
+  //             map["RECENTLY_ADDED"] ?? "",
+  //             map["VACATION_STATUS"] ?? "",
+  //             map["ENQUIRY_STATUS"] ?? '',
+  //             map["FOLLOWUP_STATUS"] ?? '',
+  //             map["ROOM_NUMBER"] ?? '',
+  //             map["FLOOR"] ?? '',
+  //             map["REQUIRED_BOTTLES"] ?? 0,
+  //             map["DSR_BOTTLES"] ?? 0,
+  //             map["CUSTOMER_PRICE"] ?? 0,
+  //             enquiryDate,
+  //             followUpDate,
+  //             map["WHATSAPP_NUMBER"] ?? "",
+  //             map["DELIVERY_DAY"] ?? "",
+  //             map["EMAIL_ID"] ?? "",
+  //             map["LOCATION"] ?? "",
+  //             map["STREET_NAME"] ?? "",
+  //             map["MAIN_ROAD"] ?? "",
+  //             map["ADDED_BY_NAME"] ?? "",
+  //             "",
+  //             map["LATITUDE"] ?? "",
+  //             map["LONGITUDE"] ?? "",
+  //           ));
+  //         }
+  //       }
+  //
+  //       // Update the count for the current tab
+  //       if (status == "SAVED") {
+  //         enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
+  //       } else if (status == "SALE") {
+  //         salesCount = isDateFilterActive ? filteredCount : salesCount;
+  //         print("Sales Count ${salesCount}");
+  //       } else if (status == "FOLLOW_UP") {
+  //         followUpCount = isDateFilterActive ? filteredCount : followUpCount;
+  //         print("Follow Count ${followUpCount}");
+  //       }
+  //       filterdriverEnquiryList = driverEnquiryList;
+  //     } else {
+  //       // If no records found, set the count to 0
+  //       if (status == "SAVED") {
+  //         enquiriesCount = 0;
+  //       } else if (status == "SALE") {
+  //         salesCount = 0;
+  //       } else if (status == "FOLLOW_UP") {
+  //         followUpCount = 0;
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching driver enquiries: $e");
+  //   } finally {
+  //     isStatusLoading = false; // Set loading to false
+  //     notifyListeners(); // Notify UI to hide loader
+  //   }
+  // }
 
 
 
