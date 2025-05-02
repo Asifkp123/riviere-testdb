@@ -164,64 +164,71 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                     : SizedBox(),
                 sidebarProvider.selectedIndex == 1
                     ? SizedBox.shrink()
-                    : InkWell(
-                        onTap: () async {
-                          DateTime? pickedDate = await showDatePicker(
-                            context: context,
-                            initialDate: dateProvider.selectedDate,
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime.now(),
-                          );
-                          if (pickedDate != null) {
-                            dateProvider.updateDate(pickedDate);
-                          }
-                        },
-                        child: Container(
-                          margin: EdgeInsets.only(left: 10),
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 15, vertical: 12),
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
+                    :  Consumer<HeadCashierMainProvider>(
+                    builder: (context,value,child) {
+                        return InkWell(
+                            onTap: () async {
+                              DateTime? pickedDate = await showDatePicker(
+                                context: context,
+                                initialDate: dateProvider.selectedDate,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                              );
+                              if (pickedDate != null) {
+                                dateProvider.updateDate(pickedDate);
+                                if(sidebarProvider.selectedIndex == 5){
+                                  value.fetchCorporateCustomer(pickedDate,pickedDate);
+                                }
+                              }
+                            },
+                            child: Container(
+                              margin: EdgeInsets.only(left: 10),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 15, vertical: 12),
+                              decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(
+                                        0, 1), // changes position of shadow
+                                  ),
+                                ],
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: Colors.black, width: 0.7),
+                                color: Colors.white,
                               ),
-                            ],
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.black, width: 0.7),
-                            color: Colors.white,
-                          ),
-                          child: Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  dateProvider.selectedDate == DateTime.now()
-                                      ? "Today"
-                                      : "${dateProvider.selectedDate.toLocal()}"
-                                          .split(' ')[0],
-                                  style: TextStyle(fontSize: 16),
+                              child: Center(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      dateProvider.selectedDate == DateTime.now()
+                                          ? "Today"
+                                          : "${dateProvider.selectedDate.toLocal()}"
+                                              .split(' ')[0],
+                                      style: TextStyle(fontSize: 16),
+                                    ),
+                                    SizedBox(width: 4),
+                                    Container(
+                                      height: 20,
+                                      width: 2,
+                                      color: grey,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Icon(
+                                      Icons.calendar_month,
+                                      size: 18,
+                                      color: Colors.black,
+                                    ),
+                                  ],
                                 ),
-                                SizedBox(width: 4),
-                                Container(
-                                  height: 20,
-                                  width: 2,
-                                  color: grey,
-                                ),
-                                SizedBox(width: 4),
-                                Icon(
-                                  Icons.calendar_month,
-                                  size: 18,
-                                  color: Colors.black,
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
+                          );
+                      }
+                    ),
                 sidebarProvider.selectedIndex == 0 ||
                         sidebarProvider.selectedIndex == 1
                     ? SizedBox()

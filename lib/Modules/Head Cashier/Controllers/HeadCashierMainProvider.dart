@@ -93,13 +93,23 @@ class HeadCashierMainProvider with ChangeNotifier {
 
 
 
-  void fetchCorporateCustomer() async {
+  void fetchCorporateCustomer(DateTime startDate, DateTime endDate) async {
+    // Adjust the range to include the entire endDate
+    DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
+    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+
+    print("Querying from $start to $end");
+
     try {
       print("Fetching corporate customers...");
       corporatesCustomerModelList.clear();
       filteredCorporateCustomerList.clear();
 
-      final snapshot = await db.collection("CUSTOMERS").get();
+      final snapshot = await db.collection("CUSTOMERS")
+          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where('timestamp', isGreaterThanOrEqualTo: start)
+          .where('timestamp', isLessThan: end)
+          .get();
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
@@ -110,6 +120,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           // ✅ Correct handling when FIVE_GALLON_BOTTLE is a Map
           if (map["FIVE_GALLON_BOTTLE"] is Map) {
             var item = map["FIVE_GALLON_BOTTLE"] as Map;
+
             double parseToDouble(dynamic value) {
               if (value == null) return 0.0;
               if (value is double) return value;
@@ -142,8 +153,10 @@ class HeadCashierMainProvider with ChangeNotifier {
             ),
           );
         }
-        filteredCorporateCustomerList=corporatesCustomerModelList;
+        filteredCorporateCustomerList = corporatesCustomerModelList;
         notifyListeners();
+      } else {
+        print("No corporate customers found in this date range.");
       }
     } catch (e) {
       print("Error fetching data: $e");
