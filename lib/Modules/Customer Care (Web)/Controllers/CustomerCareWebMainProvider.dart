@@ -8204,6 +8204,7 @@ print("pro.selectedCustomerID");
         'CUSTOMER_STATUS': "PENDING"
       };
 
+
       for (var product in selectedProductsForCC) {
         productsMap[product.productName] = {
           'NAME': product.productName,

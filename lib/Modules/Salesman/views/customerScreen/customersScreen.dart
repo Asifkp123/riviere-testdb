@@ -54,7 +54,7 @@ class CustomersScreen extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Consumer2<CustomerStatusScreenProvider,CustomerdetailscreenProvider>(
+        child: Consumer2<CustomerStatusScreenProvider,CustomerDetailsProvider>(
           builder: (context25,custPro,value,child) {
             return Column(
               children: [

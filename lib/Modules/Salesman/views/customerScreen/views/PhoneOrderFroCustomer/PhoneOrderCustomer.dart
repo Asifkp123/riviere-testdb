@@ -14,7 +14,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
   const PhoneOrderScreenCustomer({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
+        Provider.of<CustomerDetailsProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDateforPhoneOrderr,
@@ -30,7 +30,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
+        Provider.of<CustomerDetailsProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateforPhoneOrderr,
@@ -44,7 +44,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<CustomerdetailscreenProvider>(context);
+    final homeProvider = Provider.of<CustomerDetailsProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

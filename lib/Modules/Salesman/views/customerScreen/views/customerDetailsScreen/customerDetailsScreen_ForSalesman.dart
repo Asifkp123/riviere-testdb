@@ -603,7 +603,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               return InkWell(
                 onTap: () {
                   serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW");
-                  callNext(ServiceAgreementsScreenCustomerDetails(customerData: customerData,), context);
+                  callNext(ServiceAgreementsScreenCustomerDetails(), context);
                 },
                 child: Container(
                   margin:
@@ -723,7 +723,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   showMarkVacationForSMDialog(context, customerData);
                 },
                 child: container),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return InkWell(
                 onTap: () {

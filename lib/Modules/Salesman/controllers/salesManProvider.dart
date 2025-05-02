@@ -1415,7 +1415,9 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
-           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
+           "GRAND_TOTAL": salesDetailsGrandTotal,
+         },SetOptions(merge: true));
          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
@@ -1424,9 +1426,6 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
-
-
-
        salesMap["CASH"] = 0.0;
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
@@ -1548,6 +1547,10 @@ notifyAgreementPdf(bool value){
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
      }
 
+     if(fromWhere=="PHONE_ORDER"&&extraProductsMap.isNotEmpty){
+       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":extraProductsMap});
+     }
+
      updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
          extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
 
@@ -1594,6 +1597,9 @@ notifyAgreementPdf(bool value){
 
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
+       if(fromWhere=="PHONE_ORDER"){
+         await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":productsMap});
+       }
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
@@ -2453,6 +2459,59 @@ clearExtraAgreementControllers(){
          'VACATION_UPDATED_BY': userData["job_role"]??"".toUpperCase(),
        });
 
+       DocumentSnapshot customerDoc =
+       await db.collection("CUSTOMERS").doc(customer.customerId).get();
+       if (!customerDoc.exists) {
+         return false;
+       }
+       Map<String, dynamic> customerData =
+       customerDoc.data() as Map<String, dynamic>;
+
+       // Ticket data
+       final vacationData = {
+         'CUSTOMER_ID': customer.customerId,
+         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+         'FLOOR': customerData['FLOOR'] ?? '',
+         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+         'REGION': customerData['REGION'] ?? '',
+         'ROUTE': customerData['ROUTE'] ?? '',
+         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+         "ADDED_BY_ID": userData["userId"] ?? "",
+         "ADDED_BY_NAME": userData["userName"] ?? "",
+         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+         "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
+         'SEARCHABLE_FIELD': [
+           customerData['CUSTOMER_NAME']?.toLowerCase(),
+           customerData['CUSTOMER_PHONE'],
+           customer.customerId
+         ],
+
+         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+         'FORWARDED_BY_ID':  userData["userId"] ?? "",
+         'ROLE': userData["job_role"]??"",
+         'COMPLAINT_BRIEF': vacationRemarkController.text,
+         // 'CUSTOMER_MESSAGE': customerMessage ?? '',
+         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+         'CREATED_AT': FieldValue.serverTimestamp(),
+         'CALL_TYPE': "MARK VACATION",
+         'VACATION_STATUS': 'On Vacation',
+         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+         'REMARKS': vacationRemarkController.text.trim(),
+         'CUSTOMER_MESSAGE': vacationRemarkController.text,
+
+         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+       };
+       String key = DateTime
+           .now()
+           .millisecondsSinceEpoch
+           .toString();
+       db.collection("CUSTOMER_LOGS").doc(key).set(vacationData, SetOptions(merge: true));
        clearVacationData();
        debugPrint('Vacation marked successfully');
        return true;

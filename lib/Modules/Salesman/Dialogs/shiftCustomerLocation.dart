@@ -527,7 +527,7 @@ String addedByType;
                   ],
                 ),
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Building Name",
@@ -543,7 +543,7 @@ String addedByType;
                   }
                 ),
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context,value,child) {
                       return TextFormField_Widget(
                         title: "Building Number",
@@ -563,7 +563,7 @@ String addedByType;
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Expanded(
-                      child: Consumer<CustomerdetailscreenProvider>(
+                      child: Consumer<CustomerDetailsProvider>(
                           builder: (context,value,child) {
                             return TextFormField2_Widget(
                               title: "Floor",
@@ -581,7 +581,7 @@ String addedByType;
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      child: Consumer<CustomerdetailscreenProvider>(
+                      child: Consumer<CustomerDetailsProvider>(
                           builder: (context,value,child) {
                             return TextFormField2_Widget(
                               title: "Room Number",
@@ -600,7 +600,7 @@ String addedByType;
                   ],
                 ),
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Street Name",
@@ -615,7 +615,7 @@ String addedByType;
                     );
                   }
                 ),
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Road Name",
@@ -632,7 +632,7 @@ String addedByType;
                 ),
 
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Remarks",
@@ -664,7 +664,7 @@ String addedByType;
                       width: 10,
                     ),
                     Expanded(
-                      child: Consumer<CustomerdetailscreenProvider>(
+                      child: Consumer<CustomerDetailsProvider>(
                         builder: (context,customerProvider,child) {
                           return PrimaryButton_Widget(
                             text: 'Submit',
