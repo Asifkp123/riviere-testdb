@@ -547,6 +547,158 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                       ],
                     ),
                     sizedBoxHT12,
+                          // Expanded(
+                          //   child: ListView.builder(
+                          //     itemCount: provider.buildingSettingsList.length,
+                          //     itemBuilder: (context, index) {
+                          //       final building = provider.buildingSettingsList[index];
+                          //       final number = int.parse(building.buildingNumber);
+                          //       final currentSection = provider.getSection(number);
+                          //
+                          //       Color cardColor = Colors.black;
+                          //
+                          //
+                          //       AlignmentGeometry alignment = Alignment.center;
+                          //       if (currentSection == "A") {
+                          //         alignment = Alignment.centerLeft;
+                          //       } else if (currentSection == "B") {
+                          //         alignment = Alignment.centerRight;
+                          //       }
+                          //
+                          //       return Padding(
+                          //         padding: const EdgeInsets.only(bottom: 8.0),
+                          //         child: Align(
+                          //           alignment: alignment,
+                          //           child: Dismissible(
+                          //             key: Key("building_$number"),
+                          //             direction: DismissDirection.horizontal,
+                          //
+                          //             // Swipe section ................................
+                          //
+                          //             confirmDismiss: (direction) async {
+                          //               String targetSection = direction == DismissDirection.endToStart ? "A" : "B";
+                          //
+                          //               // Swipe section ................................
+                          //
+                          //               if (targetSection != currentSection) {
+                          //                 bool? confirm = await showDialog<bool>(
+                          //                   context: context,
+                          //                   builder: (BuildContext context) {
+                          //                     return AlertDialog(
+                          //                       title: Text('Confirm Section Change'),
+                          //                       content: Text('Are you sure you want to move Building $number to Section $targetSection?'),
+                          //                       actions: <Widget>[
+                          //                         TextButton(
+                          //                           onPressed: () => Navigator.of(context).pop(false),
+                          //                           child: Text('Cancel'),
+                          //                         ),
+                          //                         TextButton(
+                          //                           onPressed: () => Navigator.of(context).pop(true),
+                          //                           child: Text('Confirm'),
+                          //                         ),
+                          //                       ],
+                          //                     );
+                          //                   },
+                          //                 );
+                          //
+                          //                 if (confirm == true) {
+                          //                   await provider.updateBuildingSection(
+                          //                       building.buildingId,
+                          //                       building.routeNumber,
+                          //                       targetSection
+                          //                   );
+                          //
+                          //
+                          //                   provider.setSection(number, targetSection);
+                          //
+                          //                   ScaffoldMessenger.of(context).showSnackBar(
+                          //                     SnackBar(content: Text('Building $number moved to Section $targetSection')),
+                          //                   );
+                          //                 }
+                          //               }
+                          //
+                          //               return false;
+                          //             },
+                          //             background: Container(
+                          //               alignment: Alignment.centerLeft,
+                          //               color: Colors.grey.withOpacity(0.3),
+                          //               child: Padding(
+                          //                 padding: const EdgeInsets.only(left: 20),
+                          //                 child: Icon(Icons.arrow_forward, color: orange770A),
+                          //               ),
+                          //             ),
+                          //             secondaryBackground: Container(
+                          //               alignment: Alignment.centerRight,
+                          //               color: Colors.grey.withOpacity(0.3),
+                          //               child: Padding(
+                          //                 padding: const EdgeInsets.only(right: 20),
+                          //                 child: Icon(Icons.arrow_back, color: blue56CF),
+                          //               ),
+                          //             ),
+                          //             child: Container(
+                          //               width: MediaQuery.of(context).size.width / 1.2,
+                          //               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                          //               decoration: BoxDecoration(
+                          //                 borderRadius: BorderRadius.circular(18),
+                          //                 color: whiteFFFF,
+                          //                 image: const DecorationImage(
+                          //                   image: AssetImage("assets/deliverInfoCardBgImage.png"),
+                          //                   scale: 3,
+                          //                   fit: BoxFit.fill,
+                          //                 ),
+                          //               ),
+                          //               child: Row(
+                          //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //                 children: [
+                          //                   Expanded(
+                          //                     child: Column(
+                          //                       crossAxisAlignment: CrossAxisAlignment.start,
+                          //                       children: [
+                          //                         Text_Widget(
+                          //                           text: "$number",
+                          //                           fontSize: font17,
+                          //                           fontweight: wt700,
+                          //                           color: currentSection == "A" ? blue56CF :
+                          //                           currentSection == "B" ? orange770A : Colors.black,
+                          //                         ),
+                          //                         Text_Widget(
+                          //                           text: building.buildingName,
+                          //                           fontSize: font17,
+                          //                           fontweight: wt700,
+                          //                           color: currentSection == "A" ? blue56CF :
+                          //                           currentSection == "B" ? orange770A : Colors.black,
+                          //                           textOverflow: TextOverflow.ellipsis,
+                          //                         )
+                          //                       ],
+                          //                     ),
+                          //                   ),
+                          //                   Row(
+                          //                     children: [
+                          //                       Image.asset(
+                          //                         "assets/icons/water_bottle.png",
+                          //                         scale: 2.5,
+                          //                         color: currentSection == "A" ? blue56CF :
+                          //                         currentSection == "B" ? orange770A : Colors.black,
+                          //                       ),
+                          //                       sizedBoxWT8,
+                          //                       Text_Widget(
+                          //                         text: building.dsrBottles.toString(),
+                          //                         fontSize: font16,
+                          //                         fontweight: wt600,
+                          //                         color: currentSection == "A" ? blue56CF :
+                          //                         currentSection == "B" ? orange770A : Colors.black,
+                          //                       ),
+                          //                     ],
+                          //                   ),
+                          //                 ],
+                          //               ),
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       );
+                          //     },
+                          //   ),
+                          // ),
                     SizedBox(
                       width: width / 1.08,
                       child: Row(

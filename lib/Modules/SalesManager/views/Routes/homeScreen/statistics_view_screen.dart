@@ -8,6 +8,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 Widget statisticsViewScreen(BuildContext context, String addedById,
     String addedByName, String addedByPhone, String addedRegion) {
@@ -83,7 +84,11 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
 }
 Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, BuildContext context,String addedById,
     String addedByName, String addedByPhone, String addedRegion) {
+  DateTime day = DateTime.now();
+  DateTime firstDate = DateTime(day.year, day.month, day.day);
+  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
@@ -98,23 +103,63 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
           cells: routenumber[index].map((cellData) {
             return DataCell(
               GestureDetector(
-                onTap: () {
-                  print("test gggggggggggggg0");
-                  managerProvider.getBuildingsAndFloorsByRoute(routeNumber);
-                  managerProvider.getExecutivesForRoute(routeNumber);
-                  managerProvider.salesMenForRouteSelect(routeNumber);
-                  managerProvider.driverForRouteSelect(routeNumber);
 
-                  callNext(
-                    RouteDetailsScreen(
-                      addedById: addedById,
-                      addedByName: addedByName,
-                      addedByPhone: addedByPhone,
-                      addedRegion: addedRegion,
-                      routeNumber: routeNumber,
-                    ),
-                    context,
+                onTap: () async {
+
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (BuildContext context) {
+                      return Dialog(
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        child: Center(
+                          child: Image.asset('assets/loading.gif', scale: 5),
+                        ),
+                      );
+                    },
                   );
+
+
+                  try {
+                    await Future.wait<void>([
+                      managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
+                      managerProvider.getExecutivesForRoute(routeNumber),
+                      managerProvider.salesMenForRouteSelect(routeNumber),
+                      managerProvider.driverForRouteSelect(routeNumber),
+                      managerProvider.getBuildingSettings(routeNumber),
+                      managerProvider.getSalesmen(),
+                      managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+                    ]);
+                    // print("Starting fetchTodayDeliveriesCount...");
+
+                    await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
+
+
+                    // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
+                    //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
+                    //     "Pending=${managerProvider.totalPendingBuilding}");
+
+
+
+                  } catch (e, stackTrace) {
+                    print('Error in parallel fetching: $e');
+                    print(stackTrace);
+                  } finally {
+
+                  }
+
+
+                  Navigator.of(context).pop();
+
+
+                  callNext(RouteDetailsScreen(
+                    addedById: addedById,
+                    addedByName: addedByName,
+                    addedByPhone: addedByPhone,
+                    addedRegion: addedRegion,
+                    routeNumber: routeNumber,
+                  ), context);
                 },
                 child: Text_Widget(
                   text: cellData,
