@@ -567,13 +567,11 @@ class CustomerDetailsProvider with ChangeNotifier {
       double depositReturnCount = 0.0;
       double facilityIssuedCount = 0.0;
       double facilityReturnCount = 0.0;
+      double depositPricePerUnit = 0.0;
 
       for (var doc in billQuerySnapshot.docs) {
         final map = Map<String, dynamic>.from(doc.data());
-
-        final isNewOrExtra =
-            map["AGREEMENT_TYPE"] == "NEW" || map["AGREEMENT_TYPE"] == "EXTRA";
-
+        final isNewOrExtra = map["AGREEMENT_TYPE"] == "NEW" || map["AGREEMENT_TYPE"] == "EXTRA";
         // ---- Handle Five Gallon Bottle ----
         if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
           final bottleData =
@@ -581,6 +579,7 @@ class CustomerDetailsProvider with ChangeNotifier {
 
           final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+           depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
           if (isNewOrExtra) {
             depositIssuedCount += deposit;
@@ -639,10 +638,8 @@ class CustomerDetailsProvider with ChangeNotifier {
         }
       }
 
-      // ---- Compute Final Values ----
       final depositNet = depositIssuedCount - depositReturnCount;
       final facilityNet = facilityIssuedCount - facilityReturnCount;
-      const depositPricePerUnit = 20.0;
 
       results['fiveGallonBottle']['deposit'] = {
         'issued': depositIssuedCount,
