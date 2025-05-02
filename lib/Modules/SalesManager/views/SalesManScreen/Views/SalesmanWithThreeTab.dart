@@ -588,12 +588,12 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               // print("Selected Staff ID: ${executive!.staffId}");
                               // print("Is Sales Executive: $isSalesExecutive");
                               // print("Is Sales Men: $isSalesMen");
-                              provider.loadCustomersIfNeeded(
+                              provider.getCustomers(
                                   widget.staffId!,
                                false,
                                   widget.staffRoutes);
                             }
-                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,), context);
+                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,), context);
                           },
                           child:
                           _buildIconColumn(

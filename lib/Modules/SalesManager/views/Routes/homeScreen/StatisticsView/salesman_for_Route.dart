@@ -400,7 +400,7 @@ class SalesManForRoute extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            callNext( CustomersSalesman_salesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,),
+                            callNext( CustomersSalesman_salesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,staffRoute:'123' ,),
                                 context);
                           },
                           child: Container(
