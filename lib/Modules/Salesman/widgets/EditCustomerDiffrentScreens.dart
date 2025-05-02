@@ -20,7 +20,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../General Manager(Web)/Views/Sales/New Customer/CustomAutoComplete_GM.dart';
-import '../controllers/customerDetailScreenController.dart';
+import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 
 // residence
 class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {

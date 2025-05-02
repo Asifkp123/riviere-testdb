@@ -470,7 +470,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                             // print("Selected Staff ID: ${executive!.staffId}");
                                             // print("Is Sales Executive: $isSalesExecutive");
                                             // print("Is Sales Men: $isSalesMen");
-                                            provider.loadCustomersIfNeeded(
+                                            provider.getCustomers(
                                                 executive!.staffId!,
                                                 isSalesExecutive,
                                                 executive!.staffRegionId);

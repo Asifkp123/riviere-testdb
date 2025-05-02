@@ -4495,9 +4495,42 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   List<CustomerModel> customerListForExecutive = [];
   List<CustomerModel> customerListForSalesMen = [];
 
+  // Future<void> fetchCustomersByStaffId(String staffId, bool isExecutive, String regionId) async {
+  //   try {
+  //
+  //     if (isExecutive) {
+  //       customerListForExecutive.clear();
+  //     } else {
+  //       customerListForSalesMen.clear();
+  //     }
+  //
+  //     final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
+  //     QuerySnapshot querySnapshot;
+  //
+  //     querySnapshot = await customersRef
+  //         .where("ADDED_BY_ID", isEqualTo: staffId)
+  //         .get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       CustomerModel customer = CustomerModel.fromJson(data);
+  //
+  //       if (isExecutive) {
+  //         customerListForExecutive.add(customer);
+  //       } else {
+  //         customerListForSalesMen.add(customer);
+  //       }
+  //     }
+  //
+  //     // print("Loaded ${isExecutive ? customerListForExecutive.length : customerListForSalesMen.length} customers for staffId: $staffId");
+  //
+  //     notifyListeners();
+  //   } catch (error) {
+  //     print("Error fetching customersssssssssssssss: $error");
+  //   }
+  // }
   Future<void> fetchCustomersByStaffId(String staffId, bool isExecutive, String regionId) async {
     try {
-
       if (isExecutive) {
         customerListForExecutive.clear();
       } else {
@@ -4522,6 +4555,25 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         }
       }
 
+      // Add new code to fetch ENQUIRIES data
+      final enquiriesRef = FirebaseFirestore.instance.collection("ENQUIRIES");
+      QuerySnapshot enquiriesSnapshot;
+
+      enquiriesSnapshot = await enquiriesRef
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .get();
+
+      for (var doc in enquiriesSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        CustomerModel customer = CustomerModel.fromJson(data);
+
+        if (isExecutive) {
+          customerListForExecutive.add(customer);
+        } else {
+          customerListForSalesMen.add(customer);
+        }
+      }
+
       // print("Loaded ${isExecutive ? customerListForExecutive.length : customerListForSalesMen.length} customers for staffId: $staffId");
 
       notifyListeners();
@@ -4529,8 +4581,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       print("Error fetching customersssssssssssssss: $error");
     }
   }
-
-  Future<void> loadCustomersIfNeeded(String staffId, bool isExecutive, String regionId) async {
+  Future<void> getCustomers(String staffId, bool isExecutive, String regionId) async {
     bool dataExists = isExecutive ?
     customerListForExecutive.isNotEmpty :
     customerListForSalesMen.isNotEmpty;
