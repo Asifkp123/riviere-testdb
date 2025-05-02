@@ -87,6 +87,9 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/views/LoginScreen/loginScreenForHC.dart';
+import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -404,6 +407,9 @@ void main() async {
     ), ChangeNotifierProvider(
       create: (context) => ServiceAgreementProvider(),
     ),
+        ChangeNotifierProvider(
+          create: (context) => HeadCashierMainProvider(),
+        ),
   ], child: const MyApp()));
 }
 
@@ -436,7 +442,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            home: SplashScreenForSalesManager(),
+            // home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
@@ -445,8 +451,9 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
-            // home: SplashScreenForStoreManager(),
+            // home: SplashScreenForHeadCasher(),
             // home: SplashScreenForSE(),
+             home: LoginScreenForHC(),
           );
         });
   }
