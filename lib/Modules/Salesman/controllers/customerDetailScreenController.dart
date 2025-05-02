@@ -591,7 +591,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
           productsMap.forEach((key, value) {
             if(value["PLAN"]=="Sale"&&value["CATEGORY"]=="Accessories"){
-              if(value['PRODUCT_ID'])
+              // if(value['PRODUCT_ID'])
 
             }
 
