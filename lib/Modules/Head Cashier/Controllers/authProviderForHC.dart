@@ -271,6 +271,173 @@ class AuthProviderForHC with ChangeNotifier {
   // }
 
 
+  // final TextEditingController mobileController = TextEditingController();
+  // final TextEditingController otpController = TextEditingController();
+  //
+  // bool isHeadCashier = false;
+  // final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+  //
+  // List<String> fixedOtpList = [];
+  //
+  // String enteredMobile = '';
+  // String enteredOtp = '';
+  //
+  // AuthProviderForHC() {
+  //   fixedOtpChecking();
+  // }
+  //
+  // void fixedOtpChecking() {
+  //   fixedOtpList.clear();
+  //   mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+  //     if (databaseEvent.snapshot.exists) {
+  //       fixedOtpList.clear();
+  //       Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+  //       map.forEach((key, value) {
+  //         fixedOtpList.add(value.toString());
+  //       });
+  //       notifyListeners();
+  //     }
+  //     notifyListeners();
+  //   });
+  // }
+  //
+  // void updateMobileNumber(String value) {
+  //   enteredMobile = value;
+  //   notifyListeners();
+  // }
+  //
+  // // Update OTP
+  // void updateOTP(String value) {
+  //   enteredOtp = value;
+  //   notifyListeners();
+  // }
+  //
+  // Future<bool> validateHeadCashier(String phoneNumber) async {
+  //   try {
+  //     final snapshot = await FirebaseFirestore.instance.collection("STAFF_DETAILS").get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var doc in snapshot.docs) {
+  //         if (doc.data().containsKey("STAFF_PHONE_NUMBER") &&
+  //             doc.data()["STAFF_PHONE_NUMBER"] == phoneNumber &&
+  //             doc.data().containsKey("STAFF_JOB_ROLE") &&
+  //             doc.data()["STAFF_JOB_ROLE"] == "Head Cashier") {
+  //           return true;
+  //         }
+  //       }
+  //       return false;
+  //     } else {
+  //       return false;
+  //     }
+  //   } catch (e) {
+  //     print("Error validating head cashier: $e");
+  //     return false;
+  //   }
+  // }
+  //
+  //
+  // Future<void> saveUserDetailsToPrefs(String phoneNumber) async {
+  //   try {
+  //     final snapshot = await FirebaseFirestore.instance
+  //         .collection("STAFF_DETAILS")
+  //         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+  //         .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
+  //         .get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       Map<String, dynamic> userData =
+  //       snapshot.docs.first.data() as Map<String, dynamic>;
+  //
+  //       SharedPreferences prefs = await SharedPreferences.getInstance();
+  //
+  //       prefs.setString('staffPhoneNumber', phoneNumber);
+  //       prefs.setString('staffId', userData["STAFF_ID"] ?? "");
+  //       prefs.setString('staffName', userData["STAFF_NAME"] ?? "");
+  //       prefs.setString('staffRegionId', userData["STAFF_REGION_ID"] ?? "");
+  //       prefs.setString('staffRegion', userData["STAFF_REGION"] ?? "");
+  //       prefs.setString('staffJobRole', userData["STAFF_JOB_ROLE"] ?? "");
+  //       prefs.setString('staffEmployeeId', userData["STAFF_EMPLOYEE_ID"] ?? "");
+  //
+  //       print("User details saved to SharedPreferences");
+  //     }
+  //   } catch (e) {
+  //     print("Error saving user details: $e");
+  //   }
+  // }
+  //
+  // void login(BuildContext context) async {
+  //   if (mobileController.text.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Please enter mobile number'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   if (otpController.text.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Please enter OTP'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   // Validate if the user is a Head Cashier
+  //   isHeadCashier = await validateHeadCashier(mobileController.text.trim());
+  //
+  //   if (!isHeadCashier) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('You are not the head cashier! You are not authorized to use this app.'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   if (fixedOtpList.contains(otpController.text)) {
+  //     // Store user data in Firebase for logging
+  //     storeUserDataInFirebase();
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Login successful'),
+  //         backgroundColor: Colors.green,
+  //       ),
+  //     );
+  //
+  //     callNextReplacement(HomeScreenForHeadCashier(), context);
+  //   } else {
+  //     // Login failed
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Incorrect OTP. Please try again.'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   }
+  // }
+  //
+  // void storeUserDataInFirebase() {
+  //   final userRef = mRoot.child('users').child(mobileController.text);
+  //
+  //   userRef.set({
+  //     'mobile': mobileController.text,
+  //     'timestamp': DateTime.now().toString(),
+  //   });
+  // }
+  //
+  // @override
+  // void dispose() {
+  //   mobileController.dispose();
+  //   otpController.dispose();
+  //   super.dispose();
+  // }
+
   final TextEditingController mobileController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
 
@@ -314,24 +481,45 @@ class AuthProviderForHC with ChangeNotifier {
 
   Future<bool> validateHeadCashier(String phoneNumber) async {
     try {
-      final snapshot = await FirebaseFirestore.instance.collection("STAFF_DETAILS").get();
+      final snapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
+          .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          if (doc.data().containsKey("STAFF_PHONE_NUMBER") &&
-              doc.data()["STAFF_PHONE_NUMBER"] == phoneNumber &&
-              doc.data().containsKey("STAFF_JOB_ROLE") &&
-              doc.data()["STAFF_JOB_ROLE"] == "Head Cashier") {
-            return true;
-          }
-        }
-        return false;
-      } else {
-        return false;
-      }
+      return snapshot.docs.isNotEmpty;
     } catch (e) {
       print("Error validating head cashier: $e");
       return false;
+    }
+  }
+
+  Future<void> saveUserDetailsToPrefs(String phoneNumber) async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        Map<String, dynamic> userData =
+        snapshot.docs.first.data() as Map<String, dynamic>;
+
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+
+        prefs.setString('staffPhoneNumber', phoneNumber);
+        prefs.setString('staffId', userData["STAFF_ID"] ?? "");
+        prefs.setString('staffName', userData["STAFF_NAME"] ?? "");
+        prefs.setString('staffRegionId', userData["STAFF_REGION_ID"] ?? "");
+        prefs.setString('staffRegion', userData["STAFF_REGION"] ?? "");
+        prefs.setString('staffJobRole', userData["STAFF_JOB_ROLE"] ?? "");
+        prefs.setString('staffEmployeeId', userData["STAFF_EMPLOYEE_ID"] ?? "");
+
+        print("User details saved to SharedPreferences");
+      }
+    } catch (e) {
+      print("Error saving user details: $e");
     }
   }
 
@@ -356,7 +544,7 @@ class AuthProviderForHC with ChangeNotifier {
       return;
     }
 
-    // Validate if the user is a Head Cashier
+
     isHeadCashier = await validateHeadCashier(mobileController.text.trim());
 
     if (!isHeadCashier) {
@@ -370,7 +558,9 @@ class AuthProviderForHC with ChangeNotifier {
     }
 
     if (fixedOtpList.contains(otpController.text)) {
-      // Store user data in Firebase for logging
+      await saveUserDetailsToPrefs(mobileController.text.trim());
+
+
       storeUserDataInFirebase();
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -382,7 +572,7 @@ class AuthProviderForHC with ChangeNotifier {
 
       callNextReplacement(HomeScreenForHeadCashier(), context);
     } else {
-      // Login failed
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Incorrect OTP. Please try again.'),
@@ -401,11 +591,19 @@ class AuthProviderForHC with ChangeNotifier {
     });
   }
 
+
+  Future<void> logout() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+  }
+
   @override
   void dispose() {
     mobileController.dispose();
     otpController.dispose();
     super.dispose();
   }
+
+
 
 }

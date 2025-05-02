@@ -12,37 +12,40 @@ class SplashScreenForHeadCashier extends StatefulWidget {
 
   @override
   State<SplashScreenForHeadCashier> createState() =>
-      _SplashScreenForStoreManagerState();
+      _SplashScreenForHeadCashierState();
 }
 
-class _SplashScreenForStoreManagerState
+class _SplashScreenForHeadCashierState
     extends State<SplashScreenForHeadCashier> {
   late SharedPreferences prefs;
-  Future<void> localDB() async {
-    prefs = await SharedPreferences.getInstance();
-    // prefs.clear();
-  }
 
   @override
   void initState() {
     super.initState();
-    localDB();
+    _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    prefs = await SharedPreferences.getInstance();
+    await Future.delayed(Duration(seconds: 2));
+
+    _checkLoginStatus();
   }
 
   Future<void> _checkLoginStatus() async {
 
-    await Future.delayed(Duration(seconds: 2));
-
-
-    prefs = await SharedPreferences.getInstance();
-
     String? savedPhone = prefs.getString('staffPhoneNumber');
     String? savedRegionId = prefs.getString('staffRegionId');
+    String? staffName = prefs.getString('staffName');
+    String? staffId = prefs.getString('staffId');
+    String? staffJobRole = prefs.getString('staffJobRole');
+
 
     if (savedPhone != null &&
         savedPhone.isNotEmpty &&
         savedRegionId != null &&
-        savedRegionId.isNotEmpty) {
+        savedRegionId.isNotEmpty &&
+        staffJobRole == "Head Cashier") {
 
       pushAndRemoveUntil(HomeScreenForHeadCashier(), context);
     } else {
@@ -53,8 +56,6 @@ class _SplashScreenForStoreManagerState
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Center(
