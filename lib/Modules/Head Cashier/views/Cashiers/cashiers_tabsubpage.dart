@@ -7,8 +7,8 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class CashiersTabsubpage extends StatelessWidget {
-  const CashiersTabsubpage({super.key, required this.itemCount});
-  final int itemCount;
+  const CashiersTabsubpage({super.key,});
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
@@ -46,7 +46,7 @@ class CashiersTabsubpage extends StatelessWidget {
               mainAxisSpacing: 14,
             ),
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: itemCount,
+            // itemCount: itemCount,
             shrinkWrap: true,
             itemBuilder: (BuildContext context, int index) {
               return InkWell(
