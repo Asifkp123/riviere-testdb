@@ -720,17 +720,42 @@ class CustomerDetailsProvider with ChangeNotifier {
     salesToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+List<ActivityModelForCustomer>customerActivityList=[];
 
   fetchCustomerActivities(String customerId) async {
+    customerActivityList.clear();
     final querySnapshot = await db.collection("CUSTOMER_LOGS")
         .where("CUSTOMER_ID",isEqualTo:customerId).get();
     if(querySnapshot.docs.isNotEmpty){
+      customerActivityList.clear();
       for(var element in querySnapshot.docs){
-
-
+        Map<dynamic,dynamic>map=element.data();
+        DateTime addedDate=DateTime.now();
+        DateTime vacationToDate=DateTime.now();
+        DateTime vacationFromDate=DateTime.now();
+        if(map["CREATED_AT"]!=null){
+          addedDate=map["CREATED_AT"].toDate();
+        }
+        if(map["VACATION_TO"]!=null){
+          vacationToDate=map["VACATION_TO"].toDate();
+        }
+        if(map["VACATION_FROM"]!=null){
+          vacationFromDate=map["VACATION_FROM"].toDate();
+        }
+        customerActivityList.add(ActivityModelForCustomer(
+            docId: element.id,
+            customerId: map["CUSTOMER_ID"]??"",
+            customerName: map["CUSTOMER_NAME"]??"",
+            customerPhone: map["CUSTOMER_PHONE"]??"",
+            activityType: map["CALL_TYPE"]??"",
+            remark: map["REMARKS"]??"",
+            mainIssue: map["MAIN_ISSUE"]??"",
+            shiftLocation: map["SHIFTED_LOCATION"]??"",
+            addedDate: addedDate,
+            vacationToDate: vacationToDate,
+            vacationFromDate: vacationFromDate,));
       }
-
-
+      notifyListeners();
     }
     
   }
