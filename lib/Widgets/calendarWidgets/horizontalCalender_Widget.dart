@@ -8,6 +8,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/myColors.dart';
 import '../../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import '../../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 
 class HorizontalCalendar extends StatefulWidget {
@@ -37,7 +38,19 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+    // Scroll to current date after frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToCurrentDate();
+      // Initialize filtering after provider is accessible
+      try {
+        final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+        print('Initializing filter with selectedDate: $selectedDate');
+        provider.filterEnquiriesByDate(selectedDate);
+        print('Initial filter applied. Filtered list length: ${provider.filterdriverEnquiryLists.length}');
+      } catch (e) {
+        print('Error accessing provider in initState: $e');
+      }
+    });
   }
 
   void _scrollToCurrentDate() {
@@ -46,12 +59,16 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
     if (currentIndex != -1) {
       double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
       _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
+      print('Scrolled to current date: $selectedDate, index: $currentIndex');
+    } else {
+      print('Current date not found in dateList');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     List<DateTime> dateList = generateDateList(currentMonth);
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     return Column(
       children: [
@@ -65,6 +82,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 onPressed: () {
                   setState(() {
                     currentMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                    print('Navigated to previous month: ${DateFormat.yMMMM().format(currentMonth)}');
                   });
                   WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
@@ -79,6 +97,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 onPressed: () {
                   setState(() {
                     currentMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                    print('Navigated to next month: ${DateFormat.yMMMM().format(currentMonth)}');
                   });
                   WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
@@ -173,6 +192,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
         ),
       ],
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }
 

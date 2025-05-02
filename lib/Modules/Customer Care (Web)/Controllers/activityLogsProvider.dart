@@ -12,6 +12,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+// import 'dart:html' as html;
 
 class ActivityLogsProvider with ChangeNotifier {
 
@@ -993,16 +994,16 @@ notifyListeners();
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
       "PENDING": {
-        "headers": ["Sl. No","Region" ,"Route","Agent Name","Customer Category", "Customer Name","Customer ID",
+        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
           "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
-          "Route": 'route',
+          "Route": "route",
           "Agent Name": "agentName",
-          "Customer Category": 'customerCategory',
+          "Customer Category": "customerCategory",
           "Customer Name": "customerName",
-          "Customer ID": 'customerId',
+          "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
           "Service Day": "customerDeliveryDay",
           "Date": "date",
@@ -1013,38 +1014,36 @@ notifyListeners();
       "TICKET": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Category", "Customer Name", "Customer ID", "MobileNumber",
-          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date","Ticket Raised Time","Complaint Category","Complaint"
-              "Assigned To"
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date", "Ticket Raised Time", "Complaint Category", "Complaint",
+          "Assigned To"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
           "Route": "route",
-          "Agent Name":"agentName",
+          "Agent Name": "agentName",
           "Customer Category": "customerCategory",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Delivery Day": "customerDeliveryDay",
+          "Service Day": "customerDeliveryDay",
           "Building Name": "customerBuildingName",
           "Floor": "customerFloorNo",
-          "Room No": "customerRoomNo",
-          "Date": "date",
-          "Time": "time",
-          "Ticket Raised Date":"ticketRaisedDate",
-          "Ticket Raised Time":"ticketRaisedTime",
-          "Issue": "issue",
-          "Complaint Brief": "complaintBrief",
+          "Room": "customerRoomNo",
+          "Ticket Raised Date": "ticketRaisedDate",
+          "Ticket Raised Time": "ticketRaisedTime",
+          "Complaint Category": "issue",
+          "Complaint": "complaintBrief",
           "Assigned To": "assignedTo"
         }
       },
-      "ONVACATION": {
+      "MARK VACATION": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
           "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
-          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date","Next Delivery Date"
-              "Assigned To", "Customer Message"
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date", "Next Delivery Date",
+          "Assigned To", "Customer Message"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -1066,15 +1065,15 @@ notifyListeners();
         }
       },
       "OTHERCALL": {
-        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Name","Customer ID",
-          "Mobile Number", "Service Day","Date", "Time","Customer Message"],
+        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
         "fieldMapping": {
           "Sl. No": "sl",
-          "Region":"region",
-          "Route":"route",
+          "Region": "region",
+          "Route": "route",
           "Agent Name": "agentName",
           "Customer Name": "customerName",
-          "Customer Id": "customerId",
+          "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
           "Service Day": "customerDeliveryDay",
           "Date": "date",
@@ -1083,16 +1082,32 @@ notifyListeners();
         }
       },
       "NEW CUSTOMER": {
-        "headers": ["Sl. No","Agent Name" ,"Region","Route","Customer Name", "Customer ID",
-          "Mobile Number","Service Day" ,"DSR Bottles", "Address","Building Name","Floor",
-          "Room No","Date Of Enquiry","Follow Up Date","5 Gallon Water","Mini dispenser",
-          "Assigned To","Customer Status"
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Date Of Enquiry",
+          "Follow Up Date",
+          "5 Gallon Water",
+          "Mini dispenser",
+          "Assigned To",
+          "Customer Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Agent Name": "agentName",
-          "Region":"region",
-          "Route":"route",
+          "Region": "region",
+          "Route": "route",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
@@ -1100,76 +1115,125 @@ notifyListeners();
           "DSR Bottles": "dsrBottles",
           "Address": "address",
           "Building Name": "customerBuildingName",
-          "Floor":"customerFloorNo",
-          "Room No":"customerRoomNo",
-          "Date of Enquiry":"createdAt",
-          "Follow Up Date":"followUpDate",
-          "5 Gallon Water":"followUpDate",
-          "Mini dispenser":"minidispenser",
-          "Assigned To":"assignedTo",
-          "Customer Status":"customerStatus",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date of Enquiry": "createdAt",
+          "Follow Up Date": "followUpDate",
+          "5 Gallon Water": "fiveGallon",
+          "Mini dispenser": "minidispenser",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus",
         }
       },
       "EXISTING CUSTOMER": {
-        "headers": ["Sl. No","Agent Name","Region","Route", "Customer Name", "Customer ID", "Mobile Number", "Service Day",
-          "DSR Bottles","5 Gallon Bottle","Mini dispenser","Address","Building Name","Floor","Room No",
-          "Customer Message","Assigned To","Date","Time","Customer Status"
-              "Assigned To"],
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "5 Gallon Bottle",
+          "Mini dispenser",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Customer Message",
+          "Assigned To",
+          "Date",
+          "Time",
+          "Customer Status"
+        ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Agent Name": "agentName",
-          "Region":"region",
-          "Route":"route",
+          "Region": "region",
+          "Route": "route",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day": "customerDeliveryDay",
           "DSR Bottles": "dsrBottles",
-          "5 Gallon Water":"followUpDate",
-          "Mini dispenser":"minidispenser",
+          "5 Gallon Bottle": "fiveGallon",
+          "Mini dispenser": "minidispenser",
           "Address": "address",
           "Building Name": "customerBuildingName",
-          "Floor":"customerFloorNo",
-          "Room No":"customerRoomNo",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
           "Customer Message": "customerMessage",
           "Assigned To": "assignedTo",
           "Date": "date",
           "Time": "time",
-          "Customer Status":"customerStatus"
+          "Customer Status": "customerStatus"
         }
       },
       "SPLITACCOUNT": {
-        "headers": ["Sl. No", "Region","Route","Agent Name","Customer Category",
-          "Existing Customer Name", "Customer ID", "Mobile Number", "Service Day",
-          "Building Name","Floor","Room No","New Customer Name",
-          "Customer Message","Assigned To","Customer Status"
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Existing Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "New Customer Name",
+          "Customer Message",
+          "Assigned To",
+          "Customer Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
-          "Region":"region",
-          "Route":"route",
+          "Region": "region",
+          "Route": "route",
           "Agent Name": "agentName",
           "Customer Category": "customerCategory",
-          "Customer Name": "customerName",
+          "Existing Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day": "customerDeliveryDay",
           "Building Name": "customerBuildingName",
-          "Floor":"customerFloorNo",
-          "Room No":"customerRoomNo",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
           "New Customer Name": "newCustomerName",
           "Customer Message": "customerMessage",
           "Assigned To": "assignedTo",
-          "Customer Status":"customerStatus"
+          "Customer Status": "customerStatus"
         }
       },
       "LOCATIONSHIFT": {
-        "headers": ["Sl. No", "Agent Name","Customer Category","Customer Name", "Customer ID",
-          "Mobile Number", "Service Day", "DSR Bottles", "Previous Region",
-          "Prevoius Route","Previous Building","Previous Floor","Date","Time",
-          "Shifted Region","Shifted Route","Address","Location",
-          "Shifted Building","Shifted Floor","Shifted Room",
-          "Assigned To","Customer Status"
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Previous Region",
+          "Previous Route",
+          "Previous Building",
+          "Previous Floor",
+          "Date",
+          "Time",
+          "Shifted Region",
+          "Shifted Route",
+          "Address",
+          "Location",
+          "Shifted Building",
+          "Shifted Floor",
+          "Shifted Room",
+          "Assigned To",
+          "Customer Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -1178,23 +1242,109 @@ notifyListeners();
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day":"customerDeliveryDay",
+          "Service Day": "customerDeliveryDay",
           "DSR Bottles": "dsrShift",
           "Previous Region": "region",
-          "Prevoius Route": "route",
+          "Previous Route": "route",
           "Previous Building": "customerBuildingName",
           "Previous Floor": "customerFloorNo",
           "Date": "date",
           "Time": "time",
-          "Shifted Region":"shiftedRegion",
-          "Shifted Route":"shiftedRoute",
-          "Address":"address",
-          "Location":"location",
-          "Shifted Building":"shiftedbuilding",
-          "Shifted Floor":"shiftedfloor",
-          "Shifted Room":"shiftedRoom",
+          "Shifted Region": "shiftedRegion",
+          "Shifted Route": "shiftedRoute",
+          "Address": "address",
+          "Location": "location",
+          "Shifted Building": "shiftedBuildingName",
+          "Shifted Floor": "shiftedFloor",
+          "Shifted Room": "shiftedRoomNo",
           "Assigned To": "assignedTo",
-          "Customer Status":"customerStatus"
+          "Customer Status": "customerStatus"
+        }
+      },
+      "PHONEORDER": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Payment Type",
+          "Urgent Order",
+          "Date Of Order",
+          "Customer Message",
+          "Assigned To",
+          "Date Of Delivery",
+          "Delivery Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Payment Type": "paymentType",
+          "Urgent Order": "urgentOrder",
+          "Date Of Order": "date",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date Of Delivery": "phoneOrderDeliveryDate",
+          "Delivery Status": "phoneOrderDeliveryStatus"
+        }
+      },
+      "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Requested Date",
+          "Requested Time",
+          "Complaint Category",
+          "Complaint",
+          "Assigned To",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Complaint Category": "mainIssue",
+          "Complaint": "complaintBrief",
+          "Assigned To": "assignedTo",
+          "Status": "customerStatus"
         }
       }
     };
@@ -1256,7 +1406,7 @@ notifyListeners();
     // Save and download the Excel file
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
-
+    //
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     // final anchor = html.AnchorElement(href: url)
