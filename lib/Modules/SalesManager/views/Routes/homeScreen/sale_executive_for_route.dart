@@ -40,7 +40,7 @@ import '../../salesExecutiveScreen/vehicle_status.dart';
 import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
 import 'customers_for_route.dart';
 
-class SaleExecutiveForRoute extends StatelessWidget {
+class SaleExecutiveForRoute extends StatefulWidget {
   final StaffDetailsClass? executive;
   final bool isSalesMen;
   final bool isSalesExecutive;
@@ -54,31 +54,43 @@ class SaleExecutiveForRoute extends StatelessWidget {
     this.isDriver = false,
     required this.route,
   });
+
+  @override
+  State<SaleExecutiveForRoute> createState() => _SaleExecutiveForRouteState();
+}
+
+class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
   ];
+
   List<double> scales = [
     3,
     2.6,
     2.3,
     1,
   ];
+  DateTime selectedDate = DateTime.now(); // Define this in your State class
+  DateTime currentMonth =  DateTime.now();
+  final ScrollController scrollController = ScrollController();
+
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: isSalesExecutive
+        title: widget.isSalesExecutive
             ? "Sale Executive"
-            : isSalesMen
+            : widget.isSalesMen
                 ? "Sales Man"
-                : isDriver
+                : widget.isDriver
                     ? "Driver"
                     : "Staff Details",
         fontSize: 16,
@@ -94,7 +106,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                 context: context,
                 builder: (BuildContext dialogContext) {
                   return _buildOptimizedRouteChangeDialog(
-                      dialogContext, executive!.staffId,route);
+                      dialogContext, widget.executive!.staffId,widget.route);
                 },
               );
             }
@@ -123,9 +135,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
                                   image: DecorationImage(
-                                    image: executive != null &&
-                                            executive!.staffImage.isNotEmpty
-                                        ? NetworkImage(executive!.staffImage)
+                                    image: widget.executive != null &&
+                                            widget.executive!.staffImage.isNotEmpty
+                                        ? NetworkImage(widget.executive!.staffImage)
                                             as ImageProvider
                                         : const AssetImage(
                                             "assets/images/Rahman.png"),
@@ -150,7 +162,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                             SizedBox(
                                               width:width/3,
                                               child: Text_Widget(
-                                                text: executive!.staffName,
+                                                text: widget.executive!.staffName,
                                                 fontSize: 14,
                                                 fontweight: FontWeight.w500,
                                                 color: black1111,
@@ -169,7 +181,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     ),
                                                   ),
                                                   TextSpan(
-                                                    text:  executive!.staffEmployeeId,
+                                                    text:  widget.executive!.staffEmployeeId,
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 12,
                                                       color: blue008E,
@@ -181,13 +193,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: executive!.staffPhoneNumber,
+                                              text: widget.executive!.staffPhoneNumber,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
                                             Text_Widget(
-                                              text: executive!.staffEmiratesId,
+                                              text: widget.executive!.staffEmiratesId,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
@@ -264,12 +276,12 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     InkWell(
                                                       onTap: () {
                                                         final double latitude =
-                                                            double.tryParse(executive!
+                                                            double.tryParse(widget.executive!
                                                                     .stafflatitude
                                                                     .toString()) ??
                                                                 0.0;
                                                         final double longitude =
-                                                            double.tryParse(executive!
+                                                            double.tryParse(widget.executive!
                                                                     .stafflongitude
                                                                     .toString()) ??
                                                                 0.0;
@@ -284,7 +296,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     ),
                                                     InkWell(
                                                       onTap: () {
-                                                        whatsappLaunch(number:executive!.staffPhoneNumber, message: '');
+                                                        whatsappLaunch(number:widget.executive!.staffPhoneNumber, message: '');
                                                       },
                                                       child: Image.asset(
                                                         'assets/whatsAppButton.png',
@@ -293,7 +305,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     ),
                                                     InkWell(
                                                       onTap: () {
-                                                        launchUrl(Uri.parse("tel://${executive!.staffPhoneNumber}"));
+                                                        launchUrl(Uri.parse("tel://${widget.executive!.staffPhoneNumber}"));
                                                       },
                                                       child: Image.asset(
                                                         'assets/callButton.png',
@@ -336,8 +348,8 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         color: blue2C3F,
                                       ),
                                       sizedBoxWT5,
-                                      if (executive != null && executive!.staffRoute != null)
-                                        ...executive!.staffRoute.map(
+                                      if (widget.executive != null && widget.executive!.staffRoute != null)
+                                        ...widget.executive!.staffRoute.map(
                                               (route) => Padding(
                                             padding: const EdgeInsets.only(right: 6),
                                             child: Container(
@@ -371,16 +383,15 @@ class SaleExecutiveForRoute extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                !isDriver
+                !widget.isDriver
                     ? Column(
                         children: [
-                          Consumer<SalesExecutiveScreenProvider>(
-                            builder: (context, provider, _) {
+                          Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
+                            builder: (context, provider, managerPro, _) {
                               return provider.selectedCategory == "Sales"
                                   ? const SizedBox.shrink()
                                   : Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                                 decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(12),
@@ -393,10 +404,33 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                child:  HorizontalCalendar(staffRegionId: '',),
+                                child:  buildHorizontalCalendar(
+                                  context: context,
+                                  staffRegion: widget.route,
+                                  selectedDate: selectedDate,
+                                  currentMonth: currentMonth,
+                                  scrollController: scrollController,
+                                  onMonthChanged: (DateTime newMonth) {
+                                    setState(() {
+                                      currentMonth = newMonth;
+                                      // selectedDate = DateTime(newMonth.year, newMonth.month, 1);
+                                    });
+                                    // managerPro.filterEnquiriesByDate(selectedDate);
+                                  },
+                                  onDateSelected: (DateTime date) {
+                                    setState(() {
+                                      selectedDate = date;
+                                    });
+                                    managerPro.filterEnquiriesByDate(date);
+                                  },
+                                )
+
+
+
                               );
                             },
                           ),
+
 
                           ///report,customers
                           Container(
@@ -431,7 +465,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                           .setSalesDashboardDateDefault();
                                       salesReportPro
                                           .fetchDashboardReportForSalesman(
-                                              executive!.staffId,
+                                              widget.executive!.staffId,
                                               firstDate,
                                               endDate);
                                       salesReportPro
@@ -439,8 +473,8 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       // callNext(ReportScreen(userId: executive!.staffId, fromWhere: 'SALES_MANAGER',), context);
                                       callNext(
                                           SalesReportScreen(
-                                            userId: executive!.staffId,
-                                            route: executive!.staffRoute.first,
+                                            userId: widget.executive!.staffId,
+                                            route: widget.executive!.staffRoute.first,
                                             fromWhere: 'SALES_MANAGER',
                                           ),
                                           context);
@@ -449,7 +483,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   }),
                                 ),
                                 sizedBoxWT5,
-                                isDriver
+                                widget.isDriver
                                     ? SizedBox()
                                     : Expanded(
                                         child: _buildColumn(
@@ -461,22 +495,22 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                   SalesManagerMainProvider>(
                                               context,
                                               listen: false);
-                                          if (executive != null &&
-                                              executive!.staffId != null) {
+                                          if (widget.executive != null &&
+                                              widget.executive!.staffId != null) {
                                             // print("Selected Staff ID: ${executive!.staffId}");
                                             // print("Is Sales Executive: $isSalesExecutive");
                                             // print("Is Sales Men: $isSalesMen");
                                             provider.loadCustomersIfNeeded(
-                                                executive!.staffId!,
-                                                isSalesExecutive,
-                                                executive!.staffRegionId);
+                                                widget.executive!.staffId!,
+                                                widget.isSalesExecutive,
+                                                widget.executive!.staffRegionId);
                                           }
                                           callNext(
                                               CustomersForRoute(
-                                                executive: executive,
+                                                executive: widget.executive,
                                                 isSalesExecutive:
-                                                    isSalesExecutive,
-                                                isSalesMen: isSalesMen,
+                                                    widget.isSalesExecutive,
+                                                isSalesMen: widget.isSalesMen,
                                               ),
                                               context);
                                         }),
@@ -589,13 +623,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  print(executive!.staffJobRole+"fffffff");
+                                  print(widget.executive!.staffJobRole+"fffffff");
                                   Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) =>
-                                            PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
-                                                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
+                                            PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                                userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
                                             ),
                                       ));
                                 },
@@ -671,13 +705,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
                                 InkWell(
                                         onTap:(){
-                print(executive!.staffJobRole+"fffffff");
+                print(widget.executive!.staffJobRole+"fffffff");
                 Navigator.push(
                 context,
                 MaterialPageRoute(
                 builder: (context) =>
-                PhoneOrdersScreen(userPhone:executive!.staffPhoneNumber,userDesignation:executive!.staffJobRole ,
-                userName:executive!.staffName ,userId:executive!.staffId ,route: executive!.staffRoute.first,from:executive!.staffJobRole,whereFrom: 'route',
+                PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
                 ),
                 ));
                 },
@@ -720,9 +754,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
 
-                                    callNext(transferReportDriver(addedByName: '',addedById: executive!.staffId,
-                                     addedByPhone: '',userRoute:route,regionId: "",), context);
-                                    print("idddddddddddddddd${executive!.staffId}");
+                                    callNext(transferReportDriver(addedByName: '',addedById: widget.executive!.staffId,
+                                     addedByPhone: '',userRoute:widget.route,regionId: "",), context);
+                                    print("idddddddddddddddd${widget.executive!.staffId}");
 
                                   },
 
@@ -1080,6 +1114,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildIconColumn({required Widget iconWidget, required String label}) {
     return Column(
       children: [
@@ -1101,6 +1136,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildColumn(
     String label,
     String imageAssetPath,
@@ -1150,9 +1186,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
       case "Enquiries":
         Future.microtask(() {
           provider.getDriverEnquiry(
-            executive!.staffId,
+            widget.executive!.staffId,
             'SAVED',
-            executive!.staffRegion,
+            widget.executive!.staffRegion,
             filterByDate: isDateFilterActive,
             filterDate: selectedDate,
           );
@@ -1162,9 +1198,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
       case "Sales":
         Future.microtask(() {
           provider.getDriverEnquiry(
-            executive!.staffId,
+            widget.executive!.staffId,
             'SALE',
-            executive!.staffRegion,
+            widget.executive!.staffRegion,
             filterByDate: isDateFilterActive,
             filterDate: selectedDate,
           );
@@ -1174,9 +1210,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
       case "Follow-Up":
         Future.microtask(() {
           provider.getDriverEnquiry(
-            executive!.staffId,
+            widget.executive!.staffId,
             'FOLLOW_UP',
-            executive!.staffRegion,
+            widget.executive!.staffRegion,
             filterByDate: isDateFilterActive,
             filterDate: selectedDate,
           );
@@ -1187,10 +1223,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
         return enquiriesTabView();
     }
   }
-
-
-
-
 
   Widget enquiriesTabView() {
     return Consumer<SalesManagerMainProvider>(
@@ -1291,7 +1323,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
       },
     );
   }
-
 
   Widget salesTabView() {
     return Consumer<SalesManagerMainProvider>(
@@ -1467,6 +1498,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
       },
     );
   }
+
   Widget buildMenuItem(IconData icon, String label) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1484,8 +1516,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
       ],
     );
   }
-
-
 }
 
 AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {

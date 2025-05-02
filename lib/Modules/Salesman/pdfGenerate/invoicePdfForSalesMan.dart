@@ -6,7 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 import '../../../Constants/my_functions.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
