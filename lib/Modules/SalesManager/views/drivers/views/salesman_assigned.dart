@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
@@ -8,6 +9,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class SalesmanAssigned extends StatelessWidget {
   const SalesmanAssigned({super.key});
@@ -24,39 +26,43 @@ class SalesmanAssigned extends StatelessWidget {
             children: [
               const SearchBar_Widget(label: "Search",textColor: grey9B9B,),
               sizedBoxHT15,
-              Row(mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.corporate_fare_outlined,
-                    color: black0000,
-                    size: 14,
-                  ),
-                  sizedBoxWT5,
-                  Text_Widget(text: "Building", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
-                  sizedBoxWT8,
-                  Image.asset(
-                    "assets/icons/stacks.png",
-                    scale: 4,
-                  ),
-                  sizedBoxWT5,
-                  Text_Widget(text: "Floor", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
-                  sizedBoxWT8,
-                  const Icon(
-                    Icons.brightness_1,
-                    color: green00CF,
-                    size: 14,
-                  ),
-                  sizedBoxWT5,
-                  Text_Widget(text: "New", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
-                  sizedBoxWT8,
-                  Image.asset(
-                    "assets/petBottles/dnd.png",
-                    scale: 3.5,
-                  ),
-                  sizedBoxWT5,
-                  Text_Widget(text: "DND", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
-        
-                ],
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context1,sale,child) {
+                  return Row(mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.corporate_fare_outlined,
+                        color: black0000,
+                        size: 14,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: "Building", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
+                      sizedBoxWT8,
+                      Image.asset(
+                        "assets/icons/stacks.png",
+                        scale: 4,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: "Floor", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
+                      sizedBoxWT8,
+                      const Icon(
+                        Icons.brightness_1,
+                        color: green00CF,
+                        size: 14,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: "New", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
+                      sizedBoxWT8,
+                      Image.asset(
+                        "assets/petBottles/dnd.png",
+                        scale: 3.5,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: "DND", fontSize: 12,fontweight: FontWeight.w400,color: grey8181,),
+
+                    ],
+                  );
+                }
               ),
               sizedBoxHT15,
               Container(
@@ -126,43 +132,47 @@ class SalesmanAssigned extends StatelessWidget {
                   ],
                 ),
               ),
-              sizedBoxHT15,
-              ListView.builder(
-                shrinkWrap: true,
-                itemCount: 2,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  return   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: InkWell(
-                      onTap: (){
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context1,sale,child) {
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: sale.driverAssignments.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      var item=sale.driverAssignments[index];
+                      return   Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: InkWell(
+                          onTap: (){
 
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child:Column(crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child:Column(crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset("assets/images/corporate_fare.png",scale: 4,),
-                                sizedBoxWT5,
-                                const Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                Row(
+                                  children: [
+                                    Image.asset("assets/images/corporate_fare.png",scale: 4,),
+                                    sizedBoxWT5,
+                                    const Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                               CustomerCardWidget(showContactButtons: true,),
+
                               ],
                             ),
-                            sizedBoxHT5,
-                           CustomerCardWidget(showContactButtons: true,),
 
-                          ],
+                          ),
                         ),
-
-                      ),
-                    ),
+                      );
+                      },
                   );
-                  },
+                }
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 8),

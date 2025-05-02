@@ -712,7 +712,41 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  List<DriverAssignmentDetails> driverAssignments = [];
 
+  Future<void> fetchDriverAssignments(String region,String driverId,) async {
+    try {
+      driverAssignments.clear();
+
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection("DRIVER_SALES")
+          .where("REGION", isEqualTo: region).where("ADDED_BY_ID",isEqualTo: driverId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        driverAssignments.add(
+          DriverAssignmentDetails(
+            addedById: data['ADDED_BY_ID'] ?? '',
+            addedByName: data['ADDED_BY_NAME'] ?? '',
+            addedByPhone: data['ADDED_BY_PHONE'] ?? '',
+            routeNumber: data['ROUTE_NUMBER'] ?? '',
+            region: data['REGION'] ?? '',
+            regionId: data['REGION_ID'] ?? '',
+            buildingId: data['BUILDING_ID'] ?? '',
+            buildingName: data['BUILDING_NAME'] ?? '',
+            addedDate: data['ADDED_DATE'] ?? '',
+            addedDateMilli: data['ADDED_DATE_MILLI'] ?? 0,
+          ),
+        );
+      }
+
+      print("Fetched ${driverAssignments.length} assignments");
+    } catch (e) {
+      print("Error fetching driver assignments: $e");
+    }
+  }
 // get saleseExecutiveActive Enquiry.......
 
   List<EnquiryModel> salesExecutiveEnquiryList = [];

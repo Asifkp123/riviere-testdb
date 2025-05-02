@@ -23,6 +23,7 @@ import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/Provider/Driver_provider.dart';
+import '../../../../Driver/views/salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
@@ -38,6 +39,7 @@ import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
 import '../../salesExecutiveScreen/vehicle_status.dart';
 import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
+import 'StatisticsView/salesManagerDriverAssigned.dart';
 import 'customers_for_route.dart';
 
 class SaleExecutiveForRoute extends StatefulWidget {
@@ -742,13 +744,37 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                         ),
                                       ),
 
-                                _buildIconColumn(
-                                  iconWidget: Image.asset(
-                                    'assets/icons/user-switch.png',
-                                    width: 24,
-                                    height: 24,
-                                  ),
-                                  label: "Assigned",
+                                Consumer<DriverProvider>(
+                                    builder: (context1,driverPro,child) {
+                                    return InkWell(
+                                      onTap:(){
+                                                    DateTime day = DateTime.now();
+                                                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, widget.executive!.staffRoute.first);
+                                                    driverPro.clearSharedDataCt();
+                                                    Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        SalesmanAssignedDriverScreen(
+                                                    userId:widget.executive!.staffId,
+                                                    userPhone: widget.executive!.staffPhoneNumber,
+                                                    userName: widget.executive!.staffName, userRouteNumber: widget.executive!.staffRoute.first,
+                                                    ),
+                                                    ));
+
+                                                    },
+                                      child: _buildIconColumn(
+                                        iconWidget: Image.asset(
+                                          'assets/icons/user-switch.png',
+                                          width: 24,
+                                          height: 24,
+                                        ),
+                                        label: "Assigned",
+                                      ),
+                                    );
+                                  }
                                 ),
 
                                 InkWell(
