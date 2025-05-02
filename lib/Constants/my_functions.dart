@@ -174,6 +174,7 @@ Future<void> selectDateDialogue({
   }
   return;
 }
+
 class CapitalizeFirstLetterFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(

@@ -17,11 +17,13 @@ import '../../Widgets/custom_autocomplete_search.dart';
 import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 
 class Cancelleddsrscreen extends StatelessWidget {
-  const Cancelleddsrscreen({super.key});
+  String regionId;
+   Cancelleddsrscreen({super.key,required this.regionId });
 
   @override
   Widget build(BuildContext context) {
@@ -76,9 +78,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                         ),
                         onSelected: (RoutesForSalesManagerModel newValue) {
                           salesManagerPro.selectRouteNumber(newValue.routeName);
-                          DateTime day = DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
 
 
                         },
@@ -99,6 +99,117 @@ class Cancelleddsrscreen extends StatelessWidget {
                         },
                       );
                     }
+                ),
+                const SizedBox(height: 5,),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal:15),
+                  child: Row(
+                    children: [
+                      Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                          builder: (context32,salesManagerPro,smPro,child) {
+                            return Expanded(
+                              flex: 1,
+                              child: InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime.now(),
+                                    firstDate: DateTime(2015),
+                                    initialDate:DateTime.now() ,
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                    if(salesManagerPro.selectedRoute!=''){
+                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                      salesManagerPro.setSalesReportFromDate(selectedDate);
+
+                      salesManagerPro.fetchCancelledDsrRouteWise(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
+                    }else{
+                      showSnackbar(context,"Please select route");
+                    }
+                                                                },
+                                  );
+                                },
+                                child: Container(
+                                  height:height/17.5,
+                                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color:whiteFFFF,
+                                  ),
+
+                                  child:Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(text:salesManagerPro.salesReportFromDate.isNotEmpty?salesManagerPro.salesReportFromDate:"From Date", fontSize: font13),
+                                      const SizedBox(width: 7,),
+                                      const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                    ],
+                                  ),
+
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                      sizedBoxWT15,
+                      Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                          builder: (context32,salesManagerPro,smPro,child) {
+                            return Expanded(
+                              flex: 1,
+                              child: InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime.now(),
+                                    firstDate: DateTime(2015),
+                                    initialDate:DateTime.now() ,
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                                      if(salesManagerPro.salesReportFromDateTime!=null){
+                                        if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
+                                          DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                          salesManagerPro.setSalesReportToDate(selectedDate);
+
+                                          salesManagerPro.fetchCancelledDsrRouteWise(salesManagerPro.salesReportFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute);
+
+                                        }else{
+                                          showSnackbar(context,"Please select a To Date that is after the From Date");
+                                        }
+                                      }else{
+                                        showSnackbar(context,"Please select from Date");
+                                      }
+                                      },
+                                  );
+                                },
+                                child: Container(
+
+                                  height:height/17.5,
+
+                                  // width: width/2.2,
+                                  // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color:whiteFFFF,
+                                  ),
+                                  child:Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(text:salesManagerPro.salesReportToDate.isNotEmpty?salesManagerPro.salesReportToDate:"To Date", fontSize: font13),
+                                      const SizedBox(width: 7,),
+                                      const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                       ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 5,),
                 Consumer<SalesManagerMainProvider>(
