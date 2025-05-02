@@ -576,7 +576,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                   builder: (context55,serviceProvider, child) {
                     return InkWell(
                       onTap: () {
-                        serviceProvider.fetchServiceAgreementsForCustomer('CT1745991290047',"NEW");
+                        serviceProvider.fetchServiceAgreementsForCustomer(customerData!.customerId,"NEW");
                         callNext(ServiceAgreementsScreenCustomerDetails(), context);
                         // callNext(ServiceAgreenemtSM(), context);
                       },
@@ -623,43 +623,47 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
               ),
 
               sizedBoxHT10,
-              InkWell(
-                onTap: () {
-                  callNext(const InHandProductForSalesman(), context);
-                },
-                child: Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: violet00DA,
-                        child: ImageIcon(
-                            AssetImage(
-                                'assets/icons/inHandIcon.png',
+              Consumer<CustomerDetailsProvider>(
+                  builder: (context25,customerPro,child) {
+                  return InkWell(
+                    onTap: () {
+                      callNext(const InHandProductForSalesman(), context);
+                    },
+                    child: Container(
+                      padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: violet00DA,
+                            child: ImageIcon(
+                                AssetImage(
+                                    'assets/icons/inHandIcon.png',
+                                ),
+                                color: violet100DA,
+                                size: 20),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "In Hand Products",
+                            fontSize: font14,
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () {
+                            },
+                            icon: Icon(
+                              Icons.navigate_next_outlined,
                             ),
-                            color: violet100DA,
-                            size: 20),
+                          ),
+                        ],
                       ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: "In Hand Products",
-                        fontSize: font14,
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () {
-                        },
-                        icon: Icon(
-                          Icons.navigate_next_outlined,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }
               ),
               sizedBoxHT10,
               GestureDetector(

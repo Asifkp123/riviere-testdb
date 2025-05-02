@@ -6,8 +6,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/serviceAgreement_model.dart';
 
@@ -292,8 +294,66 @@ class CustomerDetailsProvider with ChangeNotifier {
         'ADDED_BY_PHONE':addedByPhone,
         'ADDED_BY_ID':addedById
       };
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
+      DateTime shiftingDate = DateTime.now();
+      final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
 
 
+      Map<String, dynamic> productsMap = {};
+
+      final shiftData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SHIFT_LOCATION",
+        // 'SHIFTING_DATE': _shiftingDate,
+        'SHIFTING_DATE': formattedDate,
+        'ADDED_ADMIN_TYPE': type,
+        'REMARKS': remarksCt.text.trim(),
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
+          customerId
+        ],
+        'CUSTOMER_STATUS': "PENDING"
+      };
+
+      String key = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      db.collection("CUSTOMER_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
       await db
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)
@@ -489,8 +549,16 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  fetchInHandProducts(){
+  fetchInHandProducts(String customerId) async {
+    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      for(var element in billQuerySnapshot.docs){
 
+      }
+
+    }
 
   }
 
