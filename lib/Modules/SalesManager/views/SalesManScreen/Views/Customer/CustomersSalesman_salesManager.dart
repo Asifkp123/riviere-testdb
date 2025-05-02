@@ -103,7 +103,9 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                       final customerItem = customerList[index];
                       return InkWell(
                         onTap: (){
-                          // callNext(const ActiveCustomerDetailsForRoute(), context);
+                          callNext( ActiveCustomerDetailsForRoute(customerData:customerProvider.salesmenCustomerList[index] ,), context);
+                          // callNext( CustomerDetails_salesmanSalesManager(customerData:customerProvider.salesmenCustomerList[index]!, addedById: '', addedByName: '', addedByPhone: '' ,), context);
+
                         },
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 10),

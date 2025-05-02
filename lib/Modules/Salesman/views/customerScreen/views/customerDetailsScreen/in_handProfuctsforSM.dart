@@ -95,10 +95,10 @@ class InHandProductsForSM extends StatelessWidget {
                                 children: [
                                   // Header Row
                                   sizedBoxHT10,
-                                  Row(
+                                  const Row(
                                     mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
-                                    children: const [
+                                    children: [
                                       Expanded(child: SizedBox()),
                                       Expanded(
                                         child: Align(alignment: Alignment.center,
@@ -138,7 +138,7 @@ class InHandProductsForSM extends StatelessWidget {
                                     mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
+                                      const Expanded(
                                           child:  Text_Widget(text:"Deposit",
                                               fontSize: 12,
                                               color: grey5454,
@@ -166,7 +166,7 @@ class InHandProductsForSM extends StatelessWidget {
 
                                         );
                                       }),
-                                      Expanded(
+                                      const Expanded(
                                           child: Text_Widget(text: "32.5",
                                               textAlign: TextAlign.center,
                                               fontSize: 17,

@@ -560,7 +560,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context1, value, child) {
               return Padding(
                 padding: const EdgeInsets.symmetric(
@@ -859,7 +859,7 @@ class CalendarTextfield_MarckVacationDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerdetailscreenProvider>(
+    return Consumer<CustomerDetailsProvider>(
       builder: (context, value1, child) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
@@ -899,7 +899,7 @@ class CalendarTextfield_MarckVacationDate extends StatelessWidget {
   }
 
   void onTapFunction(
-      BuildContext context, CustomerdetailscreenProvider value1) async {
+      BuildContext context, CustomerDetailsProvider value1) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       lastDate: DateTime(9999),

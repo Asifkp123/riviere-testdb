@@ -179,7 +179,7 @@ void main() async {
       create: (context) => CustomerStatusScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CustomerdetailscreenProvider(),
+      create: (context) => CustomerDetailsProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesExecutiveHomeScreenProvider(),

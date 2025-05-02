@@ -30,7 +30,7 @@ class SalesmanCustomersList extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SingleChildScrollView(
-      child: Consumer4<CustomerStatusScreenProvider,CustomerdetailscreenProvider,SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+      child: Consumer4<CustomerStatusScreenProvider,CustomerDetailsProvider,SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
           builder: (context25,custPro,value,salesExHomePro,saleExPro,child) {
           return Column(
             mainAxisAlignment: MainAxisAlignment.start,
