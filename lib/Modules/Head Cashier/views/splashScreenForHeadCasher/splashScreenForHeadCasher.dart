@@ -7,16 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../DashboardScreen/homeScreenForHeadCashier.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
-class SplashScreenForHeadCasher extends StatefulWidget {
-  const SplashScreenForHeadCasher({super.key});
+class SplashScreenForHeadCashier extends StatefulWidget {
+  const SplashScreenForHeadCashier({super.key});
 
   @override
-  State<SplashScreenForHeadCasher> createState() =>
+  State<SplashScreenForHeadCashier> createState() =>
       _SplashScreenForStoreManagerState();
 }
 
 class _SplashScreenForStoreManagerState
-    extends State<SplashScreenForHeadCasher> {
+    extends State<SplashScreenForHeadCashier> {
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
