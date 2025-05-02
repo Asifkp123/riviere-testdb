@@ -274,22 +274,13 @@ class AuthProviderForHC with ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
 
-  bool isOtpSent = false;
-  bool canResendOtp = false;
   bool isHeadCashier = false;
-
-
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
 
   List<String> fixedOtpList = [];
 
-  Timer? _timer;
-  int _countdownSeconds = 60;
-  String get formattedTime => '${_countdownSeconds}s';
-
   String enteredMobile = '';
   String enteredOtp = '';
-
 
   AuthProviderForHC() {
     fixedOtpChecking();
@@ -321,14 +312,11 @@ class AuthProviderForHC with ChangeNotifier {
     notifyListeners();
   }
 
-
   Future<bool> validateHeadCashier(String phoneNumber) async {
     try {
-
       final snapshot = await FirebaseFirestore.instance.collection("STAFF_DETAILS").get();
 
       if (snapshot.docs.isNotEmpty) {
-
         for (var doc in snapshot.docs) {
           if (doc.data().containsKey("STAFF_PHONE_NUMBER") &&
               doc.data()["STAFF_PHONE_NUMBER"] == phoneNumber &&
@@ -339,7 +327,6 @@ class AuthProviderForHC with ChangeNotifier {
         }
         return false;
       } else {
-
         return false;
       }
     } catch (e) {
@@ -348,12 +335,21 @@ class AuthProviderForHC with ChangeNotifier {
     }
   }
 
-  // Send OTP
-  Future<void> sendOTP(BuildContext context) async {
+  void login(BuildContext context) async {
     if (mobileController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter mobile number'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (otpController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter OTP'),
           backgroundColor: Colors.red,
         ),
       );
@@ -366,62 +362,17 @@ class AuthProviderForHC with ChangeNotifier {
     if (!isHeadCashier) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content:Text('You are not the head cashier! You are not authorized to use this app.'),
+          content: Text('You are not the head cashier! You are not authorized to use this app.'),
           backgroundColor: Colors.red,
         ),
       );
       return;
     }
 
-
-    isOtpSent = true;
-    canResendOtp = false;
-
-
-    startCountdown();
-
-    storeUserDataInFirebase();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content:Text('OTP sent. Please check.'),
-        backgroundColor: Colors.green,
-      ),
-    );
-
-    notifyListeners();
-  }
-
-
-  void storeUserDataInFirebase() {
-    final userRef = mRoot.child('users').child(mobileController.text);
-
-    userRef.set({
-      'mobile': mobileController.text,
-      'timestamp': DateTime.now().toString(),
-    });
-  }
-
-
-  void startCountdown() {
-    _countdownSeconds = 60;
-
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_countdownSeconds > 0) {
-        _countdownSeconds--;
-        notifyListeners();
-      } else {
-        canResendOtp = true;
-        _timer?.cancel();
-        notifyListeners();
-      }
-    });
-  }
-
-
-  void login(BuildContext context) {
     if (fixedOtpList.contains(otpController.text)) {
+      // Store user data in Firebase for logging
+      storeUserDataInFirebase();
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Login successful'),
@@ -429,8 +380,7 @@ class AuthProviderForHC with ChangeNotifier {
         ),
       );
 
-
-     callNextReplacement(HomeScreenForHeadCashier(), context);
+      callNextReplacement(HomeScreenForHeadCashier(), context);
     } else {
       // Login failed
       ScaffoldMessenger.of(context).showSnackBar(
@@ -442,12 +392,19 @@ class AuthProviderForHC with ChangeNotifier {
     }
   }
 
+  void storeUserDataInFirebase() {
+    final userRef = mRoot.child('users').child(mobileController.text);
+
+    userRef.set({
+      'mobile': mobileController.text,
+      'timestamp': DateTime.now().toString(),
+    });
+  }
 
   @override
   void dispose() {
     mobileController.dispose();
     otpController.dispose();
-    _timer?.cancel();
     super.dispose();
   }
 
