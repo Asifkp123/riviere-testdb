@@ -28,6 +28,7 @@ import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
+import 'customer.dart';
 
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -1894,6 +1895,227 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //       print("Failed to add the customer: $e");
 //     }
 //   }
+//   Future<void> addNewCustomerForCC(
+//       BuildContext context, String connectionAddedBy, String fromWhere) async {
+//     try {
+//       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
+//       SharedPreferences prefs = await SharedPreferences.getInstance();
+//       String? userName = prefs.getString('user_name');
+//       String? type = prefs.getString('Designation');
+//       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+//       String buildingNumber = buildingNumberController.text.trim();
+//       // num? buildingNumber = int.tryParse(input) ?? double.tryParse(input);
+//       Map<String, dynamic> map = {};
+//
+//       // Common fields
+//       if (fromWhere == "New Connection") {
+//         map["NEW_CONNECTION_ADDED_TO"] = id;
+//         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
+//
+//         // Use a batch for atomic updates to CONNECTION_IDS
+//         WriteBatch batch = db.batch();
+//         batch.set(
+//           db.collection("CUSTOMERS").doc(connectionAddedBy),
+//           {"CONNECTION_IDS": FieldValue.arrayUnion([id])},
+//           SetOptions(merge: true),
+//         );
+//         batch.set(
+//           db.collection("CUSTOMERS").doc(id),
+//           {"CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])},
+//           SetOptions(merge: true),
+//         );
+//         await batch.commit();
+//       }
+//
+//       map["CUSTOMER_ID"] = id;
+//       map["CREATED_AT"] = FieldValue.serverTimestamp();
+//       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+//       map["DATE"] = formattedDate;
+//       map["CUSTOMER_STATUS"] = "PENDING";
+//       map["CUSTOMER_MESSAGE"] = messageController.text;
+//       map["CUSTOMER_NAME"] = customerNameController.text;
+//
+//       // Add mobile numbers to map
+//       String mainNumber = mobileNumberController.text.trim();
+//       map["CUSTOMER_PHONE"] = customerMobileNumbers[0];
+//       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+//
+//       // Handle WhatsApp numbers
+//       // if (whatsappNumbers.isNotEmpty) {
+//         map["CUSTOMER_PHONE"] = whatsappNumbers[0];
+//         map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
+//       // }
+//
+//       map["EMAIL_ID"] = emailController.text;
+//       map["REMARKS"] = remarkController.text;
+//       map["ADDED_BY_NAME"] = userName;
+//       map["ADDED_ADMIN_TYPE"] = "Customer Care";
+//       map["REGION"] = regionName;
+//       map["REGION_ID"] = regionId;
+//       map["ROUTE_NUMBER"] = _selectedRoutes;
+//       map["LOCATION"] = _selectedLocations;
+//       map["STREET_NAME"] = streetNameController.text;
+//       map["MAIN_ROAD"] = mainRoadController.text;
+//       map["LAND_MARK"] = landMarkController.text;
+//       map["BUILDING_NAME"] = _selectedBuildingName;
+//       map["BUILDING_NUMBER"] = buildingNumber ?? "0";
+//       map["BUILDING_ID"] = buildingId;
+//       map["FLOOR"] = floorController.text;
+//       map["ROOM_NUMBER"] = roomController.text;
+//       map["DND_STATUS"] = isDoNotDisturb;
+//       map["URGENT_ORDER"] = isUrgent;
+//       map["PAYMENT_METHOD"] = selectedPaymentMethod;
+//       map["ASSIGNED_TO"] = assignedTo;
+//       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+//       map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
+//       map['SEARCHABLE_FIELD'] = [
+//         map['CUSTOMER_NAME']?.toLowerCase(),
+//         map['CUSTOMER_PHONE'],
+//         id
+//       ];
+//       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
+//
+//       // Handle products differently based on selectedIndex
+//       Map<String, Map<String, dynamic>> productsMap = {};
+//
+//       if (selectedIndex == 0) {
+//         // New Customer
+//         map["CALL_TYPE"] = "NEW CUSTOMER";
+//         map["CUSTOMER_CATEGORY"] = selectedCustomerType;
+//         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
+//         map["CURRENT_WEEKLY_CONSUMPTION"] =
+//             currentWeeklyConsumptionAmountController.text;
+//         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+//         map["BOTTLE_PRIZE"] = bottlePriceController.text;
+//         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
+//
+//         // Products with only sale quantities
+//         // for (var product in selectedProductsForCC) {
+//         //   productsMap[product.productName] = {
+//         //     'PRODUCT_ID': product.productID,
+//         //     'NAME': product.productName,
+//         //     'PRICE': product.productPrice.toString(),
+//         //     'PLAN': product.productPlan,
+//         //     'TOTAL_PRICE': product.priceForFirebase.toString(),
+//         //     'CATEGORY': product.productCategory,
+//         //     'QUANTITY': product.quantity.toString(),
+//         //   };
+//         // }
+//         // Products with only sale quantities
+//         for (var product in selectedProductsForCC) {
+//           productsMap[product.productName] = {
+//             'PRODUCT_ID': product.productID       ?? '',
+//             'NAME':       product.productName     ?? '',
+//             'PRICE':      product.productPrice    ?? 0.0, // keep as double
+//             'QUANTITY':   product.quantity        ?? 1,   // keep as int
+//             'PLAN':       product.productPlan     ?? '',
+//             'CATEGORY':   product.productCategory ?? '',
+//           };
+//         }
+//         map["PRODUCTS"] = productsMap;
+//         map["FIVE_GALLON_BOTTLE"] = {
+//           "PRICE": bottlePriceController.text,
+//           "TOTAL_COUNT": _bottleCountNewForm.toString(),
+//           "DEPOSIT_COUNT": '',
+//           "FACILITY_COUNT": '',
+//           "TOTAL_PRICE":
+//           (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
+//         };
+//       } else {
+//         // Existing Customer
+//         map["CUSTOMER_CATEGORY"] = selectedCustomerType;
+//         DateTime now = DateTime.now();
+//         String formattedTime = DateFormat('h:mm a').format(now);
+//         map["CALL_TYPE"] = "EXISTING CUSTOMER";
+//         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+//         map["BOTTLE_PRIZE"] = bottlePriceController.text;
+//         map["CUSTOMER_STATUS"] = "PENDING";
+//         map["TIME"] = formattedTime;
+//         map['SEARCHABLE_FIELD'] = [
+//           map['CUSTOMER_NAME']?.toLowerCase(),
+//           map['CUSTOMER_PHONE'],
+//           id
+//         ];
+//
+//         Map<String, Map<String, dynamic>> saleProductsMap = {};
+//         Map<String, Map<String, dynamic>> facilityProductsMap = {};
+//         String plan = '';
+//
+// // 2. Fill them only if there’s input
+//         if (miniDispenserSaleController.text.isNotEmpty) {
+//           final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
+//           saleProductsMap['Mini Water Dispenser'] = {
+//             'NAME':        'Mini Water Dispenser',
+//             'PRICE':       0.0,           // always a double
+//             'TOTAL_PRICE': 0.0,           // always a double
+//             'PLAN':        'Sale',
+//             'CATEGORY':    'Accessories',
+//             'QUANTITY':    qty,           // always an int
+//           };
+//         }
+//
+//         if (miniDispenserFacilityController.text.isNotEmpty) {
+//           final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
+//           facilityProductsMap['Mini Water Dispenser'] = {
+//             'NAME':        'Mini Water Dispenser',
+//             'PRICE':       0.0,           // keep numeric
+//             'TOTAL_PRICE': 0.0,           // keep numeric
+//             'PLAN':        'Facility',
+//             'CATEGORY':    'Accessories',
+//             'QUANTITY':    qty,           // keep numeric
+//           };
+//         }
+//
+//         map["PRODUCTS"] = selectedIndex == 0
+//             ? productsMap
+//             : selectedIndex == 1 && plan == "Sale"
+//             ? saleProductsMap:facilityProductsMap;
+//             // : selectedIndex == 1 && plan == "Facility"
+//             // ? facilityProductsMap
+//             // : [];
+//
+//         map["FIVE_GALLON_BOTTLE"] = {
+//           "DEPOSIT": _bottleCountNewForm,
+//           // Should be an int, assuming _bottleCountNewForm is an int
+//           "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ??
+//               0.0) * (_bottleCountNewForm.toDouble()),
+//           // Ensure double
+//           "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+//           // Convert to int
+//           "FACILITY_PRICE": double.tryParse(
+//               fiveGallonFacilityController.text) ?? 0.0,
+//           // Convert to double
+//           "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+//               (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+//               (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+//           // Ensure double
+//           "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) *
+//               (_bottleCountNewForm.toDouble()),
+//           // Ensure double
+//         };
+//       }
+//       // Save to database
+//
+//       if (selectedIndex == 0) {
+//         db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
+//       } else {
+//         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
+//       }
+//
+//       db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+//       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+//
+//       debugPrint("Added customer with ID: $id");
+//       showGreenSnackbar(context, "Successfully added customer.");
+//       _resetFormValues();
+//       back(context);
+//       notifyListeners();
+//     } catch (e) {
+//       print("Failed to add the customer: $e");
+//     }
+//   }
+
+
   Future<void> addNewCustomerForCC(
       BuildContext context, String connectionAddedBy, String fromWhere) async {
     try {
@@ -1903,7 +2125,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String? type = prefs.getString('Designation');
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
       String buildingNumber = buildingNumberController.text.trim();
-      // num? buildingNumber = int.tryParse(input) ?? double.tryParse(input);
       Map<String, dynamic> map = {};
 
       // Common fields
@@ -1933,6 +2154,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_STATUS"] = "PENDING";
       map["CUSTOMER_MESSAGE"] = messageController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
+      map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
 
       // Add mobile numbers to map
       String mainNumber = mobileNumberController.text.trim();
@@ -1940,12 +2162,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
 
       // Handle WhatsApp numbers
-      // if (whatsappNumbers.isNotEmpty) {
-        map["CUSTOMER_PHONE"] = whatsappNumbers[0];
-        map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
-      // }
+      map["CUSTOMER_PHONE"] = whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
+      map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
 
       map["EMAIL_ID"] = emailController.text;
+      map["EMAIL_ID_LOWERCASE"] = emailController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
       map["ADDED_BY_NAME"] = userName;
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
@@ -1954,10 +2175,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ROUTE_NUMBER"] = _selectedRoutes;
       map["LOCATION"] = _selectedLocations;
       map["STREET_NAME"] = streetNameController.text;
+      map["STREET_NAME_LOWERCASE"] = streetNameController.text.toLowerCase();
       map["MAIN_ROAD"] = mainRoadController.text;
+      map["MAIN_ROAD_LOWERCASE"] = mainRoadController.text.toLowerCase();
       map["LAND_MARK"] = landMarkController.text;
+      map["LAND_MARK_LOWERCASE"] = landMarkController.text.toLowerCase();
       map["BUILDING_NAME"] = _selectedBuildingName;
-      map["BUILDING_NUMBER"] = buildingNumber ?? "0";
+      map["BUILDING_NAME_LOWERCASE"] = _selectedBuildingName!.toLowerCase();
+      map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
       map["BUILDING_ID"] = buildingId;
       map["FLOOR"] = floorController.text;
       map["ROOM_NUMBER"] = roomController.text;
@@ -1967,12 +2192,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_TO"] = assignedTo;
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
       map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
-      map['SEARCHABLE_FIELD'] = [
-        map['CUSTOMER_NAME']?.toLowerCase(),
-        map['CUSTOMER_PHONE'],
-        id
-      ];
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
+      map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
+
+      // Generate searchable trigrams for multiple fields (using lowercase versions)
+      List<String> searchableFields = [
+        map["CUSTOMER_NAME_LOWERCASE"] ?? '',
+        map["CUSTOMER_PHONE"] ?? '',
+        map["EMAIL_ID_LOWERCASE"] ?? '',
+        map["STREET_NAME_LOWERCASE"] ?? '',
+        map["MAIN_ROAD_LOWERCASE"] ?? '',
+        map["LAND_MARK_LOWERCASE"] ?? '',
+        map["BUILDING_NAME_LOWERCASE"] ?? '',
+        map["BUILDING_LOCATION_LOWERCASE"] ?? '',
+        map["FLOOR"] ?? '',
+        map["ROOM_NUMBER"] ?? '',
+        map["LOCATION"] ?? '',
+        id,
+      ];
+      map["search_trigrams"] = _generateTrigrams(searchableFields.join(' '));
 
       // Handle products differently based on selectedIndex
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -1982,33 +2220,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CUSTOMER_CATEGORY"] = selectedCustomerType;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
-        map["CURRENT_WEEKLY_CONSUMPTION"] =
-            currentWeeklyConsumptionAmountController.text;
+        map["CURRENT_WEEKLY_CONSUMPTION"] = currentWeeklyConsumptionAmountController.text;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
 
-        // Products with only sale quantities
-        // for (var product in selectedProductsForCC) {
-        //   productsMap[product.productName] = {
-        //     'PRODUCT_ID': product.productID,
-        //     'NAME': product.productName,
-        //     'PRICE': product.productPrice.toString(),
-        //     'PLAN': product.productPlan,
-        //     'TOTAL_PRICE': product.priceForFirebase.toString(),
-        //     'CATEGORY': product.productCategory,
-        //     'QUANTITY': product.quantity.toString(),
-        //   };
-        // }
-        // Products with only sale quantities
         for (var product in selectedProductsForCC) {
           productsMap[product.productName] = {
-            'PRODUCT_ID': product.productID       ?? '',
-            'NAME':       product.productName     ?? '',
-            'PRICE':      product.productPrice    ?? 0.0, // keep as double
-            'QUANTITY':   product.quantity        ?? 1,   // keep as int
-            'PLAN':       product.productPlan     ?? '',
-            'CATEGORY':   product.productCategory ?? '',
+            'PRODUCT_ID': product.productID ?? '',
+            'NAME': product.productName ?? '',
+            'PRICE': product.productPrice ?? 0.0,
+            'QUANTITY': product.quantity ?? 1,
+            'PLAN': product.productPlan ?? '',
+            'CATEGORY': product.productCategory ?? '',
           };
         }
         map["PRODUCTS"] = productsMap;
@@ -2017,8 +2241,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "TOTAL_COUNT": _bottleCountNewForm.toString(),
           "DEPOSIT_COUNT": '',
           "FACILITY_COUNT": '',
-          "TOTAL_PRICE":
-          (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
         };
       } else {
         // Existing Customer
@@ -2030,79 +2253,64 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
-        map['SEARCHABLE_FIELD'] = [
-          map['CUSTOMER_NAME']?.toLowerCase(),
-          map['CUSTOMER_PHONE'],
-          id
-        ];
 
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
 
-// 2. Fill them only if there’s input
         if (miniDispenserSaleController.text.isNotEmpty) {
           final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
-            'NAME':        'Mini Water Dispenser',
-            'PRICE':       0.0,           // always a double
-            'TOTAL_PRICE': 0.0,           // always a double
-            'PLAN':        'Sale',
-            'CATEGORY':    'Accessories',
-            'QUANTITY':    qty,           // always an int
+            'NAME': 'Mini Water Dispenser',
+            'PRICE': 0.0,
+            'TOTAL_PRICE': 0.0,
+            'PLAN': 'Sale',
+            'CATEGORY': 'Accessories',
+            'QUANTITY': qty,
           };
+          plan = 'Sale';
         }
 
         if (miniDispenserFacilityController.text.isNotEmpty) {
           final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
           facilityProductsMap['Mini Water Dispenser'] = {
-            'NAME':        'Mini Water Dispenser',
-            'PRICE':       0.0,           // keep numeric
-            'TOTAL_PRICE': 0.0,           // keep numeric
-            'PLAN':        'Facility',
-            'CATEGORY':    'Accessories',
-            'QUANTITY':    qty,           // keep numeric
+            'NAME': 'Mini Water Dispenser',
+            'PRICE': 0.0,
+            'TOTAL_PRICE': 0.0,
+            'PLAN': 'Facility',
+            'CATEGORY': 'Accessories',
+            'QUANTITY': qty,
           };
+          plan = 'Facility';
         }
 
         map["PRODUCTS"] = selectedIndex == 0
             ? productsMap
             : selectedIndex == 1 && plan == "Sale"
-            ? saleProductsMap:facilityProductsMap;
-            // : selectedIndex == 1 && plan == "Facility"
-            // ? facilityProductsMap
-            // : [];
+            ? saleProductsMap
+            : facilityProductsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm,
-          // Should be an int, assuming _bottleCountNewForm is an int
-          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ??
-              0.0) * (_bottleCountNewForm.toDouble()),
-          // Ensure double
+          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
           "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          // Convert to int
-          "FACILITY_PRICE": double.tryParse(
-              fiveGallonFacilityController.text) ?? 0.0,
-          // Convert to double
+          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
           "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
               (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
               (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-          // Ensure double
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) *
-              (_bottleCountNewForm.toDouble()),
-          // Ensure double
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
         };
       }
-      // Save to database
 
+      // Save to database
       if (selectedIndex == 0) {
-        db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
+         db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
       } else {
-        db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
+         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
 
-      db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+       db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
 
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
@@ -2113,6 +2321,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Failed to add the customer: $e");
     }
   }
+
+// Helper function to generate trigrams
+  List<String> _generateTrigrams(String text) {
+    text = text.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    List<String> trigrams = [];
+    for (int i = 0; i <= text.length - 3; i++) {
+      trigrams.add(text.substring(i, i + 3));
+    }
+    return trigrams;
+  }
+
   // Add this new method to reset all form values
   void _resetFormValues() {
     // Reset text controllers
@@ -2180,6 +2399,64 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Update UI
     notifyListeners();
   }
+
+
+
+  Future<List<Customer>> searchCustomers({
+    String? nameQuery,
+    String? emailQuery,
+    String? placeQuery,
+    String? phoneQuery,
+    String? streetQuery,
+    String? buildingQuery,
+  }) async {
+    final combinedQuery = [nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery]
+        .where((q) => q != null && q.isNotEmpty)
+        .join(' ')
+        .toLowerCase()
+        .trim();
+
+    if (combinedQuery.isEmpty) return [];
+
+    // Generate trigrams for the search query
+    final searchTrigrams = _generateTrigrams(combinedQuery);
+
+    // Base query using trigrams
+    var query = FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('search_trigrams', arrayContainsAny: searchTrigrams)
+        .limit(20);
+
+    // Add field-specific range queries if provided (using lowercase fields)
+    if (nameQuery != null && nameQuery.isNotEmpty) {
+      query = query.where('CUSTOMER_NAME_LOWERCASE', isGreaterThanOrEqualTo: nameQuery.toLowerCase())
+          .where('CUSTOMER_NAME_LOWERCASE', isLessThanOrEqualTo: nameQuery.toLowerCase() + '\uf8ff');
+    }
+    if (emailQuery != null && emailQuery.isNotEmpty) {
+      query = query.where('EMAIL_ID_LOWERCASE', isGreaterThanOrEqualTo: emailQuery.toLowerCase())
+          .where('EMAIL_ID_LOWERCASE', isLessThanOrEqualTo: emailQuery.toLowerCase() + '\uf8ff');
+    }
+    if (placeQuery != null && placeQuery.isNotEmpty) {
+      query = query.where('LOCATION', isGreaterThanOrEqualTo: placeQuery.toLowerCase())
+          .where('LOCATION', isLessThanOrEqualTo: placeQuery.toLowerCase() + '\uf8ff');
+    }
+    if (phoneQuery != null && phoneQuery.isNotEmpty) {
+      query = query.where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: phoneQuery.trim())
+          .where('CUSTOMER_PHONE', isLessThanOrEqualTo: phoneQuery.trim() + '\uf8ff');
+    }
+    if (streetQuery != null && streetQuery.isNotEmpty) {
+      query = query.where('STREET_NAME_LOWERCASE', isGreaterThanOrEqualTo: streetQuery.toLowerCase())
+          .where('STREET_NAME_LOWERCASE', isLessThanOrEqualTo: streetQuery.toLowerCase() + '\uf8ff');
+    }
+    if (buildingQuery != null && buildingQuery.isNotEmpty) {
+      query = query.where('BUILDING_NAME_LOWERCASE', isGreaterThanOrEqualTo: buildingQuery.toLowerCase())
+          .where('BUILDING_NAME_LOWERCASE', isLessThanOrEqualTo: buildingQuery.toLowerCase() + '\uf8ff');
+    }
+
+    final snapshot = await query.get();
+    return snapshot.docs.map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>)).toList();
+  }
+
 
   ///for searching
   TextEditingController searchController = TextEditingController();
