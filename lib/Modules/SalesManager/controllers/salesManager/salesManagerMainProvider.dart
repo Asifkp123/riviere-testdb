@@ -227,7 +227,14 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("Error fetching categories: $e");
     }
   }
+  String _selectedCustomerCategory = "Enquiries";
 
+  String get selectedCustomerCategory => _selectedCustomerCategory;
+
+  void onCategoryCustomerSelected(String category) {
+    _selectedCustomerCategory = category;
+    notifyListeners();
+  }
   // add Customer .............
   Future<void> addCustomersBySalesManager(String addedname, String addedphone,
       String addedRegion) async {

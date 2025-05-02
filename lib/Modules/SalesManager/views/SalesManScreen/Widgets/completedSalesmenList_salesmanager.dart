@@ -81,60 +81,60 @@ String addedRegion;
               ],
             ),
             Spacer(),
-            InkWell(
-              onTap: () {
-                callNext(PhoneOrdersScreen(userName: addedByName,
-                  userId: addedById,
-                  userPhone: addedByPhone,
-                  userDesignation: 'SALESMAN',route: addedRegion,from:'Salesman',whereFrom: '',), context);
-              },
-              child: Stack(
-                children: [
-                  Container(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Container(
-                      padding:
-                          EdgeInsets.only(top: 7, bottom: 7, left: 8, right: 8),
-                      // height: height / 25,
-                      // width: width / 2.9,
-                      decoration: BoxDecoration(
-                          color: blue8ED0,
-                          borderRadius: BorderRadius.circular(18)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            "assets/images/phoneordericon.png",
-                            color: whiteFFFF,
-                            scale: 4,
-                          ),
-                          sizedBoxWT8,
-                          Text_Widget(
-                            text: "Phone Order",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 2,
-                    child: CircleAvatar(
-                      radius: 10,
-                      backgroundColor: red3B30,
-                      child: Text_Widget(
-                        text: "3",
-                        fontSize: font10,
-                        color: whiteFFFF,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            // InkWell(
+            //   onTap: () {
+            //     callNext(PhoneOrdersScreen(userName: addedByName,
+            //       userId: addedById,
+            //       userPhone: addedByPhone,
+            //       userDesignation: 'SALESMAN',route: addedRegion,from:'Salesman',whereFrom: '',), context);
+            //   },
+            //   child: Stack(
+            //     children: [
+            //       Container(
+            //         padding: EdgeInsets.only(top: 8),
+            //         child: Container(
+            //           padding:
+            //               EdgeInsets.only(top: 7, bottom: 7, left: 8, right: 8),
+            //           // height: height / 25,
+            //           // width: width / 2.9,
+            //           decoration: BoxDecoration(
+            //               color: blue8ED0,
+            //               borderRadius: BorderRadius.circular(18)),
+            //           child: Row(
+            //             mainAxisAlignment: MainAxisAlignment.center,
+            //             children: [
+            //               Image.asset(
+            //                 "assets/images/phoneordericon.png",
+            //                 color: whiteFFFF,
+            //                 scale: 4,
+            //               ),
+            //               sizedBoxWT8,
+            //               Text_Widget(
+            //                 text: "Phone Order",
+            //                 fontSize: font14,
+            //                 fontweight: wt400,
+            //                 color: whiteFFFF,
+            //               )
+            //             ],
+            //           ),
+            //         ),
+            //       ),
+            //       Positioned(
+            //         right: 0,
+            //         top: 2,
+            //         child: CircleAvatar(
+            //           radius: 10,
+            //           backgroundColor: red3B30,
+            //           child: Text_Widget(
+            //             text: "3",
+            //             fontSize: font10,
+            //             color: whiteFFFF,
+            //           ),
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
           ],
         ),
         sizedBoxHT18,

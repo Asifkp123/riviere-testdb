@@ -13,9 +13,11 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../Admin(web)/models/adminModels.dart';
 import '../../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../Routes/homeScreen/active_customer_details_for_route.dart';
+import '../../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
 
 class CustomersSalesman_salesManager extends StatelessWidget {
   final StaffDetailsClass? executive;
@@ -63,6 +65,17 @@ class CustomersSalesman_salesManager extends StatelessWidget {
           return SingleChildScrollView(
             child: Column(
               children: [
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context, provider, _) {
+                      return CustomtabbarForCustomerenquiries(
+                        onCategorySelected: (category) {
+                          provider.onCategoryCustomerSelected(category);
+                        },
+                        EnquiriesCount: provider.enquiriesCount,
+                        Follow_UpCount: provider.followUpCount,
+                        SalesCount: provider.salesCount,
+                      );
+                    }),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: SearchBar_Widget(

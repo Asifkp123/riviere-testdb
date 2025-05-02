@@ -316,42 +316,45 @@ class transferReportDriver extends StatelessWidget {
                       builder: (context, filterProvider, child) {
                         return Align(
                           alignment: Alignment.centerLeft,
-                          child: Row(
-                            // mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: ['All', 'Route', 'Warehouse', ]
-                                .map((filter) {
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 5),
-                                child: FilterChip(
-                                  label: Text(
-                                    filter,
-                                    style: TextStyle(
-                                      fontSize: font12,
-                                      fontWeight: FontWeight.w500,
-                                      color: filterProvider.selectedFilter == filter
-                                          ? whiteFFFF
-                                          : grey5454,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: ['All', 'Route', 'Warehouse']
+                                  .map((filter) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 5),
+                                  child: FilterChip(
+                                    label: Text(
+                                      filter,
+                                      style: TextStyle(
+                                        fontSize: font12,
+                                        fontWeight: FontWeight.w500,
+                                        color: filterProvider.selectedFilter == filter
+                                            ? whiteFFFF
+                                            : grey5454,
+                                      ),
                                     ),
+                                    showCheckmark: false,
+                                    backgroundColor: whiteFFFF,
+                                    side: BorderSide.none,
+                                    selectedColor: blue8ED0,
+                                    selected: filterProvider.selectedFilter == filter,
+                                    onSelected: (isSelected) {
+                                      filterProvider.setSelectedFilter(
+                                          isSelected ? filter : 'All');
+                                      value1.setSelectedFilterAndResetProduct(filter);
+                                    },
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 34, vertical: 15),
                                   ),
-                                  showCheckmark: false,
-                                  backgroundColor: whiteFFFF,
-                                  side: BorderSide.none,
-                                  selectedColor: blue8ED0,
-                                  selected: filterProvider.selectedFilter == filter,
-                                  onSelected: (isSelected) {
-                                    filterProvider.setSelectedFilter(isSelected ? filter : 'All');
-                                    value1.setSelectedFilterAndResetProduct(filter);
-                                  },
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 34, vertical: 15),
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }).toList(),
+                            ),
                           ),
                         );
                       },
                     ),
+
                     sizedBoxHT10,
                     Consumer<MainProvider>(
                       builder: (context, filterProvider, child) {
