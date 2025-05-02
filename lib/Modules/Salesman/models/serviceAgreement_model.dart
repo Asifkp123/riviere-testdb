@@ -127,6 +127,7 @@ class ActivityModelForCustomer{
 String activityType;
 String remark;
 String mainIssue;
+String shiftLocation;
   DateTime addedDate;
   DateTime vacationToDate;
   DateTime vacationFromDate;
@@ -139,6 +140,7 @@ String mainIssue;
       required this.activityType,
       required this.remark,
       required this.mainIssue,
+      required this.shiftLocation,
       required this.addedDate,
       required this.vacationToDate,
       required this.vacationFromDate,
