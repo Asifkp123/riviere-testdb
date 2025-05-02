@@ -43,6 +43,8 @@ import 'package:riviere/Modules/Head%20Cashier/views/HeadCashier%20Routs/finance
 import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance_settlement_report.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Controllers/HeadCashierMainProvider.dart';
+
 class HomeScreenForHeadCashier extends StatelessWidget {
   final List<Widget> sections = [
     const DashboardScreenForHeadCashier(),
@@ -99,50 +101,60 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                   ],
                 ),
                 const Spacer(),
-                Container(
-                  width: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(30.0),
-                    ),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset:
-                            const Offset(0, 1), // changes position of shadow
-                      ),
-                    ],
-                  ),
-                  child: const TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
+                Consumer<HeadCashierMainProvider>(
+                    builder: (context,value,child) {
+                    return Container(
+                      width: 200,
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.all(
                           Radius.circular(30.0),
                         ),
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.5),
+                            spreadRadius: 1,
+                            blurRadius: 2,
+                            offset:
+                                const Offset(0, 1), // changes position of shadow
+                          ),
+                        ],
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
+                      child: TextField(
+                        onChanged: (item) {
+                          if(sidebarProvider.selectedIndex == 5){
+                            value.searchCorporateCustomer(item);
+                          }
+
+                        },
+                        decoration: const InputDecoration(
+                          hintText: 'Search...',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: grey5454),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: grey5454),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: grey5454),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                          ),
                         ),
                       ),
-                      disabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      ),
-                    ),
-                  ),
+                    );
+                  }
                 ),
                 sidebarProvider.selectedIndex == 5
                     ? Padding(

@@ -85,30 +85,84 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   /// fetch corpurate customer list
 
-List<corpurateCustomerModelList> corporatesCustomerModelList=[];
 
-  void fetchCorporateCustomer(){
- db.collection("CUSTOMERS").get().then((value) {
-   if(value.docs.isNotEmpty){
-     for(var element in value.docs){
-       Map<dynamic,dynamic> map=element.data() as Map;
-       corporatesCustomerModelList.add(corpurateCustomerModelList(
-           element.id,
-           map["CUSTOMER_NAME"]??'',
-           map["CUSTOMER_PHONE"]??'',
-           map["CUSTOMER_CATEGORY"]??'',
-           map["BUILDING_NAME"]??'',
-           map["BUILDING_NUMBER"]??'',
-       ));
-       notifyListeners();
+  List<CorporateCustomerModel> corporatesCustomerModelList=[];
+  List<CorporateCustomerModel> filteredCorporateCustomerList=[];
 
-     }
-   }
 
- },);
 
- notifyListeners();
- }
+
+
+  void fetchCorporateCustomer() async {
+    try {
+      print("Fetching corporate customers...");
+      corporatesCustomerModelList.clear();
+      filteredCorporateCustomerList.clear();
+
+      final snapshot = await db.collection("CUSTOMERS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          List<FiveGallonBottleModel> bottleList = [];
+
+          // ✅ Correct handling when FIVE_GALLON_BOTTLE is a Map
+          if (map["FIVE_GALLON_BOTTLE"] is Map) {
+            var item = map["FIVE_GALLON_BOTTLE"] as Map;
+            double parseToDouble(dynamic value) {
+              if (value == null) return 0.0;
+              if (value is double) return value;
+              if (value is int) return value.toDouble();
+              if (value is String) return double.tryParse(value) ?? 0.0;
+              return 0.0;
+            }
+
+            bottleList.add(
+              FiveGallonBottleModel(
+                parseToDouble(item["DEPOSIT_COUNT"]),
+                parseToDouble(item["DEPOSIT_PRICE"]),
+                parseToDouble(item["FACILITY_COUNT"]),
+                parseToDouble(item["FACILITY_PRICE"]),
+                parseToDouble(item["TOTAL_COUNT"]),
+                parseToDouble(item["TOTAL_PRICE"]),
+              ),
+            );
+          }
+
+          corporatesCustomerModelList.add(
+            CorporateCustomerModel(
+              element.id,
+              map["CUSTOMER_NAME"]?.toString() ?? '',
+              map["CUSTOMER_PHONE"]?.toString() ?? '',
+              map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+              map["BUILDING_NAME"]?.toString() ?? '',
+              map["BUILDING_NUMBER"]?.toString() ?? '',
+              bottleList,
+            ),
+          );
+        }
+        filteredCorporateCustomerList=corporatesCustomerModelList;
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+  }
+
+
+/// search
+
+
+  void searchCorporateCustomer(String query) {
+    filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
+      final name = customer.buildingName.toLowerCase();
+      final phone = customer.customerPhone.toLowerCase();
+      final input = query.toLowerCase();
+      return name.contains(input) || phone.contains(input);
+    }).toList();
+    notifyListeners();
+  }
 
 
 
