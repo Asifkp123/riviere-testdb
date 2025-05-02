@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -446,8 +448,11 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                      child: InkWell(
+                   child: Consumer<CustomerDetailsProvider>(
+                    builder: (context25,customerPro,child) {
+                      return InkWell(
                         onTap: () {
+
                           callNext(const CustomerDetailsActivity(), context);
                         },
                         child: Container(
@@ -472,49 +477,9 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                             ],
                           ),
                         ),
-                      )),
-                  sizedBoxWT10,
-                  Expanded(
-                      child: Consumer<CustomerDetailsProvider>(
-                      builder: (context25,customerPro,child) {
-    return InkWell(
-    onTap: () {
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-    // CT1745991290047
-    customerPro.defaultSalesDate(day);
-    customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
-    callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
-    },
-                              // callNext(const CustomerDetailsSales(), context);
-
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(14)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Sales',
-                                    fontSize: 14,
-                                    fontweight: wt400,
-                                  ),
-                                  const Icon(
-                                    Icons.arrow_forward_ios_sharp,
-                                    size: 18,
-                                    color: black454F,
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                      ))
-                ],
+                      );
+                    }
+                  ))],
               ),
               sizedBoxHT10,
               Consumer<CustomerDetailsProvider>(
@@ -627,7 +592,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                   builder: (context25,customerPro,child) {
                   return InkWell(
                     onTap: () {
-                      customerPro.fetchInHandProducts("CT1745991290047");
+                      customerPro.loadInHandProductData("CT1745991290047");
                       callNext(const InHandProductForSalesman(), context);
                     },
                     child: Container(
@@ -796,6 +761,86 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                       )
                     ],
                   ),
+                ),
+              ),
+              sizedBoxHT10,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: grey.withOpacity(0.1),
+                      spreadRadius: 0.5,
+                      blurRadius: 1,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: "Follow-Up History",
+                      fontSize: font16,
+                      fontweight: wt500,
+                    ),
+                    sizedBoxHT5,
+                    Consumer<SalesManagerMainProvider>(
+                        builder: (context23,provider,child) {
+                          return provider.followUpList.isNotEmpty?
+                          ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: provider.followUpList.length,
+                              itemBuilder: (BuildContext context45, int index) {
+                                var item = provider.followUpList[index];
+
+                                String nextFollowUpDate = DateFormat('dd-MM-yyyy').format(item.date);
+
+
+                                String addedDateTime = DateFormat('dd-MM-yyyy hh:mm a').format(item.addedDate);
+
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text_Widget(text: "Next Follow Up : ", color: grey9B9B, fontSize: font12),
+                                          Text_Widget(text: nextFollowUpDate, fontSize: font12),
+                                        ],
+                                      ),
+                                      sizedBoxHT5,
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(text: "Remark : ", color: grey9B9B, fontSize: font12),
+                                          SizedBox(
+                                              width: width*.65,
+                                              child: Text_Widget(text: item.remarks, fontSize: font14)),
+                                        ],
+                                      ),
+                                      sizedBoxHT5,
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(text: addedDateTime, color: grey9B9B, fontSize: font12),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                  ),
+                                );
+                              }
+                          ):const SizedBox.shrink();
+                        }
+                    ),
+
+                  ],
                 ),
               ),
               sizedBoxHT20,

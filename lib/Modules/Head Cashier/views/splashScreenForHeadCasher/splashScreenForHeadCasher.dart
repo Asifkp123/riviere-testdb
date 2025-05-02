@@ -1,0 +1,69 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../DashboardScreen/homeScreenForHeadCashier.dart';
+import '../LoginScreen/loginScreenForHC.dart';
+
+class SplashScreenForHeadCashier extends StatefulWidget {
+  const SplashScreenForHeadCashier({super.key});
+
+  @override
+  State<SplashScreenForHeadCashier> createState() =>
+      _SplashScreenForHeadCashierState();
+}
+
+class _SplashScreenForHeadCashierState
+    extends State<SplashScreenForHeadCashier> {
+  late SharedPreferences prefs;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    prefs = await SharedPreferences.getInstance();
+    await Future.delayed(Duration(seconds: 2));
+
+    _checkLoginStatus();
+  }
+
+  Future<void> _checkLoginStatus() async {
+
+    String? savedPhone = prefs.getString('staffPhoneNumber');
+    String? savedRegionId = prefs.getString('staffRegionId');
+    String? staffName = prefs.getString('staffName');
+    String? staffId = prefs.getString('staffId');
+    String? staffJobRole = prefs.getString('staffJobRole');
+
+
+    if (savedPhone != null &&
+        savedPhone.isNotEmpty &&
+        savedRegionId != null &&
+        savedRegionId.isNotEmpty &&
+        staffJobRole == "Head Cashier") {
+
+      pushAndRemoveUntil(HomeScreenForHeadCashier(), context);
+    } else {
+
+      pushAndRemoveUntil(LoginScreenForHC(), context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Center(
+        child: Image.asset(
+          "assets/images/imagesplash.png",
+          scale: 5,
+        ),
+      ),
+    );
+  }
+}

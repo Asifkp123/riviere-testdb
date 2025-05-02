@@ -4935,7 +4935,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
-  Future<void> loadCustomersIfNeeded(String staffId, bool isExecutive, String regionId) async {
+
+  Future<void> getCustomers(String staffId, bool isExecutive, String regionId) async {
     bool dataExists = isExecutive ?
     customerListForExecutive.isNotEmpty :
     customerListForSalesMen.isNotEmpty;
@@ -6401,6 +6402,41 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     return fetchCustomersSalseMen(staffId, regionId);
   }
 
+
+  /// Followup History for executive.....
+
+  List<FollowupHistoryModel> followUpList = [];
+
+  Future<void> getCustomerFollowUps(String customerId, bool executive) async {
+    if (!executive) return;
+
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
+
+      followUpList.clear();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        var doc = querySnapshot.docs.first;
+        final data = doc.data();
+
+        List<dynamic> followupHistoryData = data['FOLLOWUP_HISTORY'] ?? [];
+
+        followUpList = followupHistoryData.map<FollowupHistoryModel>((item) {
+          return FollowupHistoryModel.fromJson(item);
+        }).toList();
+
+
+        followUpList.sort((a, b) => b.dateMilli.compareTo(a.dateMilli));
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching follow-ups: $e');
+    }
+  }
 
 
 

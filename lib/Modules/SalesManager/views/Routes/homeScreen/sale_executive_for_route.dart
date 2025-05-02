@@ -502,7 +502,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                             // print("Selected Staff ID: ${executive!.staffId}");
                                             // print("Is Sales Executive: $isSalesExecutive");
                                             // print("Is Sales Men: $isSalesMen");
-                                            provider.loadCustomersIfNeeded(
+                                            provider.getCustomers(
                                                 widget.executive!.staffId!,
                                                 widget.isSalesExecutive,
                                                 widget.executive!.staffRegionId);
