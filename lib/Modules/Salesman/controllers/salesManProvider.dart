@@ -1415,7 +1415,9 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
-           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
+           "GRAND_TOTAL": salesDetailsGrandTotal,
+         },SetOptions(merge: true));
          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
@@ -1424,9 +1426,6 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
-
-
-
        salesMap["CASH"] = 0.0;
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
@@ -1548,6 +1547,10 @@ notifyAgreementPdf(bool value){
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
      }
 
+     if(fromWhere=="PHONE_ORDER"&&extraProductsMap.isNotEmpty){
+       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":extraProductsMap});
+     }
+
      updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
          extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
 
@@ -1594,6 +1597,9 @@ notifyAgreementPdf(bool value){
 
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
+       if(fromWhere=="PHONE_ORDER"){
+         await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":productsMap});
+       }
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }

@@ -15,10 +15,8 @@ import '../../../../controllers/customerDetailScreenController.dart';
 import 'customerDetailsScreen_ForSalesman.dart';
 
 class SalesScreenForSalesman extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   SalesScreenForSalesman({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String customerId;
+   SalesScreenForSalesman({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {

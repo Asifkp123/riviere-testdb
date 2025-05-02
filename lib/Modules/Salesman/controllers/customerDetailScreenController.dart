@@ -419,10 +419,11 @@ class CustomerDetailsProvider with ChangeNotifier {
     }
   }
 
-  List<ServiceAgreementModelForSalesman>customerPhoneOrdersList=[];
+  List<PhoneOrderModelForSalesManager>customerPhoneOrdersList=[];
   fetchPhoneOrdersForCustomer(String customerId,DateTime startDate,DateTime endDate) async {
     customerPhoneOrdersList.clear();
-    final querySnapshot = await db.collection("PHONE_ORDERS").where("CUSTOMER_ID",isEqualTo: customerId)
+    final querySnapshot = await db.collection("PHONE_ORDERS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
     if(querySnapshot.docs.isNotEmpty){
@@ -440,23 +441,8 @@ class CustomerDetailsProvider with ChangeNotifier {
             print('Error parsing PRODUCTS: $e');
           }
         }
-        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
-          deposit: 0,
-          facility: 0,
-          totalPrice: 0,
-          totalCount: 0,
-          depositPrice: 0,
-          facilityPrice: 0,
-        );
-        if (map['FIVE_GALLON_BOTTLE'] != null) {
-          try {
-            fiveGallonBottle = FiveGallonBottleModel.fromMap(
-                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
-          } catch (e) {
-            print('Error parsing FIVE_GALLON_BOTTLE: $e');
-          }
-        }
-        customerPhoneOrdersList.add(ServiceAgreementModelForSalesman(
+
+        customerPhoneOrdersList.add(PhoneOrderModelForSalesManager(
           billId: map["BILL_ID"]??'',
           customerId: map["CUSTOMER_ID"]??'',
           customerName: map["CUSTOMER_NAME"]??'',
@@ -470,17 +456,37 @@ class CustomerDetailsProvider with ChangeNotifier {
           roomNumber: map["ROOM_NUMBER"]??'',
           route: map["ROUTE_NUMBER"]??'',
           floor: map["FLOOR"]??'',
-          addedDate: map["ADDED_BY_DATE"].toDate(),
-          fiveGallonBottle:fiveGallonBottle,
+          addedDate: map["ADDED_DATE"].toDate(),
+          fiveGallonBottle:map["FIVE_GALLON_BOTTLE"]??0,
           products: products,
           isExpanded: false,
-          totalPrice: map["TOTAL_PRICE"]??0,
+          totalPrice: (map["GRAND_TOTAL"]??0).toDouble(),
           serviceDay: map["DELIVERY_DAY"]??'',
           email: map["EMAIL_ID"]??'',
         ));
       }
       notifyListeners();
     }
+  }
+  String phoneOrderFromDate="";
+  DateTime? phoneOrderFromDateTime=DateTime.now();
+
+  defaultPhoneOrderDate(DateTime date){
+    phoneOrderFromDateTime=date;
+    phoneOrderFromDate=DateFormat('dd-MM-yyyy').format(date);
+    phoneOrderToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setPhoneOrderFromDate(DateTime date){
+    phoneOrderToDate="";
+    phoneOrderFromDateTime=date;
+    phoneOrderFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String phoneOrderToDate="";
+  setPhoneOrderToDate(DateTime date){
+    phoneOrderToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
   }
 
   fetchInHandProducts(){
@@ -490,6 +496,13 @@ class CustomerDetailsProvider with ChangeNotifier {
 
   String salesFromDate="";
   DateTime? salesFromDateTime=DateTime.now();
+
+  defaultSalesDate(DateTime date){
+    salesFromDateTime=date;
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
   setSalesFromDate(DateTime date){
     salesToDate="";
     salesFromDateTime=date;

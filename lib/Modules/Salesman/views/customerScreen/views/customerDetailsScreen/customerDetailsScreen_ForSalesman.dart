@@ -603,7 +603,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               return InkWell(
                 onTap: () {
                   serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW");
-                  callNext(ServiceAgreementsScreenCustomerDetails(customerData: customerData,), context);
+                  callNext(ServiceAgreementsScreenCustomerDetails(), context);
                 },
                 child: Container(
                   margin:

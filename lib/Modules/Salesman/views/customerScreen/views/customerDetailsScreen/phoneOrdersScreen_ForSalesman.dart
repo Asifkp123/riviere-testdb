@@ -16,10 +16,8 @@ import '../../../../controllers/customerDetailScreenController.dart';
 import 'customerDetailsScreen_ForSalesman.dart';
 
 class PhoneOrderScreenForSalesman extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   PhoneOrderScreenForSalesman({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String customerId;
+   PhoneOrderScreenForSalesman({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -39,41 +37,114 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
       body:
       Column(
         children: [
+          const SizedBox(height: 15,),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal:15),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Container(
-                  padding: const EdgeInsets.only(left: 12,top: 2),
-                  height:height/17.5,
-                  width: width/2.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
-                  ),
+                Consumer<CustomerDetailsProvider>(
+                    builder: (context44,customerDetailsPro, child) {
+                      return Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: (){
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate:DateTime.now() ,
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                customerDetailsPro.setPhoneOrderFromDate(selectedDate);
+                                customerDetailsPro.fetchPhoneOrdersForCustomer(customerId,firstDate,endDate);
+                              },
+                            );
+                          },
+                          child: Container(
+                            height:height/17.5,
+                            // width: width/2.2,/
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            // margin: const EdgeInsets.symmetric(horizontal: 15),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color:whiteFFFF,
+                            ),
 
-                  child: const CalendarTextfield_Widget(
-                    label: 'From Date',
-                    iconColor: black0000,
-                  ),
+                            child:Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(text:
+                                customerDetailsPro.phoneOrderFromDate.isEmpty?"From Date":customerDetailsPro.phoneOrderFromDate,
+                                    fontSize: font13),
+                                const SizedBox(width: 7,),
+                                const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                              ],
+                            ),
+
+                          ),
+                        ),
+                      );
+                    }
                 ),
+                sizedBoxWT15,
+                Consumer<CustomerDetailsProvider>(
+                    builder: (context44,customerDetailsPro, child) {
+                      return Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: (){
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate:DateTime.now() ,
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                if(customerDetailsPro.phoneOrderFromDateTime!=null){
+                                  if (!selectedDate.isBefore(customerDetailsPro.phoneOrderFromDateTime!)) {
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    customerDetailsPro.setPhoneOrderToDate(selectedDate);
+                                    customerDetailsPro.fetchPhoneOrdersForCustomer(customerId,customerDetailsPro.phoneOrderFromDateTime!,endDate);
+                                  }else{
+                                    showSnackbar(context,"Please select a To Date that is after the From Date");
+                                  }
+                                }else{
+                                  showSnackbar(context,"Please select from Date");
+                                }
 
-                Container(
-                  padding: const EdgeInsets.only(left: 12,top: 2),
-                  height:height/17.5,
-                  width: width/2.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
-                  ),
+                              },
+                            );
+                          },
+                          child: Container(
+                            height:height/17.5,
+                            // width: width/2.2,/
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            // margin: const EdgeInsets.symmetric(horizontal: 15),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color:whiteFFFF,
+                            ),
 
-                  child: const CalendarTextfield_Widget(
-                    label: 'To Date',
-                    iconColor: black0000,
-                  ),
-                )
+                            child:Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(text:
+                                customerDetailsPro.phoneOrderToDate.isEmpty?"To Date":customerDetailsPro.phoneOrderToDate,
+                                    fontSize: font13),
+                                const SizedBox(width: 7,),
+                                const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                              ],
+                            ),
 
+                          ),
+                        ),
+                      );
+                    }
+                ),
               ],
             ),
           ),
@@ -114,24 +185,15 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    item.fiveGallonBottle.deposit!=0?  Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                            text: "Five Gallon - Deposit (${item.fiveGallonBottle.deposit})",
-                                            fontSize: font12h,
-                                            fontweight: wt400,
-                                            color: Colors.black),
-                                      ],
-                                    ):const SizedBox.shrink(),
-                                    item.fiveGallonBottle.facility!=0?  Padding(
+
+                                    Padding(
                                       padding: const EdgeInsets.only(top: 5),
                                       child: Text_Widget(
-                                          text: "Five Gallon - Facility (${item.fiveGallonBottle.facility})",
+                                          text: "Five Gallon Bottle (${item.fiveGallonBottle})",
                                           fontSize: font12h,
                                           fontweight: wt400,
                                           color: Colors.black),
-                                    ):const SizedBox.shrink(),
+                                    ),
                                     item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                                     Padding(
                                       padding: const EdgeInsets.only(top: 5),
