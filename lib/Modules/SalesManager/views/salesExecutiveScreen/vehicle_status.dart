@@ -279,10 +279,11 @@ class VehicleStatus extends StatelessWidget {
   String addedByPhone;
   String userRoute;
   String regionId;
+  final bool isExecutive;
   VehicleStatus({
     super.key,required this.addedById,
     required this.addedByName,required this.
-    addedByPhone,required this.userRoute,required this.regionId});
+    addedByPhone,required this.userRoute,required this.regionId, required this.isExecutive,});
 
   final List<Map<String, dynamic>> items = const [
     {'label': 'Five Gallon Bottle', 'count': '2'},
@@ -344,8 +345,10 @@ class VehicleStatus extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt600,
         ),
-        body: FutureBuilder<Map<String, List<StockTransferClass>>>(
-            future: value.getStoreOperatorAddedStockTransfer(addedById),
+        body:
+        FutureBuilder<Map<String, List<StockTransferClass>>>(
+            future:  isExecutive ? value.getStoreOperatorAddedStockTransfer(addedById):
+            value.getStoreOperatorAddedStockTransferForSalesMen(userRoute),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());

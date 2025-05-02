@@ -527,9 +527,11 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
+                            print("routeeeeeeeeeeeeeeeeeeeeeee"+staffRoutes);
+                            final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
                             callNext(VehicleStatus(
                               addedByName: '',addedById: "staffId",
-                              addedByPhone: '',userRoute: '',regionId: "staffRegionId",
+                              addedByPhone: '',userRoute:staffRoutes,regionId: "staffRegionId",isExecutive: false,
                             ),
                                 context);
                           },
