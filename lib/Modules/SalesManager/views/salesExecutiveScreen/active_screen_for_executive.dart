@@ -33,7 +33,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                   admin.getSalesExecutiveEnquiry(
                       item.staffId,
                       'SAVED',item.staffRegion,
-                      filterByDate: true
+                      filterByDate: true, filterDate: DateTime.now(),
                   );
                   admin.getPhoneOrdersCount(addedid);
                   callNext(SaleExecutiveScreenInfo(

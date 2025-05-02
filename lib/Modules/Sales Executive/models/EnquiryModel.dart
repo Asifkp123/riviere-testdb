@@ -163,27 +163,28 @@ class EnquiryModel {
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
     return EnquiryModel(
-      '',           // enquiryId
-      order.customerCategory,       // customerCategory
-      order.buildingName,           // buildingName
-      order.buildingId,           // buildingName
-      order.customerName,           // customerName
-      order.customerPhone,          // customerPhone
-      order.customerId,             // customerId
-      order.routeNumber,                  // route
-      order.buildingNumber,         // buildingNumber
-      '',              // dndStatus
-      "NO",                         // recentlyAdded (default)
-      '',             // vacationStatus (default)
-      "",                      // enquiryStatus (default)
-      "",                 // followUpStatus (default)
-      order.roomNumber,             // roomNumber
-      order.floor,                  // floor
-     order.dsrBottle.toInt(),       // requiredBottles
-     order.dsrBottle.toInt(),       // requiredBottles
-      order.customerPrice,                          // customerPrice (default, adjust if needed)
-      order.addedDate,            // enquiryDate
-    DateTime.now().add(const Duration(days: 7)), order.whatsappNumber,
+        '',           // enquiryId
+        order.customerCategory,
+        order.buildingName,
+        order.buildingId,
+        order.customerName,
+        order.customerPhone,
+        order.customerId,
+        order.routeNumber,
+        order.buildingNumber,
+        '',           // dndStatus
+        "NO",         // recentlyAdded
+        '',           // vacationStatus
+        "",           // enquiryStatus
+        "",           // followUpStatus
+        order.roomNumber,
+        order.floor,
+        order.dsrBottle.toInt(),
+        order.dsrBottle.toInt(),
+        order.customerPrice,
+        order.addedDate,
+        DateTime.now().add(const Duration(days: 7)),
+        order.whatsappNumber,
         order.serviceDay,
         order.email,
         order.location,
@@ -191,8 +192,8 @@ class EnquiryModel {
         order.road,
         order.salesman,
         order.salesexecutive,
-     double.parse(order.customerlat),// followUpDate
-      double.parse(order.customerlong)// followUpDate
+        double.tryParse(order.customerlat) ?? 0.0,
+        double.tryParse(order.customerlong) ?? 0.0
     );
   }
 

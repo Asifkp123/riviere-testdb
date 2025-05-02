@@ -55,7 +55,7 @@ import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenCon
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
-import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
+// import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
@@ -87,6 +87,9 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/views/LoginScreen/loginScreenForHC.dart';
+import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -95,6 +98,7 @@ import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
@@ -403,6 +407,9 @@ void main() async {
     ), ChangeNotifierProvider(
       create: (context) => ServiceAgreementProvider(),
     ),
+        ChangeNotifierProvider(
+          create: (context) => HeadCashierMainProvider(),
+        ),
   ], child: const MyApp()));
 }
 
@@ -435,7 +442,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            home: SplashScreenForSalesManager(),
+            // home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
@@ -444,8 +451,9 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
-            // home: SplashScreenForStoreManager(),
+            // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForSE(),
+             home: LoginScreenForHC(),
           );
         });
   }
