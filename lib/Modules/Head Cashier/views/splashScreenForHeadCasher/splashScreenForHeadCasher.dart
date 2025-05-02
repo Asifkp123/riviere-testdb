@@ -47,7 +47,6 @@ class _SplashScreenForHeadCashierState
         savedRegionId.isNotEmpty &&
         staffJobRole == "Head Cashier") {
 
-
       pushAndRemoveUntil(HomeScreenForHeadCashier(), context);
     } else {
 
