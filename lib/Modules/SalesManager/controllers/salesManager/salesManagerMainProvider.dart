@@ -4267,7 +4267,67 @@ print("clmelvmev" +focDoc.id);
       print("Error fetching FOC data: $e\n$stack");
     }
   }
-  
+
+  Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
+    print('fvfvfvfv');
+    try {
+      combinedList.clear();
+
+      // Fetch all FOC requests with status = PENDING for the given region
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          // If customer ID is available, try to fetch their ENQUIRIES data
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('CUSTOMERS')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .limit(1)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          // Combine both FOC and ENQUIRY data into the model
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData, id: focDoc.id,
+          );
+          print("clmelvmev" +focDoc.id);
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      originalList = List.from(combinedList); // store a copy
+      notifyListeners();
+
+      countFOC = getFOCCount().toString();
+      print("Total FOC: $countFOC");
+    } catch (e, stack) {
+      print("Error fetching FOC data: $e\n$stack");
+    }
+  }
+
   
   void changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion){
     print("fvmfvkmfkvmfv");
