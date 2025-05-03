@@ -85,6 +85,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+    getFilteredStaffList(addStaffDetailsList, false, index);
     notifyListeners();
   }
 
@@ -1878,20 +1879,80 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
- bool _activeCustomer=false;
-  List<StaffDetailsClass> get filteredstaffList {
-    return _filteredStaffList.where((staff) {
-      // Filter by vacation status
-      bool vacationMatch = _selectedIndex == 0
-          ? staff.vacationCustomer.toLowerCase() == "active"
-          : staff.vacationCustomer.toLowerCase() == "on vacation";
 
-      // Filter by active customer (exclude deactivated if activeCustomer is true)
-      bool activeCustomerMatch = !_activeCustomer || !staff.isDeactivated;
 
-      return vacationMatch && activeCustomerMatch;
+
+
+  DateTime? _lastFilterTime;
+  List<StaffDetailsClass> getFilteredStaffList(
+      List<StaffDetailsClass> staffList,
+      bool activeCustomer,
+      int selectedIndex,
+      ) {
+    // Debounce: skip if called within 300ms
+    final now = DateTime.now();
+    if (_lastFilterTime != null &&
+        now.difference(_lastFilterTime!).inMilliseconds < 300) {
+      print('Debouncing filter call for index=$selectedIndex, timestamp=$now');
+      return _filteredStaffList;
+    }
+    _lastFilterTime = now;
+     filteredStaffList.clear();
+    print('getFilteredStaffList called: selectedIndex=$selectedIndex, '
+        'activeCustomer=$activeCustomer, timestamp=$now, inputListCount=${staffList.length}');
+
+    final newFilteredList = staffList.where((staff) {
+      // Handle null values and convert to lowercase for consistent comparison
+      String activeCustomerValue = staff.activeCustomer?.toLowerCase() ?? "";
+      String vacationCustomerValue = staff.vacationCustomer?.toLowerCase() ?? "";
+
+      // Determine statusMatch based on selectedIndex
+      bool statusMatch = selectedIndex == 0
+          ? activeCustomerValue == "yes" // Active filter
+          : selectedIndex == 1
+          ? vacationCustomerValue == "on vacation" // Vacation filter
+          : false; // Default case for unexpected selectedIndex
+
+      // Ensure activeCustomerMatch respects activeCustomer parameter
+      bool activeCustomerMatch = activeCustomer
+          ? activeCustomerValue == "yes" && !staff.isDeactivated
+          : !staff.isDeactivated;
+
+      // Debugging log
+      print('Checking: ${staff.staffName}, isDeactivated: ${staff.isDeactivated}, '
+          'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
+          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
+
+      return statusMatch && activeCustomerMatch;
     }).toList();
+
+    // Compare lists by content (staff IDs or names for simplicity)
+    bool listsDiffer = _filteredStaffList.length != newFilteredList.length ||
+        _filteredStaffList.asMap().entries.any((entry) {
+          int i = entry.key;
+          if (i >= newFilteredList.length) return true;
+          return _filteredStaffList[i].staffName != newFilteredList[i].staffName;
+        });
+
+    if (listsDiffer) {
+      _filteredStaffList = newFilteredList;
+      _filteredStaffList = filteredStaffList;
+      print('Filtered staff count: ${_filteredStaffList.length}');
+      print('Filtered staff count: ${filteredStaffList.length}');
+      print('Filtered staff: ${_filteredStaffList.map((s) => s.staffName).toList()}');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print('Notifying listeners for filtered list update, selectedIndex=$selectedIndex');
+        notifyListeners();
+      });
+    } else {
+      print('No change in filtered list, skipping notifyListeners');
+    }
+
+    return _filteredStaffList;
   }
+
+
+
 
 // get counts ..............
   int getCountForRegion(String region, String? jobRole) {
