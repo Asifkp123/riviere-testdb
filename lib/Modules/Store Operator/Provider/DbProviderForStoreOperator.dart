@@ -4344,7 +4344,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           data['STAFF_LONGITUDE']?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
-          data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+            data['VACATION_STATUS'] ?? '',
+            addedDate
         );
 
         loginStoreOperatorList.add(operator);
@@ -4403,7 +4405,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             getStringList(data['STAFF_ROUTE']),
             getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
+            data['ACTIVE_CUSTOMER'] ?? 'NO',
+              data['VACATION_STATUS'] ?? '',
+              addedDate
           ));
         }
 
@@ -4453,7 +4457,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             '',// staffWhatsappNumber
             [], // staffRoute
             [], '',// staffRouteId
-            'YES', // activeCustomer
+            'YES','' // activeCustomer
           );
 
           await fetchSalesExecutives();

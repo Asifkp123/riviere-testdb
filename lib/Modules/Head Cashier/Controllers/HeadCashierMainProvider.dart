@@ -97,6 +97,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE'] ?? []).cast<String>(),
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
+          data['VACATION_STATUS'] ?? '',
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
