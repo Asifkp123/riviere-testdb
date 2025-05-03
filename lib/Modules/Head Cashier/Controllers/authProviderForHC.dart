@@ -565,8 +565,7 @@ class AuthProviderForHC with ChangeNotifier {
     }
 
     if (fixedOtpList.contains(otpController.text)) {
-      final prefs = await SharedPreferences.getInstance();
-      String? region = prefs.getString('staffRegion');
+
       await saveUserDetailsToPrefs(mobileController.text.trim(),context);
 
 
@@ -579,7 +578,7 @@ class AuthProviderForHC with ChangeNotifier {
         ),
       );
 
-      callNextReplacement(HomeScreenForHeadCashier(region:region??""), context);
+      callNextReplacement(HomeScreenForHeadCashier(), context);
     } else {
 
       ScaffoldMessenger.of(context).showSnackBar(

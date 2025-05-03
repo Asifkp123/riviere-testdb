@@ -7,9 +7,8 @@ import '../../../Controllers/HeadCashierMainProvider.dart';
 
 
   class SidebarForHeadCashier extends StatelessWidget {
-  final String region; // make it final
 
-  SidebarForHeadCashier({required this.region, super.key});
+  SidebarForHeadCashier({ super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +49,9 @@ import '../../../Controllers/HeadCashierMainProvider.dart';
             label: 'Routes',
             selected: sidebarProvider.selectedIndex == 2,
             onTap: () {
-              print(region+"fffffff");
+
               sidebarProvider.fetchHeadCashierRoutesByRegion(
-                  region);
+              );
               sidebarProvider.setSelectedIndex(2);
             },
           ),

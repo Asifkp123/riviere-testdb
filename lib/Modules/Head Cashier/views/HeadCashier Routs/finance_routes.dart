@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 
@@ -20,21 +21,25 @@ class HeadCashierRoutes extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: StatusCard(title: 'Pending', count: 62)),
-            sizedBoxWT15,
-            Expanded(child: StatusCard(title: 'Completed', count: 60)),
-            sizedBoxWT15,
-            Expanded(
-              child: StatusCard(
-                title: 'Pending Routes',
-                count: 2,
-                textColor: red30000,
-              ),
-            ),
-          ],
+        Consumer<HeadCashierDashboardScreenProvider>(
+            builder: (context1,value22,child) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(child: StatusCard(title: 'Pending', count: value22.totalRouteCount)),
+                sizedBoxWT15,
+                Expanded(child: StatusCard(title: 'Completed', count: value22.completedCount)),
+                sizedBoxWT15,
+                Expanded(
+                  child: StatusCard(
+                    title: 'Pending Routes',
+                    count: value22.pendingCount,
+                    textColor: red30000,
+                  ),
+                ),
+              ],
+            );
+          }
         ),
         SizedBox(height: 20),
         Flexible(
@@ -69,7 +74,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                 SizedBox(
                                   width: width / 6,
                                   child: Text(
-                                    "Routs",
+                                    "Routes",
                                     style: GoogleFonts.poppins(
                                       color: black1111,
                                       fontWeight: FontWeight.w500,
@@ -144,9 +149,10 @@ class HeadCashierRoutes extends StatelessWidget {
                               scrollDirection: Axis.vertical,
                               child: Consumer<HeadCashierDashboardScreenProvider>(
                                 builder: (context, val, _) {
-                                  final routeList = val.routeSettlementList;
-
-                                  return Table(
+                                  print("fddddddddd");
+                                  final routeList = val.filterrouteSettlementList;
+                                  return val.filterrouteSettlementList.isNotEmpty?
+                                   Table(
                                     border: TableBorder(
                                       horizontalInside: BorderSide(color: grey, width: .5),
                                     ),
@@ -158,7 +164,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                       4: FixedColumnWidth(width / 6),
                                     },
                                     children: List.generate(routeList.length, (index) {
-                                      final route = routeList[index];
+                                      final route = val.filterrouteSettlementList[index];
 
                                       return TableRow(
                                         decoration: BoxDecoration(
@@ -297,7 +303,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                         ],
                                       );
                                     }),
-                                  );
+                                  ):Center(child: Text("No data found"));
                                 },
                               ),
                             ),
