@@ -232,7 +232,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     } catch (e) {
       isLoading = false;
       errorMessage = e.toString();
-      print("Error fetching executives: $e");
+      print("Errorrrrrrrrrrrrrrrr fetching executives: $e");
       notifyListeners();
     }
   }
@@ -283,7 +283,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     } catch (e) {
       isLoading = false;
       errorMessage = e.toString();
-      print("Error fetching routes: $e");
+      print("Errorrrrrr fetching routes: $e");
       notifyListeners();
     }
   }
@@ -334,11 +334,6 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where('STAFF_ROUTE', arrayContains: route)
           .where('SECTION', whereIn: ['Section A', 'Section B'])
           .get();
-
-      print("Query returned ${querySnapshot.docs.length} documents");
-
-
-
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
