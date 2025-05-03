@@ -149,11 +149,18 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                         ),
                         onChanged:(value) {
-                          if(sidebarProvider.selectedIndex == 5){
-
-                            value22.searchCorporateCustomer(value);
+                          print("heloooooo");
+                          print(sidebarProvider.showCorporateRequestsScreen);
+                          print(sidebarProvider.selectedIndex);
+                          if (sidebarProvider.selectedIndex == 5) {
+                            if (sidebarProvider.showCorporateRequestsScreen == true) {
+                              print("Calling searchCorporateCustomerRequests");
+                              value22.searchCorporateCustomerRequests(value);
+                            } else {
+                              print("Calling searchCorporateCustomer");
+                              value22.searchCorporateCustomer(value);
+                            }
                           }
-
                           value22.searchHeadCashier(value,executeSearch: true);
                         } ,
                       ),
@@ -176,11 +183,17 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               );
                               if (pickedDate != null) {
                                 dateProvider.updateDate(pickedDate);
-                                if(sidebarProvider.selectedIndex == 5){
+                                if (sidebarProvider.selectedIndex == 5) {
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                    print("Calling searchCorporateCustomerRequests");
 
-                                  value22.fetchCorporateCustomer(pickedDate,pickedDate);
-
+                                    value22.fetchCorporateCustomersDateWiseRequests(pickedDate,pickedDate);
+                                  } else {
+                                    print("Calling searchCorporateCustomer");
+                                    value22.fetchCorporateCustomer(pickedDate,pickedDate);
+                                  }
                                 }
+
 
                               }
                             },
@@ -237,7 +250,18 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  value22.downloadCorporateCustomerPDF();
+                                  if (sidebarProvider.selectedIndex == 5) {
+                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                      print("Calling searchCorporateCustomerRequests");
+
+                                      value22.downloadCorporateCustomerRequestPDF();
+                                    } else {
+                                      print("Calling searchCorporateCustomer");
+                                      value22.downloadCorporateCustomerPDF();
+                                    }
+                                  }
+
+
                                 },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
@@ -263,7 +287,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: () {},
+                                onTap: () {
+                                  if (sidebarProvider.selectedIndex == 5) {
+                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                      print("Calling searchCorporateCustomerRequests");
+
+                                      value22.downloadCorporateCustomerRequestExcel();
+                                    } else {
+                                      print("Calling searchCorporateCustomer");
+                                      value22.downloadCorporateCustomerExcel();
+                                    }
+                                  }
+
+
+                                },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
                                   width: 44,
