@@ -6,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Controllers/HeadCashierMainProvider.dart';
 import 'cashiers_tabsubpage.dart';
 
 class CashiersHome extends StatelessWidget {
@@ -29,8 +30,8 @@ class CashiersHome extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       child: SingleChildScrollView(
-        child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
-          String selectedCategory = value.selectedTab;
+        child: Consumer<HeadCashierMainProvider>(builder: (context, value, child) {
+          // String selectedCategory = value.selectedTab;
           return Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +52,7 @@ class CashiersHome extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10)),
                     child: Center(
                       child: Text_Widget(
-                        text: itemCount.toString(),
+                        text:value.headCashierList.length.toString(),
                         fontSize: 24,
                         fontweight: wt600,
                         color: blue3F9D,

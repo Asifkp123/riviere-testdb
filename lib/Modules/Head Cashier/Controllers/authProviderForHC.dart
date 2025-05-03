@@ -4,11 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import 'HeadCashierMainProvider.dart';
 
 class AuthProviderForHC with ChangeNotifier {
   // final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -494,7 +496,7 @@ class AuthProviderForHC with ChangeNotifier {
     }
   }
 
-  Future<void> saveUserDetailsToPrefs(String phoneNumber) async {
+  Future<void> saveUserDetailsToPrefs(String phoneNumber,BuildContext context) async {
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
@@ -506,6 +508,9 @@ class AuthProviderForHC with ChangeNotifier {
         Map<String, dynamic> userData =
         snapshot.docs.first.data() as Map<String, dynamic>;
 
+
+        String staffRegionId = userData["STAFF_REGION_ID"] ?? "";
+
         SharedPreferences prefs = await SharedPreferences.getInstance();
 
         prefs.setString('staffPhoneNumber', phoneNumber);
@@ -516,7 +521,9 @@ class AuthProviderForHC with ChangeNotifier {
         prefs.setString('staffJobRole', userData["STAFF_JOB_ROLE"] ?? "");
         prefs.setString('staffEmployeeId', userData["STAFF_EMPLOYEE_ID"] ?? "");
 
-        print("User details saved to SharedPreferences");
+
+        HeadCashierMainProvider head = Provider.of<HeadCashierMainProvider>(context, listen: false);
+        head.getHeadCashiers(staffRegionId);
       }
     } catch (e) {
       print("Error saving user details: $e");
@@ -558,7 +565,7 @@ class AuthProviderForHC with ChangeNotifier {
     }
 
     if (fixedOtpList.contains(otpController.text)) {
-      await saveUserDetailsToPrefs(mobileController.text.trim());
+      await saveUserDetailsToPrefs(mobileController.text.trim(),context);
 
 
       storeUserDataInFirebase();
