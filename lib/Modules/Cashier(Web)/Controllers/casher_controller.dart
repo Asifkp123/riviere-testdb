@@ -2,22 +2,28 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:html' as html;
+import 'package:excel/excel.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../models/searchRoute_Model.dart';
+import '../models/credit_settlement_model.dart';
 
 class CashierProvider with ChangeNotifier {
   ///select date for coupon details
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
+  bool isLoadingSettlements = false;
+  TextEditingController searchController = TextEditingController();
+  TextEditingController recivedAmountController = TextEditingController();
   String selectedDate = '';
-
+  double pendingAmount = 0.0;
   void selectDate(String date) {
     selectedDate = date;
     notifyListeners();
   }
-
-
 
   final Map<int, bool> _visibilityStates = {};
 
@@ -116,58 +122,62 @@ class CashierProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild the UI
   }
 
-
-  List<SearchSalesmanDetailsModel>searchedSalesMansList=[];
-  setSalesmanSelection(){
-    searchedSalesMansList.first.isSelected=true;
+  List<SearchSalesmanDetailsModel> searchedSalesMansList = [];
+  setSalesmanSelection() {
+    searchedSalesMansList.first.isSelected = true;
     notifyListeners();
   }
 
-  setSalesmanSelectionItemWise(String  itemId){
-    for(var element in searchedSalesMansList){
-      element.isSelected=false;
-      if(element.docId==itemId){
-        element.isSelected=true;
+  setSalesmanSelectionItemWise(String itemId) {
+    for (var element in searchedSalesMansList) {
+      element.isSelected = false;
+      if (element.docId == itemId) {
+        element.isSelected = true;
       }
     }
     notifyListeners();
   }
 
-checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
-  searchedSalesMansList.clear();
- final querySnapshot= await db.collection('STAFF_DETAILS')
-      .where("STAFF_REGION_ID", isEqualTo: regionId)
-     .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
-     .where("STAFF_ROUTE_LOWERCASE",arrayContains:route).get();
- if(querySnapshot.docs.isNotEmpty){
-   searchedSalesMansList.clear();
-   for(var element in querySnapshot.docs){
-     Map<dynamic,dynamic>map=element.data();
-     List<String> routes = [];
-     if (map["STAFF_ROUTE"] is List) {
-       routes = List<String>.from(map["STAFF_ROUTE"]);
-     } else if (map["STAFF_ROUTE"] != null) {
-       routes = [map["STAFF_ROUTE"].toString()];
-     }
-     List<String> routeIds = [];
-     if (map["STAFF_ROUTE_ID"] is List) {
-       routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-     } else if (map["STAFF_ROUTE_ID"] != null) {
-       routeIds = [map["STAFF_ROUTE_ID"].toString()];
-     }
-     searchedSalesMansList.add(SearchSalesmanDetailsModel(
-       element.id,
-       map["STAFF_NAME"] ?? "",
-       routes, routeIds,
-       map["STAFF_REGION"] ?? "",
-       map["STAFF_REGION_ID"] ?? "",
-       false
-     ));
-   }
-   notifyListeners();
- }
+  checkSalesmanExistOrNotInRoute(
+    String regionId,
+    String route,
+  ) async {
+    searchedSalesMansList.clear();
+    final querySnapshot = await db
+        .collection('STAFF_DETAILS')
+        .where("STAFF_REGION_ID", isEqualTo: regionId)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+        .where("STAFF_ROUTE_LOWERCASE", arrayContains: route)
+        .get();
+    if (querySnapshot.docs.isNotEmpty) {
+      searchedSalesMansList.clear();
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        List<String> routes = [];
+        if (map["STAFF_ROUTE"] is List) {
+          routes = List<String>.from(map["STAFF_ROUTE"]);
+        } else if (map["STAFF_ROUTE"] != null) {
+          routes = [map["STAFF_ROUTE"].toString()];
+        }
+        List<String> routeIds = [];
+        if (map["STAFF_ROUTE_ID"] is List) {
+          routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+        } else if (map["STAFF_ROUTE_ID"] != null) {
+          routeIds = [map["STAFF_ROUTE_ID"].toString()];
+        }
+        searchedSalesMansList.add(SearchSalesmanDetailsModel(
+            element.id,
+            map["STAFF_NAME"] ?? "",
+            routes,
+            routeIds,
+            map["STAFF_REGION"] ?? "",
+            map["STAFF_REGION_ID"] ?? "",
+            false));
+      }
+      notifyListeners();
+    }
+  }
 
-}
   TextEditingController searchRouteOrSeCt = TextEditingController();
   List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
@@ -180,26 +190,29 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
 
     Set<String> addedDocumentIds = {};
     final querySnapshot;
-    if(selectedSearchFilter!="Route"){
-      querySnapshot= await db
-          .collection('STAFF_DETAILS')
-          .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-          .where('STAFF_NAME_LOWERCASE', isGreaterThanOrEqualTo: query.toLowerCase().trim())
-          .where('STAFF_NAME_LOWERCASE', isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
-          .get();
-    }else{
+    if (selectedSearchFilter != "Route") {
       querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where('STAFF_ROUTE_LOWERCASE', arrayContains: query.toLowerCase().trim())
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where('STAFF_NAME_LOWERCASE',
+              isGreaterThanOrEqualTo: query.toLowerCase().trim())
+          .where('STAFF_NAME_LOWERCASE',
+              isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
+          .get();
+    } else {
+      querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where('STAFF_ROUTE_LOWERCASE',
+              arrayContains: query.toLowerCase().trim())
           .get();
     }
 
     // final combinedResults = [...nameSnapshot.docs, ...routeSnapshot.docs];
 
     salesExecutiveAndRouteList.clear();
-    for (var element in  querySnapshot.docs) {
+    for (var element in querySnapshot.docs) {
       if (!addedDocumentIds.contains(element.id)) {
         Map<String, dynamic> map = element.data();
         List<String> routes = [];
@@ -211,13 +224,13 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
 
         salesExecutiveAndRouteList.add(
           SearchRouteAndSEModel(
-            element.id,
-            map["STAFF_NAME"] ?? "",
-            map["CREDIT_LIMIT"] ?? 0,
-            routes,
-            map["STAFF_REGION"] ?? "",
-            map["STAFF_REGION_ID"] ?? "", selectedSearchFilter
-          ),
+              element.id,
+              map["STAFF_NAME"] ?? "",
+              map["CREDIT_LIMIT"] ?? 0,
+              routes,
+              map["STAFF_REGION"] ?? "",
+              map["STAFF_REGION_ID"] ?? "",
+              selectedSearchFilter),
         );
         addedDocumentIds.add(element.id);
       }
@@ -233,23 +246,25 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
       }
     });
   }
+
   bool isFetchingSalesReport = false;
-  double totalSalesAmount=0;
-  double totalSalesByCardAmount=0;
-  int totalCountByCard=0;
-  double totalSalesByCashAmount=0;
-  int totalSalesByCashAmountCount=0;
-  double totalCouponBookSaleAmount=0;
-  int totalCouponBookSaleCount=0;
-  double totalSalesByCorporateCustomers=0;
-  int totalSalesByCorporateCustomersCount=0;
-  double totalPenalty=0;
-  int totalPenaltyCount=0;
+  double totalSalesAmount = 0;
+  double totalSalesByCardAmount = 0;
+  int totalCountByCard = 0;
+  double totalSalesByCashAmount = 0;
+  int totalSalesByCashAmountCount = 0;
+  double totalCouponBookSaleAmount = 0;
+  int totalCouponBookSaleCount = 0;
+  double totalSalesByCorporateCustomers = 0;
+  int totalSalesByCorporateCustomersCount = 0;
+  double totalPenalty = 0;
+  int totalPenaltyCount = 0;
 
-  List<double>cashierSalesReportAmountList=[];
-  List<int>cashierSalesReportCountList=[];
+  List<double> cashierSalesReportAmountList = [];
+  List<int> cashierSalesReportCountList = [];
 
-  Future<void>fetchSeOrRouteSalesReport(String userId,DateTime startDate,DateTime endDate) async {
+  Future<void> fetchSeOrRouteSalesReport(
+      String userId, DateTime startDate, DateTime endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -268,77 +283,85 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
       totalPenalty = 0;
       totalPenaltyCount = 0;
 
-      print("user id "+userId);
+      print("user id " + userId);
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CARD'))
             .get(),
 
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CARD", isGreaterThan: 0)
             .count()
             .get(),
 
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CREDIT'))
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CREDIT", isGreaterThan: 0)
             .count()
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-
       ]);
 
       // Process results
-      totalSalesAmount = results[0].getSum('GRAND_TOTAL')?? 0;
-      totalSalesByCardAmount = results[1].getSum('CARD')?? 0;
+      totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('CREDIT') ?? 0;
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
@@ -346,15 +369,15 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
-      cashierSalesReportAmountList=[
+      cashierSalesReportAmountList = [
         totalSalesAmount,
-        totalSalesByCashAmount+totalSalesByCardAmount,
+        totalSalesByCashAmount + totalSalesByCardAmount,
         totalSalesByCashAmount,
         totalSalesByCardAmount,
         totalPenalty,
         totalSalesByCorporateCustomers,
       ];
-      cashierSalesReportCountList=[
+      cashierSalesReportCountList = [
         0,
         0,
         totalSalesByCashAmountCount,
@@ -367,11 +390,13 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
       isFetchingSalesReport = false;
     }
   }
+
   String selectedCashierDate = '';
   void selectCashierDate(DateTime date) {
     selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
     notifyListeners();
   }
+
   bool isSearchFocused = false;
   String selectedSearchFilter = '';
   FocusNode searchFocusNode = FocusNode();
@@ -381,52 +406,55 @@ checkSalesmanExistOrNotInRoute(String regionId,String route,) async {
   // }
   // });
 
-
 // Set search focus state
-  
-void setSearchFocused(bool focused) {
-  isSearchFocused = focused;
-  notifyListeners();
-}
+
+  void setSearchFocused(bool focused) {
+    isSearchFocused = focused;
+    notifyListeners();
+  }
 
 // Set selected filter (Customers or Buildings)
-void setSearchFilter(String filter) {
-  selectedSearchFilter = filter;
-  notifyListeners();
-}
-String storeClosingStatusForCashier="";
+  void setSearchFilter(String filter) {
+    selectedSearchFilter = filter;
+    notifyListeners();
+  }
+
+  String storeClosingStatusForCashier = "";
 
   Future<void> fetchStoreStatusForCashier(
       String regionId,
       String routeNumber,
       String salesExecutiveId,
-      String fromWhere,DateTime startDate,DateTime endDate) async {
-
+      String fromWhere,
+      DateTime startDate,
+      DateTime endDate) async {
     storeClosingStatusForCashier = "";
 
     try {
       QuerySnapshot querySnapshot;
 
       if (fromWhere == "Route") {
-        querySnapshot = await db.collection("STOCK_TRANSFER")
+        querySnapshot = await db
+            .collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
       } else {
-        querySnapshot = await db.collection("STOCK_TRANSFER")
+        querySnapshot = await db
+            .collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SALES_EXECUTIVE_ID", isEqualTo: salesExecutiveId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
       }
 
       if (querySnapshot.docs.isNotEmpty) {
         final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         storeClosingStatusForCashier =
-        data["DAILY_CLOSING_STATUS"] == "Pending" ? "Pending" : "Closed";
+            data["DAILY_CLOSING_STATUS"] == "Pending" ? "Pending" : "Closed";
       }
 
       notifyListeners();
@@ -436,15 +464,467 @@ String storeClosingStatusForCashier="";
     }
   }
 
-
-
-
-
-
 // Clear selected filter
-void clearSearchFilter() {
-  selectedSearchFilter = '';
-  notifyListeners();
-}
+  void clearSearchFilter() {
+    selectedSearchFilter = '';
+    notifyListeners();
+  }
 
+// Add these variables at class level
+  List<Map<String, dynamic>> salesmanList = [];
+  bool isLoadingSalesmen = false;
+
+  Future searchSalesmanFromBills(String query, String regionId) async {
+    try {
+      isLoadingSalesmen = true;
+      notifyListeners();
+
+      if (query.isEmpty) {
+        salesmanList.clear();
+        notifyListeners();
+        return;
+      }
+
+      // Simplified query - first get all salesmen bills for the region
+      final allBillsQuery = await db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DESIGNATION", isEqualTo: "Salesman")
+          .get();
+
+      Map<String, Map<String, dynamic>> uniqueSalesmen = {};
+
+      // Filter locally for search term
+      for (var doc in allBillsQuery.docs) {
+        String salesmanId = doc['ADDED_BY_ID'] ?? '';
+        Map<String, dynamic> data = doc.data();
+        String salesmanName = (data['ADDED_BY_NAME'] ?? '').toLowerCase();
+        String employeeId = (data['EMPLOYEE_ID'] ?? '').toString();
+
+        // Check if matches search criteria
+        if (salesmanName.contains(query.toLowerCase()) || employeeId == query) {
+          if (!uniqueSalesmen.containsKey(salesmanId)) {
+            // Calculate total
+            double grandTotal = data['GRAND_TOTAL'] ?? 0.0;
+
+            // If salesman already exists, add to their total
+            if (uniqueSalesmen.containsKey(salesmanId)) {
+              grandTotal = uniqueSalesmen[salesmanId]!['grand_total'];
+            }
+
+            uniqueSalesmen[salesmanId] = {
+              'id': salesmanId,
+              'name': data['ADDED_BY_NAME'] ?? '',
+              'employee_id': data['EMPLOYEE_ID'] ?? '',
+              'grand_total': grandTotal,
+              'route': data['ROUTE_NUMBER'] ?? '',
+            };
+          } else {
+            // Add to existing total
+            uniqueSalesmen[salesmanId]!['grand_total'] +=
+                (data['GRAND_TOTAL'] ?? 0.0);
+          }
+        }
+      }
+
+      salesmanList = uniqueSalesmen.values.toList();
+      calculateSalesmanCredit(salesmanList[0]['id'] ?? '', regionId);
+      print(salesmanList);
+      notifyListeners();
+    } catch (e) {
+      print('Error searching salesmen: $e');
+      salesmanList.clear();
+    } finally {
+      isLoadingSalesmen = false;
+      notifyListeners();
+    }
+  }
+
+  double selectedSalesmanCredit = 0.0;
+  String selectedSalesmanId = '';
+  void calculatePendingAmount() {
+    pendingAmount =
+        selectedSalesmanCredit - (double.parse(recivedAmountController.text));
+    notifyListeners();
+  }
+
+  Future<void> calculateSalesmanCredit(
+      String salesmanId, String regionId) async {
+    try {
+      final querySnapshot = await db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_BY_ID', isEqualTo: salesmanId)
+          .get();
+
+      double totalCredit = 0.0;
+      for (var doc in querySnapshot.docs) {
+        totalCredit = (doc['GRAND_TOTAL'] ?? 0.0);
+      }
+
+      selectedSalesmanCredit = totalCredit;
+      selectedSalesmanId = salesmanId;
+      notifyListeners();
+    } catch (e) {
+      print('Error calculating credit: $e');
+    }
+  }
+
+  Future<void> addCreditsettlementReport() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final settlement = CreditSettlementModel(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        salesmanId: selectedSalesmanId,
+        settlementDate: DateTime.now(),
+        totalCredit: selectedSalesmanCredit,
+        receivedAmount: double.parse(recivedAmountController.text),
+        pendingAmount: pendingAmount,
+        addedByDate: DateTime.now(),
+        addedByName: prefs.getString('userName') ?? '',
+        employeeId: prefs.getString('employeeId') ?? '',
+        cashierId: prefs.getString('userId') ?? '',
+        cashierPhone: prefs.getString('phoneNumber') ?? '',
+        region: prefs.getString('region') ?? '',
+        regionId: prefs.getString('regionId') ?? '',
+        salesmanName: salesmanList.firstWhere(
+            (element) => element['id'] == selectedSalesmanId)['name'],
+        salesmanRoute: salesmanList.firstWhere(
+            (element) => element['id'] == selectedSalesmanId)['route'],
+      );
+
+      await db
+          .collection('CREDIT_SETTLEMENT')
+          .doc(settlement.id)
+          .set(settlement.toJson());
+
+      // Clear controllers after successful addition
+      recivedAmountController.clear();
+      selectedSalesmanId = '';
+      selectedSalesmanCredit = 0.0;
+      pendingAmount = 0.0;
+      notifyListeners();
+    } catch (e) {
+      print('Error adding credit settlement: $e');
+    }
+  }
+
+  List<CreditSettlementModel> creditSettlements = [];
+
+  TextEditingController creditSearchController = TextEditingController();
+  DateTime? filterStartDate;
+  DateTime? filterEndDate;
+  List<CreditSettlementModel> filteredSettlements = [];
+
+  void filterSettlements() {
+    if (creditSearchController.text.isEmpty && filterStartDate == null) {
+      filteredSettlements = List.from(creditSettlements);
+      notifyListeners();
+      return;
+    }
+
+    filteredSettlements = creditSettlements.where((settlement) {
+      bool matchesSearch = true;
+      bool matchesDate = true;
+
+      // Search by name, route, or employee ID
+      if (creditSearchController.text.isNotEmpty) {
+        String searchTerm = creditSearchController.text.toLowerCase();
+        matchesSearch =
+            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
+                settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
+                settlement.employeeId.toLowerCase().contains(searchTerm);
+      }
+
+      // Date filter
+      if (filterStartDate != null && filterEndDate != null) {
+        matchesDate = settlement.settlementDate.isAfter(filterStartDate!) &&
+            settlement.settlementDate
+                .isBefore(filterEndDate!.add(Duration(days: 1)));
+      }
+
+      return matchesSearch && matchesDate;
+    }).toList();
+
+    calculateTotals(); // Add this line after filtering
+    notifyListeners();
+  }
+
+  void setDateFilter(DateTime? start, DateTime? end) {
+    filterStartDate = start;
+    filterEndDate = end;
+    filterSettlements();
+  }
+
+  void clearFilters() {
+    creditSearchController.clear();
+    filterStartDate = null;
+    filterEndDate = null;
+    filterSettlements();
+    calculateTotals(); // Add this line after clearing
+  }
+
+  Future<void> getCreditSettlementReport(String regionId) async {
+    try {
+      isLoadingSettlements = true;
+      notifyListeners();
+
+      final snapshot = await db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      creditSettlements = snapshot.docs
+          .map((doc) => CreditSettlementModel.fromJson(
+              doc.data() as Map<String, dynamic>, doc.id))
+          .toList();
+
+      creditSettlements
+          .sort((a, b) => b.settlementDate.compareTo(a.settlementDate));
+      filteredSettlements = List.from(creditSettlements);
+      calculateTotals(); // Add this line after loading data
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching credit settlements: $e');
+      creditSettlements = [];
+      filteredSettlements = [];
+    } finally {
+      isLoadingSettlements = false;
+      notifyListeners();
+    }
+  }
+
+  // Add these properties
+  double totalCreditAmount = 0.0;
+  double totalReceivedAmount = 0.0;
+  double totalPendingAmount = 0.0;
+
+  void calculateTotals() {
+    totalCreditAmount = 0.0;
+    totalReceivedAmount = 0.0;
+    totalPendingAmount = 0.0;
+
+    for (var settlement in filteredSettlements) {
+      totalCreditAmount += settlement.totalCredit;
+      totalReceivedAmount += settlement.receivedAmount;
+      totalPendingAmount += settlement.pendingAmount;
+    }
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredSettlementsAsPDF() async {
+    final pdf = pw.Document();
+
+    // Add title and date range
+    pdf.addPage(pw.Page(
+      build: (context) {
+        return pw.Column(children: [
+          pw.Text(
+            'Credit Settlement Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 10),
+          pw.Text(filterStartDate != null
+              ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+              : 'All Dates'),
+          pw.SizedBox(height: 20),
+          // Summary section
+          pw.Container(
+            padding: pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(),
+            ),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                        'Total Credit Amount: ${NumberFormat("#,##0.00").format(totalCreditAmount)} AED'),
+                    pw.Text(
+                        'Total Received Amount: ${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED'),
+                    pw.Text(
+                        'Total Pending Amount: ${NumberFormat("#,##0.00").format(totalPendingAmount)} AED'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 20),
+          // Table
+          pw.Table(
+            border: pw.TableBorder.all(),
+            children: [
+              // Header row
+              pw.TableRow(
+                children: [
+                  pw.Text('Date'),
+                  pw.Text('Cashier'),
+                  pw.Text('Route'),
+                  pw.Text('Salesman'),
+                  pw.Text('Credit Amount'),
+                  pw.Text('Amount Paid'),
+                  pw.Text('Balance'),
+                ],
+              ),
+              // Data rows
+              ...filteredSettlements.map((settlement) => pw.TableRow(
+                    children: [
+                      pw.Text(DateFormat('dd/MM/yyyy')
+                          .format(settlement.settlementDate)),
+                      pw.Text(settlement.addedByName),
+                      pw.Text(settlement.salesmanRoute),
+                      pw.Text(settlement.salesmanName),
+                      pw.Text(
+                          '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED'),
+                      pw.Text(
+                          '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED'),
+                      pw.Text(
+                          '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED'),
+                    ],
+                  )),
+            ],
+          ),
+        ]);
+      },
+    ));
+
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute(
+          "download", "credit_settlements_${DateTime.now().toString()}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
+
+  Future<void> downloadFilteredSettlementsAsExcel() async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Credit Settlements'];
+
+    // Add title and style
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Credit Settlement Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(
+      bold: true,
+      fontSize: 14,
+    );
+
+    // Add date range
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = filterStartDate !=
+            null
+        ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+        : 'All Dates';
+
+    // Add summary
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value =
+        'Total Credit Amount: ${NumberFormat("#,##0.00").format(totalCreditAmount)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 4)).value =
+        'Total Received Amount: ${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 5)).value =
+        'Total Pending Amount: ${NumberFormat("#,##0.00").format(totalPendingAmount)} AED';
+
+    // Add headers with styling
+    final headers = [
+      'Date',
+      'Time',
+      'Cashier',
+      'Route',
+      'Salesman',
+      'Credit Amount',
+      'Amount Paid',
+      'Balance'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 7));
+      cell.value = headers[i];
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    // Add data rows
+    var row = 8;
+    for (var settlement in filteredSettlements) {
+      // Date
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+
+      // Time
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = DateFormat('hh:mm a').format(settlement.settlementDate);
+
+      // Cashier
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.addedByName;
+
+      // Route
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.salesmanRoute;
+
+      // Salesman
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.salesmanName;
+
+      // Credit Amount
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+        ..value = NumberFormat("#,##0.00").format(settlement.totalCredit)
+        ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
+
+      // Amount Paid
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+        ..value = NumberFormat("#,##0.00").format(settlement.receivedAmount)
+        ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
+
+      // Balance
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+        ..value = NumberFormat("#,##0.00").format(settlement.pendingAmount)
+        ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
+
+      row++;
+    }
+
+    // Auto-fit columns
+    sheet.setColWidth(0, 15); // Date
+    sheet.setColWidth(1, 12); // Time
+    sheet.setColWidth(2, 20); // Cashier
+    sheet.setColWidth(3, 15); // Route
+    sheet.setColWidth(4, 25); // Salesman
+    sheet.setColWidth(5, 15); // Credit Amount
+    sheet.setColWidth(6, 15); // Amount Paid
+    sheet.setColWidth(7, 15); // Balance
+
+    try {
+      // Save and download
+      final bytes = excel.save();
+      if (bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error saving excel file: $e');
+    }
+  }
 }
