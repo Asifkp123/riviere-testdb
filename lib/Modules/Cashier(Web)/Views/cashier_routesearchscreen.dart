@@ -282,7 +282,9 @@ class CustomAutocompleteweb extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       fieldFocusNode.requestFocus();
-                      callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',), context);
+                      callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',
+                        searchedModel: null!,
+                      ), context);
                     },
                     child: Container(
                         height: 40,
@@ -359,7 +361,8 @@ class CustomAutocompleteweb extends StatelessWidget {
                                 ),
                                 InkWell(
                                     onTap: () {
-                                      callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',), context);
+                                      callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',
+                                      searchedModel: null!,), context);
                                     },
                                     child: Icon(
                                       Icons.keyboard_arrow_right,

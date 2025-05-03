@@ -161,7 +161,6 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               value22.searchCorporateCustomer(value);
                             }
                           }
-
                           value22.searchHeadCashier(value,executeSearch: true);
                         } ,
                       ),

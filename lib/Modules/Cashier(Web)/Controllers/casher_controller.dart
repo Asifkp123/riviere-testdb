@@ -7,6 +7,7 @@ import 'dart:html' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../models/searchRoute_Model.dart';
@@ -614,7 +615,7 @@ class CashierProvider with ChangeNotifier {
         prefs.getString('regionId') ?? '',
         selectedSalesmanId,
       );
-  
+
       // Clear controllers after successful addition
       recivedAmountController.clear();
       selectedSalesmanId = '';
@@ -963,6 +964,55 @@ class CashierProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error saving excel file: $e');
+    }
+  }
+
+
+  final CollectionReference settlementReports =
+  FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  Future<void> addSettlementReport(SearchRouteAndSEModel item) async {
+    try {
+      // Get the current date and time
+      DateTime now = DateTime.now();
+      String currentDate = DateFormat('dd/MM/yyyy').format(now); // Format: 03/05/2025
+      String currentTime = DateFormat('hh:mm a').format(now); // Format: e.g., 10:30 AM
+
+      // Access SharedPreferences to get cashier details
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String cashierName = prefs.getString('userName') ?? "Unknown";
+      String cashierId = prefs.getString('userId') ?? "Unknown";
+      String cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      String millisEpoch = now.millisecondsSinceEpoch.toString(); // e.g., "1714737600000"
+      // Create a map with the model's data using fully capitalized field names
+      Map<String, dynamic> reportData = {
+        'DOC_ID': item.docId,
+        'CREDIT_LIMIT': item.creditLimit,
+        'ROUTE_NUMBER': item.routeNumber,
+        'REGION': item.region,
+        'REGION_ID': item.regionId,
+        'SEARCH_TYPE': item.searchType,
+        'ADDED_DATE': currentDate, // e.g., "03/05/2025"
+        'ADDED_TIME': currentTime, // e.g., "10:30 AM"
+        'CASHIER': cashierName, // Use userName from SharedPreferences
+        'CASHIER_ID': cashierId, // Use userId from SharedPreferences
+        'CASHIER_PHONE': cashierPhone, // Use phoneNumber from SharedPreferences
+        'SALESMAN': item.staffName, // Still using staffName from the model
+        'PENALTY': 170.0,
+        'COMPANY_ADJUSTMENT': 170.0,
+        'CASH_RECEIVED': 170.0,
+        'CREDIT': 170.0,
+        'SALES_BY_CREDIT': 170.0,
+        'SALES_BY_OFFLINE_COUPON': 170.0,
+        'SALES_BY_ONLINE_COUPON': 170.0,
+        'SALES_BY_CASH': 170.0,
+        'SALES_BY_CARD': 170.0,
+      };
+
+      // Add the data to Firestore
+      settlementReports.doc(millisEpoch).set(reportData);
+      // print("Settlement report added successfully!");
+    } catch (e) {
+      print("Error adding settlement report: $e");
     }
   }
 }

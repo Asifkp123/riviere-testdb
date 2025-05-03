@@ -89,7 +89,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-          staffData['ACTIVE_CUSTOMER'] ?? '',addedDate,
+          staffData['ACTIVE_CUSTOMER'] ?? '',
+          staffData['VACATION_STATUS'] ?? '',
+          addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false
       );
 
@@ -4813,7 +4815,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['STAFF_LONGITUDE']?.toString() ?? '',
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-          staffData['ACTIVE_CUSTOMER'] ?? '',addedDate,
+          staffData['ACTIVE_CUSTOMER'] ?? '',
+          staffData['VACATION_STATUS'] ?? '',
+          addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false
       );
 
@@ -4870,7 +4874,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               '','',// staffWhatsappNumber
               [], // staffRoute
               [], // staffRouteId
-              '','', // activeCustomer
+              '','','', // activeCustomer
               isDeactivated: false
           );
           notifyListeners();
