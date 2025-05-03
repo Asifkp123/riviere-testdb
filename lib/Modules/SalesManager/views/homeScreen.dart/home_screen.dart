@@ -609,11 +609,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             print("rfff" +regionId);
+                            salesManagerPro.selectedRoute='';
+                            salesManagerPro.salesReportFromDate='';
+                            salesManagerPro.salesReportToDate='';
+
+
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,"R11743744545116000");
-                            callNext(const Cancelleddsrscreen(), context);
+                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
+                            callNext( Cancelleddsrscreen(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.25,
@@ -867,7 +872,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
-                            salesManagerPro.fetchFOCData(addedRegion);
+                            salesManagerPro.fetchFOCStatusWiseData(addedRegion);
                             print("region id "+addedRegion);
                             salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);

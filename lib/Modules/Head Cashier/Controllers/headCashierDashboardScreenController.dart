@@ -257,4 +257,14 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+
+
+
+
+
+
+
+
+
 }

@@ -199,6 +199,7 @@ class CustomersForRoute extends StatelessWidget {
                       final customerItem = customerList[index];
                       return InkWell(
                         onTap: (){
+                          customerProvider.getCustomerFollowUps(customerItem.customerId,isSalesExecutive,);
                           callNext( ActiveCustomerDetailsForRoute(customerData: customerItem,), context);
                         },
                         child: Padding(

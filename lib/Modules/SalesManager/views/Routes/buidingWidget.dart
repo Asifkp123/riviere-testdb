@@ -1264,7 +1264,7 @@ class RouteDayDialog extends StatelessWidget {
                             // റൂട്ട് തിരഞ്ഞെടുത്തിട്ടില്ലെങ്കിൽ
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('ദയവായി ഒരു റൂട്ട് തിരഞ്ഞെടുക്കുക'),
+                                content: Text('Please choose a route'),
                                 backgroundColor: Colors.red,
                                 duration: const Duration(seconds: 2),
                               ),
@@ -1288,7 +1288,7 @@ class RouteDayDialog extends StatelessWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('വിജയകരമായി മാറ്റങ്ങൾ വരുത്തി'),
+                              content: Text('Route changed successfully'),
                               backgroundColor: Colors.green,
                               duration: const Duration(seconds: 2),
                             ),

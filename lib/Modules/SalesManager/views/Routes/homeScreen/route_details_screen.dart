@@ -26,6 +26,7 @@ import '../../../../Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
@@ -257,12 +258,14 @@ class RouteDetailsScreen extends StatelessWidget {
                  sizedBoxHT10,
                 InkWell(
                   onTap: () async{
+                    print("Route Number for clik : $routeNumber");
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                     await managerProviderServive.fetchServiceAgreementsForSalesMan(
                         DateTime.now(),
                         routeNumber,
                         agreementType: "NEW"
                     );
+                    print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
                       userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
                   },
@@ -468,8 +471,27 @@ class RouteDetailsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   managerProvider.getRouteNumbersForChange(addedRegion);
-                  callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
+                  managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                    filterDate: DateTime.now(),);
+                  callNext(SalesmanDetailsWithThreeTab(
+                    staffEMPID: executive.staffEmployeeId ?? '',
+                    staffEID: executive.staffEmiratesId??'',
+                    staffPhoneNumber: executive.staffPhoneNumber??'',
+                    staffImage: executive.staffImage??'',
+                    staffName: executive.staffName??'',
+                    staffRoutes: executive.staffRoute.join(",")??"",
+                    staffId: executive.staffId??'',
+                    status: executive.staffPhoneNumber??"",
+                    staffLatitude:executive.stafflatitude??"",
+                    staffLongitude:executive.stafflongitude??"",
+                    addedByPhone: addedByPhone,
+                    addedByName: addedByName,
+                    addedById: addedById,addedRegion: addedRegion,
+                  ), context);
                 },
+
+                  // callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
+
                 child: Container(
                   child:  _buildContainersCard(
                     context,
@@ -1036,116 +1058,7 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBuildingContainers(BuildContext context) {
 
-    final List<String> bottleCounts = ['100', '200', '150'];
-    final List<String> locationNames = [
-      '109 A - SHADIYA STC BUILDING',
-      '210 B - RASHID TOWER',
-      '305 C - HADIYA PLAZA'
-    ];
-
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: bottleCounts.length,
-      itemBuilder: (context, index) => PendingDetailsCardWidget(
-        showFloorToggleButton: true,
-        showDeliveryButton: true,
-        bottleCount: bottleCounts[index],
-        locationName: locationNames[index],
-        addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-        shareToDriveButtonName: 'Change Day or Route',
-      ),
-      separatorBuilder: (context, index) => sizedBoxHT10,
-    );
-  }
-
-  Widget _buildRowContainers() {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
-            decoration: BoxDecoration(
-              color: blueEEF8,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Image.asset(
-                  'assets/images/agreement.png',
-                  scale: 4,
-                  color: blue8ED0,
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text_Widget(
-                        text: '8',
-                        fontSize: 16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      Text_Widget(
-                        text: 'Service Agreements',
-                        fontSize: 10,
-                        fontweight: wt500,
-                        color: grey5454,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        sizedBoxWT10,
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
-            decoration: BoxDecoration(
-              color: blueEEF8,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Image.asset(
-                  'assets/images/playlist_add_check.png',
-                  scale: 4,
-                  color: blue8ED0,
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text_Widget(
-                        text: '1',
-                        fontSize: 16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      Text_Widget(
-                        text: 'Lost Adjustments',
-                        fontSize: 10,
-                        fontweight: wt500,
-                        color: grey5454,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildProgressBarItem(double width, int index, MainProvider provider) {
     final progressBarItem = provider.progressBarsForRoute[index];
@@ -1886,7 +1799,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
                 const Icon(Icons.layers_outlined, color: blue3F9D),
                 sizedBoxWT10,
                 Text(
-                  floorNames[index], // Dynamically set the floor name
+                  floorNames[index],
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, color: blue3F9D),
                 ),
@@ -1923,72 +1836,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
 
 
 
-  // Widget _buildFloorList(BuildContext context) {
-  //   final controller = context
-  //       .watch<SalesmanController_SalesManager>();
-  //
-  //   return ListView.builder(
-  //     shrinkWrap: true,
-  //     itemCount: 3,
-  //     physics: const NeverScrollableScrollPhysics(),
-  //     itemBuilder: (context, index) =>
-  //         Column(
-  //           children: [
-  //             sizedBoxHT10,
-  //             Container(
-  //               padding: const EdgeInsets.symmetric(horizontal: 10),
-  //               height: 42,
-  //               decoration: BoxDecoration(
-  //                 color: Colors.white,
-  //                 borderRadius: BorderRadius.circular(13.6),
-  //                 boxShadow: [
-  //                   BoxShadow(
-  //                     color: Colors.grey.withOpacity(0.2),
-  //                     spreadRadius: 2,
-  //                     blurRadius: 13.5,
-  //                     offset: const Offset(0, 3),
-  //                   ),
-  //                 ],
-  //               ),
-  //               child: Row(
-  //                 children: [
-  //                   const Icon(Icons.layers_outlined, color: blue3F9D),
-  //                   sizedBoxWT10,
-  //                   const Text(
-  //                     "Floor 01",
-  //                     style: TextStyle(
-  //                         fontWeight: FontWeight.bold, color: blue3F9D),
-  //                   ),
-  //                   sizedBoxWT20,
-  //                   Image.asset(
-  //                     'assets/icons/waterBottleIcon.png',
-  //                     color: blue3F9D,
-  //                   ),
-  //                   const SizedBox(width: 5),
-  //                   const Text(
-  //                     '60',
-  //                     style: TextStyle(
-  //                       color: blue3F9D,
-  //                       fontWeight: FontWeight.w600,
-  //                       fontSize: 15,
-  //                     ),
-  //                   ),
-  //                   const Spacer(),
-  //                   OrderToggleButton(
-  //                       isVisible: controller.isDropdownOpen(index),
-  //                       onToggle: (){controller.toggleDropdown(index);}
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //             const SizedBox(
-  //               height: 14,
-  //             ),
-  //             if (controller.isDropdownOpen(index)) OrderCardList(),
-  //           ],
-  //         ),
-  //   );
-  // }
+
 
   Widget _buildDeliveryButton(double width, double height,
       BuildContext context) {
