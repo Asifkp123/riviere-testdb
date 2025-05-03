@@ -1,4 +1,5 @@
  import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -118,8 +119,9 @@ class CashierHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider =
-        Provider.of<DashboardScreenProvider>(context, listen: false);
+    final provider = Provider.of<DashboardScreenProvider>(context, listen: false);
+
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -540,29 +542,23 @@ class CashierHomeScreen extends StatelessWidget {
                             return InkWell(
                               onTap: () {
                                 if (index == 0) {
-                                  callNext(
-                                      const TotalSalesAmountForCashier(), context);
+                                  callNext(const TotalSalesAmountForCashier(), context);
                                 } else if (index == 1) {
-                                  callNext(const TotalReceivedAmountForCashier(),
-                                      context);
+                                  callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
                                   callNext(const SalesByCashForCashier(), context);
                                 } else if (index == 3) {
-                                  callNext(
-                                      const SalesByCreditForCashier(), context);
+                                  callNext(const SalesByCreditForCashier(), context);
                                 } else if (index == 4) {
-                                  callNext(
-                                      const SalesByOfflineCouponCashier(), context);
+                                  callNext(const SalesByOfflineCouponCashier(), context);
                                 } else if (index == 5) {
-                                  callNext(
-                                      const SalesByOnlineCouponCashier(), context);
+                                  callNext(const SalesByOnlineCouponCashier(), context);
                                 } else if (index == 6) {
                                   callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 7) {
                                   callNext(const PenaltyForCashier(), context);
                                 } else if (index == 8) {
-                                  callNext(
-                                      const CompanyAdjustmentForCashier(), context);
+                                  callNext(const CompanyAdjustmentForCashier(), context);
                                 } else if (index == 9) {
                                   callNext(const CorporateCustomersForCashier(),
                                       context);
@@ -1173,7 +1169,7 @@ class CashierHomeScreen extends StatelessWidget {
                                           Consumer<CashierProvider>(
                                             builder: (context25,cashierPro,child) {
                                               return Text_Widget(
-                                                text: "${ cashierPro.totalSalesByCashAmount+cashierPro.totalSalesByCardAmount} AED",
+                                                text: "${cashierPro.totalSalesByCashAmount} AED",
                                                 fontSize: 20,
                                                 fontweight: wt600,
                                                 color: whiteFFFF,
@@ -1224,37 +1220,51 @@ class CashierHomeScreen extends StatelessWidget {
                                                 textBaseline: TextBaseline.alphabetic,
                                                 children: [
                                                   Flexible(
-                                                    child: SizedBox(
-                                                      width: 125, // Adjust width as needed
-                                                      child: TextFormField(
-                                                        keyboardType: const TextInputType.numberWithOptions(decimal: true,),
-                                                        style: GoogleFonts.poppins(
-                                                          fontSize: 20,
-                                                          color: black1111,
-                                                          fontWeight: FontWeight.w600,
-                                                        ),
-                                                        decoration: InputDecoration(
-                                                          isDense: true,
-                                                          contentPadding: EdgeInsets.zero,
-                                                          border: InputBorder.none,
-                                                          hintText: "Enter amount",
-                                                          hintStyle: GoogleFonts.poppins(
-                                                            fontSize: 14,
-                                                            color: black1111,
-                                                            fontWeight: FontWeight.w500,
+                                                    child: Consumer<CashierProvider>(
+                                                      builder: (context58,cashierPro,child) {
+                                                        return SizedBox(
+                                                          width: 125, // Adjust width as needed
+                                                          child: TextFormField(
+                                                            controller: cashierPro.receiveAmountCt,
+                                                            // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 20,
+                                                              color: black1111,
+                                                              fontWeight: FontWeight.w600,
+                                                            ),
+                                                            keyboardType: TextInputType.phone,
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter.digitsOnly,
+                                                              LengthLimitingTextInputFormatter(7),
+                                                            ],
+                                                            decoration: InputDecoration(
+                                                              isDense: true,
+                                                              contentPadding: EdgeInsets.zero,
+                                                              border: InputBorder.none,
+                                                              hintText: "Enter amount",
+                                                              hintStyle: GoogleFonts.poppins(
+                                                                fontSize: 14,
+                                                                color: black1111,
+                                                                fontWeight: FontWeight.w500,
+                                                              ),
+                                                              suffixText: " | ",
+                                                              suffixStyle: GoogleFonts.poppins(
+                                                                fontSize: 20,
+                                                                color: black1111,
+                                                                fontWeight: FontWeight.w600,
+                                                              ),
+                                                            ),
+                                                            textAlign: TextAlign.center,
+                                                           onChanged: (text){
+                                                              if(cashierPro.totalSalesByCashAmount>0){
+                                                                cashierPro.calculateDailySettlementPendingAmount(
+                                                                    cashierPro.totalSalesByCashAmount,text);
+                                                              }
+
+                                                           },
                                                           ),
-                                                          suffixText: " | ",
-                                                          suffixStyle: GoogleFonts.poppins(
-                                                            fontSize: 20,
-                                                            color: black1111,
-                                                            fontWeight: FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                        textAlign: TextAlign.center,
-                                                        // Add controller and validators as needed
-                                                        // controller: amountController,
-                                                        // validator: (value) {...},
-                                                      ),
+                                                        );
+                                                      }
                                                     ),
                                                   ),
                                                   Text(
@@ -1294,27 +1304,31 @@ class CashierHomeScreen extends StatelessWidget {
                                                 fontweight: wt500,
                                                 color: grey5454,
                                               ),
-                                              RichText(
-                                                text: TextSpan(
-                                                  children: [
-                                                    TextSpan(
-                                                      text: "360 ",
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: 20,
-                                                        color: black1111,
-                                                        fontWeight: FontWeight.w600,
-                                                      ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context23,cashierPro,child) {
+                                                  return RichText(
+                                                    text: TextSpan(
+                                                      children: [
+                                                        TextSpan(
+                                                          text:'${cashierPro.salesPendingAmount}',
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 20,
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                        TextSpan(
+                                                          text: "AED",
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 13,
+                                                            color: grey5454,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
-                                                    TextSpan(
-                                                      text: "AED",
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: 13,
-                                                        color: grey5454,
-                                                        fontWeight: FontWeight.w500,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
+                                                  );
+                                                }
                                               ),
                                             ],
                                           ),
@@ -1330,7 +1344,20 @@ class CashierHomeScreen extends StatelessWidget {
                                       builder: (context25,cashierPro,child) {
                                         return InkWell(
                                           onTap: () {
-                                            cashierPro.addSettlementReport(searchedModel);
+                                            if(cashierPro.receiveAmountCt.text.isNotEmpty){
+                                              cashierPro.addDailySettlement(searchedModel,
+                                                cashierPro.totalSalesByCashAmount,
+                                                cashierPro.totalSalesByCardAmount,
+                                                cashierPro.totalPenalty,
+                                                cashierPro.totalSalesByCashAmountCount,
+                                                cashierPro.totalCountByCard,
+                                                cashierPro.totalPenaltyCount,
+                                                double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                              );
+                                            }else{
+                                              showSnackbar(context, "Please enter amount");
+                                            }
+
                                           },
                                           child: Container(
                                         width: double.infinity,

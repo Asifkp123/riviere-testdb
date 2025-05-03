@@ -227,6 +227,8 @@ class CashierProvider with ChangeNotifier {
           SearchRouteAndSEModel(
               element.id,
               map["STAFF_NAME"] ?? "",
+              map["STAFF_ID"] ?? "",
+              map["STAFF_PHONE_NUMBER"] ?? "",
               map["CREDIT_LIMIT"] ?? 0,
               routes,
               map["STAFF_REGION"] ?? "",
@@ -967,52 +969,92 @@ class CashierProvider with ChangeNotifier {
   //   }
   // }
 
+  TextEditingController receiveAmountCt = TextEditingController();
+  double salesPendingAmount=0;
+  clearSettlementControllers(){
+    receiveAmountCt.clear();
+    salesPendingAmount=totalSalesByCashAmount;
+    notifyListeners();
+  }
+  void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
+    final parsedAmount = double.tryParse(enterAmount.trim());
+    if (parsedAmount == null || parsedAmount > totalSalesByCashAmount) {
+      salesPendingAmount = payableAmount;
+    } else {
+      salesPendingAmount = payableAmount - parsedAmount;
+    }
 
-  final CollectionReference settlementReports =
-  FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
-  Future<void> addSettlementReport(SearchRouteAndSEModel item) async {
+    notifyListeners();
+  }
+
+
+  Future<void> addDailySettlement(
+      SearchRouteAndSEModel item,
+      double salesByCash,
+      double salesByCard,
+      double penaltyAmount,
+      int salesByCashCount,
+      int salesByCardCount,
+      int penaltyCount,
+      double receivedAmount,
+      ) async {
     try {
-      // Get the current date and time
-      DateTime now = DateTime.now();
-      String currentDate = DateFormat('dd/MM/yyyy').format(now); // Format: 03/05/2025
-      String currentTime = DateFormat('hh:mm a').format(now); // Format: e.g., 10:30 AM
+      final now = DateTime.now();
+      final currentDate = DateFormat('dd/MM/yyyy').format(now);
+      final currentTime = DateFormat('hh:mm a').format(now);
+      final millisEpoch = now.millisecondsSinceEpoch.toString();
 
-      // Access SharedPreferences to get cashier details
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String cashierName = prefs.getString('userName') ?? "Unknown";
-      String cashierId = prefs.getString('userId') ?? "Unknown";
-      String cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
-      String millisEpoch = now.millisecondsSinceEpoch.toString(); // e.g., "1714737600000"
-      // Create a map with the model's data using fully capitalized field names
-      Map<String, dynamic> reportData = {
+      final prefs = await SharedPreferences.getInstance();
+      final cashierName = prefs.getString('userName') ?? "Unknown";
+      final cashierId = prefs.getString('userId') ?? "Unknown";
+      final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+
+      final baseData = {
         'DOC_ID': item.docId,
         'CREDIT_LIMIT': item.creditLimit,
         'ROUTE_NUMBER': item.routeNumber,
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
-        'ADDED_DATE': currentDate, // e.g., "03/05/2025"
-        'ADDED_TIME': currentTime, // e.g., "10:30 AM"
-        'CASHIER': cashierName, // Use userName from SharedPreferences
-        'CASHIER_ID': cashierId, // Use userId from SharedPreferences
-        'CASHIER_PHONE': cashierPhone, // Use phoneNumber from SharedPreferences
-        'SALESMAN': item.staffName, // Still using staffName from the model
-        'PENALTY': 170.0,
-        'COMPANY_ADJUSTMENT': 170.0,
-        'CASH_RECEIVED': 170.0,
+        'ADDED_DATE': currentDate,
+        'ADDED_TIME': currentTime,
+        'CASHIER': cashierName,
+        'CASHIER_ID': cashierId,
+        'CASHIER_PHONE': cashierPhone,
+        'STAFF_NAME': item.staffName,
+        'STAFF_ID': item.staffId,
+        'STAFF_PHONE': item.staffPhone,
+        'PENALTY': penaltyAmount,
+        'PENALTY_COUNT': penaltyCount,
+        'COMPANY_ADJUSTMENT': 0.0,
+        'CASH_RECEIVED': receivedAmount,
+        'PENDING_AMOUNT': salesPendingAmount,
         'CREDIT': 170.0,
-        'SALES_BY_CREDIT': 170.0,
+        'SALES_BY_CREDIT': 0.0,
         'SALES_BY_OFFLINE_COUPON': 170.0,
         'SALES_BY_ONLINE_COUPON': 170.0,
-        'SALES_BY_CASH': 170.0,
-        'SALES_BY_CARD': 170.0,
+        'SALES_BY_CASH': salesByCash,
+        'SALES_BY_CASH_COUNT': salesByCashCount,
+        'SALES_BY_CARD': salesByCard,
+        'SALES_BY_CARD_COUNT': salesByCardCount,
+        'CREATED_AT': now,
       };
 
-      // Add the data to Firestore
-      settlementReports.doc(millisEpoch).set(reportData);
-      // print("Settlement report added successfully!");
+      await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
+
+      if (salesPendingAmount > 0) {
+        final creditData = {
+          ...baseData,
+          'CREDIT_AMOUNT': -salesPendingAmount,
+          'TYPE': "CREDIT",
+        };
+        await db.collection('CREDIT_SETTLEMENT').doc(millisEpoch).set(creditData);
+      }
     } catch (e) {
-      print("Error adding settlement report: $e");
+      print("❌ Error adding settlement report: $e");
     }
   }
+
+
+
 }

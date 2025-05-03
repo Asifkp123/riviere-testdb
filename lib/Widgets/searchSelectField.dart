@@ -346,6 +346,7 @@ String regionId;
                                     );
                                   }
                                 }
+                               cashierPro.clearSettlementControllers();
                               } catch (e) {
                                 Navigator.of(context).pop(); // Ensure dialog is closed on error
                                 ScaffoldMessenger.of(context).showSnackBar(
