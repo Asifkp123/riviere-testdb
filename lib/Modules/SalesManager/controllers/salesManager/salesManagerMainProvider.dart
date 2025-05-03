@@ -4197,6 +4197,58 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
+  Future<void> fetchFOCStatusWiseData(String addedRegion) async {
+    try {
+      combinedList.clear();
+
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: 'PENDING')
+
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('ENQUIRIES')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData,
+          );
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      originalList = List.from(combinedList); // 🔥 Important
+      notifyListeners();
+      countFOC = getFOCCount().toString();
+
+      // Print the count
+      print("Total FOC: $countFOC");
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+  }
+
   String? _selectedRoute;
 
   List<FOCCombinedModel> _filteredList = [];

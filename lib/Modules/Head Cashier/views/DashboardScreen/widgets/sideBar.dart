@@ -3,11 +3,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sideBarItem.dart';
 
+import '../../../Controllers/HeadCashierMainProvider.dart';
+
 class SidebarForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final provider =
+        Provider.of<HeadCashierMainProvider>(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -58,7 +62,17 @@ class SidebarForHeadCashier extends StatelessWidget {
             icon: "assets/finantialManager/corporatecustomermain.png",
             label: 'Corporate Customers',
             selected: sidebarProvider.selectedIndex == 5,
-            onTap: () => sidebarProvider.setSelectedIndex(5),
+            onTap: () {
+              print("heeee");
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+              provider.fetchCorporateCustomer(firstDate,endDate);
+              sidebarProvider.setSelectedIndex(5);
+            },
+
+            // onTap: () => sidebarProvider.setSelectedIndex(5),
           ),
         ],
       ),

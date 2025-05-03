@@ -59,7 +59,7 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
 
             SizedBox(height: 16),
 
-            // Grid of Stat Cards
+
             StatsGridForHeadCashier(),
             SizedBox(height: 16),
             Row(

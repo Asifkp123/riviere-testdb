@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Controllers/HeadCashierMainProvider.dart';
 import '../DashboardScreen/homeScreenForHeadCashier.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
@@ -46,7 +48,8 @@ class _SplashScreenForHeadCashierState
         savedRegionId != null &&
         savedRegionId.isNotEmpty &&
         staffJobRole == "Head Cashier") {
-
+      final headCashierProvider = Provider.of<HeadCashierMainProvider>(context, listen: false);
+      await headCashierProvider.loadCurrentUserHeadCashierData();
       pushAndRemoveUntil(HomeScreenForHeadCashier(), context);
     } else {
 
