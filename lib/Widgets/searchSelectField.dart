@@ -290,24 +290,61 @@ String regionId;
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                              if(item.searchType!="Route"){
-                                cashierPro.selectCashierDate(day);
-                                await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
-                                cashierPro.setSearchFocused(false);
-                                FocusScope.of(context).unfocus();
-                                cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,'','Sales_Executive',firstDate,endDate);
-                                callNext(CashierHomeScreen(docId: item.docId, fromWhere: 'Sales_Executive', regionId: item.regionId, routeNumber:item.routeNumber.first,), context);
-                              }
-                              else{
-                                await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId,item.routeNumber.first);
-                                if(cashierPro.searchedSalesMansList.isNotEmpty){
-                                  await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
-                                  cashierPro.setSearchFocused(false);
-                                  cashierPro.setSalesmanSelection();
-                                  FocusScope.of(context).unfocus();
-                                  cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,item.docId,'Route',firstDate,endDate);
-                                  callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route', regionId:item.regionId, routeNumber: item.routeNumber.first,), context);
 
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => const Center(child: CircularProgressIndicator()),
+                              );
+
+                              try {
+                                if (item.searchType != "Route") {
+                                  cashierPro.selectCashierDate(day);
+                                  await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                  cashierPro.setSearchFocused(false);
+                                  FocusScope.of(context).unfocus();
+                                  await cashierPro.fetchStoreStatusForCashier(
+                                    item.regionId, item.routeNumber.first, '', 'Sales_Executive', firstDate, endDate,
+                                  );
+                                  Navigator.of(context).pop(); // Close loading dialog
+                                  callNext(
+                                    CashierHomeScreen(
+                                      docId: item.docId,
+                                      fromWhere: 'Sales_Executive',
+                                      regionId: item.regionId,
+                                      routeNumber: item.routeNumber.first,
+                                      searchedModel: item,
+                                    ),
+                                    context,
+                                  );
+                                } else {
+                                  await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                  if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                    final firstDoc = cashierPro.searchedSalesMansList.first.docId;
+                                    await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                    cashierPro.setSearchFocused(false);
+                                    cashierPro.setSalesmanSelection();
+                                    FocusScope.of(context).unfocus();
+                                    await cashierPro.fetchStoreStatusForCashier(
+                                      item.regionId, item.routeNumber.first, item.docId, 'Route', firstDate, endDate,
+                                    );
+                                    Navigator.of(context).pop(); // Close loading dialog
+                                    callNext(
+                                      CashierHomeScreen(
+                                        docId: firstDoc,
+                                        fromWhere: 'Route',
+                                        regionId: item.regionId,
+                                        routeNumber: item.routeNumber.first,
+                                        searchedModel: item,
+                                      ),
+                                      context,
+                                    );
+                                  } else {
+                                    Navigator.of(context).pop(); // Close if no results
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('No salesman found for this route.')),
+                                    );
+                                  }
                                 }
                               } catch (e) {
                                 Navigator.of(context).pop(); // Ensure dialog is closed on error
