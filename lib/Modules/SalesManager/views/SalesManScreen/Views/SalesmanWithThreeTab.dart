@@ -396,7 +396,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 child: HorizontalCalendar(staffRegionId: '',),
               ),
               sizedBoxHT10,
-              Consumer<SalesManagerHomeScreenProvider>(
+              Consumer<SalesmanProvider_SalesManager>(
                   builder: (context58, provider, child) {
                     return Container(
                       width: width,
@@ -466,7 +466,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   }
               ),
               sizedBoxHT10,
-              Consumer<SalesManagerHomeScreenProvider>(
+              Consumer<SalesmanProvider_SalesManager>(
                 builder: (context58, provider, child) {
                   return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
                   ListView.separated(
@@ -551,7 +551,6 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   Image.asset('assets/loading.gif', scale: 4.5,);
                 },
               ),
-
               sizedBoxHT10,
               // Row(
               //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -631,7 +630,6 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
               //   ],
               // ),
               // Service Agreement ...
-
               sizedBoxHT10,
               InkWell(
                 onTap: () async{
