@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/abuDhabi_details_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Controllers/HeadCashierMainProvider.dart';
 import '../../../Controllers/head_cashier_controllers.dart';
 
 class CorporateCustomersScreen extends StatelessWidget {
@@ -26,6 +27,7 @@ class CorporateCustomersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final mainPro = Provider.of<HeadCashierMainProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
@@ -63,9 +65,15 @@ class CorporateCustomersScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       provider.showCorporateRequests();
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                      mainPro.fetchCorporateCustomersDateWiseRequests(firstDate, endDate);
                     },
                     child: Container(
                       padding:
+
                           EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
                           border: Border.all(color: blue3F9D, width: 1),
