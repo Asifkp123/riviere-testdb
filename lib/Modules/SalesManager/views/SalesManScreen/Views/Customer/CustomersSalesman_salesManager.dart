@@ -13,9 +13,11 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../Admin(web)/models/adminModels.dart';
 import '../../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../Routes/homeScreen/active_customer_details_for_route.dart';
+import '../../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
 
 class CustomersSalesman_salesManager extends StatelessWidget {
   final StaffDetailsClass? executive;
@@ -24,13 +26,14 @@ class CustomersSalesman_salesManager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String staffRoute;
 
    CustomersSalesman_salesManager({
     super.key,
     this.executive,
     this.isSalesExecutive = false,
     this.isSalesMen = false,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffRoute
   });
 
   @override
@@ -63,6 +66,41 @@ class CustomersSalesman_salesManager extends StatelessWidget {
           return SingleChildScrollView(
             child: Column(
               children: [
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context, provider, _) {
+                      return CustomTabBarForCustomerEnquiries(
+                        onCategorySelected: (category) {
+                          final status = category == "Enquiries"
+                              ? "SAVED"
+                              : category == "Sales"
+                              ? "SALE"
+                              : "FOLLOW_UP";
+                          //  if (executive != null) {
+                          //  provider.getCustomerEnquiry(
+                          // addedById,
+                          //  status,
+                          //    staffRoute,
+                          //  filterByDate: true ,
+                          //  filterDate: DateTime.now(),
+                          //  );
+                          //  } else {
+                          //  // Handle null executive (e.g., use fallback or skip)
+                          //  provider.getCustomerEnquiry(
+                          //  addedById,
+                          //  status,
+                          //    staffRoute,
+                          //  filterByDate: true ,
+                          //  filterDate: DateTime.now(),
+                          //  );}},
+                        },
+          // Optional
+
+                        enquiriesCount: provider.enquiriesCount,
+                        salesCount: provider.salesCount,
+                        followUpCount: provider.followUpCount,
+                      );
+                    } ),
+
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: SearchBar_Widget(

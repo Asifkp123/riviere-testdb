@@ -44,6 +44,8 @@ import 'package:riviere/Modules/Head%20Cashier/views/HeadCashier%20Routs/finance
 import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance_settlement_report.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Controllers/HeadCashierMainProvider.dart';
+
 class HomeScreenForHeadCashier extends StatelessWidget {
   final List<Widget> sections = [
     const DashboardScreenForHeadCashier(),

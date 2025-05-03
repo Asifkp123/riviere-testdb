@@ -88,7 +88,7 @@ class CorporateCustomersScreen extends StatelessWidget {
                   )
                 ],
               ),
-              buildAbuDhabi(context)
+              Expanded(child: buildAbuDhabi(context))
             ],
           ),
         );

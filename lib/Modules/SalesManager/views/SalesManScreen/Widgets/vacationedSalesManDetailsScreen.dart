@@ -391,7 +391,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
+                            callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,staffRoute: '123',), context);
                           },
                           child: Container(
                               height: 50,

@@ -118,3 +118,32 @@ required this.fiveGallonBottle,
   required this.serviceDay,
   required this.email,
 });}
+
+class ActivityModelForCustomer{
+  String docId;
+  String customerId;
+  String customerName;
+  String customerPhone;
+String activityType;
+String remark;
+String mainIssue;
+String shiftLocation;
+  DateTime addedDate;
+  DateTime vacationToDate;
+  DateTime vacationFromDate;
+
+  ActivityModelForCustomer({
+      required this.docId,
+      required this.customerId,
+      required this.customerName,
+      required this.customerPhone,
+      required this.activityType,
+      required this.remark,
+      required this.mainIssue,
+      required this.shiftLocation,
+      required this.addedDate,
+      required this.vacationToDate,
+      required this.vacationFromDate,
+
+});}
+
