@@ -107,7 +107,6 @@ class RouteDetails {
   String routeNo;
   String region;
   final String regionId;
-
   String routeName;
   String addedBy;
   DateTime addedDate;

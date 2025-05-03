@@ -48,7 +48,7 @@ import '../../Controllers/HeadCashierMainProvider.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   final List<Widget> sections = [
-    const DashboardScreenForHeadCashier(),
+     DashboardScreenForHeadCashier(),
     CashiersHome(),
     HeadCashierRoutes(),
     HeadCashierSettlementTab(),
@@ -364,7 +364,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                                     : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                         ? CouponBookSaleDetailScreenCashierForHeadCashier()
                                                                                                                                         : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                            ? CashiersInfoForHeadCashier()
+                                                                                                                                            ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
                                                                                                                                             : sections[sidebarProvider.selectedIndex],
                       ),
                     ],

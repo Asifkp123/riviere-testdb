@@ -58,7 +58,7 @@ class CashiersTabsubpage extends StatelessWidget {
                   final StaffDetailsClass staff = value1.filteredList[index];
                   return InkWell(
                     onTap: () {
-                      provider.showHeadCashierInfo();
+                      provider.showHeadCashierInfo(staff);
                     },
                     child: Container(
                       padding:
@@ -87,7 +87,6 @@ class CashiersTabsubpage extends StatelessWidget {
                                 height: 50,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) {
-
                                   return Image.asset(
                                     "assets/person.png",
                                     width: 50,
@@ -148,16 +147,220 @@ class CashiersTabsubpage extends StatelessWidget {
                               ),
                             ],
                           ),
+                          // Align(
+                          //   alignment: Alignment.topRight,
+                          //   child: Column(
+                          //     crossAxisAlignment: CrossAxisAlignment.end,
+                          //     mainAxisSize: MainAxisSize.min,
+                          //     children: [
+                          //        CircleAvatar(
+                          //         backgroundColor: blue8ED0,
+                          //         radius: 17,
+                          //         child: Icon(Icons.more_vert, color: Colors.white),
+                          //       ),
+                          //       sizedBoxHT12,
+                          //       const Text_Widget(
+                          //         text: "32 Salesman",
+                          //         fontSize: 10,
+                          //         fontweight: FontWeight.w500,
+                          //         color: Colors.black,
+                          //       ),
+                          //       sizedBoxHT8,
+                          //       const Text_Widget(
+                          //         text: "AED 12532",
+                          //         fontSize: 15,
+                          //         fontweight: FontWeight.w500,
+                          //         color: blue3F9D,
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
                           Align(
                             alignment: Alignment.topRight,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const CircleAvatar(
-                                  backgroundColor: blue8ED0,
-                                  radius: 17,
-                                  child: Icon(Icons.more_vert, color: Colors.white),
+                                GestureDetector(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return Dialog(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                          ),
+                                          child: Container(
+                                            width: 600,
+                                            padding: const EdgeInsets.all(20),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    // Profile Image
+                                                    ClipRRect(
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      child: Image.network(
+                                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
+                                                        width: 80,
+                                                        height: 80,
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (context, error, stackTrace) {
+                                                          return Container(
+                                                            width: 80,
+                                                            height: 80,
+                                                            color: Colors.grey[300],
+                                                            child: const Icon(
+                                                              Icons.person,
+                                                              size: 40,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          );
+                                                        },
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 15),
+                                                    // Name and Details
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          const Text(
+                                                            "Ariff Muhammad Khan",
+                                                            style: TextStyle(
+                                                              fontSize: 18,
+                                                              fontWeight: FontWeight.bold,
+                                                              color: Colors.black,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(height: 5),
+                                                          const Text(
+                                                            "EMP ID: 1256",
+                                                            style: TextStyle(
+                                                              fontSize: 14,
+                                                              color: Colors.black54,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(height: 5),
+                                                          Row(
+                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                            children: [
+                                                              const Text(
+                                                                "Attended :",
+                                                                style: TextStyle(
+                                                                  fontSize: 14,
+                                                                  color: Colors.black54,
+                                                                ),
+                                                              ),
+                                                              const Text(
+                                                                "32 Salesman",
+                                                                style: TextStyle(
+                                                                  fontSize: 14,
+                                                                  color: Colors.black,
+                                                                    fontWeight: FontWeight.w400
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          const SizedBox(height: 5),
+                                                          Row(
+                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                            children: [
+                                                              const Text(
+                                                                "Today Closed Amount",
+                                                                style: TextStyle(
+                                                                  fontSize: 14,
+                                                                  color: Colors.black54,
+                                                                ),
+                                                              ),
+                                                              Text(
+                                                                "AED 12523",
+                                                                style: TextStyle(
+                                                                  fontSize: 14,
+                                                                  color: blue3F9D,
+                                                                  fontWeight: FontWeight.w400
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 20),
+                                                // Buttons
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                                  children: [
+                                                    Expanded(
+                                                      child: OutlinedButton(
+                                                        onPressed: () {
+                                                          Navigator.of(context).pop();
+                                                        },
+                                                        style: OutlinedButton.styleFrom(
+                                                          side: BorderSide.none,
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius.circular(10),
+                                                          ),
+                                                          padding: const EdgeInsets.symmetric(vertical: 12),
+                                                          shadowColor: Colors.black.withOpacity(0.2),
+                                                          elevation: 4,
+                                                          backgroundColor: Colors.white,
+                                                        ),
+                                                        child: const Text(
+                                                          "Mark Vacation",
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    Expanded(
+                                                      child: OutlinedButton(
+                                                        onPressed: () {
+                                                          Navigator.of(context).pop();
+
+                                                        },
+                                                        style: OutlinedButton.styleFrom(
+                                                          side: BorderSide.none,
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius.circular(10),
+                                                          ),
+                                                          padding: const EdgeInsets.symmetric(vertical: 12),
+                                                          shadowColor: Colors.black.withOpacity(0.2),
+                                                          elevation: 4,
+                                                          backgroundColor: Colors.white,
+                                                        ),
+                                                        child: const Text(
+                                                          "Edit",
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                  child: CircleAvatar(
+                                    backgroundColor: blue8ED0,
+                                    radius: 17,
+                                    child: const Icon(Icons.more_vert, color: Colors.white),
+                                  ),
                                 ),
                                 sizedBoxHT12,
                                 const Text_Widget(
@@ -175,7 +378,7 @@ class CashiersTabsubpage extends StatelessWidget {
                                 ),
                               ],
                             ),
-                          ),
+                          )
                         ],
                       ),
                     ),

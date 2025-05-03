@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../Admin(web)/models/adminModels.dart';
+
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
@@ -122,8 +124,9 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierTotalSalesScreen = true;
     notifyListeners();
   }
-
-  void showHeadCashierInfo() {
+  StaffDetailsClass? selectedStaff;
+  void showHeadCashierInfo(StaffDetailsClass staff,) {
+    selectedStaff = staff;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
