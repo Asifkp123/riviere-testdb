@@ -150,10 +150,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ),
                         onChanged:(value) {
                           if(sidebarProvider.selectedIndex == 5){
-
                             value22.searchCorporateCustomer(value);
                           }
-
                           value22.searchHeadCashier(value,executeSearch: true);
                         } ,
                       ),
