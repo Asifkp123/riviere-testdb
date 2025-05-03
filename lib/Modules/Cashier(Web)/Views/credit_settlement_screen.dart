@@ -202,7 +202,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       Center(
                         child: InkWell(
                           onTap: () {
-                            // provider.downloadFilteredSettlementsAsExcel();
+                            provider.downloadFilteredSettlementsAsExcel();
                           },
                           child: Container(
                             width: 44,
