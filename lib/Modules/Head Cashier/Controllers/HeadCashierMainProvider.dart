@@ -14,7 +14,6 @@ import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 
-import 'headCashierDashboardScreenController.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -114,7 +113,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE'] ?? []).cast<String>(),
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
-          data['VACATION_STATUS'] ?? '',
+          '',
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
@@ -181,7 +180,6 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> getExecutives(String regionId) async {
-  Future<void> loadCurrentUserHeadCashierData() async {
     try {
       isLoading = true;
       notifyListeners();
@@ -229,6 +227,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE'] ?? []).cast<String>(),
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
+          "",
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
@@ -413,7 +412,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     // Adjust the range to include the entire endDate
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end =
-        DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+    DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
 
     print("Querying from $start to $end");
 
@@ -499,7 +498,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     }).toList();
     notifyListeners();
   }
-/// pdf  corporate customers
+  /// pdf  corporate customers
   Future<void> downloadCorporateCustomerPDF() async {
     final pdf = pw.Document();
 
@@ -527,7 +526,8 @@ class HeadCashierMainProvider with ChangeNotifier {
                       child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building Name', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Building Name', style:
+                      pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
                       child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
@@ -541,28 +541,28 @@ class HeadCashierMainProvider with ChangeNotifier {
               ),
               // Data rows
               ...filteredCorporateCustomerList.map((customer) => pw.TableRow(
-                    children: [
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.customerName),),
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text("+"+customer.customerPhone),),
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.buildingName),),
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.fiveGallonBottle.isNotEmpty
-                              ? '${customer.fiveGallonBottle.first.totalCount}'
-                              : '0'),),
-                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:    pw.Text(customer.fiveGallonBottle.isNotEmpty
-                              ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
-                              : '0 AED'),),
-                   ],
-                  )),
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.customerName),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text("+"+customer.customerPhone),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.buildingName),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.fiveGallonBottle.isNotEmpty
+                        ? '${customer.fiveGallonBottle.first.totalCount}'
+                        : '0'),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:    pw.Text(customer.fiveGallonBottle.isNotEmpty
+                        ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
+                        : '0 AED'),),
+                ],
+              )),
             ],
           ),
         ]);
@@ -875,8 +875,10 @@ class HeadCashierMainProvider with ChangeNotifier {
         // html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print('Error downloading Excel: $e');
+      print('Error downloading Excel:$e');
     }
-  }
+    }
+
+
 
 }
