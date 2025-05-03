@@ -115,7 +115,7 @@ class ApprovedFocRequestsScreen extends StatelessWidget {
 
 
 
-                                  salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
+                                  salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion,'APPROVED',firstDate,endDate,salesManagerPro.selectedRoute);
 
 
                                 }else{
@@ -166,7 +166,7 @@ class ApprovedFocRequestsScreen extends StatelessWidget {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesManagerPro.setSalesReportToDate(selectedDate);
 
-                                    salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',salesManagerPro.salesReportFromDateTime!,endDate);
+                                    salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion,'APPROVED',salesManagerPro.salesReportFromDateTime!,endDate,salesManagerPro.selectedRoute);
 
 
                                   }else{

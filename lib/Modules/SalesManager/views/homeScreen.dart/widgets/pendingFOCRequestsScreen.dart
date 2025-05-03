@@ -126,7 +126,7 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
 
 
 
-                                  salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion,'PENDING',firstDate,endDate);
+                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion,'PENDING',firstDate,endDate,salesManagerPro.selectedRoute);
 
 
                                 }else{
@@ -177,7 +177,7 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesManagerPro.setSalesReportToDate(selectedDate);
 
-                                    salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion,'PENDING',salesManagerPro.salesReportFromDateTime!,endDate);
+                                    salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion,'PENDING',salesManagerPro.salesReportFromDateTime!,endDate,salesManagerPro.selectedRoute);
 
 
                                   }else{
