@@ -986,12 +986,13 @@ class CashierProvider with ChangeNotifier {
       // Create a map with the model's data using fully capitalized field names
       Map<String, dynamic> reportData = {
         'DOC_ID': item.docId,
+        'ADDED_DATE': DateTime.now(),
         'CREDIT_LIMIT': item.creditLimit,
         'ROUTE_NUMBER': item.routeNumber,
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
-        'ADDED_DATE': currentDate, // e.g., "03/05/2025"
+        'DATE': currentDate, // e.g., "03/05/2025"
         'ADDED_TIME': currentTime, // e.g., "10:30 AM"
         'CASHIER': cashierName, // Use userName from SharedPreferences
         'CASHIER_ID': cashierId, // Use userId from SharedPreferences
@@ -1015,4 +1016,9 @@ class CashierProvider with ChangeNotifier {
       print("Error adding settlement report: $e");
     }
   }
+
+
+
+
+
 }
