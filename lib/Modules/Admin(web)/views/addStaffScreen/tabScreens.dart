@@ -204,26 +204,46 @@ class EmployeeDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Row(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilterButtonsForWithUnderline(
-                      unSelectedTextColor: black0000,
-                      // unSelectedColor: whiteF3F3,
-                      borderColor: Colors.transparent,
-                      borderRadius: 8,
-                      items: statusItems,
-                      onItemSelected: (item) {
-                        int index = statusItems.indexOf(item);
-                        adminController.setSelectedIndex(index);
-                      },
-                      isStatusFilter: true,
-                    ),
-                  ),
-                ],
+              child: FilterButtonsForWithUnderline(
+                unSelectedTextColor: Colors.black,
+                borderColor: Colors.transparent,
+                borderRadius: 8,
+                items: statusItems,
+                onItemSelected: (item) {
+                  // Debug print statusItems and item
+                  print('statusItems: ${statusItems.map((i) => i.toString()).toList()}');
+                  print('Selected item: $item, item.runtimeType: ${item.runtimeType}');
+
+                  // Get the index of the selected item
+                  int index = statusItems.indexOf(item);
+
+                  // Debug print with timestamp
+                  print('onItemSelected called: item=$item, index=$index, '
+                      'timestamp=${DateTime.now()}, currentSelectedIndex=${adminController.selectedIndex}');
+
+                  // Only proceed if the selected index has changed
+                  if (adminController.selectedIndex != index) {
+                    // Update the selected index in the controller
+                    adminController.setSelectedIndex(index);
+
+                    // Handle filter selection
+                    if (item.toString().contains('Active') || item.name == 'Active') {
+                      print('active clicked');
+                      adminController.getFilteredStaffList(adminController.filteredStaffList, true, index);
+                    } else if (item.toString().contains('Vacation') || item.name == 'Vacation') {
+                      print('vacationclicked0');
+                      adminController.getFilteredStaffList(adminController.filteredStaffList, false, index);
+                    } else {
+                      print('Unexpected item name: $item');
+                    }
+                  } else {
+                    print('Skipping redundant call for index=$index');
+                  }
+                },
+                isStatusFilter: true,
               ),
             ),
+
             // Download button
             Container(
               width: width / 9.14,

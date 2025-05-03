@@ -1,5 +1,6 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart';
 // import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 
+import '../model/CorporateRequestModelClass.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'dart:html' as html;
@@ -130,6 +132,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   List<CorporateCustomerModel> corporatesCustomerModelList = [];
   List<CorporateCustomerModel> filteredCorporateCustomerList = [];
+  bool corporatesCustomerLoader=false;
 
   void fetchCorporateCustomer(DateTime startDate, DateTime endDate) async {
     // Adjust the range to include the entire endDate
@@ -143,6 +146,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("Fetching corporate customers...");
       corporatesCustomerModelList.clear();
       filteredCorporateCustomerList.clear();
+      corporatesCustomerLoader=true;
+      notifyListeners();
 
       final snapshot = await db
           .collection("CUSTOMERS")
@@ -202,21 +207,24 @@ class HeadCashierMainProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching data: $e");
     }
+    corporatesCustomerLoader=false;
+    notifyListeners();
   }
 
-  /// search
+  /// search  corporate customers
 
   TextEditingController searchCorporateCustomerCT = TextEditingController();
   void searchCorporateCustomer(String query) {
     filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
       final name = customer.buildingName.toLowerCase();
+      final cusname = customer.customerName.toLowerCase();
       final phone = customer.customerPhone.toLowerCase();
       final input = query.toLowerCase();
-      return name.contains(input) || phone.contains(input);
+      return name.contains(input) || phone.contains(input)||cusname.contains(input);
     }).toList();
     notifyListeners();
   }
-
+/// pdf  corporate customers
   Future<void> downloadCorporateCustomerPDF() async {
     final pdf = pw.Document();
 
@@ -264,18 +272,21 @@ class HeadCashierMainProvider with ChangeNotifier {
                           child:  pw.Text(customer.customerName),),
                       pw.Padding(
                           padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.customerName),),
-
-                      pw.Text(customer.customerPhone),
-                      pw.Text(customer.buildingName),
-                      pw.Text(customer.buildingNumber),
-                      pw.Text(customer.fiveGallonBottle.isNotEmpty
-                          ? '${customer.fiveGallonBottle.first.totalCount}'
-                          : '0'),
-                      pw.Text(customer.fiveGallonBottle.isNotEmpty
-                          ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
-                          : '0 AED'),
-                    ],
+                          child:  pw.Text("+"+customer.customerPhone),),
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:  pw.Text(customer.buildingName),),
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:  pw.Text(customer.fiveGallonBottle.isNotEmpty
+                              ? '${customer.fiveGallonBottle.first.totalCount}'
+                              : '0'),),
+                       pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:    pw.Text(customer.fiveGallonBottle.isNotEmpty
+                              ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
+                              : '0 AED'),),
+                   ],
                   )),
             ],
           ),
@@ -292,4 +303,305 @@ class HeadCashierMainProvider with ChangeNotifier {
       ..click();
     html.Url.revokeObjectUrl(url);
   }
+
+  /// excel  corporate customers
+  Future<void> downloadCorporateCustomerExcel() async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Corporate Customers'];
+
+    // Title
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Corporate Customer Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    // Headers
+    final headers = [
+      'Customer Name',
+      'Customer Phone',
+      'Building Name',
+      'Building No',
+      'Bottle Count',
+      'Amount'
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    // Data Rows
+    int row = 3;
+    for (var customer in filteredCorporateCustomerList) {
+      final bottle = customer.fiveGallonBottle.isNotEmpty
+          ? customer.fiveGallonBottle.first
+          : null;
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          customer.customerName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
+      '+${customer.customerPhone}';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+          customer.buildingName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
+          customer.buildingNumber ?? '';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+      bottle != null ? bottle.totalCount.toString() : '0';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+      bottle != null
+          ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
+          : '0 AED';
+
+      row++;
+    }
+
+    // Auto column width (approximation)
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColAutoFit(i);
+    }
+
+    try {
+      final bytes = excel.save();
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error downloading Excel: $e');
+    }
+  }
+
+  /// fetch corporate customer requests
+
+
+  List<CustomerEnquiry> corporateCustomerRequestDetails = [];
+  List<CustomerEnquiry> filterCorporateCustomerRequestDetails = [];
+  bool requestLoader=false;
+
+
+  Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(DateTime startDate, DateTime endDate) async {
+    DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
+    DateTime end =
+    DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+
+    print("Querying from $start to $end");
+    try {
+      corporateCustomerRequestDetails.clear();
+      filterCorporateCustomerRequestDetails.clear();
+      requestLoader = true;
+      notifyListeners(); // Notify UI to show loader
+
+
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('ENQUIRIES')
+          .where('CUSTOMER_CATEGORY', isEqualTo: 'Corporate Customer')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_BY_DATE', isLessThan: end)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        corporateCustomerRequestDetails
+            .add(CustomerEnquiry.fromMap(doc.data() as Map<String, dynamic>));
+      }
+
+      filterCorporateCustomerRequestDetails
+          .addAll(corporateCustomerRequestDetails);
+
+      return corporateCustomerRequestDetails;
+    } catch (e) {
+      print('Error fetching corporate customers: $e');
+      return [];
+    } finally {
+      requestLoader = false;
+      notifyListeners(); // Notify UI to hide loader
+    }
+  }
+
+  /// search  corporate customers
+
+  void searchCorporateCustomerRequests(String query) {
+    filterCorporateCustomerRequestDetails = corporateCustomerRequestDetails.where((customer) {
+      final name = customer.buildingName.toLowerCase();
+      final cusname = customer.customerName.toLowerCase();
+      final phone = customer.customerPhone.toLowerCase();
+      final input = query.toLowerCase();
+      return name.contains(input) || phone.contains(input)||cusname.contains(input);
+    }).toList();
+    notifyListeners();
+  }
+  /// pdf  corporate customers request
+  Future<void> downloadCorporateCustomerRequestPDF() async {
+    final pdf = pw.Document();
+
+    // Add title and date range
+    pdf.addPage(pw.Page(
+      build: (context) {
+        return pw.Column(children: [
+          pw.Text(
+            'Corporate Customer  Request Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 20),
+          // Table
+          pw.Table(
+            border: pw.TableBorder.all(),
+            children: [
+              // Header row
+              pw.TableRow(
+                children: [
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Name', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Building Name', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Prize', style: pw.TextStyle(fontSize: 10))),
+                ],
+              ),
+              // Data rows
+              ...filterCorporateCustomerRequestDetails.map((customer) => pw.TableRow(
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.customerName),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text("+"+customer.customerPhone),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.buildingName),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.buildingNumber),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.requiredBottles!=''
+                        ? '${customer.requiredBottles}'
+                        : '0'),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:    pw.Text(customer.currentPrize!=''
+                        ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
+                        : '0 AED'),),
+                ],
+              )),
+            ],
+          ),
+        ]);
+      },
+    ));
+
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_Request${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
+
+  /// excel  corporate customers request
+  Future<void> downloadCorporateCustomerRequestExcel() async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Corporate Customer  Request Report'];
+
+    // Title
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Corporate Customer  Request Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    // Headers
+    final headers = [
+      'Customer Name',
+      'Customer Phone',
+      'Building Name',
+      'Building No',
+      'Bottle Count',
+      'Customer Prize'
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    // Data Rows
+    int row = 3;
+    for (var customer in filterCorporateCustomerRequestDetails) {
+
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          customer.customerName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
+      '+${customer.customerPhone}';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+          customer.buildingName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
+          customer.buildingNumber ?? '';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+      customer.requiredBottles != '' ?customer.requiredBottles : '0';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+      customer.currentPrize != ''
+          ? '${NumberFormat("#,##0.00").format( customer.currentPrize)} AED'
+          : '0 AED';
+
+      row++;
+    }
+
+    // Auto column width (approximation)
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColAutoFit(i);
+    }
+
+    try {
+      final bytes = excel.save();
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error downloading Excel: $e');
+    }
+  }
+
 }
