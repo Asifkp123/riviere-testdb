@@ -122,6 +122,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ],
                       ),
                       child: TextField(
+                        controller: sidebarProvider.selectedIndex == 5?value22.searchCorporateCustomerCT:TextEditingController(),
                         decoration: const InputDecoration(
                           hintText: 'Search...',
                           prefixIcon: Icon(Icons.search),
@@ -148,6 +149,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                         ),
                         onChanged:(value) {
+                          if(sidebarProvider.selectedIndex == 5){
+                            value22.  filterSettlements(context1);
+                            // value22.searchCorporateCustomer(value);
+                          }
+
                           value22.searchHeadCashier(value,executeSearch: true);
                         } ,
                       ),
@@ -170,6 +176,12 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               );
                               if (pickedDate != null) {
                                 dateProvider.updateDate(pickedDate);
+                                if(sidebarProvider.selectedIndex == 5){
+
+                                  value22.fetchCorporateCustomer(pickedDate,pickedDate);
+
+                                }
+
                               }
                             },
                             child: Container(
@@ -224,7 +236,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         : Row(
                             children: [
                               InkWell(
-                                onTap: () {},
+                                onTap: () {
+                                  value22.downloadFilteredCorporateCustomerAsPDF(dateProvider.selectedDate, dateProvider.selectedDate);
+                                },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
                                   width: 44,

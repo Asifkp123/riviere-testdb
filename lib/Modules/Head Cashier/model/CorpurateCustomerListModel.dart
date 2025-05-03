@@ -5,6 +5,7 @@
   String customerCategory;
   String buildingName;
   String buildingNumber;
+  DateTime addedTime;
   List<FiveGallonBottleModel> fiveGallonBottle;
 
   CorporateCustomerModel(
@@ -14,6 +15,7 @@
       this.customerCategory,
       this.buildingName,
       this.buildingNumber,
+      this.addedTime,
       this.fiveGallonBottle,
       );
 }
