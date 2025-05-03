@@ -5,6 +5,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../Widgets/searchSelectField.dart';
 import '../Controllers/casher_controller.dart';
+import '../Controllers/cashierSettlementProvider.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
@@ -116,40 +117,46 @@ class CashierMainHomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      InkWell(
-                        onTap: () {
-                          callNext(CashierSettlementreport(), context);
-                        },
-                        child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(9),
-                                image: const DecorationImage(
-                                    image: AssetImage(
-                                        "assets/images/settlebg.png"),
-                                    fit: BoxFit.cover)),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.list_alt,
-                                  color: whiteFFFF,
-                                  size: 20,
-                                ),
-                                SizedBox(
-                                  width: 5,
-                                ),
-                                Text(
-                                  "Settlement Report",
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
-                                    color: whiteFFFF,
-                                  ),
-                                ),
-                              ],
-                            )),
+                      Consumer<CashierSettlementProvider>(
+                        builder: (context,value10,child) {
+                          return InkWell(
+                            onTap: () {
+                              value10.fetchSettlements();
+
+                              callNext(CashierSettlementreport(), context);
+                            },
+                            child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(9),
+                                    image: const DecorationImage(
+                                        image: AssetImage(
+                                            "assets/images/settlebg.png"),
+                                        fit: BoxFit.cover)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.list_alt,
+                                      color: whiteFFFF,
+                                      size: 20,
+                                    ),
+                                    SizedBox(
+                                      width: 5,
+                                    ),
+                                    Text(
+                                      "Settlement Report",
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
+                                  ],
+                                )),
+                          );
+                        }
                       ),
                       const SizedBox(
                         width: 50,
