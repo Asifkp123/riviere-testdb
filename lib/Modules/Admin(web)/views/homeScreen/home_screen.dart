@@ -47,7 +47,8 @@ class HomeScreenForAdmin extends StatelessWidget {
     NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
     RouteHomeScreenForAdmin(),
-    StaffListPage(),
+   StaffListPage(),
+
     CouponsScreen(),
     ProductScreen(),
     CompanyAdjustmentsForAdmin(),
