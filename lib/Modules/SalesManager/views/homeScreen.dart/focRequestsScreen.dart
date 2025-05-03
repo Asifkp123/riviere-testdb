@@ -62,8 +62,7 @@ class FocRequestsScreen extends StatelessWidget {
                         salesManagerPro.salesReportToDate='';
                         salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
                       }
-
-                    },
+                      },
                   );
                 }
               ),
