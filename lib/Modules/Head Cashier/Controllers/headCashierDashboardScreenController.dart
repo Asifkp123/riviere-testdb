@@ -1,10 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
+import '../model/routeModelHeadCashier.dart';
 
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedIndex(int index) {
     _selectedIndex = index;
     notifyListeners();
@@ -257,7 +260,71 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  List<RouteSettlement> routeSettlementList = [];
+  Future<void> fetchHeadCashierRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
 
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      routeSettlementList.clear(); // clear the previous data
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        String routeNo = data["ROUTE_NO"] ?? "";
+        String region = data["REGION_NAME"] ?? "";
+
+        String salesmanName = '';
+        double creditAmount = 0;
+        final creditSnap = await db
+            .collection("CREDIT_SETTLEMENT")
+            .where("ROUTE_NO", isEqualTo: routeNo)
+            .get();
+        if (creditSnap.docs.isNotEmpty) {
+          creditAmount = (creditSnap.docs.first.data()["CREDIT_AMOUNT"] ?? 0).toDouble();
+
+        }
+        String cashierName = '';
+        double cashReceived = 0;
+        final cashSnap = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("ROUTE_NO", isEqualTo: routeNo)
+            .get();
+        if (cashSnap.docs.isNotEmpty) {
+          cashReceived = (cashSnap.docs.first.data()["CASH_RECEIVED"] ?? 0).toDouble();
+          cashierName=cashSnap.docs.first.data()['']??"";
+        }
+
+        // Add to model list
+        routeSettlementList.add(RouteSettlement(
+          routeNo: routeNo,
+          salesmanName: salesmanName,
+          regionName: region,
+          creditAmount: creditAmount,
+          cashReceived: cashReceived,
+          cashierName: cashierName,
+        ));
+
+        // Optional: still keep routeNo if needed separately
+        routeList.add(routeNo);
+      }
+
+      selectedActivityRoute.value = null;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route details for region $regionName: $e");
+    }
+  }
 
 
 

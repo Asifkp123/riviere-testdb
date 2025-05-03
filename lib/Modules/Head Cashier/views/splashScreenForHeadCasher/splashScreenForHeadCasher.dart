@@ -38,6 +38,7 @@ class _SplashScreenForHeadCashierState
 
     String? savedPhone = prefs.getString('staffPhoneNumber');
     String? savedRegionId = prefs.getString('staffRegionId');
+    String? savedRegion = prefs.getString('staffRegion');
     String? staffName = prefs.getString('staffName');
     String? staffId = prefs.getString('staffId');
     String? staffJobRole = prefs.getString('staffJobRole');
@@ -50,7 +51,7 @@ class _SplashScreenForHeadCashierState
         staffJobRole == "Head Cashier") {
       final headCashierProvider = Provider.of<HeadCashierMainProvider>(context, listen: false);
       await headCashierProvider.loadCurrentUserHeadCashierData();
-      pushAndRemoveUntil(HomeScreenForHeadCashier(), context);
+      pushAndRemoveUntil(HomeScreenForHeadCashier(region:savedRegion??"" ,), context);
     } else {
 
       pushAndRemoveUntil(LoginScreenForHC(), context);

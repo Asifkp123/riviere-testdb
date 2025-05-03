@@ -47,6 +47,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
+  final String region; // make it final
+
+  HomeScreenForHeadCashier({required this.region, super.key});
+
   final List<Widget> sections = [
     const DashboardScreenForHeadCashier(),
     CashiersHome(),
@@ -333,7 +337,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SidebarForHeadCashier(),
+                      SidebarForHeadCashier(region:region),
                       sizedBoxWT10,
                       // Main Content
                       Expanded(
