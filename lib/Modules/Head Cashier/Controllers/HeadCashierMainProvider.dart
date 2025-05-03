@@ -1,6 +1,6 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:excel/excel.dart';
+// import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:provider/provider.dart';
@@ -91,6 +91,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE'] ?? []).cast<String>(),
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
+          data['VACATION_STATUS'] ?? '',
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );

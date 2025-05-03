@@ -27,7 +27,8 @@ import 'maintenancecharge_cashierscreen.dart';
 
 class CashierHomeScreen extends StatelessWidget {
   String docId,fromWhere,regionId,routeNumber;
-  CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,required this.routeNumber,});
+  SearchRouteAndSEModel searchedModel;
+  CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,required this.routeNumber,required this.searchedModel,});
 
   List<String> gridcount = [
     "Total Sales Amount",
@@ -357,6 +358,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       scrollDirection:Axis.horizontal,
                                       itemCount: cashierPro.searchedSalesMansList.length,
                                       itemBuilder: (context21,int index){
+                                        print(cashierPro.searchedSalesMansList.length.toString()+"asdasdasd");
                                         SearchSalesmanDetailsModel item = cashierPro.searchedSalesMansList[index];
                                         return InkWell(
                                           splashColor: Colors.transparent,
@@ -1040,8 +1042,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 actions: [
                                                                   InkWell(
                                                                     onTap: () {
-                                                                      back(
-                                                                          context);
+                                                                      back(context);
                                                                     },
                                                                     child:
                                                                     Container(
@@ -1077,35 +1078,39 @@ class CashierHomeScreen extends StatelessWidget {
                                                                       ),
                                                                     ),
                                                                   ),
-                                                                  Container(
-                                                                    width: width /
-                                                                        10,
-                                                                    padding: const EdgeInsets
-                                                                        .symmetric(
-                                                                        vertical:
-                                                                        12),
-                                                                    decoration:
-                                                                    BoxDecoration(
-                                                                      borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          42),
-                                                                      color:
-                                                                      blue2C3F,
-                                                                    ),
-                                                                    child:
-                                                                    Text_Widget(
-                                                                      textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                      text:
-                                                                      "Submit",
-                                                                      fontSize:
-                                                                      16,
-                                                                      fontweight:
-                                                                      wt500,
-                                                                      color:
-                                                                      whiteFFFF,
-                                                                    ),
+                                                                  Consumer<CashierProvider>(
+                                                                      builder: (context25,cashierPro,child) {
+                                                                        return Container(
+                                                                          width: width /
+                                                                              10,
+                                                                          padding: const EdgeInsets
+                                                                              .symmetric(
+                                                                              vertical:
+                                                                              12),
+                                                                          decoration:
+                                                                          BoxDecoration(
+                                                                            borderRadius:
+                                                                            BorderRadius.circular(
+                                                                                42),
+                                                                            color:
+                                                                            blue2C3F,
+                                                                          ),
+                                                                          child:
+                                                                          Text_Widget(
+                                                                            textAlign:
+                                                                            TextAlign
+                                                                                .center,
+                                                                            text:
+                                                                            "Submit",
+                                                                            fontSize:
+                                                                            16,
+                                                                            fontweight:
+                                                                            wt500,
+                                                                            color:
+                                                                            whiteFFFF,
+                                                                          ),
+                                                                        );
+                                                                    }
                                                                   ),
                                                                 ],
                                                               ),
@@ -1321,25 +1326,33 @@ class CashierHomeScreen extends StatelessWidget {
                                   SizedBox(
                                     height: height / 40,
                                   ),
-                                  Container(
-                                    width: double.infinity,
-                                    padding:
-                                    const EdgeInsets.symmetric(vertical: 15),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(42),
-                                      color: blue2C3F,
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text_Widget(
-                                          text: "Submit",
-                                          fontSize: 16,
-                                          fontweight: wt500,
-                                          color: whiteFFFF,
+                                  Consumer<CashierProvider>(
+                                      builder: (context25,cashierPro,child) {
+                                        return InkWell(
+                                          onTap: () {
+                                            cashierPro.addSettlementReport(searchedModel);
+                                          },
+                                          child: Container(
+                                        width: double.infinity,
+                                        padding:
+                                        const EdgeInsets.symmetric(vertical: 15),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(42),
+                                          color: blue2C3F,
                                         ),
-                                      ],
-                                    ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text_Widget(
+                                              text: "Submit",
+                                              fontSize: 16,
+                                              fontweight: wt500,
+                                              color: whiteFFFF,
+                                            ),
+                                          ],
+                                        ),
+                                      ));
+                                    }
                                   ),
                                   SizedBox(
                                     height: height / 40,

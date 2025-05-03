@@ -1755,6 +1755,7 @@ class AdminProvider with ChangeNotifier {
             routes,
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
             addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
@@ -1876,6 +1877,20 @@ class AdminProvider with ChangeNotifier {
           .toList();
     }
     notifyListeners();
+  }
+ bool _activeCustomer=false;
+  List<StaffDetailsClass> get filteredstaffList {
+    return _filteredStaffList.where((staff) {
+      // Filter by vacation status
+      bool vacationMatch = _selectedIndex == 0
+          ? staff.vacationCustomer.toLowerCase() == "active"
+          : staff.vacationCustomer.toLowerCase() == "on vacation";
+
+      // Filter by active customer (exclude deactivated if activeCustomer is true)
+      bool activeCustomerMatch = !_activeCustomer || !staff.isDeactivated;
+
+      return vacationMatch && activeCustomerMatch;
+    }).toList();
   }
 
 // get counts ..............

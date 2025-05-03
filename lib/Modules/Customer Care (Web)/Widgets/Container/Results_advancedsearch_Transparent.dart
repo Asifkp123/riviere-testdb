@@ -39,7 +39,7 @@ class Results_advancedsearch_transparent extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(context); // Close the dialog
                 },
-                child: CircleAvatar(
+                child: const CircleAvatar(
                   backgroundColor: grey5454,
                   radius: 12,
                   child: Icon(
@@ -52,30 +52,30 @@ class Results_advancedsearch_transparent extends StatelessWidget {
             ],
           ),
           sizedBoxHT15,
-          Column(
-            children: results.isNotEmpty
-                ? results
-                .map((customer) => Column(
-              children: [
-                resultContainerWidget(
-                  name: customer.customerName ?? 'Unknown',
-                ),
-                sizedBoxHT8,
-              ],
-            ))
-                .toList()
-                : [
-              Column(
-                children: [
-                  resultContainerWidget(
-                    name: 'No results found',
-                  ),
-                  sizedBoxHT8,
-                ],
+          SizedBox(
+            height: MediaQuery.of(context).size.height / 2 + 20, // Adjust height to fit the card
+           width: MediaQuery.of(context).size.width ,
+            child: results.isNotEmpty
+                ? ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: 1,
+              itemBuilder: (context, index) {
+                final customer = results[index];
+                return resultContainerWidget(customer: customer);
+              },
+              separatorBuilder: (context, index) => sizedBoxWT20,
+            )
+
+                : Center(
+              child: Text_Widget(
+                text: "No data found",
+                fontSize: font14,
+                fontweight: wt400,
+                color: black1111,
               ),
-            ],
-          ),
-        ],
+            ),
+          ),        ],
       ),
     );
   }
