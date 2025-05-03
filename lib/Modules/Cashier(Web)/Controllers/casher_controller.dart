@@ -490,6 +490,7 @@ class CashierProvider with ChangeNotifier {
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DESIGNATION", isEqualTo: "Salesman")
+          //.where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
           .get();
 
       Map<String, Map<String, dynamic>> uniqueSalesmen = {};
@@ -551,15 +552,25 @@ class CashierProvider with ChangeNotifier {
   Future<void> calculateSalesmanCredit(
       String salesmanId, String regionId) async {
     try {
+      // Get today's start and end timestamp
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay =
+          startOfDay.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+
       final querySnapshot = await db
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where('ADDED_BY_ID', isEqualTo: salesmanId)
+          //.where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       double totalCredit = 0.0;
       for (var doc in querySnapshot.docs) {
-        totalCredit = (doc['GRAND_TOTAL'] ?? 0.0);
+        // Sum up all grand totals
+        totalCredit += (doc['GRAND_TOTAL'] ?? 0.0);
       }
 
       selectedSalesmanCredit = totalCredit;
@@ -598,14 +609,41 @@ class CashierProvider with ChangeNotifier {
           .doc(settlement.id)
           .set(settlement.toJson());
 
+      // Update credit settlement status in bills
+      await updateCreditSettlementStatus(
+        prefs.getString('regionId') ?? '',
+        selectedSalesmanId,
+      );
+  
       // Clear controllers after successful addition
       recivedAmountController.clear();
       selectedSalesmanId = '';
       selectedSalesmanCredit = 0.0;
       pendingAmount = 0.0;
+
       notifyListeners();
     } catch (e) {
       print('Error adding credit settlement: $e');
+    }
+  }
+
+  Future<void> updateCreditSettlementStatus(
+      String regionId, String salesmanId) async {
+    try {
+      final querySnapshot = await db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_BY_ID', isEqualTo: salesmanId)
+          .where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
+          .get();
+
+      final batch = db.batch();
+      for (var doc in querySnapshot.docs) {
+        batch.update(doc.reference, {'CREDIT_SETTLEMENT_STATUS': 'Completed'});
+      }
+      await batch.commit();
+    } catch (e) {
+      print('Error updating credit settlement status: $e');
     }
   }
 

@@ -150,8 +150,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ),
                         onChanged:(value) {
                           if(sidebarProvider.selectedIndex == 5){
-                            value22.  filterSettlements(context1);
-                            // value22.searchCorporateCustomer(value);
+
+                            value22.searchCorporateCustomer(value);
                           }
 
                           value22.searchHeadCashier(value,executeSearch: true);
@@ -237,7 +237,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  value22.downloadFilteredCorporateCustomerAsPDF(dateProvider.selectedDate, dateProvider.selectedDate);
+                                  value22.downloadCorporateCustomerPDF();
                                 },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
