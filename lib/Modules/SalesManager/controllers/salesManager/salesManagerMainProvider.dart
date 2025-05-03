@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,6 +28,7 @@ import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
+import '../salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
 
@@ -4188,9 +4190,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData,
+            enquiryData: enquiryData, id: focDoc.id,
           );
-
+print("clmelvmev" +focDoc.id);
           combinedList.add(combined);
         }
       } else {
@@ -4208,14 +4210,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
-  Future<void> fetchFOCStatusWiseData(String addedRegion) async {
+  Future<void> fetchFOCStatusWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,) async {
+    print('fvfvfvfv');
     try {
       combinedList.clear();
 
+      // Fetch all FOC requests with status = PENDING for the given region
       QuerySnapshot focSnapshot = await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: 'PENDING')
+          .where('STATUS', isEqualTo: status)
+        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
 
           .get();
 
@@ -4226,11 +4232,13 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           Map<String, dynamic>? enquiryData;
 
+          // If customer ID is available, try to fetch their ENQUIRIES data
           if (customerId != null) {
             final enquirySnapshot = await db
-                .collection('ENQUIRIES')
+                .collection('CUSTOMERS')
                 .where('CUSTOMER_ID', isEqualTo: customerId)
                 .where('REGION', isEqualTo: addedRegion)
+                .limit(1)
                 .get();
 
             if (enquirySnapshot.docs.isNotEmpty) {
@@ -4238,10 +4246,12 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             }
           }
 
+          // Combine both FOC and ENQUIRY data into the model
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData,
+            enquiryData: enquiryData, id: focDoc.id,
           );
+          print("clmelvmev" +focDoc.id);
 
           combinedList.add(combined);
         }
@@ -4249,16 +4259,89 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         print("No FOC requests found for region: $addedRegion");
       }
 
-      originalList = List.from(combinedList); // 🔥 Important
+      originalList = List.from(combinedList); // store a copy
       notifyListeners();
-      countFOC = getFOCCount().toString();
 
-      // Print the count
+      countFOC = getFOCCount().toString();
       print("Total FOC: $countFOC");
-    } catch (e) {
-      print("Error fetching data: $e");
+    } catch (e, stack) {
+      print("Error fetching FOC data: $e\n$stack");
     }
   }
+
+  Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
+    print('fvfvfvfv');
+    try {
+      combinedList.clear();
+
+      // Fetch all FOC requests with status = PENDING for the given region
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          // If customer ID is available, try to fetch their ENQUIRIES data
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('CUSTOMERS')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .limit(1)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          // Combine both FOC and ENQUIRY data into the model
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData, id: focDoc.id,
+          );
+          print("clmelvmev" +focDoc.id);
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      originalList = List.from(combinedList); // store a copy
+      notifyListeners();
+
+      countFOC = getFOCCount().toString();
+      print("Total FOC: $countFOC");
+    } catch (e, stack) {
+      print("Error fetching FOC data: $e\n$stack");
+    }
+  }
+
+  
+  void changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion){
+    print("fvmfvkmfkvmfv");
+    db.collection("FOC_REQUESTS").doc(id).update({
+      'STATUS':'APPROVED',
+      'ADDED_BY_ID':addedbyId,
+      'ADDED_BY_NAME':addedByName,
+      'ADDED_BY_PHONE':addedByPhone,
+      'APPROVED_TIME':DateTime.now(),
+    },);
+    fetchFOCStatusWiseData(addedregion,'PENDING',DateTime.now(),DateTime.now(),);
+  }
+
 
   String? _selectedRoute;
 
