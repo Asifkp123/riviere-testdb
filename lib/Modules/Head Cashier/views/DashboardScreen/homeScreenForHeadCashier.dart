@@ -385,7 +385,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? const PaymentHistoryForHeadCashier()
                                                                             : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomerRequestsDetailScreen()
+                                                                                ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
                                                                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
                                                                                     ? CorporateCustomersRequestListScreen()
                                                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../model/CorporateRequestModelClass.dart';
+
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
@@ -58,8 +60,11 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showCorporateRequestsScreen;
   bool? showCorporateRequestsDetailScreen;
 
-  void showCorporateRequestsDetail() {
+  CustomerEnquiry? selectedCorporateRequest;
+
+  void showCorporateRequestsDetail( CustomerEnquiry modelList ) {
     showCorporateRequestsDetailScreen = true;
+    selectedCorporateRequest = modelList;
     notifyListeners();
   }
 
