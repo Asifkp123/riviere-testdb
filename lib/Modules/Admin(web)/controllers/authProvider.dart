@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProviderForAdmin with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -202,7 +203,11 @@ class AuthProviderForAdmin with ChangeNotifier {
             .where("PHONE_NUMBER", isEqualTo: _mobileNumber)
             .where("DESIGNATION", isEqualTo: "Admin")
             .get();
-        String adminDocId = adminSnapshot.docs.first.id;
+        final doc = adminSnapshot.docs.first;
+        final data = doc.data() as Map<String, dynamic>;
+
+        String adminDocId = doc.id;
+        String adminName = data['NAME'] ?? 'Unknown';
 
         await db.collection("LOGIN_LOGS").doc(adminId).set(
             {
@@ -214,7 +219,12 @@ class AuthProviderForAdmin with ChangeNotifier {
             },
             SetOptions(
                 merge: true)); // 🔹 Ensures existing data is not overwritten
-
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isLoggedIn', true);
+        await prefs.setString('mobileNumber', _mobileNumber);
+        await prefs.setString('adminDocId', adminDocId);
+        await prefs.setString('adminName', adminName);
+        await prefs.setString('adminType', 'Admin');
         // Show success message with duration and behavior
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

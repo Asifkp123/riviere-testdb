@@ -201,9 +201,9 @@ class CreditSettlementScreen extends StatelessWidget {
                       ),
                       Center(
                         child: InkWell(
-                        onTap: () {
-                              provider.downloadFilteredSettlementsAsExcel();
-                              },
+                          onTap: () {
+                            provider.downloadFilteredSettlementsAsExcel();
+                          },
                           child: Container(
                             width: 44,
                             height: 44,
@@ -924,6 +924,7 @@ class CreditSettlementScreen extends StatelessWidget {
                             text: 'Submit',
                             onPressed: () {
                               provider.addCreditsettlementReport();
+                              provider.getCreditSettlementReport(regionId);
                               // Handle submission logic here (e.g., save receiving amount)
                               Navigator.pop(context);
                             },

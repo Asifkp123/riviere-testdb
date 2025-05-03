@@ -397,3 +397,100 @@ class FilterButtonsForAdminWithCount extends StatelessWidget {
     );
   }
 }
+class FilterButtonsForWithUnderline extends StatelessWidget {
+  final Color unSelectedTextColor;
+  final Color borderColor;
+  final double borderRadius;
+  final List<dynamic> items;
+  final Function(dynamic) onItemSelected;
+  final bool isStatusFilter;
+
+  const FilterButtonsForWithUnderline({
+    Key? key,
+    required this.unSelectedTextColor,
+    required this.borderColor,
+    required this.borderRadius,
+    required this.items,
+    required this.onItemSelected,
+    required this.isStatusFilter,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final adminController = Provider.of<AdminProvider>(context);
+    final selectedCity = adminController.selectedCity;
+    final selectedIndex = adminController.selectedIndex;
+    var width = MediaQuery.of(context).size.width;
+
+    const Color blue3F9D = Color(0xFF3F9DFF);
+    const FontWeight wt400 = FontWeight.w400;
+
+    print('FilterButtonsForWithUnderline build, items: ${items.map((i) => i.toString()).toList()}');
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: items.map((item) {
+              final bool isSelected = isStatusFilter
+                  ? selectedIndex == items.indexOf(item)
+                  : selectedCity == item.name;
+
+              return GestureDetector(
+                onTap: () {
+                  print('Button tapped: ${item.toString()}, index=${items.indexOf(item)}, '
+                      'timestamp=${DateTime.now()}');
+                  // Only call onItemSelected, let it handle setSelectedIndex
+                  onItemSelected(item);
+                },
+                child: Column(
+                  children: [
+                    Container(
+                      height: 41,
+                      padding: EdgeInsets.symmetric(horizontal: width / 80),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(borderRadius),
+                        border: Border.all(
+                          color: borderColor,
+                          width: 1,
+                        ),
+                      ),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.name ?? item.toString(),
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: 15,
+                                  color: isSelected ? blue3F9D : unSelectedTextColor,
+                                  fontWeight: wt400,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      Container(
+                        height: 2,
+                        width: (item.name ?? item.toString()).length * 10.0,
+                        color: blue3F9D,
+                      ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}

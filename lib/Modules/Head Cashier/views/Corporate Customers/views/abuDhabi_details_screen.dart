@@ -26,7 +26,11 @@ Widget buildAbuDhabi(BuildContext context) {
               onTap: () {
                 provider.showCorporateCustomer2Screen();
               },
-              child:ListView.builder(
+              child: value.corporatesCustomerLoader?CircularProgressIndicator(color: Colors.blue,):value.filteredCorporateCustomerList.isEmpty?Center(
+                child: SizedBox(
+                    height:100,
+                    width:150,child: Center(child: Text("No data found..."))),
+              ):ListView.builder(
                 itemCount: value.filteredCorporateCustomerList.length,
                 shrinkWrap: true,
                 physics: ScrollPhysics(),
@@ -64,7 +68,7 @@ Widget buildAbuDhabi(BuildContext context) {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                item.buildingName,
+                                item.customerName,
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,

@@ -7,15 +7,22 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Widgets/custom_autocomplete_search.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../modalClass/Focrequest.dart';
+import '../../../modalClass/MissingAndExcessModel.dart';
 import '../focRequestsScreen.dart';
 
 class ApprovedFocRequestsScreen extends StatelessWidget {
-  ApprovedFocRequestsScreen({super.key});
+ final String addedRegion;
+ ApprovedFocRequestsScreen({
+   super.key,
+   required this.addedRegion,
+
+ });
   final List<String> customerType = [
     'Corparate Customer',
     'Residence Customer',
@@ -24,46 +31,205 @@ class ApprovedFocRequestsScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
     return Container(
       child: ListView(
         children: [
           sizedBoxHT8,
           Consumer<SalesManagerMainProvider>(
-            builder: (context, provider, child) {
-              return CustomAutocomplete(
-                showTitle: false,
-                height: 50,
-                title: "",
-                hintText: "Select Routes",
-                options: provider.routeNumberChange,
-                onSelected: (String selection) {
-                  FocusScope.of(context).unfocus();
-                  provider.setSelectedRoutes(selection);
-                },
-                borderRadius: 14,
-              );
-            },
+              builder: (context32,salesManagerPro,child) {
+                return PopupMenuButton<RoutesForSalesManagerModel>(
+                  position: PopupMenuPosition.under,
+                  color: Colors.white,
+                  child: Container(
+                    width: width,
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.white),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child:  Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontFamily: "Poppins",
+                            color: Colors.black,
+                          ),
+                        ),
+                        const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                      ],
+                    ),
+                  ),
+                  onSelected: (RoutesForSalesManagerModel newValue) {
+                    salesManagerPro.selectRouteNumber(newValue.routeName);
+
+
+
+                  },
+                  itemBuilder: (BuildContext context58) {
+                    return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+                      return PopupMenuItem<RoutesForSalesManagerModel>(
+                        value: value,
+                        child: Text(
+                          value.routeName,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontFamily: "Poppins",
+                            color: Colors.black,
+                          ),
+                        ),
+                      );
+                    }).toList();
+                  },
+                );
+              }
           ),
+          const SizedBox(height: 5,),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal:15),
+            child: Row(
+              children: [
+                Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                    builder: (context32,salesManagerPro,smPro,child) {
+                      return Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: (){
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate:DateTime.now() ,
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                if(salesManagerPro.selectedRoute!=''){
+                                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                  salesManagerPro.setSalesReportFromDate(selectedDate);
+
+
+
+                                  salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
+
+
+                                }else{
+                                  showSnackbar(context,"Please select route");
+                                }
+                              },
+                            );
+                          },
+                          child: Container(
+                            height:height/17.5,
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color:whiteFFFF,
+                            ),
+
+                            child:Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(text:salesManagerPro.salesReportFromDate.isNotEmpty?salesManagerPro.salesReportFromDate:"From Date", fontSize: font13),
+                                const SizedBox(width: 7,),
+                                const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                              ],
+                            ),
+
+                          ),
+                        ),
+                      );
+                    }
+                ),
+                sizedBoxWT15,
+                Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                    builder: (context32,salesManagerPro,smPro,child) {
+                      return Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: (){
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate:DateTime.now() ,
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                if(salesManagerPro.salesReportFromDateTime!=null){
+                                  if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    salesManagerPro.setSalesReportToDate(selectedDate);
+
+                                    salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',salesManagerPro.salesReportFromDateTime!,endDate);
+
+
+                                  }else{
+                                    showSnackbar(context,"Please select a To Date that is after the From Date");
+                                  }
+                                }else{
+                                  showSnackbar(context,"Please select from Date");
+                                }
+                              },
+                            );
+                          },
+                          child: Container(
+
+                            height:height/17.5,
+
+                            // width: width/2.2,
+                            // margin: const EdgeInsets.symmetric(horizontal: 15),
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color:whiteFFFF,
+                            ),
+                            child:Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(text:salesManagerPro.salesReportToDate.isNotEmpty?salesManagerPro.salesReportToDate:"To Date", fontSize: font13),
+                                const SizedBox(width: 7,),
+                                const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 5,),
 
           Consumer<SalesManagerMainProvider>(
             builder: (context, val, child) {
-              print("gggggggggggg");
-              return DatePickerButtons(
-                  onFilterApplied: (_) {
-                    val.filterData(); // This updates provider.filteredData
-                  }
 
-              );
+              List<FOCCombinedModel> customerType = val.combinedList;
+              // Use originalList instead of filteredData/ Use filtered data if available, else original list
+
+              if (customerType.isNotEmpty) {
+                return ListView.separated(
+
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: customerType.length,
+                  itemBuilder: (context, index) =>FOCRequestedApproveDetailCard(
+                      showRedGreenIcon: false,
+                      customerType: customerType[index]),
+                  separatorBuilder: (context, index) => sizedBoxHT10,
+                );
+              } else {
+                return Center(child: Text("No records found"));
+              }
             },
-          ),
-          ListView.separated(
-              physics: NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              itemBuilder: (context, index) => FOCRequestedApproveDetailCard(
-                  showRedGreenIcon: false, customerType: customerType[index]),
-              separatorBuilder: (context, index) => sizedBoxHT10,
-              itemCount: customerType.length)
-        ],
+          ),        ],
       ),
     );
   }
@@ -71,8 +237,11 @@ class ApprovedFocRequestsScreen extends StatelessWidget {
 
 class FOCRequestedApproveDetailCard extends StatelessWidget {
   const FOCRequestedApproveDetailCard(
-      {super.key, required this.customerType, required this.showRedGreenIcon});
-  final String customerType;
+      {super.key,
+        required this.customerType,
+        required this.showRedGreenIcon,
+       });
+  final FOCCombinedModel customerType;
   final bool showRedGreenIcon;
 
   @override
@@ -97,7 +266,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
             fontweight: wt400,
           ),
           Text_Widget(
-            text: 'Remarks',
+            text: customerType.remarks.toString(),
             fontSize: 13,
             fontweight: wt400,
             color: redF0303,
@@ -151,7 +320,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: customerType,
+                        text: customerType.customerCategory.toString(),
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -160,7 +329,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: '12/12/2024',
+                text: customerType.requestDate?.toString() ?? "No date",
                 fontSize: 13,
                 fontweight: wt400,
               )
@@ -180,7 +349,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: 'Demo Building Name',
+                      text: customerType.buildingName.toString(),
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -191,7 +360,18 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
             ],
           ),
           CustomerCardWidgetForSalesManager(
-            showContactButtons: true,roomNumber: customerType,
+            showContactButtons: true,
+            roomNumber: customerType.roomNumber.toString(),
+            customereName: customerType.customerName.toString(),
+            customerPhone: customerType.customerPhone.toString(),
+            customerId: customerType.customerId.toString(),
+            bottlecount: customerType.numberOfBottles.toString(),
+            building: customerType.buildingNumber.toString(),
+            floor: customerType.floorNumber.toString(),
+            price: customerType.price.toString(),
+            customerlat: customerType.customerLat.toString(),
+            customerlong: customerType.customerLong.toString(),
+            routenumber:  customerType.routeNumber.toString(),
           ),
           sizedBoxHT8,
           Row(
@@ -204,7 +384,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
                 color: grey5454,
               ),
               Text_Widget(
-                text: '1',
+                text: customerType.numberOfBottles.toString(),
                 fontSize: font13,
                 fontweight: wt600,
                 color: Colors.black,

@@ -11,6 +11,13 @@ class Customer {
   final String? roomNumber;
   final String? location;
   final String? region;
+  final String? customer_category;
+  final String? customer_status;
+  final String? route_number;
+  final String? weekly_consumption;
+  final String? custWhatsppNumber;
+  final String? deliveryDay;
+  final String? building_numbert;
 
   Customer({
     required this.id,
@@ -25,6 +32,13 @@ class Customer {
     this.roomNumber,
     this.location,
     this.region,
+    this.customer_category,
+    this.customer_status,
+    this.route_number,
+    this.weekly_consumption,
+    this.custWhatsppNumber,
+    this.deliveryDay,
+    this.building_numbert,
   });
 
   factory Customer.fromMap(Map<String, dynamic> map) {
@@ -41,6 +55,13 @@ class Customer {
       roomNumber: map['ROOM_NUMBER'],
       location: map['LOCATION'],
       region: map['REGION'],
+      customer_category: map['CUSTOMER_CATEGORY'],
+      customer_status: map['CUSTOMER_STATUS'],
+      route_number: map['ROUTE_NUMBER'],
+      weekly_consumption: map['WEEKLY_CONSUMPTION'],
+      custWhatsppNumber: map['CUSTOMER_WHATSAP'],
+      deliveryDay: map['DELIVERY_DAY'],
+      building_numbert: map['BUILDING_NUMBER'],
     );
   }
 
@@ -58,6 +79,14 @@ class Customer {
       'ROOM_NUMBER': roomNumber,
       'LOCATION': location,
       'REGION': region,
+      'CUSTOMER_CATEGORY': customer_category,
+      "CUSTOMER_STATUS":customer_status,
+      "ROUTE_NUMBER":route_number,
+      "WEEKLY_CONSUMPTION":weekly_consumption,
+      "CUSTOMER_WHATSAP":custWhatsppNumber,
+      "DELIVERY_DAY":deliveryDay,
+      "BUILDING_NUMBER": building_numbert,
+
     };
   }
 }

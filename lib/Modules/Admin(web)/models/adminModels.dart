@@ -75,6 +75,7 @@ class StaffDetailsClass {
   List<String> staffRoute;
   List<String> staffRouteId;
   String activeCustomer;
+  String vacationCustomer;
   String addedDate;
   bool isDeactivated = false;
 
@@ -99,6 +100,7 @@ class StaffDetailsClass {
       this.staffRoute,
       this.staffRouteId,
       this.activeCustomer,
+      this.vacationCustomer,
       this.addedDate,
       {this.isDeactivated = false});
 }

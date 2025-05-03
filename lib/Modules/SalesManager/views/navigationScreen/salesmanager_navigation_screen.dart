@@ -95,25 +95,30 @@ class SalesManagerNavBarScreen extends StatelessWidget {
               child: BottomNavigationBar(
                 currentIndex: value1.selectedIndexSalesManager,
                 onTap: (index) {
-                  if (index == 0) {
-
-                    // value1.fetchTodayOverView("R1739871714485000",firstDate,endDate);
-                    sale.fetchEnquiries(salesmanRegion);
-                    sale.fetchFOCData(salesmanRegion);
-
-                  } else if (index == 1) {
-                   //
-                  } else if (index == 2) {
-                    sale.getAllStaffActive(salesmanRegion, "Sales Executive");
-                  } else if (index == 3) {
-                     sale.getActiveAndVacationCount();
-                    sale.getAllStaffActive(salesmanRegion,"Salesman");
-                  } else if (index == 4) {
-                    //
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  switch (index) {
+                    case 0:
+                      sale.fetchEnquiries(salesmanRegion);
+                      sale.fetchFOCData(salesmanRegion);
+                      break;
+                    case 1:
+                      break;
+                    case 2:
+                      sale.getAllStaffActive(salesmanRegion, "Sales Executive");
+                      break;
+                    case 3:
+                      sale.getActiveAndVacationCount();
+                      sale.getAllStaffActive(salesmanRegion, "Salesman");
+                      break;
+                    case 4:
+                      break;
                   }
 
                   value1.onItemTapped(index);
                 },
+
                 backgroundColor: whiteFFFF,
                 selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
                 unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),

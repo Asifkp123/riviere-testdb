@@ -122,6 +122,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ],
                       ),
                       child: TextField(
+                        controller: sidebarProvider.selectedIndex == 5?value22.searchCorporateCustomerCT:TextEditingController(),
                         decoration: const InputDecoration(
                           hintText: 'Search...',
                           prefixIcon: Icon(Icons.search),
@@ -148,6 +149,18 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                         ),
                         onChanged:(value) {
+                          print("heloooooo");
+                          print(sidebarProvider.showCorporateRequestsScreen);
+                          print(sidebarProvider.selectedIndex);
+                          if (sidebarProvider.selectedIndex == 5) {
+                            if (sidebarProvider.showCorporateRequestsScreen == true) {
+                              print("Calling searchCorporateCustomerRequests");
+                              value22.searchCorporateCustomerRequests(value);
+                            } else {
+                              print("Calling searchCorporateCustomer");
+                              value22.searchCorporateCustomer(value);
+                            }
+                          }
                           value22.searchHeadCashier(value,executeSearch: true);
                         } ,
                       ),
@@ -170,6 +183,18 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               );
                               if (pickedDate != null) {
                                 dateProvider.updateDate(pickedDate);
+                                if (sidebarProvider.selectedIndex == 5) {
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                    print("Calling searchCorporateCustomerRequests");
+
+                                    value22.fetchCorporateCustomersDateWiseRequests(pickedDate,pickedDate);
+                                  } else {
+                                    print("Calling searchCorporateCustomer");
+                                    value22.fetchCorporateCustomer(pickedDate,pickedDate);
+                                  }
+                                }
+
+
                               }
                             },
                             child: Container(
@@ -224,7 +249,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         : Row(
                             children: [
                               InkWell(
-                                onTap: () {},
+                                onTap: () {
+                                  if (sidebarProvider.selectedIndex == 5) {
+                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                      print("Calling searchCorporateCustomerRequests");
+
+                                      value22.downloadCorporateCustomerRequestPDF();
+                                    } else {
+                                      print("Calling searchCorporateCustomer");
+                                      value22.downloadCorporateCustomerPDF();
+                                    }
+                                  }
+
+
+                                },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
                                   width: 44,
@@ -249,7 +287,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: () {},
+                                onTap: () {
+                                  if (sidebarProvider.selectedIndex == 5) {
+                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                      print("Calling searchCorporateCustomerRequests");
+
+                                      value22.downloadCorporateCustomerRequestExcel();
+                                    } else {
+                                      print("Calling searchCorporateCustomer");
+                                      value22.downloadCorporateCustomerExcel();
+                                    }
+                                  }
+
+
+                                },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
                                   width: 44,

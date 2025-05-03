@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../models/searchRoute_Model.dart';
@@ -490,6 +491,7 @@ class CashierProvider with ChangeNotifier {
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DESIGNATION", isEqualTo: "Salesman")
+          //.where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
           .get();
 
       Map<String, Map<String, dynamic>> uniqueSalesmen = {};
@@ -551,15 +553,25 @@ class CashierProvider with ChangeNotifier {
   Future<void> calculateSalesmanCredit(
       String salesmanId, String regionId) async {
     try {
+      // Get today's start and end timestamp
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay =
+          startOfDay.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+
       final querySnapshot = await db
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where('ADDED_BY_ID', isEqualTo: salesmanId)
+          //.where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       double totalCredit = 0.0;
       for (var doc in querySnapshot.docs) {
-        totalCredit = (doc['GRAND_TOTAL'] ?? 0.0);
+        // Sum up all grand totals
+        totalCredit += (doc['GRAND_TOTAL'] ?? 0.0);
       }
 
       selectedSalesmanCredit = totalCredit;
@@ -598,14 +610,41 @@ class CashierProvider with ChangeNotifier {
           .doc(settlement.id)
           .set(settlement.toJson());
 
+      // Update credit settlement status in bills
+      await updateCreditSettlementStatus(
+        prefs.getString('regionId') ?? '',
+        selectedSalesmanId,
+      );
+
       // Clear controllers after successful addition
       recivedAmountController.clear();
       selectedSalesmanId = '';
       selectedSalesmanCredit = 0.0;
       pendingAmount = 0.0;
+
       notifyListeners();
     } catch (e) {
       print('Error adding credit settlement: $e');
+    }
+  }
+
+  Future<void> updateCreditSettlementStatus(
+      String regionId, String salesmanId) async {
+    try {
+      final querySnapshot = await db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_BY_ID', isEqualTo: salesmanId)
+          .where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
+          .get();
+
+      final batch = db.batch();
+      for (var doc in querySnapshot.docs) {
+        batch.update(doc.reference, {'CREDIT_SETTLEMENT_STATUS': 'Completed'});
+      }
+      await batch.commit();
+    } catch (e) {
+      print('Error updating credit settlement status: $e');
     }
   }
 
@@ -791,13 +830,13 @@ class CashierProvider with ChangeNotifier {
     ));
 
     final bytes = await pdf.save();
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute(
-          "download", "credit_settlements_${DateTime.now().toString()}.pdf")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //       "download", "credit_settlements_${DateTime.now().toString()}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
   Future<void> downloadFilteredSettlementsAsExcel() async {
@@ -907,24 +946,79 @@ class CashierProvider with ChangeNotifier {
 
     try {
       // Save and download
-      final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-          ..style.display = 'none';
-
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // final bytes = excel.save();
+      // if (bytes != null) {
+      //   final blob = html.Blob([
+      //     bytes
+      //   ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error saving excel file: $e');
     }
   }
+
+
+  final CollectionReference settlementReports =
+  FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  Future<void> addSettlementReport(SearchRouteAndSEModel item) async {
+    try {
+      // Get the current date and time
+      DateTime now = DateTime.now();
+      String currentDate = DateFormat('dd/MM/yyyy').format(now); // Format: 03/05/2025
+      String currentTime = DateFormat('hh:mm a').format(now); // Format: e.g., 10:30 AM
+
+      // Access SharedPreferences to get cashier details
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String cashierName = prefs.getString('userName') ?? "Unknown";
+      String cashierId = prefs.getString('userId') ?? "Unknown";
+      String cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      String millisEpoch = now.millisecondsSinceEpoch.toString(); // e.g., "1714737600000"
+      // Create a map with the model's data using fully capitalized field names
+      Map<String, dynamic> reportData = {
+        'DOC_ID': item.docId,
+        'ADDED_DATE': DateTime.now(),
+        'CREDIT_LIMIT': item.creditLimit,
+        'ROUTE_NUMBER': item.routeNumber,
+        'REGION': item.region,
+        'REGION_ID': item.regionId,
+        'SEARCH_TYPE': item.searchType,
+        'DATE': currentDate,
+        'ADDED_TIME': currentTime,
+        'CASHIER': cashierName, // Use userName from SharedPreferences
+        'CASHIER_ID': cashierId, // Use userId from SharedPreferences
+        'CASHIER_PHONE': cashierPhone, // Use phoneNumber from SharedPreferences
+        'SALESMAN': item.staffName, // Still using staffName from the model
+        'PENALTY': 170.0,
+        'COMPANY_ADJUSTMENT': 170.0,
+        'CASH_RECEIVED': 170.0,
+        'CREDIT': 170.0,
+        'SALES_BY_CREDIT': 170.0,
+        'SALES_BY_OFFLINE_COUPON': 170.0,
+        'SALES_BY_ONLINE_COUPON': 170.0,
+        'SALES_BY_CASH': 170.0,
+        'SALES_BY_CARD': 170.0,
+      };
+
+      // Add the data to Firestore
+      settlementReports.doc(millisEpoch).set(reportData);
+      // print("Settlement report added successfully!");
+    } catch (e) {
+      print("Error adding settlement report: $e");
+    }
+  }
+
+
+
+
+
 }

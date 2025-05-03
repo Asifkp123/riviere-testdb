@@ -8,6 +8,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Salesman
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
@@ -15,38 +16,65 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
-  return Consumer<SalesManagerMainProvider>(
-    builder: (context1,sales,child) {
+  return Consumer2<SalesManagerMainProvider,SalesmanProvider_SalesManager>(
+    builder: (context1,sales,salesmanBySmPro,child) {
       return Column(
         children: [
           ListView.builder(
             shrinkWrap: true,
             itemCount: sales.salesMenList.length,
             physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) {
+            itemBuilder: (context68, index) {
               final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
               final item = sales.salesMenList[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
-                  onTap: () {
-                    managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), "routeNumber",staffId:item.staffId);
-                    // print(item.staffId+"11111111111111111111111");
-                    callNext(SalesmanDetailsWithThreeTab(
-                      staffName: item.staffName,
-                      staffImage: item.staffImage,
-                      staffPhoneNumber: item.staffPhoneNumber,
-                      staffRoutes: item.staffRoute.join(", "),
-                      staffEID: item.staffEmiratesId,
-                      staffEMPID: item.staffEmployeeId,
-                      staffId: item.staffId,
-                      status: item.staffId,
-                      staffLatitude:item.stafflatitude,
-                      staffLongitude:item.stafflongitude,
-                      addedById: addedById,
-                      addedByPhone: addedByPhone,
-                      addedByName: addedByName,addedRegion: addedRegion,
-                    ), context);
+                  onTap: () async {
+                    DateTime now = DateTime.now();
+                    DateTime start = DateTime(now.year, now.month, now.day);
+                    DateTime end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                    showDialog(
+                      // barrierColor: Colors.transparent,/
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => const Center(child: CircularProgressIndicator(color: blue0DED,)),
+                    );
+
+                    try {
+                      await Future.wait([
+                        salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), "routeNumber", staffId: item.staffId),
+                      ]);
+
+                      Navigator.of(context).pop(); // Close the loading dialog
+
+                      callNext(
+                        SalesmanDetailsWithThreeTab(
+                          staffName: item.staffName,
+                          staffImage: item.staffImage,
+                          staffPhoneNumber: item.staffPhoneNumber,
+                          staffRoutes: item.staffRoute.join(", "),
+                          staffEID: item.staffEmiratesId,
+                          staffEMPID: item.staffEmployeeId,
+                          staffId: item.staffId,
+                          status: item.staffId,
+                          staffLatitude: item.stafflatitude,
+                          staffLongitude: item.stafflongitude,
+                          addedById: addedById,
+                          addedByPhone: addedByPhone,
+                          addedByName: addedByName,
+                          addedRegion: addedRegion,
+                        ),
+                        context,
+                      );
+                    } catch (e) {
+                      Navigator.of(context).pop(); // Ensure dialog is closed
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error loading data: $e')),
+                      );
+                    }
                   },
                   child:
                   Container(
