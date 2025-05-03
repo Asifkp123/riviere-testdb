@@ -34,7 +34,7 @@ import 'Customers/Customers_salesexecutive.dart';
 import 'customerDetailScreenForSalesExective.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
 
-class SaleExecutiveScreenInfo extends StatelessWidget {
+class SaleExecutiveScreenInfo extends StatefulWidget {
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
@@ -62,6 +62,14 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
    required this.staffRegionId,
    });
 
+  @override
+  State<SaleExecutiveScreenInfo> createState() => _SaleExecutiveScreenInfoState();
+}
+
+class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
+  DateTime selectedDate = DateTime.now(); // Define this in your State class
+  DateTime currentMonth =  DateTime.now();
+  final ScrollController scrollController = ScrollController();
   @override
   Widget build(BuildContext context) {
 
@@ -117,14 +125,14 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                     width: width / 5,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(17),
-                                      image: staffImage != null && staffImage.isNotEmpty
+                                      image: widget.staffImage != null && widget.staffImage.isNotEmpty
                                           ? DecorationImage(
-                                        image: NetworkImage(staffImage),
+                                        image: NetworkImage(widget.staffImage),
                                         fit: BoxFit.cover,
                                       )
                                           : null,
                                     ),
-                                    child: (staffImage == null || staffImage.isEmpty)
+                                    child: (widget.staffImage == null || widget.staffImage.isEmpty)
                                         ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
                                         : null,
                                   ),
@@ -135,7 +143,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
-                                          text: staffName,
+                                          text: widget.staffName,
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
                                           color: black1111,
@@ -152,7 +160,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                                 ),
                                               ),
                                               TextSpan(
-                                                text: staffEMPID,
+                                                text: widget.staffEMPID,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 12,
                                                   color: blue008E,
@@ -163,7 +171,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                           ),
                                         ),
                                         Text_Widget(
-                                          text: staffPhoneNumber,
+                                          text: widget.staffPhoneNumber,
                                           fontSize: 10,
                                           fontweight: FontWeight.w400,
                                           color: grey5454,
@@ -180,7 +188,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                                 ),
                                               ),
                                               TextSpan(
-                                                text: staffEID,
+                                                text: widget.staffEID,
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 10,
                                                   color: grey5454,
@@ -208,8 +216,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                           InkWell(
                                             onTap: () {
                                               print('map Button clicked');
-                                              final double latitude = double.tryParse(staffLatitude.toString()) ?? 0.0;
-                                              final double longitude = double.tryParse(staffLongitude.toString()) ?? 0.0;
+                                              final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
+                                              final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
 
                                               launchMaps(latitude, longitude);
                                             },
@@ -221,7 +229,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                           SizedBox(width: 10,),
                                           InkWell(
                                             onTap: () {
-                                              whatsappLaunch(number:staffPhoneNumber, message: '');
+                                              whatsappLaunch(number:widget.staffPhoneNumber, message: '');
                                             },
                                             child: Image.asset(
                                               'assets/whatsAppButton.png',
@@ -231,7 +239,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                           SizedBox(width: 10,),
                                           InkWell(
                                             onTap: () {
-                                              launchUrl(Uri.parse("tel://${staffPhoneNumber}"));
+                                              launchUrl(Uri.parse("tel://${widget.staffPhoneNumber}"));
                                             },
                                             child: Image.asset(
                                               'assets/callButton.png',
@@ -248,7 +256,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  staffRoutes.length > 1
+                                  widget.staffRoutes.length > 1
                                       ? Container(
                                           padding: const EdgeInsets.only(
                                               top: 1, left: 6, right: 6, bottom: 1),
@@ -272,7 +280,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                                 scrollDirection: Axis.horizontal,
                                                 child: Row(
                                                   children: [
-                                                    ...staffRoutes.split(",").map((route) {
+                                                    ...widget.staffRoutes.split(",").map((route) {
                                                       return Padding(
                                                         padding: const EdgeInsets.only(
                                                             left: 5),
@@ -334,7 +342,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                                 ),
                                                 child: Center(
                                                   child: Text_Widget(
-                                                    text: staffRoutes,
+                                                    text: widget.staffRoutes,
                                                     fontSize: 12,
                                                     fontweight: FontWeight.w400,
                                                     color: Colors.black,
@@ -351,24 +359,66 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT10,
-                        value1.selectedCategory == "Enquiries"
-                            ? Container(
-                                padding:
-                                    EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey.withOpacity(0.1),
-                                      spreadRadius: 0,
-                                      blurRadius: 2,
-                                      offset: const Offset(0, 0),
+                        value1.selectedCategory != "Sales"
+                            ?  Consumer< SalesManagerMainProvider>(
+                            builder: (context,  managerPro, _) {
+                                return Container(
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: grey.withOpacity(0.1),
+                                          spreadRadius: 0,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 0),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                child: HorizontalCalendar(staffRegionId: '',),
-                              )
+                                    child:  buildHorizontalCalendar(
+                                      context: context,
+                                      staffRegion: widget.staffRegion,
+                                      selectedDate: selectedDate,
+                                      currentMonth: currentMonth,
+                                      scrollController: scrollController,
+                                      onMonthChanged: (DateTime newMonth) {
+                                        setState(() {
+                                          currentMonth = newMonth;
+                                          // selectedDate = DateTime(newMonth.year, newMonth.month, 1);
+                                        });
+                                        // managerPro.filterEnquiriesByDate(selectedDate);
+                                      },
+                                      onDateSelected: (DateTime date) {
+                                        setState(() {
+                                          selectedDate = date;
+                                        });
+                                        managerPro.filterSalesExecutiveByDate(date);
+                                        final currentCategory = value1.selectedCategory;
+
+                                        if (currentCategory == "Enquiries") {
+                                          managerPro.getSalesExecutiveEnquiry(
+                                            widget.staffId,
+                                            "SAVED",
+                                            widget.staffRegion,
+                                            filterByDate: true,
+                                            filterDate: date,
+                                          );
+                                        } else if (currentCategory == "Follow-Up") {
+                                          managerPro.getSalesExecutiveEnquiry(
+                                            widget.staffId,
+                                            "FOLLOW_UP",
+                                            widget.staffRegion,
+                                            filterByDate: true,
+                                            filterDate: date,
+                                          );
+                                        }
+                                      },
+                                    )
+                                  );
+                              }
+                            )
                             : SizedBox.shrink(),
                         sizedBoxHT10,
                         Container(
@@ -389,7 +439,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (_) => Customers_salesexecutive(addedByName: staffName,region: staffRegion,))),
+                                        builder: (_) => Customers_salesexecutive(addedByName: widget.staffName,region: widget.staffRegion,))),
                               ),
                               Consumer<SaleReportScreenProvider>(
                                   builder: (context12,salesReportPro,child) {
@@ -403,9 +453,9 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                       salesReportPro.setSalesDashboardDateDefault();
-                                      salesReportPro.fetchDashboardReportForSalesman(staffId,firstDate,endDate);
+                                      salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
                                       salesReportPro.selectCategory('Dashboard');
-                                      callNext(SalesReportScreen(userId: staffId, route: staffRoutes, fromWhere: 'SALES_MANAGER',), context);
+                                      callNext(SalesReportScreen(userId: widget.staffId, route: widget.staffRoutes, fromWhere: 'SALES_MANAGER',), context);
                                     },
                                     // () => Navigator.push(
                                     //     context,
@@ -426,8 +476,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       MaterialPageRoute(
                                           builder: (_) =>
                                               StockTransferexecutive_SalesManager(
-                                                addedByName: '',addedById: staffId,
-                                                addedByPhone: '',userRoute: '',regionId: staffRegionId,
+                                                addedByName: '',addedById: widget.staffId,
+                                                addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,
                                               )));
                                 }
                               ),
@@ -438,8 +488,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 context,
                                 () => Navigator.push(context,
                                     MaterialPageRoute(builder: (_) => VehicleStatus(
-                                      addedByName: '',addedById: staffId,
-                                      addedByPhone: '',userRoute: '',regionId: staffRegionId,isExecutive: true,
+                                      addedByName: '',addedById: widget.staffId,
+                                      addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,isExecutive: true,
                                     )
                                     )),
                               ),
@@ -448,11 +498,14 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                         ),
                         sizedBoxHT12,
                         CustomTabbarForSalesExecutiveEnquiries(
-                          onCategorySelected: value1.onCategorySelected,
+                          onCategorySelected: (category) {
+                            value1.onCategorySelected(category);
+                          },
+
                           EnquiriesCount:sale.enquiriesCount,
-                          followUpCount: 4,
+                          followUpCount: sale.followUpCount,
                           SalesCount: sale.salesCount,
-                         staffId: staffId,staffRegion: staffRegion,
+                         staffId: widget.staffId,staffRegion: widget.staffRegion,
                         ),
                         sizedBoxHT10,
                         Consumer<SalesManagerMainProvider>(
@@ -476,14 +529,14 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                     },
                                   ),
                                 ),
-                                sizedBoxWT5,
-                                Expanded(
-                                  child: CalenderBox_Widget(
-                                    staffId: staffId,
-                                    currentTab: currentTab,
-                                    staffregion: staffRegion,
-                                  ),
-                                )
+                                // sizedBoxWT5,
+                                // Expanded(
+                                //   child: CalenderBox_Widget(
+                                //     staffId: widget.staffId,
+                                //     currentTab: currentTab,
+                                //     staffregion: widget.staffRegion,
+                                //   ),
+                                // )
                               ],
                             );
                           },
@@ -624,11 +677,11 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) => PhoneOrdersScreen(
-                                            route: staffRegion,
-                                            userId: staffId,
-                                            userName: staffName,
+                                            route: widget.staffRegion,
+                                            userId: widget.staffId,
+                                            userName: widget.staffName,
                                             userDesignation: '',
-                                            userPhone: staffPhoneNumber,from: '',whereFrom: 'info',
+                                            userPhone: widget.staffPhoneNumber,from: '',whereFrom: 'info',
                                           ),
                                         ),
                                       );
@@ -660,7 +713,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                     top: -6,
                                     right: 0,
                                     child: FutureBuilder<int>(
-                                      future: admin.getPhoneOrdersCount(staffId),
+                                      future: admin.getPhoneOrdersCount(widget.staffId),
                                       builder: (context, snapshot) {
                                         if (snapshot.connectionState == ConnectionState.waiting) {
                                           return SizedBox(); // or CircularProgressIndicator()
@@ -691,7 +744,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT12,
-                        getContentForSelectedCategory(value1.selectedCategory),
+                        getContentForSelectedCategory(value1.selectedCategory,context),
                       ],
                     ),
                   ),
@@ -741,8 +794,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
       ],
     );
   }
-
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "Enquiries":
         return EnquiriesTabView();
@@ -755,11 +807,39 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
     }
   }
 
+  // Widget getContentForSelectedCategory(String category) {
+  //
+  //
+  //   // WidgetsBinding.instance.addPostFrameCallback((_) {
+  //   //   provider.getSalesExecutiveEnquiry(
+  //   //     widget.staffId,
+  //   //     category == "Enquiries"
+  //   //         ? 'SAVED'
+  //   //         : category == "Sales"
+  //   //         ? 'SALE'
+  //   //         : 'FOLLOW_UP',
+  //   //     widget.staffRegion,
+  //   //     filterByDate: isDateFilterActive,
+  //   //     filterDate: selectedDate,
+  //   //   );
+  //   // });
+  //
+  //   switch (category) {
+  //     case "Enquiries":
+  //       return EnquiriesTabView();
+  //     case "Sales":
+  //       return SalesTabView();
+  //     case "Follow-Up":
+  //       return FollowUpTabView();
+  //     default:
+  //       return EnquiriesTabView();
+  //   }
+  // }
+
+
   Widget EnquiriesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-        DateTime selectedDate = saleExe.selectedDateAsDateTime;
-
 
         final filteredEnquiries = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
           return enquiry.enquiryDate != null &&
@@ -1080,9 +1160,6 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
     );
 
   }
-
-
-
 }
 class CalenderBox_Widget extends StatelessWidget {
   final Color? iconColor;

@@ -27,17 +27,6 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
     @override
     Widget build(BuildContext context) {
 
-      Future.microtask(() {
-        final provider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-
-        provider.updateSelectDateExtra(DateTime.now(), route,staffId: staffId);
-        provider.fetchServiceAgreementsForSalesMan(
-            DateTime.now(),
-            route,
-            agreementType: provider.selectedServiceCategory.toUpperCase(),staffId: staffId
-        );
-      });
-
 
     return Scaffold(
       backgroundColor: whiteF4F4,

@@ -295,6 +295,31 @@ class CustomerModel {
     );
   }
 }
+class FollowupHistoryModel {
+  final String remarks;
+  final DateTime addedDate;
+  final int addedDateMilli;
+  final DateTime date;
+  final int dateMilli;
+
+  FollowupHistoryModel({
+    required this.remarks,
+    required this.addedDate,
+    required this.addedDateMilli,
+    required this.date,
+    required this.dateMilli,
+  });
+
+  factory FollowupHistoryModel.fromJson(Map<String, dynamic> json) {
+    return FollowupHistoryModel(
+      remarks: json['REMARKS'] ?? '',
+      addedDate: (json['ADDED_DATE'] as Timestamp).toDate(),
+      addedDateMilli: json['ADDED_DATE_MILLI'] ?? 0,
+      date: (json['DATE'] as Timestamp).toDate(),
+      dateMilli: json['DATE_MILLI'] ?? 0,
+    );
+  }
+}
 
 
 class FloorModel {

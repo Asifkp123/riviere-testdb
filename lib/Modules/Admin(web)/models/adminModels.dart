@@ -367,6 +367,31 @@ class CustomerDetails {
     required this.addedAdminType,
   });
 }
+class DriverAssignmentDetails {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String routeNumber;
+  final String region;
+  final String regionId;
+  final String buildingId;
+  final String buildingName;
+  final String addedDate;
+  final int addedDateMilli;
+
+  DriverAssignmentDetails({
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.routeNumber,
+    required this.region,
+    required this.regionId,
+    required this.buildingId,
+    required this.buildingName,
+    required this.addedDate,
+    required this.addedDateMilli,
+  });
+}
 
 // class ProductClassss {
 //   final String productId;
