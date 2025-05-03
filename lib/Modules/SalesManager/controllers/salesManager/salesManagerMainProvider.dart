@@ -6450,7 +6450,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     'Route 523'
   ];
 
-  // List of available days
+
   final List<String> days = [
     'Monday',
     'Tuesday',
@@ -6461,7 +6461,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   ];
   bool _isRouteTab = true;
   String _selectedRouteForChange = 'Route 108';
-  String _selectedDay = 'select day';
+  String _selectedDay = 'Select Day';
 
   String get selectedRouteForChange => _selectedRouteForChange;
   String get selectedDay => _selectedDay;
@@ -6489,7 +6489,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     _forChangeRoute = newRoute;
     notifyListeners();
   }
-// Add this function to your SalesManagerMainProvider class
+
 
   Future<void> updateRouteOrDay({
     required String buildingId,

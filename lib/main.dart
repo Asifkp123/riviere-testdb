@@ -443,19 +443,18 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            // home: SplashScreenForSalesManager(),
+            //home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
-            // home: SplashScreenForCashier(),
+            home: SplashScreenForCashier(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),
-             home: LoginScreenForHC(),
-            // home: HomeScreenForHeadCashier(),
+            //  home: LoginScreenForHC(),
           );
         });
   }
