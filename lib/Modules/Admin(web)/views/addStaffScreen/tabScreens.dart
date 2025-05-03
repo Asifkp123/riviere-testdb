@@ -376,6 +376,28 @@ class EmployeeDetailScreen extends StatelessWidget {
                                             ),
                                           ),
                                           sizedBoxHT20,
+                                          InkWell(
+                                            onTap: (){
+                                              showVacationDialog(context,staff.staffId);
+                                            },
+                                            child: Container(
+                                              height: 36,
+                                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: blue8ED0,
+                                              ),
+                                              child: Center(
+                                                child: Text_Widget(
+                                                  text: "Mark Vacation",
+                                                  fontSize: 12,
+                                                  fontweight: FontWeight.w500,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+
                                         ],
                                       ),
                                     ],
@@ -519,3 +541,136 @@ class EmployeeDetailScreen extends StatelessWidget {
     });
   }
 }
+void showVacationDialog(BuildContext context, String staffId) {
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? fromDate;
+  DateTime? toDate;
+
+  final provider = Provider.of<AdminProvider>(context, listen: false); // Replace with your provider name
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        contentPadding: const EdgeInsets.all(16),
+        content: StatefulBuilder( // So we can update UI inside the dialog
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  "Mark Vacation",
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+
+                // From Date
+                TextField(
+                  controller: fromDateController,
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    labelText: 'From Date',
+                    hintText: 'Select From Date',
+                    suffixIcon: const Icon(Icons.calendar_today),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onTap: () async {
+                    DateTime? picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        fromDate = picked;
+                        fromDateController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                // To Date
+                TextField(
+                  controller: toDateController,
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    labelText: 'To Date',
+                    hintText: 'Select To Date',
+                    suffixIcon: const Icon(Icons.calendar_today),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onTap: () async {
+                    DateTime? picked = await showDatePicker(
+                      context: context,
+                      initialDate: fromDate ?? DateTime.now(),
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        toDate = picked;
+                        toDateController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // Buttons
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        side: const BorderSide(color: Color(0xFF2C3F91)),
+                      ),
+                      child: const Text("Cancel", style: TextStyle(color: Color(0xFF2C3F91))),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        if (fromDate != null && toDate != null) {
+                          provider.setVacationFromDate(fromDate!);
+                          provider.setVacationToDate(toDate!);
+                          bool success = await provider.markStaffVacation(staffId, context: context);
+                          if (success) {
+                            Navigator.pop(context); // Close the dialog first
+
+                            // Then show success SnackBar
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Vacation marked successfully"),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Please select both dates"),backgroundColor: Colors.red,),
+                          );
+                        }
+                      },
+
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2C3F91),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      ),
+                      child: const Text("Submit", style: TextStyle(color: Colors.white)),
+                    ),
+                  ],
+                )
+              ],
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
