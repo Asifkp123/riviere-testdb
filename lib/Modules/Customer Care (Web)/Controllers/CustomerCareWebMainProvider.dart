@@ -2116,7 +2116,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   }
 
 
-  Future<void> addNewCustomerForCC(
+  Future<void>  addNewCustomerForCC(
       BuildContext context, String connectionAddedBy, String fromWhere) async {
     try {
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
@@ -2162,7 +2162,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
 
       // Handle WhatsApp numbers
-      map["CUSTOMER_PHONE"] = whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
+      map["CUSTOMER_WHATSAP"] = whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
 
       map["EMAIL_ID"] = emailController.text;
@@ -2174,6 +2174,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REGION_ID"] = regionId;
       map["ROUTE_NUMBER"] = _selectedRoutes;
       map["LOCATION"] = _selectedLocations;
+      map["LOCATION_LOWERCASE"] = _selectedLocations!.toLowerCase(); // Add lowercase
       map["STREET_NAME"] = streetNameController.text;
       map["STREET_NAME_LOWERCASE"] = streetNameController.text.toLowerCase();
       map["MAIN_ROAD"] = mainRoadController.text;
@@ -2195,6 +2196,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
 
+      // Add customer category and its lowercase version
+      String customerCategory = selectedCustomerType;
+      map["CUSTOMER_CATEGORY"] = customerCategory;
+      map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase(); // Add lowercase
+
       // Generate searchable trigrams for multiple fields (using lowercase versions)
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
@@ -2207,7 +2213,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["BUILDING_LOCATION_LOWERCASE"] ?? '',
         map["FLOOR"] ?? '',
         map["ROOM_NUMBER"] ?? '',
-        map["LOCATION"] ?? '',
+        map["LOCATION_LOWERCASE"] ?? '', // Use lowercase for trigrams
+        map["CUSTOMER_CATEGORY_LOWERCASE"] ?? '', // Use lowercase for trigrams
         id,
       ];
       map["search_trigrams"] = _generateTrigrams(searchableFields.join(' '));
@@ -2218,7 +2225,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedIndex == 0) {
         // New Customer
         map["CALL_TYPE"] = "NEW CUSTOMER";
-        map["CUSTOMER_CATEGORY"] = selectedCustomerType;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
         map["CURRENT_WEEKLY_CONSUMPTION"] = currentWeeklyConsumptionAmountController.text;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
@@ -2245,7 +2251,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
       } else {
         // Existing Customer
-        map["CUSTOMER_CATEGORY"] = selectedCustomerType;
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -2304,13 +2309,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Save to database
       if (selectedIndex == 0) {
-         db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
+        db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
       } else {
-         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
+        db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
 
-       db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
 
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
@@ -2409,8 +2414,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? phoneQuery,
     String? streetQuery,
     String? buildingQuery,
+    String? whatsappQuery,
+    String? emiratesQuery,
+    String? routeQuery,
+    String? floorQuery,
+    String? roomQuery,
+    String? landmarkQuery,
+    String? serviceDayQuery,
+    String? locationNameQuery,
+    String? customerCategoryQuery,
+    String? customerIdQuery,
+    String? mainRoadQuery,
   }) async {
-    final combinedQuery = [nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery]
+    // Combine all query fields into a single string for trigram search
+    final combinedQuery = [
+      nameQuery,
+      emailQuery,
+      placeQuery,
+      phoneQuery,
+      streetQuery,
+      buildingQuery,
+      whatsappQuery,
+      emiratesQuery,
+      routeQuery,
+      floorQuery,
+      roomQuery,
+      landmarkQuery,
+      serviceDayQuery,
+      locationNameQuery,
+      customerCategoryQuery,
+      customerIdQuery,
+      mainRoadQuery,
+    ]
         .where((q) => q != null && q.isNotEmpty)
         .join(' ')
         .toLowerCase()
@@ -2423,38 +2458,125 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Base query using trigrams
     var query = FirebaseFirestore.instance
-        .collection('CUSTOMERS')
-        .where('search_trigrams', arrayContainsAny: searchTrigrams)
-        .limit(20);
+        .collection('CUSTOMERS').limit(20);
+    //     .where('search_trigrams', arrayContainsAny: searchTrigrams)
 
-    // Add field-specific range queries if provided (using lowercase fields)
+
+    // Add field-specific range queries if provided (using lowercase fields where applicable)
     if (nameQuery != null && nameQuery.isNotEmpty) {
-      query = query.where('CUSTOMER_NAME_LOWERCASE', isGreaterThanOrEqualTo: nameQuery.toLowerCase())
-          .where('CUSTOMER_NAME_LOWERCASE', isLessThanOrEqualTo: nameQuery.toLowerCase() + '\uf8ff');
+      query = query
+          .where('CUSTOMER_NAME_LOWERCASE',
+          isGreaterThanOrEqualTo: nameQuery.toLowerCase())
+          .where('CUSTOMER_NAME_LOWERCASE',
+          isLessThanOrEqualTo: nameQuery.toLowerCase() + '\uf8ff');
     }
     if (emailQuery != null && emailQuery.isNotEmpty) {
-      query = query.where('EMAIL_ID_LOWERCASE', isGreaterThanOrEqualTo: emailQuery.toLowerCase())
-          .where('EMAIL_ID_LOWERCASE', isLessThanOrEqualTo: emailQuery.toLowerCase() + '\uf8ff');
+      query = query
+          .where('EMAIL_ID_LOWERCASE',
+          isGreaterThanOrEqualTo: emailQuery.toLowerCase())
+          .where('EMAIL_ID_LOWERCASE',
+          isLessThanOrEqualTo: emailQuery.toLowerCase() + '\uf8ff');
     }
     if (placeQuery != null && placeQuery.isNotEmpty) {
-      query = query.where('LOCATION', isGreaterThanOrEqualTo: placeQuery.toLowerCase())
-          .where('LOCATION', isLessThanOrEqualTo: placeQuery.toLowerCase() + '\uf8ff');
+      query = query
+          .where('BUILDING_LOCATION_LOWERCASE',
+          isGreaterThanOrEqualTo: placeQuery.toLowerCase())
+          .where('BUILDING_LOCATION_LOWERCASE',
+          isLessThanOrEqualTo: placeQuery.toLowerCase() + '\uf8ff');
     }
     if (phoneQuery != null && phoneQuery.isNotEmpty) {
-      query = query.where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: phoneQuery.trim())
-          .where('CUSTOMER_PHONE', isLessThanOrEqualTo: phoneQuery.trim() + '\uf8ff');
+      query = query
+          .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: phoneQuery.trim())
+          .where('CUSTOMER_PHONE',
+          isLessThanOrEqualTo: phoneQuery.trim() + '\uf8ff');
     }
     if (streetQuery != null && streetQuery.isNotEmpty) {
-      query = query.where('STREET_NAME_LOWERCASE', isGreaterThanOrEqualTo: streetQuery.toLowerCase())
-          .where('STREET_NAME_LOWERCASE', isLessThanOrEqualTo: streetQuery.toLowerCase() + '\uf8ff');
+      query = query
+          .where('STREET_NAME_LOWERCASE',
+          isGreaterThanOrEqualTo: streetQuery.toLowerCase())
+          .where('STREET_NAME_LOWERCASE',
+          isLessThanOrEqualTo: streetQuery.toLowerCase() + '\uf8ff');
     }
     if (buildingQuery != null && buildingQuery.isNotEmpty) {
-      query = query.where('BUILDING_NAME_LOWERCASE', isGreaterThanOrEqualTo: buildingQuery.toLowerCase())
-          .where('BUILDING_NAME_LOWERCASE', isLessThanOrEqualTo: buildingQuery.toLowerCase() + '\uf8ff');
+      query = query
+          .where('BUILDING_NAME_LOWERCASE',
+          isGreaterThanOrEqualTo: buildingQuery.toLowerCase())
+          .where('BUILDING_NAME_LOWERCASE',
+          isLessThanOrEqualTo: buildingQuery.toLowerCase() + '\uf8ff');
+    }
+    if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
+      query = query
+          .where('CUSTOMER_WHATSAPP_NUMBERS', arrayContains: whatsappQuery.trim());
+    }
+    if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
+      query = query
+          .where('REGION', isGreaterThanOrEqualTo: emiratesQuery.toLowerCase())
+          .where('REGION',
+          isLessThanOrEqualTo: emiratesQuery.toLowerCase() + '\uf8ff');
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty) {
+      query = query
+          .where('ROUTE_NUMBER', isGreaterThanOrEqualTo: routeQuery.trim())
+          .where('ROUTE_NUMBER',
+          isLessThanOrEqualTo: routeQuery.trim() + '\uf8ff');
+    }
+    if (floorQuery != null && floorQuery.isNotEmpty) {
+      query = query
+          .where('FLOOR', isGreaterThanOrEqualTo: floorQuery.trim())
+          .where('FLOOR', isLessThanOrEqualTo: floorQuery.trim() + '\uf8ff');
+    }
+    if (roomQuery != null && roomQuery.isNotEmpty) {
+      query = query
+          .where('ROOM_NUMBER', isGreaterThanOrEqualTo: roomQuery.trim())
+          .where('ROOM_NUMBER',
+          isLessThanOrEqualTo: roomQuery.trim() + '\uf8ff');
+    }
+    if (landmarkQuery != null && landmarkQuery.isNotEmpty) {
+      query = query
+          .where('LAND_MARK_LOWERCASE',
+          isGreaterThanOrEqualTo: landmarkQuery.toLowerCase())
+          .where('LAND_MARK_LOWERCASE',
+          isLessThanOrEqualTo: landmarkQuery.toLowerCase() + '\uf8ff');
+    }
+    if (serviceDayQuery != null && serviceDayQuery.isNotEmpty) {
+      query = query
+          .where('DELIVERY_DAY',
+          isGreaterThanOrEqualTo: serviceDayQuery.toLowerCase())
+          .where('DELIVERY_DAY',
+          isLessThanOrEqualTo: serviceDayQuery.toLowerCase() + '\uf8ff');
+    }
+    if (locationNameQuery != null && locationNameQuery.isNotEmpty) {
+      query = query
+          .where('LOCATION_LOWERCASE',
+          isGreaterThanOrEqualTo: locationNameQuery.toLowerCase())
+          .where('LOCATION_LOWERCASE',
+          isLessThanOrEqualTo: locationNameQuery.toLowerCase() + '\uf8ff');
+    }
+    if (customerCategoryQuery != null && customerCategoryQuery.isNotEmpty) {
+      query = query
+          .where('CUSTOMER_CATEGORY_LOWERCASE',
+          isGreaterThanOrEqualTo: customerCategoryQuery.toLowerCase())
+          .where('CUSTOMER_CATEGORY_LOWERCASE',
+          isLessThanOrEqualTo: customerCategoryQuery.toLowerCase() + '\uf8ff');
+    }
+    if (customerIdQuery != null && customerIdQuery.isNotEmpty) {
+      query = query
+          .where('CUSTOMER_ID', isGreaterThanOrEqualTo: customerIdQuery.trim())
+          .where('CUSTOMER_ID',
+          isLessThanOrEqualTo: customerIdQuery.trim() + '\uf8ff');
+    }
+    if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
+      query = query
+          .where('MAIN_ROAD_LOWERCASE',
+          isGreaterThanOrEqualTo: mainRoadQuery.toLowerCase())
+          .where('MAIN_ROAD_LOWERCASE',
+          isLessThanOrEqualTo: mainRoadQuery.toLowerCase() + '\uf8ff');
     }
 
     final snapshot = await query.get();
-    return snapshot.docs.map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>)).toList();
+    return snapshot.docs
+        .map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>))
+        .toList();
   }
 
 
