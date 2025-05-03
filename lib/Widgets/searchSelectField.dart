@@ -298,7 +298,10 @@ String regionId;
                                 cashierPro.setSearchFocused(false);
                                 FocusScope.of(context).unfocus();
                                 cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,'','Sales_Executive',firstDate,endDate);
-                                callNext(CashierHomeScreen(docId: item.docId, fromWhere: 'Sales_Executive', regionId: item.regionId, routeNumber:item.routeNumber.first,), context);
+                                callNext(CashierHomeScreen(docId: item.docId, fromWhere: 'Sales_Executive', regionId: item.regionId, routeNumber:item.routeNumber.first,
+
+                                searchedModel: item,
+                                ), context);
                               }
                               else{
                                 await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId,item.routeNumber.first);
@@ -308,7 +311,9 @@ String regionId;
                                   cashierPro.setSalesmanSelection();
                                   FocusScope.of(context).unfocus();
                                   cashierPro.fetchStoreStatusForCashier(item.regionId,item.routeNumber.first,item.docId,'Route',firstDate,endDate);
-                                  callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route', regionId:item.regionId, routeNumber: item.routeNumber.first,), context);
+                                  callNext(CashierHomeScreen(docId: cashierPro.searchedSalesMansList.first.docId, fromWhere: 'Route', regionId:item.regionId, routeNumber: item.routeNumber.first,
+                                    searchedModel: item,
+                                  ), context);
 
                                 }
 
