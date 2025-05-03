@@ -418,7 +418,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                 child: Padding(
                                                   padding: const EdgeInsets.only(left: 5),
                                                   child: Text(
-                                                    settlement.addedDate,
+                                                    settlement.addedDate.toString(),
                                                     style: GoogleFonts.poppins(
                                                       color: black1111,
                                                       fontWeight: FontWeight.w500,

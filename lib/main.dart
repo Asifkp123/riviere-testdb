@@ -452,12 +452,12 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: SplashScreenForCashier(),
-            // home: LoginScreenForCashier( ),
+            home: LoginScreenForCashier( ),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),
-             home: LoginScreenForHC(),
+            //  home: LoginScreenForHC(),
           );
         });
   }

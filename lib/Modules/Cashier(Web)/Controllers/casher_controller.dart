@@ -992,8 +992,8 @@ class CashierProvider with ChangeNotifier {
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
-        'DATE': currentDate, // e.g., "03/05/2025"
-        'ADDED_TIME': currentTime, // e.g., "10:30 AM"
+        'DATE': currentDate,
+        'ADDED_TIME': currentTime,
         'CASHIER': cashierName, // Use userName from SharedPreferences
         'CASHIER_ID': cashierId, // Use userId from SharedPreferences
         'CASHIER_PHONE': cashierPhone, // Use phoneNumber from SharedPreferences

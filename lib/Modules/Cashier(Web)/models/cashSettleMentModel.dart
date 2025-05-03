@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class CashierSettlement {
   String docId;
   double creditLimit;
@@ -5,7 +7,7 @@ class CashierSettlement {
   String region;
   String regionId;
   String searchType;
-  String addedDate;
+  DateTime addedDate; // Changed from String to DateTime
   String addedTime;
   String cashier;
   String cashierId;
@@ -20,7 +22,7 @@ class CashierSettlement {
   double salesByOnlineCoupon;
   double salesByCash;
   double salesByCard;
-  String documentId; // To store the Firestore document ID (milliseconds epoch)
+  String documentId;
 
   CashierSettlement({
     required this.docId,
@@ -47,7 +49,6 @@ class CashierSettlement {
     required this.documentId,
   });
 
-  // Factory method to create a CashierSettlement from Firestore data
   factory CashierSettlement.fromMap(Map<String, dynamic> data, String documentId) {
     return CashierSettlement(
       docId: data['DOC_ID'] ?? '',
@@ -56,7 +57,7 @@ class CashierSettlement {
       region: data['REGION'] ?? '',
       regionId: data['REGION_ID'] ?? '',
       searchType: data['SEARCH_TYPE'] ?? '',
-      addedDate: data['ADDED_DATE'] ?? '',
+      addedDate: (data['ADDED_DATE'] as Timestamp).toDate(), // Convert Timestamp to DateTime
       addedTime: data['ADDED_TIME'] ?? '',
       cashier: data['CASHIER'] ?? '',
       cashierId: data['CASHIER_ID'] ?? '',
