@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:html' as html;
@@ -987,8 +988,35 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
+  double totalCreditAmountForStaff=0;
+fetchCreditAmount(String staffId) async {
+  totalCreditAmountForStaff=0;
+  final results = await Future.wait([
+  db.collection("CREDIT_SETTLEMENT")
+      .where('TYPE', isEqualTo: "CREDIT")
+      .where('STAFF_ID', isEqualTo: staffId)
+      .aggregate(sum('CREDIT_AMOUNT'))
+      .get(),
+    db.collection("CREDIT_SETTLEMENT")
+      .where('TYPE', isEqualTo: "SETTLED")
+      .where('STAFF_ID', isEqualTo: staffId)
+      .aggregate(sum('RECEIVED_AMOUNT'))
+      .get(),
+  ]);
+  final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+  final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+  double totalCreditAmount  = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+  double totalSettleAmount  = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+  totalCreditAmountForStaff=totalCreditAmount-totalSettleAmount;
+  notifyListeners();
+}
+bool isLoadingDailySettlement=false;
+  notifyLoader(bool value){
+    isLoadingDailySettlement=value;
+    notifyListeners();
+  }
   Future<void> addDailySettlement(
+      BuildContext context,
       SearchRouteAndSEModel item,
       double salesByCash,
       double salesByCard,
@@ -1016,7 +1044,7 @@ class CashierProvider with ChangeNotifier {
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
-        'ADDED_DATE': currentDate,
+        'ADDED_DATE': now,
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
         'CASHIER_ID': cashierId,
@@ -1039,7 +1067,6 @@ class CashierProvider with ChangeNotifier {
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'CREATED_AT': now,
       };
-
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 
       if (salesPendingAmount > 0) {
@@ -1050,11 +1077,76 @@ class CashierProvider with ChangeNotifier {
         };
         await db.collection('CREDIT_SETTLEMENT').doc(millisEpoch).set(creditData);
       }
+      notifyLoader(false);
+      finish(context);
+
     } catch (e) {
       print("❌ Error adding settlement report: $e");
     }
   }
 
+  TextEditingController editCreditLimitCt = TextEditingController();
+  clearEditCt(){
+    editCreditLimitCt.clear();
+    notifyListeners();
+  }
 
+  editCreditLimit(SearchRouteAndSEModel item,) async {
+    final now = DateTime.now();
+    final currentDate = DateFormat('dd/MM/yyyy').format(now);
+    final currentTime = DateFormat('hh:mm a').format(now);
+    final millisEpoch = now.millisecondsSinceEpoch.toString();
+    final prefs = await SharedPreferences.getInstance();
+    final cashierName = prefs.getString('userName') ?? "Unknown";
+    final cashierId = prefs.getString('userId') ?? "Unknown";
+    final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+    final baseData = {
+      'DOC_ID': item.docId,
+      'CURRENT_CREDIT_LIMIT': item.creditLimit,
+      'NEEDED_CREDIT_LIMIT': double.parse(editCreditLimitCt.text),
+      'ROUTE_NUMBER': item.routeNumber,
+      'REGION': item.region,
+      'REGION_ID': item.regionId,
+      'SEARCH_TYPE': item.searchType,
+      'ADDED_DATE': currentDate,
+      'ADDED_TIME': currentTime,
+      'CASHIER': cashierName,
+      'CASHIER_ID': cashierId,
+      'CASHIER_PHONE': cashierPhone,
+      'STAFF_NAME': item.staffName,
+      'STAFF_ID': item.staffId,
+      'STAFF_PHONE': item.staffPhone,
+      'STATUS': 'REQUESTED',
+      'CREATED_AT': now,
+
+    };
+    await db.collection('CREDIT_REQUESTS').doc(millisEpoch).set(baseData);
+
+  }
+
+
+  Future<bool> creditLimitRequestSentOrNot(String staffId) async {
+    final snapshot = await db
+        .collection('CREDIT_REQUESTS')
+        .where('STAFF_ID', isEqualTo: staffId)
+        .where('STATUS', isEqualTo: "REQUESTED")
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+
+  Future<bool> cashSettledOrNot(String staffId,DateTime startDate,DateTime endDate) async {
+    final snapshot = await db
+        .collection('CASHIER_SETTLEMENT')
+        .where('STAFF_ID', isEqualTo: staffId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+  bool  isCashSettled=false;
+  void checkSettlementStatus(String staffId,DateTime startDate,DateTime endDate) async {
+    isCashSettled= await cashSettledOrNot(staffId, startDate, endDate,);
+      notifyListeners();
+  }
 
 }

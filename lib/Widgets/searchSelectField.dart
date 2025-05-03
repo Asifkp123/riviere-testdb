@@ -347,6 +347,9 @@ String regionId;
                                   }
                                 }
                                cashierPro.clearSettlementControllers();
+                               cashierPro.fetchCreditAmount(item.staffId);
+                                cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+
                               } catch (e) {
                                 Navigator.of(context).pop(); // Ensure dialog is closed on error
                                 ScaffoldMessenger.of(context).showSnackBar(
