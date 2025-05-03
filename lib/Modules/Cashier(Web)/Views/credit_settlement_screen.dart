@@ -1,8 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../Constants/SizedBox.dart';
@@ -12,14 +14,24 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class CreditSettlementScreen extends StatelessWidget {
-  CreditSettlementScreen({super.key});
+  CreditSettlementScreen({super.key, this.regionid});
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT = ScrollController();
-
+  String? regionid;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    // Add initState equivalent
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.read<CashierProvider>().isLoadingSettlements) {
+        context
+            .read<CashierProvider>()
+            .getCreditSettlementReport(regionid ?? '');
+      }
+    });
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: whiteFFFF,
@@ -43,7 +55,7 @@ class CreditSettlementScreen extends StatelessWidget {
             child: PrimaryButton_Widget(
               text: "New Settlement",
               onPressed: () {
-                showShiftLocationDialog(context);
+                showShiftLocationDialog(context, regionid!);
               },
             ),
           )
@@ -59,276 +71,247 @@ class CreditSettlementScreen extends StatelessWidget {
               height: 92,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(15)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    height: 40,
-                    width: width / 6,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: grey9B9B),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: "Search Name",
-                        hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {},
-                    child: Container(
-                      width: width / 9,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: "Search",
-                            fontSize: 14,
-                            fontweight: wt500,
-                            color: Colors.white,
-                          ),
-                          sizedBoxWT5,
-                          Icon(
-                            Icons.search,
-                            color: whiteFFFF,
-                            size:15,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Consumer<MainProvider>(builder: (context, value, child) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      onPressed: () {
-                        value.selectCusFromDate(context);
-                      },
-                      child: Container(
-                      width: width/10,
-                        height: 44,
+              child: Consumer<CashierProvider>(
+                builder: (context, provider, _) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Search TextField
+                      Container(
+                        height: 40,
+                        width: width / 6,
                         decoration: BoxDecoration(
-                          color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Color(0xFF9B9B9B)),
+                          border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.1),
                               blurRadius: 4,
                               offset: const Offset(0, 2),
                             ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
                           ],
                         ),
-                        child: Row(
+                        child: TextField(
+                          controller: provider.creditSearchController,
+                          onChanged: (_) => provider.filterSettlements(),
+                          decoration: InputDecoration(
+                            hintText: "Search by Name, Route or ID",
+                            hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: BorderSide.none,
+                            ),
+                            prefixIcon: Icon(Icons.search, color: grey9B9B),
+                          ),
+                        ),
+                      ),
+
+                      // Date Range Picker
+                      Row(
+                        children: [
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              backgroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                side: BorderSide(color: grey9B9B),
+                              ),
+                            ),
+                            onPressed: () async {
+                              DateTimeRange? dateRange =
+                                  await showDateRangePicker(
+                                context: context,
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime.now(),
+                                initialDateRange:
+                                    provider.filterStartDate != null &&
+                                            provider.filterEndDate != null
+                                        ? DateTimeRange(
+                                            start: provider.filterStartDate!,
+                                            end: provider.filterEndDate!,
+                                          )
+                                        : null,
+                              );
+
+                              if (dateRange != null) {
+                                provider.setDateFilter(
+                                    dateRange.start, dateRange.end);
+                              }
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.calendar_today,
+                                      color: grey5454, size: 18),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    provider.filterStartDate != null
+                                        ? "${DateFormat('dd/MM/yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(provider.filterEndDate!)}"
+                                        : "Select Date Range",
+                                    style: GoogleFonts.poppins(
+                                      color: grey5454,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          if (provider.filterStartDate != null ||
+                              provider.creditSearchController.text.isNotEmpty)
+                            IconButton(
+                              onPressed: () => provider.clearFilters(),
+                              icon: Icon(Icons.clear, color: grey5454),
+                              tooltip: "Clear Filters",
+                            ),
+                        ],
+                      ),
+                      Center(
+                        child: InkWell(
+                          onTap: () =>
+                              provider.downloadFilteredSettlementsAsPDF(),
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                              "assets/images/vscode-icons_file-type-pdf2.png",
+                              scale: 4,
+                            )),
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: InkWell(
+                          onTap: () {
+                            provider.downloadFilteredSettlementsAsExcel();
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                              "assets/images/vscode-icons_file-type-excel.png",
+                              scale: 4,
+                            )),
+                          ),
+                        ),
+                      ),
+                      // Existing Total Cards
+                      Container(
+                        height: 60,
+                        width: width / 7.8,
+                        decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: value.selectedFromDate != null
-                                  ? DateFormat('dd-MM-yyyy')
-                                  .format( value.selectedFromDate !)
-                                  : 'Today',
+                              text: "Credit Amount (AED)",
+                              fontSize: 10,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                            sizedBoxHT8,
+                            Text_Widget(
+                              text: NumberFormat("#,##0.00")
+                                  .format(provider.totalCreditAmount),
                               fontSize: 14,
-                                fontweight: FontWeight.w500,
+                              fontweight: wt700,
+                              color: blue3F9D,
                             ),
-                            sizedBoxWT5,
-                            Container(height: 20,width: 1,color: grey9B9B.withOpacity(0.5),),
-                            SizedBox(width: 8),
-                            Icon(Icons.calendar_month_outlined,
-                                color: Colors.black, size: 16),
                           ],
                         ),
                       ),
-                    );
-                  }),
-                  Center(
-                    child: InkWell(
-                      onTap: () {},
-                      child: Container(
-                        width: 44,
-                        height: 44,
+                      Container(
+                        height: 60,
+                        width: width / 7.8,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              offset: Offset(0, 4),
-                              blurRadius: 8,
-                              spreadRadius: 0,
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: "Amount Paid (AED)",
+                              fontSize: 10,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                            sizedBoxHT8,
+                            Text_Widget(
+                              text: NumberFormat("#,##0.00")
+                                  .format(provider.totalReceivedAmount),
+                              fontSize: 14,
+                              fontweight: wt700,
+                              color: blue3F9D,
                             ),
                           ],
                         ),
-                        child: Center(
-                            child: Image.asset(
-                          "assets/images/vscode-icons_file-type-pdf2.png",
-                          scale: 4,
-                        )),
                       ),
-                    ),
-                  ),
-                  Center(
-                    child: InkWell(
-                      onTap: () {},
-                      child: Container(
-                        width: 44,
-                        height: 44,
+                      Container(
+                        height: 60,
+                        width: width / 7.8,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              offset: Offset(0, 4),
-                              blurRadius: 8,
-                              spreadRadius: 0,
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: "Credit Balance",
+                              fontSize: 10,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                            sizedBoxHT8,
+                            Text_Widget(
+                              text: NumberFormat("#,##0.00")
+                                  .format(provider.totalPendingAmount),
+                              fontSize: 14,
+                              fontweight: wt700,
+                              color: blue3F9D,
                             ),
                           ],
                         ),
-                        child: Center(
-                            child: Image.asset(
-                          "assets/images/vscode-icons_file-type-excel.png",
-                          scale: 4,
-                        )),
-                      ),
-                    ),
-                  ),
-                  Container(
-                    height: 60,
-                    width: width / 7.8,
-                    decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(4)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "Credit Amount (AED)",
-                          fontSize: 10,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                        sizedBoxHT8,
-                        Text_Widget(
-                          text: "15,000",
-                          fontSize: 14,
-                          fontweight: wt700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    height: 60,
-                    width: width / 7.8,
-                    decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(4)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "Amount Paid (AED)",
-                          fontSize: 10,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                        sizedBoxHT8,
-                        Text_Widget(
-                          text: "15,000",
-                          fontSize: 14,
-                          fontweight: wt700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    height: 60,
-                    width: width / 7.8,
-                    decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(4)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "Credit Balance",
-                          fontSize: 10,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                        sizedBoxHT8,
-                        Text_Widget(
-                          text: "15,000",
-                          fontSize: 14,
-                          fontweight: wt700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  )
-                ],
+                      )
+                    ],
+                  );
+                },
               ),
             ),
             SizedBox(
@@ -336,163 +319,179 @@ class CreditSettlementScreen extends StatelessWidget {
             ),
             Flexible(
               fit: FlexFit.tight,
-              child: Container(
-                height: height / 1.2,
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: Colors.white,
-                ),
-                child: Column(
-                  children: [
-                    Flexible(
-                      fit: FlexFit.tight,
-                      child: Consumer<MainProvider>(
-                          builder: (context, val, child) {
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                    color: tableblue,
-                                    borderRadius: BorderRadius.circular(8)),
-                                height: 54,
-                                // width: width,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      alignment: Alignment.centerLeft,
-                                      padding: EdgeInsets.only(left: 18),
-                                      width: width / 9,
-                                      child: Text(
-                                        "Date",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        ),
+              child: Column(
+                children: [
+                  Flexible(
+                    fit: FlexFit.tight,
+                    child:
+                        Consumer<MainProvider>(builder: (context, val, child) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                  color: tableblue,
+                                  borderRadius: BorderRadius.circular(8)),
+                              height: 54,
+                              // width: width,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    alignment: Alignment.centerLeft,
+                                    padding: EdgeInsets.only(left: 18),
+                                    width: width / 9,
+                                    child: Text(
+                                      "Date",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text(
-                                        "Time",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 10,
+                                    child: Text(
+                                      "Time",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text(
-                                        "Cashier",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 7,
+                                    child: Text(
+                                      "Cashier",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                          style: GoogleFonts.poppins(
+                                  ),
+                                  SizedBox(
+                                    width: width / 9,
+                                    child: Text(
+                                        style: GoogleFonts.poppins(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500,
-                                            fontSize:12
-                                          ),
-                                          "Route"),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text(
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:12,
-                                          ),
-                                          "Requested By"),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text(
-                                        "Credit Amount",
+                                            fontSize: 12),
+                                        "Route"),
+                                  ),
+                                  SizedBox(
+                                    width: width / 7,
+                                    child: Text(
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
                                           fontSize: 12,
                                         ),
+                                        "Salesman"),
+                                  ),
+                                  SizedBox(
+                                    width: width / 7,
+                                    child: Text(
+                                      "Credit Amount",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
-                                        "Amount Paid",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 9,
+                                    child: Text(
+                                      "Amount Paid",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 8,
-                                      child: Text(
-                                        "Credit Balance",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 8,
+                                    child: Text(
+                                      "Credit Balance",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    Scrollbar(
+                                  ),
+                                  Scrollbar(
+                                    controller: verticalScrollCT,
+                                    scrollbarOrientation:
+                                        ScrollbarOrientation.right,
+                                    thumbVisibility: true,
+                                    thickness: 8,
+                                    child: SingleChildScrollView(
                                       controller: verticalScrollCT,
-                                      scrollbarOrientation:
-                                          ScrollbarOrientation.right,
-                                      thumbVisibility: true,
-                                      thickness: 8,
-                                      child: SingleChildScrollView(
-                                        controller: verticalScrollCT,
-                                        physics: const BouncingScrollPhysics(),
-                                        padding: const EdgeInsets.only(left: 8),
-                                        scrollDirection: Axis.vertical,
-                                        child: child,
-                                      ),
+                                      physics: const BouncingScrollPhysics(),
+                                      padding: const EdgeInsets.only(left: 8),
+                                      scrollDirection: Axis.vertical,
+                                      child: child,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              Flexible(
-                                fit: FlexFit.tight,
-                                child: SingleChildScrollView(
-                                    scrollDirection: Axis.vertical,
-                                    child: Consumer<MainProvider>(
-                                        builder: (context, val, _) {
+                            ),
+                            Flexible(
+                              fit: FlexFit.tight,
+                              child: SingleChildScrollView(
+                                  scrollDirection: Axis.vertical,
+                                  child: Consumer<CashierProvider>(
+                                    builder: (context, provider, _) {
+                                      if (provider.isLoadingSettlements) {
+                                        return Center(
+                                            child: CircularProgressIndicator(
+                                          color: blue3F9D,
+                                        ));
+                                      }
+
+                                      if (provider
+                                          .filteredSettlements.isEmpty) {
+                                        return Center(
+                                          child: Text(
+                                            "No settlements found",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        );
+                                      }
+
                                       return Table(
                                         columnWidths: {
                                           0: FixedColumnWidth(width / 9),
                                           1: FixedColumnWidth(width / 10),
-                                          2: FixedColumnWidth(width / 10),
+                                          2: FixedColumnWidth(width / 7),
                                           3: FixedColumnWidth(width / 9),
                                           4: FixedColumnWidth(width / 7),
                                           5: FixedColumnWidth(width / 7),
                                           6: FixedColumnWidth(width / 9),
                                           7: FixedColumnWidth(width / 8),
                                         },
-                                        children: List.generate(10, (index) {
-                                          Color colorRow = index.isEven
-                                              ? Colors.white
-                                              : whiteF4F4;
+                                        children: provider.filteredSettlements
+                                            .map((settlement) {
+                                          bool isEven = provider
+                                              .filteredSettlements
+                                              .indexOf(settlement)
+                                              .isEven;
                                           return TableRow(
                                             decoration: BoxDecoration(
-                                              color: colorRow,
+                                              color: isEven
+                                                  ? Colors.white
+                                                  : whiteF4F4,
                                             ),
                                             children: [
                                               TableCell(
@@ -500,30 +499,13 @@ class CreditSettlementScreen extends StatelessWidget {
                                                   alignment:
                                                       Alignment.centerLeft,
                                                   height: height / 15,
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            left: 18),
-                                                    child: Text(
-                                                      "12/04/2024",
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  height: height / 15,
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 18),
                                                   child: Text(
-                                                    "12:00PM",
+                                                    DateFormat('dd/MM/yyyy')
+                                                        .format(settlement
+                                                            .settlementDate),
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight:
@@ -539,7 +521,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       Alignment.centerLeft,
                                                   height: height / 15,
                                                   child: Text(
-                                                    "Sainul Abid",
+                                                    DateFormat('hh:mm a')
+                                                        .format(settlement
+                                                            .settlementDate),
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight:
@@ -555,7 +539,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       Alignment.centerLeft,
                                                   height: height / 15,
                                                   child: Text(
-                                                    "Rout 105",
+                                                    settlement.addedByName,
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight:
@@ -571,8 +555,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       Alignment.centerLeft,
                                                   height: height / 15,
                                                   child: Text(
-                                                    "Ameen Yasar",
-                                                    // DateFormat('dd-MM-yyyy hh:mm a').format("f"),
+                                                    settlement.salesmanRoute,
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight:
@@ -588,7 +571,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       Alignment.centerLeft,
                                                   height: height / 15,
                                                   child: Text(
-                                                    "1500 AED",
+                                                    settlement.salesmanName,
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight:
@@ -604,7 +587,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       Alignment.centerLeft,
                                                   height: height / 15,
                                                   child: Text(
-                                                    "1000 AED",
+                                                    "${settlement.totalCredit.toStringAsFixed(2)} AED",
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black,
                                                       fontWeight:
@@ -616,42 +599,49 @@ class CreditSettlementScreen extends StatelessWidget {
                                               ),
                                               TableCell(
                                                 child: Container(
-                                                  alignment: Alignment.center,
+                                                  alignment:
+                                                      Alignment.centerLeft,
                                                   height: height / 15,
-                                                  child: Align(
-                                                    alignment:
-                                                        Alignment.centerLeft,
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              right: 10),
-                                                      child: Text(
-                                                        "500 AED",
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 12,
-                                                        ),
-                                                      ),
+                                                  child: Text(
+                                                    "${settlement.receivedAmount.toStringAsFixed(2)} AED",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              TableCell(
+                                                child: Container(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  height: height / 15,
+                                                  child: Text(
+                                                    "${settlement.pendingAmount.toStringAsFixed(2)} AED",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
                                               ),
                                             ],
                                           );
-                                        }),
+                                        }).toList(),
                                       );
-                                    })),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                ),
+                                    },
+                                  )),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               ),
             ),
           ],
@@ -660,89 +650,128 @@ class CreditSettlementScreen extends StatelessWidget {
     );
   }
 
-  void showShiftLocationDialog(BuildContext context) {
+  void showShiftLocationDialog(BuildContext context, String regionId) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Dialog(
-            insetPadding: EdgeInsets.symmetric(horizontal: 15),
-            backgroundColor: whiteF7F7,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            width: width / 2.8,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            decoration: BoxDecoration(
+              color: whiteF7F7,
+              borderRadius: BorderRadius.circular(20.0),
             ),
-            child: Container(
-              width: width / 2.8,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              decoration: BoxDecoration(
-                color: whiteF7F7,
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      height: 83,
-                      width: width / 3,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          color: greyEBEB),
-                      child: Row(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Consumer<CashierProvider>(
+                    builder: (context, provider, _) {
+                      return Stack(
                         children: [
-                          Expanded(
-                            child: TextField(
-                              decoration: InputDecoration(
-                                border: InputBorder.none,
-                                hintText: "Salesman",
-                                hintStyle: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w400,fontSize: 12,
-                                )
-                              ),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            height: 80,
+                            width: width / 3,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              color: greyEBEB,
                             ),
-                          ),
-                         SizedBox(width: 30,),
-                          Expanded(
-                            child:  Container(
-                              width: 100,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(28),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                    text: "Search",
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: Colors.white,
-                                  ),
-                                  sizedBoxWT5,
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                    size: 18,
-                                  ),
-                                ],
-                              ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: provider.searchController,
+                                        onChanged: (value) {},
+                                        decoration: InputDecoration(
+                                          border: InputBorder.none,
+                                          hintText:
+                                              "Search by Name, ID, or Phone",
+                                          hintStyle: GoogleFonts.poppins(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 30),
+                                    InkWell(
+                                      onTap: () {
+                                        provider.searchSalesmanFromBills(
+                                            provider.searchController.text,
+                                            regionId);
+                                        print(regionId);
+                                      },
+                                      child: Container(
+                                        width: 100,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: blue3F9D,
+                                          borderRadius:
+                                              BorderRadius.circular(28),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            if (provider.isLoadingSalesmen)
+                                              SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                  strokeWidth: 2,
+                                                ),
+                                              )
+                                            else ...[
+                                              Text_Widget(
+                                                text: "Search",
+                                                fontSize: 14,
+                                                fontweight: wt500,
+                                                color: Colors.white,
+                                              ),
+                                              sizedBoxWT5,
+                                              Icon(
+                                                Icons.search,
+                                                color: whiteFFFF,
+                                                size: 18,
+                                              ),
+                                            ]
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                    sizedBoxHT20,
-                    Container(
+                      );
+                    },
+                  ),
+                  sizedBoxHT20,
+                  Consumer<CashierProvider>(builder: (context, provider, _) {
+                    return Container(
                       height: 58,
                       width: width / 3,
                       decoration: BoxDecoration(
-                          color: blue8ED0,
-                          borderRadius: BorderRadius.circular(9)),
+                        color: blue8ED0,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -754,96 +783,129 @@ class CreditSettlementScreen extends StatelessWidget {
                             color: Colors.white,
                           ),
                           Text_Widget(
-                            text: "1,436 AED",
+                            text:
+                                "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
                             fontSize: 20,
                             fontweight: wt600,
                             color: Colors.white,
                           ),
                         ],
                       ),
-                    ),
-                    sizedBoxHT12,
-                    Text_Widget(
-                      text: "Credit Payment",
-                      fontSize: 20,
-                      fontweight: FontWeight.w500,
-                    ),
-                    sizedBoxHT12,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 13, vertical: 10),
-                            height: 74,
-                            width: width / 6.2,
-                            decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                    text: "Receiving Amount",
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: grey5454),
-                                RichText(
-                                    text: TextSpan(
-                                        text: "200",
-                                        style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontSize: 20,
-                                            fontWeight: wt600),
-                                        children: <TextSpan>[
-                                      TextSpan(
-                                          text: "AED",
-                                          style: GoogleFonts.poppins(
-                                              color: grey5454,
-                                              fontSize: 13,
-                                              fontWeight: wt600))
-                                    ]))
-                              ],
-                            )),
-                        Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 13, vertical: 10),
-                            height: 74,
-                            width: width / 6.2,
-                            decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                    text: "Pending Amount",
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: grey5454),
-                                RichText(
-                                    text: TextSpan(
-                                        text: "125",
-                                        style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontSize: 20,
-                                            fontWeight: wt600),
-                                        children: <TextSpan>[
-                                      TextSpan(
-                                          text: "AED",
-                                          style: GoogleFonts.poppins(
-                                              color: grey5454,
-                                              fontSize: 13,
-                                              fontWeight: wt600))
-                                    ]))
-                              ],
-                            )),
-                      ],
-                    ),
-                    sizedBoxHT20,
-                    Row(
+                    );
+                  }),
+                  sizedBoxHT12,
+                  Text_Widget(
+                    text: "Credit Payment",
+                    fontSize: 20,
+                    fontweight: FontWeight.w500,
+                  ),
+                  sizedBoxHT12,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Consumer<CashierProvider>(
+                          builder: (context, provider, _) {
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 10),
+                          height: 100,
+                          width: width / 6.2,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "Receiving Amount",
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
+                              ),
+                              TextField(
+                                controller: provider.recivedAmountController,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.black,
+                                  fontSize: 20,
+                                  fontWeight: wt600,
+                                ),
+                                onChanged: (value) {
+                                  provider.calculatePendingAmount();
+                                },
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: "Enter amount",
+                                  hintStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontSize: 13,
+                                    fontWeight: wt600,
+                                  ),
+                                  suffixText: "AED",
+                                  suffixStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontSize: 13,
+                                    fontWeight: wt600,
+                                  ),
+                                ),
+                                keyboardType: TextInputType.number,
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      Consumer<CashierProvider>(
+                          builder: (context, provider, _) {
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 10),
+                          height: 74,
+                          width: width / 6.2,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "Pending Amount",
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
+                              ),
+                              RichText(
+                                text: TextSpan(
+                                  text: "${provider.pendingAmount}",
+                                  // "${(provider.selectedSalesmanCredit - (double.tryParse(provider.recivedAmountController.text) ?? 0.0)).toStringAsFixed(2)}",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontWeight: wt600,
+                                  ),
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: " AED",
+                                      style: GoogleFonts.poppins(
+                                        color: grey5454,
+                                        fontSize: 13,
+                                        fontWeight: wt600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                  sizedBoxHT20,
+                  Consumer<CashierProvider>(builder: (context, provider, _) {
+                    return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         Expanded(
@@ -856,26 +918,29 @@ class CreditSettlementScreen extends StatelessWidget {
                             width: width / 3.1,
                           ),
                         ),
-                        SizedBox(
-                          width: 10,
-                        ),
+                        SizedBox(width: 10),
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Submit',
                             onPressed: () {
+                              provider.addCreditsettlementReport();
+                              provider.getCreditSettlementReport(regionId);
+                              // Handle submission logic here (e.g., save receiving amount)
                               Navigator.pop(context);
                             },
                             height: 45,
                             width: width / 3.1,
                           ),
-                        )
+                        ),
                       ],
-                    )
-                  ],
-                ),
+                    );
+                  }),
+                ],
               ),
             ),
-          );
-        });
+          ),
+        );
+      },
+    );
   }
 }

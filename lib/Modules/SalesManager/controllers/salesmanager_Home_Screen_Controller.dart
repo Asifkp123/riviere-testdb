@@ -448,7 +448,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   int totalCustomersCount=0;
   int completedCustomersCount=0;
   int cancelledCustomersCount=0;
@@ -628,6 +627,7 @@ List<int>cancelledProgressItems=[];
     }
     notifyListeners();
   }
+
   int totalCancelledBottles=0;
   int totalBuildings = 0;
   int totalCancelledBuildings = 0;

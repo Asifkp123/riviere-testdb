@@ -83,6 +83,7 @@ dependencies:
   csv: ^6.0.0
   package_info_plus: ^8.2.1
   pdf: ^3.11.3
+  excel: ^2.1.0
   printing: ^5.14.0
   google_maps_flutter_web: ^0.5.12
   dropdown_button2: ^2.3.9

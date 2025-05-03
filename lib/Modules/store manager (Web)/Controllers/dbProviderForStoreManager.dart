@@ -61,7 +61,9 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             List<String>.from(data['STAFF_ROUTE'] ?? []),
             List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
-            data['ACTIVE_CUSTOMER']?.toString() ?? '0',addedDate,
+            data['ACTIVE_CUSTOMER']?.toString() ?? '0',
+            data['VACATION_STATUS'] ?? '',
+            addedDate,
             isDeactivated: data['IS_DEACTIVATED'] ?? false);
       }).toList();
 
@@ -121,7 +123,9 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             List<String>.from(data['STAFF_ROUTE'] ?? []),
             List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
-            data['ACTIVE_CUSTOMER']?.toString() ?? '',addedDate,
+            data['ACTIVE_CUSTOMER']?.toString() ?? '',
+            data['VACATION_STATUS'] ?? '',
+            addedDate,
             isDeactivated: data['IS_DEACTIVATED'] ?? false);
       }).toList();
     } catch (e) {

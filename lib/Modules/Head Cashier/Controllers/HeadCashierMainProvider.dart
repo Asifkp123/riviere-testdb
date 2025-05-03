@@ -1,15 +1,21 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart';
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 
 import '../model/CorpurateCustomerListModel.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'dart:html' as html;
 
+import 'headCashierDashboardScreenController.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
 
   /// Head cashier fetch function ........
 
@@ -28,14 +34,12 @@ class HeadCashierMainProvider with ChangeNotifier {
         filteredList = List.from(headCashierList);
       } else {
         filteredList = headCashierList.where((staff) =>
-        staff.staffName.toLowerCase().contains(searchText) ||
+            staff.staffName.toLowerCase().contains(searchText) ||
             staff.staffEmployeeId.toLowerCase().contains(searchText) ||
-            staff.staffPhoneNumber.toLowerCase().contains(searchText)
-        ).toList();
+            staff.staffPhoneNumber.toLowerCase().contains(searchText)).toList();
       }
 
       notifyListeners();
-
     }
   }
 
@@ -87,10 +91,10 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE'] ?? []).cast<String>(),
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
+          data['VACATION_STATUS'] ?? '',
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
-
 
         headCashierList.add(staff);
       }
@@ -107,8 +111,6 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-
-
   Future<void> loadCurrentUserHeadCashierData() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -124,30 +126,16 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-
-
-
-
-
-
-
-
-
-
   /// fetch corpurate customer list
 
-
-  List<CorporateCustomerModel> corporatesCustomerModelList=[];
-  List<CorporateCustomerModel> filteredCorporateCustomerList=[];
-
-
-
-
+  List<CorporateCustomerModel> corporatesCustomerModelList = [];
+  List<CorporateCustomerModel> filteredCorporateCustomerList = [];
 
   void fetchCorporateCustomer(DateTime startDate, DateTime endDate) async {
     // Adjust the range to include the entire endDate
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+    DateTime end =
+        DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
 
     print("Querying from $start to $end");
 
@@ -156,7 +144,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       corporatesCustomerModelList.clear();
       filteredCorporateCustomerList.clear();
 
-      final snapshot = await db.collection("CUSTOMERS")
+      final snapshot = await db
+          .collection("CUSTOMERS")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
           .where('timestamp', isGreaterThanOrEqualTo: start)
           .where('timestamp', isLessThan: end)
@@ -200,6 +189,7 @@ class HeadCashierMainProvider with ChangeNotifier {
               map["CUSTOMER_CATEGORY"]?.toString() ?? '',
               map["BUILDING_NAME"]?.toString() ?? '',
               map["BUILDING_NUMBER"]?.toString() ?? '',
+              (map["timestamp"] as Timestamp).toDate(),
               bottleList,
             ),
           );
@@ -214,10 +204,9 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
+  /// search
 
-/// search
-
-
+  TextEditingController searchCorporateCustomerCT = TextEditingController();
   void searchCorporateCustomer(String query) {
     filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
       final name = customer.buildingName.toLowerCase();
@@ -228,8 +217,79 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> downloadCorporateCustomerPDF() async {
+    final pdf = pw.Document();
 
+    // Add title and date range
+    pdf.addPage(pw.Page(
+      build: (context) {
+        return pw.Column(children: [
+          pw.Text(
+            'Corporate Customer Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 20),
+          // Table
+          pw.Table(
+            border: pw.TableBorder.all(),
+            children: [
+              // Header row
+              pw.TableRow(
+                children: [
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Name', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Building Name', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Amount', style: pw.TextStyle(fontSize: 10))),
+                ],
+              ),
+              // Data rows
+              ...filteredCorporateCustomerList.map((customer) => pw.TableRow(
+                    children: [
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:  pw.Text(customer.customerName),),
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:  pw.Text(customer.customerName),),
 
+                      pw.Text(customer.customerPhone),
+                      pw.Text(customer.buildingName),
+                      pw.Text(customer.buildingNumber),
+                      pw.Text(customer.fiveGallonBottle.isNotEmpty
+                          ? '${customer.fiveGallonBottle.first.totalCount}'
+                          : '0'),
+                      pw.Text(customer.fiveGallonBottle.isNotEmpty
+                          ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
+                          : '0 AED'),
+                    ],
+                  )),
+            ],
+          ),
+        ]);
+      },
+    ));
 
-
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
 }

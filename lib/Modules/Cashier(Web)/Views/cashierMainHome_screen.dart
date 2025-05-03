@@ -9,8 +9,13 @@ import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
 class CashierMainHomeScreen extends StatelessWidget {
-  String userName,userId,userPhone,regionId;
-   CashierMainHomeScreen({super.key,required this.userName,required this.userId,required this.userPhone,required this.regionId});
+  String userName, userId, userPhone, regionId;
+  CashierMainHomeScreen(
+      {super.key,
+      required this.userName,
+      required this.userId,
+      required this.userPhone,
+      required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +38,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                     userName,
+                      userName,
                       style: GoogleFonts.poppins(
                         color: blue2C3F,
                         fontWeight: FontWeight.w600,
@@ -41,7 +46,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                    userPhone,
+                      userPhone,
                       style: GoogleFonts.poppins(
                         color: grey5454,
                         fontWeight: FontWeight.w600,
@@ -101,9 +106,12 @@ class CashierMainHomeScreen extends StatelessWidget {
                   SizedBox(
                     height: height / 18,
                   ),
-                  SearchSelectWidget(regionId: regionId,),
+                  SearchSelectWidget(
+                    regionId: regionId,
+                  ),
                   const SizedBox(
-                    height: 15,),
+                    height: 15,
+                  ),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -111,7 +119,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                       InkWell(
                         onTap: () {
                           callNext(CashierSettlementreport(), context);
-
                         },
                         child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -120,7 +127,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(9),
                                 image: const DecorationImage(
                                     image: AssetImage(
-                                        "assets/images/settlebg.png"), fit: BoxFit.cover)),
+                                        "assets/images/settlebg.png"),
+                                    fit: BoxFit.cover)),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -148,7 +156,15 @@ class CashierMainHomeScreen extends StatelessWidget {
                       ),
                       InkWell(
                         onTap: () {
-                          callNext(CreditSettlementScreen(), context);
+                          CashierProvider cashierProvider =
+                              Provider.of<CashierProvider>(context,
+                                  listen: false);
+                          cashierProvider.getCreditSettlementReport(regionId);
+                          callNext(
+                              CreditSettlementScreen(
+                                regionid: regionId,
+                              ),
+                              context);
                         },
                         child: Container(
                             padding: const EdgeInsets.symmetric(

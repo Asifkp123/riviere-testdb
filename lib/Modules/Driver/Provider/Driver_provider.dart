@@ -497,7 +497,9 @@ class DriverProvider with ChangeNotifier {
           data["STAFF_LONGITUDE"]?.toString() ?? '',
           getStringList(data['STAFF_ROUTE']),
           getStringList(data['STAFF_ROUTE_ID']),
-          data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+            data['VACATION_STATUS'] ?? '',
+            addedDate
         );
         loginStoreDriverList.add(driver);
 
@@ -551,7 +553,9 @@ class DriverProvider with ChangeNotifier {
             data['STAFF_LONGITUDE']?.toString() ?? '',
             getStringList(data['STAFF_ROUTE']),
             getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',addedDate
+            data['ACTIVE_CUSTOMER'] ?? 'NO',
+              data['VACATION_STATUS'] ?? '',
+              addedDate
           ));
         }
 
@@ -867,7 +871,9 @@ class DriverProvider with ChangeNotifier {
           longitude,
           staffRoutes,
           staffRouteIds,
-          staffData['ACTIVE_CUSTOMER'] ?? "",addedDate,
+          staffData['ACTIVE_CUSTOMER'] ?? "",
+          staffData['VACATION_STATUS'] ?? '',
+          addedDate,
           isDeactivated: staffData['isDeactivated'] ?? false,
         );
 
@@ -3884,7 +3890,7 @@ class DriverProvider with ChangeNotifier {
         '',
         staffRoutes,
         staffRouteIds,
-        '','' ,// activeCustomer
+        '','' ,'',// activeCustomer
         isDeactivated: false,
       );
       await loadSalesExecutives(staffRegion ?? '');

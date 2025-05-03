@@ -601,7 +601,9 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['STAFF_LONGITUDE'] ?.toString() ?? '',
             routes,
             routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',addedDate,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
 
           );
@@ -700,7 +702,9 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['STAFF_LONGITUDE']?.toString() ?? '',
             routes,
             routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',addedDate,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
 
@@ -2831,7 +2835,9 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           '', // stafflongitude
           List<String>.from(staffData['STAFF_ROUTE'] ?? []),
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-          staffData['ACTIVE_CUSTOMER'] ?? '',addedDate,
+          staffData['ACTIVE_CUSTOMER'] ?? '',
+          staffData['VACATION_STATUS'] ?? '',
+          addedDate,
           isDeactivated: false
       );
 
@@ -3055,7 +3061,9 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           data['STAFF_LONGITUDE']?.toString() ?? '',
           routes,
           routeIds,
-          data['ACTIVE_CUSTOMER'] ?? '',addedDate,
+          data['ACTIVE_CUSTOMER'] ?? '',
+          data['VACATION_STATUS'] ?? '',
+          addedDate,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -3125,7 +3133,9 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           (data['STAFF_LONGITUDE'] ?? '').toString(),
           routes,
           routeIds,
-          (data['ACTIVE_CUSTOMER'] ?? '').toString(),addedDate,
+          (data['ACTIVE_CUSTOMER'] ?? '').toString(),
+          (  data['VACATION_STATUS'] ?? '',).toString(),
+          addedDate,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -3201,6 +3211,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           routes,
           routeIds,
           data['ACTIVE_CUSTOMER'] ?? '',
+          data['VACATION_STATUS'] ?? '',
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
@@ -6450,7 +6461,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     'Route 523'
   ];
 
-  // List of available days
+
   final List<String> days = [
     'Monday',
     'Tuesday',
@@ -6461,7 +6472,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   ];
   bool _isRouteTab = true;
   String _selectedRouteForChange = 'Route 108';
-  String _selectedDay = 'select day';
+  String _selectedDay = 'Select Day';
 
   String get selectedRouteForChange => _selectedRouteForChange;
   String get selectedDay => _selectedDay;
@@ -6489,7 +6500,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     _forChangeRoute = newRoute;
     notifyListeners();
   }
-// Add this function to your SalesManagerMainProvider class
+
 
   Future<void> updateRouteOrDay({
     required String buildingId,
