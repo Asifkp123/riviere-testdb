@@ -235,18 +235,36 @@ class HeadCashierMainProvider with ChangeNotifier {
               // Header row
               pw.TableRow(
                 children: [
-                  pw.Text('Customer Name'),
-                  pw.Text('Phone'),
-                  pw.Text('Building'),
-                  pw.Text('Building No.'),
-                  pw.Text('Total Count'),
-                  pw.Text('Total Price'),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Name', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Building Name', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),
+                  pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text('Amount', style: pw.TextStyle(fontSize: 10))),
                 ],
               ),
               // Data rows
               ...filteredCorporateCustomerList.map((customer) => pw.TableRow(
                     children: [
-                      pw.Text(customer.customerName),
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:  pw.Text(customer.customerName),),
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child:  pw.Text(customer.customerName),),
+
                       pw.Text(customer.customerPhone),
                       pw.Text(customer.buildingName),
                       pw.Text(customer.buildingNumber),
