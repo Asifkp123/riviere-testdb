@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:html' as html;
-import 'package:excel/excel.dart';
+// import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -839,131 +839,180 @@ class CashierProvider with ChangeNotifier {
     html.Url.revokeObjectUrl(url);
   }
 
-  Future<void> downloadFilteredSettlementsAsExcel() async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Credit Settlements'];
+  // Future<void> downloadFilteredSettlementsAsExcel() async {
+  //   final excel = Excel.createExcel();
+  //   final sheet = excel['Credit Settlements'];
+  //
+  //   // Add title and style
+  //   sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+  //       'Credit Settlement Report';
+  //   sheet
+  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+  //       .cellStyle = CellStyle(
+  //     bold: true,
+  //     fontSize: 14,
+  //   );
+  //
+  //   // Add date range
+  //   sheet
+  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+  //       .value = filterStartDate !=
+  //           null
+  //       ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+  //       : 'All Dates';
+  //
+  //   // Add summary
+  //   sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value =
+  //       'Total Credit Amount: ${NumberFormat("#,##0.00").format(totalCreditAmount)} AED';
+  //   sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 4)).value =
+  //       'Total Received Amount: ${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED';
+  //   sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 5)).value =
+  //       'Total Pending Amount: ${NumberFormat("#,##0.00").format(totalPendingAmount)} AED';
+  //
+  //   // Add headers with styling
+  //   final headers = [
+  //     'Date',
+  //     'Time',
+  //     'Cashier',
+  //     'Route',
+  //     'Salesman',
+  //     'Credit Amount',
+  //     'Amount Paid',
+  //     'Balance'
+  //   ];
+  //   for (var i = 0; i < headers.length; i++) {
+  //     final cell =
+  //         sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 7));
+  //     cell.value = headers[i];
+  //     cell.cellStyle =
+  //         CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+  //   }
+  //
+  //   // Add data rows
+  //   var row = 8;
+  //   for (var settlement in filteredSettlements) {
+  //     // Date
+  //     sheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+  //         .value = DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+  //
+  //     // Time
+  //     sheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+  //         .value = DateFormat('hh:mm a').format(settlement.settlementDate);
+  //
+  //     // Cashier
+  //     sheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+  //         .value = settlement.addedByName;
+  //
+  //     // Route
+  //     sheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+  //         .value = settlement.salesmanRoute;
+  //
+  //     // Salesman
+  //     sheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+  //         .value = settlement.salesmanName;
+  //
+  //     // Credit Amount
+  //     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+  //       ..value = NumberFormat("#,##0.00").format(settlement.totalCredit)
+  //       ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
+  //
+  //     // Amount Paid
+  //     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+  //       ..value = NumberFormat("#,##0.00").format(settlement.receivedAmount)
+  //       ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
+  //
+  //     // Balance
+  //     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+  //       ..value = NumberFormat("#,##0.00").format(settlement.pendingAmount)
+  //       ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
+  //
+  //     row++;
+  //   }
+  //
+  //   // Auto-fit columns
+  //   sheet.setColWidth(0, 15); // Date
+  //   sheet.setColWidth(1, 12); // Time
+  //   sheet.setColWidth(2, 20); // Cashier
+  //   sheet.setColWidth(3, 15); // Route
+  //   sheet.setColWidth(4, 25); // Salesman
+  //   sheet.setColWidth(5, 15); // Credit Amount
+  //   sheet.setColWidth(6, 15); // Amount Paid
+  //   sheet.setColWidth(7, 15); // Balance
+  //
+  //   try {
+  //     // Save and download
+  //     final bytes = excel.save();
+  //     if (bytes != null) {
+  //       final blob = html.Blob([
+  //         bytes
+  //       ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //       final anchor = html.AnchorElement(href: url)
+  //         ..setAttribute("download",
+  //             "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+  //         ..style.display = 'none';
+  //
+  //       html.document.body?.children.add(anchor);
+  //       anchor.click();
+  //       html.document.body?.children.remove(anchor);
+  //       html.Url.revokeObjectUrl(url);
+  //     }
+  //   } catch (e) {
+  //     print('Error saving excel file: $e');
+  //   }
+  // }
 
-    // Add title and style
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Credit Settlement Report';
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .cellStyle = CellStyle(
-      bold: true,
-      fontSize: 14,
-    );
 
-    // Add date range
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = filterStartDate !=
-            null
-        ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-        : 'All Dates';
-
-    // Add summary
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value =
-        'Total Credit Amount: ${NumberFormat("#,##0.00").format(totalCreditAmount)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 4)).value =
-        'Total Received Amount: ${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 5)).value =
-        'Total Pending Amount: ${NumberFormat("#,##0.00").format(totalPendingAmount)} AED';
-
-    // Add headers with styling
-    final headers = [
-      'Date',
-      'Time',
-      'Cashier',
-      'Route',
-      'Salesman',
-      'Credit Amount',
-      'Amount Paid',
-      'Balance'
-    ];
-    for (var i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 7));
-      cell.value = headers[i];
-      cell.cellStyle =
-          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
-    }
-
-    // Add data rows
-    var row = 8;
-    for (var settlement in filteredSettlements) {
-      // Date
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
-
-      // Time
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = DateFormat('hh:mm a').format(settlement.settlementDate);
-
-      // Cashier
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.addedByName;
-
-      // Route
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.salesmanRoute;
-
-      // Salesman
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.salesmanName;
-
-      // Credit Amount
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-        ..value = NumberFormat("#,##0.00").format(settlement.totalCredit)
-        ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
-
-      // Amount Paid
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-        ..value = NumberFormat("#,##0.00").format(settlement.receivedAmount)
-        ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
-
-      // Balance
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-        ..value = NumberFormat("#,##0.00").format(settlement.pendingAmount)
-        ..cellStyle = CellStyle(horizontalAlign: HorizontalAlign.Right);
-
-      row++;
-    }
-
-    // Auto-fit columns
-    sheet.setColWidth(0, 15); // Date
-    sheet.setColWidth(1, 12); // Time
-    sheet.setColWidth(2, 20); // Cashier
-    sheet.setColWidth(3, 15); // Route
-    sheet.setColWidth(4, 25); // Salesman
-    sheet.setColWidth(5, 15); // Credit Amount
-    sheet.setColWidth(6, 15); // Amount Paid
-    sheet.setColWidth(7, 15); // Balance
-
+  final CollectionReference settlementReports =
+  FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  Future<void> addSettlementReport(SearchRouteAndSEModel item) async {
     try {
-      // Save and download
-      final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-          ..style.display = 'none';
+      // Get the current date and time
+      DateTime now = DateTime.now();
+      String currentDate = DateFormat('dd/MM/yyyy').format(now); // Format: 03/05/2025
+      String currentTime = DateFormat('hh:mm a').format(now); // Format: e.g., 10:30 AM
 
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // Access SharedPreferences to get cashier details
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String cashierName = prefs.getString('userName') ?? "Unknown";
+      String cashierId = prefs.getString('userId') ?? "Unknown";
+      String cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      String millisEpoch = now.millisecondsSinceEpoch.toString(); // e.g., "1714737600000"
+      // Create a map with the model's data using fully capitalized field names
+      Map<String, dynamic> reportData = {
+        'DOC_ID': item.docId,
+        'CREDIT_LIMIT': item.creditLimit,
+        'ROUTE_NUMBER': item.routeNumber,
+        'REGION': item.region,
+        'REGION_ID': item.regionId,
+        'SEARCH_TYPE': item.searchType,
+        'ADDED_DATE': currentDate, // e.g., "03/05/2025"
+        'ADDED_TIME': currentTime, // e.g., "10:30 AM"
+        'CASHIER': cashierName, // Use userName from SharedPreferences
+        'CASHIER_ID': cashierId, // Use userId from SharedPreferences
+        'CASHIER_PHONE': cashierPhone, // Use phoneNumber from SharedPreferences
+        'SALESMAN': item.staffName, // Still using staffName from the model
+        'PENALTY': 170.0,
+        'COMPANY_ADJUSTMENT': 170.0,
+        'CASH_RECEIVED': 170.0,
+        'CREDIT': 170.0,
+        'SALES_BY_CREDIT': 170.0,
+        'SALES_BY_OFFLINE_COUPON': 170.0,
+        'SALES_BY_ONLINE_COUPON': 170.0,
+        'SALES_BY_CASH': 170.0,
+        'SALES_BY_CARD': 170.0,
+      };
+
+      // Add the data to Firestore
+      settlementReports.doc(millisEpoch).set(reportData);
+      // print("Settlement report added successfully!");
     } catch (e) {
-      print('Error saving excel file: $e');
+      print("Error adding settlement report: $e");
     }
   }
 }
