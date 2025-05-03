@@ -26,13 +26,14 @@ class CustomersSalesman_salesManager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String staffRoute;
 
    CustomersSalesman_salesManager({
     super.key,
     this.executive,
     this.isSalesExecutive = false,
     this.isSalesMen = false,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffRoute
   });
 
   @override
@@ -67,15 +68,39 @@ class CustomersSalesman_salesManager extends StatelessWidget {
               children: [
                 Consumer<SalesManagerMainProvider>(
                     builder: (context, provider, _) {
-                      return CustomtabbarForCustomerenquiries(
+                      return CustomTabBarForCustomerEnquiries(
                         onCategorySelected: (category) {
-                          provider.onCategoryCustomerSelected(category);
+                          final status = category == "Enquiries"
+                              ? "SAVED"
+                              : category == "Sales"
+                              ? "SALE"
+                              : "FOLLOW_UP";
+                          //  if (executive != null) {
+                          //  provider.getCustomerEnquiry(
+                          // addedById,
+                          //  status,
+                          //    staffRoute,
+                          //  filterByDate: true ,
+                          //  filterDate: DateTime.now(),
+                          //  );
+                          //  } else {
+                          //  // Handle null executive (e.g., use fallback or skip)
+                          //  provider.getCustomerEnquiry(
+                          //  addedById,
+                          //  status,
+                          //    staffRoute,
+                          //  filterByDate: true ,
+                          //  filterDate: DateTime.now(),
+                          //  );}},
                         },
-                        EnquiriesCount: provider.enquiriesCount,
-                        Follow_UpCount: provider.followUpCount,
-                        SalesCount: provider.salesCount,
+          // Optional
+
+                        enquiriesCount: provider.enquiriesCount,
+                        salesCount: provider.salesCount,
+                        followUpCount: provider.followUpCount,
                       );
-                    }),
+                    } ),
+
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: SearchBar_Widget(

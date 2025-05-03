@@ -750,7 +750,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                false,
                                   widget.staffRoutes);
                             }
-                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,), context);
+                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,), context);
                           },
                           child:
                           _buildIconColumn(

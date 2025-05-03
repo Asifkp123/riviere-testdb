@@ -90,6 +90,7 @@ import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.da
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Head Cashier/views/LoginScreen/loginScreenForHC.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
+import 'Modules/Head Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';

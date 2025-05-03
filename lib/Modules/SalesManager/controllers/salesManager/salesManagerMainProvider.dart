@@ -4197,6 +4197,58 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
+  Future<void> fetchFOCStatusWiseData(String addedRegion) async {
+    try {
+      combinedList.clear();
+
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: 'PENDING')
+
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('ENQUIRIES')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData,
+          );
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      originalList = List.from(combinedList); // 🔥 Important
+      notifyListeners();
+      countFOC = getFOCCount().toString();
+
+      // Print the count
+      print("Total FOC: $countFOC");
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+  }
+
   String? _selectedRoute;
 
   List<FOCCombinedModel> _filteredList = [];
@@ -4935,7 +4987,116 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
+  Future<void> getCustomerEnquiry(
+      String staffId,
+      String status,
+      String region, {
+        bool filterByDate = false,
+        DateTime? filterDate,
+      }) async {
+    bool dataExists = customerListForSalesMen.isNotEmpty;
 
+    if (!dataExists) {
+      return fetchCustomerEnquiries(staffId, status, region, filterByDate: filterByDate, filterDate: filterDate);
+    }
+    return Future.value();
+  }
+
+  Future<void> fetchCustomerEnquiries(
+      String staffId,
+      String status,
+      String region, {
+        bool filterByDate = false,
+        DateTime? filterDate,
+      }) async {
+    print("Staff ID: $staffId, Region: $region");
+    try {
+      isStatusLoading = true;
+      notifyListeners();
+
+      if (!isDateFilterActive && !filterByDate) {
+        await getDriverCounts(staffId);
+      }
+      if (filterByDate) {
+        isDateFilterActive = true;
+      }
+
+      customerListForSalesMen.clear();
+
+      Query query = FirebaseFirestore.instance
+          .collection("ENQUIRIES")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ENQUIRY_STATUS", isEqualTo: status)
+          .where("REGION", isEqualTo: region);
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        DateTime selectedDateTime = filterDate ?? _selectedDates ?? DateTime.now();
+        DateTime selectedDateStart = DateTime(selectedDateTime.year, selectedDateTime.month, selectedDateTime.day, 0, 0, 0);
+        DateTime selectedDateEnd = DateTime(selectedDateTime.year, selectedDateTime.month, selectedDateTime.day, 23, 59, 59);
+
+        DateTime now = DateTime.now();
+        DateTime todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        DateTime todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        DateTime tomorrowStart = todayStart.add(const Duration(days: 1));
+        DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
+
+        int filteredCount = 0;
+
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> data = element.data() as Map<String, dynamic>;
+          data['ENQUIRY_ID'] = element.id; // Ensure enquiryId is set
+          CustomerModel customer = CustomerModel.fromJson(data);
+
+          DateTime enquiryDate = customer.enquiryDate.toDate();
+          DateTime followUpDate = customer.followUpDate.toDate();
+
+          bool includeRecord = true;
+          if (isDateFilterActive) {
+            if (status == "FOLLOW_UP") {
+              includeRecord = followUpDate.isAfter(selectedDateStart) && followUpDate.isBefore(selectedDateEnd);
+            } else {
+              includeRecord = enquiryDate.isAfter(selectedDateStart) && enquiryDate.isBefore(selectedDateEnd);
+            }
+          } else {
+            bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
+            bool isTomorrow = enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
+            includeRecord = isToday || isTomorrow;
+          }
+
+          if (includeRecord) {
+            filteredCount++;
+            customerListForSalesMen.add(customer);
+          }
+        }
+
+        if (status == "SAVED") {
+          enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
+        } else if (status == "SALE") {
+          salesCount = isDateFilterActive ? filteredCount : salesCount;
+        } else if (status == "FOLLOW_UP") {
+          followUpCount = isDateFilterActive ? filteredCount : followUpCount;
+        }
+
+        filteredCustomerListForSalesMen = customerListForSalesMen;
+      } else {
+        print("No records found for query");
+        if (status == "SAVED") {
+          enquiriesCount = 0;
+        } else if (status == "SALE") {
+          salesCount = 0;
+        } else if (status == "FOLLOW_UP") {
+          followUpCount = 0;
+        }
+      }
+    } catch (e) {
+      print("Error fetching customer enquiries: $e");
+    } finally {
+      isStatusLoading = false;
+      notifyListeners();
+    }
+  }
   Future<void> getCustomers(String staffId, bool isExecutive, String regionId) async {
     bool dataExists = isExecutive ?
     customerListForExecutive.isNotEmpty :

@@ -410,6 +410,7 @@ print("generate otp $generatedOTP");
       String staffRegionId= map["STAFF_REGION_ID"]??"";
       String staffJobRole= map["STAFF_JOB_ROLE"]??"";
       String staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       prefs.setString('employeeId', staffEmployeeId);
