@@ -64,7 +64,7 @@ Widget buildAbuDhabi(BuildContext context) {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                item.buildingName,
+                                item.customerName,
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
