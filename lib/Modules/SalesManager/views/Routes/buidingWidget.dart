@@ -1198,6 +1198,7 @@ class RouteDayDialog extends StatelessWidget {
                           }
                         },
                         items: [
+                          'Select Day',
                           'Monday',
                           'Tuesday',
                           'Wednesday',
@@ -1221,7 +1222,6 @@ class RouteDayDialog extends StatelessWidget {
             // Buttons
             Row(
               children: [
-                // Cancel button
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {
@@ -1246,22 +1246,29 @@ class RouteDayDialog extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
 
-                // Submit button
-                // സബ്മിറ്റ് ബട്ടൺ
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () async {
                       try {
-                        // ഇപ്പോഴത്തെ സജീവമായ ടാബ് അനുസരിച്ച് - റൂട്ട് അല്ലെങ്കിൽ ദിവസം
                         final bool isRouteUpdate = provider.isRouteTab;
+                        if (!isRouteUpdate && provider.selectedDay == "Select Day") {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Please choose a day'),
+                              backgroundColor: Colors.red,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                          return;
+                        }
 
-                        // നിലവിലെ ടാബ് അനുസരിച്ച് ശരിയായ മൂല്യം എടുക്കുക
+
                         String valueToUpdate;
 
                         if (isRouteUpdate) {
-                          // റൂട്ട് ടാബ് ആണെങ്കിൽ
+
                           if (provider.forChangeRoute == "Select Route") {
-                            // റൂട്ട് തിരഞ്ഞെടുത്തിട്ടില്ലെങ്കിൽ
+
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('Please choose a route'),
@@ -1269,38 +1276,57 @@ class RouteDayDialog extends StatelessWidget {
                                 duration: const Duration(seconds: 2),
                               ),
                             );
-                            return; // ഇവിടെ നിർത്തുക
+                            return;
                           }
                           valueToUpdate = provider.forChangeRoute;
                         } else {
-                          // ദിവസം ടാബ് ആണെങ്കിൽ
+
                           valueToUpdate = provider.selectedDay;
                         }
 
-                        // ഫംഗ്ഷൻ വിളിക്കുക - ശരിയായ ടാബ് അനുസരിച്ച് isRouteUpdate അയയ്ക്കുക
+
                         await provider.updateRouteOrDay(
                           buildingId: buildingId,
-                          isRouteUpdate: isRouteUpdate, // നിലവിലെ ടാബ്
+                          isRouteUpdate: isRouteUpdate,
                           newValue: valueToUpdate,
                         );
 
-                        // വിജയകരമായി പൂർത്തിയായി എന്ന് കാണിക്കുക
+
                         if (context.mounted) {
+                          String message = '';
+
+                          final bool isRouteChanged = provider.forChangeRoute != "Select Route";
+                          final bool isDayChanged = provider.selectedDay != "Select Day";
+
+                          if (isRouteChanged && isDayChanged) {
+                            message = 'Route and Day changed successfully';
+                          } else if (isRouteChanged) {
+                            message = 'Route changed successfully';
+                          } else if (isDayChanged) {
+                            message = 'Day changed successfully';
+                          }
+
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Route changed successfully'),
+                              content: Text(message),
                               backgroundColor: Colors.green,
                               duration: const Duration(seconds: 2),
                             ),
                           );
+
+                          provider.forChangeRouteUpdate("Select Route");
+                          provider.setDay("Select Day");
+                          provider.setTab(true);
                           Navigator.pop(context);
                         }
+
+
                       } catch (e) {
-                        // പിശക് കാണിക്കുക
+
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('പിശക്: $e'),
+                              content: Text('error: $e'),
                               backgroundColor: Colors.red,
                               duration: const Duration(seconds: 2),
                             ),
