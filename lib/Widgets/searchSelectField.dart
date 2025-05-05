@@ -298,6 +298,7 @@ String regionId;
                               );
 
                               try {
+                                cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                 if (item.searchType != "Route") {
                                   cashierPro.selectCashierDate(day);
                                   await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
@@ -348,7 +349,7 @@ String regionId;
                                 }
                                cashierPro.clearSettlementControllers();
                                cashierPro.fetchCreditAmount(item.staffId);
-                                cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+
 
                               } catch (e) {
                                 Navigator.of(context).pop(); // Ensure dialog is closed on error
