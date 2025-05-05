@@ -13,13 +13,15 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Widgets/CustomTabBar_ForRoute.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class FocRequestsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String addedRegion;
 
-   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -36,15 +38,33 @@ class FocRequestsScreen extends StatelessWidget {
           String selectedCategory = value.selectedFocScreenCategory;
           return Column(
             children: [
-              CustomToggleSwitchForRoute(
-                categories: const ['Pending', 'Approved'],
-                selectedCategory: selectedCategory,
-                onCategorySelected: (category) {
-                  value.setFocScreenCategory(category);
-                },
-                onToggleIndexChanged: (index) {
-                  value.setPageIndex;
-                },
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context32,salesManagerPro,child) {
+                  return CustomToggleSwitchForRoute(
+                    categories: const ['Pending', 'Approved'],
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setFocScreenCategory(category);
+                    },
+                    onToggleIndexChanged: (index) {
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      value.setPageIndex;
+                      if(  selectedCategory=='Pending'){
+                        salesManagerPro.selectedRoute='';
+                        salesManagerPro.salesReportFromDate='';
+                        salesManagerPro.salesReportToDate='';
+                        salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+                      }else{
+                        salesManagerPro.selectedRoute='';
+                        salesManagerPro.salesReportFromDate='';
+                        salesManagerPro.salesReportToDate='';
+                        salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
+                      }
+                      },
+                  );
+                }
               ),
               Expanded(
                 child:
@@ -60,9 +80,9 @@ class FocRequestsScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context,String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Pending":
-        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,);
+        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion:addedRegion ,);
       case "Approved":
-        return ApprovedFocRequestsScreen();
+        return ApprovedFocRequestsScreen(addedRegion: addedRegion,);
       default:
         return const Center(child: Text("No Data Available"));
     }
@@ -83,6 +103,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
       this.bottlecount,
       this.customerlat,
       this.customerlong,
+      this.routenumber,
       this.showContactButtons});
   final String? roomType;
   final String? roomNumber;
@@ -95,6 +116,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
   final String? bottlecount;
   final String? customerlat;
   final String? customerlong;
+  final String? routenumber;
   final bool? showContactButtons;
 
   @override
@@ -353,6 +375,34 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                               ),
                               Text_Widget(
                                 text: floor??'',
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(42),
+                            color: const Color.fromARGB(125, 244, 244, 245),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.route,
+                                color: black0000,
+                                size: 14,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: routenumber??"0",
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),

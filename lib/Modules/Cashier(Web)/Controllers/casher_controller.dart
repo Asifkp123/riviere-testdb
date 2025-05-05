@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -833,13 +833,13 @@ class CashierProvider with ChangeNotifier {
     ));
 
     final bytes = await pdf.save();
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute(
-          "download", "credit_settlements_${DateTime.now().toString()}.pdf")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //       "download", "credit_settlements_${DateTime.now().toString()}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
   Future<void> downloadFilteredSettlementsAsExcel() async {
@@ -949,22 +949,22 @@ class CashierProvider with ChangeNotifier {
 
     try {
       // Save and download
-      final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-          ..style.display = 'none';
-
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // final bytes = excel.save();
+      // if (bytes != null) {
+      //   final blob = html.Blob([
+      //     bytes
+      //   ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error saving excel file: $e');
     }
