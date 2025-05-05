@@ -565,6 +565,7 @@ class AuthProviderForHC with ChangeNotifier {
     }
 
     if (fixedOtpList.contains(otpController.text)) {
+
       await saveUserDetailsToPrefs(mobileController.text.trim(),context);
 
 

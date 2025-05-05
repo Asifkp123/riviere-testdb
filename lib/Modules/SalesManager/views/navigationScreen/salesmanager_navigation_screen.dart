@@ -165,7 +165,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                               color: grey5454,
                             ),
                     ),
-                    label: 'Routs\n',
+                    label: 'Routes\n',
                   ),
                   BottomNavigationBarItem(
                     icon: Container(

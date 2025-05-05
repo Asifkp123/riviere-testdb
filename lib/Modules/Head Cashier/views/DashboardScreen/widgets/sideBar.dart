@@ -5,7 +5,11 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sid
 
 import '../../../Controllers/HeadCashierMainProvider.dart';
 
-class SidebarForHeadCashier extends StatelessWidget {
+
+  class SidebarForHeadCashier extends StatelessWidget {
+
+  SidebarForHeadCashier({ super.key});
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -42,10 +46,16 @@ class SidebarForHeadCashier extends StatelessWidget {
           ),
           SidebarItem(
             icon: "assets/finantialManager/routs.png",
-            label: 'Routs',
+            label: 'Routes',
             selected: sidebarProvider.selectedIndex == 2,
-            onTap: () => sidebarProvider.setSelectedIndex(2),
+            onTap: () {
+
+              sidebarProvider.fetchHeadCashierRoutesByRegion(
+              );
+              sidebarProvider.setSelectedIndex(2);
+            },
           ),
+
           SidebarItem(
             icon: "assets/finantialManager/settlementreport.png",
             label: 'Settlement Report',

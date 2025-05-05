@@ -21,22 +21,23 @@ Widget RequestsList(BuildContext context) {
         sizedBoxHT20,
         Consumer<HeadCashierMainProvider>(
             builder: (context,value,child) {
-              return InkWell(
-                onTap: () {
-                  provider.showCorporateRequestsDetail();
-                },
-                child: value.requestLoader?CircularProgressIndicator(color: Colors.blue,): value.filterCorporateCustomerRequestDetails.isEmpty?Center(
-                  child: SizedBox(
-                      height:100,
-                      width:150,child: Center(child: Text("No data found..."))),
-                ):ListView.builder(
-                  itemCount: value.filterCorporateCustomerRequestDetails.length,
-                  shrinkWrap: true,
-                  physics: ScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    var item = value.filterCorporateCustomerRequestDetails[index];
+              return value.requestLoader?CircularProgressIndicator(color: Colors.blue,): value.filterCorporateCustomerRequestDetails.isEmpty?Center(
+                child: SizedBox(
+                    height:100,
+                    width:150,child: Center(child: Text("No data found..."))),
+              ):ListView.builder(
+                itemCount: value.filterCorporateCustomerRequestDetails.length,
+                shrinkWrap: true,
+                physics: ScrollPhysics(),
+                itemBuilder: (context, index) {
+                  var item = value.filterCorporateCustomerRequestDetails[index];
+                  final requestCustomer=value.filterCorporateCustomerRequestDetails[index];
 
-                    return Padding(
+                  return InkWell(
+                    onTap: () {
+                      provider.showCorporateRequestsDetail(requestCustomer);
+                    },
+                    child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Container(
                         padding: const EdgeInsets.all(10),
@@ -109,9 +110,9 @@ Widget RequestsList(BuildContext context) {
                           ],
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               );
             }
         )

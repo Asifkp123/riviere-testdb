@@ -53,25 +53,32 @@ class StatCardForHeadCashier extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            decoration: BoxDecoration(
-                color: whiteEBEB, borderRadius: BorderRadius.circular(30)),
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  scale: 4,
-                  icon,
-                  color: themeColor,
-                ),
-                sizedBoxWT10,
-                Text(title,
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              ],
+          Flexible(
+            child: Container(
+              decoration: BoxDecoration(
+                  color: whiteEBEB, borderRadius: BorderRadius.circular(30)),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    scale: 4,
+                    icon,
+                    color: themeColor,
+                  ),
+                  sizedBoxWT10,
+                  Flexible( // wrap Text in Flexible to allow wrapping
+                    child: Text(
+                      title,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      overflow: TextOverflow.ellipsis, // prevent overflow
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+
           Spacer(),
           if (value.isNotEmpty)
             Text(value,
