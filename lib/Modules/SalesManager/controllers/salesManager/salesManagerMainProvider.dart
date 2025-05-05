@@ -537,6 +537,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 // get the salesExicutive only ............
 
   List<StaffDetailsClass> salesExecutiveListAcitve = [];
+  List<StaffDetailsClass> salesExecutiveListVacation = [];
   List<StaffDetailsClass> salesMenList = [];
   bool _isLoading = false;
 
@@ -548,7 +549,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       notifyListeners();
 
       salesExecutiveListAcitve.clear();
-      salesMenList.clear();
+
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
@@ -620,7 +621,99 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           );
           salesExecutiveListAcitve.add(staff);
-          salesMenList.add(staff);
+
+          print(salesExecutiveListAcitve.length.toString()+"ddsssssssss");
+        }
+      } else {
+        print("No staff found for the given region and job role.");
+      }
+    } catch (e) {
+      print("Error fetching staff details: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> getAllStaffVacation(String region, String jobRole) async {
+    print("vacation+ddddddddddd");
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      salesExecutiveListVacation.clear();
+
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+          .where("STAFF_REGION", isEqualTo: region)
+      .where("VACATION_STATUS", isEqualTo: "On Vacation")
+          .get();
+
+      if (datas.docs.isNotEmpty) {
+        for (var element in datas.docs) {
+          Map<String, dynamic> map = element.data();
+
+          List<String> routes = [];
+          List<String> routeIds = [];
+
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          } else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+          }
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+          StaffDetailsClass staff = StaffDetailsClass(
+            map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
+            map['TRANSFER_TO_ROUTE_ID'] ?? '',
+            map["STAFF_JOB_ROLE"]?.toString() ?? '',
+            map["STAFF_ID"]?.toString() ?? '',
+            map["STAFF_REGION"]?.toString() ?? '',
+            map["STAFF_REGION_ID"]?.toString() ?? '',
+            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+            map["STAFF_NAME"]?.toString() ?? '',
+            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE'] ?.toString() ?? '',
+            map['STAFF_LONGITUDE'] ?.toString() ?? '',
+            routes,
+            routeIds,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate, vacationFrom,
+            vacationTo,
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+
+          );
+          salesExecutiveListVacation.add(staff);
+
         }
       } else {
         print("No staff found for the given region and job role.");
@@ -638,16 +731,23 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   // get Count For Active and vacation....
   int activeCountSalesMen = 0;
+  int vacationCountSalesMan = 0;
+  Future<void> getActiveAndVacationCount(String region,String jobRole) async {
+    print('Active List Length: ${salesExecutiveListAcitve.length}');
+    print('Vacation List Length: ${salesExecutiveListVacation.length}');
+    salesExecutiveListAcitve.clear();
+    salesExecutiveListVacation.clear();
+    salesMenList.clear();
+    await getAllStaffActive(region, jobRole);
+    await getAllStaffVacation(region, jobRole);
+    activeCountSalesMen = salesExecutiveListAcitve.length;
+    vacationCountSalesMan = salesExecutiveListVacation.length;
 
-  Future<void> getActiveAndVacationCount() async {
-    QuerySnapshot activeSalesMenCount = await db
-        .collection("STAFF_DETAILS")
-        .where("ACTIVE_CUSTOMER", isEqualTo: "YES").where(
-        "STAFF_JOB_ROLE", isEqualTo: "Salesman")
-        .get();
-
-    activeCountSalesMen = activeSalesMenCount.docs.length;
+    print('Active Count: $activeCountSalesMen');
+    print('Vacation Count: $vacationCountSalesMan');
+    notifyListeners();
   }
+
 
   // get Driver Details........
   List<StaffDetailsClass> driverList = [];

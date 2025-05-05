@@ -46,7 +46,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
                   Expanded(
                     child: _buildTab(
                       title: "Vacation",
-                      secondtext: "398",
+                      secondtext: admin.salesExecutiveListVacation.length.toString(),
                       isSelected: selectedCategory == "Vacation",
                       onTap: () {
                         onCategorySelected("Vacation");

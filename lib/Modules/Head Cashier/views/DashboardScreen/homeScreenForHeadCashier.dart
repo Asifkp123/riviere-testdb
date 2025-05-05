@@ -411,13 +411,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                         ? TotalRecievedAmountDetailScreenForHeadCashier()
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? const PaymentHistoryForHeadCashier()
+                                                                            ? PaymentHistoryForHeadCashier(customerId: sidebarProvider.customerId)
                                                                             : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
                                                                                 ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
                                                                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
                                                                                     ? CorporateCustomersRequestListScreen()
                                                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                        ? CorporateCustomer2DetailScreenForHeadCashier()
+                                                                                        ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,)
                                                                                         : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                             ? const TotalSalesAmountForCashiersForHeadCashier()
                                                                                             : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
