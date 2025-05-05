@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
+import '../models/search_tabs_Model.dart';
 
 class CashierProvider with ChangeNotifier {
   ///select date for coupon details
@@ -174,7 +177,8 @@ class CashierProvider with ChangeNotifier {
             routeIds,
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "",
-            false));
+            false,map["CREDIT_LIMIT"] ?? 0,
+        ));
       }
       notifyListeners();
     }
@@ -1213,5 +1217,48 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
   }
 
+  addCashierSearchedTabsIntoDb(String searchType,String itemId) async {
+    String key = "QUERY${DateTime.now().millisecondsSinceEpoch}";
+    final prefs = await SharedPreferences.getInstance();
+   String addedByName=prefs.getString('userName') ?? '';
+    String employeeId= prefs.getString('employeeId') ?? '';
+    String cashierId= prefs.getString('userId') ?? '';
+    String cashierPhone= prefs.getString('phoneNumber') ?? '';
+    String region= prefs.getString('region') ?? '';
+    String regionId= prefs.getString('regionId') ?? '';
+    HashMap<String, Object> queryMap = HashMap();
+    queryMap["QUERY"]=searchRouteOrSeCt.text;
+    queryMap["QUERY_CATEGORY"]=searchType;
+    queryMap["QUERY_ID"]=key;
+    queryMap["QUERY_ITEM_ID"]=itemId;
+    queryMap["EMPLOYEE_ID"]=employeeId;
+    queryMap["USER_NAME"]=addedByName;
+    queryMap["USER_ID"]=cashierId;
+    queryMap["USER_PHONE"]=cashierPhone;
+    queryMap["REGION"]=region;
+    queryMap["REGION_ID"]=regionId;
+    queryMap["ADDED_DATE"]=DateTime.now();
+    queryMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+   await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).
+   set({"USER_NAME":addedByName,"USER_ID":cashierId,"USER_PHONE":cashierPhone,"REGION":region,"REGION_ID":regionId},SetOptions(merge: true));
+   await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(key).set(queryMap);
+notifyListeners();
+  }
+
+List<SearchTabsModel>cashierSearchedTabList=[];
+  Stream<QuerySnapshot<Map<String, dynamic>>> fetchCashierSearchedTabs(String cashierId) {
+    return db
+        .collection("CASHIER_SEARCHED_TABS")
+        .doc(cashierId)
+        .collection("TABS")
+        .orderBy("ADDED_DATE_MILLI", descending: true)
+        .snapshots();
+  }
+
+clearSearchTabInHome(String queryId,String userId) async {
+  cashierSearchedTabList.removeWhere((e)=>e.queryId==queryId);
+  await db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(queryId).delete();
+  notifyListeners();
+}
 
 }

@@ -249,8 +249,7 @@ String regionId;
                         ),
                       ],
                     ),
-                  )
-                      : const SizedBox.shrink(),
+                  ): const SizedBox.shrink(),
                 ),
 
                 Consumer<CashierProvider>(
@@ -305,8 +304,7 @@ String regionId;
                                   cashierPro.setSearchFocused(false);
                                   FocusScope.of(context).unfocus();
                                   await cashierPro.fetchStoreStatusForCashier(
-                                    item.regionId, item.routeNumber.first, '', 'Sales_Executive', firstDate, endDate,
-                                  );
+                                    item.regionId, item.routeNumber.first, '', 'Sales_Executive', firstDate, endDate,);
                                   Navigator.of(context).pop(); // Close loading dialog
                                   callNext(
                                     CashierHomeScreen(
@@ -318,7 +316,9 @@ String regionId;
                                     ),
                                     context,
                                   );
+                                  cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',item.docId);
                                 } else {
+
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
@@ -340,6 +340,7 @@ String regionId;
                                       ),
                                       context,
                                     );
+                                    cashierPro.addCashierSearchedTabsIntoDb('ROUTE',item.docId);
                                   } else {
                                     Navigator.of(context).pop(); // Close if no results
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -365,8 +366,7 @@ String regionId;
                           );
                         },
                       ),
-                    )
-                        : const SizedBox.shrink();
+                    ): const SizedBox.shrink();
                   },
                 ),
               ],
