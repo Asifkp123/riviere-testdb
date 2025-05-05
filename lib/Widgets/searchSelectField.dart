@@ -25,8 +25,8 @@ String regionId;
           double searchBarHeight = 64; // Height of search bar row
           double filterHeight = (cashierPro.isSearchFocused && cashierPro.selectedSearchFilter.isEmpty) ? 50 : 0;
           double listViewHeight = cashierPro.salesExecutiveAndRouteList.isNotEmpty && cashierPro.isSearchFocused
-              ? 165 : 0;
-          double totalHeight = searchBarHeight + filterHeight + listViewHeight + 21;
+              ? 166 : 0;
+          double totalHeight = searchBarHeight + filterHeight + listViewHeight + 25;
           return AnimatedContainer(
             margin: const EdgeInsets.symmetric(horizontal: 50),
             padding: EdgeInsets.all(12),
