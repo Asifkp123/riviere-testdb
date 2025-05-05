@@ -1,5 +1,13 @@
-  class CorporateCustomerModel {
+class CorporateCustomerModel {
   String id;
+  String staffId;
+  String staffName;
+  String staffPhoneNumber;String addedDate;
+  String addedByAdminType;
+String designation;
+String authorityName;
+  String customerStatus;
+
   String customerName;
   String customerPhone;
   String customerCategory;
@@ -7,9 +15,41 @@
   String buildingNumber;
   DateTime addedTime;
   List<FiveGallonBottleModel> fiveGallonBottle;
+  String emailId;
+  String bachelor;
+  String existingCustomer;
+  String whatsappNumber;
+  String region;
+  String regionId;
+  String routeNumber;
+  String streetName;
+  String mainRoad;
+  String landMark;
+  String floor;
+  String roomNumber;
+  String dndStatus;
+  String remarks;
+  String deliveryDay;
+  String location;
+  double customerPrice;
+  double currentWeeklyConsumption;
+  double currentPrize;
+  double latitude;
+  double longitude;
+  String buildingLocation;
+  String currentSupplier;
+  DateTime followUpDate;
 
   CorporateCustomerModel(
       this.id,
+      this.staffId,
+      this.staffName,
+      this.staffPhoneNumber,
+      this.addedDate,
+      this.addedByAdminType,
+      this.designation,
+      this.authorityName,
+      this.customerStatus,
       this.customerName,
       this.customerPhone,
       this.customerCategory,
@@ -17,6 +57,30 @@
       this.buildingNumber,
       this.addedTime,
       this.fiveGallonBottle,
+      this.emailId,
+      this.bachelor,
+      this.existingCustomer,
+      this.whatsappNumber,
+      this.region,
+      this.regionId,
+      this.routeNumber,
+      this.streetName,
+      this.mainRoad,
+      this.landMark,
+      this.floor,
+      this.roomNumber,
+      this.dndStatus,
+      this.remarks,
+      this.deliveryDay,
+      this.location,
+      this.customerPrice,
+      this.currentWeeklyConsumption,
+      this.currentPrize,
+      this.latitude,
+      this.longitude,
+      this.buildingLocation,
+      this.currentSupplier,
+      this.followUpDate,
       );
 }
 

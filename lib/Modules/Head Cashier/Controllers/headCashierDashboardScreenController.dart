@@ -144,13 +144,15 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showPaymentHistory() {
+  void showPaymentHistory(String id) {
     showPaymentHistoryScreen = true;
+customerId=id;
     notifyListeners();
   }
-
-  void showCorporateCustomer2Screen() {
+String customerId="";
+  void showCorporateCustomer2Screen(String id) {
     showCorporateCustomer2DetailScreen = true;
+    customerId=id;
     notifyListeners();
   }
 

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
@@ -22,23 +24,22 @@ Widget buildAbuDhabi(BuildContext context) {
         sizedBoxHT20,
         Consumer<HeadCashierMainProvider>(
           builder: (context,value,child) {
-            return InkWell(
-              onTap: () {
-                provider.showCorporateCustomer2Screen();
+            return value.corporatesCustomerLoader?CircularProgressIndicator(color: Colors.blue,):value.filteredCorporateCustomerList.isEmpty?Center(
+              child: SizedBox(
+                  height:100,
+                  width:150,child: Center(child: Text("No data found..."))),
+            ):ListView.builder(
+              itemCount: value.filteredCorporateCustomerList.length,
+              shrinkWrap: true,
+              physics: ScrollPhysics(),
+              itemBuilder: (context, index) {
+                var item = value.filteredCorporateCustomerList[index];
+                var bottle = item.fiveGallonBottle.isNotEmpty ? item.fiveGallonBottle.first : null;
+            
+                return InkWell(onTap: () {//callNext(CorporateCustomer2DetailScreenForHeadCashier(customerId: item.id,), context);
+                provider.showCorporateCustomer2Screen(item.id);
               },
-              child: value.corporatesCustomerLoader?CircularProgressIndicator(color: Colors.blue,):value.filteredCorporateCustomerList.isEmpty?Center(
-                child: SizedBox(
-                    height:100,
-                    width:150,child: Center(child: Text("No data found..."))),
-              ):ListView.builder(
-                itemCount: value.filteredCorporateCustomerList.length,
-                shrinkWrap: true,
-                physics: ScrollPhysics(),
-                itemBuilder: (context, index) {
-                  var item = value.filteredCorporateCustomerList[index];
-                  var bottle = item.fiveGallonBottle.isNotEmpty ? item.fiveGallonBottle.first : null;
-
-                  return Padding(
+                  child: Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Container(
                       padding: const EdgeInsets.all(10),
@@ -117,9 +118,9 @@ Widget buildAbuDhabi(BuildContext context) {
                         ],
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             );
           }
         )
