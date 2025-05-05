@@ -46,17 +46,16 @@ class MenuScreen extends StatelessWidget {
                   icon: "assets/icons/driverNew.png",
                   scale: 4.5,
                   onPressed: () {
+                    admin.getActiveDriver(addedregion
+                    );
+                    admin.getVacationDriver(addedregion);
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) {
-                          if (admin.driverList.isEmpty) {
-                            admin.getDriver(addedregion
-                            );
-                          }
-                          return DriversMainScreen();
-                        },
+                        builder: (context) => DriversMainScreen(), // ✅ Correct usage
                       ),
+
+
                     );
                   }
 

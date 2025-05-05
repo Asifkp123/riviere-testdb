@@ -14,7 +14,28 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'driverInventory.dart';
 
 class VacationedDriverDetailScreen extends StatelessWidget {
-  VacationedDriverDetailScreen({super.key});
+  final String staffName;
+  final String staffEmpId;
+  final String staffPhoneNumber;
+  final String staffEid;
+  final String staffImage;
+  final String staffRoute;
+  final String staffLatitude;
+  final String staffLongitude;
+  final String staffregion;
+  final String staffJobRole;
+  VacationedDriverDetailScreen({super.key,
+    required this.staffName,
+    required this.staffEmpId,
+    required this.staffPhoneNumber,
+    required this.staffEid,
+    required this.staffImage,
+    required this.staffRoute,
+    required this.staffLatitude,
+    required this.staffLongitude,
+    required this.staffregion,
+    required this.staffJobRole,
+  });
   List<String> petbottlesName = [
     '220 ml x 1 Carton',
     '330 ml x 24 Pcs',
@@ -170,15 +191,15 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
-                                      InkWell(
-                                        onTap: () {
-                                          callNext(EditDriverForRoute(), context);
-                                        },
-                                        child: Image.asset(
-                                          "assets/images/edits.png",
-                                          scale: 4,
-                                        ),
-                                      ),
+                                      // InkWell(
+                                      //   onTap: () {
+                                      //     callNext(EditDriverForRoute(), context);
+                                      //   },
+                                      //   child: Image.asset(
+                                      //     "assets/images/edits.png",
+                                      //     scale: 4,
+                                      //   ),
+                                      // ),
                                       const SizedBox(height: 10),
                                       Row(
 
