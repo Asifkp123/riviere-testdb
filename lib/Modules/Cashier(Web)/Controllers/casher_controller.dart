@@ -1091,6 +1091,7 @@ bool isLoadingDailySettlement=false;
         'COUPON_BOOK_SALE_COUNT': 11,
         'CREDIT': 170.0,
         'SALES_BY_CREDIT': 0.0,
+        'SALES_BY_CREDIT_COUNT': 0.0,
         'SALES_BY_OFFLINE_COUPON': 170.0,
         'SALES_BY_OFFLINE_COUPON_COUNT': 10.0,
         'SALES_BY_ONLINE_COUPON': 170.0,
