@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
@@ -8,25 +10,9 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 
 
 class TotalSalesAmountForCashier extends StatelessWidget {
-  const TotalSalesAmountForCashier({super.key});
-
-  static const List<Map<String, String>> paymentHistory = [
-    {"Product": "Five Gallon", "Count": "200", "4 AED": "50", "5 AED": "100", "6.5 AED": "100", "FOC": "50", "Facility": "50", "Total Amount": "1100 AED"},
-    {"Product": "Mini Water Dispenser", "Count": "10", "4 AED": "", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "10","Total Amount": "250 AED", },
-    {"Product": "Hot & Cool Dispenser", "Count": "20", "4 AED": "", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "5","Total Amount": "800 AED", },
-    {"Product": "Manual Pump", "Count": "20", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "100 AED"},
-    {"Product": "Bottle Rak", "Count": "20", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "200 AED"},
-    {"Product": "220 ml", "Count": "10", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "100 AED"},
-    {"Product": "330 ml", "Count": "10", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "100 AED"},
-    {"Product": "500 ml", "Count": "10","5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "100 AED"},
-    {"Product": "1.5 L", "Count": "10","5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "100 AED"},
-    {"Product": "Coupon Book AED 375", "Count": "2", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "750 AED"},
-    {"Product": "Coupon Book AED 320", "Count": "2", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "640 AED"},
-    {"Product": "Coupon Book AED 160", "Count": "4","5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "640 AED"},
-    {"Product": "Coupon Book AED 65", "Count": "5", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "325 AED"},
-    {"Product": "Total", "Count": "320", "4 AED": "200 AED", "5 AED": "250 AED", "6.5 AED": "650 AED","FOC": "0 AED", "Facility": "0 AED", "Total Amount": "4215 AED"}
-  ];
-
+  double totalAmount;
+  String userName,userType;
+   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -56,7 +42,6 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                       ],
                     ),
                    sizedBoxHT10,
-
 
                     Expanded(
                       child: Row(
@@ -132,11 +117,8 @@ class TotalSalesAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard('Salesman 1', 'Sanil Abid', Colors.black),
+          _buildSalesmanCard('Salesman ', 'Sanil Abid', Colors.black),
           sizedBoxHT10,
-          _buildSalesmanCard('Salesman 2', 'Muhammed Noushad', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Driver', 'Muhammed Ameen', Colors.black),
         ],
       ),
     );
@@ -200,7 +182,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       child: Column(
         children: [
           Text_Widget(
-            text: "10,460 AED",
+            text: "${amountFormat(totalAmount)} AED",
             fontSize: 32,
             fontweight: wt800,
             color: blue3F9D,
@@ -237,10 +219,14 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       children: [
         _buildTableHeader(),
         Expanded(
-          child: ListView.separated(
-            itemCount: paymentHistory.length,
-            separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-            itemBuilder: (context, index) => _buildPaymentRow(paymentHistory[index]),
+          child: Consumer<CashierProvider>(
+            builder: (context34,cashierPro,child) {
+              return ListView.separated(
+                itemCount: cashierPro.totalSalesProductsHistory.length,
+                separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                itemBuilder: (context, index) => _buildPaymentRow(cashierPro.totalSalesProductsHistory[index]),
+              );
+            }
           ),
         ),
       ],
@@ -248,7 +234,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC', 'Facility', 'Total Amount'];
+    const headers = ['Product', 'Count', 'Total Amount'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -275,37 +261,37 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentRow(Map<String, String> payment) {
-    final isTotal = payment["Product"] == "Total";
-    const keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC', 'Facility', 'Total Amount'];
-
-    return Container(
-      color: isTotal ? greyDADA : Colors.transparent,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+  Widget _buildPaymentRow(Map<String, dynamic> row) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
-        children: keys.map((key) {
-          final isProductColumn = key == 'Product';
-          return Expanded(
-            flex: isProductColumn ? 2 : 1,
+        children: [
+          Expanded(
+            flex: 2,
             child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
-              child: Padding(
-                padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
-                child: Text(
-                  payment[key] ?? '',
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(fontSize: 12, fontWeight: wt500, color: black1111),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                ),
-              ),
+              alignment: Alignment.centerLeft,
+              child: Text(row['name'] ?? '', style: const TextStyle(fontSize: 14)),
             ),
-          );
-        }).toList(),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text('${row['count']}', style: const TextStyle(fontSize: 14)),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED', style: const TextStyle(fontSize: 14)),
+            ),
+          ),
+        ],
       ),
     );
   }
+
 
 }
 

@@ -25,8 +25,8 @@ String regionId;
           double searchBarHeight = 64; // Height of search bar row
           double filterHeight = (cashierPro.isSearchFocused && cashierPro.selectedSearchFilter.isEmpty) ? 50 : 0;
           double listViewHeight = cashierPro.salesExecutiveAndRouteList.isNotEmpty && cashierPro.isSearchFocused
-              ? 165 : 0;
-          double totalHeight = searchBarHeight + filterHeight + listViewHeight + 21;
+              ? 166 : 0;
+          double totalHeight = searchBarHeight + filterHeight + listViewHeight + 25;
           return AnimatedContainer(
             margin: const EdgeInsets.symmetric(horizontal: 50),
             padding: EdgeInsets.all(12),
@@ -298,6 +298,7 @@ String regionId;
                               );
 
                               try {
+                                cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                 if (item.searchType != "Route") {
                                   cashierPro.selectCashierDate(day);
                                   await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
@@ -346,6 +347,10 @@ String regionId;
                                     );
                                   }
                                 }
+                               cashierPro.clearSettlementControllers();
+                               cashierPro.fetchCreditAmount(item.staffId);
+
+
                               } catch (e) {
                                 Navigator.of(context).pop(); // Ensure dialog is closed on error
                                 ScaffoldMessenger.of(context).showSnackBar(
