@@ -169,7 +169,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   String get errorMessageForD => _errorMessage;
   bool _loadingDetails = false;
   bool get loadingDetails => _loadingDetails;
-
+  String? _selectedStaffId;
 
   void setSearchMode(dynamic searchType, TextEditingController? controller) {
     if (searchType is String) {
@@ -209,8 +209,9 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
 
-  void setSelectedStaff(String name) {
+  void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
+    _selectedStaffId = id;
     notifyListeners();
   }
 
@@ -372,6 +373,129 @@ class HeadCashierMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// get cashier settlement data .................
+
+  double? salesByCash = 0.0;
+  int? salesByCashCount = 0;
+  double? salesByCard = 0.0;
+  int? salesByCardCount = 0;
+  double? salesByCredit = 0.0;
+  int? salesByCreditCount = 0;
+  double? salesByOfflineCoupon = 0.0;
+  int? salesByOfflineCouponCount = 0;
+  double? salesByOnlineCoupon = 0.0;
+  int? salesByOnlineCouponCount = 0;
+  double? penalty = 0.0;
+  int? penaltyCount = 0;
+  double? companyAdjustment = 0.0;
+  int? companyAdjustmentCount = 0;
+  double? corporateCustomerAmount = 0.0;
+  int? corporateCustomerCount = 0;
+  double? maintenanceChargeAmount = 0.0;
+  int? maintenanceChargeCount = 0;
+  double? couponBookSaleAmount = 0.0;
+  int? couponBookSaleCount = 0;
+  double? cashReceived = 0.0;
+  double? pendingAmount = 0.0;
+  String? cashierId = "";
+  String? cashier = "";
+  String? cashierPhone = "";
+  String? date = "";
+
+  Future<void> getCashierSettlementData(String staffId, String from) async {
+    try {
+      _loadingDetails = true;
+      notifyListeners();
+
+      String searchType = from == "Executive" ? "Sales Executive" :
+      (from == "Driver" ? "Driver" : "Salesman");
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
+          .where('STAFF_ID', isEqualTo: staffId)
+          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data = snapshot.docs.first.data() as Map<String, dynamic>;
+
+
+        salesByCash = (data['SALES_BY_CASH'] as num?)?.toDouble();
+        salesByCashCount = (data['SALES_BY_CASH_COUNT'] as num?)?.toInt();
+        salesByCard = (data['SALES_BY_CARD'] as num?)?.toDouble();
+        salesByCardCount = (data['SALES_BY_CARD_COUNT'] as num?)?.toInt();
+        salesByCredit = (data['SALES_BY_CREDIT'] as num?)?.toDouble();
+        salesByCreditCount = (data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt();
+        salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
+        salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
+        salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
+        salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
+        penalty = (data['PENALTY'] as num?)?.toDouble();
+        penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
+        companyAdjustment = (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble();
+        companyAdjustmentCount = (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
+        corporateCustomerAmount = (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
+        corporateCustomerCount = (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt();
+        maintenanceChargeAmount = (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble();
+        maintenanceChargeCount = (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
+        couponBookSaleAmount = (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
+        couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
+        cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
+        pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
+        cashierId = data['CASHIER_ID']?.toString();
+        cashier = data['CASHIER']?.toString();
+        cashierPhone = data['CASHIER_PHONE']?.toString();
+        date = data['DATE']?.toString();
+      }
+
+      // Print all variables after fetching data
+      print("=============== CASHIER SETTLEMENT DATA ===============");
+      print("salesByCash: $salesByCash");
+      print("salesByCashCount: $salesByCashCount");
+      print("salesByCard: $salesByCard");
+      print("salesByCardCount: $salesByCardCount");
+      print("salesByCredit: $salesByCredit");
+      print("salesByCreditCount: $salesByCreditCount");
+      print("salesByOfflineCoupon: $salesByOfflineCoupon");
+      print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
+      print("salesByOnlineCoupon: $salesByOnlineCoupon");
+      print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
+      print("penalty: $penalty");
+      print("penaltyCount: $penaltyCount");
+      print("companyAdjustment: $companyAdjustment");
+      print("companyAdjustmentCount: $companyAdjustmentCount");
+      print("corporateCustomerAmount: $corporateCustomerAmount");
+      print("corporateCustomerCount: $corporateCustomerCount");
+      print("maintenanceChargeAmount: $maintenanceChargeAmount");
+      print("maintenanceChargeCount: $maintenanceChargeCount");
+      print("couponBookSaleAmount: $couponBookSaleAmount");
+      print("couponBookSaleCount: $couponBookSaleCount");
+      print("cashReceived: $cashReceived");
+      print("pendingAmount: $pendingAmount");
+      print("cashierId: $cashierId");
+      print("cashier: $cashier");
+      print("cashierPhone: $cashierPhone");
+      print("date: $date");
+      print("===================================================");
+
+      _loadingDetails = false;
+      notifyListeners();
+    } catch (e) {
+      _loadingDetails = false;
+      _errorMessage = e.toString();
+
+      // Print error
+      print("Error fetching cashier settlement data: $e");
+      notifyListeners();
+    }
+  }
+
+
+
+
+
+
 
 
 
