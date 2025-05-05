@@ -476,7 +476,16 @@ class DriverProvider with ChangeNotifier {
             addedDate = data['ADDED_TIME'];
           }
         }
+        String vacationFrom = '';
+        String vacationTo = '';
 
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
 // In SalesManagerMainProvider
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass driver = StaffDetailsClass(
@@ -499,7 +508,8 @@ class DriverProvider with ChangeNotifier {
           getStringList(data['STAFF_ROUTE_ID']),
           data['ACTIVE_CUSTOMER'] ?? 'NO',
             data['VACATION_STATUS'] ?? '',
-            addedDate
+            addedDate, vacationFrom,
+          vacationTo,
         );
         loginStoreDriverList.add(driver);
 
@@ -532,6 +542,16 @@ class DriverProvider with ChangeNotifier {
               addedDate = data['ADDED_TIME'];
             }
           }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+          }
 
 // In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
@@ -555,7 +575,8 @@ class DriverProvider with ChangeNotifier {
             getStringList(data['STAFF_ROUTE_ID']),
             data['ACTIVE_CUSTOMER'] ?? 'NO',
               data['VACATION_STATUS'] ?? '',
-              addedDate
+              addedDate, vacationFrom,
+            vacationTo,
           ));
         }
 
@@ -850,7 +871,16 @@ class DriverProvider with ChangeNotifier {
         if (staffData['STAFF_LONGITUDE'] != null) {
           longitude = staffData['STAFF_LONGITUDE'].toString();
         }
+        String vacationFrom = '';
+        String vacationTo = '';
 
+        if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
+        }
 // In SalesManagerMainProvider
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass staff = StaffDetailsClass(
@@ -873,7 +903,8 @@ class DriverProvider with ChangeNotifier {
           staffRouteIds,
           staffData['ACTIVE_CUSTOMER'] ?? "",
           staffData['VACATION_STATUS'] ?? '',
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: staffData['isDeactivated'] ?? false,
         );
 
@@ -3890,7 +3921,7 @@ class DriverProvider with ChangeNotifier {
         '',
         staffRoutes,
         staffRouteIds,
-        '','' ,'',// activeCustomer
+        '','' ,'','','',// activeCustomer
         isDeactivated: false,
       );
       await loadSalesExecutives(staffRegion ?? '');

@@ -67,7 +67,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           addedDate = staffData['ADDED_TIME'];
         }
       }
+      String vacationFrom = '';
+      String vacationTo = '';
 
+      if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
+        vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
+      }
+
+      if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
+        vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
+      }
 // In SalesManagerMainProvider
       final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
       // Update the currentStaffDetails object
@@ -91,7 +100,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
           staffData['VACATION_STATUS'] ?? '',
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: staffData['isDeactivated'] ?? false
       );
 
@@ -4794,6 +4804,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           addedDate = staffData['ADDED_TIME'];
         }
       }
+      String vacationFrom = '';
+      String vacationTo = '';
+
+      if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
+        vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
+      }
+
+      if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
+        vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
+      }
 
 // In SalesManagerMainProvider
       final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
@@ -4817,7 +4837,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
           staffData['VACATION_STATUS'] ?? '',
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: staffData['isDeactivated'] ?? false
       );
 
@@ -4874,7 +4895,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               '','',// staffWhatsappNumber
               [], // staffRoute
               [], // staffRouteId
-              '','','', // activeCustomer
+              '','','','','', // activeCustomer
               isDeactivated: false
           );
           notifyListeners();

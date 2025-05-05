@@ -411,6 +411,10 @@ void main() async {
     ),
         ChangeNotifierProvider(
           create: (context) => HeadCashierMainProvider(),
+        ),
+
+        ChangeNotifierProvider(
+          create: (context) => HeadCashierMainProvider(),
         ),ChangeNotifierProvider(
           create: (context) => CashierSettlementProvider(),
         ),

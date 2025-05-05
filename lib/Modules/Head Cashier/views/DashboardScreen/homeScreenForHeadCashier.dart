@@ -47,8 +47,12 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
+   // make it final
+
+  HomeScreenForHeadCashier({ super.key});
+
   final List<Widget> sections = [
-    const DashboardScreenForHeadCashier(),
+     DashboardScreenForHeadCashier(),
     CashiersHome(),
     HeadCashierRoutes(),
     HeadCashierSettlementTab(),
@@ -65,6 +69,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
     return Consumer<HeadCashierMainProvider>(
       builder: (context1,value22,child) {
+        print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Padding(
@@ -122,7 +127,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ],
                       ),
                       child: TextField(
-                        controller: sidebarProvider.selectedIndex == 5?value22.searchCorporateCustomerCT:TextEditingController(),
+                          controller: sidebarProvider.selectedIndex == 5
+                              ? value22.searchCorporateCustomerCT
+                              : sidebarProvider.selectedIndex == 2
+                              ? sidebarProvider.searchRouteCT
+                              : TextEditingController(),
+
+
                         decoration: const InputDecoration(
                           hintText: 'Search...',
                           prefixIcon: Icon(Icons.search),
@@ -148,21 +159,27 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             borderRadius: BorderRadius.all(Radius.circular(30.0)),
                           ),
                         ),
-                        onChanged:(value) {
-                          print("heloooooo");
-                          print(sidebarProvider.showCorporateRequestsScreen);
-                          print(sidebarProvider.selectedIndex);
-                          if (sidebarProvider.selectedIndex == 5) {
-                            if (sidebarProvider.showCorporateRequestsScreen == true) {
-                              print("Calling searchCorporateCustomerRequests");
-                              value22.searchCorporateCustomerRequests(value);
-                            } else {
-                              print("Calling searchCorporateCustomer");
-                              value22.searchCorporateCustomer(value);
+                          onChanged: (value) {
+                            print("heloooooo");
+                            print(sidebarProvider.showCorporateRequestsScreen);
+                            print(sidebarProvider.selectedIndex);
+
+                            if (sidebarProvider.selectedIndex == 5) {
+                              if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                print("Calling searchCorporateCustomerRequests");
+                                value22.searchCorporateCustomerRequests(value);
+                              } else {
+                                print("Calling searchCorporateCustomer");
+                                value22.searchCorporateCustomer(value);
+                              }
+                            } else if (sidebarProvider.selectedIndex == 2) {
+                              print("Calling searchRouteHC");
+                              sidebarProvider.searchRouteHC(value);
                             }
+
+                            value22.searchHeadCashier(value, executeSearch: true);
                           }
-                          value22.searchHeadCashier(value,executeSearch: true);
-                        } ,
+
                       ),
                     ),
                     sidebarProvider.selectedIndex == 5
@@ -174,30 +191,33 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                     sidebarProvider.selectedIndex == 1
                         ? SizedBox.shrink()
                         : InkWell(
-                            onTap: () async {
-                              DateTime? pickedDate = await showDatePicker(
-                                context: context,
-                                initialDate: dateProvider.selectedDate,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
-                              if (pickedDate != null) {
-                                dateProvider.updateDate(pickedDate);
-                                if (sidebarProvider.selectedIndex == 5) {
-                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                    print("Calling searchCorporateCustomerRequests");
+                      onTap: () async {
+                        DateTime? pickedDate = await showDatePicker(
+                          context: context,
+                          initialDate: dateProvider.selectedDate,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime.now(),
+                        );
 
-                                    value22.fetchCorporateCustomersDateWiseRequests(pickedDate,pickedDate);
-                                  } else {
-                                    print("Calling searchCorporateCustomer");
-                                    value22.fetchCorporateCustomer(pickedDate,pickedDate);
-                                  }
-                                }
+                        if (pickedDate != null) {
+                          dateProvider.updateDate(pickedDate); // Update the selected date in the provider
 
+                          if (sidebarProvider.selectedIndex == 5) {
+                            if (sidebarProvider.showCorporateRequestsScreen == true) {
+                              print("Calling searchCorporateCustomerRequests");
+                              value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch corporate customer requests
+                            } else {
+                              print("Calling searchCorporateCustomer");
+                              value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
+                            }
+                          } else if (sidebarProvider.selectedIndex == 2) {
+                            print("Calling searchddffRouteHC");
+                            sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate,); // Call the function to fetch route details
+                          }
+                        }
+                      },
 
-                              }
-                            },
-                            child: Container(
+                      child: Container(
                               margin: EdgeInsets.only(left: 10),
                               padding: EdgeInsets.symmetric(
                                   horizontal: 15, vertical: 12),
@@ -260,6 +280,10 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                       value22.downloadCorporateCustomerPDF();
                                     }
                                   }
+                                  else if (sidebarProvider.selectedIndex == 2) {
+                                    print("Calling downloadpdf");
+                                    sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
+                                  }
 
 
                                 },
@@ -297,6 +321,10 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                       print("Calling searchCorporateCustomer");
                                       value22.downloadCorporateCustomerExcel();
                                     }
+                                  }
+                                  else if (sidebarProvider.selectedIndex == 2) {
+                                    print("Calling excel");
+                                    sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
                                   }
 
 
@@ -385,7 +413,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? const PaymentHistoryForHeadCashier()
                                                                             : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomerRequestsDetailScreen()
+                                                                                ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
                                                                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
                                                                                     ? CorporateCustomersRequestListScreen()
                                                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
@@ -415,7 +443,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                                     : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                         ? CouponBookSaleDetailScreenCashierForHeadCashier()
                                                                                                                                         : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                            ? CashiersInfoForHeadCashier()
+                                                                                                                                            ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
                                                                                                                                             : sections[sidebarProvider.selectedIndex],
                       ),
                     ],

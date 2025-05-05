@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,6 +28,7 @@ import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
+import '../salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
 
@@ -580,7 +582,16 @@ class SalesManagerMainProvider with ChangeNotifier {
               addedDate = map['ADDED_TIME'];
             }
           }
+          String vacationFrom = '';
+          String vacationTo = '';
 
+          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+          }
 // In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
@@ -603,7 +614,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
             map['VACATION_STATUS'] ?? '',
-            addedDate,
+            addedDate, vacationFrom,
+            vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
 
           );
@@ -639,15 +651,18 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   // get Driver Details........
   List<StaffDetailsClass> driverList = [];
+  List<StaffDetailsClass> activedriverList = [];
+  List<StaffDetailsClass> vacationdriverList = [];
   bool driverDataloading = false;
 
-  Future<void> getDriver(String region,) async {
+
+  Future<void> getActiveDriver(String region,) async {
     driverDataloading = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
     });
     try {
-      driverList.clear();
+      activedriverList.clear();
 
       var datas = await db
           .collection("STAFF_DETAILS")
@@ -680,7 +695,16 @@ class SalesManagerMainProvider with ChangeNotifier {
               addedDate = map['ADDED_TIME'];
             }
           }
+          String vacationFrom = '';
+          String vacationTo = '';
 
+          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+          }
 // In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
@@ -704,11 +728,12 @@ class SalesManagerMainProvider with ChangeNotifier {
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
             map['VACATION_STATUS'] ?? '',
-            addedDate,
+            addedDate, vacationFrom,
+            vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
 
-          driverList.add(staff);
+          activedriverList.add(staff);
         }
       } else {
         print("No Driver records found in Firebase");
@@ -722,7 +747,97 @@ class SalesManagerMainProvider with ChangeNotifier {
       });
     }
   }
+  Future<void> getVacationDriver(String region,) async {
+    driverDataloading = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
+    try {
+      vacationdriverList.clear();
 
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver").where(
+          "STAFF_REGION", isEqualTo: region).where("VACATION_STATUS",isEqualTo:"On Vacation")
+          .get();
+
+      if (datas.docs.isNotEmpty) {
+        for (var element in datas.docs) {
+          Map<String, dynamic> map = element.data();
+
+          List<String> routes = [];
+          List<String> routeIds = [];
+
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          } else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+          }
+// In SalesManagerMainProvider
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+
+          StaffDetailsClass staff = StaffDetailsClass(
+            map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
+            map['TRANSFER_TO_ROUTE_ID'] ?? '',
+            map["STAFF_JOB_ROLE"]?.toString() ?? '',
+            map["STAFF_ID"]?.toString() ?? '',
+            map["STAFF_REGION"]?.toString() ?? '',
+            map["STAFF_REGION_ID"]?.toString() ?? '',
+            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+            map["STAFF_NAME"]?.toString() ?? '',
+            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE'] ?.toString() ?? '',
+            map['STAFF_LONGITUDE']?.toString() ?? '',
+            routes,
+            routeIds,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate, vacationFrom,
+            vacationTo,
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+          );
+
+          vacationdriverList.add(staff);
+        }
+      } else {
+        print("No Driver records found in Firebase");
+      }
+    } catch (e) {
+      print("Error fetching Driver details: $e");
+    } finally {
+      Future.microtask(() {
+        driverDataloading = false;
+        notifyListeners();
+      });
+    }
+  }
   List<DriverAssignmentDetails> driverAssignments = [];
 
   Future<void> fetchDriverAssignments(String region,String driverId,) async {
@@ -2813,7 +2928,16 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           addedDate = staffData['ADDED_TIME'];
         }
       }
+      String vacationFrom = '';
+      String vacationTo = '';
 
+      if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
+        vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
+      }
+
+      if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
+        vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
+      }
 // In SalesManagerMainProvider
       final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
       // print('Fetched manager data .............: $staffData');
@@ -2837,7 +2961,8 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
           staffData['ACTIVE_CUSTOMER'] ?? '',
           staffData['VACATION_STATUS'] ?? '',
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: false
       );
 
@@ -3040,7 +3165,16 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           }
         }
 
+        String vacationFrom = '';
+        String vacationTo = '';
 
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
@@ -3063,7 +3197,8 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           routeIds,
           data['ACTIVE_CUSTOMER'] ?? '',
           data['VACATION_STATUS'] ?? '',
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -3112,7 +3247,16 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
             addedDate = data['ADDED_TIME'];
           }
         }
+        String vacationFrom = '';
+        String vacationTo = '';
 
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
         return StaffDetailsClass(
@@ -3135,7 +3279,8 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           routeIds,
           (data['ACTIVE_CUSTOMER'] ?? '').toString(),
           (  data['VACATION_STATUS'] ?? '',).toString(),
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -3188,7 +3333,16 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
             addedDate = data['ADDED_TIME'];
           }
         }
+        String vacationFrom = '';
+        String vacationTo = '';
 
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
 
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
@@ -3212,7 +3366,8 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           routeIds,
           data['ACTIVE_CUSTOMER'] ?? '',
           data['VACATION_STATUS'] ?? '',
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
         );
       }).toList();
@@ -3634,7 +3789,6 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
-          .where('ACTIVE_CUSTOMER', isEqualTo: 'YES')
           .where('SECTION', whereIn: ['Section A', 'Section B'])
           .get();
 
@@ -4188,9 +4342,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData,
+            enquiryData: enquiryData, id: focDoc.id,
           );
-
+print("clmelvmev" +focDoc.id);
           combinedList.add(combined);
         }
       } else {
@@ -4208,14 +4362,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
-  Future<void> fetchFOCStatusWiseData(String addedRegion) async {
+  Future<void> fetchFOCStatusWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,) async {
+    print('fvfvfvfv');
     try {
       combinedList.clear();
 
+      // Fetch all FOC requests with status = PENDING for the given region
       QuerySnapshot focSnapshot = await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: 'PENDING')
+          .where('STATUS', isEqualTo: status)
+        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
 
           .get();
 
@@ -4226,11 +4384,13 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           Map<String, dynamic>? enquiryData;
 
+          // If customer ID is available, try to fetch their ENQUIRIES data
           if (customerId != null) {
             final enquirySnapshot = await db
-                .collection('ENQUIRIES')
+                .collection('CUSTOMERS')
                 .where('CUSTOMER_ID', isEqualTo: customerId)
                 .where('REGION', isEqualTo: addedRegion)
+                .limit(1)
                 .get();
 
             if (enquirySnapshot.docs.isNotEmpty) {
@@ -4238,10 +4398,12 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             }
           }
 
+          // Combine both FOC and ENQUIRY data into the model
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData,
+            enquiryData: enquiryData, id: focDoc.id,
           );
+          print("clmelvmev" +focDoc.id);
 
           combinedList.add(combined);
         }
@@ -4249,16 +4411,89 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         print("No FOC requests found for region: $addedRegion");
       }
 
-      originalList = List.from(combinedList); // 🔥 Important
+      originalList = List.from(combinedList); // store a copy
       notifyListeners();
-      countFOC = getFOCCount().toString();
 
-      // Print the count
+      countFOC = getFOCCount().toString();
       print("Total FOC: $countFOC");
-    } catch (e) {
-      print("Error fetching data: $e");
+    } catch (e, stack) {
+      print("Error fetching FOC data: $e\n$stack");
     }
   }
+
+  Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
+    print('fvfvfvfv');
+    try {
+      combinedList.clear();
+
+      // Fetch all FOC requests with status = PENDING for the given region
+      QuerySnapshot focSnapshot = await db
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+
+          .get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        for (var focDoc in focSnapshot.docs) {
+          final focData = focDoc.data() as Map<String, dynamic>;
+          final customerId = focData['CUSTOMER_ID'] as String?;
+
+          Map<String, dynamic>? enquiryData;
+
+          // If customer ID is available, try to fetch their ENQUIRIES data
+          if (customerId != null) {
+            final enquirySnapshot = await db
+                .collection('CUSTOMERS')
+                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .where('REGION', isEqualTo: addedRegion)
+                .limit(1)
+                .get();
+
+            if (enquirySnapshot.docs.isNotEmpty) {
+              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+            }
+          }
+
+          // Combine both FOC and ENQUIRY data into the model
+          final combined = FOCCombinedModel.fromData(
+            focData: focData,
+            enquiryData: enquiryData, id: focDoc.id,
+          );
+          print("clmelvmev" +focDoc.id);
+
+          combinedList.add(combined);
+        }
+      } else {
+        print("No FOC requests found for region: $addedRegion");
+      }
+
+      originalList = List.from(combinedList); // store a copy
+      notifyListeners();
+
+      countFOC = getFOCCount().toString();
+      print("Total FOC: $countFOC");
+    } catch (e, stack) {
+      print("Error fetching FOC data: $e\n$stack");
+    }
+  }
+
+  
+  void changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion){
+    print("fvmfvkmfkvmfv");
+    db.collection("FOC_REQUESTS").doc(id).update({
+      'STATUS':'APPROVED',
+      'ADDED_BY_ID':addedbyId,
+      'ADDED_BY_NAME':addedByName,
+      'ADDED_BY_PHONE':addedByPhone,
+      'APPROVED_TIME':DateTime.now(),
+    },);
+    fetchFOCStatusWiseData(addedregion,'PENDING',DateTime.now(),DateTime.now(),);
+  }
+
 
   String? _selectedRoute;
 

@@ -1,9 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -227,6 +228,8 @@ class CashierProvider with ChangeNotifier {
           SearchRouteAndSEModel(
               element.id,
               map["STAFF_NAME"] ?? "",
+              map["STAFF_ID"] ?? "",
+              map["STAFF_PHONE_NUMBER"] ?? "",
               map["CREDIT_LIMIT"] ?? 0,
               routes,
               map["STAFF_REGION"] ?? "",
@@ -830,13 +833,13 @@ class CashierProvider with ChangeNotifier {
     ));
 
     final bytes = await pdf.save();
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute(
-          "download", "credit_settlements_${DateTime.now().toString()}.pdf")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //       "download", "credit_settlements_${DateTime.now().toString()}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
   Future<void> downloadFilteredSettlementsAsExcel() async {
@@ -946,79 +949,269 @@ class CashierProvider with ChangeNotifier {
 
     try {
       // Save and download
-      final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-          ..style.display = 'none';
-
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // final bytes = excel.save();
+      // if (bytes != null) {
+      //   final blob = html.Blob([
+      //     bytes
+      //   ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error saving excel file: $e');
     }
   }
 
+  TextEditingController receiveAmountCt = TextEditingController();
+  double salesPendingAmount=0;
+  clearSettlementControllers(){
+    receiveAmountCt.clear();
+    salesPendingAmount=totalSalesByCashAmount;
+    notifyListeners();
+  }
+  void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
+    final parsedAmount = double.tryParse(enterAmount.trim());
+    if (parsedAmount == null || parsedAmount > totalSalesByCashAmount) {
+      salesPendingAmount = payableAmount;
+    } else {
+      salesPendingAmount = payableAmount - parsedAmount;
+    }
 
-  final CollectionReference settlementReports =
-  FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
-  Future<void> addSettlementReport(SearchRouteAndSEModel item) async {
+    notifyListeners();
+  }
+
+  double totalCreditAmountForStaff=0;
+fetchCreditAmount(String staffId) async {
+  totalCreditAmountForStaff=0;
+  final results = await Future.wait([
+  db.collection("CREDIT_SETTLEMENT")
+      .where('TYPE', isEqualTo: "CREDIT")
+      .where('STAFF_ID', isEqualTo: staffId)
+      .aggregate(sum('CREDIT_AMOUNT'))
+      .get(),
+    db.collection("CREDIT_SETTLEMENT")
+      .where('TYPE', isEqualTo: "SETTLED")
+      .where('STAFF_ID', isEqualTo: staffId)
+      .aggregate(sum('RECEIVED_AMOUNT'))
+      .get(),
+  ]);
+  final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+  final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+  double totalCreditAmount  = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+  double totalSettleAmount  = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+  totalCreditAmountForStaff=totalCreditAmount-totalSettleAmount;
+  notifyListeners();
+}
+bool isLoadingDailySettlement=false;
+  notifyLoader(bool value){
+    isLoadingDailySettlement=value;
+    notifyListeners();
+  }
+  Future<void> addDailySettlement(
+      BuildContext context,
+      SearchRouteAndSEModel item,
+      double salesByCash,
+      double salesByCard,
+      double penaltyAmount,
+      int salesByCashCount,
+      int salesByCardCount,
+      int penaltyCount,
+      double receivedAmount,
+      ) async {
     try {
-      // Get the current date and time
-      DateTime now = DateTime.now();
-      String currentDate = DateFormat('dd/MM/yyyy').format(now); // Format: 03/05/2025
-      String currentTime = DateFormat('hh:mm a').format(now); // Format: e.g., 10:30 AM
+      final now = DateTime.now();
+      final currentDate = DateFormat('dd/MM/yyyy').format(now);
+      final currentTime = DateFormat('hh:mm a').format(now);
+      final millisEpoch = now.millisecondsSinceEpoch.toString();
 
-      // Access SharedPreferences to get cashier details
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String cashierName = prefs.getString('userName') ?? "Unknown";
-      String cashierId = prefs.getString('userId') ?? "Unknown";
-      String cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
-      String millisEpoch = now.millisecondsSinceEpoch.toString(); // e.g., "1714737600000"
-      // Create a map with the model's data using fully capitalized field names
-      Map<String, dynamic> reportData = {
+      final prefs = await SharedPreferences.getInstance();
+      final cashierName = prefs.getString('userName') ?? "Unknown";
+      final cashierId = prefs.getString('userId') ?? "Unknown";
+      final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+
+      final baseData = {
         'DOC_ID': item.docId,
-        'ADDED_DATE': DateTime.now(),
         'CREDIT_LIMIT': item.creditLimit,
         'ROUTE_NUMBER': item.routeNumber,
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
+        'ADDED_DATE': now,
         'DATE': currentDate,
         'ADDED_TIME': currentTime,
-        'CASHIER': cashierName, // Use userName from SharedPreferences
-        'CASHIER_ID': cashierId, // Use userId from SharedPreferences
-        'CASHIER_PHONE': cashierPhone, // Use phoneNumber from SharedPreferences
-        'SALESMAN': item.staffName, // Still using staffName from the model
-        'PENALTY': 170.0,
-        'COMPANY_ADJUSTMENT': 170.0,
-        'CASH_RECEIVED': 170.0,
+        'CASHIER': cashierName,
+        'CASHIER_ID': cashierId,
+        'CASHIER_PHONE': cashierPhone,
+        'STAFF_NAME': item.staffName,
+        'STAFF_ID': item.staffId,
+        'STAFF_PHONE': item.staffPhone,
+        'PENALTY': penaltyAmount,
+        'PENALTY_COUNT': penaltyCount,
+        'COMPANY_ADJUSTMENT': 0.0,
+        'CASH_RECEIVED': receivedAmount,
+        'PENDING_AMOUNT': salesPendingAmount,
         'CREDIT': 170.0,
-        'SALES_BY_CREDIT': 170.0,
+        'SALES_BY_CREDIT': 0.0,
         'SALES_BY_OFFLINE_COUPON': 170.0,
         'SALES_BY_ONLINE_COUPON': 170.0,
-        'SALES_BY_CASH': 170.0,
-        'SALES_BY_CARD': 170.0,
+        'SALES_BY_CASH': salesByCash,
+        'SALES_BY_CASH_COUNT': salesByCashCount,
+        'SALES_BY_CARD': salesByCard,
+        'SALES_BY_CARD_COUNT': salesByCardCount,
+        'CREATED_AT': now,
       };
+      await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 
-      // Add the data to Firestore
-      settlementReports.doc(millisEpoch).set(reportData);
-      // print("Settlement report added successfully!");
+      if (salesPendingAmount > 0) {
+        final creditData = {
+          ...baseData,
+          'CREDIT_AMOUNT': -salesPendingAmount,
+          'TYPE': "CREDIT",
+        };
+        await db.collection('CREDIT_SETTLEMENT').doc(millisEpoch).set(creditData);
+      }
+      notifyLoader(false);
+      finish(context);
+
     } catch (e) {
-      print("Error adding settlement report: $e");
+      print("❌ Error adding settlement report: $e");
     }
   }
 
+  TextEditingController editCreditLimitCt = TextEditingController();
+  clearEditCt(){
+    editCreditLimitCt.clear();
+    notifyListeners();
+  }
+
+  editCreditLimit(SearchRouteAndSEModel item,) async {
+    final now = DateTime.now();
+    final currentDate = DateFormat('dd/MM/yyyy').format(now);
+    final currentTime = DateFormat('hh:mm a').format(now);
+    final millisEpoch = now.millisecondsSinceEpoch.toString();
+    final prefs = await SharedPreferences.getInstance();
+    final cashierName = prefs.getString('userName') ?? "Unknown";
+    final cashierId = prefs.getString('userId') ?? "Unknown";
+    final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+    final baseData = {
+      'DOC_ID': item.docId,
+      'CURRENT_CREDIT_LIMIT': item.creditLimit,
+      'NEEDED_CREDIT_LIMIT': double.parse(editCreditLimitCt.text),
+      'ROUTE_NUMBER': item.routeNumber,
+      'REGION': item.region,
+      'REGION_ID': item.regionId,
+      'SEARCH_TYPE': item.searchType,
+      'ADDED_DATE': currentDate,
+      'ADDED_TIME': currentTime,
+      'CASHIER': cashierName,
+      'CASHIER_ID': cashierId,
+      'CASHIER_PHONE': cashierPhone,
+      'STAFF_NAME': item.staffName,
+      'STAFF_ID': item.staffId,
+      'STAFF_PHONE': item.staffPhone,
+      'STATUS': 'REQUESTED',
+      'CREATED_AT': now,
+
+    };
+    await db.collection('CREDIT_REQUESTS').doc(millisEpoch).set(baseData);
+
+  }
 
 
+  Future<bool> creditLimitRequestSentOrNot(String staffId) async {
+    final snapshot = await db
+        .collection('CREDIT_REQUESTS')
+        .where('STAFF_ID', isEqualTo: staffId)
+        .where('STATUS', isEqualTo: "REQUESTED")
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+
+  Future<bool> cashSettledOrNot(String staffId,DateTime startDate,DateTime endDate) async {
+    final snapshot = await db
+        .collection('CASHIER_SETTLEMENT')
+        .where('STAFF_ID', isEqualTo: staffId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+  bool  isCashSettled=false;
+  void checkSettlementStatus(String staffId,DateTime startDate,DateTime endDate) async {
+    isCashSettled= await cashSettledOrNot(staffId, startDate, endDate,);
+    print("sssssssssssssssssssss : ${isCashSettled}");
+      notifyListeners();
+  }
+
+  List<Map<String, dynamic>> totalSalesProductsHistory = [];
+
+  Future<void> fetchTotalProductsFromTotalSales(String staffId) async {
+    final Map<String, Map<String, dynamic>> productMap = {};
+    double totalDeposit = 0.0;
+    double totalDepositPrice = 0.0;
+    double totalFacility = 0.0;
+    final billsSnapshot = await db.collection('BILLS').where("ADDED_BY_ID",isEqualTo: staffId).get();
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      // --- PRODUCTS ---
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+          final name = (productData["NAME"] ?? "").toString();
+          final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+          final price = (productData["PRICE"] ?? 0).toDouble();
+
+          if (name.isNotEmpty) {
+            if (!productMap.containsKey(name)) {
+              productMap[name] = {
+                'name': name,
+                'count': 0.0,
+                'totalAmount': 0.0,
+              };
+            }
+            productMap[name]!['count'] += quantity;
+            productMap[name]!['totalAmount'] += quantity * price;
+          }
+        }
+      }
+
+      // --- FIVE_GALLON_BOTTLE ---
+      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+        totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+        totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+      }
+    }
+
+    // Clear existing and assign directly
+    totalSalesProductsHistory = productMap.values.toList();
+
+    totalSalesProductsHistory.add({
+      'name': 'Five Gallon Bottle Deposit',
+      'count': totalDeposit,
+      'totalAmount': totalDeposit*totalDepositPrice,
+    });
+
+    totalSalesProductsHistory.add({
+      'name': 'Five Gallon Bottle Facility',
+      'count': totalFacility,
+      'totalAmount': 0,
+    });
+    notifyListeners();
+  }
 
 
 }

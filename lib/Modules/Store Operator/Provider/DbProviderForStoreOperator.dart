@@ -4323,7 +4323,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
             addedDate = data['ADDED_TIME'];
           }
         }
+        String vacationFrom = '';
+        String vacationTo = '';
 
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
 // In SalesManagerMainProvider
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         StaffDetailsClass operator = StaffDetailsClass(
@@ -4346,7 +4355,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           getStringList(data['STAFF_ROUTE_ID']),
           data['ACTIVE_CUSTOMER'] ?? 'NO',
             data['VACATION_STATUS'] ?? '',
-            addedDate
+            addedDate, vacationFrom,
+          vacationTo,
         );
 
         loginStoreOperatorList.add(operator);
@@ -4384,6 +4394,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
               addedDate = data['ADDED_TIME'];
             }
           }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+          }
 
 // In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
@@ -4407,7 +4427,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             getStringList(data['STAFF_ROUTE_ID']),
             data['ACTIVE_CUSTOMER'] ?? 'NO',
               data['VACATION_STATUS'] ?? '',
-              addedDate
+              addedDate, vacationFrom,
+            vacationTo,
           ));
         }
 
@@ -4457,7 +4478,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             '',// staffWhatsappNumber
             [], // staffRoute
             [], '',// staffRouteId
-            'YES','' // activeCustomer
+            'YES','','','' // activeCustomer
           );
 
           await fetchSalesExecutives();

@@ -77,6 +77,8 @@ class StaffDetailsClass {
   String activeCustomer;
   String vacationCustomer;
   String addedDate;
+  String vacationFrom;
+  String vacationTo;
   bool isDeactivated = false;
 
 
@@ -102,6 +104,8 @@ class StaffDetailsClass {
       this.activeCustomer,
       this.vacationCustomer,
       this.addedDate,
+      this.vacationFrom,
+      this.vacationTo,
       {this.isDeactivated = false});
 }
 class RouteDetails {
@@ -109,7 +113,6 @@ class RouteDetails {
   String routeNo;
   String region;
   final String regionId;
-
   String routeName;
   String addedBy;
   DateTime addedDate;

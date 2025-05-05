@@ -24,6 +24,8 @@ class CustomersHomeScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedregion;
+
+  final TextEditingController _searchController = TextEditingController();
    CustomersHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
@@ -55,6 +57,7 @@ class CustomersHomeScreen extends StatelessWidget {
                             selectedCategory: selectedCategory,
                             onCategorySelected: (category) {
                               value.setCustomerCategory(category);
+                              _searchController.clear();
                             },
                             onTabIndexChanged: (index) {
                               value.setPageIndex;
@@ -65,6 +68,7 @@ class CustomersHomeScreen extends StatelessWidget {
                           Consumer<SalesManagerMainProvider>(
                             builder: (context, salesVal, child) {
                               return CustomerSearchBarForSalesManagerCustomers(
+                                controller: _searchController, // Pas
                                 customersList: salesVal.filteredCustomersList,
                                 label: "Search Customer",
                                 textColor: grey9B9B,

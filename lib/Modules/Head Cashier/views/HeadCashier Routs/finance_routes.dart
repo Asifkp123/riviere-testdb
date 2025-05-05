@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 
 import '../../../../Constants/fontWeights.dart';
@@ -19,21 +21,25 @@ class HeadCashierRoutes extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: StatusCard(title: 'Pending', count: 62)),
-            sizedBoxWT15,
-            Expanded(child: StatusCard(title: 'Completed', count: 60)),
-            sizedBoxWT15,
-            Expanded(
-              child: StatusCard(
-                title: 'Pending Routs',
-                count: 2,
-                textColor: red30000,
-              ),
-            ),
-          ],
+        Consumer<HeadCashierDashboardScreenProvider>(
+            builder: (context1,value22,child) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(child: StatusCard(title: 'Pending', count: value22.totalRouteCount)),
+                sizedBoxWT15,
+                Expanded(child: StatusCard(title: 'Completed', count: value22.completedCount)),
+                sizedBoxWT15,
+                Expanded(
+                  child: StatusCard(
+                    title: 'Pending Routes',
+                    count: value22.pendingCount,
+                    textColor: red30000,
+                  ),
+                ),
+              ],
+            );
+          }
         ),
         SizedBox(height: 20),
         Flexible(
@@ -68,7 +74,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                 SizedBox(
                                   width: width / 6,
                                   child: Text(
-                                    "Routs",
+                                    "Routes",
                                     style: GoogleFonts.poppins(
                                       color: black1111,
                                       fontWeight: FontWeight.w500,
@@ -140,13 +146,16 @@ class HeadCashierRoutes extends StatelessWidget {
                           Flexible(
                             fit: FlexFit.tight,
                             child: SingleChildScrollView(
-                                scrollDirection: Axis.vertical,
-                                child: Consumer<MainProvider>(
-                                    builder: (context, val, _) {
-                                  return Table(
+                              scrollDirection: Axis.vertical,
+                              child: Consumer<HeadCashierDashboardScreenProvider>(
+                                builder: (context, val, _) {
+                                  print("fddddddddd");
+                                  final routeList = val.filterrouteSettlementList;
+                                  return val.filterrouteSettlementList.isNotEmpty?
+                                   Table(
                                     border: TableBorder(
-                                        horizontalInside:
-                                            BorderSide(color: grey, width: .5)),
+                                      horizontalInside: BorderSide(color: grey, width: .5),
+                                    ),
                                     columnWidths: {
                                       0: FixedColumnWidth(width / 6),
                                       1: FixedColumnWidth(width / 6),
@@ -154,11 +163,12 @@ class HeadCashierRoutes extends StatelessWidget {
                                       3: FixedColumnWidth(width / 8),
                                       4: FixedColumnWidth(width / 6),
                                     },
-                                    children: List.generate(10, (index) {
-                                      Color colorRow = Colors.white;
+                                    children: List.generate(routeList.length, (index) {
+                                      final route = val.filterrouteSettlementList[index];
+
                                       return TableRow(
                                         decoration: BoxDecoration(
-                                          color: colorRow,
+                                          color: Colors.white,
                                         ),
                                         children: [
                                           TableCell(
@@ -166,47 +176,35 @@ class HeadCashierRoutes extends StatelessWidget {
                                               alignment: Alignment.center,
                                               height: height / 13,
                                               child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   Row(
                                                     children: [
                                                       Padding(
                                                         padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                                left: 5,
-                                                                right: 5),
+                                                        const EdgeInsets.only(left: 5, right: 5),
                                                         child: Image.asset(
                                                           "assets/images/timeline.png",
                                                           scale: 5,
                                                         ),
                                                       ),
                                                       Text(
-                                                        "Rout 105",
-                                                        style:
-                                                            GoogleFonts.poppins(
+                                                        "Route ${route.routeNo}",
+                                                        style: GoogleFonts.poppins(
                                                           color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w500,
+                                                          fontWeight: FontWeight.w500,
                                                           fontSize: width / 100,
                                                         ),
                                                       ),
                                                     ],
                                                   ),
                                                   Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            left: 5),
+                                                    padding: const EdgeInsets.only(left: 5),
                                                     child: Text(
-                                                      index == 0
-                                                          ? "Driver : Sainul Abid"
-                                                          : "Region",
-                                                      style:
-                                                          GoogleFonts.poppins(
+                                                      "Region: ${route.regionName}",
+                                                      style: GoogleFonts.poppins(
                                                         color: black1111,
-                                                        fontWeight:
-                                                            FontWeight.w400,
+                                                        fontWeight: FontWeight.w400,
                                                         fontSize: width / 110,
                                                       ),
                                                     ),
@@ -217,11 +215,10 @@ class HeadCashierRoutes extends StatelessWidget {
                                           ),
                                           TableCell(
                                             child: Container(
-                                              // color: Colors.blueGrey,
                                               alignment: Alignment.centerLeft,
                                               height: height / 15,
                                               child: Text(
-                                                "Muhammed Naushad",
+                                                route.salesmanName,
                                                 style: GoogleFonts.poppins(
                                                   color: black1111,
                                                   fontWeight: FontWeight.w400,
@@ -232,22 +229,18 @@ class HeadCashierRoutes extends StatelessWidget {
                                           ),
                                           TableCell(
                                             child: Container(
-                                              // color: Colors.red,
                                               alignment: Alignment.centerLeft,
                                               height: height / 15,
                                               child: Padding(
-                                                padding: EdgeInsets.only(
-                                                    left: width / 30),
+                                                padding: EdgeInsets.only(left: width / 30),
                                                 child: RichText(
                                                   text: TextSpan(
                                                     children: [
                                                       TextSpan(
-                                                        text: '170',
-                                                        style:
-                                                            GoogleFonts.poppins(
+                                                        text: route.creditAmount.toStringAsFixed(2),
+                                                        style: GoogleFonts.poppins(
                                                           color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w500,
+                                                          fontWeight: FontWeight.w500,
                                                           fontSize: width / 100,
                                                         ),
                                                       ),
@@ -267,19 +260,16 @@ class HeadCashierRoutes extends StatelessWidget {
                                           ),
                                           TableCell(
                                             child: Container(
-                                              // color: Colors.blueGrey,
                                               alignment: Alignment.centerLeft,
                                               height: height / 15,
                                               child: RichText(
                                                 text: TextSpan(
                                                   children: [
                                                     TextSpan(
-                                                      text: '170',
-                                                      style:
-                                                          GoogleFonts.poppins(
+                                                      text: route.cashReceived.toStringAsFixed(2),
+                                                      style: GoogleFonts.poppins(
                                                         color: black1111,
-                                                        fontWeight:
-                                                            FontWeight.w500,
+                                                        fontWeight: FontWeight.w500,
                                                         fontSize: width / 100,
                                                       ),
                                                     ),
@@ -298,11 +288,10 @@ class HeadCashierRoutes extends StatelessWidget {
                                           ),
                                           TableCell(
                                             child: Container(
-                                              // color: Colors.red,
                                               alignment: Alignment.center,
                                               height: height / 15,
                                               child: Text(
-                                                "Muhammed Naushad",
+                                                route.salesmanName,
                                                 style: GoogleFonts.poppins(
                                                   color: black1111,
                                                   fontWeight: FontWeight.w500,
@@ -314,9 +303,12 @@ class HeadCashierRoutes extends StatelessWidget {
                                         ],
                                       );
                                     }),
-                                  );
-                                })),
-                          ),
+                                  ):Center(child: Text("No data found"));
+                                },
+                              ),
+                            ),
+                          )
+
                         ],
                       ),
                     );
