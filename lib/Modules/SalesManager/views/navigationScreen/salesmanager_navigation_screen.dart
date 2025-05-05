@@ -45,12 +45,17 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                 automaticallyImplyLeading: false,
                 scrolledUnderElevation: 0,
                 backgroundColor: whiteFFFF,
-                title: const Row(
+                title:  Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircleAvatar(
-                      radius: 15,
-                      backgroundImage: AssetImage('assets/person.png'),
+                    InkWell(
+                   onTap:(){
+
+                   },
+                      child: CircleAvatar(
+                        radius: 15,
+                        backgroundImage: AssetImage('assets/person.png'),
+                      ),
                     ),
                     SizedBox(
                       width: 8,

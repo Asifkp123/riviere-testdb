@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 import '../models/cashSettleMentModel.dart';
 
@@ -251,18 +251,18 @@ class CashierSettlementProvider with ChangeNotifier {
     try {
       final bytes = excel.save();
       if (bytes != null) {
-        final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-          ..style.display = 'none';
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob(
+        //     [bytes],
+        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download",
+        //       "settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+        //   ..style.display = 'none';
+        // html.document.body?.children.add(anchor);
+        // anchor.click();
+        // html.document.body?.children.remove(anchor);
+        // html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('Error downloading Excel: $e');
