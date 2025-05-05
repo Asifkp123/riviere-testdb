@@ -2280,7 +2280,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   fetchCancelledDsr(DateTime startDate, DateTime endDate, String regionId) async {
     print("Fetching for region: $regionId");
-    print(startDate.toString()+"selecteddate: $endDate");
+    print("${startDate}selecteddate: $endDate");
     cancelledDsrList.clear();
 
     final querySnapshot = await db.collection('BILLS')

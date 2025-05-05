@@ -99,7 +99,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
               SizedBox(
                 height: height / 18,
               ),
-              SearchSelectWidget(regionId: '',),
+              SearchSelectWidget(regionId: '', userId: '',),
               SizedBox(
                 height: 15,
               ),
@@ -283,7 +283,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                     onTap: () {
                       fieldFocusNode.requestFocus();
                       callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',
-                        searchedModel: null!, queryId: '',
+                        searchedModel: null!, queryId: '', cashierId: '',
                       ), context);
                     },
                     child: Container(
@@ -362,7 +362,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                                 InkWell(
                                     onTap: () {
                                       callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',
-                                      searchedModel: null!, queryId: '',), context);
+                                      searchedModel: null!, queryId: '', cashierId: '',), context);
                                     },
                                     child: Icon(
                                       Icons.keyboard_arrow_right,
