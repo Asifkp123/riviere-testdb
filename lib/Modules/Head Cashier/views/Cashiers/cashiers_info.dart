@@ -349,8 +349,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                             else
                               InkWell(
                                 onTap: () async {
-                                  if (value.hasSearched) {
 
+                                  if (value.hasSearched) {
                                     final from = value.isSearchingExecutive
                                         ? "Executive"
                                         : (value.isSearchingDriver ? "Driver" : "Route");
@@ -380,7 +380,13 @@ class CashiersDetailsScreen extends StatelessWidget {
                                               ),
                                             ),
                                             onTap: () {
-                                              value.setSelectedStaff(staffItem.staffName);
+                                              value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
+                                              final from = value.isSearchingExecutive
+                                                  ? "Executive"
+                                                  : (value.isSearchingDriver ? "Driver" : "Route");
+
+                                              value.getCashierSettlementData(staffItem.staffId, from);
+                                              print("iddddddddddddd"+staffItem.staffId);
                                             },
                                           );
                                         }).toList(),
