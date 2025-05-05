@@ -44,6 +44,8 @@ Widget VacationDrivers(BuildContext context) {
                       staffLongitude: item.stafflongitude??"",
                       staffregion: item.staffRegion??"",
                       staffJobRole: item.staffJobRole??"",
+                      staffvacationstart:item.vacationFrom??"",
+                      staffvacationend:item.vacationTo??"",
                     ), context);
                   },
                   child: Container(
@@ -191,7 +193,7 @@ Widget VacationDrivers(BuildContext context) {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: "01-12-2024",
+                                            text: item.vacationFrom,
                                             style: GoogleFonts.poppins(
                                               fontSize: 11,
                                               color: black0000,
@@ -214,7 +216,7 @@ Widget VacationDrivers(BuildContext context) {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: "04-12-2024",
+                                            text: item.vacationTo,
                                             style: GoogleFonts.poppins(
                                               fontSize: 11,
                                               color: black0000,
