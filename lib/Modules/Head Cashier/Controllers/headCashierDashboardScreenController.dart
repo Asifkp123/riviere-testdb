@@ -8,6 +8,10 @@ import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 
+import '../model/CorporateRequestModelClass.dart';
+
+import '../../Admin(web)/models/adminModels.dart';
+
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
@@ -66,8 +70,11 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showCorporateRequestsScreen;
   bool? showCorporateRequestsDetailScreen;
 
-  void showCorporateRequestsDetail() {
+  CustomerEnquiry? selectedCorporateRequest;
+
+  void showCorporateRequestsDetail( CustomerEnquiry modelList ) {
     showCorporateRequestsDetailScreen = true;
+    selectedCorporateRequest = modelList;
     notifyListeners();
   }
 
@@ -130,8 +137,9 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierTotalSalesScreen = true;
     notifyListeners();
   }
-
-  void showHeadCashierInfo() {
+  StaffDetailsClass? selectedStaff;
+  void showHeadCashierInfo(StaffDetailsClass staff,) {
+    selectedStaff = staff;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }

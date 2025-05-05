@@ -14,10 +14,28 @@ import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 
-import 'headCashierDashboardScreenController.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+  /// lode Details............
+  Future<void> loadCurrentUserHeadCashierData() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? savedRegionId = prefs.getString('staffRegionId');
+
+      if (savedRegionId != null && savedRegionId.isNotEmpty) {
+        await getCashiers(savedRegionId);
+        await getExecutives(savedRegionId);
+        await getRoutes(savedRegionId);
+      }
+    } catch (e) {
+      print("Error loading head cashier data: $e");
+      errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
 
   /// Head cashier fetch function ........
 
@@ -36,16 +54,18 @@ class HeadCashierMainProvider with ChangeNotifier {
         filteredList = List.from(headCashierList);
       } else {
         filteredList = headCashierList.where((staff) =>
-            staff.staffName.toLowerCase().contains(searchText) ||
+        staff.staffName.toLowerCase().contains(searchText) ||
             staff.staffEmployeeId.toLowerCase().contains(searchText) ||
-            staff.staffPhoneNumber.toLowerCase().contains(searchText)).toList();
+            staff.staffPhoneNumber.toLowerCase().contains(searchText)
+        ).toList();
       }
 
       notifyListeners();
+
     }
   }
 
-  Future<void> getHeadCashiers(String regionId) async {
+  Future<void> getCashiers(String regionId) async {
     try {
       isLoading = true;
       notifyListeners();
@@ -93,10 +113,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE'] ?? []).cast<String>(),
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
-          data['VACATION_STATUS'] ?? '',
+          '',
           addedDate,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
+
 
         headCashierList.add(staff);
       }
@@ -113,20 +134,273 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> loadCurrentUserHeadCashierData() async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? savedRegionId = prefs.getString('staffRegionId');
+  /// cashiers details page search ...........
 
-      if (savedRegionId != null && savedRegionId.isNotEmpty) {
-        await getHeadCashiers(savedRegionId);
+  List<StaffDetailsClass> executivesList = [];
+  List<StaffDetailsClass> filteredExecutivesList = [];
+
+  void setSearchMode(bool value,TextEditingController controller) {
+    isSearchingExecutive = value;
+    if (isSearchingExecutive) {
+      filteredExecutivesList = List.from(executivesList);
+      clearSalesmen();
+    } else {
+      filteredRoutesList = List.from(routesList);
+      clearSalesmen();
+    }
+    controller.clear();
+    setHasSearched(false);
+    setModeSelected(true);
+    notifyListeners();
+  }
+  void clearSalesmen() {
+    sectionASalesmanName = '';
+    sectionBSalesmanName = '';
+    selectedSalesmanSection = "Section A";
+    notifyListeners();
+  }
+
+
+  List<RouteDetails> routesList = [];
+  List<RouteDetails> filteredRoutesList = [];
+  bool _hasSearched = false;
+  bool get hasSearched => _hasSearched;
+  bool isSearchingExecutive = true;
+  bool _isModeSelected = false;
+  bool get isModeSelected => _isModeSelected;
+  String selectedSalesmanSection = "Section A";
+
+  void setHasSearched(bool value) {
+    _hasSearched = value;
+    notifyListeners();
+  }
+  void setModeSelected(bool value) {
+    _isModeSelected = value;
+    notifyListeners();
+  }
+
+  Future<void> getExecutives(String regionId) async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      executivesList.clear();
+      filteredExecutivesList.clear();
+
+      final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .get();
+
+      print("Found ${staffSnapshot.docs.length} executives");
+
+      for (var doc in staffSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        String addedDate = "";
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            Timestamp timestamp = data['ADDED_TIME'] as Timestamp;
+            addedDate = timestamp.toDate().toString();
+          } else {
+            addedDate = data['ADDED_TIME'].toString();
+          }
+        }
+
+        StaffDetailsClass staff = StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ?? '',
+          data['TRANSFER_TO_ROUTE_ID'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data['STAFF_LATITUDE']?.toString() ?? '',
+          data['STAFF_LONGITUDE']?.toString() ?? '',
+          (data['STAFF_ROUTE'] ?? []).cast<String>(),
+          (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
+          data['ACTIVE_CUSTOMER'] ?? '',
+          "",
+          addedDate,
+          isDeactivated: data['IS_DEACTIVATED'] ?? false,
+        );
+
+        executivesList.add(staff);
       }
+
+      filteredExecutivesList = List.from(executivesList);
+
+      isLoading = false;
+      notifyListeners();
     } catch (e) {
-      print("Error loading head cashier data: $e");
+      isLoading = false;
       errorMessage = e.toString();
+      print("Errorrrrrrrrrrrrrrrr fetching executives: $e");
       notifyListeners();
     }
   }
+
+  Future<void> getRoutes(String regionId) async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      routesList.clear();
+      filteredRoutesList.clear();
+
+      final QuerySnapshot routesSnapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      print("Found ${routesSnapshot.docs.length} routes");
+
+      for (var doc in routesSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_DATE'] != null) {
+          if (data['ADDED_DATE'] is Timestamp) {
+            Timestamp timestamp = data['ADDED_DATE'] as Timestamp;
+            addedDate = timestamp.toDate();
+          }
+        }
+
+        RouteDetails route = RouteDetails(
+          doc.id,
+          data['ROUTE_NO'] ?? '',
+          data['REGION_NAME'] ?? '',
+          data['REGION_ID'] ?? '',
+          data['ROUTE_NAME'] ?? '',
+          data['ADDED_BY'] ?? '',
+          addedDate,
+        );
+
+        routesList.add(route);
+      }
+
+      filteredRoutesList = List.from(routesList);
+
+      isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      isLoading = false;
+      errorMessage = e.toString();
+      print("Errorrrrrr fetching routes: $e");
+      notifyListeners();
+    }
+  }
+
+
+  void searchExecutives(String query) {
+    if (query.isEmpty) {
+      filteredExecutivesList = List.from(executivesList);
+    } else {
+      filteredExecutivesList = executivesList.where((executive) {
+        return executive.staffName.toLowerCase().contains(query.toLowerCase()) ||
+            executive.staffEmployeeId.toLowerCase().contains(query.toLowerCase());
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  void searchRoutes(String query) {
+    if (query.isEmpty) {
+      filteredRoutesList = List.from(routesList);
+    } else {
+      final lowerQuery = query.toLowerCase();
+      filteredRoutesList = routesList.where((route) {
+        return route.routeNo.toLowerCase().contains(lowerQuery) ||
+            route.routeName.toLowerCase().contains(lowerQuery);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  /// get salesMen........
+
+  String sectionASalesmanName = '';
+  String sectionBSalesmanName = '';
+
+  Future<void> getSalesmen(String route, String routeId) async {
+    try {
+      print("Querying with route: $route and routeId: $routeId");
+
+
+      sectionASalesmanName = '';
+      sectionBSalesmanName = '';
+      selectedSalesmanSection = "Section A";
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_ROUTE', arrayContains: route)
+          .where('SECTION', whereIn: ['Section A', 'Section B'])
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        List<dynamic> staffRouteIds = data['STAFF_ROUTE_ID'] ?? [];
+
+
+        if (!staffRouteIds.contains(routeId)) {
+          continue;
+        }
+
+        print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
+
+        String section = data['SECTION'] ?? '';
+        String name = data['STAFF_NAME'] ?? '';
+
+        if (section == 'Section A' && sectionASalesmanName.isEmpty) {
+          sectionASalesmanName = name;
+          print("Set Section A: $name");
+        } else if (section == 'Section B' && sectionBSalesmanName.isEmpty) {
+          sectionBSalesmanName = name;
+          print("Set Section B: $name");
+        }
+
+        if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
+          break;
+        }
+      }
+
+      print("FINAL Section A: '$sectionASalesmanName'");
+      print("FINAL Section B: '$sectionBSalesmanName'");
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching salesman names: $e');
+      print('Stack trace: ${StackTrace.current}');
+    }
+  }
+
+  void switchSalesmanSection() {
+    if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
+      selectedSalesmanSection =
+      selectedSalesmanSection == "Section A" ? "Section B" : "Section A";
+      notifyListeners();
+    }
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   /// fetch corpurate customer list
 
@@ -138,7 +412,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     // Adjust the range to include the entire endDate
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end =
-        DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+    DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
 
     print("Querying from $start to $end");
 
@@ -224,7 +498,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     }).toList();
     notifyListeners();
   }
-/// pdf  corporate customers
+  /// pdf  corporate customers
   Future<void> downloadCorporateCustomerPDF() async {
     final pdf = pw.Document();
 
@@ -252,7 +526,8 @@ class HeadCashierMainProvider with ChangeNotifier {
                       child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building Name', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Building Name', style:
+                      pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
                       child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
@@ -266,28 +541,28 @@ class HeadCashierMainProvider with ChangeNotifier {
               ),
               // Data rows
               ...filteredCorporateCustomerList.map((customer) => pw.TableRow(
-                    children: [
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.customerName),),
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text("+"+customer.customerPhone),),
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.buildingName),),
-                      pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:  pw.Text(customer.fiveGallonBottle.isNotEmpty
-                              ? '${customer.fiveGallonBottle.first.totalCount}'
-                              : '0'),),
-                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(4),
-                          child:    pw.Text(customer.fiveGallonBottle.isNotEmpty
-                              ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
-                              : '0 AED'),),
-                   ],
-                  )),
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.customerName),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text("+"+customer.customerPhone),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.buildingName),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:  pw.Text(customer.fiveGallonBottle.isNotEmpty
+                        ? '${customer.fiveGallonBottle.first.totalCount}'
+                        : '0'),),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child:    pw.Text(customer.fiveGallonBottle.isNotEmpty
+                        ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
+                        : '0 AED'),),
+                ],
+              )),
             ],
           ),
         ]);
@@ -600,8 +875,10 @@ class HeadCashierMainProvider with ChangeNotifier {
         // html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print('Error downloading Excel: $e');
+      print('Error downloading Excel:$e');
     }
-  }
+    }
+
+
 
 }

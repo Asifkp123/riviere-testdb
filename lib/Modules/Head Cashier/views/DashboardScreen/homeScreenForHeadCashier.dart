@@ -52,7 +52,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
   HomeScreenForHeadCashier({ super.key});
 
   final List<Widget> sections = [
-    const DashboardScreenForHeadCashier(),
+     DashboardScreenForHeadCashier(),
     CashiersHome(),
     HeadCashierRoutes(),
     HeadCashierSettlementTab(),
@@ -413,7 +413,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? const PaymentHistoryForHeadCashier()
                                                                             : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomerRequestsDetailScreen()
+                                                                                ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
                                                                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
                                                                                     ? CorporateCustomersRequestListScreen()
                                                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
@@ -443,7 +443,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                                     : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                         ? CouponBookSaleDetailScreenCashierForHeadCashier()
                                                                                                                                         : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                            ? CashiersInfoForHeadCashier()
+                                                                                                                                            ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
                                                                                                                                             : sections[sidebarProvider.selectedIndex],
                       ),
                     ],

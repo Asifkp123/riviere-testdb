@@ -3636,7 +3636,6 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
-          .where('ACTIVE_CUSTOMER', isEqualTo: 'YES')
           .where('SECTION', whereIn: ['Section A', 'Section B'])
           .get();
 

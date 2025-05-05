@@ -523,7 +523,7 @@ class AuthProviderForHC with ChangeNotifier {
 
 
         HeadCashierMainProvider head = Provider.of<HeadCashierMainProvider>(context, listen: false);
-        head.getHeadCashiers(staffRegionId);
+        head.getCashiers(staffRegionId);
       }
     } catch (e) {
       print("Error saving user details: $e");
