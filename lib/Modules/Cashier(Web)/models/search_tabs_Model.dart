@@ -5,6 +5,8 @@ class SearchTabsModel {
   final String queryCategory;
   final String queryId;
   final String queryItemId;
+  final String routeNumber;
+  final List<dynamic> staffsList;
   final DateTime addedDate;
 
   SearchTabsModel({
@@ -12,6 +14,8 @@ class SearchTabsModel {
     required this.queryCategory,
     required this.queryId,
     required this.queryItemId,
+    required this.routeNumber,
+    required this.staffsList,
     required this.addedDate,
   });
 
@@ -21,6 +25,8 @@ class SearchTabsModel {
       queryCategory: map['QUERY_CATEGORY'] ?? '',
       queryId: map['QUERY_ID'] ?? '',
       queryItemId: map['QUERY_ID'] ?? '',
+      routeNumber: map['ROUTE_NUMBER'] ?? '',
+      staffsList: map['STAFF_NAME'] ?? [],
       addedDate: (map['ADDED_DATE'] as Timestamp).toDate(),
     );
   }

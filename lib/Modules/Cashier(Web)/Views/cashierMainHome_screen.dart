@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/searchSelectField.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
@@ -323,7 +324,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 15),
                     child:Consumer<CashierProvider>(
                       builder: (context32,cashierPro,child) {
-                        List<SearchTabsModel> cashierSearchedTabList = [];
                         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                             stream: cashierPro.fetchCashierSearchedTabs(userId), // Pass your cashierId
                             builder: (context, snapshot) {
@@ -334,10 +334,17 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 return Center(child: Text("Error: ${snapshot.error}"));
                               }
                               if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                                cashierSearchedTabList = []; // Clear list if no data
-                                return const Center(child: Text("No data found"));
+                                cashierPro.cashierSearchedTabList = []; // Clear list if no data
+                                return  Center(child: Text("No data found",
+                                  style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),));
                               }
-                              cashierSearchedTabList = snapshot.data!.docs.map((doc) {
+                              cashierPro.cashierSearchedTabList = snapshot.data!.docs.map((doc) {
                                 return SearchTabsModel.fromMap(doc.data());
                               }).toList();
 
@@ -345,15 +352,15 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3, // Number of items per row
+                                  crossAxisCount: 5, // Number of items per row
                                   crossAxisSpacing: 15,
                                   mainAxisSpacing: 20,
                                   mainAxisExtent: 70,
                                   childAspectRatio: 5, // Adjust the height/width ratio
                                 ),
-                                itemCount: cashierSearchedTabList.length,
+                                itemCount:cashierPro.cashierSearchedTabList.length,
                                 itemBuilder: (BuildContext context69, int index) {
-                                  var item=cashierSearchedTabList[index];
+                                  var item=cashierPro.cashierSearchedTabList[index];
 
                                   return Stack(
                                     clipBehavior: Clip.none,
@@ -402,7 +409,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                        item.query,
+                                        "Route : ${item.routeNumber}",
                                                   // val.items[index]['route']!,
                                                   style: TextStyle(
                                                       fontSize: width / 100,
@@ -410,7 +417,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                       color: black1111),
                                                 ),
                                                 Text(
-                                                  "Salesman : ${val.items[index]['salesman']!}",
+                                                  item.queryCategory=="ROUTE"?
+                                                  "Salesman : ${item.staffsList.join(", ")}": "Sales Executive : ${item.staffsList.join()}",
                                                   style: TextStyle(
                                                       fontSize: width / 110,
                                                       fontWeight: FontWeight.w400,
@@ -426,8 +434,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                         top: -6,
                                         child: GestureDetector(
                                           onTap: () {
-                                            val.removeItem(
-                                                index); // Remove the tapped item
+                                            val.clearSearchTabInHome(item.queryId,userId);
                                           },
                                           child: const Icon(
                                             Icons.cancel,

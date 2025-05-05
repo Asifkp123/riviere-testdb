@@ -299,26 +299,31 @@ String regionId;
                               try {
                                 cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                 if (item.searchType != "Route") {
+                                  String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   cashierPro.selectCashierDate(day);
                                   await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
                                   cashierPro.setSearchFocused(false);
                                   FocusScope.of(context).unfocus();
                                   await cashierPro.fetchStoreStatusForCashier(
-                                    item.regionId, item.routeNumber.first, '', 'Sales_Executive', firstDate, endDate,);
+                                    item.regionId, item.routeNumber.first, '', 'SALES_EXECUTIVE', firstDate, endDate,);
                                   Navigator.of(context).pop(); // Close loading dialog
                                   callNext(
                                     CashierHomeScreen(
                                       docId: item.docId,
-                                      fromWhere: 'Sales_Executive',
+                                      fromWhere: 'SALES_EXECUTIVE',
                                       regionId: item.regionId,
                                       routeNumber: item.routeNumber.first,
-                                      searchedModel: item,
+                                      searchedModel: item,queryId: queryId,
                                     ),
                                     context,
                                   );
-                                  cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',item.docId);
+                                  List<String> staffNames = [];
+                                  staffNames.add(item.staffName);
+                                  List<String> staffIds = [];
+                                  staffIds.add(item.staffId);
+                                  cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',item.docId, staffNames,staffIds,item.routeNumber.first,queryId);
                                 } else {
-
+                                  String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
@@ -327,20 +332,21 @@ String regionId;
                                     cashierPro.setSalesmanSelection();
                                     FocusScope.of(context).unfocus();
                                     await cashierPro.fetchStoreStatusForCashier(
-                                      item.regionId, item.routeNumber.first, item.docId, 'Route', firstDate, endDate,
+                                      item.regionId, item.routeNumber.first, item.docId, 'ROUTE', firstDate, endDate,
                                     );
                                     Navigator.of(context).pop(); // Close loading dialog
                                     callNext(
                                       CashierHomeScreen(
                                         docId: firstDoc,
-                                        fromWhere: 'Route',
+                                        fromWhere: 'ROUTE',
                                         regionId: item.regionId,
                                         routeNumber: item.routeNumber.first,
-                                        searchedModel: item,
+                                        searchedModel: item, queryId: queryId,
                                       ),
                                       context,
                                     );
-                                    cashierPro.addCashierSearchedTabsIntoDb('ROUTE',item.docId);
+                                    cashierPro.addCashierSearchedTabsIntoDb('ROUTE',item.docId,cashierPro.searchedSalesMansList.map((e) => e.staffName).toList(),
+                                      cashierPro.searchedSalesMansList.map((e) => e.docId).toList(),item.routeNumber.first,queryId);
                                   } else {
                                     Navigator.of(context).pop(); // Close if no results
                                     ScaffoldMessenger.of(context).showSnackBar(

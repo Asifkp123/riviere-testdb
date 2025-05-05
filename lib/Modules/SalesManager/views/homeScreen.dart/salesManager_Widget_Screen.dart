@@ -478,7 +478,6 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                           iconColor: blue3F9D,
                           onDateSelected: (DateTime selectedDate) async {
                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-
                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                             salesManagerPro.setExcessFromDate(selectedDate);
                             salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
