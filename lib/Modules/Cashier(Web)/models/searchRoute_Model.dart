@@ -1,6 +1,8 @@
 class SearchRouteAndSEModel {
   String docId;
    String staffName;
+   String staffId;
+   String staffPhone;
    double creditLimit;
   List<dynamic> routeNumber;
   String region;
@@ -10,6 +12,8 @@ class SearchRouteAndSEModel {
   SearchRouteAndSEModel(
       this.docId,
       this.staffName,
+      this.staffId,
+      this.staffPhone,
       this.creditLimit,
       this.routeNumber,
       this.region,
@@ -27,6 +31,7 @@ class SearchSalesmanDetailsModel {
   String region;
   String regionId;
   bool isSelected;
+  double creditLimit;
   SearchSalesmanDetailsModel(
       this.docId,
       this.staffName,
@@ -35,5 +40,6 @@ class SearchSalesmanDetailsModel {
       this.region,
       this.regionId,
       this.isSelected,
+      this.creditLimit,
       );
 }

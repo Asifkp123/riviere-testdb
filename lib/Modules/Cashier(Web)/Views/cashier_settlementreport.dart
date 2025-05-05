@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import '../../../Constants/fontWeights.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
+import '../widgets/PaginationForSettlementWidget.dart';
 
 // Assuming the CashierSettlement model and CashierSettlementProvider are in the same directory
 
@@ -22,7 +23,9 @@ class CashierSettlementreport extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
+    return WillPopScope(
+        onWillPop: () async => false,
+    child:  Scaffold(
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: InkWell(
@@ -117,46 +120,34 @@ class CashierSettlementreport extends StatelessWidget {
                   SizedBox(width: width / 80),
                   DatePickersettlement(),
                   SizedBox(width: width / 80),
-                  Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0xFF000000).withOpacity(0.2),
-                          offset: Offset(0, 4),
-                          blurRadius: 4,
-                          spreadRadius: -1,
+                  Consumer<CashierSettlementProvider>(
+                    builder: (context,value10200,child) {
+                      return InkWell(
+                        onTap: () {
+                          value10200.generateExcel();
+                        },
+                        child: Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0xFF000000).withOpacity(0.2),
+                                offset: Offset(0, 4),
+                                blurRadius: 4,
+                                spreadRadius: -1,
+                              ),
+                            ],
+                          ),
+                          child: Image.asset(
+                            "assets/icons/excel.png",
+                            scale: 5,
+                          ),
                         ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      "assets/icons/pdf.png",
-                      scale: 5,
-                    ),
-                  ),
-                  SizedBox(width: width / 80),
-                  Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0xFF000000).withOpacity(0.2),
-                          offset: Offset(0, 4),
-                          blurRadius: 4,
-                          spreadRadius: -1,
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      "assets/icons/excel.png",
-                      scale: 5,
-                    ),
+                      );
+                    }
                   ),
                 ],
               ),
@@ -417,13 +408,18 @@ class CashierSettlementreport extends StatelessWidget {
                                                 height: height / 15,
                                                 child: Padding(
                                                   padding: const EdgeInsets.only(left: 5),
-                                                  child: Text(
-                                                    settlement.addedDate.toString(),
-                                                    style: GoogleFonts.poppins(
-                                                      color: black1111,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: 12,
-                                                    ),
+                                                  child: Consumer<CashierSettlementProvider>(
+                                                    builder: (context,value100,child) {
+                                                      return Text(
+                                                        value100.outputDateFormat.format(settlement.addedDate),
+
+                                                        style: GoogleFonts.poppins(
+                                                          color: black1111,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ),
+                                                      );
+                                                    }
                                                   ),
                                                 ),
                                               ),
@@ -1318,6 +1314,8 @@ class CashierSettlementreport extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                    // PaginationForSettlementWidget(),
+
                                   ],
                                 ),
                               ),
@@ -1333,7 +1331,7 @@ class CashierSettlementreport extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

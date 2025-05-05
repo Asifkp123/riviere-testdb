@@ -91,6 +91,16 @@ class HeadCashierMainProvider with ChangeNotifier {
             addedDate = data['ADDED_TIME'].toString();
           }
         }
+        String vacationFrom = '';
+        String vacationTo = '';
+
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
 
         StaffDetailsClass staff = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -113,6 +123,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           data['ACTIVE_CUSTOMER'] ?? '',
           '',
           addedDate,
+          vacationFrom,
+          vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
 
@@ -249,6 +261,17 @@ class HeadCashierMainProvider with ChangeNotifier {
             addedDate = data['ADDED_TIME'].toString();
           }
         }
+        String vacationFrom = '';
+        String vacationTo = '';
+
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
+
 
         StaffDetailsClass staff = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -270,7 +293,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
           "",
-          addedDate,
+          addedDate, vacationFrom,
+          vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
 

@@ -1734,7 +1734,16 @@ class AdminProvider with ChangeNotifier {
               addedDate = map['ADDED_TIME'];
             }
           }
+          String vacationFrom = '';
+          String vacationTo = '';
 
+          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+          }
 // In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
@@ -1758,6 +1767,8 @@ class AdminProvider with ChangeNotifier {
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
             map['VACATION_STATUS'] ?? '',
             addedDate,
+            vacationFrom,
+          vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           );
 

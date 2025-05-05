@@ -21,14 +21,15 @@ class CustomerSearchBarForSalesManagerCustomers extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
-  final Function(String)? onSearchChanged; // Add this to handle the search input.
-
+  final Function(String)? onSearchChanged;
+  final TextEditingController controller; // Add controller as a parameter
 
   const CustomerSearchBarForSalesManagerCustomers({
     Key? key,
     required this.customersList,
     required this.onCustomerSelected,
     required this.label,
+    required this.controller, // Require controller
     this.textColor,
     this.length,
     this.boxHeight,
@@ -39,39 +40,39 @@ class CustomerSearchBarForSalesManagerCustomers extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<CustomerSearchBarForSalesManagerCustomers> createState() => _CustomerSearchBarForSalesManagerCustomersState();
+  State<CustomerSearchBarForSalesManagerCustomers> createState() =>
+      _CustomerSearchBarForSalesManagerCustomersState();
 }
 
-class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSearchBarForSalesManagerCustomers> {
-  final TextEditingController _controller = TextEditingController();
+class _CustomerSearchBarForSalesManagerCustomersState
+    extends State<CustomerSearchBarForSalesManagerCustomers> {
   final FocusNode _focusNode = FocusNode();
   bool _showSuggestions = false;
 
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_onSearchChanged);
+    widget.controller.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChanged);
-    _controller.dispose();
+    widget.controller.removeListener(_onSearchChanged);
     _focusNode.dispose();
     super.dispose();
   }
 
   void _onSearchChanged() {
-    final query = _controller.text.trim();
-    widget.onSearchChanged?.call(query); // Call provider’s search function
+    final query = widget.controller.text.trim();
+    widget.onSearchChanged?.call(query);
     setState(() {
-      _showSuggestions = query.isNotEmpty; // Show suggestions only if query exists
+      _showSuggestions = query.isNotEmpty;
     });
   }
 
   void _clearSearch() {
-    _controller.clear();
-    widget.onSearchChanged?.call(''); // Notify provider to reset
+    widget.controller.clear();
+    widget.onSearchChanged?.call('');
     setState(() {
       _showSuggestions = false;
     });
@@ -80,7 +81,7 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
 
   void _selectCustomer(CustomerDetailsSalesManager customer) {
     widget.onCustomerSelected(customer);
-    _controller.text = customer.customerName ?? '';
+    widget.controller.text = customer.customerName ?? '';
     setState(() {
       _showSuggestions = false;
     });
@@ -98,7 +99,7 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
           height: widget.boxHeight ?? 50,
           width: widget.length ?? width,
           child: TextField(
-            controller: _controller,
+            controller: widget.controller, // Use the passed controller
             focusNode: _focusNode,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.only(bottom: 11),
@@ -116,36 +117,36 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
                 Icons.search,
                 color: widget.iconColor ?? black0000,
               ),
-              suffixIcon: _controller.text.isNotEmpty
+              suffixIcon: widget.controller.text.isNotEmpty
                   ? IconButton(
                 icon: const Icon(Icons.clear),
-                onPressed: _clearSearch, // Use _clearSearch
+                onPressed: _clearSearch,
               )
                   : null,
               border: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1.0,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1.0,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
               ),
             ),
             onTap: () {
-              if (_controller.text.isNotEmpty) {
+              if (widget.controller.text.isNotEmpty) {
                 setState(() {
                   _showSuggestions = true;
                 });
@@ -218,7 +219,6 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
     );
   }
 }
-
 
 // salesExicutive...........
 
@@ -897,7 +897,7 @@ class _SalesExecutiveDetailsPageSearchState  extends State<SalesExecutiveDetails
 
 // DriverHome.......Search......
 
-class DriverSearch   extends StatefulWidget {
+class DriverSearch extends StatefulWidget {
   final List<StaffDetailsClass> staffDetailPageListDriver;
   final Function(StaffDetailsClass) onCustomerSelected;
   final String label;
@@ -907,12 +907,14 @@ class DriverSearch   extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final TextEditingController controller;
 
   const DriverSearch({
     Key? key,
     required this.staffDetailPageListDriver,
     required this.onCustomerSelected,
     required this.label,
+    required this.controller,
     this.textColor,
     this.length,
     this.boxHeight,
@@ -925,8 +927,7 @@ class DriverSearch   extends StatefulWidget {
   State<DriverSearch> createState() => _DriverSearchState();
 }
 
-class _DriverSearchState   extends State<DriverSearch> {
-  final TextEditingController _controller = TextEditingController();
+class _DriverSearchState extends State<DriverSearch> {
   List<StaffDetailsClass> _filteredDriverList = [];
   final FocusNode _focusNode = FocusNode();
   bool _showSuggestions = false;
@@ -934,19 +935,18 @@ class _DriverSearchState   extends State<DriverSearch> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_onSearchChanged);
+    widget.controller.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChanged);
-    _controller.dispose();
+    widget.controller.removeListener(_onSearchChanged);
     _focusNode.dispose();
     super.dispose();
   }
 
   void _onSearchChanged() {
-    if (_controller.text.isEmpty) {
+    if (widget.controller.text.isEmpty) {
       setState(() {
         _filteredDriverList = [];
         _showSuggestions = false;
@@ -954,12 +954,10 @@ class _DriverSearchState   extends State<DriverSearch> {
       return;
     }
 
-    final query = _controller.text.toLowerCase();
+    final query = widget.controller.text.toLowerCase();
     final results = widget.staffDetailPageListDriver.where((customer) {
-
       return (customer.staffName?.toLowerCase().contains(query) ?? false) ||
           (customer.staffPhoneNumber.toLowerCase().contains(query) ?? false);
-
     }).toList();
 
     setState(() {
@@ -970,15 +968,16 @@ class _DriverSearchState   extends State<DriverSearch> {
 
   void _clearSearch() {
     setState(() {
-      _controller.clear();
+      widget.controller.clear();
       _filteredDriverList = [];
       _showSuggestions = false;
     });
+    _focusNode.unfocus();
   }
 
   void _selectCustomer(StaffDetailsClass staff) {
     widget.onCustomerSelected(staff);
-    _controller.text = staff.staffName ?? '';
+    widget.controller.text = staff.staffName ?? '';
     setState(() {
       _showSuggestions = false;
     });
@@ -996,7 +995,7 @@ class _DriverSearchState   extends State<DriverSearch> {
           height: widget.boxHeight ?? 50,
           width: widget.length ?? width,
           child: TextField(
-            controller: _controller,
+            controller: widget.controller, // Use the passed controller
             focusNode: _focusNode,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.only(bottom: 11),
@@ -1014,13 +1013,10 @@ class _DriverSearchState   extends State<DriverSearch> {
                 Icons.search,
                 color: widget.iconColor ?? black0000,
               ),
-              suffixIcon: _controller.text.isNotEmpty
+              suffixIcon: widget.controller.text.isNotEmpty
                   ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed:() {
-                    _controller.clear();
-                    FocusScope.of(context).unfocus();
-                  }
+                icon: const Icon(Icons.clear),
+                onPressed: _clearSearch, // Use the updated _clearSearch
               )
                   : null,
               border: OutlineInputBorder(
@@ -1050,7 +1046,7 @@ class _DriverSearchState   extends State<DriverSearch> {
               ),
             ),
             onTap: () {
-              if (_controller.text.isNotEmpty) {
+              if (widget.controller.text.isNotEmpty) {
                 setState(() {
                   _showSuggestions = true;
                 });
@@ -1111,12 +1107,10 @@ class _DriverSearchState   extends State<DriverSearch> {
               ),
             ),
           ),
-
       ],
     );
   }
 }
-
 
 
 

@@ -1442,6 +1442,9 @@ notifyAgreementPdf(bool value){
              salesMap[paymentType.toUpperCase()] = parsedValue;
              if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
                // paymentTypeList.add(paymentType.toUpperCase());
+               if(paymentType=="Cash"){
+                 salesMap["RECEIVABLE_AMOUNT"]=parsedValue;
+               }
                paymentTypeListNew.add(paymentType.toUpperCase());
              }
            }
@@ -1449,6 +1452,9 @@ notifyAgreementPdf(bool value){
            String selectedType = selectedPaymentTypes.first.toUpperCase();
            for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
              salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
+             if(type=="CASH"){
+               salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+             }
            }
            // paymentTypeList.add(selectedType);
            paymentTypeListNew.add(selectedType);
@@ -1562,7 +1568,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processReturnAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> returnAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
+       String key, Map<String,dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
 

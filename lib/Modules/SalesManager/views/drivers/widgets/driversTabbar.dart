@@ -120,7 +120,7 @@ class DriverTabBar extends StatelessWidget {
               text: "Active",
               fontSize: font14,
               fontweight: FontWeight.w400,
-              text1: salesMen.driverList.length.toString(),
+              text1: salesMen.activedriverList.length.toString(),
               onPressed: () {
                 TabProvider.driverScreenSelectTab("Active");
                 onCategorySelected("Active");
@@ -135,7 +135,7 @@ class DriverTabBar extends StatelessWidget {
           Expanded(
             child: MenuScreenTab(
               text: "Vacation",
-              text1: '100',
+               text1: salesMen.vacationdriverList.length.toString(),
               onPressed: () {
                 TabProvider.driverScreenSelectTab("Vacation");
                 onCategorySelected("Vacation");

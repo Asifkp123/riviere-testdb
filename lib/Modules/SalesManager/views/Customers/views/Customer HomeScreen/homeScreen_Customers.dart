@@ -24,6 +24,8 @@ class CustomersHomeScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedregion;
+
+  final TextEditingController _searchController = TextEditingController();
    CustomersHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
@@ -47,24 +49,25 @@ class CustomersHomeScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           sizedBoxHT10,
-                          CustomCustomerTabBar(
-                            categories:  [
-                              "Active Customers",
-                              "Inactive Customers"
-                            ],
-                            selectedCategory: selectedCategory,
-                            onCategorySelected: (category) {
-                              value.setCustomerCategory(category);
-                            },
-                            onTabIndexChanged: (index) {
-                              value.setPageIndex;
-                            },
-                          ),
-                          sizedBoxHT15,
+                          // CustomCustomerTabBar(
+                          //   categories:  [
+                          //     "Active Customers",
+                          //     "Inactive Customers"
+                          //   ],
+                          //   selectedCategory: selectedCategory,
+                          //   onCategorySelected: (category) {
+                          //     value.setCustomerCategory(category);
+                          //     _searchController.clear();
+                          //   },
+                          //   onTabIndexChanged: (index) {
+                          //     value.setPageIndex;
+                          //   },
+                          // ),   sizedBoxHT15,
 
                           Consumer<SalesManagerMainProvider>(
                             builder: (context, salesVal, child) {
                               return CustomerSearchBarForSalesManagerCustomers(
+                                controller: _searchController, // Pas
                                 customersList: salesVal.filteredCustomersList,
                                 label: "Search Customer",
                                 textColor: grey9B9B,
@@ -124,15 +127,15 @@ class CustomersHomeScreen extends StatelessWidget {
 
 
 
-                          sizedBoxHT15,
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: "Customers",
-                                fontSize: 14,
-                                fontweight: wt500,
-                              ),
+                              // Text_Widget(
+                              //   text: "Customers",
+                              //   fontSize: 14,
+                              //   fontweight: wt500,
+                              // ),
                               // GestureDetector(
                               //   onTap: () {
                               //     value1.resetCustomerTabSelection();
