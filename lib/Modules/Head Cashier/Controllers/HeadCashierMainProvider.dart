@@ -27,8 +27,6 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       if (savedRegionId != null && savedRegionId.isNotEmpty) {
         await getCashiers(savedRegionId);
-        await getExecutives(savedRegionId);
-        await getRoutes(savedRegionId);
       }
     } catch (e) {
       print("Error loading head cashier data: $e");
@@ -135,65 +133,109 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   /// cashiers details page search ...........
-
-  List<StaffDetailsClass> executivesList = [];
-  List<StaffDetailsClass> filteredExecutivesList = [];
-
-  void setSearchMode(bool value,TextEditingController controller) {
-    isSearchingExecutive = value;
-    if (isSearchingExecutive) {
-      filteredExecutivesList = List.from(executivesList);
-      clearSalesmen();
-    } else {
-      filteredRoutesList = List.from(routesList);
-      clearSalesmen();
-    }
-    controller.clear();
-    setHasSearched(false);
-    setModeSelected(true);
-    notifyListeners();
-  }
-  void clearSalesmen() {
-    sectionASalesmanName = '';
-    sectionBSalesmanName = '';
-    selectedSalesmanSection = "Section A";
-    notifyListeners();
-  }
-
-
-  List<RouteDetails> routesList = [];
-  List<RouteDetails> filteredRoutesList = [];
   bool _hasSearched = false;
   bool get hasSearched => _hasSearched;
-  bool isSearchingExecutive = true;
-  bool _isModeSelected = false;
-  bool get isModeSelected => _isModeSelected;
+
+// Add this new boolean state
+  bool _isSearchingDriver = false;
+  bool get isSearchingDriver => _isSearchingDriver;
+
+  bool _isSearchingExecutive = true;
+  bool get isSearchingExecutive => _isSearchingExecutive;
+
+  String sectionASalesmanName = '';
+  String sectionBSalesmanName = '';
   String selectedSalesmanSection = "Section A";
+
+  List<StaffDetailsClass> _staffList = [];
+  List<StaffDetailsClass> get staffList => _staffList;
+
+  String? _selectedStaffName;
+  String? get selectedStaffName => _selectedStaffName;
+
+  String _errorMessage = '';
+  String get errorMessageForD => _errorMessage;
+  bool _loadingDetails = false;
+  bool get loadingDetails => _loadingDetails;
+
+
+  void setSearchMode(dynamic searchType, TextEditingController? controller) {
+    if (searchType is String) {
+      // Handle string parameter for three options
+      switch (searchType) {
+        case "Executive":
+          _isSearchingExecutive = true;
+          _isSearchingDriver = false;
+          break;
+        case "Driver":
+          _isSearchingExecutive = false;
+          _isSearchingDriver = true;
+          break;
+        case "Route":
+          _isSearchingExecutive = false;
+          _isSearchingDriver = false;
+          break;
+      }
+    } else if (searchType is bool) {
+      _isSearchingExecutive = searchType;
+      _isSearchingDriver = false;
+    }
+
+    _selectedStaffName = null;
+    _staffList.clear();
+    notifyListeners();
+  }
+
 
   void setHasSearched(bool value) {
     _hasSearched = value;
     notifyListeners();
   }
-  void setModeSelected(bool value) {
-    _isModeSelected = value;
+  void setLoadingState(bool isLoading) {
+    _loadingDetails = isLoading;
     notifyListeners();
   }
 
-  Future<void> getExecutives(String regionId) async {
+
+  void setSelectedStaff(String name) {
+    _selectedStaffName = name;
+    notifyListeners();
+  }
+
+
+
+  Future<void> getStaff(String cashierId, String from) async {
     try {
-      isLoading = true;
+      if (cashierId.isEmpty) {
+        _errorMessage = "Cashier ID is empty";
+        notifyListeners();
+        return;
+      }
+
+      _loadingDetails = true;
+      _staffList.clear();
+      _selectedStaffName = null;
       notifyListeners();
 
-      executivesList.clear();
-      filteredExecutivesList.clear();
+      String searchType;
+      if (from == "Executive") {
+        searchType = "Sales Executive";
+      } else if (from == "Driver") {
+        searchType = "Driver";
+      } else {
+        searchType = "Salesman";
+      }
+
+
+      // print("Fetching $searchType for cashier ID: $cashierId");
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
-          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .collection('CREDIT_SETTLEMENT')
+          .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('SEARCH_TYPE', isEqualTo: searchType)
           .get();
 
-      print("Found ${staffSnapshot.docs.length} executives");
+      // print("Found ${staffSnapshot.docs.length} $searchType");
 
       for (var doc in staffSnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -232,102 +274,20 @@ class HeadCashierMainProvider with ChangeNotifier {
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
 
-        executivesList.add(staff);
+        _staffList.add(staff);
       }
 
-      filteredExecutivesList = List.from(executivesList);
-
-      isLoading = false;
+      _loadingDetails = false;
       notifyListeners();
     } catch (e) {
-      isLoading = false;
-      errorMessage = e.toString();
-      print("Errorrrrrrrrrrrrrrrr fetching executives: $e");
+      _loadingDetails = false;
+      _errorMessage = e.toString();
+      print("Error fetching $from: $e");
       notifyListeners();
     }
-  }
-
-  Future<void> getRoutes(String regionId) async {
-    try {
-      isLoading = true;
-      notifyListeners();
-
-      routesList.clear();
-      filteredRoutesList.clear();
-
-      final QuerySnapshot routesSnapshot = await FirebaseFirestore.instance
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-
-      print("Found ${routesSnapshot.docs.length} routes");
-
-      for (var doc in routesSnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        DateTime addedDate = DateTime.now();
-        if (data['ADDED_DATE'] != null) {
-          if (data['ADDED_DATE'] is Timestamp) {
-            Timestamp timestamp = data['ADDED_DATE'] as Timestamp;
-            addedDate = timestamp.toDate();
-          }
-        }
-
-        RouteDetails route = RouteDetails(
-          doc.id,
-          data['ROUTE_NO'] ?? '',
-          data['REGION_NAME'] ?? '',
-          data['REGION_ID'] ?? '',
-          data['ROUTE_NAME'] ?? '',
-          data['ADDED_BY'] ?? '',
-          addedDate,
-        );
-
-        routesList.add(route);
-      }
-
-      filteredRoutesList = List.from(routesList);
-
-      isLoading = false;
-      notifyListeners();
-    } catch (e) {
-      isLoading = false;
-      errorMessage = e.toString();
-      print("Errorrrrrr fetching routes: $e");
-      notifyListeners();
-    }
-  }
-
-
-  void searchExecutives(String query) {
-    if (query.isEmpty) {
-      filteredExecutivesList = List.from(executivesList);
-    } else {
-      filteredExecutivesList = executivesList.where((executive) {
-        return executive.staffName.toLowerCase().contains(query.toLowerCase()) ||
-            executive.staffEmployeeId.toLowerCase().contains(query.toLowerCase());
-      }).toList();
-    }
-    notifyListeners();
-  }
-
-  void searchRoutes(String query) {
-    if (query.isEmpty) {
-      filteredRoutesList = List.from(routesList);
-    } else {
-      final lowerQuery = query.toLowerCase();
-      filteredRoutesList = routesList.where((route) {
-        return route.routeNo.toLowerCase().contains(lowerQuery) ||
-            route.routeName.toLowerCase().contains(lowerQuery);
-      }).toList();
-    }
-    notifyListeners();
   }
 
   /// get salesMen........
-
-  String sectionASalesmanName = '';
-  String sectionBSalesmanName = '';
 
   Future<void> getSalesmen(String route, String routeId) async {
     try {

@@ -178,332 +178,232 @@ class CashiersDetailsScreen extends StatelessWidget {
                   SizedBox(
                     width: width / 24,
                   ),
-                  // Container(
-                  //   width: width / 6.2,
-                  //   height: height / 17,
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(30),
-                  //     border: Border.all(color: const Color(0xFF9B9B9B)),
-                  //     boxShadow: [
-                  //       BoxShadow(
-                  //         color: Colors.black.withOpacity(0.1),
-                  //         blurRadius: 4,
-                  //         offset: const Offset(0, 2),
-                  //       ),
-                  //       BoxShadow(
-                  //         color: Colors.black.withOpacity(0.2),
-                  //         blurRadius: 6,
-                  //         spreadRadius: -0.25,
-                  //         offset: const Offset(0, 4),
-                  //       ),
-                  //     ],
-                  //   ),
-                  //   child: Consumer<HeadCashierMainProvider>(
-                  //     builder: (context, provider, _) {
-                  //       return Stack(
-                  //         children: [
-                  //           // Search bar with dropdown icon inside
-                  //           Autocomplete<String>(
-                  //             optionsBuilder: (TextEditingValue textEditingValue) {
-                  //               if (textEditingValue.text.isEmpty) {
-                  //                 return const Iterable<String>.empty();
-                  //               }
-                  //
-                  //               List<String> options = [];
-                  //
-                  //               if (provider.isSearchingExecutive) {
-                  //                 // Executive search
-                  //                 for (var executive in provider.executivesList) {
-                  //                   if (executive.staffName.toLowerCase().contains(textEditingValue.text.toLowerCase())) {
-                  //                     options.add(executive.staffName);
-                  //                   }
-                  //                   if (executive.staffEmployeeId.toLowerCase().contains(textEditingValue.text.toLowerCase())) {
-                  //                     options.add(executive.staffEmployeeId);
-                  //                   }
-                  //                 }
-                  //               } else {
-                  //                 // Route search
-                  //                 for (var route in provider.routesList) {
-                  //                   if (route.routeNo.toLowerCase().contains(textEditingValue.text.toLowerCase())) {
-                  //                     options.add(route.routeNo);
-                  //                   }
-                  //                 }
-                  //               }
-                  //
-                  //               return Set<String>.from(options).toList();
-                  //             },
-                  //             fieldViewBuilder: (
-                  //                 BuildContext context,
-                  //                 TextEditingController textEditingController,
-                  //                 FocusNode focusNode,
-                  //                 VoidCallback onFieldSubmitted,
-                  //                 ) {
-                  //               return TextField(
-                  //                 controller: textEditingController,
-                  //                 focusNode: focusNode,
-                  //                 onChanged: (value) {
-                  //                   if (provider.isSearchingExecutive) {
-                  //                     provider.searchExecutives(value);
-                  //                   } else {
-                  //                     provider.searchRoutes(value);
-                  //                   }
-                  //                 },
-                  //                 decoration: InputDecoration(
-                  //                   contentPadding: const EdgeInsets.only(top: 2, bottom: 10, left: 0, right: 0),
-                  //                   prefixIcon: Row(
-                  //                     mainAxisSize: MainAxisSize.min,
-                  //                     children: [
-                  //                       // Dropdown icon inside the search bar
-                  //                       PopupMenuButton<bool>(
-                  //                         onSelected: (bool value) {
-                  //                           provider.setSearchMode(value);
-                  //                         },
-                  //                         icon: Icon(
-                  //                           Icons.arrow_drop_down,
-                  //                           color: const Color(0xFF9B9B9B),
-                  //                           size: width / 70,
-                  //                         ),
-                  //                         itemBuilder: (BuildContext context) => [
-                  //                           const PopupMenuItem<bool>(
-                  //                             value: true,
-                  //                             child: Text(
-                  //                               "Executive",
-                  //                               style: TextStyle(
-                  //                                 fontWeight: FontWeight.bold,
-                  //                               ),
-                  //                             ),
-                  //                           ),
-                  //                           const PopupMenuItem<bool>(
-                  //                             value: false,
-                  //                             child: Text(
-                  //                               "Route",
-                  //                               style: TextStyle(
-                  //                                 fontWeight: FontWeight.bold,
-                  //                               ),
-                  //                             ),
-                  //                           ),
-                  //                         ],
-                  //                       ),
-                  //                       // Search icon
-                  //                       Icon(
-                  //                         Icons.search,
-                  //                         color: const Color(0xFF9B9B9B),
-                  //                         size: width / 70,
-                  //                       ),
-                  //                     ],
-                  //                   ),
-                  //                   suffixIcon: IconButton(
-                  //                     icon: Icon(
-                  //                       Icons.close,
-                  //                       color: const Color(0xFF9B9B9B),
-                  //                       size: width / 70,
-                  //                     ),
-                  //                     onPressed: () {
-                  //                       textEditingController.clear();
-                  //                       if (provider.isSearchingExecutive) {
-                  //                         provider.searchExecutives('');
-                  //                       } else {
-                  //                         provider.searchRoutes('');
-                  //                       }
-                  //                     },
-                  //                   ),
-                  //                   hintText: provider.isSearchingExecutive
-                  //                       ? "Search Exec..."
-                  //                       : "Search Route...",
-                  //                   hintStyle: TextStyle(
-                  //                     color: const Color(0xFF9B9B9B),
-                  //                     fontSize: width / 125,
-                  //                   ),
-                  //                   filled: true,
-                  //                   fillColor: Colors.white,
-                  //                   border: OutlineInputBorder(
-                  //                     borderRadius: BorderRadius.circular(30),
-                  //                     borderSide: BorderSide.none,
-                  //                   ),
-                  //                 ),
-                  //               );
-                  //             },
-                  //             onSelected: (String selection) {
-                  //               if (provider.isSearchingExecutive) {
-                  //                 provider.searchExecutives(selection);
-                  //               } else {
-                  //                 provider.searchRoutes(selection);
-                  //               }
-                  //               provider.setHasSearched(true);
-                  //             },
-                  //           ),
-                  //         ],
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
-                  Container(
-                    width: width / 6.2,
-                    height: height / 17,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: const Color(0xFF9B9B9B)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+                  Expanded(
+                    child: Container(
+                      width: width / 6.2,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
                         ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Consumer<HeadCashierMainProvider>(
-                      builder: (context, provider, _) {
-                        return Stack(
+                        child: Row(
                           children: [
-                            // Search bar with dropdown icon inside
-                            Autocomplete<String>(
-                              optionsBuilder: (TextEditingValue textEditingValue) {
-                                if (textEditingValue.text.isEmpty || !provider.isModeSelected) {
-                                  return const Iterable<String>.empty(); // Don't show any suggestions until a mode is selected
-                                }
-
-                                List<String> options = [];
-
-                                if (provider.isSearchingExecutive) {
-                                  // Executive search
-                                  for (var executive in provider.executivesList) {
-                                    if (executive.staffName.toLowerCase().contains(textEditingValue.text.toLowerCase())) {
-                                      options.add(executive.staffName);
-                                    }
-                                    if (executive.staffEmployeeId.toLowerCase().contains(textEditingValue.text.toLowerCase())) {
-                                      options.add(executive.staffEmployeeId);
-                                    }
-                                  }
-                                } else {
-                                  // Route search
-                                  for (var route in provider.routesList) {
-                                    if (route.routeNo.toLowerCase().contains(textEditingValue.text.toLowerCase())) {
-                                      options.add(route.routeNo);
-                                    }
-                                  }
-                                }
-
-                                return Set<String>.from(options).toList();
+                            // Search icon
+                            Icon(
+                              Icons.search,
+                              color: const Color(0xFF9B9B9B),
+                              size: width / 70,
+                            ),
+                            const SizedBox(width: 8),
+                            // Display selected search mode
+                            Expanded(
+                              child: Text(
+                                value.hasSearched
+                                    ? (value.isSearchingExecutive
+                                    ? "Executive"
+                                    : (value.isSearchingDriver ? "Driver" : "Route"))
+                                    : "Select Mode...",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: width / 125,
+                                ),
+                              ),
+                            ),
+                            // Dropdown button
+                            // PopupMenuButton with corrected values
+                            PopupMenuButton<String>(
+                              onSelected: (String searchType) {
+                                // Set search mode and mark as searched
+                                value.setSearchMode(searchType, null);
+                                value.setHasSearched(true);
                               },
-                              fieldViewBuilder: (
-                                  BuildContext context,
-                                  TextEditingController textEditingController,
-                                  FocusNode focusNode,
-                                  VoidCallback onFieldSubmitted,
-                                  ) {
-                                return TextField(
-                                  controller: textEditingController,
-                                  focusNode: focusNode,
-                                  onChanged: (value) {
-                                    if (provider.isSearchingExecutive) {
-                                      provider.searchExecutives(value);
-                                    } else {
-                                      provider.searchRoutes(value);
-                                    }
-                                  },
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.only(top: 2, bottom: 10, left: 0, right: 0),
-                                    prefixIcon: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        // Dropdown icon inside the search bar
-                                        PopupMenuButton<bool>(
-                                          onSelected: (bool value) {
-                                            provider.setSearchMode(value,textEditingController);
-                                          },
-                                          icon: Icon(
-                                            Icons.arrow_drop_down,
-                                            color: const Color(0xFF9B9B9B),
-                                            size: width / 70,
-                                          ),
-                                          itemBuilder: (BuildContext context) => [
-                                            const PopupMenuItem<bool>(
-                                              value: true,
-                                              child: Text(
-                                                "Executive",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            const PopupMenuItem<bool>(
-                                              value: false,
-                                              child: Text(
-                                                "Route",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        // Search icon
-                                        Icon(
-                                          Icons.search,
-                                          color: const Color(0xFF9B9B9B),
-                                          size: width / 70,
-                                        ),
-                                      ],
-                                    ),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        Icons.close,
-                                        color: const Color(0xFF9B9B9B),
-                                        size: width / 70,
-                                      ),
-                                      onPressed: () {
-                                        textEditingController.clear();
-                                        if (provider.isSearchingExecutive) {
-                                          provider.searchExecutives('');
-                                        } else {
-                                          provider.searchRoutes('');
-                                        }
-                                      },
-                                    ),
-                                    hintText: provider.hasSearched
-                                        ? (provider.isSearchingExecutive ? "Search Exec..." : "Search Route...")
-                                        : "Search...", // From previous requirement
-                                    hintStyle: TextStyle(
-                                      color: const Color(0xFF9B9B9B),
-                                      fontSize: width / 125,
-                                    ),
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(30),
-                                      borderSide: BorderSide.none,
+                              icon: Icon(
+                                Icons.arrow_drop_down,
+                                color: const Color(0xFF9B9B9B),
+                                size: width / 70,
+                              ),
+                              itemBuilder: (BuildContext context) => [
+                                const PopupMenuItem<String>(
+                                  value: "Executive",
+                                  child: Text(
+                                    "Executive",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                );
-                              },
-                              onSelected: (String selection) {
-                                if (provider.isSearchingExecutive) {
-                                  provider.searchExecutives(selection);
-                                } else {
-                                  provider.searchRoutes(selection);
-                                  // Find the routeId corresponding to the selected routeNo
-                                  final selectedRoute = provider.routesList.firstWhere(
-                                        (route) => route.routeNo == selection,
-                                    orElse: () => RouteDetails('', '', '', '', '', '', DateTime.now()),
-                                  );
-                                  if (selectedRoute.routeId.isNotEmpty) {
-                                    provider.getSalesmen(selection, selectedRoute.routeId);
-                                    print("Routeeeeeee"+selection);
-                                    print("RouteeeeeeeId"+selectedRoute.routeId);
-                                  }
-                                }
-                                provider.setHasSearched(true);
-                              },
+                                ),
+                                const PopupMenuItem<String>(
+                                  value: "Route",
+                                  child: Text(
+                                    "Route",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const PopupMenuItem<String>(
+                                  value: "Driver",
+                                  child: Text(
+                                    "Driver",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
-                        );
-                      },
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10), // Space between dropdowns
+                  // Second Dropdown - Staff Selection
+                  Expanded(
+                    child: Container(
+                      width: width / 6.2,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.search,
+                              color: const Color(0xFF9B9B9B),
+                              size: width / 70,
+                            ),
+                            const SizedBox(width: 8),
+                            // Show loading indicator while fetching staff
+                            if (value.loadingDetails)
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: const Color(0xFF9B9B9B),
+                                ),
+                              )
+                            else
+                            // Display selected staff name or placeholder
+                              Expanded(
+                                child: Text(
+                                  value.selectedStaffName?.isNotEmpty == true
+                                      ? value.selectedStaffName!
+                                      : "Select Staff...",
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: width / 125,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+
+                            if (!value.hasSearched)
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: Colors.grey.shade300,
+                                size: width / 70,
+                              )
+                            else
+                              InkWell(
+                                onTap: () async {
+                                  if (value.hasSearched) {
+
+                                    final from = value.isSearchingExecutive
+                                        ? "Executive"
+                                        : (value.isSearchingDriver ? "Driver" : "Route");
+
+                                    value.setLoadingState(true);
+
+                                    await value.getStaff(staff!.staffId, from);
+
+                                    if (value.staffList.isNotEmpty) {
+
+                                      showMenu(
+                                        context: context,
+                                        position: RelativeRect.fromLTRB(
+                                          width / 2, //  horizontally
+                                          height / 8, //  vertically
+                                          width / 2,
+                                          0,
+                                        ),
+                                        items: value.staffList.map((staffItem) {
+                                          return PopupMenuItem<String>(
+                                            value: staffItem.staffName,
+                                            child: Text(
+                                              staffItem.staffName,
+                                              style:  TextStyle(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            onTap: () {
+                                              value.setSelectedStaff(staffItem.staffName);
+                                            },
+                                          );
+                                        }).toList(),
+                                      );
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text("No Staff"),
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                child: Icon(
+                                  Icons.arrow_drop_down,
+                                  color: const Color(0xFF9B9B9B),
+                                  size: width / 70,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   SizedBox(
@@ -760,11 +660,7 @@ class CashiersDetailsScreen extends StatelessWidget {
              sizedBoxHT20,
               Consumer<HeadCashierMainProvider>(
                   builder: (context, value,child) {
-                    bool hasSearchResults = value.hasSearched &&
-                        (value.isSearchingExecutive
-                            ? value.filteredExecutivesList.isNotEmpty
-                            : value.filteredRoutesList.isNotEmpty);
-
+                    bool hasSearchResults = value.hasSearched;
                     return hasSearchResults
                         ? GridView.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
