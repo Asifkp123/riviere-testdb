@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -17,21 +19,86 @@ import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesRepor
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Admin(web)/views/manageNotificationScreen/manageNotificationsScreee.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../salesExecutiveScreen/vehicle_status.dart';
+import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 
-class VacationedSalesManDetailsScreen extends StatelessWidget {
+class VacationedSalesManDetailsScreen extends StatefulWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   VacationedSalesManDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+  final String staffName;
+  final String staffEMPID;
+  final String staffPhoneNumber;
+  final String staffEID;
+  final String staffRoutes;
+  final String staffImage;
+  final String staffId;
+  final String status;
+  final String staffLatitude;
+  final String staffLongitude;
+  final String startdate;
+  final String endDate;
+
+  VacationedSalesManDetailsScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedRegion,
+    required this.staffName,
+    required this.staffEMPID,
+    required this.staffPhoneNumber,
+    required this.staffEID,
+    required this.staffRoutes,
+    required this.staffImage,
+    required this.staffId,
+    required this.status,
+    required this.staffLatitude,
+    required this.staffLongitude,
+    required this.startdate,
+    required this.endDate,
+  });
+
+  @override
+  State<VacationedSalesManDetailsScreen> createState() => _VacationedSalesManDetailsScreenState();
+}
+
+class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDetailsScreen> {
+  late Future<Widget> contentFuture;
+  String? _currentCategory;
+  Timer? _debounceTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
+    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+  }
+
+  void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      provider.setSalesMenCategory(category);
+      setState(() {
+        _currentCategory = category;
+        contentFuture = getContentForSelectedCategory(category, widget.addedById, widget.addedRegion, context);
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final phoneOrderProvider =
-        Provider.of<SalesmanProvider_SalesManager>(context);
+    final phoneOrderProvider = Provider.of<SalesmanProvider_SalesManager>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
@@ -42,470 +109,515 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
         fontSize: 16,
         fontWeight: FontWeight.w500,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
-          child: Column(
-            children: [
-              sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: InkWell(
-                  onTap: () {},
+      body: SizedBox(
+        height: height,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            child: Column(
+              children: [
+                sizedBoxHT10,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: InkWell(
+                    onTap: () {},
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: height / 10,
+                              width: width / 4,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(17),
+                                image: widget.staffImage != null && widget.staffImage.isNotEmpty
+                                    ? DecorationImage(
+                                  image: NetworkImage(widget.staffImage),
+                                  fit: BoxFit.cover,
+                                )
+                                    : null,
+                              ),
+                              child: (widget.staffImage == null || widget.staffImage.isEmpty)
+                                  ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
+                                  : null,
+                            ),
+                            sizedBoxWT5,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: widget.staffName,
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: "EMP ID ",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 10,
+                                                    color: grey5454,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                                TextSpan(
+                                                  text: widget.staffEMPID,
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: blue008E,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          sizedBoxWT3,
+                                          Text_Widget(
+                                            text: widget.staffPhoneNumber,
+                                            fontSize: 10,
+                                            fontweight: FontWeight.w400,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT3,
+                                          Text_Widget(
+                                            text: "EID ${widget.staffEID}",
+                                            fontSize: 10,
+                                            fontweight: FontWeight.w400,
+                                            color: grey5454,
+                                          ),
+                                        ],
+                                      ),
+                                      Expanded(
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                print('map Button clicked');
+                                                final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
+                                                final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
+                                                launchMaps(latitude, longitude);
+                                              },
+                                              child: Image.asset(
+                                                'assets/mapButton.png',
+                                                scale: 2.9,
+                                              ),
+                                            ),
+                                            InkWell(
+                                              onTap: () {
+                                                whatsappLaunch(number: widget.staffPhoneNumber, message: '');
+                                              },
+                                              child: Image.asset(
+                                                'assets/whatsAppButton.png',
+                                                scale: 3.1,
+                                              ),
+                                            ),
+                                            InkWell(
+                                              onTap: () {
+                                                launchUrl(Uri.parse("tel://${widget.staffPhoneNumber}"));
+                                              },
+                                              child: Image.asset(
+                                                'assets/callButton.png',
+                                                scale: 2.8,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Start : ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: widget.startdate,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 11,
+                                                color: black0000,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "End : ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: widget.endDate,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 11,
+                                                color: black0000,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange[100],
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text_Widget(
+                                      text: "On Vacation",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w600,
+                                      color: Colors.orange[700],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                sizedBoxHT5,
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 17),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child:  HorizontalCalendar(staffRegionId: ''),
+                ),
+                sizedBoxHT10,
+                ProgressBarListWidget(
+                  width: MediaQuery.of(context).size.width,
+                  whiteFFFF: Colors.white,
+                  blue2C3F: Colors.blue,
+                  greenC759: Colors.green,
+                  red3B30: Colors.red,
+                  blue32AD: Colors.lightBlue,
+                  grey5454: Colors.grey,
+                  blueDBF3: Colors.blue[200]!,
+                  black1111: Colors.black,
+                ),
+                sizedBoxHT10,
+                InkWell(
+                  onTap: () async {
+                    final managerProviderService = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                    await managerProviderService.fetchServiceAgreementsForSalesMan(
+                      DateTime.now(),
+                      "",
+                      agreementType: "NEW",
+                      staffId: widget.staffId,
+                    );
+                    callNext(
+                      ServiceAgreementScreenForSalesManager(
+                        route: "routeNumber",
+                        userId: widget.addedById,
+                        userName: widget.addedByName,
+                        userPhone: widget.addedByPhone,
+                        staffId: widget.staffId,
+                      ),
+                      context,
+                    );
+                  },
                   child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 15),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            height: 90,
-                            width: width / 3.8,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              image: DecorationImage(
-                                  image: AssetImage(
-                                    "assets/images/personimg.png",
-                                  ),
-                                  fit: BoxFit.fill),
-                            ),
-                          ),
-                          sizedBoxWT5,
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Ahsan Abdullah",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/agreement.png",
+                          scale: 3.6,
+                        ),
+                        const SizedBox(width: 7),
+                        Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context1, value, child) {
+                            return Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    value.serviceAgreementsCount.toString(),
+                                    style: GoogleFonts.inter(
                                       color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
                                     ),
-                                    InkWell(
-                                      onTap: () {
-                                        callNext(
-                                            EditSalesManForRoute(), context);
-                                      },
-                                      child: Image.asset(
-                                        "assets/images/edits.png",
-                                        scale: 4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: "EMP ID ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 10,
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text: "1030",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: blue008E,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        sizedBoxWT3,
-                                        Text_Widget(
-                                          text: "055 7483347",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: grey5454,
-                                        ),
-                                        sizedBoxWT3,
-                                        Text_Widget(
-                                          text: "EID 784 9876 123",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: grey5454,
-                                        ),
-                                      ],
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          Image.asset(
-                                            'assets/mapButton.png',
-                                            scale: 2.8,
-                                          ),
-                                          //sizedBoxWT5,
-                                          Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 2.8,
-                                          ),
-                                          //sizedBoxWT5,
-                                          Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 2.8,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: "Start : ",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 10,
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: "01-12-2024",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 11,
-                                              color: black0000,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    sizedBoxWT5,
-                                    RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: "End : ",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 10,
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: "04-12-2024",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 11,
-                                              color: black0000,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 5, vertical: 2),
-                                  decoration: BoxDecoration(
-                                      color: Colors.orange[100],
-                                      borderRadius: BorderRadius.circular(12)),
-                                  child: Text_Widget(
-                                    text: "On Vacation",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: Colors.orange[700],
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Service Agreements",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        const Icon(Icons.arrow_forward_ios, size: 14, color: grey5454),
+                      ],
                     ),
                   ),
                 ),
-              ),
-              sizedBoxHT5,
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 17),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(staffRegionId: '',),
-              ),
-              sizedBoxHT10,
-              ProgressBarListWidget(
-                width: MediaQuery.of(context).size.width,
-                whiteFFFF: Colors.white,
-                blue2C3F: Colors.blue,
-                greenC759: Colors.green,
-                red3B30: Colors.red,
-                blue32AD: Colors.lightBlue,
-                grey5454: Colors.grey,
-                blueDBF3: Colors.blue[200]!,
-                black1111: Colors.black,
-              ),
-
-              sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: EdgeInsets.only(left: 18),
-                    height: height / 13,
-                    width: width / 2.3,
-                    decoration: BoxDecoration(
-                        color: blueEEF8,
-                        borderRadius: BorderRadius.circular(13)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Image.asset(
-                          "assets/icons/ServiceAgreementIcon.png",
-                          color: blue8ED0,
-                        ),
-                        sizedBoxWT10,
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: "8",
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ),
-                            Text_Widget(
-                              text: "Service Agreements",
-                              fontSize: font10,
-                              fontweight: wt500,
-                              color: grey5454,
-                            )
-                          ],
-                        )
-                      ],
-                    ),
+                sizedBoxHT18,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(13),
                   ),
-                  Container(
-                    padding: EdgeInsets.only(left: 18),
-                    height: height / 13,
-                    width: width / 2.3,
-                    decoration: BoxDecoration(
-                        color: blueEEF8,
-                        borderRadius: BorderRadius.circular(13)),
+                  child: SizedBox(
+                    height: 80,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Image.asset(
-                          "assets/icons/LostAdjustments.png",
-                          scale: 3,
-                        ),
-                        sizedBoxWT10,
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: "1",
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ),
-                            Text_Widget(
-                              text: "Lost Adjustments",
-                              fontSize: font10,
-                              fontweight: wt500,
-                              color: grey5454,
-                            )
-                          ],
-                        )
-                      ],
-                    ),
-                  )
-                ],
-              ),
-              sizedBoxHT18,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 16),
-                // height: height / 7,
-                width: width / 1,
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: SizedBox(
-                  height: 50,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            callNext(VehicleSatusForSalesman_ForSalesManager(),
-                                context);
-                          },
-                          child: Container(
-                            height: 50,
-                            // width: width / 7.5,
-                            // height: height / 16,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 10),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: blue8ED0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/icons/vehicleStatus_icon.png",
-                                  scale: 2,
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              print("routeeeeeeeeeeeeeeeeeeeeeee${widget.staffRoutes}");
+                              final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                              callNext(
+                                VehicleStatus(
+                                  addedByName: '',
+                                  addedById: "staffId",
+                                  addedByPhone: '',
+                                  userRoute: widget.staffRoutes,
+                                  regionId: "staffRegionId",
+                                  isExecutive: false,
                                 ),
-                                Text_Widget(
-                                  text: "Vehicle\n Status",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: whiteFFFF,
-                                )
-                              ],
+                                context,
+                              );
+                            },
+                            child: _buildIconColumn(
+                              iconWidget: Image.asset(
+                                "assets/icons/vehicleStatus_icon.png",
+                                scale: 2,
+                                width: 24,
+                                height: 24,
+                              ),
+                              label: "Vehicle Status",
                             ),
                           ),
                         ),
-                      ),
-                      SizedBox(
-                        width: 5,
-                      ),
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,staffRoute: '123',), context);
-                          },
-                          child: Container(
-                              height: 50,
-                              // width: width / 7.5,
-                              // height: height / 16,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue8ED0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.person_2_outlined,
-                                    color: whiteFFFF,
-                                    size: 24,
-                                  ),
-                                  Text_Widget(
-                                    text: "Customers",
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              )),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 5,
-                      ),
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            callNext(
-                                SalesReportScreen(
-                                  showAppBar: true, userId: '', route: '', fromWhere: '',
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                              if (widget.staffId != null) {
+                                provider.getCustomers(widget.staffId!, false, widget.staffRoutes);
+                              }
+                              callNext(
+                                CustomersSalesman_salesManager(
+                                  addedById: widget.addedById,
+                                  addedByName: widget.addedByName,
+                                  addedByPhone: widget.addedByPhone,
+                                  staffRoute: widget.staffRoutes,
                                 ),
-                                context);
-                          },
-                          child: Container(
-                              height: 50,
-                              // width: width / 7.5,
-                              // height: height / 16,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue8ED0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
+                                context,
+                              );
+                            },
+                            child: _buildIconColumn(
+                              iconWidget: const Icon(
+                                Icons.person_2_outlined,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                              label: "Customers",
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Consumer<SaleReportScreenProvider>(
+                            builder: (context12, salesReportPro, child) {
+                              return InkWell(
+                                onTap: () {
+                                  DateTime day = DateTime.now();
+                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                  salesReportPro.setSalesDashboardDateDefault();
+                                  salesReportPro.fetchDashboardReportForSalesman(widget.staffId, firstDate, endDate);
+                                  salesReportPro.selectCategory('Dashboard');
+                                  callNext(
+                                    SalesReportScreen(
+                                      userId: widget.staffId,
+                                      route: widget.staffRoutes,
+                                      fromWhere: 'SALES_MANAGER',
+                                    ),
+                                    context,
+                                  );
+                                },
+                                child: _buildIconColumn(
+                                  iconWidget: Image.asset(
                                     "assets/icons/salesReport_Icon.png",
-                                    scale: 2,
-                                    color: whiteFFFF,
+                                    width: 24,
+                                    height: 24,
                                   ),
-                                  Text_Widget(
-                                    text: " Report",
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              )),
+                                  label: "Report",
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                      SizedBox(
-                        width: 5,
-                      ),
-                    ],
+                        const SizedBox(width: 5),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              sizedBoxHT10,
-              CustomTabBarThree(
-                showServiceTab: false,
-                onCategorySelected: (categoryn) {
-                  phoneOrderProvider.setSalesMenCategory(categoryn);
-                },
-              ),
-              sizedBoxHT10,
-              const SearchBar_Widget(
-                label: "Search",
-              ),
-              // sizedBoxHT28,
-              sizedBoxHT18,
-              getContentForSelectedCategory(
-                phoneOrderProvider.selectedSalesMenCategory,
-              ),
-              sizedBoxHT15,
-            ],
+                sizedBoxHT10,
+                CustomTabBarThree(
+                  showServiceTab: false,
+                  onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
+                ),
+                sizedBoxHT10,
+                const SearchBar_Widget(label: "Search"),
+                sizedBoxHT18,
+                FutureBuilder<Widget>(
+                  future: contentFuture,
+                  builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (snapshot.hasError) {
+                      return Center(child: Text('Error: ${snapshot.error}'));
+                    } else if (!snapshot.hasData) {
+                      return const Center(child: Text('No data available.'));
+                    } else {
+                      return snapshot.data!;
+                    }
+                  },
+                ),
+                sizedBoxHT15,
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget getContentForSelectedCategory(String categoryn) {
-    // Condition to display the "Phone Order" button for specific categories
-    bool showPhoneOrderButton =
-        categoryn != "Pending" && categoryn != "Cancelled";
+  Future<Widget> getContentForSelectedCategory(
+      String category, String id, String region, BuildContext context) async {
+    final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    switch (categoryn) {
-      case "Pending":
-        // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: '',);
-      case "Completed":
-        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: '',);
-      case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: '',);
-      // return CancelledOrdersList_Driver();
-      default:
-        return const Center(child: Text("No Orders Available"));
+    try {
+      switch (category) {
+        case "Pending":
+          print('Fetching Pending data for ID: $id');
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region);
+          if (salesmanProvider.filterSalesBuildingsSMData == null ||
+              salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
+            print('No buildings fetched for Pending');
+            return const Center(child: Text('No pending buildings available'));
+          }
+          return PendingSalesmenList_Salesmanager(
+            addedByPhone: widget.addedByPhone,
+            addedById: widget.addedById,
+            addedByName: widget.addedByName,
+            addedRegion: region,
+          );
+        case "Completed":
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region);
+          if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+            salesmanProvider.collapseAllBuildings();
+          }
+          return completedSalesmenList_salesmanager(
+            addedByPhone: widget.addedByPhone,
+            addedById: widget.addedById,
+            addedByName: widget.addedByName,
+            addedRegion: region,
+          );
+        case "Cancelled":
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate);
+          if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+            salesmanProvider.collapseAllBuildings();
+          }
+          return cancelledOrderList_salesmenSalesmanager(
+            addedByPhone: widget.addedByPhone,
+            addedById: widget.addedById,
+            addedByName: widget.addedByName,
+            addedRegion: region,
+          );
+        default:
+          print('Unknown category: $category');
+          return const Center(child: Text('No Orders Available'));
+      }
+    } catch (e, st) {
+      print('Error in getContentForSelectedCategory for $category: $e\n$st');
+      return const Center(child: Text('Error loading data'));
     }
   }
+}
+
+Widget _buildIconColumn({required Widget iconWidget, required String label}) {
+  return Column(
+    children: [
+      Container(
+        width: 50,
+        height: 50,
+        decoration: BoxDecoration(
+          color: Colors.blue,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(child: iconWidget),
+      ),
+      const SizedBox(height: 5),
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 10, color: Colors.black),
+      ),
+    ],
+  );
 }
