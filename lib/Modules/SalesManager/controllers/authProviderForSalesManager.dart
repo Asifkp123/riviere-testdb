@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/loginScreen/loginScreenForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,7 +42,9 @@ class AuthProviderForSalesManager with ChangeNotifier {
   Timer? _connectivityTimer;
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
-
+  String staffId = "";
+  String staffName = "";
+  String staffPhone = "";
   AuthProviderForSE() {
     otpController = TextEditingController();
     initConnectivity();
@@ -497,5 +500,78 @@ print("generate otp $generatedOTP");
       print("Stack trace: $stackTrace");
       return null;
     }
+  }
+  logOutAlertSM(BuildContext context) {
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child:
+                    const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.deepPurple),
+                  color: Colors.deepPurple,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                      prefs.clear();
+
+                      mobileController.clear();
+                      _mobileNumber = '';
+                      // You'll need to create or use an existing Login screen for drivers
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                              builder: (context) => LoginScreenForSalesManager(
+                                addedById: staffId,
+                                addedByName: staffName,
+                                addedByPhone: staffPhone,
+                              )),
+                              (Route<dynamic> route) => false);
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
   }
 }

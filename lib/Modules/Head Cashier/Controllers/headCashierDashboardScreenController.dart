@@ -500,13 +500,13 @@ String customerId="";
       },
     ));
 
-    // final bytes = await pdf.save();
+    final bytes = await pdf.save();
     // final blob = html.Blob([bytes], 'application/pdf');
     // final url = html.Url.createObjectUrlFromBlob(blob);
     // final anchor = html.AnchorElement(href: url)
     //   ..setAttribute("download",
     //       "routeReport${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
+      // ..click();
     // html.Url.revokeObjectUrl(url);
   }
 
@@ -565,20 +565,20 @@ String customerId="";
 
     try {
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "route_report${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
+      if (bytes != null) {
+        // final blob = html.Blob(
+        //     [bytes],
+        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download",
+        //       "route_report${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+        //   ..style.display = 'none';
+        // html.document.body?.children.add(anchor);
+        // anchor.click();
+        // html.document.body?.children.remove(anchor);
+        // html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error downloading Excel: $e');
     }

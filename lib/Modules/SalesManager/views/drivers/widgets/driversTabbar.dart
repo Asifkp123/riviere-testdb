@@ -62,7 +62,7 @@ class SalesMenTabBar extends StatelessWidget {
           Expanded(
             child: MenuScreenTab(
               text: "Vacation",
-              text1: '100',
+              text1: salesMen.vacationCountSalesMan.toString(),
               onPressed: () {
                 TabProvider.driverScreenSelectTab("Vacation");
                 onCategorySelected("Vacation");

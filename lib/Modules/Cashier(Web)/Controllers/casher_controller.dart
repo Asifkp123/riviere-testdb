@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
+import '../models/search_tabs_Model.dart';
 
 class CashierProvider with ChangeNotifier {
   ///select date for coupon details
@@ -92,9 +95,22 @@ class CashierProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> _tabs = [
-    // {"title": "Route 115 - A", "page": CashierHomeScreen()},
-    // {"title": "Route 116 - B", "page": CashierHomeScreen()},
-    // {"title": "Route 116 - C", "page": CashierHomeScreen()},
+    {"title": "Route 115 - A", "page":''},
+    {"title": "Route 116 - B", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
   ];
 
   List<Map<String, dynamic>> get tabs => _tabs;
@@ -174,7 +190,8 @@ class CashierProvider with ChangeNotifier {
             routeIds,
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "",
-            false));
+            false,map["CREDIT_LIMIT"] ?? 0,
+        ));
       }
       notifyListeners();
     }
@@ -182,6 +199,14 @@ class CashierProvider with ChangeNotifier {
 
   TextEditingController searchRouteOrSeCt = TextEditingController();
   List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
+  clearHomeSearchCt(){
+    searchRouteOrSeCt.clear();
+    isSearchFocused=false;
+    salesExecutiveAndRouteList.clear();
+    searchedSalesMansList.clear();
+    selectedSearchFilter = '';
+    notifyListeners();
+  }
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
     notifyListeners();
@@ -437,7 +462,7 @@ class CashierProvider with ChangeNotifier {
     try {
       QuerySnapshot querySnapshot;
 
-      if (fromWhere == "Route") {
+      if (fromWhere == "ROUTE") {
         querySnapshot = await db
             .collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: regionId)
@@ -1058,10 +1083,19 @@ bool isLoadingDailySettlement=false;
         'COMPANY_ADJUSTMENT': 0.0,
         'CASH_RECEIVED': receivedAmount,
         'PENDING_AMOUNT': salesPendingAmount,
+        'CORPORATE_CUSTOMER_AMOUNT': totalSalesByCorporateCustomers,
+        'CORPORATE_CUSTOMER_COUNT': totalSalesByCorporateCustomersCount,
+        'MAINTENANCE_CHARGE_AMOUNT': 100,
+        'MAINTENANCE_CHARGE_COUNT': 10,
+        'COUPON_BOOK_SALE_AMOUNT': 155,
+        'COUPON_BOOK_SALE_COUNT': 11,
         'CREDIT': 170.0,
         'SALES_BY_CREDIT': 0.0,
+        'SALES_BY_CREDIT_COUNT': 0.0,
         'SALES_BY_OFFLINE_COUPON': 170.0,
+        'SALES_BY_OFFLINE_COUPON_COUNT': 10.0,
         'SALES_BY_ONLINE_COUPON': 170.0,
+        'SALES_BY_ONLINE_COUPON_COUNT': 15.0,
         'SALES_BY_CASH': salesByCash,
         'SALES_BY_CASH_COUNT': salesByCashCount,
         'SALES_BY_CARD': salesByCard,
@@ -1124,8 +1158,6 @@ bool isLoadingDailySettlement=false;
     await db.collection('CREDIT_REQUESTS').doc(millisEpoch).set(baseData);
 
   }
-
-
   Future<bool> creditLimitRequestSentOrNot(String staffId) async {
     final snapshot = await db
         .collection('CREDIT_REQUESTS')
@@ -1147,7 +1179,6 @@ bool isLoadingDailySettlement=false;
   bool  isCashSettled=false;
   void checkSettlementStatus(String staffId,DateTime startDate,DateTime endDate) async {
     isCashSettled= await cashSettledOrNot(staffId, startDate, endDate,);
-    print("sssssssssssssssssssss : ${isCashSettled}");
       notifyListeners();
   }
 
@@ -1213,5 +1244,62 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
   }
 
+  addCashierSearchedTabsIntoDb(String searchType,String itemId,
+      List<String>salesmanList,List<String>salesmanIdList,String routeNumber,String key) async {
+    final prefs = await SharedPreferences.getInstance();
+
+   String addedByName=prefs.getString('userName') ?? '';
+    String employeeId= prefs.getString('employeeId') ?? '';
+    String cashierId= prefs.getString('userId') ?? '';
+    String cashierPhone= prefs.getString('phoneNumber') ?? '';
+    String region= prefs.getString('region') ?? '';
+    String regionId= prefs.getString('regionId') ?? '';
+
+    HashMap<String, Object> queryMap = HashMap();
+    queryMap["QUERY"]=searchRouteOrSeCt.text;
+    queryMap["QUERY_CATEGORY"]=searchType;
+    queryMap["QUERY_ITEM_ID"]=itemId;
+    queryMap["EMPLOYEE_ID"]=employeeId;
+    queryMap["USER_NAME"]=addedByName;
+    queryMap["USER_ID"]=cashierId;
+    queryMap["USER_PHONE"]=cashierPhone;
+    queryMap["ROUTE_NUMBER"]=routeNumber;
+    queryMap["REGION"]=region;
+    queryMap["REGION_ID"]=regionId;
+    queryMap["STAFF_NAME"]=salesmanList;
+    queryMap["STAFF_ID"]=salesmanIdList;
+    queryMap["ADDED_DATE"]=DateTime.now();
+    queryMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+   await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).
+   set({"USER_NAME":addedByName,"USER_ID":cashierId,"USER_PHONE":cashierPhone,"REGION":region,"REGION_ID":regionId},SetOptions(merge: true));
+    final querySnapshot= await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").where("STAFF_ID",isEqualTo:salesmanIdList ).get();
+    if(querySnapshot.docs.isNotEmpty){
+      queryMap["QUERY_ID"]=querySnapshot.docs.first.id;
+      await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(querySnapshot.docs.first.id).set(queryMap);
+    }else{
+      await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(key).set(queryMap);
+    }
+
+notifyListeners();
+  }
+
+List<SearchTabsModel>cashierSearchedTabList=[];
+  Stream<QuerySnapshot<Map<String, dynamic>>> fetchCashierSearchedTabs(String cashierId) {
+    cashierSearchedTabList.clear();
+    return db
+        .collection("CASHIER_SEARCHED_TABS")
+        .doc(cashierId)
+        .collection("TABS")
+        .orderBy("ADDED_DATE_MILLI", descending: true)
+        .snapshots();
+  }
+
+clearSearchTabInHome(String queryId,String userId) async {
+    print('user id...  $userId');
+    print('queryId id...  $queryId');
+  cashierSearchedTabList.removeWhere((e)=>e.queryId==queryId);
+  await db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(queryId).delete();
+  notifyListeners();
+}
 
 }

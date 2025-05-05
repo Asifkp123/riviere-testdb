@@ -11,8 +11,11 @@ import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:universal_html/js.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../Driver/views/navBarScreen_Driver/profileScreenForDriver.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../profileScreenForSalesManager.dart';
 import '../Routes/homeScreen/routes_home_Screen.dart';
 
 class SalesManagerNavBarScreen extends StatelessWidget {
@@ -45,12 +48,17 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                 automaticallyImplyLeading: false,
                 scrolledUnderElevation: 0,
                 backgroundColor: whiteFFFF,
-                title: const Row(
+                title:  Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircleAvatar(
-                      radius: 15,
-                      backgroundImage: AssetImage('assets/person.png'),
+                    InkWell(
+                      onTap: () {
+                        callNext(ProfileScreenForSalesManager(userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
+                      },
+                      child: CircleAvatar(
+                        radius: 15,
+                        backgroundImage: AssetImage('assets/person.png'),
+                      ),
                     ),
                     SizedBox(
                       width: 8,
@@ -59,7 +67,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                          text: "Muhammed Naushad",
+                          text: addedByName,
                           fontSize: 14,
                           fontweight: FontWeight.w600,
                           color: blue3F9D,
@@ -113,11 +121,17 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                       case 1:
                         break;
                       case 2:
+                        sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
                         sale.getAllStaffActive(salesmanRegion, "Sales Executive");
+                        sale.getAllStaffVacation(salesmanRegion, "Sales Executive");
+
                         break;
                       case 3:
-                        sale.getActiveAndVacationCount();
+                        sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
                         sale.getAllStaffActive(salesmanRegion, "Salesman");
+                        sale.getAllStaffVacation(salesmanRegion, "Salesman");
+
+
                         break;
                       case 4:
                         break;

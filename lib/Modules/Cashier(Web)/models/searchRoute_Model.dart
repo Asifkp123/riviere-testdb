@@ -31,6 +31,7 @@ class SearchSalesmanDetailsModel {
   String region;
   String regionId;
   bool isSelected;
+  double creditLimit;
   SearchSalesmanDetailsModel(
       this.docId,
       this.staffName,
@@ -39,5 +40,6 @@ class SearchSalesmanDetailsModel {
       this.region,
       this.regionId,
       this.isSelected,
+      this.creditLimit,
       );
 }
