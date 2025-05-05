@@ -385,6 +385,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   double? salesByOfflineCoupon = 0.0;
   int? salesByOfflineCouponCount = 0;
   double? salesByOnlineCoupon = 0.0;
+  double? totalSaleAmount = 0.0;
   int? salesByOnlineCouponCount = 0;
   double? penalty = 0.0;
   int? penaltyCount = 0;
@@ -398,23 +399,28 @@ class HeadCashierMainProvider with ChangeNotifier {
   int? couponBookSaleCount = 0;
   double? cashReceived = 0.0;
   double? pendingAmount = 0.0;
-  String? cashierId = "";
   String? cashier = "";
   String? cashierPhone = "";
   String? date = "";
 
-  Future<void> getCashierSettlementData(String staffId, String from) async {
+  Future<void> getCashierSettlementData(String staffId,String cashierId, String from) async {
     try {
       _loadingDetails = true;
       notifyListeners();
 
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       final snapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
+          .where('CASHIER_ID', isEqualTo: cashierId)
           .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -430,6 +436,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
         salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
         salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
+        totalSaleAmount = (data['TOTAL_SALE_AMOUNT'] as num?)?.toDouble();
         salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
         penalty = (data['PENALTY'] as num?)?.toDouble();
         penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
@@ -443,7 +450,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
         cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
         pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
-        cashierId = data['CASHIER_ID']?.toString();
+        cashierId = data['CASHIER_ID']!.toString();
         cashier = data['CASHIER']?.toString();
         cashierPhone = data['CASHIER_PHONE']?.toString();
         date = data['DATE']?.toString();
@@ -473,6 +480,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("couponBookSaleCount: $couponBookSaleCount");
       print("cashReceived: $cashReceived");
       print("pendingAmount: $pendingAmount");
+      print("totalSalseAmount: $totalSaleAmount");
       print("cashierId: $cashierId");
       print("cashier: $cashier");
       print("cashierPhone: $cashierPhone");

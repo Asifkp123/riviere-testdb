@@ -178,6 +178,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                   SizedBox(
                     width: width / 24,
                   ),
+                  // first dropdown.....
+
                   Expanded(
                     child: Container(
                       width: width / 6.2,
@@ -208,11 +210,11 @@ class CashiersDetailsScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             // Search icon
-                            Icon(
-                              Icons.search,
-                              color: const Color(0xFF9B9B9B),
-                              size: width / 70,
-                            ),
+                            // Icon(
+                            //   Icons.search,
+                            //   color: const Color(0xFF9B9B9B),
+                            //   size: width / 70,
+                            // ),
                             const SizedBox(width: 8),
                             // Display selected search mode
                             Expanded(
@@ -233,7 +235,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                             // PopupMenuButton with corrected values
                             PopupMenuButton<String>(
                               onSelected: (String searchType) {
-                                // Set search mode and mark as searched
+
                                 value.setSearchMode(searchType, null);
                                 value.setHasSearched(true);
                               },
@@ -277,7 +279,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10), // Space between dropdowns
+                  const SizedBox(width: 10),
                   // Second Dropdown - Staff Selection
                   Expanded(
                     child: Container(
@@ -308,11 +310,11 @@ class CashiersDetailsScreen extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.search,
-                              color: const Color(0xFF9B9B9B),
-                              size: width / 70,
-                            ),
+                            // Icon(
+                            //   Icons.search,
+                            //   color: const Color(0xFF9B9B9B),
+                            //   size: width / 70,
+                            // ),
                             const SizedBox(width: 8),
                             // Show loading indicator while fetching staff
                             if (value.loadingDetails)
@@ -385,8 +387,9 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                   ? "Executive"
                                                   : (value.isSearchingDriver ? "Driver" : "Route");
 
-                                              value.getCashierSettlementData(staffItem.staffId, from);
+                                              value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
                                               print("iddddddddddddd"+staffItem.staffId);
+                                              print("idddddddddddddCasher"+staff!.staffId);
                                             },
                                           );
                                         }).toList(),
@@ -412,6 +415,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   SizedBox(
                     width: width / 98,
                   ),
@@ -453,12 +457,12 @@ class CashiersDetailsScreen extends StatelessWidget {
                             fontweight: wt500,
                             color: Colors.white,
                           ),
-                          sizedBoxWT5,
-                          Icon(
-                            Icons.search,
-                            color: whiteFFFF,
-                            size: width / 50,
-                          ),
+                          // sizedBoxWT5,
+                          // Icon(
+                          //   Icons.search,
+                          //   color: whiteFFFF,
+                          //   size: width / 50,
+                          // ),
                         ],
                       ),
                     ),
@@ -666,8 +670,8 @@ class CashiersDetailsScreen extends StatelessWidget {
              sizedBoxHT20,
               Consumer<HeadCashierMainProvider>(
                   builder: (context, value,child) {
-                    bool hasSearchResults = value.hasSearched;
-                    return hasSearchResults
+                    bool hasSelectedStaff = value.selectedStaffName?.isNotEmpty ?? false;
+                    return hasSelectedStaff
                         ? GridView.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         // childAspectRatio: 3.5,
@@ -730,28 +734,30 @@ class CashiersDetailsScreen extends StatelessWidget {
                             ),
                             child: index == 0 || index == 1
                                 ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Text_Widget(
-                                          text: gridname[index],
-                                          fontSize: 32,
-                                          fontweight: wt800,
-                                          color: index == 0
-                                              ? blue3F9D
-                                              : index == 1
-                                                  ? greenC346
-                                                  : Colors.black),
-                                      sizedBoxHT8,
-                                      Text_Widget(
-                                          text: gridcount[index],
-                                          fontSize: 12,
-                                          fontweight: wt500,
-                                          color: index == 2
-                                              ? Colors.red
-                                              : Colors.black),
-                                    ],
-                                  )
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                    text: index == 0
+                                        ? "${value.totalSaleAmount} AED"
+                                        : "${value.cashReceived} AED",
+                                    fontSize: 32,
+                                    fontweight: wt800,
+                                    color: index == 0
+                                        ? blue3F9D
+                                        : index == 1
+                                        ? greenC346
+                                        : Colors.black),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                    text: gridcount[index],
+                                    fontSize: 12,
+                                    fontweight: wt500,
+                                    color: index == 2
+                                        ? Colors.red
+                                        : Colors.black),
+                              ],
+                            )
                                 : Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -786,35 +792,55 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text_Widget(
-                                                  text: "20",
+                                                  text: index == 2 // Sales By Cash
+                                                      ? "${value.salesByCashCount ?? 0}"
+                                                      : index == 3 // Sales By Credit
+                                                      ? "${value.salesByCreditCount ?? 0}"
+                                                      : index == 4 // Sales By Offline Coupon
+                                                      ? "${value.salesByOfflineCouponCount ?? 0}"
+                                                      : index == 5 // Sales By Online Coupon
+                                                      ? "${value.salesByOnlineCouponCount ?? 0}"
+                                                      : index == 6 // Sales By Card
+                                                      ? "${value.salesByCardCount ?? 0}"
+                                                      : index == 7 // Penalty
+                                                      ? "${value.penaltyCount ?? 0}"
+                                                      : index == 8 // Company Adjustment
+                                                      ? "${value.companyAdjustmentCount ?? 0}"
+                                                      : index == 9 // Corporate Customers
+                                                      ? "${value.corporateCustomerCount ?? 0}"
+                                                      : index == 10 // Maintenance Charge
+                                                      ? "${value.maintenanceChargeCount ?? 0}"
+                                                      : index == 11 // Coupon Book Sale
+                                                      ? "${value.couponBookSaleCount ?? 0}"
+                                                      : "0",
                                                   fontSize: 24,
                                                   fontweight: wt600,
                                                   color: index == 0
                                                       ? orange770A
                                                       : index == 1
-                                                          ? blueAFC2
-                                                          : index == 2
-                                                              ? orange770A
-                                                              : index == 3
-                                                                  ? blueAFC2
-                                                                  : index == 4
-                                                                      ? blue51C2
-                                                                      : index == 5
-                                                                          ? green500
-                                                                          : index ==
-                                                                                  6
-                                                                              ? green71000
-                                                                              : index == 7
-                                                                                  ? red70000
-                                                                                  : index == 8
-                                                                                      ? greenC5000
-                                                                                      : index == 9
-                                                                                          ? blue8ED0
-                                                                                          : index == 10
-                                                                                              ? greenA500
-                                                                                              : index == 11
-                                                                                                  ? violet13A2
-                                                                                                  : blue51C2),
+                                                      ? blueAFC2
+                                                      : index == 2
+                                                      ? orange770A
+                                                      : index == 3
+                                                      ? blueAFC2
+                                                      : index == 4
+                                                      ? blue51C2
+                                                      : index == 5
+                                                      ? green500
+                                                      : index == 6
+                                                      ? green71000
+                                                      : index == 7
+                                                      ? red70000
+                                                      : index == 8
+                                                      ? greenC5000
+                                                      : index == 9
+                                                      ? blue8ED0
+                                                      : index == 10
+                                                      ? greenA500
+                                                      : index == 11
+                                                      ? violet13A2
+                                                      : blue51C2
+                                              ),
                                               Text_Widget(
                                                 text: "Count",
                                                 fontSize: 12,
@@ -833,35 +859,61 @@ class CashiersDetailsScreen extends StatelessWidget {
                                               Row(
                                                 children: [
                                                   Text_Widget(
-                                                      text: "170",
+                                                      text: index == 2 // Sales By Cash
+                                                          ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 3 // Sales By Credit
+                                                          ? "${value.salesByCredit?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 4 // Sales By Offline Coupon
+                                                          ? "${value.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 5 // Sales By Online Coupon
+                                                          ? "${value.salesByOnlineCoupon?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 6 // Sales By Card
+                                                          ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 7 // Penalty
+                                                          ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 8 // Company Adjustment
+                                                          ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 9 // Corporate Customers
+                                                          ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 10 // Maintenance Charge
+                                                          ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 11 // Coupon Book Sale
+                                                          ? "${value.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'}"
+                                                          : "0",
                                                       fontSize: 24,
                                                       fontweight: wt600,
                                                       color: index == 0
                                                           ? orange770A
                                                           : index == 1
-                                                              ? blueAFC2
-                                                              : index == 2
-                                                                  ? orange770A
-                                                                  : index == 3
-                                                                      ? blueAFC2
-                                                                      : index == 4
-                                                                          ? blue51C2
-                                                                          : index ==
-                                                                                  5
-                                                                              ? green500
-                                                                              : index == 6
-                                                                                  ? green71000
-                                                                                  : index == 7
-                                                                                      ? red70000
-                                                                                      : index == 8
-                                                                                          ? greenC5000
-                                                                                          : index == 9
-                                                                                              ? blue8ED0
-                                                                                              : index == 10
-                                                                                                  ? greenA500
-                                                                                                  : index == 11
-                                                                                                      ? violet13A2
-                                                                                                      : blue51C2),
+                                                          ? blueAFC2
+                                                          : index == 2
+                                                          ? orange770A
+                                                          : index == 3
+                                                          ? blueAFC2
+                                                          : index == 4
+                                                          ? blue51C2
+                                                          : index == 5
+                                                          ? green500
+                                                          : index == 6
+                                                          ? green71000
+                                                          : index == 7
+                                                          ? red70000
+                                                          : index == 8
+                                                          ? greenC5000
+                                                          : index == 9
+                                                          ? blue8ED0
+                                                          : index == 10
+                                                          ? greenA500
+                                                          : index == 11
+                                                          ? violet13A2
+                                                          : blue51C2
+                                                  ),
+                                                  Text_Widget(
+                                                      text: "AED",
+                                                      fontSize: 16,
+                                                      fontweight: wt600,
+                                                      color: grey5454
+                                                  ),
                                                   Text_Widget(
                                                       text: "AED",
                                                       fontSize: 16,
