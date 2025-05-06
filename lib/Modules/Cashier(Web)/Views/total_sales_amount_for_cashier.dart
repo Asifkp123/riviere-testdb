@@ -117,7 +117,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard('Salesman ', 'Sanil Abid', Colors.black),
+          _buildSalesmanCard(userType!="ROUTE"?"Sales Executive":'Salesman ', userName, Colors.black),
           sizedBoxHT10,
         ],
       ),

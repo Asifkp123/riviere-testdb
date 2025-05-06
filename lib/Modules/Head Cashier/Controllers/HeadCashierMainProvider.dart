@@ -385,6 +385,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   double? salesByOfflineCoupon = 0.0;
   int? salesByOfflineCouponCount = 0;
   double? salesByOnlineCoupon = 0.0;
+  double? totalSaleAmount = 0.0;
   int? salesByOnlineCouponCount = 0;
   double? penalty = 0.0;
   int? penaltyCount = 0;
@@ -398,23 +399,28 @@ class HeadCashierMainProvider with ChangeNotifier {
   int? couponBookSaleCount = 0;
   double? cashReceived = 0.0;
   double? pendingAmount = 0.0;
-  String? cashierId = "";
   String? cashier = "";
   String? cashierPhone = "";
   String? date = "";
 
-  Future<void> getCashierSettlementData(String staffId, String from) async {
+  Future<void> getCashierSettlementData(String staffId,String cashierId, String from) async {
     try {
       _loadingDetails = true;
       notifyListeners();
 
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       final snapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
+          .where('CASHIER_ID', isEqualTo: cashierId)
           .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -430,6 +436,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
         salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
         salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
+        totalSaleAmount = (data['TOTAL_SALE_AMOUNT'] as num?)?.toDouble();
         salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
         penalty = (data['PENALTY'] as num?)?.toDouble();
         penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
@@ -443,41 +450,42 @@ class HeadCashierMainProvider with ChangeNotifier {
         couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
         cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
         pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
-        cashierId = data['CASHIER_ID']?.toString();
+        cashierId = data['CASHIER_ID']!.toString();
         cashier = data['CASHIER']?.toString();
         cashierPhone = data['CASHIER_PHONE']?.toString();
         date = data['DATE']?.toString();
       }
 
       // Print all variables after fetching data
-      print("=============== CASHIER SETTLEMENT DATA ===============");
-      print("salesByCash: $salesByCash");
-      print("salesByCashCount: $salesByCashCount");
-      print("salesByCard: $salesByCard");
-      print("salesByCardCount: $salesByCardCount");
-      print("salesByCredit: $salesByCredit");
-      print("salesByCreditCount: $salesByCreditCount");
-      print("salesByOfflineCoupon: $salesByOfflineCoupon");
-      print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
-      print("salesByOnlineCoupon: $salesByOnlineCoupon");
-      print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
-      print("penalty: $penalty");
-      print("penaltyCount: $penaltyCount");
-      print("companyAdjustment: $companyAdjustment");
-      print("companyAdjustmentCount: $companyAdjustmentCount");
-      print("corporateCustomerAmount: $corporateCustomerAmount");
-      print("corporateCustomerCount: $corporateCustomerCount");
-      print("maintenanceChargeAmount: $maintenanceChargeAmount");
-      print("maintenanceChargeCount: $maintenanceChargeCount");
-      print("couponBookSaleAmount: $couponBookSaleAmount");
-      print("couponBookSaleCount: $couponBookSaleCount");
-      print("cashReceived: $cashReceived");
-      print("pendingAmount: $pendingAmount");
-      print("cashierId: $cashierId");
-      print("cashier: $cashier");
-      print("cashierPhone: $cashierPhone");
-      print("date: $date");
-      print("===================================================");
+      // print("=============== CASHIER SETTLEMENT DATA ===============");
+      // print("salesByCash: $salesByCash");
+      // print("salesByCashCount: $salesByCashCount");
+      // print("salesByCard: $salesByCard");
+      // print("salesByCardCount: $salesByCardCount");
+      // print("salesByCredit: $salesByCredit");
+      // print("salesByCreditCount: $salesByCreditCount");
+      // print("salesByOfflineCoupon: $salesByOfflineCoupon");
+      // print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
+      // print("salesByOnlineCoupon: $salesByOnlineCoupon");
+      // print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
+      // print("penalty: $penalty");
+      // print("penaltyCount: $penaltyCount");
+      // print("companyAdjustment: $companyAdjustment");
+      // print("companyAdjustmentCount: $companyAdjustmentCount");
+      // print("corporateCustomerAmount: $corporateCustomerAmount");
+      // print("corporateCustomerCount: $corporateCustomerCount");
+      // print("maintenanceChargeAmount: $maintenanceChargeAmount");
+      // print("maintenanceChargeCount: $maintenanceChargeCount");
+      // print("couponBookSaleAmount: $couponBookSaleAmount");
+      // print("couponBookSaleCount: $couponBookSaleCount");
+      // print("cashReceived: $cashReceived");
+      // print("pendingAmount: $pendingAmount");
+      // print("totalSalseAmount: $totalSaleAmount");
+      // print("cashierId: $cashierId");
+      // print("cashier: $cashier");
+      // print("cashierPhone: $cashierPhone");
+      // print("date: $date");
+      // print("===================================================");
 
       _loadingDetails = false;
       notifyListeners();
@@ -525,10 +533,9 @@ class HeadCashierMainProvider with ChangeNotifier {
     print("Querying from $start to $end");
 
     try {
-      print("Fetching corporate customers...");
       corporatesCustomerModelList.clear();
       filteredCorporateCustomerList.clear();
-      corporatesCustomerLoader=true;
+      corporatesCustomerLoader = true;
       notifyListeners();
 
       final snapshot = await db
@@ -571,6 +578,16 @@ class HeadCashierMainProvider with ChangeNotifier {
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
               element.id,
+
+              map["ADDED_BY_ID"]?.toString() ?? '',
+              map["ADDED_BY_NAME"]?.toString() ?? '',
+              map["ADDED_BY_PHONE"]?.toString() ?? '',
+              map["ADDED_BY_DATE"]?.toString() ?? '',
+              map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+              map["DESIGNATION"]?.toString() ?? '',
+              map["AUTHORITY_NAME"]?.toString() ?? '',
+
+              map["CUSTOMER_STATUS"]?.toString() ?? '',
               map["CUSTOMER_NAME"]?.toString() ?? '',
               map["CUSTOMER_PHONE"]?.toString() ?? '',
               map["CUSTOMER_CATEGORY"]?.toString() ?? '',
@@ -578,6 +595,42 @@ class HeadCashierMainProvider with ChangeNotifier {
               map["BUILDING_NUMBER"]?.toString() ?? '',
               (map["timestamp"] as Timestamp).toDate(),
               bottleList,
+              map["EMAIL"]?.toString() ?? '',
+              map["BACHELOR"]?.toString() ?? '',
+              map["EXISTING_CUSTOMER"]?.toString() ?? '',
+              map["WHATSAPP_NUMBER"]?.toString() ?? '',
+              map["REGION"]?.toString() ?? '',
+              map["REGION_ID"]?.toString() ?? '',
+              map["ROUTE_NUMBER"]?.toString() ?? '',
+              map["STREET_NAME"]?.toString() ?? '',
+              map["MAIN_ROAD"]?.toString() ?? '',
+              map["LAND_MARK"]?.toString() ?? '',
+              map["FLOOR"]?.toString() ?? '',
+              map["ROOM_NUMBER"]?.toString() ?? '',
+              map["DND_STATUS"]?.toString() ?? '',
+              map["REMARKS"]?.toString() ?? '',
+              map["DELIVERY_DAY"]?.toString() ?? '',
+              map["LOCATION"]?.toString() ?? '',
+              map["CUSTOMER_PRICE"] != null
+                  ? double.parse(map["CUSTOMER_PRICE"].toString())
+                  : 0.0,
+              map["CURRENT_WEEKLY_CONSUMPTION"] != null
+                  ? double.parse(map["CURRENT_WEEKLY_CONSUMPTION"].toString())
+                  : 0.0,
+              map["CURRENT_PRIZE"] != null
+                  ? double.parse(map["CURRENT_PRIZE"].toString())
+                  : 0.0,
+              map["LATITUDE"] != null
+                  ? double.parse(map["LATITUDE"].toString())
+                  : 0.0,
+              map["LONGITUDE"] != null
+                  ? double.parse(map["LONGITUDE"].toString())
+                  : 0.0,
+              map["BUILDING_LOCATION"]?.toString() ?? '',
+              map["CURRENT_SUPPLIER"]?.toString() ?? '',
+              map["FOLLOW_UP_DATE"] != null
+                  ? (map["FOLLOW_UP_DATE"] as Timestamp).toDate()
+                  : DateTime.now(),
             ),
           );
         }
@@ -988,5 +1041,44 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
 
 
+    /// Fetch payment details for a customer
+    List<Map<String, dynamic>> paymentDetails = [];
+    bool paymentLoader = false;
 
+    Future<void> getCustomerPaymentDetails(String customerId) async {
+      try {
+        paymentLoader = true;
+        notifyListeners();
+
+        paymentDetails.clear();
+
+        final QuerySnapshot paymentSnapshot = await db
+            .collection('BILLS')
+            .where('CUSTOMER_ID', isEqualTo: customerId)
+            .get();
+
+        print("Found ${paymentSnapshot.docs.length} payment records for customer $customerId");
+
+        for (var doc in paymentSnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          paymentDetails.add({
+            'billId': doc.id,
+            'amount': data['TOTAL_PRICE'] ?? 0.0,
+            'date': data['ADDED_DATE'] != null
+                ? (data['ADDED_DATE'] as Timestamp).toDate()
+                : DateTime.now(),
+            
+            'paymentMethod': data['PAYMENT_TYPE'] ?? 'Unknown',
+          });
+        }
+
+        paymentLoader = false;
+        notifyListeners();
+      } catch (e) {
+        paymentLoader = false;
+        print("Error fetching payment details: $e");
+        notifyListeners();
+      }
+    }
 }

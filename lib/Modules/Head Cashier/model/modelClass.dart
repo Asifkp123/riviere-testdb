@@ -35,6 +35,7 @@ class CashierSettlementClass {
   final double? salesByOfflineCoupon;
   final int? salesByOfflineCouponCount;
   final double? salesByOnlineCoupon;
+  final double? totalSaleAmount;
   final int? salesByOnlineCouponCount;
   final String? searchType;
   final String? staffId;
@@ -76,6 +77,7 @@ class CashierSettlementClass {
     this.salesByOfflineCoupon,
     this.salesByOfflineCouponCount,
     this.salesByOnlineCoupon,
+    this.totalSaleAmount,
     this.salesByOnlineCouponCount,
     this.searchType,
     this.staffId,
@@ -83,7 +85,7 @@ class CashierSettlementClass {
     this.staffPhone,
   });
 
-  // Factory constructor to create instance from Firebase data
+
   factory CashierSettlementClass.fromMap(Map<String, dynamic> data) {
     return CashierSettlementClass(
       addedDate: data['ADDED_DATE'] is Timestamp
@@ -124,6 +126,7 @@ class CashierSettlementClass {
       salesByOfflineCoupon: (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble(),
       salesByOfflineCouponCount: (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt(),
       salesByOnlineCoupon: (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble(),
+      totalSaleAmount: (data['TOTAL_SALE_AMOUNT'] as num?)?.toDouble(),
       salesByOnlineCouponCount: (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt(),
       searchType: data['SEARCH_TYPE']?.toString(),
       staffId: data['STAFF_ID']?.toString(),
@@ -132,7 +135,7 @@ class CashierSettlementClass {
     );
   }
 
-  // Convert instance to Map for Firebase
+
   Map<String, dynamic> toMap() {
     return {
       'ADDED_DATE': addedDate,

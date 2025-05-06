@@ -160,6 +160,7 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     String route,
   ) async {
+
     searchedSalesMansList.clear();
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
@@ -186,11 +187,13 @@ class CashierProvider with ChangeNotifier {
         searchedSalesMansList.add(SearchSalesmanDetailsModel(
             element.id,
             map["STAFF_NAME"] ?? "",
+            map["STAFF_PHONE_NUMBER"] ?? "",
             routes,
             routeIds,
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "",
-            false,map["CREDIT_LIMIT"] ?? 0,
+            false,
+          map["CREDIT_LIMIT"] ?? 0,
         ));
       }
       notifyListeners();
@@ -217,22 +220,20 @@ class CashierProvider with ChangeNotifier {
 
     Set<String> addedDocumentIds = {};
     final querySnapshot;
-    if (selectedSearchFilter != "Route") {
+    if (selectedSearchFilter != "ROUTE") {
       querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where("STAFF_REGION_ID", isEqualTo: regionId)
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
           .where('STAFF_NAME_LOWERCASE',
               isGreaterThanOrEqualTo: query.toLowerCase().trim())
-          .where('STAFF_NAME_LOWERCASE',
-              isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
+          .where('STAFF_NAME_LOWERCASE',isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
           .get();
     } else {
       querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where('STAFF_ROUTE_LOWERCASE',
-              arrayContains: query.toLowerCase().trim())
+          .where('STAFF_ROUTE_LOWERCASE', arrayContains: query.toLowerCase().trim())
           .get();
     }
 
@@ -263,7 +264,9 @@ class CashierProvider with ChangeNotifier {
         );
         addedDocumentIds.add(element.id);
       }
+
     }
+
     notifyListeners();
   }
 
@@ -311,8 +314,6 @@ class CashierProvider with ChangeNotifier {
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
-
-      print("user id " + userId);
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
@@ -429,13 +430,15 @@ class CashierProvider with ChangeNotifier {
   bool isSearchFocused = false;
   String selectedSearchFilter = '';
   FocusNode searchFocusNode = FocusNode();
-  // searchFocusNode.addListener(() {
-  // if (searchFocusNode.hasFocus) {
-  // setSearchFocused(true);
-  // }
-  // });
-
-// Set search focus state
+String searchFieldName(String fieldName){
+  String text="";
+  if(fieldName=="ROUTE"){
+    text="Route";
+  }else{
+    text="Sales Executive";
+  }
+  return text;
+}
 
   void setSearchFocused(bool focused) {
     isSearchFocused = focused;
@@ -1100,6 +1103,7 @@ bool isLoadingDailySettlement=false;
         'SALES_BY_CASH_COUNT': salesByCashCount,
         'SALES_BY_CARD': salesByCard,
         'SALES_BY_CARD_COUNT': salesByCardCount,
+        'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': now,
       };
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
@@ -1245,7 +1249,7 @@ bool isLoadingDailySettlement=false;
   }
 
   addCashierSearchedTabsIntoDb(String searchType,String itemId,
-      List<String>salesmanList,List<String>salesmanIdList,String routeNumber,String key) async {
+      List<String>salesmanList,List<String>salesmanIdList,List<String>salesmanPhoneList,String routeNumber,String key,double creditLimit) async {
     final prefs = await SharedPreferences.getInstance();
 
    String addedByName=prefs.getString('userName') ?? '';
@@ -1266,8 +1270,10 @@ bool isLoadingDailySettlement=false;
     queryMap["ROUTE_NUMBER"]=routeNumber;
     queryMap["REGION"]=region;
     queryMap["REGION_ID"]=regionId;
+    queryMap["CREDIT_LIMIT"]=creditLimit;
     queryMap["STAFF_NAME"]=salesmanList;
     queryMap["STAFF_ID"]=salesmanIdList;
+    queryMap["STAFF_PHONE"]=salesmanPhoneList;
     queryMap["ADDED_DATE"]=DateTime.now();
     queryMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
    await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).
@@ -1277,6 +1283,7 @@ bool isLoadingDailySettlement=false;
       queryMap["QUERY_ID"]=querySnapshot.docs.first.id;
       await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(querySnapshot.docs.first.id).set(queryMap);
     }else{
+      queryMap["QUERY_ID"]=key;
       await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(key).set(queryMap);
     }
 
@@ -1295,10 +1302,18 @@ List<SearchTabsModel>cashierSearchedTabList=[];
   }
 
 clearSearchTabInHome(String queryId,String userId) async {
-    print('user id...  $userId');
-    print('queryId id...  $queryId');
   cashierSearchedTabList.removeWhere((e)=>e.queryId==queryId);
   await db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(queryId).delete();
+  notifyListeners();
+}
+
+clearPreviousSearchTabs(String cashierId) async {
+ final querySnapshot=await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").get();
+ if(querySnapshot.docs.isNotEmpty){
+   for(var element in querySnapshot.docs){
+    await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(element.id).delete();
+   }
+ }
   notifyListeners();
 }
 
