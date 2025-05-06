@@ -10,9 +10,8 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 
 
 class TotalSalesAmountForCashier extends StatelessWidget {
-  double totalAmount;
-  String userName,userType,routeNumber;
-   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType,required this.routeNumber});
+  String userName,userType;
+   TotalSalesAmountForCashier({super.key,required this.userName,required this.userType});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -111,13 +110,22 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: routeNumber, fontSize: 14,fontweight: wt600,color: black1111,)
+              Consumer<CashierProvider>(
+                  builder: (context32,cashierPro,child) {
+                  return Text_Widget(text: cashierPro.searchStaffRoute,
+                    fontSize: 14,fontweight: wt600,color: black1111,);
+                }
+              )
             ],
           ),
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard(userType!="ROUTE"?"Sales Executive":'Salesman ', userName, Colors.black),
+          Consumer<CashierProvider>(
+              builder: (context32,cashierPro,child) {
+              return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+            }
+          ),
           sizedBoxHT10,
         ],
       ),
@@ -181,11 +189,15 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          Text_Widget(
-            text: "${amountFormat(totalAmount)} AED",
-            fontSize: 32,
-            fontweight: wt800,
-            color: blue3F9D,
+          Consumer<CashierProvider>(
+            builder: (context32,cashierPro,child) {
+              return Text_Widget(
+                text: "${amountFormat(cashierPro.totalSalesAmount)} AED",
+                fontSize: 32,
+                fontweight: wt800,
+                color: blue3F9D,
+              );
+            }
           ),
           const SizedBox(height: 8),
           Text_Widget(

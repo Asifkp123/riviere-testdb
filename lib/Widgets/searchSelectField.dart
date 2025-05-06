@@ -308,6 +308,7 @@ String userId;
                                   await cashierPro.fetchStoreStatusForCashier(
                                     item.regionId, item.routeNumber.first, '', 'SALES_EXECUTIVE', firstDate, endDate,);
                                   Navigator.of(context).pop(); // Close loading dialog
+                                  cashierPro.setSearchStaffDetails(item.staffName, item.searchType,item.routeNumber.first, item.creditLimit);
                                   callNext(
                                     CashierHomeScreen(
                                       docId: item.docId,
@@ -320,7 +321,6 @@ String userId;
                                   );
 
                                 } else {
-
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
@@ -332,7 +332,7 @@ String userId;
                                     await cashierPro.fetchStoreStatusForCashier(
                                       item.regionId, item.routeNumber.first, item.docId, 'ROUTE', firstDate, endDate,
                                     );
-
+                                    cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffName,"ROUTE",item.routeNumber.first,cashierPro.searchedSalesMansList.first.creditLimit);
                                     Navigator.of(context).pop(); // Close loading dialog
                                     callNext(
                                       CashierHomeScreen(

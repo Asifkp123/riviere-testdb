@@ -210,6 +210,23 @@ class CashierProvider with ChangeNotifier {
     selectedSearchFilter = '';
     notifyListeners();
   }
+
+  String searchStaffName="";
+  String searchStaffType="";
+  String searchStaffRoute="";
+  double searchStaffCreditLimit=0;
+
+  setSearchStaffDetails(String staffName,String staffType,String route,double creditLimit){
+    if(staffType=="SALES_EXECUTIVE"){
+      searchStaffType="Sales Executive";
+    }else{
+      searchStaffType="Salesman";
+    }
+    searchStaffName=staffName;
+    searchStaffRoute=route;
+    searchStaffCreditLimit=creditLimit;
+    notifyListeners();
+  }
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
     notifyListeners();
@@ -1209,8 +1226,18 @@ bool isLoadingDailySettlement=false;
       case "SALES_BY_CASH":
         billsSnapshot= await db.collection('BILLS')
             .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "SALES_BY_CARD":
+        billsSnapshot= await db.collection('BILLS')
+            .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("PAYMENT_TYPE", arrayContains: "CARD")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
         break;
         default:
         break;
