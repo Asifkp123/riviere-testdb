@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 // import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +16,12 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../model/CorporateRequestModelClass.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:path_provider/path_provider.dart';
+import 'dart:typed_data';                    // For Uint8List
+import 'package:universal_html/html.dart' as html; // For Blob, AnchorElement, and Url
+import 'package:intl/intl.dart';            // For date formatting
+import 'package:excel/excel.dart';
+
 // import 'dart:html' as html;
 
 
@@ -1098,7 +1108,15 @@ class HeadCashierMainProvider with ChangeNotifier {
 
     /// Fetch payment details for a customer
     List<Map<String, dynamic>> paymentDetails = [];
+    List<Map<String, dynamic>> filterpaymentDetails = [];
     bool paymentLoader = false;
+
+  String? selectedCustomerId;
+
+  void setSelectedCustomerId(String? customerId) {
+    selectedCustomerId = customerId;
+    notifyListeners();
+  }
 
     Future<void> getCustomerPaymentDetails(String customerId) async {
       try {
@@ -1106,6 +1124,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         notifyListeners();
 
         paymentDetails.clear();
+        filterpaymentDetails.clear();
 
         final QuerySnapshot paymentSnapshot = await db
             .collection('BILLS')
@@ -1123,12 +1142,21 @@ class HeadCashierMainProvider with ChangeNotifier {
             'date': data['ADDED_DATE'] != null
                 ? (data['ADDED_DATE'] as Timestamp).toDate()
                 : DateTime.now(),
+            'paymentMethod': (data['PAYMENT_TYPE'] is String)
+                ? data['PAYMENT_TYPE']
+                : (data['PAYMENT_TYPE'] is List && data['PAYMENT_TYPE'].isNotEmpty)
+                ? data['PAYMENT_TYPE'].join(', ')
+                : 'Unknown',
             
-            'paymentMethod': data['PAYMENT_TYPE'] ?? 'Unknown',
+            // 'paymentMethod': data['PAYMENT_TYPE'] ?? 'Unknown',
           });
+
         }
 
+        setSelectedCustomerId(customerId);
+
         paymentLoader = false;
+        filterpaymentDetails=paymentDetails;
         notifyListeners();
       } catch (e) {
         paymentLoader = false;
@@ -1136,4 +1164,195 @@ class HeadCashierMainProvider with ChangeNotifier {
         notifyListeners();
       }
     }
+
+// Fetch and filter payment details by date range directly from Firestore
+// Fetch and filter payment details by date range for a specific customer
+  Future<void> getPaymentDetailsByDate(DateTime startDate, DateTime endDate, {String? customerId}) async {
+    try {
+      paymentLoader = true;
+      notifyListeners();
+
+      // Clear the filtered list
+      filterpaymentDetails.clear();
+
+      // Format dates to ensure consistent comparison (removing time part)
+      final DateTime formattedStartDate = DateTime(startDate.year, startDate.month, startDate.day);
+      final Timestamp startTimestamp = Timestamp.fromDate(formattedStartDate);
+
+      final DateTime formattedEndDate = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+      final Timestamp endTimestamp = Timestamp.fromDate(formattedEndDate);
+
+      print("Filtering payments between $formattedStartDate and $formattedEndDate${customerId != null ? ' for customer $customerId' : ''}");
+
+      // Start building the query
+      Query query = db.collection('BILLS');
+
+      // Add date range conditions
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+
+      // Add customer ID condition if provided
+      if (customerId != null && customerId.isNotEmpty) {
+        query = query.where('CUSTOMER_ID', isEqualTo: customerId);
+      }
+
+      // Execute the query
+      final QuerySnapshot paymentSnapshot = await query.get();
+
+      print("Found ${paymentSnapshot.docs.length} payment records within date range${customerId != null ? ' for customer $customerId' : ''}");
+
+      // Process the returned documents
+      for (var doc in paymentSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        filterpaymentDetails.add({
+          'billId': doc.id,
+          'amount': data['TOTAL_PRICE'] ?? 0.0,
+          'date': data['ADDED_DATE'] != null
+              ? (data['ADDED_DATE'] as Timestamp).toDate()
+              : DateTime.now(),
+          'customerId': data['CUSTOMER_ID'] ?? '',
+          'paymentMethod': (data['PAYMENT_TYPE'] is String)
+              ? data['PAYMENT_TYPE']
+              : (data['PAYMENT_TYPE'] is List && data['PAYMENT_TYPE'].isNotEmpty)
+              ? data['PAYMENT_TYPE'].join(', ')
+              : 'Unknown',
+        });
+      }
+      setSelectedCustomerId(customerId);
+
+      // Update main payment details list if we're fetching for a specific customer
+      if (customerId != null) {
+        paymentDetails = List.from(filterpaymentDetails);
+      }
+
+      paymentLoader = false;
+      notifyListeners();
+    } catch (e) {
+      paymentLoader = false;
+      print("Error fetching payment details by date: $e");
+      notifyListeners();
+    }
+  }
+  Future<void> testPath() async {
+    Directory? dir = await getExternalStorageDirectory();
+    print("Path: ${dir?.path}");
+  }
+
+  Future<void> exportPaymentsToPDF() async {
+    final pdf = pw.Document();
+    final dateFormatter = DateFormat('dd/MM/yyyy');
+
+    pdf.addPage(
+      pw.Page(
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start, // Left-align the column
+            children: [
+              pw.Text(
+                "Customer Payment Details",
+                style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+                textAlign: pw.TextAlign.center, // Only center this title text
+              ),
+              pw.SizedBox(height: 20),
+              pw.Table.fromTextArray(
+                headers: ['Bill ID', 'Amount', 'Date', 'Payment Method'],
+                data: paymentDetails.map((payment) {
+                  return [
+                    payment['billId'],
+                    '${(payment['amount'])} AED',
+                    dateFormatter.format(payment['date']),
+                    payment['paymentMethod']
+                  ];
+                }).toList(),
+                cellAlignment: pw.Alignment.center,        // center text in each cell
+                headerAlignment: pw.Alignment.center,      // center header text
+                headerStyle: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+                cellStyle: pw.TextStyle(fontSize: 10),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.sharePdf(
+      bytes: await pdf.save(),
+      filename: 'customer_payments.pdf',
+    );
+  }
+
+  Future<void> exportPaymentsToExcel() async {
+    try {
+      final excel = Excel.createExcel();
+      final sheet = excel['Payments'];
+
+      // Styles
+      final headerStyle = CellStyle(
+        bold: true,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+      );
+
+      final titleStyle = CellStyle(
+        bold: true,
+        fontSize: 16,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      // Set title in row 0, merged across A-D (0–3)
+      final titleCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0));
+      titleCell.value = 'Customer Payment Report';
+      titleCell.cellStyle = titleStyle;
+      sheet.merge(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+          CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: 0));
+
+      // Header row (on row index 1 now)
+      List<String> headers = ['Bill ID', 'Amount ', 'Date', 'Payment Method'];
+      for (int col = 0; col < headers.length; col++) {
+        final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 1));
+        cell.value = headers[col];
+        cell.cellStyle = headerStyle;
+      }
+
+      // Set column widths
+      sheet.setColWidth(0, 25); // A
+      sheet.setColWidth(1, 15); // B
+      sheet.setColWidth(2, 15); // C
+      sheet.setColWidth(3, 20); // D
+
+      // Data rows start at index 2
+      int rowIndex = 2;
+      for (int i = 0; i < paymentDetails.length; i++) {
+        final payment = paymentDetails[i];
+        List<String> row = [
+          payment['billId'],
+          '${(payment['amount'])} AED',
+          DateFormat('dd/MM/yyyy').format(payment['date']),
+          payment['paymentMethod'],
+        ];
+
+        for (int col = 0; col < row.length; col++) {
+          sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: rowIndex))
+              .value = row[col];
+        }
+
+        rowIndex += 2; // Add space after each row
+      }
+
+      final bytes = Uint8List.fromList(excel.encode()!);
+      final blob = html.Blob([bytes]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', 'customer_payments.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print("Error exporting to Excel (Web): $e");
+    }
+  }
+
+
+
 }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -47,9 +49,11 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
+  String adminName;
+  String adminRegion;
    // make it final
 
-  HomeScreenForHeadCashier({ super.key});
+  HomeScreenForHeadCashier({ super.key,required this.adminName,required this.adminRegion});
 
   final List<Widget> sections = [
      DashboardScreenForHeadCashier(),
@@ -89,7 +93,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                          text: 'Muhammed Ameen',
+                          text: adminName,
                           fontSize: font14,
                           color: blue3F9D,
                           fontweight: wt600,
@@ -101,7 +105,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: 'Abu Dhabi',
+                          text: adminRegion,
                           fontSize: font14,
                           color: grey5454,
                           fontweight: wt600,
@@ -109,6 +113,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
+                   sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Container(
                       width: 200,
                       decoration: BoxDecoration(
@@ -182,12 +187,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
                       ),
                     ),
-                    sidebarProvider.selectedIndex == 5
-                        ? Padding(
+                    sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                    Padding(
                             padding: const EdgeInsets.only(left: 12.0),
                             child: RoundedDropdown(),
-                          )
-                        : SizedBox(),
+                          ),
                     sidebarProvider.selectedIndex == 1
                         ? SizedBox.shrink()
                         : InkWell(
@@ -209,6 +213,10 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             } else {
                               print("Calling searchCorporateCustomer");
                               value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
+                            }
+                            if(sidebarProvider.showPaymentHistoryScreen==true){
+                              print("evevefvev");
+                              value22.getPaymentDetailsByDate( pickedDate, pickedDate,customerId:value22.selectedCustomerId );
                             }
                           } else if (sidebarProvider.selectedIndex == 2) {
                             print("Calling searchddffRouteHC");
@@ -275,11 +283,25 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                       print("Calling searchCorporateCustomerRequests");
 
                                       value22.downloadCorporateCustomerRequestPDF();
-                                    } else {
+                                    } else{
                                       print("Calling searchCorporateCustomer");
                                       value22.downloadCorporateCustomerPDF();
                                     }
+                                    if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                      print("exportPaymentsToPDF");
+                                      value22.exportPaymentsToPDF();
+                                    }
                                   }
+                                  // else if (sidebarProvider.selectedIndex == 5) {
+                                  //   if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                  //     print("exportPaymentsToPDF");
+                                  //
+                                  //     value22.exportPaymentsToPDF();
+                                  //   } else{
+                                  //     print("not exportPaymentsToPDF");
+                                  //     value22.exportPaymentsToPDF();
+                                  //   }
+                                  // }
                                   else if (sidebarProvider.selectedIndex == 2) {
                                     print("Calling downloadpdf");
                                     sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
@@ -321,7 +343,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                       print("Calling searchCorporateCustomer");
                                       value22.downloadCorporateCustomerExcel();
                                     }
+                                    if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                      print("exportPaymentsToExcel");
+                                      value22.exportPaymentsToExcel();
+                                    }
                                   }
+
+
                                   else if (sidebarProvider.selectedIndex == 2) {
                                     print("Calling excel");
                                     sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
