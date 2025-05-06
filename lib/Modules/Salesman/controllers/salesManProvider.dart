@@ -1432,6 +1432,7 @@ notifyAgreementPdf(bool value){
        List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
+         paymentTypeListNew.add("CREDIT");
        }
        else{
          if(selectedPaymentTypes.length > 1){
