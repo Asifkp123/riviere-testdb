@@ -18,7 +18,6 @@ class TotalRecievedAmountAllForHeadCashier extends StatelessWidget {
     'Zainul Abidin',
   ];
 
-
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
