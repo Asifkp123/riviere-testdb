@@ -23,13 +23,13 @@ Widget activeDrivers(BuildContext context) {
               const Center(
                 child: CircularProgressIndicator(),
               ):
-              sales.driverList.isNotEmpty?
+              sales.activedriverList.isNotEmpty?
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: sales.driverList.length,
+                itemCount: sales.activedriverList.length,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final item = sales.driverList[index];
+                  final item = sales.activedriverList[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(

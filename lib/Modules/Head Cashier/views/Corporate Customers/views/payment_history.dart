@@ -2,63 +2,94 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'package:riviere/Modules/Head%20Cashier/model/CorpurateCustomerListModel.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../../Constants/fontWeights.dart';
 
-class PaymentHistoryForHeadCashier extends StatelessWidget {
-  const PaymentHistoryForHeadCashier({super.key});
+class PaymentHistoryForHeadCashier extends StatefulWidget {
+  final String customerId;
+
+  const PaymentHistoryForHeadCashier({super.key, required this.customerId});
+
+  @override
+  _PaymentHistoryForHeadCashierState createState() =>
+      _PaymentHistoryForHeadCashierState();
+}
+
+class _PaymentHistoryForHeadCashierState
+    extends State<PaymentHistoryForHeadCashier> {
+  CorporateCustomerModel? customer;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchCustomerDetails();
+    _fetchPaymentDetails();
+  }
+
+  void _fetchCustomerDetails() {
+    final provider = Provider.of<HeadCashierMainProvider>(context, listen: false);
+    setState(() {
+      customer = provider.corporatesCustomerModelList.firstWhere(
+        (c) => c.id == widget.customerId,
+       // orElse: () => null,
+      );
+    });
+  }
+
+  void _fetchPaymentDetails() {
+    final provider = Provider.of<HeadCashierMainProvider>(context, listen: false);
+    provider.getCustomerPaymentDetails(widget.customerId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final paymentHistory = [
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Check", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Check", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Check", "amount": "1500.0 AED"},
-    ];
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Column(
-            children: [
-              _buildUserHeader(context),
-              sizedBoxHT10,
-              _buildTableHeader(),
-              sizedBoxHT10,
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: paymentHistory.length + 1,
-                  separatorBuilder: (context, index) => const Divider(
-                    color: Color(0xFFE6E6E6),
-                    thickness: 1,
-                  ),
-                  itemBuilder: (context, index) {
-                    if (index == paymentHistory.length) {
-                      return const SizedBox.shrink();
-                    }
-                    final payment = paymentHistory[index];
-                    return _buildPaymentItem(payment);
-                  },
-                ),
+        child: customer == null
+            ? Center(child: Text('Customer not found.'))
+            : Consumer<HeadCashierMainProvider>(
+                builder: (context, provider, child) {
+                  if (provider.paymentLoader) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+
+                  final paymentHistory = provider.paymentDetails;
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      children: [
+                        _buildUserHeader(context, customer!),
+                        sizedBoxHT10,
+                        _buildTableHeader(),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: paymentHistory.length,
+                            separatorBuilder: (context, index) => const Divider(
+                              color: Color(0xFFE6E6E6),
+                              thickness: 1,
+                            ),
+                            itemBuilder: (context, index) {
+                              final payment = paymentHistory[index];
+                              return _buildPaymentItem(payment);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
 
-  Widget _buildUserHeader(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+  Widget _buildUserHeader(BuildContext context, CorporateCustomerModel customer) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -82,14 +113,15 @@ class PaymentHistoryForHeadCashier extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new,
-                size: 24,
-                color: Color(0xff1C1B1F),
-              ),
-              onPressed: () {
-                provider.backToPreviousCustomerScreen();
-              }),
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 24,
+              color: Color(0xff1C1B1F),
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
           sizedBoxWT10,
           Image.asset(
             'assets/images/user 2.png',
@@ -101,13 +133,13 @@ class PaymentHistoryForHeadCashier extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Muhammed Al Waris P',
+                  customer.customerName,
                   style: TextStyle(
                       fontSize: 14, fontWeight: wt500, color: black1111),
                 ),
                 sizedBoxHT3,
                 Text(
-                  '+0548392361',
+                  customer.customerPhone,
                   style: TextStyle(
                       fontSize: 14, color: black1111, fontWeight: wt400),
                 ),
@@ -168,13 +200,15 @@ class PaymentHistoryForHeadCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentItem(Map<String, String> payment) {
+  Widget _buildPaymentItem(Map<String, dynamic> payment) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           child: Text_Widget(
-            text: payment["date"]!,
+            text: payment["date"] != null
+                ? (payment["date"] as DateTime).toLocal().toString().split(' ')[0]
+                : 'N/A',
             fontSize: 12,
             fontweight: wt500,
             color: black1111,
@@ -182,7 +216,7 @@ class PaymentHistoryForHeadCashier extends StatelessWidget {
         ),
         Expanded(
           child: Text_Widget(
-            text: payment["method"]!,
+            text: payment["paymentMethod"] ?? 'Unknown',
             fontSize: 12,
             fontweight: wt500,
             color: black1111,
@@ -190,7 +224,7 @@ class PaymentHistoryForHeadCashier extends StatelessWidget {
         ),
         Expanded(
           child: Text_Widget(
-            text: payment["amount"]!,
+            text: '${payment["amount"]} AED',
             fontSize: 12,
             fontweight: wt500,
             color: black1111,

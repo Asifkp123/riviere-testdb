@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -314,13 +316,12 @@ class AuthProviderForCashier with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
-
-      notifyListeners();
-
-
+      CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+      cashierProvider.clearPreviousSearchTabs(staffId);
       // switch(packageName){
       //  case "com.spine.cashier":
 
+      notifyListeners();
       callNextReplacement(CashierMainHomeScreen(userName: staffName, userId: staffId, userPhone:staffPhone, regionId: staffRegionId,),context);
      // break;
       //   default:

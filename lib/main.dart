@@ -410,14 +410,9 @@ void main() async {
       create: (context) => ServiceAgreementProvider(),
     ),
         ChangeNotifierProvider(
-          create: (context) => HeadCashierMainProvider(),
-        ),
-
+          create: (context) => HeadCashierMainProvider(),),
         ChangeNotifierProvider(
-          create: (context) => HeadCashierMainProvider(),
-        ),ChangeNotifierProvider(
-          create: (context) => CashierSettlementProvider(),
-        ),
+          create: (context) => CashierSettlementProvider(),),
   ], child: const MyApp()));
 }
 
@@ -456,11 +451,14 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             home: const SplashScreenForCashier(),
-            // home: LoginScreenForCashier( ),
+            // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
+
+             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForHeadCashier(),
+            // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
           );
         });

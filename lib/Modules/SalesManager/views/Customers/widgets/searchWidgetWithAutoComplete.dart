@@ -125,23 +125,23 @@ class _CustomerSearchBarForSalesManagerCustomersState
                   : null,
               border: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1.0,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1.0,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
               ),
             ),

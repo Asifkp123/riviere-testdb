@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
+import '../models/search_tabs_Model.dart';
 
 class CashierProvider with ChangeNotifier {
   ///select date for coupon details
@@ -92,9 +95,22 @@ class CashierProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> _tabs = [
-    // {"title": "Route 115 - A", "page": CashierHomeScreen()},
-    // {"title": "Route 116 - B", "page": CashierHomeScreen()},
-    // {"title": "Route 116 - C", "page": CashierHomeScreen()},
+    {"title": "Route 115 - A", "page":''},
+    {"title": "Route 116 - B", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
+    {"title": "Route 116 - C", "page":""},
   ];
 
   List<Map<String, dynamic>> get tabs => _tabs;
@@ -144,6 +160,7 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     String route,
   ) async {
+
     searchedSalesMansList.clear();
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
@@ -170,11 +187,14 @@ class CashierProvider with ChangeNotifier {
         searchedSalesMansList.add(SearchSalesmanDetailsModel(
             element.id,
             map["STAFF_NAME"] ?? "",
+            map["STAFF_PHONE_NUMBER"] ?? "",
             routes,
             routeIds,
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "",
-            false));
+            false,
+          map["CREDIT_LIMIT"] ?? 0,
+        ));
       }
       notifyListeners();
     }
@@ -182,6 +202,31 @@ class CashierProvider with ChangeNotifier {
 
   TextEditingController searchRouteOrSeCt = TextEditingController();
   List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
+  clearHomeSearchCt(){
+    searchRouteOrSeCt.clear();
+    isSearchFocused=false;
+    salesExecutiveAndRouteList.clear();
+    searchedSalesMansList.clear();
+    selectedSearchFilter = '';
+    notifyListeners();
+  }
+
+  String searchStaffName="";
+  String searchStaffType="";
+  String searchStaffRoute="";
+  double searchStaffCreditLimit=0;
+
+  setSearchStaffDetails(String staffName,String staffType,String route,double creditLimit){
+    if(staffType=="SALES_EXECUTIVE"){
+      searchStaffType="Sales Executive";
+    }else{
+      searchStaffType="Salesman";
+    }
+    searchStaffName=staffName;
+    searchStaffRoute=route;
+    searchStaffCreditLimit=creditLimit;
+    notifyListeners();
+  }
   List<SearchRouteAndSEModel> fillterSalesExecutiveAndRouteList = [];
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
@@ -193,22 +238,20 @@ class CashierProvider with ChangeNotifier {
 
     Set<String> addedDocumentIds = {};
     final querySnapshot;
-    if (selectedSearchFilter != "Route") {
+    if (selectedSearchFilter != "ROUTE") {
       querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where("STAFF_REGION_ID", isEqualTo: regionId)
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
           .where('STAFF_NAME_LOWERCASE',
               isGreaterThanOrEqualTo: query.toLowerCase().trim())
-          .where('STAFF_NAME_LOWERCASE',
-              isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
+          .where('STAFF_NAME_LOWERCASE',isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
           .get();
     } else {
       querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where('STAFF_ROUTE_LOWERCASE',
-              arrayContains: query.toLowerCase().trim())
+          .where('STAFF_ROUTE_LOWERCASE', arrayContains: query.toLowerCase().trim())
           .get();
     }
 
@@ -239,7 +282,9 @@ class CashierProvider with ChangeNotifier {
         );
         addedDocumentIds.add(element.id);
       }
+
     }
+
     notifyListeners();
   }
   searchSalesAlradyFetchedExecutiveOrRouteNumber(String query) async {
@@ -294,8 +339,6 @@ class CashierProvider with ChangeNotifier {
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
-
-      print("user id " + userId);
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
@@ -404,21 +447,25 @@ class CashierProvider with ChangeNotifier {
   }
 
   String selectedCashierDate = '';
+  DateTime selectedCashierDateTime=DateTime.now();
   void selectCashierDate(DateTime date) {
     selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
+    selectedCashierDateTime=date;
     notifyListeners();
   }
 
   bool isSearchFocused = false;
   String selectedSearchFilter = '';
   FocusNode searchFocusNode = FocusNode();
-  // searchFocusNode.addListener(() {
-  // if (searchFocusNode.hasFocus) {
-  // setSearchFocused(true);
-  // }
-  // });
-
-// Set search focus state
+String searchFieldName(String fieldName){
+  String text="";
+  if(fieldName=="ROUTE"){
+    text="Route";
+  }else{
+    text="Sales Executive";
+  }
+  return text;
+}
 
   void setSearchFocused(bool focused) {
     isSearchFocused = focused;
@@ -445,7 +492,7 @@ class CashierProvider with ChangeNotifier {
     try {
       QuerySnapshot querySnapshot;
 
-      if (fromWhere == "Route") {
+      if (fromWhere == "ROUTE") {
         querySnapshot = await db
             .collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: regionId)
@@ -1066,14 +1113,24 @@ bool isLoadingDailySettlement=false;
         'COMPANY_ADJUSTMENT': 0.0,
         'CASH_RECEIVED': receivedAmount,
         'PENDING_AMOUNT': salesPendingAmount,
+        'CORPORATE_CUSTOMER_AMOUNT': totalSalesByCorporateCustomers,
+        'CORPORATE_CUSTOMER_COUNT': totalSalesByCorporateCustomersCount,
+        'MAINTENANCE_CHARGE_AMOUNT': 100,
+        'MAINTENANCE_CHARGE_COUNT': 10,
+        'COUPON_BOOK_SALE_AMOUNT': 155,
+        'COUPON_BOOK_SALE_COUNT': 11,
         'CREDIT': 170.0,
         'SALES_BY_CREDIT': 0.0,
+        'SALES_BY_CREDIT_COUNT': 0.0,
         'SALES_BY_OFFLINE_COUPON': 170.0,
+        'SALES_BY_OFFLINE_COUPON_COUNT': 10.0,
         'SALES_BY_ONLINE_COUPON': 170.0,
+        'SALES_BY_ONLINE_COUPON_COUNT': 15.0,
         'SALES_BY_CASH': salesByCash,
         'SALES_BY_CASH_COUNT': salesByCashCount,
         'SALES_BY_CARD': salesByCard,
         'SALES_BY_CARD_COUNT': salesByCardCount,
+        'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': now,
       };
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
@@ -1132,8 +1189,6 @@ bool isLoadingDailySettlement=false;
     await db.collection('CREDIT_REQUESTS').doc(millisEpoch).set(baseData);
 
   }
-
-
   Future<bool> creditLimitRequestSentOrNot(String staffId) async {
     final snapshot = await db
         .collection('CREDIT_REQUESTS')
@@ -1155,71 +1210,193 @@ bool isLoadingDailySettlement=false;
   bool  isCashSettled=false;
   void checkSettlementStatus(String staffId,DateTime startDate,DateTime endDate) async {
     isCashSettled= await cashSettledOrNot(staffId, startDate, endDate,);
-    print("sssssssssssssssssssss : ${isCashSettled}");
       notifyListeners();
   }
 
   List<Map<String, dynamic>> totalSalesProductsHistory = [];
 
-  Future<void> fetchTotalProductsFromTotalSales(String staffId) async {
+  Future<void> fetchTotalProductsFromTotalSales(String staffId,String fromWhere) async {
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
     double totalFacility = 0.0;
-    final billsSnapshot = await db.collection('BILLS').where("ADDED_BY_ID",isEqualTo: staffId).get();
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
 
-      // --- PRODUCTS ---
-      if (data['PRODUCTS'] is Map<String, dynamic>) {
-        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
+    switch(fromWhere){
+      case "TOTAL_SALES":
+        billsSnapshot= await db.collection('BILLS')
+            .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+        break;
+      case "SALES_BY_CASH":
+        billsSnapshot= await db.collection('BILLS')
+            .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("PAYMENT_TYPE", arrayContains: "CASH")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "SALES_BY_CARD":
+        billsSnapshot= await db.collection('BILLS')
+            .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("PAYMENT_TYPE", arrayContains: "CARD")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+        default:
+        break;
+    }
+    if (billsSnapshot != null) {
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+        if (data['PRODUCTS'] is Map<String, dynamic>) {
+          final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
-        for (var entry in productsMap.entries) {
-          final productData = Map<String, dynamic>.from(entry.value);
-          final name = (productData["NAME"] ?? "").toString();
-          final quantity = (productData["QUANTITY"] ?? 0).toDouble();
-          final price = (productData["PRICE"] ?? 0).toDouble();
+          for (var entry in productsMap.entries) {
+            final productData = Map<String, dynamic>.from(entry.value);
+            final name = (productData["NAME"] ?? "").toString();
+            final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+            final price = (productData["PRICE"] ?? 0).toDouble();
+            final category = (productData["CATEGORY"] ?? "").toString();
 
-          if (name.isNotEmpty) {
-            if (!productMap.containsKey(name)) {
-              productMap[name] = {
-                'name': name,
-                'count': 0.0,
-                'totalAmount': 0.0,
-              };
+            if (name.isNotEmpty) {
+              if (!productMap.containsKey(name)) {
+                productMap[name] = {
+                  'name': name,
+                  'count': 0.0,
+                  'totalAmount': 0.0,
+                  'category':category,
+
+                };
+              }
+              productMap[name]!['count'] += quantity;
+              productMap[name]!['totalAmount'] += quantity * price;
             }
-            productMap[name]!['count'] += quantity;
-            productMap[name]!['totalAmount'] += quantity * price;
           }
         }
-      }
 
-      // --- FIVE_GALLON_BOTTLE ---
-      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        // --- FIVE_GALLON_BOTTLE ---
+        if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+          final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
-        totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
-        totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
-        totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+          totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+          totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+          totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+        }
       }
     }
-
-    // Clear existing and assign directly
     totalSalesProductsHistory = productMap.values.toList();
 
     totalSalesProductsHistory.add({
       'name': 'Five Gallon Bottle Deposit',
       'count': totalDeposit,
       'totalAmount': totalDeposit*totalDepositPrice,
+      'category': 'Five Gallon Deposit',
     });
-
     totalSalesProductsHistory.add({
       'name': 'Five Gallon Bottle Facility',
       'count': totalFacility,
       'totalAmount': 0,
+      'category': 'Five Gallon Facility',
     });
+
+    totalSalesProductsHistory.add({
+      'name': 'Total',
+      'count': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['count']??0.0),
+      'totalAmount': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['totalAmount']??0.0),
+      'category': 'Total',
+    });
+    List<String> customOrder = [
+      "Five Gallon Deposit",
+      "Five Gallon Facility",
+      "Accessories",
+      "Pet Bottles",
+      "Total",
+    ];
+    totalSalesProductsHistory.sort((a, b) {
+      int indexA = customOrder.indexOf(a['category']);
+      int indexB = customOrder.indexOf(b['category']);
+      indexA = indexA == -1 ? customOrder.length : indexA;
+      indexB = indexB == -1 ? customOrder.length : indexB;
+
+      return indexA.compareTo(indexB);
+    });
+
+
     notifyListeners();
   }
 
+  addCashierSearchedTabsIntoDb(String searchType,String itemId,
+      List<String>salesmanList,List<String>salesmanIdList,List<String>salesmanPhoneList,String routeNumber,String key,double creditLimit) async {
+    final prefs = await SharedPreferences.getInstance();
+
+   String addedByName=prefs.getString('userName') ?? '';
+    String employeeId= prefs.getString('employeeId') ?? '';
+    String cashierId= prefs.getString('userId') ?? '';
+    String cashierPhone= prefs.getString('phoneNumber') ?? '';
+    String region= prefs.getString('region') ?? '';
+    String regionId= prefs.getString('regionId') ?? '';
+
+    HashMap<String, Object> queryMap = HashMap();
+    queryMap["QUERY"]=searchRouteOrSeCt.text;
+    queryMap["QUERY_CATEGORY"]=searchType;
+    queryMap["QUERY_ITEM_ID"]=itemId;
+    queryMap["EMPLOYEE_ID"]=employeeId;
+    queryMap["USER_NAME"]=addedByName;
+    queryMap["USER_ID"]=cashierId;
+    queryMap["USER_PHONE"]=cashierPhone;
+    queryMap["ROUTE_NUMBER"]=routeNumber;
+    queryMap["REGION"]=region;
+    queryMap["REGION_ID"]=regionId;
+    queryMap["CREDIT_LIMIT"]=creditLimit;
+    queryMap["STAFF_NAME"]=salesmanList;
+    queryMap["STAFF_ID"]=salesmanIdList;
+    queryMap["STAFF_PHONE"]=salesmanPhoneList;
+    queryMap["ADDED_DATE"]=DateTime.now();
+    queryMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+   await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).
+   set({"USER_NAME":addedByName,"USER_ID":cashierId,"USER_PHONE":cashierPhone,"REGION":region,"REGION_ID":regionId},SetOptions(merge: true));
+    final querySnapshot= await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").where("STAFF_ID",isEqualTo:salesmanIdList ).get();
+    if(querySnapshot.docs.isNotEmpty){
+      queryMap["QUERY_ID"]=querySnapshot.docs.first.id;
+      await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(querySnapshot.docs.first.id).set(queryMap);
+    }else{
+      queryMap["QUERY_ID"]=key;
+      await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(key).set(queryMap);
+    }
+
+notifyListeners();
+  }
+
+List<SearchTabsModel>cashierSearchedTabList=[];
+  Stream<QuerySnapshot<Map<String, dynamic>>> fetchCashierSearchedTabs(String cashierId) {
+    cashierSearchedTabList.clear();
+    return db
+        .collection("CASHIER_SEARCHED_TABS")
+        .doc(cashierId)
+        .collection("TABS")
+        .orderBy("ADDED_DATE_MILLI", descending: true)
+        .snapshots();
+  }
+
+clearSearchTabInHome(String queryId,String userId) async {
+  cashierSearchedTabList.removeWhere((e)=>e.queryId==queryId);
+  await db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(queryId).delete();
+  notifyListeners();
+}
+
+clearPreviousSearchTabs(String cashierId) async {
+ final querySnapshot=await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").get();
+ if(querySnapshot.docs.isNotEmpty){
+   for(var element in querySnapshot.docs){
+    await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(element.id).delete();
+   }
+ }
+  notifyListeners();
+}
 
 }

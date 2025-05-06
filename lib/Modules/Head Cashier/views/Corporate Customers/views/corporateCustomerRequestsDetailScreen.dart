@@ -211,7 +211,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return InkWell(
       onTap: () {
-        provider.showPaymentHistory();
+        provider.showPaymentHistory('`');
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

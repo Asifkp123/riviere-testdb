@@ -22,11 +22,11 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
         children: [
           ListView.builder(
             shrinkWrap: true,
-            itemCount: sales.salesMenList.length,
+            itemCount: sales.salesExecutiveListAcitve.length,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context68, index) {
               final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-              final item = sales.salesMenList[index];
+              final item = sales.salesExecutiveListAcitve[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
@@ -202,32 +202,30 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                             ],
                           ),
                           sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              if (item.staffRoute.isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                                  decoration: const BoxDecoration(
-                                    borderRadius: BorderRadius.only(
-                                      topRight: Radius.circular(26),
-                                      bottomRight: Radius.circular(26),
-                                    ),
-                                    color: blueDBF3,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Text_Widget(
-                                        text: "In charge Route",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F,
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                if (item.staffRoute.isNotEmpty)
+                                  Container(
+                                    padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                                    decoration: const BoxDecoration(
+                                      borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(26),
+                                        bottomRight: Radius.circular(26),
                                       ),
-                                      sizedBoxWT5,
-
-                                      SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Row(
+                                      color: blueDBF3,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Text_Widget(
+                                          text: "In charge Route",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: blue2C3F,
+                                        ),
+                                        sizedBoxWT5,
+                                        Row(
                                           children: item.staffRoute.map((route) {
                                             return Padding(
                                               padding: const EdgeInsets.only(left: 5),
@@ -249,13 +247,13 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                             );
                                           }).toList(),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              sizedBoxWT5,
-                            ],
+                              ],
+                            ),
                           ),
+
                         ],
                       ),
                     ),

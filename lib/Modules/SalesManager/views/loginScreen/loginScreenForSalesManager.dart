@@ -16,8 +16,10 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'otpVerification_Screen.dart';
 
 class LoginScreenForSalesManager extends StatelessWidget {
-
-   LoginScreenForSalesManager({super.key,});
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+   LoginScreenForSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {

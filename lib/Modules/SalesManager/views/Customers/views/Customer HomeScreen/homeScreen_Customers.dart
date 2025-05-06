@@ -49,21 +49,20 @@ class CustomersHomeScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           sizedBoxHT10,
-                          CustomCustomerTabBar(
-                            categories:  [
-                              "Active Customers",
-                              "Inactive Customers"
-                            ],
-                            selectedCategory: selectedCategory,
-                            onCategorySelected: (category) {
-                              value.setCustomerCategory(category);
-                              _searchController.clear();
-                            },
-                            onTabIndexChanged: (index) {
-                              value.setPageIndex;
-                            },
-                          ),
-                          sizedBoxHT15,
+                          // CustomCustomerTabBar(
+                          //   categories:  [
+                          //     "Active Customers",
+                          //     "Inactive Customers"
+                          //   ],
+                          //   selectedCategory: selectedCategory,
+                          //   onCategorySelected: (category) {
+                          //     value.setCustomerCategory(category);
+                          //     _searchController.clear();
+                          //   },
+                          //   onTabIndexChanged: (index) {
+                          //     value.setPageIndex;
+                          //   },
+                          // ),   sizedBoxHT15,
 
                           Consumer<SalesManagerMainProvider>(
                             builder: (context, salesVal, child) {
@@ -128,15 +127,15 @@ class CustomersHomeScreen extends StatelessWidget {
 
 
 
-                          sizedBoxHT15,
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: "Customers",
-                                fontSize: 14,
-                                fontweight: wt500,
-                              ),
+                              // Text_Widget(
+                              //   text: "Customers",
+                              //   fontSize: 14,
+                              //   fontweight: wt500,
+                              // ),
                               // GestureDetector(
                               //   onTap: () {
                               //     value1.resetCustomerTabSelection();

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/searchSelectField.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
@@ -17,6 +19,9 @@ import '../../store manager (Web)/views/widgets/sideBar.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
 import 'LoginScreen/loginScreenForCashier.dart';
+import '../models/searchRoute_Model.dart';
+import '../models/search_tabs_Model.dart';
+import 'cashier_homescreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
@@ -131,7 +136,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                     height: height / 18,
                   ),
                   SearchSelectWidget(
-                    regionId: regionId,
+                    regionId: regionId, userId: userId,
                   ),
                   const SizedBox(
                     height: 15,
@@ -342,167 +347,284 @@ class CashierMainHomeScreen extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 15),
-                    child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3, // Number of items per row
-                          crossAxisSpacing: 15,
-                          mainAxisSpacing: 20,
-                          mainAxisExtent: 70,
-                          childAspectRatio: 5, // Adjust the height/width ratio
-                        ),
-                        itemCount: val.items.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 15),
-                                decoration: BoxDecoration(
-                                  color: blueDBF3,
-                                  boxShadow: [
-                                    // First shadow
-                                    BoxShadow(
-                                      offset: Offset(0,
-                                          4), // X offset: var(--sds-size-depth-0), Y offset: var(--sds-size-depth-100)
-                                      blurRadius:
-                                          4, // Blur radius: var(--sds-size-depth-100)
-                                      spreadRadius:
-                                          -1, // Spread radius: var(--sds-size-depth-negative-100)
-                                      color: Colors.black.withOpacity(
-                                          0.1), // Color: var(--sds-color-black-100)
-                                    ),
-                                    // Second shadow
-                                    BoxShadow(
-                                      offset: Offset(0,
-                                          8), // X offset: var(--sds-size-depth-0), Y offset: var(--sds-size-depth-400)
-                                      blurRadius:
-                                          8, // Blur radius: var(--sds-size-depth-400)
-                                      spreadRadius:
-                                          -2, // Spread radius: var(--sds-size-depth-negative-200)
-                                      color: Colors.black.withOpacity(
-                                          0.2), // Color: var(--sds-color-black-200)
-                                    ),
-                                  ],
-                                  // image: DecorationImage(
-                                  //   image: AssetImage("assets/images/bgwater.png"),
-                                  //   fit: BoxFit.cover,
-                                  // ),
-                                  borderRadius: BorderRadius.circular(8),
+                    child:Consumer<CashierProvider>(
+                      builder: (context32,cashierPro,child) {
+                        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                            stream: cashierPro.fetchCashierSearchedTabs(userId), // Pass your cashierId
+                            builder: (context58, snapshot) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
+                                return const Center(child: CircularProgressIndicator());
+                              }
+                              if (snapshot.hasError) {
+                                return Center(child: Text("Error: ${snapshot.error}"));
+                              }
+                              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                                cashierPro.cashierSearchedTabList = []; // Clear list if no data
+                                return  const Text("",);
+                              }
+                              cashierPro.cashierSearchedTabList = snapshot.data!.docs.map((doc) {
+                                final data = doc.data();
+                                data['queryId'] = doc.id; // Set document ID as queryId
+                                return SearchTabsModel.fromMap(data);
+                              }).toList();
+
+
+                              return GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 5, // Number of items per row
+                                  crossAxisSpacing: 15,
+                                  mainAxisSpacing: 20,
+                                  mainAxisExtent: 70,
+                                  childAspectRatio: 5, // Adjust the height/width ratio
                                 ),
-                                child: Row(
-                                  // mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  // mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Column(
-                                      // mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          val.items[index]['route']!,
-                                          style: TextStyle(
-                                              fontSize: width / 100,
-                                              fontWeight: FontWeight.w600,
-                                              color: black1111),
+                                itemCount:cashierPro.cashierSearchedTabList.length,
+                                itemBuilder: (BuildContext context69, int index) {
+                                  var item=cashierPro.cashierSearchedTabList[index];
+
+                                  return Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      InkWell(
+                                        onTap: () async {
+                                          DateTime day = DateTime.now();
+                                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+
+                                          showDialog(
+                                            context: context,
+                                            barrierDismissible: false,
+                                            builder: (_) => const Center(child: CircularProgressIndicator()),
+                                          );
+
+                                          try {
+                                            cashierPro.checkSettlementStatus(item.staffsList.first,firstDate,endDate);
+                                            if (item.queryCategory != "ROUTE") {
+                                              cashierPro.selectCashierDate(day);
+                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffsIdList.first, firstDate, endDate);
+                                              cashierPro.setSearchFocused(false);
+                                              FocusScope.of(context).unfocus();
+                                              await cashierPro.fetchStoreStatusForCashier(
+                                                item.regionId, item.routeNumber, '', 'SALES_EXECUTIVE', firstDate, endDate,);
+                                              Navigator.of(context).pop();
+                                              List<String>routeNumbersList=[];
+                                              routeNumbersList.add(item.routeNumber);
+                                              SearchRouteAndSEModel searchModel=
+                                              SearchRouteAndSEModel(item.staffsIdList.first,
+                                                  item.staffsList.first,
+                                                  item.staffsIdList.first,item.staffsPhoneList.first,item.creditLimit,routeNumbersList,item.region,item.regionId,item.queryCategory
+                                              );
+
+                                              callNext(
+                                                CashierHomeScreen(
+                                                  docId: item.staffsIdList.first,
+                                                  fromWhere: 'SALES_EXECUTIVE',
+                                                  regionId: item.regionId,
+                                                  routeNumber: item.routeNumber,
+                                                  // searchedModel: item,
+                                                  searchedModel:searchModel ,
+                                                  queryId: item.queryId, cashierId:userId,
+                                                ),
+                                                context,
+                                              );
+
+                                            } else {
+                                              await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber);
+                                              if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                                final firstDoc = cashierPro.searchedSalesMansList.first.docId;
+                                                await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                cashierPro.setSearchFocused(false);
+                                                cashierPro.setSalesmanSelection();
+                                                FocusScope.of(context).unfocus();
+                                                await cashierPro.fetchStoreStatusForCashier(
+                                                  item.regionId, item.routeNumber,item.staffsIdList.first, 'ROUTE', firstDate, endDate,
+                                                );
+                                                Navigator.of(context).pop();
+                                                List<String>routeNumbersList=[];
+                                                routeNumbersList.add(item.routeNumber);
+                                                SearchRouteAndSEModel searchModel=
+                                                SearchRouteAndSEModel(item.staffsIdList.first,
+                                                    item.staffsList.first,
+                                                    item.staffsIdList.first,item.staffsPhoneList.first,item.creditLimit,routeNumbersList,item.region,item.regionId,item.queryCategory
+                                                );
+
+                                                callNext(
+                                                  CashierHomeScreen(
+                                                    docId: firstDoc,
+                                                    fromWhere: 'ROUTE',
+                                                    regionId: item.regionId,
+                                                    routeNumber: item.routeNumber,
+                                                    searchedModel: searchModel, queryId: item.queryId,cashierId:userId,
+                                                  ),
+                                                  context,
+                                                );
+
+                                              } else {
+                                                Navigator.of(context).pop(); // Close if no results
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  const SnackBar(content: Text('No salesman found for this route.')),
+                                                );
+                                              }
+                                            }
+                                            cashierPro.clearSettlementControllers();
+                                            cashierPro.fetchCreditAmount(item.staffsIdList.first);
+
+
+                                          } catch (e) {
+                                            Navigator.of(context).pop(); // Ensure dialog is closed on error
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(content: Text('Error: $e')),
+                                            );
+                                          }
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                                          decoration: BoxDecoration(
+                                            color: blueDBF3,
+                                            boxShadow: [
+                                              // First shadow
+                                              BoxShadow(
+                                                offset: Offset(0,
+                                                    4), // X offset: var(--sds-size-depth-0), Y offset: var(--sds-size-depth-100)
+                                                blurRadius:
+                                                    4, // Blur radius: var(--sds-size-depth-100)
+                                                spreadRadius:
+                                                    -1, // Spread radius: var(--sds-size-depth-negative-100)
+                                                color: Colors.black.withOpacity(
+                                                    0.1), // Color: var(--sds-color-black-100)
+                                              ),
+                                              // Second shadow
+                                              BoxShadow(
+                                                offset: Offset(0,
+                                                    8), // X offset: var(--sds-size-depth-0), Y offset: var(--sds-size-depth-400)
+                                                blurRadius:
+                                                    8, // Blur radius: var(--sds-size-depth-400)
+                                                spreadRadius:
+                                                    -2, // Spread radius: var(--sds-size-depth-negative-200)
+                                                color: Colors.black.withOpacity(
+                                                    0.2), // Color: var(--sds-color-black-200)
+                                              ),
+                                            ],
+
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Row(
+                                            // mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            // mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Column(
+                                                // mainAxisSize: MainAxisSize.min,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                          "Route : ${item.routeNumber}",
+                                                    // val.items[index]['route']!,
+                                                    style: TextStyle(
+                                                        fontSize: width / 100,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: black1111),
+                                                  ),
+                                                  Text(
+                                                    item.queryCategory=="ROUTE"?
+                                                    "Salesman : ${item.staffsList.join(", ")}": "Sales Executive : ${item.staffsList.join()}",
+                                                    style: TextStyle(
+                                                        fontSize: width / 110,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: black2129),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        Text(
-                                          "Salesman : ${val.items[index]['salesman']!}",
-                                          style: TextStyle(
-                                              fontSize: width / 110,
-                                              fontWeight: FontWeight.w400,
-                                              color: black2129),
+                                      ),
+                                      Positioned(
+                                        right: -6,
+                                        top: -6,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            val.clearSearchTabInHome(item.queryId,userId);
+                                          },
+                                          child: const Icon(
+                                            Icons.cancel,
+                                            color: blue8ED0,
+                                          ),
                                         ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                right: -6,
-                                top: -6,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    val.removeItem(
-                                        index); // Remove the tapped item
-                                  },
-                                  child: Icon(
-                                    Icons.cancel,
-                                    color: blue8ED0,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                          // SizedBox(
-                          //   height: height / 8,
-                          //   child: ListView.builder(
-                          //       itemCount: 3,
-                          //       scrollDirection: Axis.horizontal,
-                          //       shrinkWrap: true,
-                          //       physics: const NeverScrollableScrollPhysics(),
-                          //       itemBuilder: (BuildContext context, int index) {
-                          //         return Stack(
-                          //           children: [
-                          //             Container(
-                          //               padding: EdgeInsets.only(right: 20, top: 20),
-                          //               child: Container(
-                          //                 width: 350,
-                          //                 height: 80,
-                          //                 decoration: BoxDecoration(
-                          //                   image: DecorationImage(
-                          //                       image: AssetImage(
-                          //                           "assets/images/waterbg.png"),
-                          //                       fit: BoxFit.fill),
-                          //                   borderRadius: BorderRadius.circular(8),
-                          //                 ),
-                          //                 // color: whiteFFFF,
-                          //                 child: Row(
-                          //                   mainAxisAlignment: MainAxisAlignment.center,
-                          //                   children: [
-                          //                     Column(
-                          //                       mainAxisAlignment:
-                          //                           MainAxisAlignment.center,
-                          //                       crossAxisAlignment:
-                          //                           CrossAxisAlignment.start,
-                          //                       children: [
-                          //                         Text_Widget(
-                          //                           text: "Root No :105 A",
-                          //                           fontSize: 14,
-                          //                           fontweight: wt500,
-                          //                           color: black1111,
-                          //                         ),
-                          //                         Text_Widget(
-                          //                           text:
-                          //                               "Salesman :Sainul Abid,Muhammed Naushad",
-                          //                           fontSize:12,
-                          //                           fontweight: wt400,
-                          //                           color: black2129,
-                          //                         ),
-                          //                       ],
-                          //                     )
-                          //                   ],
-                          //                 ),
-                          //               ),
-                          //             ),
-                          //             Positioned(
-                          //                 right: 12,
-                          //                 top: 13,
-                          //                 child: Icon(
-                          //                   Icons.cancel,
-                          //                   color: blue8ED0,
-                          //                 )),
-                          //           ],
-                          //         );
-                          //       }),
-                          // ),
-                          ;
-                        }),
+                                      ),
+                                    ],
+                                  );
+                                  // SizedBox(
+                                  //   height: height / 8,
+                                  //   child: ListView.builder(
+                                  //       itemCount: 3,
+                                  //       scrollDirection: Axis.horizontal,
+                                  //       shrinkWrap: true,
+                                  //       physics: const NeverScrollableScrollPhysics(),
+                                  //       itemBuilder: (BuildContext context, int index) {
+                                  //         return Stack(
+                                  //           children: [
+                                  //             Container(
+                                  //               padding: EdgeInsets.only(right: 20, top: 20),
+                                  //               child: Container(
+                                  //                 width: 350,
+                                  //                 height: 80,
+                                  //                 decoration: BoxDecoration(
+                                  //                   image: DecorationImage(
+                                  //                       image: AssetImage(
+                                  //                           "assets/images/waterbg.png"),
+                                  //                       fit: BoxFit.fill),
+                                  //                   borderRadius: BorderRadius.circular(8),
+                                  //                 ),
+                                  //                 // color: whiteFFFF,
+                                  //                 child: Row(
+                                  //                   mainAxisAlignment: MainAxisAlignment.center,
+                                  //                   children: [
+                                  //                     Column(
+                                  //                       mainAxisAlignment:
+                                  //                           MainAxisAlignment.center,
+                                  //                       crossAxisAlignment:
+                                  //                           CrossAxisAlignment.start,
+                                  //                       children: [
+                                  //                         Text_Widget(
+                                  //                           text: "Root No :105 A",
+                                  //                           fontSize: 14,
+                                  //                           fontweight: wt500,
+                                  //                           color: black1111,
+                                  //                         ),
+                                  //                         Text_Widget(
+                                  //                           text:
+                                  //                               "Salesman :Sainul Abid,Muhammed Naushad",
+                                  //                           fontSize:12,
+                                  //                           fontweight: wt400,
+                                  //                           color: black2129,
+                                  //                         ),
+                                  //                       ],
+                                  //                     )
+                                  //                   ],
+                                  //                 ),
+                                  //               ),
+                                  //             ),
+                                  //             Positioned(
+                                  //                 right: 12,
+                                  //                 top: 13,
+                                  //                 child: Icon(
+                                  //                   Icons.cancel,
+                                  //                   color: blue8ED0,
+                                  //                 )),
+                                  //           ],
+                                  //         );
+                                  //       }),
+                                  // ),;
+                                });
+                          }
+                        );
+                      }
+                    ),
                   )
                 ],
               );

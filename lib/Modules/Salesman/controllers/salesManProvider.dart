@@ -286,6 +286,7 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["ORDER_TYPE"]='PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
@@ -294,9 +295,7 @@ class SalesManProvider extends ChangeNotifier{
        await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
       }
     }
-    print(phoneOrderId);
-    print("phoneOrderId");
-    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+
 
 notifyListeners();
   }
@@ -1433,6 +1432,7 @@ notifyAgreementPdf(bool value){
        List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
+         paymentTypeListNew.add("CREDIT");
        }
        else{
          if(selectedPaymentTypes.length > 1){

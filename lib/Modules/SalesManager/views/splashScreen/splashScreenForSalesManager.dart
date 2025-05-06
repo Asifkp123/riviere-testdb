@@ -19,7 +19,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    // prefs.clear();
+    prefs.clear();
   }
 
   @override
@@ -35,7 +35,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
       authProviderForSM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {
-        callNextReplacement(LoginScreenForSalesManager(), context);
+        callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
       }else{
         authProviderForSM.userAuthorizedForSalesManager(user, context);
       }
