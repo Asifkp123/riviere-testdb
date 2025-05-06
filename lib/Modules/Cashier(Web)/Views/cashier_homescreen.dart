@@ -659,18 +659,18 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
                             return InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (index == 0) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"TOTAL_SALES");
+                                  await cashierPro.fetchTotalProductsFromTotalSales(docId,);
                                   callNext(TotalSalesAmountForCashier(
                                     userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
                                 } else if (index == 1) {
                                   callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CASH");
+                                  await cashierPro.fetchTotalProductsFromTotalSales(docId,);
                                   callNext(const SalesByCashForCashier(), context);
                                 } else if (index == 3) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CARD");
+                                  await cashierPro.fetchTotalProductsFromTotalSales(docId,);
                                   callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 4) {
                                   callNext(const SalesByOfflineCouponCashier(), context);
