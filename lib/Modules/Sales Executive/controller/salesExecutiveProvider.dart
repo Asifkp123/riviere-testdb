@@ -2013,6 +2013,7 @@ if(fromWhere == "NEW"){
     List<String> paymentTypeListNew = [];
     if(customerData.classification=="Corporate Customer"){
       salesMap["CREDIT"] = calculateOrderTotal();
+      paymentTypeListNew.add("CREDIT");
     }
     else{
       if(salesPaymentType.length > 1){
@@ -2073,6 +2074,11 @@ if(fromWhere == "NEW"){
       "TOTAL_PRICE": calculateOrderTotal(),
       "AGREEMENT_TYPE": "NEW",
       "AGREEMENT_ID": "Nw$documentId",
+      'SEARCHABLE_FIELD': [
+        customerData.customerName.toLowerCase() ?? '',
+        customerData.customerPhone,
+        customerData.customerId,
+      ],
     });
 
     // Save to Firestore

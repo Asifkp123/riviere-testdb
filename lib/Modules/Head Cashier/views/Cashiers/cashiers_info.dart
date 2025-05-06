@@ -110,6 +110,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                   InkWell(
                       onTap: () {
                         provider.backToPreviousHeadCashierTabSubScreen();
+
+                        value.clearDropdownData();
                       },
                       child: const Icon(
                         Icons.arrow_back_ios_new,
@@ -120,6 +122,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                     width: width / 21,
                   ),
                   Container(
+
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(10)),
                     child: staff?.staffImage != null && staff!.staffImage.isNotEmpty
@@ -222,8 +225,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                                 value.hasSearched
                                     ? (value.isSearchingExecutive
                                     ? "Executive"
-                                    : (value.isSearchingDriver ? "Driver" : "Route"))
-                                    : "Select Mode...",
+                                    : (value.isSearchingDriver ? "Driver" : "Salesman"))
+                                    : "Select type",
                                 style: TextStyle(
                                   color: Colors.black,
                                   fontWeight: FontWeight.bold,
@@ -255,9 +258,9 @@ class CashiersDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const PopupMenuItem<String>(
-                                  value: "Route",
+                                  value: "Salesman",
                                   child: Text(
-                                    "Route",
+                                    "Salesman",
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -279,7 +282,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                   SizedBox(width: 10),
                   // Second Dropdown - Staff Selection
                   Expanded(
                     child: Container(
@@ -355,11 +358,15 @@ class CashiersDetailsScreen extends StatelessWidget {
                                   if (value.hasSearched) {
                                     final from = value.isSearchingExecutive
                                         ? "Executive"
-                                        : (value.isSearchingDriver ? "Driver" : "Route");
+                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                    
+                                    if(from == "Salesman"){
+                                      value.getSalesmen(staff!.staffRouteId[0]);
+                                    }
 
                                     value.setLoadingState(true);
 
-                                    await value.getStaff(staff!.staffId, from);
+                                    await value.getStaff(staff!.staffId,from);
 
                                     if (value.staffList.isNotEmpty) {
 
@@ -385,7 +392,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                                               value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
                                               final from = value.isSearchingExecutive
                                                   ? "Executive"
-                                                  : (value.isSearchingDriver ? "Driver" : "Route");
+                                                  : (value.isSearchingDriver ? "Driver" : "Salesman");
 
                                               value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
                                               print("iddddddddddddd"+staffItem.staffId);
@@ -578,94 +585,6 @@ class CashiersDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-              sizedBoxHT25,
-              Consumer<HeadCashierMainProvider>(
-                builder: (context, value, child) {
-                  return !value.isSearchingExecutive &&
-                      (value.sectionASalesmanName.isNotEmpty || value.sectionBSalesmanName.isNotEmpty)
-                      ? Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      value.sectionASalesmanName.isNotEmpty
-                          ? GestureDetector(
-                        onTap: () {
-                          if (value.sectionBSalesmanName.isNotEmpty) {
-                            value.switchSalesmanSection();
-                          }
-                        },
-                        child: Container(
-                          width: width / 6.2,
-                          padding: const EdgeInsets.all(10),
-                          margin: const EdgeInsets.only(bottom: 5),
-                          decoration: BoxDecoration(
-                            color: value.selectedSalesmanSection == "Section A"
-                                ? const Color(0xff0051C2)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            value.sectionASalesmanName,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: value.selectedSalesmanSection == "Section A"
-                                  ? Colors.white
-                                  : Colors.black,
-                            ),
-                          ),
-                        ),
-                      )
-                          : const SizedBox(),
-                      const SizedBox(width: 10),
-                      value.sectionBSalesmanName.isNotEmpty
-                          ? GestureDetector(
-                        onTap: () {
-                          if (value.sectionASalesmanName.isNotEmpty) {
-                            value.switchSalesmanSection();
-                          }
-                        },
-                        child: Container(
-                          width: width / 6.2,
-                          padding: const EdgeInsets.all(10),
-                          margin: const EdgeInsets.only(bottom: 5),
-                          decoration: BoxDecoration(
-                            color: value.selectedSalesmanSection == "Section B"
-                                ? const Color(0xff0051C2)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            value.sectionBSalesmanName,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: value.selectedSalesmanSection == "Section B"
-                                  ? Colors.white
-                                  : Colors.black,
-                            ),
-                          ),
-                        ),
-                      )
-                          : const SizedBox(),
-                    ],
-                  )
-                      : const SizedBox.shrink();
-                },
               ),
              sizedBoxHT20,
               Consumer<HeadCashierMainProvider>(
@@ -937,7 +856,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                     },
                   ):Center(
                         child: Text(
-                        "Select Route or Executive",
+                        "Select type",
                         style: TextStyle(
                         fontSize: 15,
                         fontWeight: wt400,

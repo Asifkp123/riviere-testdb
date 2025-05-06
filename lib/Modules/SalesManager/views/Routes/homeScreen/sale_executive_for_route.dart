@@ -772,61 +772,65 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                 ],
                               )),
                           sizedBoxWT10,
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  print(widget.executive!.staffJobRole+"fffffff");
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
-                                                userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
-                                            ),
-                                      ));
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 7, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: blue8ED0,
-                                    borderRadius: BorderRadius.circular(22),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Image.asset("assets/icons/order.png",
-                                          scale: 2),
-                                      sizedBoxWT5,
-                                      const Text_Widget(
-                                        text: "Phone Orders",
-                                        fontSize: 13,
-                                        color: Colors.white,
+                          Consumer<SalesManagerMainProvider>(
+                              builder: (context,value,child) {
+                              return Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print(widget.executive!.staffJobRole+"fffffff");
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                                    userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
+                                                ),
+                                          ));
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 7, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: blue8ED0,
+                                        borderRadius: BorderRadius.circular(22),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const Positioned(
-                                top: -7,
-                                right: 0,
-                                child: CircleAvatar(
-                                  radius: 9,
-                                  backgroundColor: Colors.red,
-                                  child: Text(
-                                    "3",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w400,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Image.asset("assets/icons/order.png",
+                                              scale: 2),
+                                          sizedBoxWT5,
+                                          const Text_Widget(
+                                            text: "Phone Orders",
+                                            fontSize: 13,
+                                            color: Colors.white,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ],
+                                   Positioned(
+                                    top: -7,
+                                    right: 0,
+                                    child: CircleAvatar(
+                                      radius: 9,
+                                      backgroundColor: Colors.red,
+                                      child: Text(
+                                       value.phoneOrderCount.toString(),
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -890,7 +894,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                 shape: BoxShape.circle,
                                                 ),
                                                 child: Text(
-                                                '3',
+                                                  provider.phoneOrderCount.toString(),
                                                 style: TextStyle(color: Colors.white, fontSize: 8),
                                                 ),
                                                 ),

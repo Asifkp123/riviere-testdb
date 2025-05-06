@@ -1009,12 +1009,13 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                               print("Tapped  shiftlocation ");
                                                               print("dddddd+${activity.id}");
                                                               print("dddddd-----------+${activity.customerId}");
+    value100.updateShiftLocation(activity);
 
                                                               value100.isEditing = true;
-    var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
-    if (customers != null && value100.customerDetails != null) {
-      String? region = customers.first['REGION']; // Use first customer's region
-      String? cusID = customers.first['CUSTOMER_ID'];
+    // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
+    // if (customers != null && value100.customerDetails != null) {
+    //   String? region = customers.first['REGION']; // Use first customer's region
+    //   String? cusID = customers.first['CUSTOMER_ID'];
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -1022,14 +1023,13 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
             cusID: activity.customerId,
             docId: activity.id,
             isEditing: true,
-            region: region!,
+            region: activity.customerRegion!,
 
 
           );
         },
       );
-      value100.updateShiftLocation(activity);
-    }
+
                                                             },
                                                             child: Container(
                                                               alignment: Alignment.centerLeft,

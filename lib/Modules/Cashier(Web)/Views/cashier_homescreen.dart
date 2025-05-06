@@ -85,7 +85,7 @@ class CashierHomeScreen extends StatelessWidget {
     // "Sales By Offline Coupon",
     // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
+    "Bottle Loss",
     // "Company Adjustment",
     "Corporate Customers",
     // "Maintenance Charge",
@@ -244,6 +244,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                             item.staffsList.first,
                                                             item.staffsIdList.first,item.staffsPhoneList.first,item.creditLimit,routeNumbersList,item.region,item.regionId,item.queryCategory
                                                         );
+                                                        cashierPro.setSearchStaffDetails(item.staffsIdList.first,"ROUTE",item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
 
                                                         // callNextReplacement(
                                                         //   CashierHomeScreen(
@@ -658,24 +659,29 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
                             return InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (index == 0) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId);
-                                  callNext(TotalSalesAmountForCashier(totalAmount: cashierPro.cashierSalesReportAmountList[index], userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
+                                  await cashierPro.fetchTotalProductsFromTotalSales(docId,);
+                                  callNext(TotalSalesAmountForCashier(
+                                    userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
                                 } else if (index == 1) {
-                                  callNext(const TotalReceivedAmountForCashier(),context);
+                                  // callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'CASH');
                                   callNext(const SalesByCashForCashier(), context);
                                 } else if (index == 3) {
-                                  callNext(const SalesByCreditForCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'CARD');
+                                  callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 4) {
-                                  callNext(const SalesByOfflineCouponCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'LOST');
+                                  callNext(const BottleLossForCashier(), context);
                                 } else if (index == 5) {
-                                  callNext(const SalesByOnlineCouponCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'CREDIT');
+                                  callNext(const CorporateCustomersForCashier(), context);
                                 } else if (index == 6) {
                                   callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 7) {
-                                  callNext(const PenaltyForCashier(), context);
+                                  callNext(const BottleLossForCashier(), context);
                                 } else if (index == 8) {
                                   callNext(const CompanyAdjustmentForCashier(), context);
                                 } else if (index == 9) {
@@ -933,14 +939,31 @@ class CashierHomeScreen extends StatelessWidget {
                                             crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                             children: [
-                                              SizedBox(
-                                                width: width / 8,
-                                                child: Text_Widget(
-                                                  text:searchedModel.staffName,
-                                                  fontSize: width / 100,
-                                                  fontweight: wt500,
-                                                  color: black1111,
-                                                ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffType,
+                                                      fontSize: width / 110,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
+                                              ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffName,
+                                                      fontSize: width / 100,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
                                               ),
                                             ],
                                           ),
@@ -954,11 +977,15 @@ class CashierHomeScreen extends StatelessWidget {
                                                 fontweight: wt500,
                                                 color: grey5454,
                                               ),
-                                              Text_Widget(
-                                                text: "${searchedModel.creditLimit} AED",
-                                                fontSize: width / 100,
-                                                fontweight: wt500,
-                                                color: grey5454,
+                                              Consumer<CashierProvider>(
+                                                  builder: (context32,cashierPro,child) {
+                                                  return Text_Widget(
+                                                    text: "${cashierPro.searchStaffCreditLimit} AED",
+                                                    fontSize: width / 100,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  );
+                                                }
                                               ),
 
                                             ],

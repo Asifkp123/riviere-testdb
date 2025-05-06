@@ -1432,6 +1432,7 @@ notifyAgreementPdf(bool value){
        List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
+         paymentTypeListNew.add("CREDIT");
        }
        else{
          if(selectedPaymentTypes.length > 1){
@@ -1708,6 +1709,11 @@ notifyAgreementPdf(bool value){
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
+         'SEARCHABLE_FIELD': [
+           customerData.customerName.toLowerCase() ?? '',
+           customerData.customerPhone,
+           customerData.customerId,
+         ],
        });
 
        await db.collection("CUSTOMERS")
@@ -1836,9 +1842,15 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_ADMIN_TYPE": "SALESMAN",
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+       'SEARCHABLE_FIELD': [
+         customerData.customerName.toLowerCase() ?? '',
+         customerData.customerPhone,
+         customerData.customerId,
+       ],
        "TOTAL_PRICE": totalPrice,
        if (extraFields != null) ...extraFields,
      });
+
 
      await db.collection("CUSTOMERS").doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
      await db.collection("SERVICE_AGREEMENTS").doc("$prefix$key").set(agreementMap);

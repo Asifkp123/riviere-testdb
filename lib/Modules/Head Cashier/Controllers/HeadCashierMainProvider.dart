@@ -180,10 +180,21 @@ class HeadCashierMainProvider with ChangeNotifier {
   bool _loadingDetails = false;
   bool get loadingDetails => _loadingDetails;
   String? _selectedStaffId;
+  void clearDropdownData() {
+    _hasSearched = false;
+    _isSearchingDriver = false;
+    _isSearchingExecutive = false;
+    _staffList = [];
+    _selectedStaffName = null;
+    _selectedStaffId = null;
+    _errorMessage = '';
+    _loadingDetails = false;
+    notifyListeners();
+  }
 
   void setSearchMode(dynamic searchType, TextEditingController? controller) {
     if (searchType is String) {
-      // Handle string parameter for three options
+
       switch (searchType) {
         case "Executive":
           _isSearchingExecutive = true;
@@ -193,7 +204,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           _isSearchingExecutive = false;
           _isSearchingDriver = true;
           break;
-        case "Route":
+        case "Salesman":
           _isSearchingExecutive = false;
           _isSearchingDriver = false;
           break;
@@ -249,7 +260,6 @@ class HeadCashierMainProvider with ChangeNotifier {
         searchType = "Salesman";
       }
 
-
       // print("Fetching $searchType for cashier ID: $cashierId");
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
@@ -283,7 +293,6 @@ class HeadCashierMainProvider with ChangeNotifier {
           vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
         }
 
-
         StaffDetailsClass staff = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
           data['SECTION'] ?? '',
@@ -304,7 +313,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
           data['ACTIVE_CUSTOMER'] ?? '',
           "",
-          addedDate, vacationFrom,
+          addedDate,
+          vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
         );
@@ -324,11 +334,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   /// get salesMen........
 
-  Future<void> getSalesmen(String route, String routeId) async {
+  Future<void> getSalesmen(String routeId) async {
     try {
-      print("Querying with route: $route and routeId: $routeId");
-
-
+      _staffList.clear();
       sectionASalesmanName = '';
       sectionBSalesmanName = '';
       selectedSalesmanSection = "Section A";
@@ -336,39 +344,60 @@ class HeadCashierMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
-          .where('STAFF_ROUTE', arrayContains: route)
-          .where('SECTION', whereIn: ['Section A', 'Section B'])
+          .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .get();
+
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        List<dynamic> staffRouteIds = data['STAFF_ROUTE_ID'] ?? [];
-
-
-        if (!staffRouteIds.contains(routeId)) {
-          continue;
-        }
-
-        print("Document data: ${data['STAFF_NAME']} - ${data['SECTION']}");
-
-        String section = data['SECTION'] ?? '';
+        String section = (data['SECTION'] ?? '').toString().trim();
         String name = data['STAFF_NAME'] ?? '';
 
-        if (section == 'Section A' && sectionASalesmanName.isEmpty) {
-          sectionASalesmanName = name;
-          print("Set Section A: $name");
-        } else if (section == 'Section B' && sectionBSalesmanName.isEmpty) {
-          sectionBSalesmanName = name;
-          print("Set Section B: $name");
-        }
 
-        if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
-          break;
+        // Only add staff with valid sections
+        if (section.isNotEmpty) {
+          StaffDetailsClass staff = StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            section,
+            data['TRANSFER_TO_ROUTE_ID'] ?? '',
+            data['STAFF_JOB_ROLE'] ?? '',
+            data['STAFF_ID'] ?? '',
+            data['STAFF_REGION'] ?? '',
+            data['STAFF_REGION_ID'] ?? [],
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_EMIRATES_ID'] ?? '',
+            name,
+            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_PHONE_NUMBER'] ?? '',
+            data['STAFF_WHATSAPP_NUMBER'] ?? '',
+            data['STAFF_LATITUDE']?.toString() ?? '',
+            data['STAFF_LONGITUDE']?.toString() ?? '',
+            (data['STAFF_ROUTE'] ?? []).cast<String>(),
+            (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
+            data['ACTIVE_CUSTOMER'] ?? '',
+            "",
+            '',
+            '',
+            '',
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          );
+
+          _staffList.add(staff);
+
+          // Case-insensitive section comparison
+          if (section.toLowerCase() == 'section a'.toLowerCase() && sectionASalesmanName.isEmpty) {
+            sectionASalesmanName = name;
+            // print("Set Section A: $name");
+          } else if (section.toLowerCase() == 'section b'.toLowerCase() && sectionBSalesmanName.isEmpty) {
+            sectionBSalesmanName = name;
+            // print("Set Section B: $name");
+          }
         }
       }
 
       print("FINAL Section A: '$sectionASalesmanName'");
       print("FINAL Section B: '$sectionBSalesmanName'");
+
       notifyListeners();
     } catch (e) {
       print('Error fetching salesman names: $e');
@@ -416,6 +445,32 @@ class HeadCashierMainProvider with ChangeNotifier {
   Future<void> getCashierSettlementData(String staffId,String cashierId, String from) async {
     try {
       _loadingDetails = true;
+      salesByCash = 0.0;
+      salesByCashCount = 0;
+      salesByCard = 0.0;
+      salesByCardCount = 0;
+      salesByCredit = 0.0;
+      salesByCreditCount = 0;
+      salesByOfflineCoupon = 0.0;
+      salesByOfflineCouponCount = 0;
+      salesByOnlineCoupon = 0.0;
+      salesByOnlineCouponCount = 0;
+      totalSaleAmount = 0.0;
+      penalty = 0.0;
+      penaltyCount = 0;
+      companyAdjustment = 0.0;
+      companyAdjustmentCount = 0;
+      corporateCustomerAmount = 0.0;
+      corporateCustomerCount = 0;
+      maintenanceChargeAmount = 0.0;
+      maintenanceChargeCount = 0;
+      couponBookSaleAmount = 0.0;
+      couponBookSaleCount = 0;
+      cashReceived = 0.0;
+      pendingAmount = 0.0;
+      cashier = "";
+      cashierPhone = "";
+      date = "";
       notifyListeners();
 
       String searchType = from == "Executive" ? "Sales Executive" :

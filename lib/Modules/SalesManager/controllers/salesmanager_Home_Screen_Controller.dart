@@ -1124,9 +1124,9 @@ final aggregateQueryEnquiry =    await db
   Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
       String route, {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
-    if (isFirstLoad) {
-      serviceAgreementsCount = 0;
-    }
+    // if (isFirstLoad) {
+    //   serviceAgreementsCount = 0;
+    // }
 
     DateTime startOfDay = DateTime(
         selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
@@ -1221,18 +1221,20 @@ final aggregateQueryEnquiry =    await db
           email: map["EMAIL_ID"] ?? '',
         ));
       }
-      if (isFirstLoad) {
-        serviceAgreementsCount = serviceAgreementsBySalesMan.length;
-        isFirstLoad = false;
-      }
+      // if (isFirstLoad) {
+      //   serviceAgreementsCount = serviceAgreementsBySalesMan.length;
+      //   isFirstLoad = false;
+      // }
+      serviceAgreementsCount = serviceAgreementsBySalesMan.length;
       notifyListeners();
     } else {
       serviceAgreementsBySalesMan.clear();
 
-      if (isFirstLoad) {
-        serviceAgreementsCount = 0;
-        isFirstLoad = false;
-      }
+      // if (isFirstLoad) {
+      //   serviceAgreementsCount = 0;
+      //   isFirstLoad = false;
+      // }
+      serviceAgreementsCount = 0;
       notifyListeners();
     }
   }
