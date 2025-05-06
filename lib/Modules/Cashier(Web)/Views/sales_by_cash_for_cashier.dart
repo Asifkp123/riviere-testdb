@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
@@ -24,6 +26,13 @@ class SalesByCashForCashier extends StatelessWidget {
       {"Product": "Coupon Book AED 375", "Count": "2", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "750 AED"},
       {"Product": "Coupon Book AED 320", "Count": "2", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "640 AED"},
       {"Product": "Coupon Book AED 160", "Count": "4", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "640 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
       {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "", "Total Amount": "325 AED"},
       {"Product": "Total", "Count": "320", "4 AED": "200 AED", "5 AED": "250 AED", "6.5 AED": "650 AED", "Total Amount": "4215 AED"},
 
@@ -220,12 +229,16 @@ class SalesByCashForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildSummaryColumn('20', 'Count'),
-              _buildSummaryColumn('170 AED', 'Payments'),
-            ],
+          Consumer<CashierProvider>(
+            builder: (context21,cashierPro,child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${cashierPro.totalSalesByCashAmountCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCashAmount)} AED', 'Payments'),
+                ],
+              );
+            }
           ),
         ],
       ),

@@ -660,12 +660,13 @@ class CashierHomeScreen extends StatelessWidget {
                             return InkWell(
                               onTap: () {
                                 if (index == 0) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId);
+                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"TOTAL_SALES");
                                   callNext(TotalSalesAmountForCashier(totalAmount: cashierPro.cashierSalesReportAmountList[index],
                                     userName: searchedModel.staffName, userType: searchedModel.searchType, routeNumber: searchedModel.routeNumber.first,), context);
                                 } else if (index == 1) {
                                   callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
+                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CASH");
                                   callNext(const SalesByCashForCashier(), context);
                                 } else if (index == 3) {
                                   callNext(const SalesByCreditForCashier(), context);

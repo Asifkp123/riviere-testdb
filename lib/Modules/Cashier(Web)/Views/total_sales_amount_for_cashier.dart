@@ -263,32 +263,56 @@ class TotalSalesAmountForCashier extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(row['name'] ?? '', style: const TextStyle(fontSize: 14)),
+    final isTotal = row["name"] == "Total";
+    return Container(
+      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(row['name'] ?? '', style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:isTotal ?wt600: wt500,
+                    color:  Colors.black,
+                  ),
+                )),
+              ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text('${row['count']}', style: const TextStyle(fontSize: 14)),
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.center,
+                child: Text('${row['count']}',  style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:isTotal ?wt600: wt500,
+                    color:  Colors.black,
+                  ),),
+              ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED', style: const TextStyle(fontSize: 14)),
             ),
-          ),
-        ],
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.center,
+                child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',
+                    textAlign: TextAlign.right,
+                  style:GoogleFonts.poppins(
+                    textStyle:  TextStyle(
+                      fontSize: 14,
+                      fontWeight:isTotal ?wt600: wt500,
+                      color:  Colors.black,
+                    ),),
+              ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
