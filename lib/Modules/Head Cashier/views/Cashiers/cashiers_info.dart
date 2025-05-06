@@ -226,7 +226,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                                     ? (value.isSearchingExecutive
                                     ? "Executive"
                                     : (value.isSearchingDriver ? "Driver" : "Salesman"))
-                                    : "Select Mode...",
+                                    : "Select type",
                                 style: TextStyle(
                                   color: Colors.black,
                                   fontWeight: FontWeight.bold,
@@ -856,7 +856,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                     },
                   ):Center(
                         child: Text(
-                        "Select Route or Executive",
+                        "Select type",
                         style: TextStyle(
                         fontSize: 15,
                         fontWeight: wt400,
