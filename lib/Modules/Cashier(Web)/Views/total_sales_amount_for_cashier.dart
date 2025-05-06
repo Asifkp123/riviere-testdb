@@ -11,8 +11,8 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class TotalSalesAmountForCashier extends StatelessWidget {
   double totalAmount;
-  String userName,userType;
-   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType});
+  String userName,userType,routeNumber;
+   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType,required this.routeNumber});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -111,7 +111,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: 'Route 115', fontSize: 14,fontweight: wt600,color: black1111,)
+              Text_Widget(text: routeNumber, fontSize: 14,fontweight: wt600,color: black1111,)
             ],
           ),
           sizedBoxHT10,

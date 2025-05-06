@@ -661,7 +661,8 @@ class CashierHomeScreen extends StatelessWidget {
                               onTap: () {
                                 if (index == 0) {
                                   cashierPro.fetchTotalProductsFromTotalSales(docId);
-                                  callNext(TotalSalesAmountForCashier(totalAmount: cashierPro.cashierSalesReportAmountList[index], userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
+                                  callNext(TotalSalesAmountForCashier(totalAmount: cashierPro.cashierSalesReportAmountList[index],
+                                    userName: searchedModel.staffName, userType: searchedModel.searchType, routeNumber: searchedModel.routeNumber.first,), context);
                                 } else if (index == 1) {
                                   callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {

@@ -422,8 +422,10 @@ class CashierProvider with ChangeNotifier {
   }
 
   String selectedCashierDate = '';
+  DateTime selectedCashierDateTime=DateTime.now();
   void selectCashierDate(DateTime date) {
     selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
+    selectedCashierDateTime=date;
     notifyListeners();
   }
 
@@ -1193,11 +1195,15 @@ bool isLoadingDailySettlement=false;
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
     double totalFacility = 0.0;
-    final billsSnapshot = await db.collection('BILLS').where("ADDED_BY_ID",isEqualTo: staffId).get();
+
+    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    final billsSnapshot = await db.collection('BILLS')
+        .where("ADDED_BY_ID",isEqualTo: staffId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-
-      // --- PRODUCTS ---
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
