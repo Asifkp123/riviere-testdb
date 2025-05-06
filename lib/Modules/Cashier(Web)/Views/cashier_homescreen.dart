@@ -665,7 +665,8 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(TotalSalesAmountForCashier(
                                     userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
                                 } else if (index == 1) {
-                                  // callNext(const TotalReceivedAmountForCashier(),context);
+                                  await cashierPro.fetchCustomersByCashReceived(docId);
+                                  callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
                                   await cashierPro.fetchCustomersByPaymentType(docId,'CASH');
                                   callNext(const SalesByCashForCashier(), context);
