@@ -304,9 +304,9 @@ class SalesByCardForCashier extends StatelessWidget {
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
                 return ListView.separated(
-                  itemCount: cashierPro.totalSalesProductsHistory.length,
+                  itemCount: cashierPro.customersByPaymentTypeList.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.totalSalesProductsHistory[index]),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
                 );
               }
           ),
@@ -316,25 +316,22 @@ class SalesByCardForCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['Product', 'Count', 'Total Amount'];
+    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Product';
+          final isProductColumn = header == 'Customer Name';
           return Expanded(
-            flex: isProductColumn ? 2 : 1,
+            flex:1,
             child: Align(
               alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
-              child: Padding(
-                padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
-                child: Text(
-                  header,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
-                  ),
+              child: Text(
+                header,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
                 ),
               ),
             ),
@@ -344,57 +341,94 @@ class SalesByCardForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentRow(Map<String, dynamic> row) {
-    final isTotal = row["name"] == "Total";
-    return Container(
-      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(row['name'] ?? '', style:GoogleFonts.poppins(
-                  textStyle:  TextStyle(
-                    fontSize: 14,
-                    fontWeight:isTotal ?wt600: wt500,
-                    color:  Colors.black,
-                  ),
-                )),
+  Widget _buildPaymentRow(Map<String, dynamic> row,int index) {
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              '${index + 1}',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: Align(
-                alignment: Alignment.center,
-                child: Text('${row['count']}',  style:GoogleFonts.poppins(
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(row['customer name'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['customer phone'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['customer id'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(outputTimeFormat.format(row['time']),
+                textAlign: TextAlign.right,
+                style:GoogleFonts.poppins(
                   textStyle:  TextStyle(
                     fontSize: 14,
-                    fontWeight:isTotal ?wt600: wt500,
+                    fontWeight:wt500,
                     color:  Colors.black,
                   ),),
-                ),
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: Align(
-                alignment: Alignment.center,
-                child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',
-                  textAlign: TextAlign.right,
-                  style:GoogleFonts.poppins(
-                    textStyle:  TextStyle(
-                      fontSize: 14,
-                      fontWeight:isTotal ?wt600: wt500,
-                      color:  Colors.black,
-                    ),),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
