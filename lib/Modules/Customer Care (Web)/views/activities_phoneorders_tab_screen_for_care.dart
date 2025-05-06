@@ -12,6 +12,7 @@ import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../Controllers/activityLogsProvider.dart';
 import '../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../modalClass/modals.dart';
 import 'PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
@@ -646,8 +647,8 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                     children: [
                       Flexible(
                         fit: FlexFit.tight,
-                        child: Consumer<CustomerCareWebMainProvider>(
-                          builder: (context, val, child) {
+                        child: Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+                          builder: (context, val,value12, child) {
                             return SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Column(
@@ -1049,25 +1050,43 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.phoneOrderDeliveryDate, width, height),
                                                   TableCell(
                                                     child: InkWell(
+                                                      // onTap: () async {
+                                                      //   print("pressed edit button");
+                                                      //   var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                      //   if (customers != null && val.customerDetails != null) {
+                                                      //     String? region = customers.first['REGION'];
+                                                      //     String? cusID = customers.first['CUSTOMER_ID'];
+                                                      //     callNext(
+                                                      //       PhoneOrderPage_CustomerCareWeb(
+                                                      //         region: region!,
+                                                      //         cusID: cusID!,
+                                                      //         docID: activity.id,
+                                                      //         isEdit: true,
+                                                      //       ),
+                                                      //       context,
+                                                      //     );
+                                                      //     print(activity.id + "editing id");
+                                                      //   }
+                                                      //   val.updateActivityPhoneOrder(activity);
+                                                      // },
                                                       onTap: () async {
-                                                        print("pressed edit button");
+                                                        val.updatePhoneOrder(activity);
+                                                        value12.selectedCustomerRegion = activity.customerRegion;
+                                                        value12.selectedCustomerID = activity.customerId;
                                                         var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                        if (customers != null && val.customerDetails != null) {
-                                                          String? region = customers.first['REGION'];
-                                                          String? cusID = customers.first['CUSTOMER_ID'];
-                                                          callNext(
-                                                            PhoneOrderPage_CustomerCareWeb(
-                                                              region: region!,
-                                                              cusID: cusID!,
-                                                              docID: activity.id,
-                                                              isEdit: true,
-                                                            ),
-                                                            context,
-                                                          );
-                                                          print(activity.id + "editing id");
-                                                        }
-                                                        val.updateActivityPhoneOrder(activity);
+                                                        callNext(
+                                                          PhoneOrderPage_CustomerCareWeb(region: activity
+                                                                .customerRegion,
+                                                            cusID: activity
+                                                                .customerId,
+                                                            docID:
+                                                            activity.id,
+                                                            isEdit: true,
+                                                          ),
+                                                          context,
+                                                        );
                                                       },
+
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
                                                         height: height / 15,
