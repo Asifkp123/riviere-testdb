@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
@@ -1047,7 +1048,11 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.time, width, height),
                                                   tableCellText(activity.customerMessage, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
-                                                  tableCellText(activity.phoneOrderDeliveryDate, width, height),
+                                                  // tableCellText(activity.phoneOrderDeliveryDate, width, height),
+                                                  tableCellText(  DateFormat('dd-MM-yyyy')
+                                                  .format(
+                                              DateTime.parse(activity
+                                                  .phoneOrderDeliveryDate)), width, height),
                                                   TableCell(
                                                     child: InkWell(
                                                       // onTap: () async {
