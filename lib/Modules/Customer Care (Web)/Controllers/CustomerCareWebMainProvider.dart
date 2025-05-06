@@ -8718,11 +8718,24 @@ print("pro.selectedCustomerID");
     roomNumberShiftCustomerController.text = item.shiftedRoomNo;
     bottlesCarriedShiftCustomerController.text = item.dsrShift;
     bottlesNeededShiftCustomerController.text = item.requiredBottles.toString();
-    _shiftingDate = item.shiftedDate is Timestamp
-        ? (item.shiftedDate as Timestamp).toDate()
-        : (item.shiftedDate is String
-        ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
-        : null);
+    // _shiftingDate = item.shiftedDate is Timestamp
+    //     ? (item.shiftedDate as Timestamp).toDate()
+    //     : (item.shiftedDate is String
+    //     ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
+    //     : null);
+    // Handle shiftedDate safely
+    if (item.shiftedDate is Timestamp) {
+      _shiftingDate = (item.shiftedDate as Timestamp).toDate();
+    } else if (item.shiftedDate is String && item.shiftedDate.isNotEmpty) {
+      try {
+        _shiftingDate = DateFormat('dd-MM-yyyy').parse(item.shiftedDate);
+      } catch (e) {
+        print('Error parsing shiftedDate: ${item.shiftedDate}, Error: $e');
+        _shiftingDate = null; // Fallback to null or a default date
+      }
+    } else {
+      _shiftingDate = null; // Fallback for null or invalid cases
+    }
     messageController.text = item.customerMessage ?? "";
     // _radioVal=item.paymentType;
     if (item.paymentType is String) {

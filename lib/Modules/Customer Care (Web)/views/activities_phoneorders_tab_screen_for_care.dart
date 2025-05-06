@@ -944,17 +944,17 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Call",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text(
+                                        //     "Call",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color: Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize: width / 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
                                       ],
                                     ),
                                   ),
@@ -1049,10 +1049,24 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.customerMessage, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
                                                   // tableCellText(activity.phoneOrderDeliveryDate, width, height),
-                                                  tableCellText(  DateFormat('dd-MM-yyyy')
-                                                  .format(
-                                              DateTime.parse(activity
-                                                  .phoneOrderDeliveryDate)), width, height),
+
+
+                                                  tableCellText(
+                                                        () {
+                                                      if (activity.phoneOrderDeliveryDate == null || activity.phoneOrderDeliveryDate.isEmpty) {
+                                                        return "N/A"; // Fallback for null or empty
+                                                      }
+                                                      try {
+                                                        final parsedDate = DateTime.parse(activity.phoneOrderDeliveryDate);
+                                                        return DateFormat('dd-MM-yyyy').format(parsedDate);
+                                                      } catch (e) {
+                                                        print('Error parsing date: ${activity.phoneOrderDeliveryDate}, Error: $e');
+                                                        return "Invalid Date"; // Fallback for invalid format
+                                                      }
+                                                    }(),
+                                                    width,
+                                                    height,
+                                                  ),
                                                   TableCell(
                                                     child: InkWell(
                                                       // onTap: () async {
@@ -1135,27 +1149,27 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.blueAccent,
-                                                          borderRadius: BorderRadius.circular(8),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: "Call",
-                                                            fontSize: width / 135,
-                                                            color: Colors.white,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // TableCell(
+                                                  //   child: Container(
+                                                  //     alignment: Alignment.centerLeft,
+                                                  //     height: height / 15,
+                                                  //     child: Container(
+                                                  //       width: width / 18,
+                                                  //       height: height / 26,
+                                                  //       decoration: BoxDecoration(
+                                                  //         color: Colors.blueAccent,
+                                                  //         borderRadius: BorderRadius.circular(8),
+                                                  //       ),
+                                                  //       child: Center(
+                                                  //         child: Text_Widget(
+                                                  //           text: "Call",
+                                                  //           fontSize: width / 135,
+                                                  //           color: Colors.white,
+                                                  //         ),
+                                                  //       ),
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                 ],
                                               );
                                             }),

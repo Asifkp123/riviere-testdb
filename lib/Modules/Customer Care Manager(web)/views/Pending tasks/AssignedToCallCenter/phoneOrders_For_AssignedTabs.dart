@@ -1038,17 +1038,6 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Call",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
                                       ],
                                     ),
                                   ),
@@ -1496,73 +1485,60 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  Consumer2<
-                                                      CustomerCareWebMainProvider,
-                                                      ActivityLogsProvider>(
-                                                    builder: (context, value2,
-                                                        value3, child) {
-                                                      return TableCell(
-                                                        child: InkWell(
+                                                  TableCell(
+                                                    child: activity.phoneOrderDeliveryStatus == "DELIVERED"
+                                                        ? Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Text(
+                                                        "Delivered",
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 135,
+                                                        ),
+                                                      ),
+                                                    )
+                                                        : Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
+                                                      builder: (context, value2, value3, child) {
+                                                        return InkWell(
                                                           onTap: () async {
-                                                            value2
-                                                                .updatePhoneOrder(
-                                                                    activity);
-                                                            value3.selectedCustomerRegion =
-                                                                activity
-                                                                    .customerRegion;
-                                                            value3.selectedCustomerID =
-                                                                activity
-                                                                    .customerId;
-                                                            var customers = await value2
-                                                                .fetchCustomerDetails(
-                                                                    activity
-                                                                        .customerMainPhoneNumber);
+                                                            value2.updatePhoneOrder(activity);
+                                                            value3.selectedCustomerRegion = activity.customerRegion;
+                                                            value3.selectedCustomerID = activity.customerId;
+                                                            var customers = await value2.fetchCustomerDetails(activity.customerMainPhoneNumber);
                                                             callNext(
                                                               PhoneOrderPage_CustomerCareWeb(
-                                                                region: activity
-                                                                    .customerRegion,
-                                                                cusID: activity
-                                                                    .customerId,
-                                                                docID:
-                                                                    activity.id,
+                                                                region: activity.customerRegion,
+                                                                cusID: activity.customerId,
+                                                                docID: activity.id,
                                                                 isEdit: true,
                                                               ),
                                                               context,
                                                             );
                                                           },
                                                           child: Container(
-                                                            alignment: Alignment
-                                                                .centerLeft,
+                                                            alignment: Alignment.centerLeft,
                                                             height: height / 15,
                                                             child: Container(
                                                               width: width / 18,
-                                                              height:
-                                                                  height / 26,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: Colors
-                                                                    .blueAccent,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            8),
+                                                              height: height / 26,
+                                                              decoration: BoxDecoration(
+                                                                color: Colors.blueAccent,
+                                                                borderRadius: BorderRadius.circular(8),
                                                               ),
                                                               child: Center(
-                                                                child:
-                                                                    Text_Widget(
+                                                                child: Text_Widget(
                                                                   text: "Edit",
-                                                                  fontSize:
-                                                                      width /
-                                                                          135,
-                                                                  color: Colors
-                                                                      .white,
+                                                                  fontSize: width / 135,
+                                                                  color: Colors.white,
                                                                 ),
                                                               ),
                                                             ),
                                                           ),
-                                                        ),
-                                                      );
-                                                    },
+                                                        );
+                                                      },
+                                                    ),
                                                   ),
                                                   TableCell(
                                                     child: Container(
@@ -1602,33 +1578,6 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                                             color: Colors.black,
                                                             fontweight:
                                                                 FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment:
-                                                          Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color:
-                                                              Colors.blueAccent,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(8),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: "Call",
-                                                            fontSize:
-                                                                width / 135,
-                                                            color: Colors.white,
                                                           ),
                                                         ),
                                                       ),
