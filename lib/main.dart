@@ -453,8 +453,8 @@ class MyApp extends StatelessWidget {
             // home: LoopScreen(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
-            
-             home: SplashScreenForHeadCashier(),
+            home: SplashScreenForHeadCashier(),
+            // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
           );
         });
