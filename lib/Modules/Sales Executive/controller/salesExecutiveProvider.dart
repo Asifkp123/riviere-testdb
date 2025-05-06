@@ -2013,6 +2013,7 @@ if(fromWhere == "NEW"){
     List<String> paymentTypeListNew = [];
     if(customerData.classification=="Corporate Customer"){
       salesMap["CREDIT"] = calculateOrderTotal();
+      paymentTypeListNew.add("CREDIT");
     }
     else{
       if(salesPaymentType.length > 1){

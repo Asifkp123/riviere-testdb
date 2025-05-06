@@ -249,6 +249,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
                 child: Text(
                   header,
+                  textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
                   ),
