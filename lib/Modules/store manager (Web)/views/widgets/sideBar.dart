@@ -203,13 +203,7 @@ class ProfileDialog extends StatelessWidget {
           const SizedBox(height: 8),
 
           // Location text
-          Text(
-            location,
-            style: const TextStyle(
-              fontSize: 18,
-              color: Colors.black54,
-            ),
-          ),
+
 
           const SizedBox(height: 24),
 

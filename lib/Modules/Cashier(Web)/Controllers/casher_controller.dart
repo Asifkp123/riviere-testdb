@@ -182,6 +182,7 @@ class CashierProvider with ChangeNotifier {
 
   TextEditingController searchRouteOrSeCt = TextEditingController();
   List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
+  List<SearchRouteAndSEModel> fillterSalesExecutiveAndRouteList = [];
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
     notifyListeners();
@@ -241,6 +242,13 @@ class CashierProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  searchSalesAlradyFetchedExecutiveOrRouteNumber(String query) async {
+
+
+    // fillterSalesExecutiveAndRouteList.contains(element)
+    notifyListeners();
+      }
+
 
   void setupTextFieldListener() {
     searchRouteOrSeCt.addListener(() {
