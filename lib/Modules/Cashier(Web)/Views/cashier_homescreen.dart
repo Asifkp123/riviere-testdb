@@ -85,7 +85,7 @@ class CashierHomeScreen extends StatelessWidget {
     // "Sales By Offline Coupon",
     // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
+    "Bottle Loss",
     // "Company Adjustment",
     "Corporate Customers",
     // "Maintenance Charge",
@@ -659,27 +659,29 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
                             return InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (index == 0) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"TOTAL_SALES");
+                                  await cashierPro.fetchTotalProductsFromTotalSales(docId,);
                                   callNext(TotalSalesAmountForCashier(
                                     userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
                                 } else if (index == 1) {
-                                  callNext(const TotalReceivedAmountForCashier(),context);
+                                  // callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CASH");
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'CASH');
                                   callNext(const SalesByCashForCashier(), context);
                                 } else if (index == 3) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CARD");
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'CARD');
                                   callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 4) {
-                                  callNext(const SalesByOfflineCouponCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'LOST');
+                                  callNext(const BottleLossForCashier(), context);
                                 } else if (index == 5) {
-                                  callNext(const SalesByOnlineCouponCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(docId,'CREDIT');
+                                  callNext(const CorporateCustomersForCashier(), context);
                                 } else if (index == 6) {
                                   callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 7) {
-                                  callNext(const PenaltyForCashier(), context);
+                                  callNext(const BottleLossForCashier(), context);
                                 } else if (index == 8) {
                                   callNext(const CompanyAdjustmentForCashier(), context);
                                 } else if (index == 9) {
