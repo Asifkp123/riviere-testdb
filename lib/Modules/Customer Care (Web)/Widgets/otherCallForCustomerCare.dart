@@ -106,7 +106,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                         fontweight: wt400,
                         color: black1111,
                       ),
-                      Icon(
+                      const Icon(
                         Icons.add_photo_alternate_outlined,
                         color: blue3F9D,
                         size: 17,
@@ -190,33 +190,40 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       ? const CircularProgressIndicator()
                       : GestureDetector(
                     onTap: () async {
-    if(value19.jobRollValidation()){
-
+    if (value19.jobRollValidation()) {
+    if (value19.messageController.text.isNotEmpty) {
     final result = await value19.addOtherCallToFirestore(
-                              customerId: cusId,
-                              remark: value19.remarkForCallOtherCT.text,
-                              customerMessage: value19.customerMessageForCallOtherCT.text,
-      context: context
-                            );
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(result.message),
-                          backgroundColor: result.success ? Colors.green : Colors.red,
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
+    customerId: cusId,
+    remark: value19.remarkForCallOtherCT.text,
+    customerMessage: value19.messageController.text,
+    context: context,
+    );
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+    content: Text(result.message),
+    backgroundColor: result.success ? Colors.green : Colors.red,
+    duration: const Duration(seconds: 2),
+    ),
+    );
 
-                      if (result.success) {
-                        value19.clearCallOtherFormData();
-                      }
-                    }
-    else{
-
+    if (result.success) {
+    value19.clearCallOtherFormData();
+    }
+    } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+    content: Text("Please enter a customer message."),
+    backgroundColor: Colors.red,
+    duration: Duration(seconds: 2),
+    ),
+    );
+    }
+    } else {
     ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
     content: Text("Please select a job role."),
-    backgroundColor:  Colors.red,
+    backgroundColor: Colors.red,
     duration: Duration(seconds: 2),
     ),
     );

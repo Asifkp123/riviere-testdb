@@ -107,7 +107,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
   String selectedComplaint = "";
-  int activityLogsPageSize=10;
+  int activityLogsPageSize=1;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>>activityLogsPages=[];
   int activityLogsCurrentPageIndex=-1;
