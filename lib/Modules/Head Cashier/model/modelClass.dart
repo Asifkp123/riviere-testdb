@@ -85,7 +85,7 @@ class CashierSettlementClass {
     this.staffPhone,
   });
 
-  // Factory constructor to create instance from Firebase data
+
   factory CashierSettlementClass.fromMap(Map<String, dynamic> data) {
     return CashierSettlementClass(
       addedDate: data['ADDED_DATE'] is Timestamp
@@ -135,7 +135,7 @@ class CashierSettlementClass {
     );
   }
 
-  // Convert instance to Map for Firebase
+
   Map<String, dynamic> toMap() {
     return {
       'ADDED_DATE': addedDate,
