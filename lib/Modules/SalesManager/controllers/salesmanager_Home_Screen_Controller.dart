@@ -1124,9 +1124,6 @@ final aggregateQueryEnquiry =    await db
   Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
       String route, {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
-    // if (isFirstLoad) {
-    //   serviceAgreementsCount = 0;
-    // }
 
     DateTime startOfDay = DateTime(
         selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
@@ -1137,19 +1134,6 @@ final aggregateQueryEnquiry =    await db
     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
     QuerySnapshot billQuerySnapshot;
-
-
-    if (staffId != null) {
-      billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
-          .where("ADDED_ADMIN_TYPE", isEqualTo: "SALESMAN")
-          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .where('ADDED_BY_ID', isEqualTo: staffId)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
-    } else {
-
       billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
@@ -1158,7 +1142,7 @@ final aggregateQueryEnquiry =    await db
           .where('ROUTE_NUMBER', isEqualTo: route)
           .orderBy('ADDED_DATE', descending: true)
           .get();
-    }
+
 
     if (billQuerySnapshot.docs.isNotEmpty) {
       serviceAgreementsBySalesMan.clear();
@@ -1221,19 +1205,10 @@ final aggregateQueryEnquiry =    await db
           email: map["EMAIL_ID"] ?? '',
         ));
       }
-      // if (isFirstLoad) {
-      //   serviceAgreementsCount = serviceAgreementsBySalesMan.length;
-      //   isFirstLoad = false;
-      // }
       serviceAgreementsCount = serviceAgreementsBySalesMan.length;
       notifyListeners();
     } else {
       serviceAgreementsBySalesMan.clear();
-
-      // if (isFirstLoad) {
-      //   serviceAgreementsCount = 0;
-      //   isFirstLoad = false;
-      // }
       serviceAgreementsCount = 0;
       notifyListeners();
     }

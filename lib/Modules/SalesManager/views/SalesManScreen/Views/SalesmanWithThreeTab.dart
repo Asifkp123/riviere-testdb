@@ -636,9 +636,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                   await managerProviderServive.fetchServiceAgreementsForSalesMan(
                       DateTime.now(),
-                      "",
+                    widget.staffRoutes,
                       agreementType: "NEW",
-                    staffId: widget.staffId,
                   );
                   callNext(ServiceAgreementScreenForSalesManager(route:"routeNumber",
                     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,), context);
@@ -663,7 +662,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             return Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
                                     value.serviceAgreementsCount.toString(),

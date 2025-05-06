@@ -250,6 +250,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         searchType = "Salesman";
       }
 
+
       // print("Fetching $searchType for cashier ID: $cashierId");
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
@@ -282,6 +283,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
           vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
         }
+
 
         StaffDetailsClass staff = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
