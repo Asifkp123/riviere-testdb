@@ -11,8 +11,8 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class TotalSalesAmountForCashier extends StatelessWidget {
   double totalAmount;
-  String userName,userType;
-   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType});
+  String userName,userType,routeNumber;
+   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType,required this.routeNumber});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -111,13 +111,13 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: 'Route 115', fontSize: 14,fontweight: wt600,color: black1111,)
+              Text_Widget(text: routeNumber, fontSize: 14,fontweight: wt600,color: black1111,)
             ],
           ),
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard('Salesman ', 'Sanil Abid', Colors.black),
+          _buildSalesmanCard(userType!="ROUTE"?"Sales Executive":'Salesman ', userName, Colors.black),
           sizedBoxHT10,
         ],
       ),
@@ -249,6 +249,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
                 child: Text(
                   header,
+                  textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
                   ),
