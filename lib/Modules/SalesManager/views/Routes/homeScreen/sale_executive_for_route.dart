@@ -1737,12 +1737,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                   title: 'Change to',
                   textColor: black1111,
                 ),
-                const CustomDropDownButton(
-                  items: ['Section A', 'Section B'],
-                  label: 'Section A',
-                  title: 'Building Section',
-                  textColor: black1111,
-                ),
+
                 sizedBoxHT10,
                 Row(
                   children: [

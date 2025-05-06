@@ -21,6 +21,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Constants/progressBarWithLabel_screen.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
@@ -106,6 +109,15 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
       contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+    }
+    void showChangeRouteDialog(BuildContext context) {
+      showDialog(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return _buildOptimizedRouteChangeDialog(
+              dialogContext, widget.staffId,widget.staffRoutes);
+        },
+      );
     }
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -231,17 +243,45 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.end,
                                               children: [
-                                                // InkWell(
-                                                //   onTap: () {
-                                                //     callNext(
-                                                //         EditSalesManForRoute(),
-                                                //         context);
-                                                //   },
-                                                //   child: Image.asset(
-                                                //     "assets/images/edits.png",
-                                                //     scale: 4,
-                                                //   ),
-                                                // ),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    showChangeRouteDialog(
+                                                        context);
+                                                  },
+                                                  child: Container(
+                                                    width: 97,
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      color: blueDBF3,
+                                                      borderRadius:
+                                                      BorderRadius.circular(
+                                                          30),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .center,
+                                                      children: [
+                                                        const Icon(
+                                                          Icons
+                                                              .change_circle_outlined,
+                                                          color: blue3F9D,
+                                                          size: 18,
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        Text_Widget(
+                                                          text: 'Change',
+                                                          fontSize: 14,
+                                                          fontweight: wt500,
+                                                          color: blue3F9D,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
                                                 sizedBoxHT10,
                                                 Row(
                                                   crossAxisAlignment:
@@ -636,9 +676,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                   await managerProviderServive.fetchServiceAgreementsForSalesMan(
                       DateTime.now(),
-                      "",
+                    widget.staffRoutes,
                       agreementType: "NEW",
-                    staffId: widget.staffId,
                   );
                   callNext(ServiceAgreementScreenForSalesManager(route:"routeNumber",
                     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,), context);
@@ -663,7 +702,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             return Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
                                     value.serviceAgreementsCount.toString(),
@@ -934,6 +973,82 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       return const Center(child: Text('Error loading data'));
     }
   }
+}
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {
+  return AlertDialog(
+    backgroundColor: whiteF4F4,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+    ),
+    content: Container(
+      width: 400,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Consumer<SalesManagerMainProvider>(
+          builder: (context, value, child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomDropDownButton(
+                  items: value.routeNumberChange,
+                  initialValue: value.changeroutes,
+                  onChanged: (selected) {
+                    if (selected != null) {
+                      value.setChangeRoutes(selected);
+
+                    }
+                  },
+                  label: 'Select Route',
+                  title: 'Change to',
+                  textColor: black1111,
+                ),
+
+                sizedBoxHT10,
+                const CustomDropDownButton(
+                  items: ['Section A', 'Section B'],
+                  label: 'Section A',
+                  title: 'Building Section',
+                  textColor: black1111,
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Confirm',
+                        onPressed: () async {
+                          showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
+                          await value.updateStaffRoute(staffId: id);
+                          back(context);
+                          back(context);
+
+                          value.getExecutivesForRoute(route);
+                          value.salesMenForRouteSelect(route);
+                          value.driverForRouteSelect(route);
+
+                          back(context);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              backgroundColor:Colors.green,content: Text('Route updated')));
+                        },
+
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            );
+          }
+      ),
+    ),
+  );
 }
 Widget _buildIconColumn({required Widget iconWidget, required String label}) {
   return Column(

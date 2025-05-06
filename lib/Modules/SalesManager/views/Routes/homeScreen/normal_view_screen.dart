@@ -24,7 +24,6 @@ Widget normalViewScreen(BuildContext context, String addedById,
         String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
-
         return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion);
       },
     ),

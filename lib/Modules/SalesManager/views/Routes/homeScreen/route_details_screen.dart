@@ -265,6 +265,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         routeNumber,
                         agreementType: "NEW"
                     );
+
                     print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
                       userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
