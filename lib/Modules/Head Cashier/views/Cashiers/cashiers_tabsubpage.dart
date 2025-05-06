@@ -58,6 +58,7 @@ class CashiersTabsubpage extends StatelessWidget {
                   final StaffDetailsClass staff = value1.filteredList[index];
                   return InkWell(
                     onTap: () {
+                      value1.clearDropdownData();
                       provider.showHeadCashierInfo(staff);
                     },
                     child: Container(
@@ -94,6 +95,7 @@ class CashiersTabsubpage extends StatelessWidget {
                                     fit: BoxFit.cover,
                                   );
                                 },
+
                                 loadingBuilder: (context, child, loadingProgress) {
                                   if (loadingProgress == null) return child;
                                   return Center(

@@ -5490,6 +5490,9 @@ print("clmelvmev" +focDoc.id);
   Future<List<StockTransferClass>> fetchStockTransferData(String staffId,String regionId) async {
     List<StockTransferClass> stockTransfers = [];
     try {
+      print('Debug: staffId = $staffId, regionId = $regionId');
+      print('Debug: Selected filter = $selectedFilter');
+      print('Debug: Date range = $_fromDateForReport to $_toDateForReport');
 
       DateTime startDate = DateTime(
           _fromDateForReport.year,
@@ -5531,7 +5534,8 @@ print("clmelvmev" +focDoc.id);
         query = db
             .collection('STOCK_TRANSFER')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('SALES_EXECUTIVE_ID', isEqualTo: staffId)
+            // .where('SALES_EXECUTIVE_ID', isEqualTo: staffId)
+             .where('SALES_EXECUTIVE_NAME', isEqualTo: staffId)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator"])
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
@@ -6153,7 +6157,7 @@ print("clmelvmev" +focDoc.id);
 
       QuerySnapshot stockTransferSnapshot = await db
           .collection("STOCK_TRANSFER")
-          .where("SALES_EXECUTIVE_ID", isEqualTo: staffId)
+          .where("SALES_EXECUTIVE_NAME", isEqualTo: staffId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
