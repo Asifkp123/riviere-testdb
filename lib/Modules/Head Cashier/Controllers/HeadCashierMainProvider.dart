@@ -171,7 +171,6 @@ class HeadCashierMainProvider with ChangeNotifier {
   bool get loadingDetails => _loadingDetails;
   String? _selectedStaffId;
   void clearDropdownData() {
-
     _hasSearched = false;
     _isSearchingDriver = false;
     _isSearchingExecutive = false;
@@ -192,12 +191,10 @@ class HeadCashierMainProvider with ChangeNotifier {
           _isSearchingDriver = false;
           break;
         case "Driver":
-
           _isSearchingExecutive = false;
           _isSearchingDriver = true;
           break;
         case "Salesman":
-
           _isSearchingExecutive = false;
           _isSearchingDriver = false;
           break;
@@ -221,7 +218,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     _loadingDetails = isLoading;
     notifyListeners();
   }
-/// saerch
+
 
   void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
@@ -239,7 +236,6 @@ class HeadCashierMainProvider with ChangeNotifier {
         return;
       }
 
-
       _loadingDetails = true;
       _staffList.clear();
       _selectedStaffName = null;
@@ -253,7 +249,6 @@ class HeadCashierMainProvider with ChangeNotifier {
       } else {
         searchType = "Salesman";
       }
-
 
       // print("Fetching $searchType for cashier ID: $cashierId");
 
@@ -277,7 +272,6 @@ class HeadCashierMainProvider with ChangeNotifier {
             addedDate = data['ADDED_TIME'].toString();
           }
         }
-
         String vacationFrom = '';
         String vacationTo = '';
 
@@ -288,7 +282,6 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
           vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
         }
-
 
         StaffDetailsClass staff = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -330,7 +323,6 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   /// get salesMen........
-
 
   Future<void> getSalesmen(String routeId) async {
     try {

@@ -3,13 +3,10 @@ import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
-
 import '../model/CorporateRequestModelClass.dart';
-
 import '../../Admin(web)/models/adminModels.dart';
 
 class HeadCashierDashboardScreenProvider with ChangeNotifier {

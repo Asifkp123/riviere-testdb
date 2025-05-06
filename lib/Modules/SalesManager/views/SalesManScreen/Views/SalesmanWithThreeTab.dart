@@ -792,8 +792,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         width: 5,
                       ),
                       Expanded(
-                        child: Consumer<SaleReportScreenProvider>(
-                            builder: (context12,salesReportPro,child) {
+                        child: Consumer2<SaleReportScreenProvider,SalesManagerMainProvider>(
+                            builder: (context12,salesReportPro,value,child) {
                               return InkWell(
                                 onTap: () {
                                   DateTime day = DateTime.now();
@@ -802,10 +802,11 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                   salesReportPro.setSalesDashboardDateDefault();
                                   salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
                                   salesReportPro.selectCategory('Dashboard');
+                                  value.fetchPhoneOrdersForSalesMan(widget.staffRoutes,'PENDING',widget.staffId);
                                   callNext(PhoneOrdersScreen(userName: widget.addedByName,
-                                    userId: widget.addedById,
+                                    userId: widget.staffId,
                                     userPhone: widget.addedByPhone,
-                                    userDesignation: 'SALESMAN',route: widget.addedRegion,from:'Salesman',whereFrom: ''),context);
+                                    userDesignation: 'SALESMAN',route: widget.staffRoutes,from:'Salesman',whereFrom: ''),context);
                                 },
                                 child:   _buildIconColumn(
 
@@ -823,7 +824,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                             shape: BoxShape.circle,
                                           ),
                                           child: Text(
-                                            '3',
+                                            value.phoneOrderCount.toString(),
                                             style: TextStyle(color: Colors.white, fontSize: 8),
                                           ),
                                         ),
