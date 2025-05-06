@@ -476,7 +476,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       MaterialPageRoute(
                                           builder: (_) =>
                                               StockTransferexecutive_SalesManager(
-                                                addedByName: '',addedById: widget.staffId,
+                                                addedByName: '',addedById: widget.staffName,
                                                 addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,
                                               )));
                                 }
@@ -488,7 +488,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 context,
                                 () => Navigator.push(context,
                                     MaterialPageRoute(builder: (_) => VehicleStatus(
-                                      addedByName: '',addedById: widget.staffId,
+                                      addedByName: '',addedById: widget.staffName,
                                       addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,isExecutive: true,
                                     )
                                     )),

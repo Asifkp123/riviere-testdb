@@ -244,6 +244,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                             item.staffsList.first,
                                                             item.staffsIdList.first,item.staffsPhoneList.first,item.creditLimit,routeNumbersList,item.region,item.regionId,item.queryCategory
                                                         );
+                                                        cashierPro.setSearchStaffDetails(item.staffsIdList.first,"ROUTE",item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
 
                                                         // callNextReplacement(
                                                         //   CashierHomeScreen(
@@ -660,15 +661,17 @@ class CashierHomeScreen extends StatelessWidget {
                             return InkWell(
                               onTap: () {
                                 if (index == 0) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId);
-                                  callNext(TotalSalesAmountForCashier(totalAmount: cashierPro.cashierSalesReportAmountList[index],
-                                    userName: searchedModel.staffName, userType: searchedModel.searchType, routeNumber: searchedModel.routeNumber.first,), context);
+                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"TOTAL_SALES");
+                                  callNext(TotalSalesAmountForCashier(
+                                    userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
                                 } else if (index == 1) {
                                   callNext(const TotalReceivedAmountForCashier(),context);
                                 } else if (index == 2) {
+                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CASH");
                                   callNext(const SalesByCashForCashier(), context);
                                 } else if (index == 3) {
-                                  callNext(const SalesByCreditForCashier(), context);
+                                  cashierPro.fetchTotalProductsFromTotalSales(docId,"SALES_BY_CARD");
+                                  callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 4) {
                                   callNext(const SalesByOfflineCouponCashier(), context);
                                 } else if (index == 5) {
@@ -934,14 +937,31 @@ class CashierHomeScreen extends StatelessWidget {
                                             crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                             children: [
-                                              SizedBox(
-                                                width: width / 8,
-                                                child: Text_Widget(
-                                                  text:searchedModel.staffName,
-                                                  fontSize: width / 100,
-                                                  fontweight: wt500,
-                                                  color: black1111,
-                                                ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffType,
+                                                      fontSize: width / 110,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
+                                              ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffName,
+                                                      fontSize: width / 100,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
                                               ),
                                             ],
                                           ),
@@ -955,11 +975,15 @@ class CashierHomeScreen extends StatelessWidget {
                                                 fontweight: wt500,
                                                 color: grey5454,
                                               ),
-                                              Text_Widget(
-                                                text: "${searchedModel.creditLimit} AED",
-                                                fontSize: width / 100,
-                                                fontweight: wt500,
-                                                color: grey5454,
+                                              Consumer<CashierProvider>(
+                                                  builder: (context32,cashierPro,child) {
+                                                  return Text_Widget(
+                                                    text: "${cashierPro.searchStaffCreditLimit} AED",
+                                                    fontSize: width / 100,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  );
+                                                }
                                               ),
 
                                             ],

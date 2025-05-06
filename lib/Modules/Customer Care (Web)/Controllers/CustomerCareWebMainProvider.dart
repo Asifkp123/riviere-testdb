@@ -1654,7 +1654,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> whatsappNumbers = [];
 
   // void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes) {
-  //   customerMobileNumbers = numbers;
+  //   customerMobileNumbers = numbers;fupdateMobileNumbers
   //   selectedWhatsAppIndexes = whatsappIndexes;
   //
   //   // Convert indexes to actual WhatsApp numbers
@@ -1667,7 +1667,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes) {
+  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
     customerMobileNumbers = numbers;
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -1678,6 +1678,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         whatsappNumbers.add(numbers[index]);
       }
     }
+
+    // Append manual WhatsApp numbers
+    whatsappNumbers.addAll(manualWhatsappNumbers);
 
     notifyListeners();
   }
@@ -6836,7 +6839,7 @@ print("iddddddddddddddd");
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
@@ -6959,6 +6962,7 @@ print("iddddddddddddddd");
     otherCallLoaded();
     remarkForCallOtherCT.clear();
     customerMessageForCallOtherCT.clear();
+    messageController.clear();
 
 
     // Clear compressed image
@@ -7261,7 +7265,7 @@ print("here activityPhoneOrder");
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -7463,7 +7467,7 @@ print("pro.selectedCustomerID");
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
