@@ -2158,20 +2158,20 @@ class SalesManagerMainProvider with ChangeNotifier {
     final querySnapshot;
     switch(orderStatus){
       case "PENDING":
-        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus).where('ORDER_BY_ID',isEqualTo: id)
+        querySnapshot= await db.collection("PHONE_ORDERS").
+            where("PHONE_ORDER_STATUS",isEqualTo:orderStatus).where('ROUTE_NUMBER',isEqualTo: routeNumber)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
         break;
       case "COMPLETED":
-        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where('ORDER_BY_ID',isEqualTo: id)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).
+            where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
             // .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             // .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true)
             .get();
         break;
       default:
-        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).where('ORDER_BY_ID',isEqualTo: id).
+        querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber).
             where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
             // .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
             // .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true)
@@ -4712,7 +4712,7 @@ print("clmelvmev" +focDoc.id);
 
     QuerySnapshot querySnapshot = await db
         .collection("ENQUIRIES")
-        .where("REGION", isEqualTo: regionId)
+        .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
         .get();
 
     for (var doc in querySnapshot.docs) {
