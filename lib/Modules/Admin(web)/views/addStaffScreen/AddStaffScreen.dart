@@ -372,54 +372,55 @@ class AddStaffPage extends StatelessWidget {
                                                   ),
                                                 );
                                               }
-                                              return Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 3),
-                                                child: MultiSelectDialogField(
+                                              return  Padding(
+                                                padding: EdgeInsets.symmetric(vertical: 3),
+                                                child: (categoryProvider.selectedJobRole.toLowerCase() == "driver" ||
+                                                    categoryProvider.selectedJobRole.toLowerCase() == "salesman")
+                                                    ? DropdownButtonFormField<String>(
+                                                  value: value1.selectedRoutes.isNotEmpty
+                                                      ? value1.selectedRoutes.first
+                                                      : null,
+                                                  decoration: InputDecoration(
+                                                    border: InputBorder.none,
+                                                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                                                  ),
+                                                  hint: Text("Select Route", style: TextStyle(color: Colors.black)),
+                                                  items: filteredRoutes.map((routeNo) {
+                                                    return DropdownMenuItem<String>(
+                                                      value: routeNo,
+                                                      child: Text(routeNo),
+                                                    );
+                                                  }).toList(),
+                                                  onChanged: (selected) {
+                                                    if (selected != null) {
+                                                      value1.updateRoutes([selected]);
+                                                    }
+                                                  },
+                                                )
+                                                    : MultiSelectDialogField(
                                                   items: filteredRoutes
-                                                      .map((routeNo) =>
-                                                          MultiSelectItem<
-                                                                  String>(
-                                                              routeNo, routeNo))
+                                                      .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
                                                       .toList(),
-                                                  initialValue:
-                                                      value1.selectedRoutes,
+                                                  initialValue: value1.selectedRoutes,
                                                   title: Text("Select Routes"),
                                                   buttonText: Text(
-                                                    value1.selectedRoutes
-                                                            .isNotEmpty
-                                                        ? value1.selectedRoutes
-                                                            .join(", ")
+                                                    value1.selectedRoutes.isNotEmpty
+                                                        ? value1.selectedRoutes.join(", ")
                                                         : "Select Routes",
-                                                    style: TextStyle(
-                                                        color: Colors.black),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(color: Colors.black),
+                                                    overflow: TextOverflow.ellipsis,
                                                   ),
                                                   onConfirm: (values) {
-                                                    value1.updateRoutes(
-                                                        values.cast<String>());
+                                                    value1.updateRoutes(values.cast<String>());
                                                   },
-                                                  chipDisplay:
-                                                      MultiSelectChipDisplay
-                                                          .none(),
+                                                  chipDisplay: MultiSelectChipDisplay.none(),
                                                   decoration: BoxDecoration(),
-                                                  buttonIcon: Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_sharp,
-                                                      color: Colors.black),
-                                                  dialogWidth:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .width *
-                                                          0.3,
-                                                  dialogHeight:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .height *
-                                                          0.3,
+                                                  buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
+                                                  dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                                                  dialogHeight: MediaQuery.of(context).size.height * 0.3,
                                                 ),
                                               );
+
                                             },
                                           );
                                         },
