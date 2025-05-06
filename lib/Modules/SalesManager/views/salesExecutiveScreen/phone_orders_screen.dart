@@ -35,62 +35,63 @@ class PhoneOrdersScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Consumer<SalesExecutiveScreenProvider>(
-              builder: (context, value, child) {
-            String selectedCategory = value.selectedPhoneOrderCategory;
-            return Column(
-              children: [
+          child: Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
+            builder: (context, value, smPRO, child) {
+              String selectedCategory = value.selectedPhoneOrderCategory;
+              return Column(
+                children: [
+                  CustomCustomerTabBar(
+                    categories: const ["Pending", "Completed", 'Cancelled'],
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setPhoneOrderCategory(category);
 
-                CustomCustomerTabBar(
-                  categories: const ["Pending", "Completed", 'Cancelled'],
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setPhoneOrderCategory(category);
-                  },
-                  onTabIndexChanged: (index) {
-                    value.selectedPhoneOrderCategory;
-                  },
-                ),
-                sizedBoxHT10,
-                const SearchBar_Widget(
-                  label: "Search",
-                  textColor: grey9B9B,
-                ),
-                sizedBoxHT15,
-                _getContentForSelectedCategory(selectedCategory, context),
-              ],
-            );
-          }),
+                      smPRO.fetchBasedOnCategory(
+                        category: category,
+                        from: from,
+                        whereFrom: whereFrom,
+                        route: route,
+                        userId: userId,
+                      );
+                    },
+                    // You can remove this or just keep it simple:
+                    onTabIndexChanged: (index) {},
+                  ),
+                  sizedBoxHT10,
+                  const SearchBar_Widget(
+                    label: "Search",
+                    textColor: grey9B9B,
+                  ),
+                  sizedBoxHT15,
+                  _getContentForSelectedCategory(selectedCategory, context),
+                ],
+              );
+            },
+          )
+
         ),
       ),
     );
   }
 
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
-    final salesmanager = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    print(route+"Fd");
-    print(whereFrom+"Fddd");
-    switch (category) {
-      case "Pending":
-        whereFrom=='info'?
-        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'PENDING',userId):
-        salesmanager.fetchPhoneOrdersForSalesManagerByRoute(route ,'PENDING',userId);
-        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
-      case "Completed":
-        whereFrom=='info'?
-
-        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'COMPLETED',userId):
-        salesmanager.fetchPhoneOrdersForSalesManagerByRoute(route ,'COMPLETED',userId);
-        return completedForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
-      case "Cancelled":
-        whereFrom=='info'?
-        salesmanager.fetchPhoneOrdersForSalesManagerByRegion(route ,'CANCELLED',userId):
-        salesmanager.fetchPhoneOrdersForSalesManagerByRoute(route ,'CANCELLED',userId);
-        return cancelledForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
-      default:
-        return pendingForPhoneOrders(context,userName,route,userId,userPhone,userDesignation,from);
-    }
+    return Consumer<SalesManagerMainProvider>(
+      builder: (context, salesmanager, _) {
+        switch (category) {
+          case "Pending":
+            return pendingForPhoneOrders(context, userName, route, userId, userPhone, userDesignation, from);
+          case "Completed":
+            return completedForPhoneOrders(context, userName, route, userId, userPhone, userDesignation, from);
+          case "Cancelled":
+            return cancelledForPhoneOrders(context, userName, route, userId, userPhone, userDesignation, from);
+          default:
+            return pendingForPhoneOrders(context, userName, route, userId, userPhone, userDesignation, from);
+        }
+      },
+    );
   }
+
+
 }
 
 Widget pendingForPhoneOrders(BuildContext context,String userName,String route,String userId,String userPhone,String userDesignation,String from) {
@@ -146,7 +147,11 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
       sizedBoxHT15,
       Consumer<SalesManagerMainProvider>(
           builder: (context, value, child) {
-          return ListView.builder(
+            if (value.isLoadingPhoneOrder) {
+              return Center(child: CircularProgressIndicator());
+            }
+            return value.filterSaleManagerPhoneOrdersList.isNotEmpty?
+           ListView.builder(
             shrinkWrap: true,
             itemCount: value.filterSaleManagerPhoneOrdersList.length,
             physics: const NeverScrollableScrollPhysics(),
@@ -507,7 +512,10 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
                 ),
               );
             },
-          );
+          ):
+            Center(
+              child: Text("No phone orders"),
+            );
         }
       )
     ],
@@ -567,7 +575,12 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
       sizedBoxHT15,
       Consumer<SalesManagerMainProvider>(
           builder: (context, value, child) {
-          return ListView.builder(
+            if (value.isLoadingPhoneOrder) {
+              return Center(child: CircularProgressIndicator());
+            }
+          return
+            value.filterSaleManagerPhoneOrdersList.isNotEmpty?
+            ListView.builder(
             shrinkWrap: true,
             itemCount: value.filterSaleManagerPhoneOrdersList.length,
             physics: const NeverScrollableScrollPhysics(),
@@ -928,7 +941,10 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
                 ),
               );
             },
-          );
+          ):
+            Center(
+              child: Text("No phone orders"),
+            );
         }
       )
     ],
@@ -988,7 +1004,12 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
       sizedBoxHT15,
       Consumer<SalesManagerMainProvider>(
           builder: (context, value, child) {
-            return ListView.builder(
+            if (value.isLoadingPhoneOrder) {
+              return Center(child: CircularProgressIndicator());
+            }
+            return
+              value.filterSaleManagerPhoneOrdersList.isNotEmpty?
+              ListView.builder(
               shrinkWrap: true,
               itemCount: value.filterSaleManagerPhoneOrdersList.length,
               physics: const NeverScrollableScrollPhysics(),
@@ -1349,7 +1370,9 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
                 ),
               );
             },
-          );
+          ):  Center(
+                child: Text("No phone orders"),
+              );
         }
       )
     ],

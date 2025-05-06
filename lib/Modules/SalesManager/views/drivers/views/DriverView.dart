@@ -348,43 +348,47 @@ class Driverview extends StatelessWidget {
                           // label: "Stock\nTransfer",
                           // ),
 
-                          InkWell(
-                            onTap:(){
-                              print(staffJobRole+"fffffff");
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
-                                          userName:staffName ,userId:staffEid ,route: staffRoute,from:staffJobRole,whereFrom: 'route',
-                                        ),
-                                  ));
-                            },
-                            child: _buildIconColumn(
+                          Consumer<SalesManagerMainProvider>(
+                              builder: (context,value,child) {
+                              return InkWell(
+                                onTap:(){
+                                  print(staffJobRole+"fffffff");
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
+                                              userName:staffName ,userId:staffEid ,route: staffRoute,from:staffJobRole,whereFrom: 'route',
+                                            ),
+                                      ));
+                                },
+                                child: _buildIconColumn(
 
-                              iconWidget: Stack(
-                                alignment: Alignment.topRight,
-                                children: [
-                                  Center(child: Icon(Icons.phone, color: Colors.white)),
-                                  Positioned(
-                                    right: 2,
-                                    top: -2,
-                                    child: Container(
-                                      padding: EdgeInsets.all(3),
-                                      decoration: BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
+                                  iconWidget: Stack(
+                                    alignment: Alignment.topRight,
+                                    children: [
+                                      Center(child: Icon(Icons.phone, color: Colors.white)),
+                                      Positioned(
+                                        right: 2,
+                                        top: -2,
+                                        child: Container(
+                                          padding: EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            color: Colors.red,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Text(
+                                            value.phoneOrderCount.toString(),
+                                            style: TextStyle(color: Colors.white, fontSize: 8),
+                                          ),
+                                        ),
                                       ),
-                                      child: Text(
-                                        '3',
-                                        style: TextStyle(color: Colors.white, fontSize: 8),
-                                      ),
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              label: "Phone\nOrders",
-                            ),
+                                  label: "Phone\nOrders",
+                                ),
+                              );
+                            }
                           ),
 
                           Consumer<DriverProvider>(

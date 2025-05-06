@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 class HeadCashierProvider with ChangeNotifier {
   /// tab for CorporateCustomers
 
+
   String _selectedTab = 'All';
 
   String get selectedTab => _selectedTab;

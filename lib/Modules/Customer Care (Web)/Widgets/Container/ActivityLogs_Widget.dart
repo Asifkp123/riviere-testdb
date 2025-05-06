@@ -253,168 +253,175 @@ class ActivityLogs_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 10),
-              width: width / 2.6,
-              height: height / 16,
-              decoration: BoxDecoration(
-                color: greyF4F4,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                    width: width / 5.8,
-                    height: height / 10,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: InkWell(
-                      onTap: () async {
-                        await context
-                            .read<CustomerCareWebMainProvider>()
-                            .pickTicketImage(context, "activityPhoneOrder", log.id, index);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: "Upload Transaction Document",
-                              fontSize: font11,
-                              fontweight: wt400,
-                              color: black1111,
+
+            log.phoneOrderDeliveryStatus != "CANCELLED"?
+            Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  width: width / 2.6,
+                  height: height / 16,
+                  decoration: BoxDecoration(
+                    color: greyF4F4,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        width: width / 5.8,
+                        height: height / 10,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: InkWell(
+                          onTap: () async {
+                            await context
+                                .read<CustomerCareWebMainProvider>()
+                                .pickTicketImage(context, "activityPhoneOrder", log.id, index);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Upload Transaction Document",
+                                  fontSize: font11,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                                const Icon(
+                                  Icons.add_photo_alternate,
+                                  color: blue3F9D,
+                                  size: 21,
+                                ),
+                              ],
                             ),
-                            const Icon(
-                              Icons.add_photo_alternate,
-                              color: blue3F9D,
-                              size: 21,
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT40,
+                      if (log.phoneOrderTransactionStatus == "PAID")
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              height: height / 35,
+                              width: width / 10,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: "Transaction Verified",
+                                  fontSize: font10,
+                                  color: greenC759,
+                                  fontweight: wt600,
+                                ),
+                              ),
+                            ),
+                            sizedBoxHT3,
+                            Text_Widget(
+                              text: outputDateTimeFormat.format(log.createdDateTime),
+                              fontSize: font8,
+                              color: grey5454,
+                              fontweight: wt400,
                             ),
                           ],
                         ),
-                      ),
-                    ),
+                    ],
                   ),
-                  sizedBoxWT40,
-                  if (log.phoneOrderTransactionStatus == "PAID")
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          height: height / 35,
-                          width: width / 10,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Center(
-                            child: Text_Widget(
-                              text: "Transaction Verified",
-                              fontSize: font10,
-                              color: greenC759,
-                              fontweight: wt600,
-                            ),
-                          ),
-                        ),
-                        sizedBoxHT3,
-                        Text_Widget(
-                          text: outputDateTimeFormat.format(log.createdDateTime),
-                          fontSize: font8,
-                          color: grey5454,
-                          fontweight: wt400,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-            sizedBoxHT15,
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  InkWell(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          return Reschedule_ShowDialog(
-                            docID: log.id,
-                            date: log.deliveryDate,
-                            index: index,
+                ),
+                sizedBoxHT15,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return Reschedule_ShowDialog(
+                                docID: log.id,
+                                date: log.deliveryDate,
+                                index: index,
+                              );
+                            },
                           );
                         },
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      width: width / 10,
-                      height: height / 25,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: blue3F9D),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_today,
-                            color: blue3F9D,
-                            size: 19,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          width: width / 10,
+                          height: height / 25,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: blue3F9D),
+                            borderRadius: BorderRadius.circular(15),
                           ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Reschedule",
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: blue3F9D,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.calendar_today,
+                                color: blue3F9D,
+                                size: 19,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Reschedule",
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  InkWell(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          return CancelOrder_showDialogue(id: log.id, index: index);
+                      sizedBoxWT5,
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return CancelOrder_showDialogue(id: log.id, index: index);
+                            },
+                          );
                         },
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      width: width / 10,
-                      height: height / 25,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: red3B30),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.cancel,
-                            color: red3B30,
-                            size: 21,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          width: width / 10,
+                          height: height / 25,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: red3B30),
+                            borderRadius: BorderRadius.circular(15),
                           ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Cancel Order",
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: red3B30,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.cancel,
+                                color: red3B30,
+                                size: 21,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Cancel Order",
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: red3B30,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ):const SizedBox()
+
           ],
         ),
       ),
