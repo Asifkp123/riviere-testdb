@@ -255,6 +255,7 @@ String userId;
 
                 Consumer<CashierProvider>(
                   builder: (context33, cashierPro, child) {
+                    Set<String> shownRoutes = {};
                     return cashierPro.salesExecutiveAndRouteList.isNotEmpty && cashierPro.isSearchFocused
                         ? Expanded(
                       child: ListView.builder(
@@ -264,17 +265,24 @@ String userId;
                           final item = cashierPro.salesExecutiveAndRouteList[index];
                           final query = cashierPro.searchRouteOrSeCt.text;
                           final queryLower = query.toLowerCase();
+
                           bool nameMatches = item.staffName.toLowerCase().contains(queryLower);
                           String displayText = item.staffName;
                           String matchingRoute = "";
+
                           for (String route in item.routeNumber) {
                             if (route.toLowerCase().contains(queryLower)) {
                               matchingRoute = route;
                               break;
                             }
                           }
+
                           // If route matches and name doesn't, show the route instead
                           if (matchingRoute.isNotEmpty && !nameMatches) {
+                            if (shownRoutes.contains(matchingRoute)) {
+                              return SizedBox.shrink(); // Skip duplicates
+                            }
+                            shownRoutes.add(matchingRoute);
                             displayText = matchingRoute;
                           }
 
