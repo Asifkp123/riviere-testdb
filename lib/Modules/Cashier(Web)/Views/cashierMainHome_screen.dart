@@ -4,10 +4,21 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/searchSelectField.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
+import '../../Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
+import '../../store manager (Web)/Controllers/authProviderForStoreManager.dart';
+import '../../store manager (Web)/Controllers/store_manager_web_controller.dart';
+import '../../store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
+import '../../store manager (Web)/views/widgets/sideBar.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
+import 'LoginScreen/loginScreenForCashier.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/search_tabs_Model.dart';
 import 'cashier_homescreen.dart';
@@ -37,42 +48,54 @@ class CashierMainHomeScreen extends StatelessWidget {
           automaticallyImplyLeading: false,
           backgroundColor: whiteFFFF,
           actions: [
-            Row(
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      userName,
-                      style: GoogleFonts.poppins(
-                        color: blue2C3F,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
+            InkWell(
+              onTap: () {
+                print("asdasdasd");
+                showProfileDialog2(
+                  context,
+                  userName,
+                  "", // Pass phone number here, or a valid phone string
+                );
+              },
+              child: Row(
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+
+
+                      Text(
+                        userName,
+                        style: GoogleFonts.poppins(
+                          color: blue2C3F,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                    Text(
-                      userPhone,
-                      style: GoogleFonts.poppins(
-                        color: grey5454,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                      Text(
+                        userPhone,
+                        style: GoogleFonts.poppins(
+                          color: grey5454,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 5),
-                  child: Image.asset(
-                    "assets/icons/prof.png",
-                    scale: 5,
+                    ],
                   ),
-                )
-              ],
-            )
+                  SizedBox(
+                    width: 5,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 5),
+                    child: Image.asset(
+                      "assets/icons/prof.png",
+                      scale: 5,
+                    ),
+                  )
+                ],
+              ),
+            ),
           ],
         ),
         body: SingleChildScrollView(
@@ -611,4 +634,74 @@ class CashierMainHomeScreen extends StatelessWidget {
       ),
     );
   }
+
+}
+
+void showProfileDialog2(BuildContext context, String name, String phone) {
+  showDialog(
+    context: context,
+    builder: (context) => Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.white,
+      child: Stack(
+        children: [
+          Container(
+            width: 300,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 10),
+                Text_Widget(
+                  text: name,
+                  fontSize: 20,
+                  fontweight: wt600,
+                  color: black3333,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Text_Widget(
+                  text: phone,
+                  fontSize: 16,
+                  color: grey6666,
+                  fontweight: FontWeight.w500,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 30),
+                SecondaryButton_Widget(
+                  text: "Logout",
+                  onPressed: () async {
+                    AuthProviderForCustomerCare log = Provider.of<AuthProviderForCustomerCare>(context, listen: false);
+
+                    // Clear SharedPreferences
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    await prefs.clear();
+
+                    log.usernameController.clear();
+                    log.passwordController.clear();
+
+                    // Navigate back to login screen
+                    pushAndRemoveUntil(const LoginScreenForCashier(), context);
+                  },
+
+                  borderColor: whiteFFFF,
+                  textColor: red3B30,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.black87),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

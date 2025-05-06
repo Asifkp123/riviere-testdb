@@ -132,21 +132,21 @@ class _ActivitiesCustomTabCareWebState
                   label: "On vacation",
                   index: 3,
                 ),
-                _buildTab(
-                  ontap: () {
-                    carePro.fetchActivityRegions();
-                    carePro.fetchInitalActivities("SPLITACCOUNT");
-                  },
-                  iconsize: 4,
-                  image: "assets/images/spliticon.png",
-                  label: "Split Account",
-                  index: 4,
-                ),
+                // _buildTab(
+                //   ontap: () {
+                //     carePro.fetchActivityRegions();
+                //     carePro.fetchInitalActivities("SPLITACCOUNT");
+                //   },
+                //   iconsize: 4,
+                //   image: "assets/images/spliticon.png",
+                //   label: "Split Account",
+                //   index: 4,
+                // ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/otherr.png",
                   label: "Other",
-                  index: 5,
+                  index: 4,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("OTHERCALL");
@@ -156,7 +156,7 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/group_add.png",
                   label: "New Customer",
-                  index: 6,
+                  index: 5,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       print("Clciked new customer");
@@ -167,7 +167,7 @@ class _ActivitiesCustomTabCareWebState
                   iconsize: 4,
                   image: "assets/images/person.png",
                   label: "Existing Customer",
-                  index: 7,
+                  index: 6,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("EXISTING CUSTOMER");
@@ -178,7 +178,7 @@ class _ActivitiesCustomTabCareWebState
                     iconsize: 4,
                     image: "assets/images/power-service (1).png",
                     label: "Service Request",
-                    index: 8,
+                    index: 7,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("SERVICE_REQUEST");
@@ -188,7 +188,7 @@ class _ActivitiesCustomTabCareWebState
                     iconsize: 4,
                     image: "assets/images/group_add.png",
                     label: "New Connection",
-                    index: 9,
+                    index: 8,
                     ontap: () {
                       carePro.fetchActivityRegions();
                       carePro.fetchInitalActivities("NEW_CONNECTION");
@@ -207,7 +207,7 @@ class _ActivitiesCustomTabCareWebState
                   TabContent(tabName: "Phone Orders"),
                   TabContent(tabName: "Location Shifted"),
                   TabContent(tabName: "On vacation"),
-                  TabContent(tabName: "Split Account"),
+                  // TabContent(tabName: "Split Account"),
                   TabContent(tabName: "Other"),
                   TabContent(tabName: "New Customer"),
                   TabContent(tabName: "Existing Customer"),
@@ -308,8 +308,7 @@ class TabContent extends StatelessWidget {
                         ? ActivitiesLocationshiftedTabScreenForCare()
                         : tabName == "On vacation"
                             ? ActivitiesOnvacationTabScreenForCare()
-                            : tabName == "Split Account"
-                                ? ActivitiesSplitaccountTabScreenForCare()
+
                                 : tabName == "Other"
                                     ? ActivitiesOtherTabScreenForCare()
                                     : tabName == "New Customer"
@@ -324,3 +323,5 @@ class TabContent extends StatelessWidget {
                                             // : ActivitiesAllTabScreenForCare();
   }
 }
+// tabName == "Split Account"
+// ? ActivitiesSplitaccountTabScreenForCare()

@@ -10,9 +10,8 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 
 
 class TotalSalesAmountForCashier extends StatelessWidget {
-  double totalAmount;
-  String userName,userType,routeNumber;
-   TotalSalesAmountForCashier({super.key,required this.totalAmount,required this.userName,required this.userType,required this.routeNumber});
+  String userName,userType;
+   TotalSalesAmountForCashier({super.key,required this.userName,required this.userType});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -111,13 +110,22 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: routeNumber, fontSize: 14,fontweight: wt600,color: black1111,)
+              Consumer<CashierProvider>(
+                  builder: (context32,cashierPro,child) {
+                  return Text_Widget(text: cashierPro.searchStaffRoute,
+                    fontSize: 14,fontweight: wt600,color: black1111,);
+                }
+              )
             ],
           ),
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard(userType!="ROUTE"?"Sales Executive":'Salesman ', userName, Colors.black),
+          Consumer<CashierProvider>(
+              builder: (context32,cashierPro,child) {
+              return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+            }
+          ),
           sizedBoxHT10,
         ],
       ),
@@ -181,11 +189,15 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          Text_Widget(
-            text: "${amountFormat(totalAmount)} AED",
-            fontSize: 32,
-            fontweight: wt800,
-            color: blue3F9D,
+          Consumer<CashierProvider>(
+            builder: (context32,cashierPro,child) {
+              return Text_Widget(
+                text: "${amountFormat(cashierPro.totalSalesAmount)} AED",
+                fontSize: 32,
+                fontweight: wt800,
+                color: blue3F9D,
+              );
+            }
           ),
           const SizedBox(height: 8),
           Text_Widget(
@@ -263,32 +275,56 @@ class TotalSalesAmountForCashier extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(row['name'] ?? '', style: const TextStyle(fontSize: 14)),
+    final isTotal = row["name"] == "Total";
+    return Container(
+      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(row['name'] ?? '', style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:isTotal ?wt600: wt500,
+                    color:  Colors.black,
+                  ),
+                )),
+              ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text('${row['count']}', style: const TextStyle(fontSize: 14)),
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.center,
+                child: Text('${row['count']}',  style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:isTotal ?wt600: wt500,
+                    color:  Colors.black,
+                  ),),
+              ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED', style: const TextStyle(fontSize: 14)),
             ),
-          ),
-        ],
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.center,
+                child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',
+                    textAlign: TextAlign.right,
+                  style:GoogleFonts.poppins(
+                    textStyle:  TextStyle(
+                      fontSize: 14,
+                      fontWeight:isTotal ?wt600: wt500,
+                      color:  Colors.black,
+                    ),),
+              ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

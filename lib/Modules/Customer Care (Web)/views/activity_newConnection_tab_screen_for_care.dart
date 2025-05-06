@@ -222,6 +222,205 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                       },
                     ),
                     sizedBoxWT5,
+                    Container(
+                      width: width / 9.3,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Colors.grey),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Center(
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton2<dynamic>(
+                              iconStyleData: IconStyleData(
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down_outlined,
+                                  color: cl000000,
+                                  size: width / 123.42857,
+                                ),
+                              ),
+                              isExpanded: true,
+                              items: provider.dateRanges.map((item) {
+                                return DropdownMenuItem(
+                                  value: item,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item,
+                                        style: TextStyle(
+                                          fontSize: width / 125,
+                                          color: cl000000,
+                                        ),
+                                      ),
+                                      const Divider(
+                                        color: clF2F2F2,
+                                        thickness: 1,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              value: provider.selectedWeek,
+                              onChanged: (value) {
+                                provider.selectCusWeekDate(value);
+                                provider.weekClear();
+                              },
+                              buttonStyleData: ButtonStyleData(
+                                width: width / 8,
+                              ),
+                              dropdownStyleData: DropdownStyleData(
+                                maxHeight: height / 3,
+                              ),
+                              menuItemStyleData: MenuItemStyleData(
+                                height: height / 12,
+                              ),
+                              selectedItemBuilder: (BuildContext context) {
+                                return provider.dateRanges.map((item) {
+                                  return Container(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      item,
+                                      style: GoogleFonts.poppins(
+                                        color: provider.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: width / 125,
+                                      ),
+                                    ),
+                                  );
+                                }).toList();
+                              },
+                              onMenuStateChange: (isOpen) {
+                                if (!isOpen) {}
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      width: width / 9.3,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Colors.grey),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Center(
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton2<dynamic>(
+                              iconStyleData: IconStyleData(
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down_outlined,
+                                  color: cl000000,
+                                  size: width / 120,
+                                ),
+                              ),
+                              isExpanded: true,
+                              items: [
+                                "Select Month",
+                                "January",
+                                "February",
+                                "March",
+                                "April",
+                                "May",
+                                "June",
+                                "July",
+                                "August",
+                                "September",
+                                "October",
+                                "November",
+                                "December"
+                              ].map((item) {
+                                return DropdownMenuItem(
+                                  value: item,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item,
+                                        style: TextStyle(
+                                          fontSize: width / 125,
+                                          color: cl000000,
+                                        ),
+                                      ),
+                                      const Divider(
+                                        color: clF2F2F2,
+                                        thickness: 1,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              value: provider.selectedActivityMonth,
+                              onChanged: (value) {
+                                provider.selectMonth(value);
+                                provider.monthClear();
+                              },
+                              buttonStyleData: ButtonStyleData(
+                                width: width / 8,
+                              ),
+                              dropdownStyleData: DropdownStyleData(
+                                maxHeight: height / 3,
+                              ),
+                              menuItemStyleData: MenuItemStyleData(
+                                height: height / 12,
+                              ),
+                              selectedItemBuilder: (BuildContext context) {
+                                return [
+                                  "Select Month",
+                                  "January",
+                                  "February",
+                                  "March",
+                                  "April",
+                                  "May",
+                                  "June",
+                                  "July",
+                                  "August",
+                                  "September",
+                                  "October",
+                                  "November",
+                                  "December"
+                                ].map((item) {
+                                  return Container(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      item,
+                                      style: GoogleFonts.poppins(
+                                        color: provider.selectedActivityMonth == "Select Month" ? clB4B4B4 : cl000000,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: width / 125,
+                                      ),
+                                    ),
+                                  );
+                                }).toList();
+                              },
+                              onMenuStateChange: (isOpen) {
+                                if (!isOpen) {}
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+
                     buildDropdownField( 'Select Region',
                         provider.activityRegionList.map((e) => e.regionName,).toList(),
                         provider.selectedActivityRegion,
@@ -231,24 +430,20 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                           print("Selected status: $value");
                         }, width/9.3,height/17,baseIconSize,baseFontSize),
                     sizedBoxWT5,
-                    buildDropdownField( 'Select Route',
-                        provider.routeList,
-                        provider.selectedActivityRoute,
 
-                            (value) {
-                          provider.selectedActivityRoutee= value;
-                          print("Selected status: $value");
-                        },width/9.3,height/17,baseIconSize,baseFontSize),
-
-
-                    sizedBoxWT5,
-                    buildDropdownField( 'Status',
-                        ['Select Status','ACTIVE', 'PENDING'],
-                        provider.SelectedNewStatus,
-                            (value) {
-                          provider.SelectedNewStatus.value= value;
-                          print("Selected status: $value");
-                        },width/9.3,height/17,baseIconSize,baseFontSize),
+                    buildDropdownField(
+                      'Select Route',
+                      provider.routeList,
+                      provider.selectedActivityRoute,
+                          (value) {
+                        provider.selectedActivityRoutee = value;
+                        print("Selected route: $value");
+                      },
+                      width / 9.3,
+                      height / 17,
+                      baseIconSize,
+                      baseFontSize,
+                    ),
                     sizedBoxWT5,
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
