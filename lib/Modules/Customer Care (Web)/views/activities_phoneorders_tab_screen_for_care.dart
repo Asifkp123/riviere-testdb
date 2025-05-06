@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
@@ -12,6 +13,7 @@ import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../Controllers/activityLogsProvider.dart';
 import '../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../modalClass/modals.dart';
 import 'PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
@@ -646,8 +648,8 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                     children: [
                       Flexible(
                         fit: FlexFit.tight,
-                        child: Consumer<CustomerCareWebMainProvider>(
-                          builder: (context, val, child) {
+                        child: Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+                          builder: (context, val,value12, child) {
                             return SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Column(
@@ -942,17 +944,17 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Call",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text(
+                                        //     "Call",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color: Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize: width / 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
                                       ],
                                     ),
                                   ),
@@ -1046,28 +1048,64 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.time, width, height),
                                                   tableCellText(activity.customerMessage, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
-                                                  tableCellText(activity.phoneOrderDeliveryDate, width, height),
+                                                  // tableCellText(activity.phoneOrderDeliveryDate, width, height),
+
+
+                                                  tableCellText(
+                                                        () {
+                                                      if (activity.phoneOrderDeliveryDate == null || activity.phoneOrderDeliveryDate.isEmpty) {
+                                                        return "N/A"; // Fallback for null or empty
+                                                      }
+                                                      try {
+                                                        final parsedDate = DateTime.parse(activity.phoneOrderDeliveryDate);
+                                                        return DateFormat('dd-MM-yyyy').format(parsedDate);
+                                                      } catch (e) {
+                                                        print('Error parsing date: ${activity.phoneOrderDeliveryDate}, Error: $e');
+                                                        return "Invalid Date"; // Fallback for invalid format
+                                                      }
+                                                    }(),
+                                                    width,
+                                                    height,
+                                                  ),
                                                   TableCell(
                                                     child: InkWell(
+                                                      // onTap: () async {
+                                                      //   print("pressed edit button");
+                                                      //   var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                      //   if (customers != null && val.customerDetails != null) {
+                                                      //     String? region = customers.first['REGION'];
+                                                      //     String? cusID = customers.first['CUSTOMER_ID'];
+                                                      //     callNext(
+                                                      //       PhoneOrderPage_CustomerCareWeb(
+                                                      //         region: region!,
+                                                      //         cusID: cusID!,
+                                                      //         docID: activity.id,
+                                                      //         isEdit: true,
+                                                      //       ),
+                                                      //       context,
+                                                      //     );
+                                                      //     print(activity.id + "editing id");
+                                                      //   }
+                                                      //   val.updateActivityPhoneOrder(activity);
+                                                      // },
                                                       onTap: () async {
-                                                        print("pressed edit button");
+                                                        val.updatePhoneOrder(activity);
+                                                        value12.selectedCustomerRegion = activity.customerRegion;
+                                                        value12.selectedCustomerID = activity.customerId;
                                                         var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                        if (customers != null && val.customerDetails != null) {
-                                                          String? region = customers.first['REGION'];
-                                                          String? cusID = customers.first['CUSTOMER_ID'];
-                                                          callNext(
-                                                            PhoneOrderPage_CustomerCareWeb(
-                                                              region: region!,
-                                                              cusID: cusID!,
-                                                              docID: activity.id,
-                                                              isEdit: true,
-                                                            ),
-                                                            context,
-                                                          );
-                                                          print(activity.id + "editing id");
-                                                        }
-                                                        val.updateActivityPhoneOrder(activity);
+                                                        callNext(
+                                                          PhoneOrderPage_CustomerCareWeb(region: activity
+                                                                .customerRegion,
+                                                            cusID: activity
+                                                                .customerId,
+                                                            docID:
+                                                            activity.id,
+                                                            isEdit: true,
+                                                          ),
+                                                          context,
+                                                        );
                                                       },
+
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
                                                         height: height / 15,
@@ -1111,27 +1149,27 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.blueAccent,
-                                                          borderRadius: BorderRadius.circular(8),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: "Call",
-                                                            fontSize: width / 135,
-                                                            color: Colors.white,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // TableCell(
+                                                  //   child: Container(
+                                                  //     alignment: Alignment.centerLeft,
+                                                  //     height: height / 15,
+                                                  //     child: Container(
+                                                  //       width: width / 18,
+                                                  //       height: height / 26,
+                                                  //       decoration: BoxDecoration(
+                                                  //         color: Colors.blueAccent,
+                                                  //         borderRadius: BorderRadius.circular(8),
+                                                  //       ),
+                                                  //       child: Center(
+                                                  //         child: Text_Widget(
+                                                  //           text: "Call",
+                                                  //           fontSize: width / 135,
+                                                  //           color: Colors.white,
+                                                  //         ),
+                                                  //       ),
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                 ],
                                               );
                                             }),

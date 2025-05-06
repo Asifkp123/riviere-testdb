@@ -577,8 +577,13 @@ class AuthProviderForHC with ChangeNotifier {
           backgroundColor: Colors.green,
         ),
       );
+      SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      callNextReplacement(HomeScreenForHeadCashier(), context);
+
+      String? staffRegion = prefs.getString('staffRegion');
+      String? staffName = prefs.getString('staffName');
+
+      callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(),), context);
     } else {
 
       ScaffoldMessenger.of(context).showSnackBar(

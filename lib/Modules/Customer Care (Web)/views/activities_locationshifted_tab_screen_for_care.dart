@@ -972,27 +972,30 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                   TableCell(
                                                     child: InkWell(
                                                       onTap: () async {
-                                                        print("Tapped shiftlocation ");
+                                                        print("Tapped  shiftlocation ");
                                                         print("dddddd+${activity.id}");
                                                         print("dddddd-----------+${activity.customerId}");
-                                                        tval.isEditing = true;
-                                                        var customers = await tval.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                        if (customers != null && tval.customerDetails != null) {
-                                                          String? region = customers.first['REGION'];
-                                                          String? cusID = customers.first['CUSTOMER_ID'];
-                                                          showDialog(
-                                                            context: context,
-                                                            builder: (BuildContext context) {
-                                                              return ShiftCustomer_showDialogue(
-                                                                cusID: activity.customerId,
-                                                                docId: activity.id,
-                                                                isEditing: true,
-                                                                region: region!,
-                                                              );
-                                                            },
-                                                          );
-                                                          tval.updateShiftLocation(activity);
-                                                        }
+                                                        val.updateShiftLocation(activity);
+
+                                                        val.isEditing = true;
+                                                        // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                        // if (customers != null && value100.customerDetails != null) {
+                                                        //   String? region = customers.first['REGION']; // Use first customer's region
+                                                        //   String? cusID = customers.first['CUSTOMER_ID'];
+                                                        showDialog(
+                                                          context: context,
+                                                          builder: (BuildContext context) {
+                                                            return ShiftCustomer_showDialogue(
+                                                              cusID: activity.customerId,
+                                                              docId: activity.id,
+                                                              isEditing: true,
+                                                              region: activity.customerRegion!,
+
+
+                                                            );
+                                                          },
+                                                        );
+
                                                       },
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
